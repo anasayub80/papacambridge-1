@@ -1,5 +1,5 @@
 # PapaCambridge — project documentation
-
+ 
 A greenfield rebuild of the existing PapaCambridge exam preparation and education commerce platform, expanding to multiple exam boards, board-aware study areas, fixed-duration PapaCambridge Pro and video courses. The owner has confirmed the product direction. The repository holds the canonical documentation plus a local Phase 1A.1 public-website UI prototype built on synthetic fixtures; there is no backend, authentication, database, payments, AI or deployment, and detailed launch scope is not yet approved. It contains no reference-project code, assets, customer data, or live configuration.
 
 ## Start here
