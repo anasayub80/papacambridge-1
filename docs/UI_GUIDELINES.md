@@ -1,8 +1,8 @@
 # UI / UX, brand and design system
 
-**Canonical UI specification · v0.2 · independent EdTech project**
+**Canonical UI specification · v0.3 · Approved PapaCambridge brand identity (7 Dec 2026)**
 
-This document transfers the reference project's visual discipline, not its brand. It applies to every approved site, portal, app, email and reusable component. All proposed dimensions/timings below are starting defaults; change centrally after visual review. The product name, logo, accent, imagery and audience tone remain configurable.
+This document defines PapaCambridge's visual discipline and approved brand identity across every site, portal, app, email and reusable component. It retains the neutral architectural restraint of Tickring while establishing PapaCambridge's own brand identity anchored to the official supplied PapaCambridge logo (`papacambridge-logo.png`). All dimensions and timings are centralized in `packages/theme`.
 
 ## 1. Visual direction
 
@@ -10,9 +10,15 @@ Minimal, precise, modern, premium and calm. The educational content is the focal
 
 ## 2. Brand and theme architecture
 
-Use one theme package as the source of truth (e.g. `packages/theme`). Separate primitive color, semantic token and component layers; apps consume semantic tokens, not raw color values. Ship a neutral light and dark scheme, System/Light/Dark preferences, persistence across routes, and a shared account preference if signed in. Apply theme before first paint; avoid white flashes and hydration mismatch. Do not derive permission or application state from a theme setting. Use one central brand manifest for product name, assets, favicon and approved public links. Do not ship the example brand as an approved identity.
+Use one theme package as the single source of truth (`packages/theme`). Separate primitive palette, semantic tokens and component layers; apps consume semantic tokens, never raw hex values. Ship a pure-white light mode (`#FFFFFF`), a pure-black neutral dark mode (`#000000`), `System / Light / Dark` preferences, persistence across routes and a pre-paint theme boot script with zero white flash or hydration mismatch. Do not derive permission or application state from theme state.
 
-### Proposed base tokens (CSS-ready)
+### Approved PapaCambridge brand identity
+
+- **Official logo:** Retain the supplied official PapaCambridge logo (`papacambridge-logo.png`) without redesigning or altering its mark. Present it crisply in light mode directly on `#FFFFFF` and in dark mode preserving its clean rounded white plate with a hairline dark-mode border so red (`#C41419`), navy (`#14114D`), forest green (`#005728`) and silhouette detail remain 100% legible on `#000000`.
+- **Approved brand palette:** Primary brand red `#C41419` (primary CTAs, key active indicators, selected highlights), secondary brand navy `#14114D` (secondary badges, editorial/academic anchors where appropriate), supporting forest green `#005728` (used sparingly for verified/free/active positive accents), light background `#FFFFFF`, dark background `#000000`.
+- **Restraint rule:** Keep neutral white/black/gray surfaces strictly neutral (zero blue or red cast). Do not flood pages with brand colors; place red, navy and green deliberately so content remains calm and readable.
+
+### Base tokens (mirror `packages/theme/src/tokens.css`; text pairs WCAG 2.2 AA verified)
 
 ```css
 :root {
@@ -20,15 +26,23 @@ Use one theme package as the source of truth (e.g. `packages/theme`). Separate p
   --bg: #ffffff; --sidebar: #f7f7f7; --surface: #ffffff;
   --raised: #f5f5f5; --hover: #eeeeee; --selected: #eaeaea;
   --border: #e5e5e5; --border-strong: #a3a3a3;
-  --text: #171717; --text-secondary: #454545; --muted: #666666;
-  --accent: #0070f3; --accent-ink: #ffffff; /* example only */
-  --accent-hover: #005bc5; --accent-soft: #eaf4ff; --accent-soft-ink: #004ca8;
-  --primary: #171717; --primary-ink: #ffffff; --focus: #666666;
-  --success: #166534; --success-bg: #dcfce7;
+  --text: #171717; --text-secondary: #454545; --muted: #595959; --display-ink: #14114d;
+  --accent: #c41419; --accent-ink: #ffffff;
+  --accent-hover: #a61015; --accent-active: #8b0d11;
+  --accent-text: #c41419; --accent-soft: #fdf2f2; --accent-soft-ink: #9e1014; --accent-border: #f5c6c8;
+  --secondary: #14114d; --secondary-ink: #ffffff;
+  --secondary-hover: #1e1a6b; --secondary-active: #0e0c38;
+  --secondary-text: #14114d; --secondary-soft: #efeff8; --secondary-soft-ink: #14114d; --secondary-border: #d4d3eb;
+  --brand-green: #005728; --brand-green-ink: #ffffff;
+  --brand-green-hover: #004520; --brand-green-soft: #ecf7f0; --brand-green-soft-ink: #005728; --brand-green-border: #bfe3cc;
+  --primary: #171717; --primary-ink: #ffffff;
+  --focus: #c41419; --focus-neutral: #525252;
+  --disabled-bg: #f0f0f0; --disabled-text: #737373; --disabled-border: #e0e0e0;
+  --success: #005728; --success-bg: #ecf7f0;
   --warning: #92400e; --warning-bg: #fef3c7;
   --danger: #b91c1c; --danger-bg: #fee2e2;
-  --info: #1e40af; --info-bg: #dbeafe;
-  --font: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --info: #14114d; --info-bg: #efeff8;
+  --typeface-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-pill: 999px;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
   --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-12: 48px;
@@ -38,21 +52,31 @@ Use one theme package as the source of truth (e.g. `packages/theme`). Separate p
 }
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #000000; --sidebar: #0d0d0d; --surface: #171717;
-  --raised: #212121; --hover: #212121; --selected: #262626;
-  --border: #2a2a2a; --border-strong: #737373;
-  --text: #ececec; --text-secondary: #cdcdcd; --muted: #a3a3a3;
-  --accent: #38a3ff; --accent-ink: #041529; /* example only */
-  --accent-hover: #6abbff; --accent-soft: #102a43; --accent-soft-ink: #d4e9ff;
-  --primary: #ececec; --primary-ink: #171717; --focus: #a3a3a3;
-  --success: #86efac; --success-bg: #142c1d;
+  --bg: #000000; --sidebar: #0d0d0d; --surface: #121212;
+  --raised: #1a1a1a; --hover: #212121; --selected: #262626;
+  --border: #262626; --border-strong: #6e6e6e;
+  --text: #ececec; --text-secondary: #cdcdcd; --muted: #a3a3a3; --display-ink: #ececec;
+  --accent: #d41c22; --accent-ink: #ffffff;
+  --accent-hover: #e02d33; --accent-active: #b8141a;
+  --accent-text: #f87175; --accent-soft: #2a1214; --accent-soft-ink: #ffb3b6; --accent-border: #5c2225;
+  --secondary: #252275; --secondary-ink: #ffffff;
+  --secondary-hover: #302c8f; --secondary-active: #1c195c;
+  --secondary-text: #a6aeff; --secondary-soft: #151438; --secondary-soft-ink: #c7cbff; --secondary-border: #2f2d6b;
+  --brand-green: #0c6e39; --brand-green-ink: #ffffff;
+  --brand-green-hover: #108446; --brand-green-soft: #0b2618; --brand-green-soft-ink: #a7f3c4; --brand-green-border: #1b4d33;
+  --primary: #ececec; --primary-ink: #171717;
+  --focus: #f87175; --focus-neutral: #d4d4d4;
+  --disabled-bg: #1c1c1c; --disabled-text: #737373; --disabled-border: #2a2a2a;
+  --success: #4ade80; --success-bg: #0b2618;
   --warning: #fcd34d; --warning-bg: #352714;
   --danger: #fca5a5; --danger-bg: #351c1c;
-  --info: #bfdbfe; --info-bg: #172b45;
+  --info: #a6aeff; --info-bg: #151438;
 }
 ```
 
-The example blue is replaceable, not the new brand decision; adjust accent, ink, hover and tint together. Neutral surfaces stay neutral (no blue or purple cast). Dark mode normal text, links, outline buttons and focus indicators remain white/gray; links must have an underline or other non-color cue. Color belongs mainly to marks, media, semantic status, charts, progress and primary filled actions. Use text labels in addition to color. Test all real foreground/background pairs; 4.5:1 normal text, 3:1 large text and meaningful control boundaries. The example accent is not automatically approved for small text or every control; darken or adjust ink as required. Hairline decorative separators may be subtle, but essential interactive boundaries need sufficient contrast. No hardcoded colors outside theme definitions except reviewed illustrations/media.
+`--display-ink` is for display headings only: the hero's first line is navy in light and neutral ink in dark, and its second line uses `--accent`. On black, `--accent` is 3.97:1, so use it only for large text (24px and up, or 18.66px bold and up).
+
+Neutral surfaces stay strictly neutral (zero color cast). Dark mode body text, standard links and outline controls remain white/gray; links use underlines or other non-color cues. All text token pairs meet WCAG 2.2 AA (`>=4.5:1` normal text): light `#FFFFFF` on `#C41419` is `6.07:1`, dark `#FFFFFF` on `#D41C22` is `5.26:1`, dark `#F87175` on `#121212` is `6.79:1`, dark `#C7CBFF` on `#151438` is `11.28:1`, dark `#A7F3C4` on `#0B2618` is `12.46:1`. Border tokens are hairline dividers and fall below the `3:1` non-text minimum (`--border` `1.26:1` light / `1.39:1` dark; light `--border-strong` `2.52:1`), so an input or control whose edge is its only identifying cue needs a `>=3:1` boundary or another visible cue. Implementation-only tokens (`--border-subtle`, `--scrim`, `--primary-hover`, `--brand-green-active`/`-text`, `--typeface-mono`, `--motion-reveal`, `--shadow-elevated`, `--art-filter`, logo plate and dark-paper preview) live in `tokens.css`. Typeface tokens stay outside Tailwind's `--font-*` namespace; `globals.css` maps `--font-sans`/`--font-mono` to them. Always pair status color with text/icon labels. No hardcoded colors outside `packages/theme`.
 
 ## 3. Typography, spacing and layout
 
@@ -80,6 +104,7 @@ Build shared primitives first: Button, IconButton, Link, Input, Textarea, Select
 | Cards | Solid surface, thin neutral edge, 10–14px radius, 16–24px padding; shadow only for elevation. Course artwork is allowed when meaningful. |
 | Forms | Real labels, hints, inline errors, correct input/autocomplete, accessible error summary. Preserve data on recoverable errors; never rely on placeholder labels. |
 | Menus/dialogs | Solid surfaces; viewport collision handling, Escape, focus management and return; modal focus trap; no hidden destructive action. |
+| Single choice | Board, theme and filter pickers are a named `radiogroup` using `useRadioGroup` from `packages/ui`: one Tab stop, Arrow/Home/End move and select. No `tab`/`listbox` roles without their full keyboard pattern. Show the selected option without relying on colour: the homepage board picker uses a red edge, a red bar and a check, with neutral bars on the other boards. Don't give boards their own brand colours. |
 | Tables | Clear headers, tabular numbers, compact rows, keyboard-accessible sorting/filtering; responsive alternative or explicit horizontal region. |
 | Feedback | Toast for nonblocking outcome; persistent inline message for actionable failure. Status label plus icon, no color-only meaning. |
 
@@ -112,6 +137,6 @@ Thin top progress bar for genuine route transition; use localized skeleton or a 
 
 ## 8. Brand assets, public copy and quality gate
 
-Provide light/dark wordmarks, transparent symbol, app icon separate from favicon, SVG and PNG variants, 16/32/48px tab icons and 1200×630 social preview with safe center crop. Central brand registry supplies assets to all apps and emails. Use real licensed imagery and descriptive alt text; decorative images use empty alt. No reference-project name, logo, internal providers, private routes, unapproved pricing or planned features in public bundles, metadata, emails, legal pages or AI responses. Legal entity, contact, policies and education claims require actual approval. Write concise friendly copy, plain language, nonjudgmental learner feedback and localized dates/numbers; plan RTL support if target languages require it.
+Central brand registry (`packages/theme`) supplies the official PapaCambridge logo (`papacambridge-logo.png`), light/dark wordmark lockups, favicon/app icons derived from the supplied mark, and approved links across apps and emails. Never recreate or redesign the official mark. Use descriptive alt text; decorative images use empty alt. Artwork (`ConceptImage` in `apps/web`): `<picture>` with an AVIF source and a sized, lazy WebP `<img>`, never above native width and never containing a logo. Prefer real light/dark variants, switched with the `dark:` variant (which follows `data-theme`, not the OS); otherwise show baked-background art as a rounded plate (`.pc-concept-art`, dimmed in dark by `--art-filter`). Small strips may fade into their surface with `.pc-art-fade`. No reference-project name, logo, internal providers, private routes, unapproved pricing or planned features in public bundles, metadata, emails, legal pages or AI responses. Legal entity, contact, policies and education claims require actual approval. Write concise friendly copy, plain language, nonjudgmental learner feedback and localized dates/numbers; plan RTL support if target languages require it.
 
 Before approving any screen: check light/dark, 320–1440px, keyboard, screen reader landmarks/labels, 200% zoom, contrast, reduced motion, touch, slow/offline and realistic long content. Confirm correct permissions, no overflow, consistent components, no reference-brand leakage, no unapproved mock claims and no blocking slow widget. Capture both themes at 375 and 1440 plus relevant state screenshots. Use WCAG 2.2 AA as target; do not claim conformance without audit.

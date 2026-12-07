@@ -1,17 +1,17 @@
 # PapaCambridge — project documentation
 
-A greenfield rebuild of the existing PapaCambridge exam preparation and education commerce platform, expanding to multiple exam boards, board-aware study areas, fixed-duration PapaCambridge Pro and video courses. The owner has confirmed the product direction; this repository is still documentation, not a running application or approved detailed launch scope. It contains no reference-project code, assets, customer data, or live configuration.
+A greenfield rebuild of the existing PapaCambridge exam preparation and education commerce platform, expanding to multiple exam boards, board-aware study areas, fixed-duration PapaCambridge Pro and video courses. The owner has confirmed the product direction. The repository holds the canonical documentation plus a local Phase 1A.1 public-website UI prototype built on synthetic fixtures; there is no backend, authentication, database, payments, AI or deployment, and detailed launch scope is not yet approved. It contains no reference-project code, assets, customer data, or live configuration.
 
 ## Start here
 
 1. This private repository (`bullbillion-dev/papacambridge`) is the independent PapaCambridge EdTech workspace. Do not merge it into the reference production project.
 2. Read `AGENTS.md` for the agent policy and document router. Review `docs/PRODUCT.md` with the owner, then `docs/UI_GUIDELINES.md` for brand/design review.
-3. Start with Phase 0: reference and legacy audit, launch scope, information architecture and first UI slice; then approve Phase 1A design-system prototype. Record actual decisions in the canonical documents and progress in `docs/STATUS.md`.
-4. Once stack and phase are approved, create only required workspace folders described in `docs/BLUEPRINT.md`. Add real package scripts, `.env.example`, local setup, tests and CI. Do not invent commands that are not present.
+3. Phase 0 (reference and legacy audit) is complete; see `docs/PHASE_0_DISCOVERY_PLAN.md`. Phase 1A.1 (public website UI foundation) is built locally and awaits owner visual approval; check `docs/STATUS.md` for the current phase before starting work. Record actual decisions in the canonical documents and progress in `docs/STATUS.md`.
+4. Add only the workspace folders a phase needs (see `docs/BLUEPRINT.md`), with real package scripts, tests and, once services exist, `.env.example` and CI. Do not invent commands that are not present.
 
 For a new ChatGPT Project, copy [CHATGPT_PROJECT_INSTRUCTIONS.md](CHATGPT_PROJECT_INSTRUCTIONS.md) into its project instructions and connect this GitHub repository.
 
-## Documentation tree
+## Repository tree
 
 ```text
 AGENTS.md
@@ -26,13 +26,28 @@ docs/
   BLUEPRINT.md
   DEVELOPMENT_PLAN.md
   STATUS.md
+  PHASE_0_DISCOVERY_PLAN.md     # completed Phase 0 audit (reference)
+apps/
+  web/                          # Next.js public website prototype (has its own AGENTS.md)
+packages/
+  theme/                        # design tokens, brand manifest, theme boot script
+  ui/                           # shared accessible UI primitives
 ```
 
 `AGENTS.md` is the canonical agent entrypoint; tool-specific files point to it. Keep UI and architecture rules centralized. Add scoped `AGENTS.md` files in implemented apps documenting local paths, real commands, tests and scope boundaries; they may not weaken the root rules.
 
 ## Setup and commands
 
-Not implemented. After stack selection, document runtime/package-manager versions, installation, environment variables (names and purposes, no secrets), database setup, synthetic fixtures, local dev, lint/typecheck/test/build, E2E, staging and release commands here. Keep one lockfile and reproducible CI.
+Phase 1A.1 public website UI/UX foundation (`apps/web`, `packages/theme`, `packages/ui`) runs on **Node.js 26 LTS (`>=22.0.0`)** and **pnpm `11.25.0`** (single lockfile at `pnpm-lock.yaml`). No database, authentication, payment gateway or AI environment variables are required in Phase 1A.1.
+
+```bash
+pnpm install       # install workspace dependencies
+pnpm dev           # start local preview at http://localhost:3000
+pnpm lint          # run ESLint (eslint-config-next) for apps/web and packages/ui
+pnpm typecheck     # generate Next.js types (next typegen), then strict tsc across all packages
+pnpm test          # run Vitest + Testing Library suite
+pnpm build         # run production Next.js build verification
+```
 
 ## Initial agent prompt
 

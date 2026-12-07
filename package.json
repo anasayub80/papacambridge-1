@@ -1,0 +1,16 @@
+{
+  "name": "papacambridge-workspace",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @papacambridge/web dev",
+    "build": "pnpm --filter @papacambridge/web build",
+    "start": "pnpm --filter @papacambridge/web start",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @papacambridge/web test"
+  }
+}

@@ -1,0 +1,5 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+minimumReleaseAgeExclude:
+  - '@fontsource-variable/plus-jakarta-sans@5.3.1'
