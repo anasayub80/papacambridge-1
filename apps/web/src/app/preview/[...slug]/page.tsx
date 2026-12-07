@@ -2,6 +2,8 @@
 
 import { useBoard } from "@/context/board-provider";
 import { isBoardSlug } from "@/data/boards";
+import { getSubject } from "@/data/curriculum";
+import { routes } from "@/lib/routes";
 import { Badge, buttonClasses } from "@papacambridge/ui";
 import { ArrowLeft, Compass } from "lucide-react";
 import Link from "next/link";
@@ -16,13 +18,20 @@ function formatSlugPath(segments: string[]): string {
 
 function getPlannedPhase(segments: string[]): string {
   const first = segments[0] ?? "";
-  if (first === "boards" || first === "resources" || first === "past-papers") {
-    return "Phase 1A.2 — Public Board, Subject & Past-Paper Discovery UI";
+  if (first === "boards" || first === "resources" || first === "past-papers" || first === "papers") {
+    return "Next public UI batch: past paper listings, resource pages and the PDF workspace (awaiting owner approval)";
   }
-  if (first === "papers" || first === "products" || first === "courses" || first === "pro" || first === "sign-in") {
-    return "Phase 1A.3 — Public Paper Reader, Products, Courses & Pro UI";
+  if (first === "products" || first === "courses" || first === "pro" || first === "sign-in") {
+    return "Later public UI batch: products, courses and Pro (awaiting owner approval)";
   }
-  return "Upcoming Public Website UI Batch (pending owner approval)";
+  return "Upcoming public website UI batch (pending owner approval)";
+}
+
+/** /preview/boards/<board>/<qualification>/<subject>/… links back to the real subject page. */
+function getSubjectHref(segments: string[]): string | null {
+  const [first, board, qualification, subject] = segments;
+  if (first !== "boards" || !isBoardSlug(board) || !qualification || !subject) return null;
+  return getSubject(board, qualification, subject) ? routes.subject(board, qualification, subject) : null;
 }
 
 export default function PrototypePlaceholderPage() {
@@ -42,6 +51,7 @@ export default function PrototypePlaceholderPage() {
 
   const title = segments.length > 0 ? formatSlugPath(segments) : "Prototype Destination";
   const plannedPhase = getPlannedPhase(segments);
+  const subjectHref = getSubjectHref(segments);
 
   return (
     <section className="mx-auto max-w-[820px] px-4 sm:px-6 py-16 sm:py-24">
@@ -58,9 +68,8 @@ export default function PrototypePlaceholderPage() {
               {title}
             </h1>
             <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">
-              This route is an explicit Phase 1A.1 navigation placeholder. Returning to the
-              homepage preserves your selected exam board (<strong>{board.code}</strong>)
-              and color theme preference.
+              This page is a navigation placeholder for a later UI batch. Going back keeps your
+              selected exam board (<strong>{board.code}</strong>) and colour theme.
             </p>
           </div>
         </div>
@@ -74,7 +83,16 @@ export default function PrototypePlaceholderPage() {
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Link href="/" className={buttonClasses({ variant: "accent", size: "md" })}>
+          {subjectHref ? (
+            <Link href={subjectHref} className={buttonClasses({ variant: "accent", size: "md" })}>
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+              <span>Back to subject</span>
+            </Link>
+          ) : null}
+          <Link
+            href="/"
+            className={buttonClasses({ variant: subjectHref ? "outline" : "accent", size: "md" })}
+          >
             <ArrowLeft className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
             <span>Back to homepage (keep {board.code})</span>
           </Link>

@@ -8,11 +8,16 @@ import {
   type BoardSlug,
   type ExamBoardCandidate,
 } from "@/data/boards";
+import { getQualification } from "@/data/curriculum";
+import { routes } from "@/lib/routes";
+import { useParams, useRouter } from "next/navigation";
 import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
@@ -21,15 +26,27 @@ interface BoardContextValue {
   board: ExamBoardCandidate;
   boardSlug: BoardSlug;
   hasExplicitSelection: boolean;
+  /** True on /boards/[board]/… routes, where the URL decides the board. */
+  isBoardRoute: boolean;
+  /** Remember a board without navigating (homepage picker, search result clicks). */
   setBoardSlug: (slug: BoardSlug) => void;
+  /** Remember a board and, on a board route, move to the same place on the new board. */
+  switchBoard: (slug: BoardSlug) => void;
 }
 
 const BoardContext = createContext<BoardContextValue | null>(null);
 const BOARD_EVENT = "pc:board-change";
+export const RECENT_QUALIFICATIONS_KEY = "pc_recent_qualifications";
 
-function subscribeBoard(callback: () => void): () => void {
+function subscribeStorage(callback: () => void): () => void {
   const onStorage = (event: StorageEvent) => {
-    if (event.key === BOARD_STORAGE_KEY || event.key === null) callback();
+    if (
+      event.key === BOARD_STORAGE_KEY ||
+      event.key === RECENT_QUALIFICATIONS_KEY ||
+      event.key === null
+    ) {
+      callback();
+    }
   };
   window.addEventListener("storage", onStorage);
   window.addEventListener(BOARD_EVENT, callback);
@@ -39,44 +56,128 @@ function subscribeBoard(callback: () => void): () => void {
   };
 }
 
-function getBoardSnapshot(): string {
+function readStorage(key: string): string {
   try {
-    const saved = window.localStorage.getItem(BOARD_STORAGE_KEY);
-    if (isBoardSlug(saved)) return saved;
+    return window.localStorage.getItem(key) ?? "";
   } catch {
     // Restricted storage environment
+    return "";
   }
+}
+
+function writeStorage(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Non-fatal in storage-restricted modes
+  }
+  window.dispatchEvent(new Event(BOARD_EVENT));
+}
+
+function getBoardSnapshot(): string {
+  const saved = readStorage(BOARD_STORAGE_KEY);
+  return isBoardSlug(saved) ? saved : "";
+}
+
+function getRecentSnapshot(): string {
+  return readStorage(RECENT_QUALIFICATIONS_KEY);
+}
+
+function getServerSnapshot(): string {
   return "";
 }
 
-function getServerBoardSnapshot(): string {
-  return "";
+function parseRecent(raw: string): Partial<Record<BoardSlug, string>> {
+  if (!raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return {};
+    const result: Partial<Record<BoardSlug, string>> = {};
+    for (const [board, qualification] of Object.entries(parsed)) {
+      if (
+        isBoardSlug(board) &&
+        typeof qualification === "string" &&
+        getQualification(board, qualification)
+      ) {
+        result[board] = qualification;
+      }
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+function useRouteContext(): { urlBoard: BoardSlug | null; urlQualification: string | null } {
+  const params = useParams<{ board?: string; qualification?: string }>();
+  const urlBoard = isBoardSlug(params?.board) ? params.board : null;
+  const urlQualification =
+    urlBoard &&
+    typeof params?.qualification === "string" &&
+    getQualification(urlBoard, params.qualification)
+      ? params.qualification
+      : null;
+  return { urlBoard, urlQualification };
 }
 
 export function BoardProvider({ children }: { children: ReactNode }) {
-  const storedSlug = useSyncExternalStore(
-    subscribeBoard,
-    getBoardSnapshot,
-    getServerBoardSnapshot,
-  );
+  const router = useRouter();
+  const { urlBoard, urlQualification } = useRouteContext();
+  const storedSlug = useSyncExternalStore(subscribeStorage, getBoardSnapshot, getServerSnapshot);
 
-  const hasExplicitSelection = isBoardSlug(storedSlug);
-  const boardSlug: BoardSlug = hasExplicitSelection ? storedSlug : DEFAULT_BOARD_SLUG;
+  // The URL wins on board routes, so deep links and refreshes render the right board on the
+  // server, with no switch after hydration. Elsewhere the last remembered board applies.
+  const boardSlug: BoardSlug =
+    urlBoard ?? (isBoardSlug(storedSlug) ? storedSlug : DEFAULT_BOARD_SLUG);
+  const hasExplicitSelection = urlBoard !== null || isBoardSlug(storedSlug);
+
+  // Remember the board (and qualification) a student is browsing.
+  useEffect(() => {
+    if (urlBoard && urlBoard !== getBoardSnapshot()) {
+      writeStorage(BOARD_STORAGE_KEY, urlBoard);
+    }
+    if (urlBoard && urlQualification) {
+      const recent = parseRecent(getRecentSnapshot());
+      if (recent[urlBoard] !== urlQualification) {
+        writeStorage(
+          RECENT_QUALIFICATIONS_KEY,
+          JSON.stringify({ ...recent, [urlBoard]: urlQualification }),
+        );
+      }
+    }
+  }, [urlBoard, urlQualification]);
 
   const setBoardSlug = useCallback((slug: BoardSlug) => {
-    try {
-      window.localStorage.setItem(BOARD_STORAGE_KEY, slug);
-    } catch {
-      // Non-fatal in storage-restricted modes
-    }
-    window.dispatchEvent(new Event(BOARD_EVENT));
+    writeStorage(BOARD_STORAGE_KEY, slug);
   }, []);
+
+  const switchBoard = useCallback(
+    (slug: BoardSlug) => {
+      writeStorage(BOARD_STORAGE_KEY, slug);
+      if (!urlBoard || slug === urlBoard) return;
+      // Keep the qualification when the new board offers one with the same slug (e.g. GCSE).
+      const sameQualification = urlQualification ? getQualification(slug, urlQualification) : null;
+      router.push(
+        sameQualification
+          ? routes.qualification(slug, sameQualification.slug)
+          : routes.board(slug),
+      );
+    },
+    [router, urlBoard, urlQualification],
+  );
 
   const board = useMemo(() => getBoardBySlug(boardSlug), [boardSlug]);
 
   const value = useMemo(
-    () => ({ board, boardSlug, hasExplicitSelection, setBoardSlug }),
-    [board, boardSlug, hasExplicitSelection, setBoardSlug],
+    () => ({
+      board,
+      boardSlug,
+      hasExplicitSelection,
+      isBoardRoute: urlBoard !== null,
+      setBoardSlug,
+      switchBoard,
+    }),
+    [board, boardSlug, hasExplicitSelection, urlBoard, setBoardSlug, switchBoard],
   );
 
   return <BoardContext.Provider value={value}>{children}</BoardContext.Provider>;
@@ -88,4 +189,51 @@ export function useBoard(): BoardContextValue {
     throw new Error("useBoard must be used within BoardProvider");
   }
   return ctx;
+}
+
+/** The qualification a student last browsed on this board, if any. */
+export function useRecentQualification(board: BoardSlug): string | null {
+  const raw = useSyncExternalStore(subscribeStorage, getRecentSnapshot, getServerSnapshot);
+  return useMemo(() => parseRecent(raw)[board] ?? null, [raw, board]);
+}
+
+/**
+ * Where "Past papers" takes a student: straight to the qualification they last browsed on their
+ * board, or to the board's qualification list, so nobody picks the same level twice.
+ */
+export function useBoardHomeHref(): string {
+  const { boardSlug } = useBoard();
+  const recent = useRecentQualification(boardSlug);
+  return recent ? routes.qualification(boardSlug, recent) : routes.board(boardSlug);
+}
+
+/**
+ * Selection state for a board picker. Off board routes, arrow keys select immediately (the
+ * homepage and header simply remember the board). On board routes a selection navigates, so
+ * arrows only move a pending choice and click or Enter commits it.
+ */
+export function useBoardPicker(onCommit?: (slug: BoardSlug) => void) {
+  const { boardSlug, isBoardRoute, setBoardSlug, switchBoard } = useBoard();
+  const [pending, setPending] = useState<BoardSlug | null>(null);
+
+  const preview = useCallback(
+    (slug: BoardSlug) => {
+      if (isBoardRoute) setPending(slug);
+      else setBoardSlug(slug);
+    },
+    [isBoardRoute, setBoardSlug],
+  );
+
+  const commit = useCallback(
+    (slug: BoardSlug) => {
+      setPending(null);
+      switchBoard(slug);
+      onCommit?.(slug);
+    },
+    [switchBoard, onCommit],
+  );
+
+  const reset = useCallback(() => setPending(null), []);
+
+  return { selected: pending ?? boardSlug, preview, commit, reset };
 }

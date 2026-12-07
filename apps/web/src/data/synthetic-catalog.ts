@@ -1,4 +1,6 @@
-import type { BoardSlug } from "./boards";
+import { routes } from "@/lib/routes";
+import { EXAM_BOARDS, type BoardSlug } from "./boards";
+import { getBoardTerms, getQualifications, getSubjects } from "./curriculum";
 
 export type SearchItemKind =
   | "board"
@@ -61,215 +63,70 @@ export interface SyntheticProductCategory {
 }
 
 /**
- * Strictly synthetic preview catalog for Phase 1A.1 frontend-only search & UI demos.
+ * Board, qualification and subject results are generated from the curriculum fixtures, so search
+ * and the discovery pages always agree on names, codes and URLs.
+ */
+function buildDiscoveryItems(): SearchableItem[] {
+  const items: SearchableItem[] = [];
+  for (const board of EXAM_BOARDS) {
+    const terms = getBoardTerms(board.slug);
+    const qualifications = getQualifications(board.slug);
+    items.push({
+      id: `board-${board.slug}`,
+      kind: "board",
+      title: terms.displayName,
+      subtitle: qualifications.map((q) => q.name).join(" · "),
+      boardSlug: board.slug,
+      boardCode: board.code,
+      href: routes.board(board.slug),
+      accessLabel: "Board hub",
+      keywords: [...terms.keywords, ...qualifications.map((q) => q.name), "exam board"],
+    });
+
+    for (const qualification of qualifications) {
+      const subjects = getSubjects(board.slug, qualification.slug);
+      items.push({
+        id: `qual-${board.slug}-${qualification.slug}`,
+        kind: "qualification",
+        title: `${board.code} ${qualification.name}`,
+        subtitle: `${subjects.length} sample subjects`,
+        boardSlug: board.slug,
+        boardCode: board.code,
+        qualification: qualification.name,
+        href: routes.qualification(board.slug, qualification.slug),
+        accessLabel: "Free preview",
+        keywords: [...terms.keywords, qualification.name, terms.qualificationTerm],
+      });
+
+      for (const subject of subjects) {
+        const code = subject.code && terms.codeTerm ? `${terms.codeTerm} ${subject.code}` : null;
+        items.push({
+          id: `subj-${board.slug}-${subject.slug}`,
+          kind: "subject",
+          title: subject.name,
+          subtitle: [`${board.code} ${qualification.name}`, code, subject.tiers]
+            .filter(Boolean)
+            .join(" · "),
+          boardSlug: board.slug,
+          boardCode: board.code,
+          qualification: qualification.name,
+          ...(subject.code ? { syllabusCode: subject.code } : {}),
+          ...(subject.aliasCodes ? { aliasCodes: subject.aliasCodes } : {}),
+          href: routes.subject(board.slug, qualification.slug, subject.slug),
+          accessLabel: "Free preview",
+          keywords: [...terms.keywords, subject.name, subject.tiers ?? "", "subject"].filter(Boolean),
+        });
+      }
+    }
+  }
+  return items;
+}
+
+/**
+ * Strictly synthetic preview catalog for frontend-only search and UI demos.
  * Does not represent verified launch inventory, approved pricing or live content rights.
  */
-export const SYNTHETIC_SEARCH_ITEMS: readonly SearchableItem[] = [
-  // Boards
-  {
-    id: "board-caie",
-    kind: "board",
-    title: "Cambridge International (CAIE)",
-    subtitle: "IGCSE · O Level · AS & A Level · Pre-U",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    href: "/preview/boards/caie",
-    accessLabel: "Board hub",
-    keywords: ["cambridge", "caie", "cie", "igcse", "o level", "a level"],
-  },
-  {
-    id: "board-edexcel",
-    kind: "board",
-    title: "Pearson Edexcel",
-    subtitle: "GCSE · International GCSE · A Level · IAL",
-    boardSlug: "edexcel",
-    boardCode: "Edexcel",
-    href: "/preview/boards/edexcel",
-    accessLabel: "Board hub",
-    keywords: ["pearson", "edexcel", "ial", "igcse", "gcse"],
-  },
-  {
-    id: "board-aqa",
-    kind: "board",
-    title: "AQA",
-    subtitle: "GCSE · AS & A Level",
-    boardSlug: "aqa",
-    boardCode: "AQA",
-    href: "/preview/boards/aqa",
-    accessLabel: "Board hub",
-    keywords: ["aqa", "gcse", "a level"],
-  },
-  {
-    id: "board-ib",
-    kind: "board",
-    title: "International Baccalaureate (IB)",
-    subtitle: "Diploma Programme (SL / HL) · MYP",
-    boardSlug: "ib",
-    boardCode: "IB",
-    href: "/preview/boards/ib",
-    accessLabel: "Board hub",
-    keywords: ["ib", "diploma", "sl", "hl", "myp"],
-  },
-
-  // Qualifications
-  {
-    id: "qual-caie-igcse",
-    kind: "qualification",
-    title: "CAIE IGCSE",
-    subtitle: "Subject directory, yearly past papers & syllabuses",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "IGCSE",
-    href: "/preview/boards/caie/igcse",
-    accessLabel: "Free preview",
-    keywords: ["igcse", "caie", "cambridge", "qualification"],
-  },
-  {
-    id: "qual-caie-alevel",
-    kind: "qualification",
-    title: "CAIE AS & A Level",
-    subtitle: "Subject directory, yearly past papers & syllabuses",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "AS & A Level",
-    href: "/preview/boards/caie/as-and-a-level",
-    accessLabel: "Free preview",
-    keywords: ["as", "a level", "caie", "cambridge", "qualification"],
-  },
-  {
-    id: "qual-edexcel-igcse",
-    kind: "qualification",
-    title: "Edexcel International GCSE",
-    subtitle: "Candidate board subject & paper structure preview",
-    boardSlug: "edexcel",
-    boardCode: "Edexcel",
-    qualification: "International GCSE",
-    href: "/preview/boards/edexcel/international-gcse",
-    accessLabel: "Free preview",
-    keywords: ["edexcel", "international gcse", "igcse", "pearson"],
-  },
-  {
-    id: "qual-sqa-higher",
-    kind: "qualification",
-    title: "SQA Higher",
-    subtitle: "Candidate Scottish qualification structure preview",
-    boardSlug: "sqa",
-    boardCode: "SQA",
-    qualification: "Higher",
-    href: "/preview/boards/sqa/higher",
-    accessLabel: "Free preview",
-    keywords: ["sqa", "higher", "scotland", "national 5"],
-  },
-
-  // Subjects & Syllabus Codes
-  {
-    id: "subj-caie-bio-0610",
-    kind: "subject",
-    title: "Biology",
-    subtitle: "CAIE IGCSE · Syllabus 0610 (9-1 alias: 0970)",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "IGCSE",
-    syllabusCode: "0610",
-    aliasCodes: ["0970"],
-    href: "/preview/boards/caie/igcse/biology-0610",
-    accessLabel: "Free preview",
-    keywords: ["biology", "0610", "0970", "igcse", "caie", "science"],
-  },
-  {
-    id: "subj-caie-math-0580",
-    kind: "subject",
-    title: "Mathematics",
-    subtitle: "CAIE IGCSE · Syllabus 0580 (Core & Extended · 0980)",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "IGCSE",
-    syllabusCode: "0580",
-    aliasCodes: ["0980"],
-    href: "/preview/boards/caie/igcse/mathematics-0580",
-    accessLabel: "Free preview",
-    keywords: ["mathematics", "maths", "0580", "0980", "extended", "core", "igcse"],
-  },
-  {
-    id: "subj-caie-phys-0625",
-    kind: "subject",
-    title: "Physics",
-    subtitle: "CAIE IGCSE · Syllabus 0625 (9-1 alias: 0972)",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "IGCSE",
-    syllabusCode: "0625",
-    aliasCodes: ["0972"],
-    href: "/preview/boards/caie/igcse/physics-0625",
-    accessLabel: "Free preview",
-    keywords: ["physics", "0625", "0972", "igcse", "caie"],
-  },
-  {
-    id: "subj-caie-math-9709",
-    kind: "subject",
-    title: "Mathematics",
-    subtitle: "CAIE AS & A Level · Syllabus 9709 (Pure, Mechanics, Stats)",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "AS & A Level",
-    syllabusCode: "9709",
-    href: "/preview/boards/caie/as-and-a-level/mathematics-9709",
-    accessLabel: "Free preview",
-    keywords: ["mathematics", "maths", "9709", "pure 1", "mechanics", "a level"],
-  },
-  {
-    id: "subj-edexcel-bio-4bi1",
-    kind: "subject",
-    title: "Biology",
-    subtitle: "Pearson Edexcel International GCSE · Spec 4BI1",
-    boardSlug: "edexcel",
-    boardCode: "Edexcel",
-    qualification: "International GCSE",
-    syllabusCode: "4BI1",
-    href: "/preview/boards/edexcel/international-gcse/biology-4bi1",
-    accessLabel: "Free preview",
-    keywords: ["biology", "4bi1", "edexcel", "pearson", "igcse"],
-  },
-  {
-    id: "subj-aqa-bio-8461",
-    kind: "subject",
-    title: "Biology",
-    subtitle: "AQA GCSE · Specification 8461 (Foundation & Higher)",
-    boardSlug: "aqa",
-    boardCode: "AQA",
-    qualification: "GCSE",
-    syllabusCode: "8461",
-    href: "/preview/boards/aqa/gcse/biology-8461",
-    accessLabel: "Free preview",
-    keywords: ["biology", "8461", "aqa", "gcse"],
-  },
-  {
-    id: "subj-ocr-cs-h446",
-    kind: "subject",
-    title: "Computer Science",
-    subtitle: "OCR A Level · Specification H446",
-    boardSlug: "ocr",
-    boardCode: "OCR",
-    qualification: "AS & A Level",
-    syllabusCode: "H446",
-    href: "/preview/boards/ocr/a-level/computer-science-h446",
-    accessLabel: "Free preview",
-    keywords: ["computer science", "h446", "ocr", "a level"],
-  },
-  {
-    id: "subj-ib-math-aa",
-    kind: "subject",
-    title: "Mathematics: Analysis & Approaches",
-    subtitle: "IB Diploma Programme · SL & HL",
-    boardSlug: "ib",
-    boardCode: "IB",
-    qualification: "Diploma Programme",
-    syllabusCode: "AA HL",
-    href: "/preview/boards/ib/dp/mathematics-aa",
-    accessLabel: "Free preview",
-    keywords: ["ib", "mathematics", "analysis", "approaches", "aa", "hl", "sl"],
-  },
-
+const CONTENT_ITEMS: readonly SearchableItem[] = [
   // Paper Identifiers
   {
     id: "paper-0610-11-mj26",
@@ -420,7 +277,12 @@ export const SYNTHETIC_SEARCH_ITEMS: readonly SearchableItem[] = [
     accessLabel: "Course preview",
     keywords: ["crash course", "edexcel", "4bi1", "biology", "revision"],
   },
-] as const;
+];
+
+export const SYNTHETIC_SEARCH_ITEMS: readonly SearchableItem[] = [
+  ...buildDiscoveryItems(),
+  ...CONTENT_ITEMS,
+];
 
 export const SYNTHETIC_PAPER_ROWS: readonly SyntheticPaperRow[] = [
   {

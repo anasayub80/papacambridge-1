@@ -1,6 +1,6 @@
 "use client";
 
-import { useBoard } from "@/context/board-provider";
+import { useBoard, useBoardHomeHref, useBoardPicker } from "@/context/board-provider";
 import { useCart } from "@/context/cart-provider";
 import { useTheme } from "@/context/theme-provider";
 import { BOARD_SLUGS, EXAM_BOARDS } from "@/data/boards";
@@ -35,10 +35,19 @@ export function MobileNavDrawer({
   onOpenChange,
   onOpenSearch,
 }: MobileNavDrawerProps) {
-  const { board, boardSlug, setBoardSlug } = useBoard();
+  const { board, boardSlug, isBoardRoute } = useBoard();
+  const boardHomeHref = useBoardHomeHref();
   const { preference, setPreference } = useTheme();
   const { items, openCart } = useCart();
-  const radioProps = useRadioGroup({ values: BOARD_SLUGS, value: boardSlug, onChange: setBoardSlug });
+  // On board pages a switch navigates, so close the drawer once the choice is committed.
+  const picker = useBoardPicker(() => {
+    if (isBoardRoute) onOpenChange(false);
+  });
+  const radioProps = useRadioGroup({
+    values: BOARD_SLUGS,
+    value: picker.selected,
+    onChange: picker.preview,
+  });
 
   const close = () => onOpenChange(false);
 
@@ -94,7 +103,7 @@ export function MobileNavDrawer({
           </p>
           {[
             {
-              href: `/preview/boards/${boardSlug}/past-papers`,
+              href: boardHomeHref,
               label: "Past Papers",
               sub: "Yearly QP, MS, ER & Thresholds",
               Icon: FileText,
@@ -147,13 +156,13 @@ export function MobileNavDrawer({
           </div>
           <div role="radiogroup" aria-label="Exam board" className="grid grid-cols-2 gap-1.5">
             {EXAM_BOARDS.map((item) => {
-              const selected = item.slug === boardSlug;
+              const selected = item.slug === picker.selected;
               return (
                 <button
                   key={item.slug}
                   type="button"
                   {...radioProps(item.slug)}
-                  onClick={() => setBoardSlug(item.slug)}
+                  onClick={() => picker.commit(item.slug)}
                   className={cn(
                     "flex items-center justify-between rounded-[var(--radius-sm)] border px-2.5 py-2 text-[13px] font-medium cursor-pointer transition-colors",
                     selected

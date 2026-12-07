@@ -1,9 +1,10 @@
 "use client";
 
-import { useBoard } from "@/context/board-provider";
+import { useBoard, useBoardPicker } from "@/context/board-provider";
 import { BOARD_SLUGS, EXAM_BOARDS, type BoardSlug } from "@/data/boards";
 import { Badge, NavPopover, cn, useRadioGroup } from "@papacambridge/ui";
 import { ArrowRight, Check, ChevronDown } from "lucide-react";
+import { routes } from "@/lib/routes";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -24,29 +25,30 @@ export function BoardSelector({
   onBoardSelected,
   className,
 }: BoardSelectorProps) {
-  const { board, boardSlug, setBoardSlug } = useBoard();
+  const { board, boardSlug } = useBoard();
   const [open, setOpen] = useState(false);
-
-  const handleSelect = (slug: BoardSlug) => {
-    setBoardSlug(slug);
+  const picker = useBoardPicker((slug) => {
     onBoardSelected?.(slug);
     setOpen(false);
-  };
+  });
 
-  // Arrow keys move and select without closing; click, Enter or Space selects and closes.
+  // Arrow keys move the choice without closing (on board pages they only preview it, since a
+  // switch navigates); click, Enter or Space selects and closes.
   const radioProps = useRadioGroup({
     values: BOARD_SLUGS,
-    value: boardSlug,
-    onChange: (slug) => {
-      setBoardSlug(slug);
-      onBoardSelected?.(slug);
-    },
+    value: picker.selected,
+    onChange: picker.preview,
   });
+
+  const handleOpenChange = (next: boolean) => {
+    if (!next) picker.reset();
+    setOpen(next);
+  };
 
   return (
     <NavPopover
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpenChange}
       align={align}
       className="w-[340px] sm:w-[400px] p-2"
       trigger={
@@ -83,7 +85,7 @@ export function BoardSelector({
             Exam board context
           </p>
           <p className="text-[12px] text-muted mt-0.5">
-            Prototype candidate boards · Persists across pages
+            Candidate boards · Remembered on this device
           </p>
         </div>
         <Badge tone="accent">{board.code}</Badge>
@@ -91,13 +93,13 @@ export function BoardSelector({
 
       <div role="radiogroup" aria-label="Candidate exam boards" className="mt-1.5 grid grid-cols-1 gap-0.5">
         {EXAM_BOARDS.map((item) => {
-          const selected = item.slug === boardSlug;
+          const selected = item.slug === picker.selected;
           return (
             <button
               key={item.slug}
               type="button"
               {...radioProps(item.slug)}
-              onClick={() => handleSelect(item.slug)}
+              onClick={() => picker.commit(item.slug)}
               className={cn(
                 "w-full flex items-start justify-between gap-3 rounded-[var(--radius-sm)] px-2.5 py-1.5 text-left cursor-pointer",
                 "transition-colors duration-[var(--motion-fast)] ease-[var(--ease)]",
@@ -142,11 +144,11 @@ export function BoardSelector({
 
       <div className="mt-2 border-t border-border pt-2 px-1">
         <Link
-          href={`/preview/boards/${boardSlug}`}
-          onClick={() => setOpen(false)}
+          href={routes.board(boardSlug)}
+          onClick={() => handleOpenChange(false)}
           className="flex items-center justify-between rounded-[var(--radius-sm)] px-2 py-2 text-[13px] font-medium text-text hover:bg-hover transition-colors"
         >
-          <span>Continue to {board.code} board preview</span>
+          <span>Open {board.code} subjects</span>
           <ArrowRight className="h-4 w-4 text-accent-text" strokeWidth={1.8} aria-hidden="true" />
         </Link>
       </div>

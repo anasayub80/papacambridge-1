@@ -1,6 +1,7 @@
 "use client";
 
-import { useBoard } from "@/context/board-provider";
+import { useBoard, useBoardHomeHref } from "@/context/board-provider";
+import { routes } from "@/lib/routes";
 import { useTheme } from "@/context/theme-provider";
 import { BRAND_MANIFEST } from "@papacambridge/theme";
 import { BrandMark, ThemeSwitch } from "@papacambridge/ui";
@@ -8,13 +9,15 @@ import Link from "next/link";
 
 export function PublicFooter() {
   const { board, boardSlug } = useBoard();
+  const boardHomeHref = useBoardHomeHref();
   const { preference, setPreference } = useTheme();
 
   const columns = [
     {
       heading: "Resources",
       links: [
-        { label: `${board.code} Past Papers`, href: `/preview/boards/${boardSlug}/past-papers` },
+        { label: `${board.code} Past Papers`, href: boardHomeHref },
+        { label: "All Exam Boards", href: routes.boards() },
         { label: "Syllabuses", href: `/preview/boards/${boardSlug}/syllabuses` },
         { label: "Revision Notes", href: `/preview/boards/${boardSlug}/notes` },
         { label: "Exam Timetables", href: `/preview/boards/${boardSlug}/timetables` },

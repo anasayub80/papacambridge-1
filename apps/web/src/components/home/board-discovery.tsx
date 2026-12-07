@@ -2,16 +2,11 @@
 
 import { useBoard } from "@/context/board-provider";
 import { BOARD_SLUGS, EXAM_BOARDS } from "@/data/boards";
+import { getQualifications } from "@/data/curriculum";
+import { routes } from "@/lib/routes";
 import { cn, useRadioGroup } from "@papacambridge/ui";
 import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
-
-function slugifyQualification(label: string): string {
-  return label
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
 
 /**
  * Board picker directly under the hero search (concept 02 layout, left-aligned on desktop
@@ -83,17 +78,17 @@ export function BoardDiscoverySection() {
         {/* Level shortcuts for the active board */}
         <div className="mt-4 flex flex-wrap items-center gap-2 sm:justify-center lg:justify-start">
           <span className="text-[12px] font-medium text-muted">{board.code} levels:</span>
-          {board.qualifications.map((qual) => (
+          {getQualifications(boardSlug).map((qual) => (
             <Link
-              key={qual}
-              href={`/preview/boards/${boardSlug}/${slugifyQualification(qual)}`}
+              key={qual.slug}
+              href={routes.qualification(boardSlug, qual.slug)}
               className="inline-flex h-8 items-center rounded-[var(--radius-pill)] border border-border bg-surface px-3 text-[12px] font-medium text-text hover:border-border-strong hover:bg-hover transition-colors"
             >
-              {qual}
+              {qual.name}
             </Link>
           ))}
           <Link
-            href={`/preview/boards/${boardSlug}`}
+            href={routes.board(boardSlug)}
             className="inline-flex h-8 items-center gap-1 px-1 text-[12px] font-semibold text-accent-text underline-offset-4 hover:underline"
           >
             <span>Open {board.code} hub</span>

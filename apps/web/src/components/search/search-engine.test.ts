@@ -7,7 +7,15 @@ describe("runSyntheticSearch", () => {
     expect(byPrimary[0]?.syllabusCode).toBe("0610");
 
     const byAlias = runSyntheticSearch({ query: "0970" });
-    expect(byAlias[0]?.id).toBe("subj-caie-bio-0610");
+    expect(byAlias[0]?.id).toBe("subj-caie-biology-0610");
+  });
+
+  it("puts the subject first for a bare syllabus code", () => {
+    for (const code of ["0610", "9709", "4BI1", "8461"]) {
+      const [first] = runSyntheticSearch({ query: code });
+      expect(first?.kind).toBe("subject");
+      expect(first?.syllabusCode).toBe(code);
+    }
   });
 
   it("matches paper identifiers across slash and underscore notations", () => {

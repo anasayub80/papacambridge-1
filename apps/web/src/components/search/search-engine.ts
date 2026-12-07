@@ -57,10 +57,12 @@ function scoreItem(
   ].join(" ");
   const compactHaystack = compactCode(haystack);
 
-  // Exact matches on syllabus code or paper identifier score highest
-  if (normCode && normCode === normQuery) score += 120;
-  if (normAliases.includes(normQuery)) score += 115;
-  if (compactPaper && compactQuery.length >= 4 && compactPaper.includes(compactQuery)) {
+  // Exact matches on syllabus code or paper identifier score highest. A bare syllabus code
+  // means the subject (the way into its papers); a longer paper ID means that paper.
+  const exactCode = Boolean(normCode) && normCode === normQuery;
+  if (exactCode) score += item.kind === "subject" ? 170 : 120;
+  if (normAliases.includes(normQuery)) score += item.kind === "subject" ? 165 : 115;
+  if (compactPaper && compactQuery.length >= 4 && compactPaper.includes(compactQuery) && !exactCode) {
     score += 130;
   }
   if (normTitle === normQuery) score += 100;

@@ -1,0 +1,286 @@
+import { SubjectDirectory, scoreSubject } from "@/components/discovery/subject-directory";
+import { BoardSelector } from "@/components/header/board-selector";
+import { PublicHeader } from "@/components/header/public-header";
+import { AppProviders } from "@/components/providers";
+import { GlobalSearchModal } from "@/components/search/global-search";
+import { SearchResults } from "@/components/search/search-results";
+import { useBoard } from "@/context/board-provider";
+import { BOARD_STORAGE_KEY } from "@/data/boards";
+import { getSubject, getSubjects } from "@/data/curriculum";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const nav = vi.hoisted(() => ({
+  push: vi.fn(),
+  params: {} as Record<string, string>,
+  search: new URLSearchParams(),
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: nav.push, replace: vi.fn() }),
+  useParams: () => nav.params,
+  useSearchParams: () => nav.search,
+}));
+
+beforeEach(() => {
+  nav.push.mockClear();
+  nav.params = {};
+  nav.search = new URLSearchParams();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  window.history.replaceState(null, "", "/");
+});
+
+const RECENT_KEY = "pc_recent_qualifications";
+
+function renderDirectory(board: "caie" | "sqa" = "caie", qualification = "igcse") {
+  return render(
+    <SubjectDirectory
+      board={board}
+      qualificationSlug={qualification}
+      qualificationName={qualification === "igcse" ? "IGCSE" : "Higher"}
+      codeTerm={board === "caie" ? "Syllabus code" : undefined}
+      subjects={getSubjects(board, qualification)}
+    />,
+  );
+}
+
+function subjectNames(): string[] {
+  return screen
+    .queryAllByRole("link")
+    .map((link) => link.querySelector("span span")?.textContent ?? "")
+    .filter(Boolean);
+}
+
+describe("subject directory search and filters", () => {
+  it("ranks an exact code above a prefix and a name match", () => {
+    const biology = getSubject("caie", "igcse", "biology-0610");
+    expect(biology).toBeDefined();
+    if (!biology) return;
+    expect(scoreSubject(biology, "0610")).toBeGreaterThan(scoreSubject(biology, "061"));
+    expect(scoreSubject(biology, "061")).toBeGreaterThan(scoreSubject(biology, "bio"));
+    expect(scoreSubject(biology, "0970")).toBe(100);
+    expect(scoreSubject(biology, "chemistry")).toBe(0);
+  });
+
+  it("finds subjects by name, code, 9–1 alias and common short forms", () => {
+    renderDirectory();
+    const input = screen.getByLabelText("Search IGCSE subjects");
+
+    fireEvent.change(input, { target: { value: "bio" } });
+    expect(subjectNames()).toEqual(["Biology"]);
+    expect(screen.getByText("1 of 17 subjects")).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: "0972" } });
+    expect(subjectNames()).toEqual(["Physics"]);
+
+    fireEvent.change(input, { target: { value: "maths" } });
+    expect(subjectNames()).toEqual(["Mathematics", "Additional Mathematics"]);
+  });
+
+  it("filters by subject group and offers a clear way out of an empty result", () => {
+    renderDirectory();
+    const groups = screen.getByRole("radiogroup", { name: "Subject group" });
+    fireEvent.click(within(groups).getByRole("radio", { name: "Sciences" }));
+    expect(subjectNames()).toEqual([
+      "Biology",
+      "Chemistry",
+      "Physics",
+      "Combined Science",
+      "Co-ordinated Sciences",
+    ]);
+
+    fireEvent.change(screen.getByLabelText("Search IGCSE subjects"), { target: { value: "zzqq" } });
+    expect(screen.getByText("No IGCSE subjects match “zzqq”")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Search all boards" })).toHaveAttribute(
+      "href",
+      "/search?q=zzqq",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Show all subjects" }));
+    expect(subjectNames()).toHaveLength(17);
+    expect(within(groups).getByRole("radio", { name: "All" })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("hides group filters for short lists and works without codes", () => {
+    const subjects = getSubjects("sqa", "higher");
+    expect(subjects.length).toBeLessThan(9);
+    renderDirectory("sqa", "higher");
+    expect(screen.queryByRole("radiogroup")).toBeNull();
+    expect(screen.getByLabelText("Search Higher subjects")).toHaveAttribute(
+      "placeholder",
+      expect.stringMatching(/^e\.g\. [A-Z][a-z]+$/),
+    );
+  });
+
+  it("opens the best match on Enter and keeps the search in the URL", () => {
+    vi.useFakeTimers();
+    renderDirectory();
+    const input = screen.getByLabelText("Search IGCSE subjects");
+    fireEvent.change(input, { target: { value: "0610" } });
+    fireEvent.submit(input.closest("form") as HTMLFormElement);
+    expect(nav.push).toHaveBeenCalledWith("/boards/caie/igcse/biology-0610");
+
+    act(() => vi.advanceTimersByTime(300));
+    expect(new URLSearchParams(window.location.search).get("q")).toBe("0610");
+  });
+
+  it("restores a search and group from the URL", () => {
+    render(
+      <SubjectDirectory
+        board="caie"
+        qualificationSlug="igcse"
+        qualificationName="IGCSE"
+        codeTerm="Syllabus code"
+        subjects={getSubjects("caie", "igcse")}
+        initialQuery="ch"
+        initialGroup="sciences"
+      />,
+    );
+    expect(screen.getByLabelText("Search IGCSE subjects")).toHaveValue("ch");
+    expect(subjectNames()).toEqual(["Chemistry"]);
+  });
+});
+
+function BoardProbe() {
+  const { boardSlug, isBoardRoute, switchBoard } = useBoard();
+  return (
+    <div>
+      <p data-testid="board">{`${boardSlug}:${isBoardRoute ? "route" : "stored"}`}</p>
+      <button type="button" onClick={() => switchBoard("aqa")}>to aqa</button>
+      <button type="button" onClick={() => switchBoard("ib")}>to ib</button>
+    </div>
+  );
+}
+
+describe("board context from the URL", () => {
+  it("lets the URL decide the board and remembers it with the qualification", async () => {
+    window.localStorage.setItem(BOARD_STORAGE_KEY, "caie");
+    nav.params = { board: "edexcel", qualification: "gcse" };
+    render(
+      <AppProviders>
+        <BoardProbe />
+      </AppProviders>,
+    );
+    expect(screen.getByTestId("board")).toHaveTextContent("edexcel:route");
+    await waitFor(() => expect(window.localStorage.getItem(BOARD_STORAGE_KEY)).toBe("edexcel"));
+    expect(JSON.parse(window.localStorage.getItem(RECENT_KEY) ?? "{}")).toEqual({ edexcel: "gcse" });
+  });
+
+  it("switching board keeps the qualification when the new board has it", () => {
+    nav.params = { board: "edexcel", qualification: "gcse" };
+    render(
+      <AppProviders>
+        <BoardProbe />
+      </AppProviders>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "to aqa" }));
+    expect(nav.push).toHaveBeenLastCalledWith("/boards/aqa/gcse");
+    fireEvent.click(screen.getByRole("button", { name: "to ib" }));
+    expect(nav.push).toHaveBeenLastCalledWith("/boards/ib");
+  });
+
+  it("off board pages, switching only remembers the board", () => {
+    render(
+      <AppProviders>
+        <BoardProbe />
+      </AppProviders>,
+    );
+    expect(screen.getByTestId("board")).toHaveTextContent("caie:stored");
+    fireEvent.click(screen.getByRole("button", { name: "to aqa" }));
+    expect(nav.push).not.toHaveBeenCalled();
+    expect(screen.getByTestId("board")).toHaveTextContent("aqa:stored");
+  });
+
+  it("on board pages, arrow keys in the header picker preview and Enter commits", async () => {
+    nav.params = { board: "caie", qualification: "as-a-level" };
+    render(
+      <AppProviders>
+        <BoardSelector />
+      </AppProviders>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Select exam board/ }));
+    const group = await screen.findByRole("radiogroup", { name: "Candidate exam boards" });
+    const caie = within(group).getByRole("radio", { name: /CAIE/ });
+    fireEvent.keyDown(caie, { key: "ArrowDown" });
+
+    const edexcel = within(group).getByRole("radio", { name: /Edexcel/ });
+    expect(edexcel).toHaveAttribute("aria-checked", "true");
+    expect(nav.push).not.toHaveBeenCalled();
+
+    fireEvent.click(edexcel);
+    // Edexcel has no "as-a-level" qualification, so the switch lands on its board page.
+    expect(nav.push).toHaveBeenCalledWith("/boards/edexcel");
+  });
+
+  it("sends Past Papers straight to the last qualification on the board", () => {
+    window.localStorage.setItem(BOARD_STORAGE_KEY, "aqa");
+    window.localStorage.setItem(RECENT_KEY, JSON.stringify({ aqa: "as-a-level", caie: "igcse" }));
+    render(
+      <AppProviders>
+        <PublicHeader />
+      </AppProviders>,
+    );
+    expect(screen.getByRole("link", { name: "Past Papers" })).toHaveAttribute(
+      "href",
+      "/boards/aqa/as-a-level",
+    );
+  });
+});
+
+describe("search results page", () => {
+  function renderSearch(query: string) {
+    nav.search = new URLSearchParams(query);
+    return render(
+      <AppProviders>
+        <SearchResults />
+      </AppProviders>,
+    );
+  }
+
+  it("shows results from the URL query with counts per type", () => {
+    renderSearch("q=0580");
+    const input = screen.getByLabelText("Search boards, subjects, codes, papers and courses");
+    expect(input).toHaveValue("0580");
+    const types = screen.getByRole("radiogroup", { name: "Result type" });
+    fireEvent.click(within(types).getByRole("radio", { name: /Courses/ }));
+    const rows = within(screen.getByRole("list", { name: "Results" })).getAllByRole("link");
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) expect(row.getAttribute("href")).toMatch(/^\/preview\/courses\//);
+  });
+
+  it("keeps a board scope from a board page", () => {
+    renderSearch("q=Biology&board=edexcel");
+    expect(screen.getByRole("checkbox", { name: "Only Edexcel" })).toBeChecked();
+    const rows = within(screen.getByRole("list", { name: "Results" })).getAllByRole("link");
+    for (const row of rows) expect(row).toHaveTextContent("Edexcel");
+  });
+
+  it("offers examples with no query and a way back with no results", () => {
+    renderSearch("");
+    fireEvent.click(screen.getByRole("button", { name: "Edexcel 4BI1" }));
+    expect(screen.getByLabelText("Search boards, subjects, codes, papers and courses")).toHaveValue(
+      "Edexcel 4BI1",
+    );
+
+    fireEvent.change(screen.getByLabelText("Search boards, subjects, codes, papers and courses"), {
+      target: { value: "zzqqxx" },
+    });
+    expect(screen.getByText("No results for “zzqqxx”")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Browse exam boards" })).toHaveAttribute("href", "/boards");
+  });
+
+  it("links the search dialog to the full results page with its filters", () => {
+    render(
+      <AppProviders>
+        <GlobalSearchModal open onOpenChange={() => {}} initialQuery="Biology" />
+      </AppProviders>,
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "Subjects" }));
+    expect(screen.getByRole("link", { name: "See all results" })).toHaveAttribute(
+      "href",
+      "/search?q=Biology&type=subject",
+    );
+  });
+});

@@ -130,12 +130,15 @@ export function HeroSection() {
                 }}
                 className={cn(
                   "flex flex-col gap-2 sm:flex-row sm:items-center sm:rounded-[var(--radius-lg)] sm:border sm:bg-surface sm:p-1.5 sm:shadow-[var(--shadow-elevated)] transition-[border-color] duration-[var(--motion-fast)]",
+                  // The input drops its own outline, so the bordered field carries the focus ring.
+                  "sm:has-[input:focus-visible]:outline-2 sm:has-[input:focus-visible]:outline-offset-2 sm:has-[input:focus-visible]:outline-[var(--focus)]",
                   fieldBorder,
                 )}
               >
                 <div
                   className={cn(
                     "flex min-w-0 flex-1 items-center gap-2 rounded-[var(--radius-lg)] border bg-surface p-1 transition-[border-color] duration-[var(--motion-fast)] sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0",
+                    "max-sm:has-[input:focus-visible]:outline-2 max-sm:has-[input:focus-visible]:outline-offset-2 max-sm:has-[input:focus-visible]:outline-[var(--focus)]",
                     fieldBorder,
                   )}
                 >

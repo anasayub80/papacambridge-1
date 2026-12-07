@@ -1,6 +1,6 @@
 "use client";
 
-import { useBoard } from "@/context/board-provider";
+import { useBoard, useBoardHomeHref } from "@/context/board-provider";
 import { useCart } from "@/context/cart-provider";
 import { useSearch } from "@/context/search-provider";
 import { useTheme } from "@/context/theme-provider";
@@ -27,7 +27,8 @@ import { CartDrawer } from "./cart-drawer";
 import { MobileNavDrawer } from "./mobile-nav-drawer";
 
 export function PublicHeader() {
-  const { board, boardSlug } = useBoard();
+  const { board, boardSlug, isBoardRoute } = useBoard();
+  const boardHomeHref = useBoardHomeHref();
   const { preference, setPreference } = useTheme();
   const { items, openCart } = useCart();
   const { isOpen: searchOpen, initialQuery, openSearch, setSearchOpen } = useSearch();
@@ -73,8 +74,12 @@ export function PublicHeader() {
             className="hidden lg:flex items-center gap-0.5"
           >
             <Link
-              href={`/preview/boards/${boardSlug}/past-papers`}
-              className="inline-flex h-9 items-center rounded-[var(--radius-sm)] px-3 text-[14px] font-medium text-text-secondary hover:bg-hover hover:text-text transition-colors"
+              href={boardHomeHref}
+              aria-current={isBoardRoute ? "page" : undefined}
+              className={cn(
+                "inline-flex h-9 items-center rounded-[var(--radius-sm)] px-3 text-[14px] font-medium hover:bg-hover hover:text-text transition-colors",
+                isBoardRoute ? "text-text" : "text-text-secondary",
+              )}
             >
               Past Papers
             </Link>

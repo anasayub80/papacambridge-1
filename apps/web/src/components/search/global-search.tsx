@@ -1,8 +1,9 @@
 "use client";
 
 import { useBoard } from "@/context/board-provider";
-import type { SearchItemKind, SearchableItem } from "@/data/synthetic-catalog";
+import type { SearchableItem } from "@/data/synthetic-catalog";
 import { SHOW_PROTOTYPE_QA_CONTROLS } from "@/lib/prototype-qa";
+import { routes } from "@/lib/routes";
 import {
   Badge,
   EmptyState,
@@ -12,57 +13,18 @@ import {
   cn,
   useRadioGroup,
 } from "@papacambridge/ui";
-import {
-  ArrowRight,
-  BookOpen,
-  FileText,
-  GraduationCap,
-  Layers,
-  Library,
-  Search,
-  X,
-} from "lucide-react";
+import { ArrowRight, Search, X } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { runSyntheticSearch } from "./search-engine";
-
-type SearchFilterKind = SearchItemKind | "all";
-
-const FILTER_KINDS: ReadonlyArray<{ id: SearchFilterKind; label: string }> = [
-  { id: "all", label: "All" },
-  { id: "paper", label: "Papers" },
-  { id: "subject", label: "Subjects" },
-  { id: "course", label: "Courses" },
-  { id: "resource", label: "Resources" },
-  { id: "board", label: "Boards" },
-];
-
-const FILTER_KIND_IDS = FILTER_KINDS.map((item) => item.id);
-
-const QUICK_EXAMPLES = [
-  "0610",
-  "0580/42/M/J/26",
-  "9709",
-  "Edexcel 4BI1",
-  "Crash Course",
-  "AQA Biology",
-] as const;
-
-function KindIcon({ kind }: { kind: SearchItemKind }) {
-  const cls = "h-[18px] w-[18px] shrink-0 text-muted";
-  switch (kind) {
-    case "paper":
-      return <FileText className={cls} strokeWidth={1.75} aria-hidden="true" />;
-    case "subject":
-      return <BookOpen className={cls} strokeWidth={1.75} aria-hidden="true" />;
-    case "course":
-      return <GraduationCap className={cls} strokeWidth={1.75} aria-hidden="true" />;
-    case "resource":
-      return <Library className={cls} strokeWidth={1.75} aria-hidden="true" />;
-    default:
-      return <Layers className={cls} strokeWidth={1.75} aria-hidden="true" />;
-  }
-}
+import {
+  FILTER_KINDS,
+  FILTER_KIND_IDS,
+  KindIcon,
+  QUICK_EXAMPLES,
+  type SearchFilterKind,
+} from "./search-shared";
 
 export interface GlobalSearchModalProps {
   open: boolean;
@@ -362,7 +324,21 @@ function GlobalSearchContent({
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-sidebar px-4 py-2 text-[12px] text-muted">
         <div className="flex items-center gap-3">
           <span className="hidden sm:inline">↑↓ Navigate · Enter Open · Esc Close</span>
-          <span className="sm:hidden">Synthetic search preview</span>
+          {query.trim() ? (
+            <Link
+              href={routes.search(query, {
+                type: kind,
+                board: boardOnly ? boardSlug : undefined,
+              })}
+              onClick={onClose}
+              className="inline-flex min-h-8 items-center gap-1 font-semibold text-accent-text underline-offset-4 hover:underline"
+            >
+              <span>See all results</span>
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.9} aria-hidden="true" />
+            </Link>
+          ) : (
+            <span className="sm:hidden">Synthetic search preview</span>
+          )}
         </div>
         {SHOW_PROTOTYPE_QA_CONTROLS ? (
           <div className="flex items-center gap-2">
