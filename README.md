@@ -9,12 +9,15 @@ A greenfield, vendor-neutral planning kit adapted from the existing project's de
 3. Resolve Phase 0; approve a UI-only prototype or the next phase as appropriate. Record actual decisions in the canonical documents and progress in `docs/STATUS.md`.
 4. Once stack is approved, create only required workspace folders described in `docs/BLUEPRINT.md`. Add real package scripts, `.env.example`, local setup, tests and CI. Do not invent commands that are not present.
 
+For a new ChatGPT Project, copy [CHATGPT_PROJECT_INSTRUCTIONS.md](CHATGPT_PROJECT_INSTRUCTIONS.md) into its project instructions and connect this GitHub repository.
+
 ## Documentation tree
 
 ```text
 AGENTS.md
 CLAUDE.md
 GEMINI.md
+CHATGPT_PROJECT_INSTRUCTIONS.md
 README.md
 .github/copilot-instructions.md
 docs/
