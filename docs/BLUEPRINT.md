@@ -1,20 +1,20 @@
 # Technical blueprint — proposed architecture
 
-Status: greenfield architecture recommendation, not implemented. Validate stack, data residency, tenancy and scale with the owner before binding infrastructure. Avoid coupling to any existing product's production account, database or secrets.
+Status: greenfield architecture recommendation, not implemented. Owner requires latest stable, fast technology and excludes Flutter. Next.js web-first is the recommended baseline pending compatibility review. Validate stack, data residency, tenancy and scale with the owner before binding infrastructure. Avoid coupling to any existing product's production account, database or secrets.
 
 ## 1. Architecture principles and topology
 
 Start with a modular monolith and shared packages. Separate UI, business rules, persistence and provider integrations; use typed contracts. Scale out only for a measured need. Keep a single identity source and one authoritative learning data store. Prefer independently loadable UI sections and minimal network waterfalls. Use private service credentials only server-side.
 
 ```text
-Browser / optional native app
+Browser / later desktop and mobile apps
       | HTTPS
       v
 Public site + authenticated web shell (shared UI/theme)
       | same-origin API or reviewed gateway
       v
 Application API / modular domain services
-  identity | catalog | enrollment | learning | assessments | administration
+  identity | boards/catalog | resources | orders/entitlements | courses | learning | chat | admin
       |                 |                        |
 Relational DB       private object storage    optional queue/jobs
       |                 |                        |
@@ -23,7 +23,7 @@ Relational DB       private object storage    optional queue/jobs
        approved external integrations (optional)
 ```
 
-Proposed stack: TypeScript, React, Next.js for public/learning web or React/Vite if a separate SPA is justified; a typed HTTP API (Hono is one option); managed relational database (PostgreSQL or evaluate Cloudflare D1 against transactions, concurrency and regional needs), private object storage, mature managed identity provider. Cloudflare Workers/R2 may be evaluated given the reference architecture, not provisioned by default. Choose one package manager, lockfile, supported runtime and migration tool. Native Flutter or React Native is a separate decision; share API contracts/tokens, not duplicate business logic. No fixed vendor or dependency versions yet.
+Recommended web stack: latest supported stable Next.js App Router + compatible React/TypeScript, supported Node.js LTS, one package manager/lockfile (pnpm proposed), centralized theme and accessible shared React UI. Verify official support policy, registry versions, security patches and compatibility at bootstrap; pin exact versions in lockfile, no canary or prerelease in production. Turbopack where stable; server components by default and client components only for interaction. Do not promise blanket 8x speed: measure real user navigation, PDF rendering, cold starts and Web Vitals. A modular monolith with Next route handlers for initial API is proposed; separate Hono or other API only if measured requirements justify it. PostgreSQL, private object storage/CDN and managed identity are recommendations pending hosting, rights, residency and cost approval; no vendor provisioned. React Native/Expo for iOS/Android and Tauri or Electron for macOS/Windows are later evaluation candidates; Flutter excluded. Shared contracts/domain/tokens, platform-specific UI where needed; do not assume a server-rendered Next app can be bundled unchanged as a native app.
 
 ## 2. Proposed repository layout
 
@@ -62,9 +62,18 @@ edtech/
 
 Create only directories needed by the first phase. A monorepo package import is preferable to byte-for-byte copies of theme/UI files. App → domain/contracts/UI; API → domain/contracts/DB; DB adapters implement interfaces; domain never imports React, routing, vendor SDK or storage. Browser never imports DB, private config or admin internals. Use lint boundary checks. Root docs remain in the new repo only; local agents explain real paths/commands. If independent repos later become necessary, version shared packages and maintain explicit compatibility contracts.
 
-## 3. Candidate route and API contract map
+## 3. Board, resource, commerce and learning domains (proposed)
 
-Names are illustrative; implement only approved scope. Web routes: `/`, `/courses`, `/sign-in`, `/learn`, `/learn/courses/:courseId`, `/learn/lessons/:lessonId`, `/learn/assessments/:assessmentId`, `/settings`; protected `/educator/*` and `/admin/*` only if approved. Central session/role guards plus server-side policy checks on every protected API. Never infer role from URL or front-end state.
+- Board → qualification → syllabus/subject → topic where applicable; stable identifiers, versions and aliases. Papers carry board/subject, year, session, component/variant, document kind, source/right status and related document links. Avoid CAIE-specific assumptions in generic schema. Board context saved per learner; authorization independently checked.
+- Resource catalog supports existing product formats, free/paid access and published versions; separate Product/Offer/Order/OrderItem/PaymentEvent/Entitlement from content. Fixed-duration Pro grants have start/end UTC, status, scope and source order; validate active entitlement on server per resource/tool. No recurring charge or auto-renewal. Define extension/refund/revocation/overlap policies before live billing. Idempotent verified payment webhooks and atomic grant changes. Never grant access from browser success alone.
+- Courses support category, course/version, sections, ordered lessons, public demo asset, private lesson assets, enrollment/access and progress. Public DTO contains metadata and explicitly public previews only; signed video playback after entitlement checks; evaluate adaptive streaming and captions. No full lesson URLs in locked payloads.
+- PDF.js or equivalent is a candidate; lazy-load viewer worker, range requests where supported, virtualize pages, cap memory, cancel off-screen rendering. Annotation records tied to user, asset/version and page with normalized coordinates and revision checks; never overwrite master PDFs. Multi-view uses authorized assets independently, isolates loading/failure. Rights, export and annotation sync policies TBD.
+- Chat panel is confirmed UX; service/provider and purpose TBD. Gate backend separately; scoped conversation/resource context, redaction, rate/cost limits and student safeguards. No provider integration until approved.
+- Legacy migration: inventory store and resource subdomains, canonical URLs, SEO redirects, content rights, product IDs, existing orders and grants. Dry-run reconciliation, backups, access continuity, rollback and staged cutover; no production changes until approval.
+
+## 4. Candidate route and API contract map
+
+Names are illustrative; implement only approved scope. Web routes: `/`, `/boards/:board`, `/boards/:board/:qualification/:subject`, `/resources/:id`, `/papers/:id`, `/products/:id`, `/pro`, `/account/orders`, `/courses`, `/courses/:id`, `/sign-in`, `/learn`, `/learn/courses/:courseId`, `/learn/lessons/:lessonId`, `/learn/assessments/:assessmentId`, `/settings`; protected `/educator/*` and `/admin/*` only if approved. Central session/role guards plus server-side policy checks on every protected API. Never infer role from URL or front-end state.
 
 | API candidate | Purpose / guard |
 |---|---|
@@ -79,7 +88,7 @@ Names are illustrative; implement only approved scope. Web routes: `/`, `/course
 
 Use shared request/response schemas and contract tests. Server derives actor identity and tenant; never trust submitted role/owner IDs. Use appropriate HTTP statuses (401, 403 or non-disclosing 404, 409, 422, 429, 503), consistent safe error payload `{code, message, requestId, fieldErrors?}`; no stack traces. Version breaking changes; validate at trust boundaries. Idempotency keys scoped to actor/action, persisted with payload fingerprint and outcome for retry; use transactions/unique constraints for irreversible writes. Use server timestamps UTC, display localized time. Bound pagination, query size, upload sizes, and rate limits. Avoid returning internal IDs/fields unless necessary.
 
-## 4. Data model (candidate)
+## 5. Additional data model (candidate)
 
 | Entity | Ownership / invariant |
 |---|---|
@@ -95,7 +104,7 @@ Use shared request/response schemas and contract tests. Server derives actor ide
 
 Use foreign keys and uniqueness, indexes for scoped lookup, timestamps and migration tests. If multi-tenancy is approved, include tenant IDs in relevant keys/queries and test cross-tenant reads/writes, including exports and object access. Derive progress from authoritative events or validated progress records; support reconciliation across clients. Define retention/deletion policy and legal holds before launch; backups must follow approved policy too. Separate assessment content, scoring rules and learner-visible DTOs. Use additive migrations, review data changes, create backup/restore evidence and explicit production approval before apply.
 
-## 5. Identity, privacy and security
+## 6. Identity, privacy and security
 
 - Use a reviewed auth provider/protocol; secure HttpOnly, Secure, appropriate SameSite session cookies for web, vetted token storage for native, session revocation/rotation, CSRF defense for cookie-authenticated writes, strict CORS and redirect allowlist. Staff MFA and step-up for high-risk mutations. Apply rate limits and abuse protection without locking legitimate users out permanently.
 - Server-side resource authorization on all routes, least privilege, default deny, explicit roles and audit. Test broken object authorization, tenant isolation, privilege escalation, direct file access, ID tampering and stale permissions. Avoid unrestricted staff impersonation; if approved, time-limited reasoned audited sessions with explicit controls.
@@ -103,10 +112,10 @@ Use foreign keys and uniqueness, indexes for scoped lookup, timestamps and migra
 - Classify data, map collection/purpose/retention, protect student data in transit and at rest, redact observability, no production records in fixtures or model prompts without approved basis. Review age and jurisdiction-specific obligations with qualified counsel before collection/launch. Implement verified access/deletion/export workflows as required; don't claim FERPA/GDPR/COPPA compliance without applicable review.
 - Any AI integration is behind an explicit feature gate; isolate untrusted lesson/user text from system instructions, treat generated outputs as untrusted, scope tools, redact identifiers, meter cost and rate-limit, review prompt injection and data leakage, provide opt-out/reporting and human escalation. No privileged tools for student-facing models by default.
 
-## 6. Reliability, performance and observability
+## 7. Reliability, performance and observability
 
 Ship static assets with caching; user-specific and exam data private/no-store as appropriate; never cache one user's data for another. Route-level code splitting, lazy heavy editors/video/math where useful, parallel independent requests, cancel stale fetches, pagination and indexed queries. Persist drafts and progress with revision checks; reconcile online/offline only if approved. Queues for slow noncritical tasks with retries, deduplication, dead-letter handling; durable outbox if a committed event must be delivered. Do not make successful core writes depend on analytics/email. Support structured logs with request IDs, sanitized server timing, p50/p95 latency, error rates and availability; no grades/answers/tokens in logs. Document expected SLOs after baseline. Proposed web goals: LCP ≤2.5s, INP ≤200ms, CLS ≤0.1 at p75 of real visits; measure on target devices/networks and record results, not claims.
 
-## 7. Environment and deployment contract
+## 8. Environment and deployment contract
 
 Separate local, staging and production credentials, identity tenants, databases, storage and domains. Commit `.env.example` with variable names/placeholders only after stack selection; validate required variables at startup. CI: reproducible lockfile install, lint, typecheck, unit/integration/contract tests, production build, secret/dependency scan, selected E2E and accessibility. Production: build from reviewed commit in clean workspace; compare configuration and migration impact; smoke test staging and authorized preview/canary if supported, then explicit promotion approval; monitor errors and critical flows; rollback artifact/config and restore data using tested plan (code rollback alone cannot undo incompatible migration). Record actual release SHA, version, rollback and blockers in STATUS. Never deploy anything from the reference project.
