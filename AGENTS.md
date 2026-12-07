@@ -1,6 +1,6 @@
 # PapaCambridge workspace — agent instructions
 
-Repository: `bullbillion-dev/papacambridge`. Working project name: PapaCambridge. Status: greenfield documentation; final public identity, customer audience, infrastructure and live deployment remain unapproved. This is an independent project. Do not import the reference project's product logic, identifiers, branding, credentials, data or infrastructure configuration.
+Repository: `bullbillion-dev/papacambridge`. Working project name: PapaCambridge. Status: greenfield redevelopment; product direction is defined in PRODUCT, detailed launch scope, brand, infrastructure and live deployment remain unapproved. This is an independent project. Do not import the reference project's product logic, identifiers, branding, credentials, data or infrastructure configuration.
 
 ## Read only what the task needs
 
@@ -18,6 +18,7 @@ Read this file, check status, then read the relevant section of the appropriate 
 ## Non-negotiable rules
 
 - Keep one design system across public, learner, educator and administration surfaces that are actually approved. No glassmorphism, decorative icon containers, arbitrary gradients, UI-kit defaults or inconsistent dark palettes. Theme and brand are centrally replaceable.
+- Treat Papafy as functional reference, PaperStack/Save My Exams as UX references, and Tickring as design-only inspiration. Build PapaCambridge independently, not a clone. No Flutter, no recurring Pro billing; use PRODUCT for precise scope and unresolved rules. Verify latest stable supported technology and benchmark rather than claim speed multipliers.
 - Implement only the agreed task. Do not silently decide business rules, curriculum, target ages, AI behavior, pricing, permissions, geography or payment models. Record unknowns; use reversible defaults only for prototypes, label them explicitly and keep them out of production.
 - Never ship fictional courses, grades, testimonials, accreditation, prices, legal details, features, support details or placeholder text as real. Demo fixtures must be synthetic, labeled, and inaccessible in production.
 - Protect learner privacy and education records. Enforce identity, role, organization and resource ownership on the server. Fail closed. No client-only permissions, public learner data or sensitive logs. Do not collect unnecessary data from minors or enable AI features for them without reviewed age-appropriate safeguards.
