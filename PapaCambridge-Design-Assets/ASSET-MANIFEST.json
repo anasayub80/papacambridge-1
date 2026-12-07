@@ -1,0 +1,821 @@
+[
+  {
+    "file": "illustrations/hero-books-past-paper-video.webp",
+    "source": "01-desktop-light-illustrated",
+    "box": [
+      611,
+      95,
+      985,
+      429
+    ],
+    "width": 374,
+    "height": 334,
+    "notes": "Raster crop from flattened concept; background retained."
+  },
+  {
+    "file": "illustrations/pro-laptop-study-workspace.webp",
+    "source": "01-desktop-light-illustrated",
+    "box": [
+      571,
+      1181,
+      960,
+      1373
+    ],
+    "width": 389,
+    "height": 192,
+    "notes": "Raster crop from flattened concept; background retained."
+  },
+  {
+    "file": "illustrations/hero-student-with-books.webp",
+    "source": "04-desktop-light-student",
+    "box": [
+      832,
+      59,
+      1378,
+      374
+    ],
+    "width": 546,
+    "height": 315,
+    "notes": "Raster crop from flattened concept; background retained."
+  },
+  {
+    "file": "illustrations/hero-brand-emblem-dark.webp",
+    "source": "05-desktop-dark-brand",
+    "box": [
+      895,
+      69,
+      1515,
+      327
+    ],
+    "width": 620,
+    "height": 258,
+    "notes": "Raster crop from flattened concept; background retained."
+  },
+  {
+    "file": "illustrations/pro-brand-emblem-dark.webp",
+    "source": "02-desktop-dark-minimal",
+    "box": [
+      714,
+      1149,
+      948,
+      1302
+    ],
+    "width": 234,
+    "height": 153,
+    "notes": "Raster crop from flattened concept; background retained."
+  },
+  {
+    "file": "illustrations/pro-brand-emblem-light.webp",
+    "source": "04-desktop-light-student",
+    "box": [
+      1245,
+      779,
+      1411,
+      893
+    ],
+    "width": 166,
+    "height": 114,
+    "notes": "Raster crop from flattened concept; background retained."
+  },
+  {
+    "file": "illustrations/pro-brand-emblem-mobile.webp",
+    "source": "03-mobile-light-compact",
+    "box": [
+      500,
+      1726,
+      696,
+      1883
+    ],
+    "width": 196,
+    "height": 157,
+    "notes": "Raster crop from flattened concept; background retained."
+  },
+  {
+    "file": "course-thumbnails/mathematics-calculator-light.webp",
+    "source": "01-desktop-light-illustrated",
+    "box": [
+      53,
+      946,
+      350,
+      1016
+    ],
+    "width": 297,
+    "height": 70,
+    "notes": "Extracted concept artwork; may contain baked-in play control; limited resolution. Replace with clean original course art before production."
+  },
+  {
+    "file": "course-thumbnails/biology-dna-light.webp",
+    "source": "01-desktop-light-illustrated",
+    "box": [
+      368,
+      945,
+      664,
+      1016
+    ],
+    "width": 296,
+    "height": 71,
+    "notes": "Extracted concept artwork; may contain baked-in play control; limited resolution. Replace with clean original course art before production."
+  },
+  {
+    "file": "course-thumbnails/physics-newtons-cradle-light.webp",
+    "source": "01-desktop-light-illustrated",
+    "box": [
+      681,
+      945,
+      977,
+      1016
+    ],
+    "width": 296,
+    "height": 71,
+    "notes": "Extracted concept artwork; may contain baked-in play control; limited resolution. Replace with clean original course art before production."
+  },
+  {
+    "file": "course-thumbnails/mathematics-calculator-dark.webp",
+    "source": "02-desktop-dark-minimal",
+    "box": [
+      55,
+      915,
+      344,
+      989
+    ],
+    "width": 289,
+    "height": 74,
+    "notes": "Extracted concept artwork; may contain baked-in play control; limited resolution. Replace with clean original course art before production."
+  },
+  {
+    "file": "course-thumbnails/biology-dna-dark.webp",
+    "source": "02-desktop-dark-minimal",
+    "box": [
+      368,
+      915,
+      659,
+      989
+    ],
+    "width": 291,
+    "height": 74,
+    "notes": "Extracted concept artwork; may contain baked-in play control; limited resolution. Replace with clean original course art before production."
+  },
+  {
+    "file": "course-thumbnails/economics-globe-dark.webp",
+    "source": "02-desktop-dark-minimal",
+    "box": [
+      686,
+      915,
+      975,
+      989
+    ],
+    "width": 289,
+    "height": 74,
+    "notes": "Extracted concept artwork; may contain baked-in play control; limited resolution. Replace with clean original course art before production."
+  },
+  {
+    "file": "course-thumbnails/past-paper-solving-red.webp",
+    "source": "05-desktop-dark-brand",
+    "box": [
+      131,
+      645,
+      319,
+      752
+    ],
+    "width": 188,
+    "height": 107,
+    "notes": "Extracted concept artwork; may contain baked-in play control; limited resolution. Replace with clean original course art before production."
+  },
+  {
+    "file": "course-thumbnails/physics-atom-green.webp",
+    "source": "05-desktop-dark-brand",
+    "box": [
+      791,
+      645,
+      977,
+      752
+    ],
+    "width": 186,
+    "height": 107,
+    "notes": "Extracted concept artwork; may contain baked-in play control; limited resolution. Replace with clean original course art before production."
+  },
+  {
+    "file": "sections/light-thumbnail-layout-1.webp",
+    "source": "01-desktop-light-illustrated",
+    "box": [
+      52,
+      904,
+      351,
+      1017
+    ],
+    "width": 299,
+    "height": 113,
+    "notes": "Reference crop including baked-in category badge."
+  },
+  {
+    "file": "sections/light-thumbnail-layout-2.webp",
+    "source": "01-desktop-light-illustrated",
+    "box": [
+      367,
+      904,
+      665,
+      1017
+    ],
+    "width": 298,
+    "height": 113,
+    "notes": "Reference crop including baked-in category badge."
+  },
+  {
+    "file": "sections/light-thumbnail-layout-3.webp",
+    "source": "01-desktop-light-illustrated",
+    "box": [
+      681,
+      904,
+      979,
+      1017
+    ],
+    "width": 298,
+    "height": 113,
+    "notes": "Reference crop including baked-in category badge."
+  },
+  {
+    "file": "sections/dark-thumbnail-layout-1.webp",
+    "source": "02-desktop-dark-minimal",
+    "box": [
+      53,
+      872,
+      346,
+      993
+    ],
+    "width": 293,
+    "height": 121,
+    "notes": "Reference crop including baked-in category badge and play icon."
+  },
+  {
+    "file": "sections/dark-thumbnail-layout-2.webp",
+    "source": "02-desktop-dark-minimal",
+    "box": [
+      369,
+      872,
+      660,
+      993
+    ],
+    "width": 291,
+    "height": 121,
+    "notes": "Reference crop including baked-in category badge and play icon."
+  },
+  {
+    "file": "sections/dark-thumbnail-layout-3.webp",
+    "source": "02-desktop-dark-minimal",
+    "box": [
+      683,
+      872,
+      977,
+      993
+    ],
+    "width": 294,
+    "height": 121,
+    "notes": "Reference crop including baked-in category badge and play icon."
+  },
+  {
+    "file": "sections/01-desktop-light-illustrated-header.webp",
+    "source": "01-desktop-light-illustrated",
+    "box": [
+      0,
+      0,
+      1024,
+      70
+    ],
+    "width": 1024,
+    "height": 70,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/01-desktop-light-illustrated-hero.webp",
+    "source": "01-desktop-light-illustrated",
+    "box": [
+      0,
+      70,
+      1024,
+      438
+    ],
+    "width": 1024,
+    "height": 368,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/01-desktop-light-illustrated-exam-boards.webp",
+    "source": "01-desktop-light-illustrated",
+    "box": [
+      0,
+      438,
+      1024,
+      570
+    ],
+    "width": 1024,
+    "height": 132,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/01-desktop-light-illustrated-study-resources.webp",
+    "source": "01-desktop-light-illustrated",
+    "box": [
+      0,
+      570,
+      1024,
+      827
+    ],
+    "width": 1024,
+    "height": 257,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/01-desktop-light-illustrated-courses.webp",
+    "source": "01-desktop-light-illustrated",
+    "box": [
+      0,
+      827,
+      1024,
+      1129
+    ],
+    "width": 1024,
+    "height": 302,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/01-desktop-light-illustrated-pro.webp",
+    "source": "01-desktop-light-illustrated",
+    "box": [
+      0,
+      1129,
+      1024,
+      1397
+    ],
+    "width": 1024,
+    "height": 268,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/01-desktop-light-illustrated-footer.webp",
+    "source": "01-desktop-light-illustrated",
+    "box": [
+      0,
+      1397,
+      1024,
+      1536
+    ],
+    "width": 1024,
+    "height": 139,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/02-desktop-dark-minimal-header.webp",
+    "source": "02-desktop-dark-minimal",
+    "box": [
+      0,
+      0,
+      1024,
+      75
+    ],
+    "width": 1024,
+    "height": 75,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/02-desktop-dark-minimal-hero.webp",
+    "source": "02-desktop-dark-minimal",
+    "box": [
+      0,
+      75,
+      1024,
+      380
+    ],
+    "width": 1024,
+    "height": 305,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/02-desktop-dark-minimal-exam-boards.webp",
+    "source": "02-desktop-dark-minimal",
+    "box": [
+      0,
+      380,
+      1024,
+      515
+    ],
+    "width": 1024,
+    "height": 135,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/02-desktop-dark-minimal-resources.webp",
+    "source": "02-desktop-dark-minimal",
+    "box": [
+      0,
+      515,
+      1024,
+      767
+    ],
+    "width": 1024,
+    "height": 252,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/02-desktop-dark-minimal-courses.webp",
+    "source": "02-desktop-dark-minimal",
+    "box": [
+      0,
+      767,
+      1024,
+      1113
+    ],
+    "width": 1024,
+    "height": 346,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/02-desktop-dark-minimal-pro.webp",
+    "source": "02-desktop-dark-minimal",
+    "box": [
+      0,
+      1113,
+      1024,
+      1330
+    ],
+    "width": 1024,
+    "height": 217,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/02-desktop-dark-minimal-benefits-footer.webp",
+    "source": "02-desktop-dark-minimal",
+    "box": [
+      0,
+      1330,
+      1024,
+      1536
+    ],
+    "width": 1024,
+    "height": 206,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/04-desktop-light-student-header.webp",
+    "source": "04-desktop-light-student",
+    "box": [
+      0,
+      0,
+      1536,
+      57
+    ],
+    "width": 1536,
+    "height": 57,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/04-desktop-light-student-hero.webp",
+    "source": "04-desktop-light-student",
+    "box": [
+      0,
+      57,
+      1536,
+      374
+    ],
+    "width": 1536,
+    "height": 317,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/04-desktop-light-student-exam-boards.webp",
+    "source": "04-desktop-light-student",
+    "box": [
+      0,
+      374,
+      1536,
+      477
+    ],
+    "width": 1536,
+    "height": 103,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/04-desktop-light-student-resources.webp",
+    "source": "04-desktop-light-student",
+    "box": [
+      0,
+      477,
+      1536,
+      605
+    ],
+    "width": 1536,
+    "height": 128,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/04-desktop-light-student-courses.webp",
+    "source": "04-desktop-light-student",
+    "box": [
+      0,
+      605,
+      1536,
+      767
+    ],
+    "width": 1536,
+    "height": 162,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/04-desktop-light-student-pro.webp",
+    "source": "04-desktop-light-student",
+    "box": [
+      0,
+      767,
+      1536,
+      914
+    ],
+    "width": 1536,
+    "height": 147,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/04-desktop-light-student-footer.webp",
+    "source": "04-desktop-light-student",
+    "box": [
+      0,
+      914,
+      1536,
+      1024
+    ],
+    "width": 1536,
+    "height": 110,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/05-desktop-dark-brand-header.webp",
+    "source": "05-desktop-dark-brand",
+    "box": [
+      0,
+      0,
+      1536,
+      63
+    ],
+    "width": 1536,
+    "height": 63,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/05-desktop-dark-brand-hero.webp",
+    "source": "05-desktop-dark-brand",
+    "box": [
+      0,
+      63,
+      1536,
+      330
+    ],
+    "width": 1536,
+    "height": 267,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/05-desktop-dark-brand-exam-boards.webp",
+    "source": "05-desktop-dark-brand",
+    "box": [
+      0,
+      330,
+      1536,
+      431
+    ],
+    "width": 1536,
+    "height": 101,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/05-desktop-dark-brand-resources.webp",
+    "source": "05-desktop-dark-brand",
+    "box": [
+      0,
+      431,
+      1536,
+      573
+    ],
+    "width": 1536,
+    "height": 142,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/05-desktop-dark-brand-courses.webp",
+    "source": "05-desktop-dark-brand",
+    "box": [
+      0,
+      573,
+      1536,
+      776
+    ],
+    "width": 1536,
+    "height": 203,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/05-desktop-dark-brand-pro.webp",
+    "source": "05-desktop-dark-brand",
+    "box": [
+      0,
+      776,
+      1536,
+      918
+    ],
+    "width": 1536,
+    "height": 142,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/05-desktop-dark-brand-footer.webp",
+    "source": "05-desktop-dark-brand",
+    "box": [
+      0,
+      918,
+      1536,
+      1024
+    ],
+    "width": 1536,
+    "height": 106,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/03-mobile-light-compact-header.webp",
+    "source": "03-mobile-light-compact",
+    "box": [
+      0,
+      0,
+      724,
+      97
+    ],
+    "width": 724,
+    "height": 97,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/03-mobile-light-compact-hero.webp",
+    "source": "03-mobile-light-compact",
+    "box": [
+      0,
+      97,
+      724,
+      516
+    ],
+    "width": 724,
+    "height": 419,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/03-mobile-light-compact-exam-boards.webp",
+    "source": "03-mobile-light-compact",
+    "box": [
+      0,
+      516,
+      724,
+      885
+    ],
+    "width": 724,
+    "height": 369,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/03-mobile-light-compact-resources.webp",
+    "source": "03-mobile-light-compact",
+    "box": [
+      0,
+      885,
+      724,
+      1168
+    ],
+    "width": 724,
+    "height": 283,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/03-mobile-light-compact-courses.webp",
+    "source": "03-mobile-light-compact",
+    "box": [
+      0,
+      1168,
+      724,
+      1643
+    ],
+    "width": 724,
+    "height": 475,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/03-mobile-light-compact-pro.webp",
+    "source": "03-mobile-light-compact",
+    "box": [
+      0,
+      1643,
+      724,
+      1960
+    ],
+    "width": 724,
+    "height": 317,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/03-mobile-light-compact-footer.webp",
+    "source": "03-mobile-light-compact",
+    "box": [
+      0,
+      1960,
+      724,
+      2172
+    ],
+    "width": 724,
+    "height": 212,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/06-mobile-light-list-header.webp",
+    "source": "06-mobile-light-list",
+    "box": [
+      0,
+      0,
+      724,
+      90
+    ],
+    "width": 724,
+    "height": 90,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/06-mobile-light-list-hero.webp",
+    "source": "06-mobile-light-list",
+    "box": [
+      0,
+      90,
+      724,
+      458
+    ],
+    "width": 724,
+    "height": 368,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/06-mobile-light-list-exam-boards.webp",
+    "source": "06-mobile-light-list",
+    "box": [
+      0,
+      458,
+      724,
+      1048
+    ],
+    "width": 724,
+    "height": 590,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/06-mobile-light-list-resources.webp",
+    "source": "06-mobile-light-list",
+    "box": [
+      0,
+      1048,
+      724,
+      1338
+    ],
+    "width": 724,
+    "height": 290,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/06-mobile-light-list-courses.webp",
+    "source": "06-mobile-light-list",
+    "box": [
+      0,
+      1338,
+      724,
+      1590
+    ],
+    "width": 724,
+    "height": 252,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/06-mobile-light-list-pro.webp",
+    "source": "06-mobile-light-list",
+    "box": [
+      0,
+      1590,
+      724,
+      1942
+    ],
+    "width": 724,
+    "height": 352,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  },
+  {
+    "file": "sections/06-mobile-light-list-footer.webp",
+    "source": "06-mobile-light-list",
+    "box": [
+      0,
+      1942,
+      724,
+      2172
+    ],
+    "width": 724,
+    "height": 230,
+    "notes": "Flattened screenshot reference only; rebuild text and controls as accessible HTML."
+  }
+]
