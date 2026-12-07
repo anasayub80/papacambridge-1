@@ -1,6 +1,6 @@
 # UI / UX, brand and design system
 
-**Canonical UI specification · v0.1 · independent EdTech project**
+**Canonical UI specification · v0.2 · independent EdTech project**
 
 This document transfers the reference project's visual discipline, not its brand. It applies to every approved site, portal, app, email and reusable component. All proposed dimensions/timings below are starting defaults; change centrally after visual review. The product name, logo, accent, imagery and audience tone remain configurable.
 
@@ -91,7 +91,19 @@ Every interactive component must define default, hover, focus-visible, active, s
 
 Thin top progress bar for genuine route transition; use localized skeleton or a single approved product-symbol loader (56px full page, 40 panel, 32 list, 20 button). No spinning decorative ring, brand text beside loader or fixed startup hold. Accessible loading label and honest progress if measurable; no fabricated percentages. Keep static content and available shell visible; a slow chart or API must not block entire page. Disable only the action in flight; show immediate feedback, guard duplicates, allow safe retry. Never confuse network errors with unauthenticated state. Reduce request waterfalls and use cancellation on navigation.
 
-## 7. Education-specific UI patterns (conditional on scope)
+## 7. Education-specific UI patterns
+
+### PapaCambridge experience priorities
+
+- Papafy is the functional reference, not the navigation or visual template. PaperStack informs focused paper workflows; Save My Exams informs resource hierarchy; Udemy informs course details. Use original Tickring-style neutral design language and independent brand tokens. Do not reproduce reference assets or confusing nested navigation.
+- Design board picker and switching, board/level/subject breadcrumbs, compact filters (year/session/paper/type where relevant), search, clear reset and empty/error states. Preserve selection across deep links and back navigation; expose current board without forcing it to be selected repeatedly. Avoid mixing unrelated boards in default results.
+- Paper workspace: prioritize reading area; collapsible document navigation and a compact tool bar. Prototype PDF writing and split view of paper/mark scheme with independent zoom/scroll and optional linked navigation. At mobile widths, switch documents via labeled tabs or full-screen views rather than force two narrow columns. Touch pen/text controls must not hijack scroll; show unsaved/saved/error state, offer undo and accessible alternative. These enhancements need product/rights validation before production.
+- Resource/product details: show format, board, syllabus, clear description, preview and access state; distinguish free, individually owned, Pro-eligible and locked content without implying unapproved pricing or coverage. No card-heavy UI for document lists.
+- Course detail: meaningful demo video, description, objectives, expandable curriculum with section/lesson titles, preview and lock indicators; full videos only in authorized player. Desktop player with collapsible curriculum; mobile readable player and lesson list below or in sheet. Captions and keyboard controls, resume and visible progress states. No fake ratings, hours or testimonials.
+- Pro access: clearly state one-time payment and duration, expiry, included features and manual renewal/extension. No subscription toggle, dark patterns or automatic renewal. Contextual chat as right panel on desktop; collapsible so it never shrinks the document unnecessarily; mobile sheet/full-screen with obvious return to study and preserved context. Prototype with synthetic messages; no actual AI or student data until approved.
+- Use responsive native-feeling touch targets and safe areas on mobile/tablet; test desktop keyboard and pointer. Do not merely scale desktop down. Approve critical resource, course and Pro flows in both themes before production.
+
+### Shared learning patterns (conditional on scope)
 
 - Learner home: prioritize next useful action (resume lesson, upcoming assignment); don't overload with metrics or streak pressure. Course pages use clear objectives, prerequisites, module list and truthful completion states. Lesson screen favors readable content with collapsible outline, keyboard controls, captions/transcripts and clear next/previous actions. Progress labels explain how calculated; distinguish not started, in progress, completed and mastered.
 - Practice/assessment: stable question navigation, saved-answer status, review flags, labeled timer only when required, explicit submission confirmation and receipt. Accessible radio/checkbox/number/math inputs; feedback explains concepts, not just red/green. Graded and practice modes are visibly different. Respect accommodations and reviewed feedback/release rules; don't expose answers before authorized release.
