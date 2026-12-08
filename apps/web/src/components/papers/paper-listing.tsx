@@ -27,6 +27,7 @@ import { Columns2, Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { ActLabel } from "./act-label";
 import { FilterSelect } from "./filter-select";
 
 /** Series rendered at first; "Show more" adds the same again. Keeps long lists light. */
@@ -463,17 +464,5 @@ function PaperRow({
         ))}
       </div>
     </li>
-  );
-}
-
-/** Short label on phones ("QP"), full label from 721px; the full label is always in the name. */
-function ActLabel({ short, long }: { short: string; long: string }) {
-  if (short === long) return <span>{long}</span>;
-  return (
-    <>
-      {/* Phones: "QP" shows and the full name is read after it (the name contains the visible text). */}
-      <span className="pp-act__short">{short} </span>
-      <span className="pp-act__long">{long}</span>
-    </>
   );
 }

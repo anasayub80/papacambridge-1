@@ -234,13 +234,18 @@ function Workspace({
 
   // Back returns to the filtered listing the paper was opened from, when there is one.
   const listingPath = routes.pastPapers(board, qualificationSlug, subjectSlug);
+  const topicalPath = routes.topical(board, qualificationSlug, subjectSlug);
   // Read after hydration (the server never knows it), so server and client markup agree.
   const remembered = useSyncExternalStore(
     noopSubscribe,
-    () => rememberedListing(listingPath),
+    () => rememberedListing(listingPath, topicalPath),
     () => null,
   );
-  const back = { href: remembered ?? listingPath, remembered: remembered !== null };
+  const back = {
+    href: remembered ?? listingPath,
+    remembered: remembered !== null,
+    topical: remembered?.startsWith(topicalPath) ?? false,
+  };
   const onBack = (event: MouseEvent<HTMLAnchorElement>) => {
     if (!back.remembered || event.metaKey || event.ctrlKey || event.shiftKey || window.history.length < 2) return;
     event.preventDefault();
@@ -421,9 +426,14 @@ function Workspace({
       }}
     >
       <header className="ws-head">
-        <Link href={back.href} className="ws-back" onClick={onBack} aria-label={`Back to ${subject.name} past papers`}>
+        <Link
+          href={back.href}
+          className="ws-back"
+          onClick={onBack}
+          aria-label={`Back to ${subject.name} ${back.topical ? "topical papers" : "past papers"}`}
+        >
           <ArrowLeft width={20} height={20} strokeWidth={2} aria-hidden="true" />
-          <span className="ws-back__text">Past papers</span>
+          <span className="ws-back__text">{back.topical ? "Topical papers" : "Past papers"}</span>
         </Link>
         <button
           ref={indexToggleRef}

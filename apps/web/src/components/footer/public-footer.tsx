@@ -29,19 +29,19 @@ export function PublicFooter() {
       h: "Resources",
       items: [
         { label: `${board.code} past papers`, href: boardHomeHref },
-        { label: "Syllabuses", href: `/preview/boards/${boardSlug}/syllabuses` },
-        { label: "Revision notes", href: `/preview/boards/${boardSlug}/notes` },
-        { label: "Exam timetables", href: `/preview/boards/${boardSlug}/timetables` },
+        { label: "Syllabuses", href: routes.boardSyllabuses(boardSlug) },
+        { label: "Revision notes", href: routes.boardNotes(boardSlug) },
+        { label: "Exam timetables", href: routes.timetables(boardSlug) },
         { label: "Search subjects", href: routes.search() },
       ],
     },
     {
       h: "Study packs",
       items: [
-        { label: "Predicted papers", href: "/preview/products/predicted-papers" },
-        { label: "Solved past papers", href: "/preview/products/solved-papers" },
-        { label: "Topical past papers", href: "/preview/products/topical-papers" },
-        { label: "Practice & mock sets", href: "/preview/products/practice-papers" },
+        { label: "Predicted papers", href: routes.products({ type: "predicted-papers" }) },
+        { label: "Solved past papers", href: routes.products({ type: "solved-papers" }) },
+        { label: "Topical past papers", href: routes.products({ type: "topical-papers" }) },
+        { label: "Practice & mock sets", href: routes.products({ type: "practice-papers" }) },
       ],
     },
     {
@@ -50,7 +50,7 @@ export function PublicFooter() {
         { label: "Past-paper solving", href: "/preview/courses/past-paper-solving" },
         { label: "Crash courses", href: "/preview/courses/crash-courses" },
         { label: "All courses", href: "/preview/courses" },
-        { label: "PapaCambridge Pro", href: "/preview/pro" },
+        { label: "PapaCambridge Pro", href: routes.pro() },
       ],
     },
     {

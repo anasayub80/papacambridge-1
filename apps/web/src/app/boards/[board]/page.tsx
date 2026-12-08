@@ -117,6 +117,22 @@ export default async function BoardHubPage({ params }: PageProps<"/boards/[board
         </ul>
       </section>
 
+      <section className="pg__block" aria-labelledby="library-heading">
+        <h2 id="library-heading" className="pg-h2">
+          Study library
+        </h2>
+        <p className="pg-sub">
+          {terms.syllabusTerm.endsWith("s") ? terms.syllabusTerm : `${terms.syllabusTerm}s`}, revision notes, topical
+          papers, exam timetables and study packs for {board.code}.
+        </p>
+        <p className="ph__meta">
+          <Link href={routes.boardResources(board.slug)} className="link-arrow">
+            Open the {board.code} study library
+            <ChevronRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+          </Link>
+        </p>
+      </section>
+
       <PrototypeNote />
     </PageContainer>
   );

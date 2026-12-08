@@ -1,6 +1,7 @@
 import type { BoardSlug } from "@/data/boards";
 import type { BoardTerms, ResourceCategoryId, Subject } from "@/data/curriculum";
 import { hasPastPapers } from "@/data/past-papers";
+import { hasTopicalPapers } from "@/data/topics";
 import { SYNTHETIC_SEARCH_ITEMS, type SearchableItem } from "@/data/synthetic-catalog";
 import { routes } from "@/lib/routes";
 import {
@@ -63,7 +64,9 @@ export function getSubjectCategories(
           id,
           label: "Topical past papers",
           description: "Past questions grouped by topic, for focused practice.",
-          href: resourceHref(id),
+          href: hasTopicalPapers(subject)
+            ? routes.topical(board, subject.qualificationSlug, subject.slug)
+            : resourceHref(id),
           Icon: ListTree,
         });
         break;
@@ -72,7 +75,7 @@ export function getSubjectCategories(
           id,
           label: "Revision notes",
           description: `Concise notes that follow the ${terms.syllabusTerm.toLowerCase()} topic by topic.`,
-          href: resourceHref(id),
+          href: routes.notes(board, subject.qualificationSlug, subject.slug),
           Icon: BookOpenText,
         });
         break;
@@ -90,7 +93,7 @@ export function getSubjectCategories(
           id,
           label: terms.syllabusTerm,
           description: "What the subject covers and how it is assessed.",
-          href: resourceHref(id),
+          href: routes.syllabus(board, subject.qualificationSlug, subject.slug),
           Icon: ScrollText,
         });
         break;

@@ -47,7 +47,7 @@ Calm, precise and spacious, like the reference: centred display headline, white 
 
 | Pattern | Rule |
 |---|---|
-| Buttons | Pills. `.btn` 48px (`--md` 44, `--sm` 36); primary is the accent with white text (dark text in dark mode), outline is card with accent text and tint hover, neutral is card with text colour. Icon buttons are 40px circles (`.icon-btn`). One primary per group. |
+| Buttons | Pills. `.btn` 48px (`--md` 44, `--sm` 36); primary is the accent with white text (dark text in dark mode), outline is card with accent text and tint hover, neutral is card with text colour. Icon buttons are 40px circles (`.icon-btn`). One primary per group. Disabled buttons use the `--disabled-*` tokens. |
 | Pills and chips | `.pill-link` and `.bchip`: 36–40px pills; selected state is tint + edge + weight, never colour alone. A selected board looks the same in all three pickers: tint, accent edge, weight 600 and the shared `BoardCheck` badge. Chip hover stays neutral. |
 | Carousels | Native scroll rows with snap, filled with whole cards (2, 3, 4 from 721, 900, 1212px; phones one card plus a 32px peek). Previous/next (44px) and a progress bar under the row only when it overflows, `aria-disabled` at the ends. A focused card is brought fully into view; the track is `position: relative`. No carousel may widen the document. |
 | Course cards | `.cc`: one link per card (named by the title), a 16:9 cover, then category ("Past Paper Course" or "Crash Course"), a two-line title (min height 2 lines; hyphenated words kept whole) and one row: board · qualification · code. No description, per-card badge, rating, price or count. No shadow; hover zooms the art 5% and shows a play glyph. |
@@ -126,7 +126,20 @@ Not used: pricing, plans, trials, FAQ, setup, platform, account, call, support a
     - **Notes:** text is at least 13px.
   - **States per pane:** loading with progress (`role=status`), error with retry, unavailable (opened from a link) with a way to the question paper; one failing pane never blocks the other.
   - **Overflow menu** (`@papacambridge/ui/menu`) holds rare actions: download (local samples only), series documents, Dim pages, Full screen, Pages and theme. New tools go here when they exist; never add placeholder controls.
-- Resource details, course detail and Pro flows follow PRODUCT and are not built yet; they must reuse these components.
+- **Study library (1A.4, `components/library/`):** every list reuses the listing's parts.
+  - **Topics:** numbered divided rows (`.tlist`) with a previous/next pager (`.tpager`).
+  - **Topical questions:** grouped by series in `.pp-group`/`.pp-row`, with Subtopic, Year and Paper filters in the URL. The reader's Back returns to the topic page.
+  - **Notes:** a sticky "On this page" list beside the sections (`.ndoc`). An unwritten section says "Not written yet"; never use filler text.
+  - **Syllabus:** facts, a `<details>` outline, and the sample papers' components.
+  - **Timetables:** search plus Qualification and Zone filters, rows grouped by date, and a warning that the dates are made up.
+  - **Board pages:** qualification jump pills over compact cards.
+- **Study packs, cart, Pro and sign-in (1A.4):**
+  - **Unknowns:** unknown values read "Not set" or "Not decided", never a price or length.
+  - **Pack pages:** a composed cover (board, code, subject, type), not a product screen. Paper options are labelled "Sample options".
+  - **Unavailable actions** (checkout, Get Pro) are disabled `.btn`s that use the `--disabled-*` tokens like `Button`, with the reason in visible text beside them.
+  - **Cart:** the cart keeps lines in this tab only (`pc_cart_v1`).
+  - **Sign in:** no fields at all, only what works without an account.
+- Course detail and Pro checkout follow PRODUCT and are not built yet (courses are 1A.5); they must reuse these components.
 
 ## 10. Brand assets, copy and quality gate
 

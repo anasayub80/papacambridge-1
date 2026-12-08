@@ -227,14 +227,23 @@ describe("subject hub", () => {
     expect(screen.getByText("Syllabus code").nextElementSibling).toHaveTextContent("0580");
     expect(screen.getByText("Also listed as").nextElementSibling).toHaveTextContent("0980");
     expect(screen.getByText("Tiers").nextElementSibling).toHaveTextContent("Core & Extended");
-    // Phase 1A.3: yearly papers open the real sample listing; other categories stay placeholders.
+    // Phase 1A.3: yearly papers open the real sample listing. Phase 1A.4: topical papers, notes and
+    // the syllabus open their own pages.
     expect(screen.getByRole("link", { name: /Yearly past papers/ })).toHaveAttribute(
       "href",
       "/boards/caie/igcse/mathematics-0580/past-papers",
     );
     expect(screen.getByRole("link", { name: /Topical past papers/ })).toHaveAttribute(
       "href",
-      "/preview/boards/caie/igcse/mathematics-0580/topical-papers",
+      "/boards/caie/igcse/mathematics-0580/topical-papers",
+    );
+    expect(screen.getByRole("link", { name: /Revision notes/ })).toHaveAttribute(
+      "href",
+      "/boards/caie/igcse/mathematics-0580/revision-notes",
+    );
+    expect(screen.getByRole("link", { name: /^Syllabus/ })).toHaveAttribute(
+      "href",
+      "/boards/caie/igcse/mathematics-0580/syllabus",
     );
   });
 

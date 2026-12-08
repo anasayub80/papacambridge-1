@@ -9,12 +9,17 @@ export function rememberListing(href: string) {
   lastListing = href;
 }
 
-/** The remembered listing, if it belongs to `listingPath`. */
-export function rememberedListing(listingPath: string): string | null {
+/**
+ * The remembered listing, if it belongs to `listingPath` or sits under `alsoUnder` (the subject's
+ * topical papers, whose topic pages open papers too).
+ */
+export function rememberedListing(listingPath: string, alsoUnder?: string): string | null {
   if (!lastListing) return null;
   try {
     const url = new URL(lastListing, "http://local");
-    return url.pathname === listingPath ? `${url.pathname}${url.search}` : null;
+    const path = url.pathname;
+    const under = alsoUnder !== undefined && (path === alsoUnder || path.startsWith(`${alsoUnder}/`));
+    return path === listingPath || under ? `${path}${url.search}` : null;
   } catch {
     return null;
   }

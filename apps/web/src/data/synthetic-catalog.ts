@@ -148,13 +148,13 @@ const CONTENT_ITEMS: readonly SearchableItem[] = [
   {
     id: "res-0580-topical",
     kind: "resource",
-    title: "IGCSE Mathematics 0580 — Topical Solved Pack (Synthetic)",
+    title: "IGCSE Mathematics 0580 — Topical Past Papers (Synthetic)",
     subtitle: "Resource pack · Topic-grouped worked solutions",
     boardSlug: "caie",
     boardCode: "CAIE",
     qualification: "IGCSE",
     syllabusCode: "0580",
-    href: "/preview/products/igcse-math-0580-topical-solved",
+    href: routes.product("caie-igcse-mathematics-0580-topical-papers"),
     accessLabel: "Synthetic resource",
     keywords: ["topical", "solved", "pack", "0580", "mathematics", "notes"],
   },
@@ -167,7 +167,7 @@ const CONTENT_ITEMS: readonly SearchableItem[] = [
     boardCode: "CAIE",
     qualification: "IGCSE",
     syllabusCode: "0625",
-    href: "/preview/products/igcse-physics-0625-predicted",
+    href: routes.product("caie-igcse-physics-0625-predicted-papers"),
     accessLabel: "Synthetic resource",
     keywords: ["predicted", "guess papers", "0625", "physics", "mock"],
   },
@@ -178,7 +178,7 @@ const CONTENT_ITEMS: readonly SearchableItem[] = [
     subtitle: "Session schedules organized by administrative zone",
     boardSlug: "caie",
     boardCode: "CAIE",
-    href: "/preview/resources/timetables",
+    href: routes.timetables("caie"),
     accessLabel: "Free preview",
     keywords: ["timetable", "schedule", "zone", "exam dates", "caie"],
   },
@@ -301,25 +301,21 @@ export const EDUCATIONAL_RESOURCES = [
     id: "past-papers",
     title: "Past Papers",
     scope: "Question papers, mark schemes & thresholds",
-    href: "/preview/past-papers",
   },
   {
     id: "syllabuses",
     title: "Syllabuses",
     scope: "Board specifications by exam year",
-    href: "/preview/syllabuses",
   },
   {
     id: "notes",
     title: "Revision Notes",
     scope: "Concise topic-by-topic study guides",
-    href: "/preview/notes",
   },
   {
     id: "timetables",
     title: "Exam Timetables",
     scope: "Session dates & administrative zones",
-    href: "/preview/timetables",
   },
 ] as const;
 
@@ -330,7 +326,7 @@ export const EXISTING_PRODUCT_CATEGORIES: readonly SyntheticProductCategory[] = 
     categoryTag: "Upcoming series",
     description: "Exam-style practice papers tailored for upcoming sessions.",
     formatNote: "By session & variant",
-    href: "/preview/products/predicted-papers",
+    href: routes.products({ type: "predicted-papers" }),
   },
   {
     id: "solved-papers",
@@ -338,7 +334,7 @@ export const EXISTING_PRODUCT_CATEGORIES: readonly SyntheticProductCategory[] = 
     categoryTag: "Worked answers",
     description: "Step-by-step solutions written to match mark-scheme method.",
     formatNote: "Yearly & topical",
-    href: "/preview/products/solved-papers",
+    href: routes.products({ type: "solved-papers" }),
   },
   {
     id: "topical-papers",
@@ -346,7 +342,7 @@ export const EXISTING_PRODUCT_CATEGORIES: readonly SyntheticProductCategory[] = 
     categoryTag: "By chapter",
     description: "Past questions sorted by syllabus topic for targeted revision.",
     formatNote: "Topic-indexed packs",
-    href: "/preview/products/topical-papers",
+    href: routes.products({ type: "topical-papers" }),
   },
   {
     id: "practice-papers",
@@ -354,7 +350,7 @@ export const EXISTING_PRODUCT_CATEGORIES: readonly SyntheticProductCategory[] = 
     categoryTag: "Exam practice",
     description: "Full-length mock papers with structured answer guides.",
     formatNote: "Timed mock sets",
-    href: "/preview/products/practice-papers",
+    href: routes.products({ type: "practice-papers" }),
   },
   {
     id: "compiled-yearly",
@@ -362,7 +358,7 @@ export const EXISTING_PRODUCT_CATEGORIES: readonly SyntheticProductCategory[] = 
     categoryTag: "Multi-year",
     description: "Multi-year paper bundles organized cleanly by component.",
     formatNote: "Ready-to-study bundles",
-    href: "/preview/products/compiled-yearly",
+    href: routes.products({ type: "compiled-yearly" }),
   },
   {
     id: "notes-and-books",
@@ -370,7 +366,7 @@ export const EXISTING_PRODUCT_CATEGORIES: readonly SyntheticProductCategory[] = 
     categoryTag: "Study guides",
     description: "Focused revision notes and recommended subject coursebooks.",
     formatNote: "Subject reference",
-    href: "/preview/products/notes-and-books",
+    href: routes.products({ type: "notes-and-books" }),
   },
 ] as const;
 

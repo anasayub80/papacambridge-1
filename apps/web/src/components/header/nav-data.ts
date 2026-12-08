@@ -31,19 +31,21 @@ export function navMenus(boardSlug: BoardSlug, boardCode: string): NavMenu[] {
         {
           label: `Study library (${boardCode})`,
           items: [
-            { label: "Syllabuses", href: `/preview/boards/${boardSlug}/syllabuses` },
-            { label: "Exam Timetables", href: `/preview/boards/${boardSlug}/timetables` },
-            { label: "Revision Notes", href: `/preview/boards/${boardSlug}/notes` },
-            { label: "Other Resources", href: `/preview/boards/${boardSlug}/resources` },
+            { label: "Syllabuses", href: routes.boardSyllabuses(boardSlug) },
+            { label: "Exam Timetables", href: routes.timetables(boardSlug) },
+            { label: "Revision Notes", href: routes.boardNotes(boardSlug) },
+            { label: "Topical Papers", href: routes.boardTopical(boardSlug) },
+            { label: "All study resources", href: routes.boardResources(boardSlug) },
           ],
         },
         {
           label: "Study packs & books",
           items: [
-            { label: "Predicted Papers", href: "/preview/products/predicted-papers" },
-            { label: "Solved Past Papers", href: "/preview/products/solved-papers" },
-            { label: "Topical & Practice Packs", href: "/preview/products/topical-papers" },
-            { label: "Recommended Books", href: "/preview/products/notes-and-books" },
+            { label: "Predicted Papers", href: routes.products({ type: "predicted-papers" }) },
+            { label: "Solved Past Papers", href: routes.products({ type: "solved-papers" }) },
+            { label: "Topical & Practice Packs", href: routes.products({ type: "topical-papers" }) },
+            { label: "Notes & Books", href: routes.products({ type: "notes-and-books" }) },
+            { label: "All study packs", href: routes.products() },
           ],
         },
       ],
@@ -64,5 +66,5 @@ export function navMenus(boardSlug: BoardSlug, boardCode: string): NavMenu[] {
   ];
 }
 
-export const PRO_HREF = "/preview/pro";
-export const SIGN_IN_HREF = "/preview/sign-in";
+export const PRO_HREF = routes.pro();
+export const SIGN_IN_HREF = routes.signIn();

@@ -1,96 +1,14 @@
-"use client";
+import { PrototypePlaceholder } from "@/components/preview/placeholder";
+import { previewRedirect } from "@/lib/preview-redirects";
+import { redirect } from "next/navigation";
 
-import { useBoard } from "@/context/board-provider";
-import { isBoardSlug } from "@/data/boards";
-import { getSubject } from "@/data/curriculum";
-import { routes } from "@/lib/routes";
-import { ArrowLeft, Compass } from "lucide-react";
-import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useEffect } from "react";
-
-function formatSlugPath(segments: string[]): string {
-  return segments
-    .map((s) => s.replace(/-/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase()))
-    .join(" / ");
-}
-
-function getPlannedPhase(segments: string[]): string {
-  const first = segments[0] ?? "";
-  if (first === "boards" || first === "resources" || first === "past-papers" || first === "papers") {
-    return "Next public UI batch: past paper listings, resource pages and the PDF workspace (awaiting owner approval)";
-  }
-  if (first === "products" || first === "courses" || first === "pro" || first === "sign-in") {
-    return "Later public UI batch: products, courses and Pro (awaiting owner approval)";
-  }
-  return "Upcoming public website UI batch (pending owner approval)";
-}
-
-/** /preview/boards/<board>/<qualification>/<subject>/… links back to the real subject page. */
-function getSubjectHref(segments: string[]): string | null {
-  const [first, board, qualification, subject] = segments;
-  if (first !== "boards" || !isBoardSlug(board) || !qualification || !subject) return null;
-  return getSubject(board, qualification, subject) ? routes.subject(board, qualification, subject) : null;
-}
-
-export default function PrototypePlaceholderPage() {
-  const params = useParams<{ slug?: string[] }>();
-  const slugParam = params.slug;
-  const segments = Array.isArray(slugParam) ? slugParam : [];
-  const boardFromPath =
-    segments[0] === "boards" && isBoardSlug(segments[1]) ? segments[1] : null;
-  const { board, setBoardSlug } = useBoard();
-
-  // If navigating directly to /preview/boards/<boardSlug>/..., sync persisted board context
-  useEffect(() => {
-    if (boardFromPath) {
-      setBoardSlug(boardFromPath);
-    }
-  }, [boardFromPath, setBoardSlug]);
-
-  const title = segments.length > 0 ? formatSlugPath(segments) : "Prototype Destination";
-  const plannedPhase = getPlannedPhase(segments);
-  const subjectHref = getSubjectHref(segments);
-
-  return (
-    <section className="ph ph--center pv-page" aria-labelledby="preview-heading">
-      <div className="wrap ph__grid">
-        <div className="ph__copy">
-          <p className="ph__meta pv-page__tags">
-            <span className="tag tag--amber">Prototype placeholder</span>
-            <span className="tag">Active board preserved: {board.code}</span>
-          </p>
-          <h1 id="preview-heading">{title}</h1>
-          <p className="ph__lede">
-            This page is a navigation placeholder for a later UI batch. Going back keeps your selected exam board (
-            <strong>{board.code}</strong>) and colour theme.
-          </p>
-
-          <div className="note pv-page__note">
-            <Compass width={20} height={20} strokeWidth={1.9} aria-hidden="true" />
-            <div>
-              <p className="pv-page__note-h">Scheduled delivery slice</p>
-              <p>{plannedPhase}</p>
-              <p className="pv-page__route">
-                Route path: <code>/preview/{segments.join("/")}</code>
-              </p>
-            </div>
-          </div>
-
-          <div className="ph__ctas">
-            {subjectHref ? (
-              <Link href={subjectHref} className="btn btn--primary">
-                <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
-                <span>Back to subject</span>
-              </Link>
-            ) : null}
-            <Link href="/" className={subjectHref ? "btn btn--outline" : "btn btn--primary"}>
-              <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
-              <span>Back to homepage (keep {board.code})</span>
-            </Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+/**
+ * Placeholder destinations for pages not built yet. URLs whose page now exists (Phase 1A.4)
+ * redirect to it, so earlier links and bookmarks keep working.
+ */
+export default async function PreviewPage({ params }: PageProps<"/preview/[...slug]">) {
+  const { slug } = await params;
+  const target = previewRedirect(slug.map((segment) => decodeURIComponent(segment)));
+  if (target) redirect(target);
+  return <PrototypePlaceholder />;
 }

@@ -19,7 +19,12 @@ const RESOURCE_ICONS = {
  */
 export function ResourcesOverviewSection() {
   const { board, boardSlug } = useBoard();
-  const boardHref = (href: string) => href.replace("/preview/", `/preview/boards/${boardSlug}/`);
+  const libraryHref = {
+    "past-papers": routes.board(boardSlug),
+    syllabuses: routes.boardSyllabuses(boardSlug),
+    notes: routes.boardNotes(boardSlug),
+    timetables: routes.timetables(boardSlug),
+  } as const;
 
   return (
     <section className="included" id="resources" aria-labelledby="resources-heading">
@@ -55,7 +60,7 @@ export function ResourcesOverviewSection() {
             const cardId = `library-${item.id}`;
             return (
               <li key={item.id} className="app">
-                <Link href={boardHref(item.href)} className="app__btn" aria-describedby={cardId}>
+                <Link href={libraryHref[item.id]} className="app__btn" aria-describedby={cardId}>
                   <Icon className="app__icon" width={32} height={32} strokeWidth={1.7} aria-hidden="true" />
                   <span className="app__name">{item.title}</span>
                 </Link>

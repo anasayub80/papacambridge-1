@@ -30,13 +30,45 @@ export const routes = {
     item: string,
     params: { doc?: string; view?: "split"; side?: string } = {},
   ) => withParams(`/boards/${board}/${qualification}/${subject}/past-papers/${item}`, params),
-  /** Notes, topical papers and other categories arrive in later UI batches: placeholder routes. */
+  /** Topic index for topical past papers. */
+  topical: (board: BoardSlug, qualification: string, subject: string) =>
+    `/boards/${board}/${qualification}/${subject}/topical-papers`,
+  /** One topic's sample questions; `params` holds the filters (year, paper, sub). */
+  topic: (
+    board: BoardSlug,
+    qualification: string,
+    subject: string,
+    topic: string,
+    params: Record<string, string | null | undefined> = {},
+  ) => withParams(`/boards/${board}/${qualification}/${subject}/topical-papers/${topic}`, params),
+  notes: (board: BoardSlug, qualification: string, subject: string) =>
+    `/boards/${board}/${qualification}/${subject}/revision-notes`,
+  note: (board: BoardSlug, qualification: string, subject: string, topic: string) =>
+    `/boards/${board}/${qualification}/${subject}/revision-notes/${topic}`,
+  /** The subject's syllabus (or specification, subject guide…) outline. */
+  syllabus: (board: BoardSlug, qualification: string, subject: string) =>
+    `/boards/${board}/${qualification}/${subject}/syllabus`,
+  /** A board's study library: syllabuses, notes, timetables and packs in one place. */
+  boardResources: (board: BoardSlug) => `/boards/${board}/resources`,
+  boardSyllabuses: (board: BoardSlug) => `/boards/${board}/syllabuses`,
+  boardNotes: (board: BoardSlug) => `/boards/${board}/revision-notes`,
+  boardTopical: (board: BoardSlug) => `/boards/${board}/topical-papers`,
+  /** Sample exam timetable; `params` holds the filters (qualification, zone, q). */
+  timetables: (board: BoardSlug, params: Record<string, string | null | undefined> = {}) =>
+    withParams(`/boards/${board}/timetables`, params),
+  /** Categories without a page yet (courses until Phase 1A.5): placeholder routes. */
   subjectResource: (
     board: BoardSlug,
     qualification: string,
     subject: string,
     category: ResourceCategoryId,
   ) => `/preview/boards/${board}/${qualification}/${subject}/${category}`,
+  /** Sample product catalog; `params` holds the filters (type, board, qualification, subject, q). */
+  products: (params: Record<string, string | null | undefined> = {}) => withParams("/products", params),
+  product: (slug: string) => `/products/${slug}`,
+  cart: () => "/cart",
+  pro: () => "/pro",
+  signIn: () => "/sign-in",
   /** Full results page. `type` narrows the category; `board` limits results to one board. */
   search: (query?: string, options: { type?: string; board?: BoardSlug } = {}) => {
     const params = new URLSearchParams();

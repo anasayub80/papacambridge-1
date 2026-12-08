@@ -1,6 +1,6 @@
 # Project status — single source of truth
 
-**Current stage:** **Phase 1A.3 (past papers and reader workspace) committed and pushed to `main` on 8 Dec 2026 with owner authorization, together with the brand logo, font and book-illustration changes; awaiting owner visual approval; the homepage approval is also still pending.** The UI replacement through 1A.2 (`a858715`) and the homepage refinements and course cards (`34cc73e`) were committed and pushed to `main` on 8 Dec 2026 with owner authorization; earlier phases are at `028f8a6` (1A.1) and `edf3732` (1A.2). The owner rejected the previous UI on 8 Dec 2026 and made the Tickring landing page the visual template (UI_GUIDELINES v1.1). Approved sequence: public website UI/UX → approval → learner UI/UX → approval → admin UI → production engineering (see DEVELOPMENT_PLAN). No backend, auth, database, payments, AI, hosting or deployment exist.
+**Current stage:** **Phase 1A.3 (past papers and reader workspace) committed and pushed to `main` on 8 Dec 2026 with owner authorization, together with the brand logo, font and book-illustration changes; awaiting owner visual approval; the homepage approval is also still pending.** **Phase 1A.4 was visually approved by the owner and committed and pushed to `main` on 8 Dec 2026 with owner authorization (below).** The UI replacement through 1A.2 (`a858715`) and the homepage refinements and course cards (`34cc73e`) were committed and pushed to `main` on 8 Dec 2026 with owner authorization; earlier phases are at `028f8a6` (1A.1) and `edf3732` (1A.2). The owner rejected the previous UI on 8 Dec 2026 and made the Tickring landing page the visual template (UI_GUIDELINES v1.1). Approved sequence: public website UI/UX → approval → learner UI/UX → approval → admin UI → production engineering (see DEVELOPMENT_PLAN). No backend, auth, database, payments, AI, hosting or deployment exist.
 
 | Workstream | State | Next action |
 |---|---|---|
@@ -10,10 +10,40 @@
 | UI guidelines | v1.1 (8 Dec 2026): reference landing page is the visual template, with the refinements below; tokens in `packages/theme/src/tokens.css` | Owner approval of the refined homepage |
 | Frontend workspace | `apps/web`, `packages/theme`, `packages/ui` (pnpm 11.25.0, Node 26); `pdfjs-dist` added for 1A.3 | Owner review of 1A.3 |
 | UI replacement (through 1A.2) | Rebuilt on the reference design (`a858715`), then refined 8 Dec 2026 (on `main`): asset-pack artwork, course row and course cards, blank-space and header fixes | Owner visual approval (homepage pending) |
+| Phase 1A.4 (study library, packs, Pro, sign-in) | Built, visually approved by the owner, and committed and pushed to `main` 8 Dec 2026 (below). The owner started it before approving the UI replacement and 1A.3; that is not approval of either | None; 1A.5 (courses) next when the owner schedules it |
 | Phase 1A.3 (past papers & reader) | Committed and pushed to `main` 8 Dec 2026 (below) | Owner visual approval before 1A.4 |
 | Phase 1A.2 (board & subject discovery) | Functionality unchanged; presentation replaced 8 Dec 2026 | Covered by the replacement approval |
 | Rejected UI v1 (Phase 1A.1 + 1A.2 design, design-asset Phase A, concept art) | Rejected by the owner 8 Dec 2026; archived locally (below) | None. Its layout directions (design-asset Phases B and C) are superseded; the pack's brand assets and artwork stay in use (owner, 8 Dec 2026) |
 | Production release | None | No deployment or migration |
+
+## Phase 1A.4 — study library, study packs, Pro and sign-in (8 Dec 2026, on `main`)
+
+Owner brief "Phase 1A.4", relayed by the coordinating session. Frontend only, synthetic data. **Owner visual approval: 8 Dec 2026** (1A.4 only; the UI replacement and 1A.3 approvals are still separate). Courses moved to 1A.5; the optional Pro chat mockup is left out.
+- **Routes:**
+  - **Subject:** `…/[subject]/topical-papers[/topic]`, `revision-notes[/topic]` and `syllabus`. Topic filters are kept in the URL, and the reader's Back returns to the topic.
+  - **Board** (static): `/boards/[board]/resources`, `syllabuses`, `revision-notes` and `topical-papers`, plus `timetables` (per request).
+  - **Other:** `/products` (URL filters), `/products/[slug]`, `/cart`, `/pro` and `/sign-in`.
+  - **Links:** header, footer, homepage and hubs link to them. Old `/preview/…` URLs redirect (`lib/preview-redirects.ts`); courses, legal and support stay placeholders.
+- **Sample data:**
+  - `data/topics.ts`: topics, with questions tagged per paper.
+  - `data/timetables.ts`: made-up 2026 dates (already passed), CAIE zones, no durations.
+  - `data/products.ts`: 258 packs, with price, format and delivery `null`.
+- **Honesty:** unknowns read "Not set" or "Not decided". Checkout and Get Pro are disabled, with the reason shown. The cart is tab-only (`pc_cart_v1`). Sign-in has no fields.
+- **Fixes:**
+  - `/pro` 500: a server page read values from a client module, so they moved to `home/pro-visual.tsx`.
+  - Disabled `.btn` uses the `--disabled-*` tokens.
+  - Removing a cart line keeps keyboard focus in the cart.
+  - `.pp__groups` is now `minmax(0, 1fr)`: with `content-visibility`, skipped groups had widened the timetable to 656px on phones.
+  - The syllabus and Pro lists are renamed `.olist`, because Tailwind's `.outline` utility drew a border.
+- **Checks:**
+  - Lint, typecheck and build (267 pages) pass.
+  - 204 tests pass in 20 files. The new files are `study-library`, `board-library` and `products-and-pro`; the discovery test was updated for the new links.
+  - No reference names appear in `.next`.
+  - JS gzip: Home 254.0 KB (253.2 at 1A.3); new static pages 241.9–243.2 KB.
+- **QA:**
+  - 15 pages at 320–1440px in both themes, in `qa/phase-1a4/`, with no horizontal overflow.
+  - Keyboard checks of the filters, Add to cart, the drawer and cart removal.
+  - Safari, real devices and screen readers are not checked.
 
 ## Phase 1A.3 — past papers and reader workspace (8 Dec 2026, on `main`)
 
@@ -158,7 +188,7 @@ Full text: archive snapshot `snapshot/docs/STATUS.md` and git `edf3732`. Kept be
 
 ## Open blockers / decisions
 
-Launch boards and content rights; the real board, qualification and subject catalogue (the fixtures are illustrative); legacy migration (accounts, orders, pre-orders, wallet, SEO redirects); Pro durations/pricing/inclusions; chat purpose/provider/minor safeguards; legal entity, policies and support contact; ad policy for free tier; owner approval of the neutral homepage and Pro copy; paper URL shape (nested under the subject for now), real paper rights and storage, which documents may be downloaded, and where annotations are kept beyond the tab.
+Launch boards and content rights; the real board, qualification and subject catalogue (the fixtures are illustrative); legacy migration (accounts, orders, pre-orders, wallet, SEO redirects); Pro durations/pricing/inclusions; chat purpose/provider/minor safeguards; legal entity, policies and support contact; ad policy for free tier; owner approval of the neutral homepage and Pro copy; paper URL shape (nested under the subject for now), real paper rights and storage, which documents may be downloaded, and where annotations are kept beyond the tab. From 1A.4: which pack types exist and how they are split, their prices, formats and delivery; whether Pro includes packs; real syllabus documents, notes, topic lists and timetables; and how sign-in works.
 
 Design-asset pack, open with the owner:
 - The headline "Your exams. Your preparation." comes from the concepts and is not yet approved as final copy.

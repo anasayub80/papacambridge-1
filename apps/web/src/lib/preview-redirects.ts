@@ -1,0 +1,59 @@
+import { isBoardSlug } from "@/data/boards";
+import { getSubject } from "@/data/curriculum";
+import { isProductType } from "@/data/products";
+import { hasRevisionNotes, hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
+import { routes } from "./routes";
+
+/** Placeholder links that earlier prototype pages handed out for products, before 1A.4. */
+const LEGACY_PRODUCTS: Readonly<Record<string, string>> = {
+  "igcse-math-0580-topical-solved": "caie-igcse-mathematics-0580-topical-papers",
+  "igcse-physics-0625-predicted": "caie-igcse-physics-0625-predicted-papers",
+};
+
+/**
+ * Where a `/preview/...` placeholder URL lives now that Phase 1A.4 built the page, or null when it
+ * is still a placeholder (courses, legal, support). Keeps old links, bookmarks and history working.
+ */
+export function previewRedirect(segments: readonly string[]): string | null {
+  const [first, second, third, fourth, fifth] = segments;
+  if (segments.length === 1 && first === "pro") return routes.pro();
+  if (segments.length === 1 && first === "sign-in") return routes.signIn();
+  if (first === "products") {
+    if (segments.length === 1) return routes.products();
+    if (segments.length === 2 && isProductType(second)) return routes.products({ type: second });
+    if (segments.length === 2 && second && LEGACY_PRODUCTS[second]) return routes.product(LEGACY_PRODUCTS[second]);
+    return null;
+  }
+  if (first === "resources" && second === "timetables" && segments.length === 2) return routes.timetables("caie");
+  if (first !== "boards" || !isBoardSlug(second)) return null;
+
+  // /preview/boards/<board>/<library page>
+  if (segments.length === 3) {
+    switch (third) {
+      case "syllabuses":
+        return routes.boardSyllabuses(second);
+      case "notes":
+      case "revision-notes":
+        return routes.boardNotes(second);
+      case "timetables":
+        return routes.timetables(second);
+      case "resources":
+        return routes.boardResources(second);
+      case "past-papers":
+        return routes.board(second);
+      default:
+        return null;
+    }
+  }
+
+  // /preview/boards/<board>/<qualification>/<subject>/<category>
+  if (segments.length === 5 && third && fourth) {
+    const subject = getSubject(second, third, fourth);
+    if (!subject) return null;
+    if (fifth === "topical-papers" && hasTopicalPapers(subject)) return routes.topical(second, third, fourth);
+    if (fifth === "revision-notes" && hasRevisionNotes(subject)) return routes.notes(second, third, fourth);
+    if (fifth === "syllabus" && hasSyllabusPage(subject)) return routes.syllabus(second, third, fourth);
+    if (fifth === "study-packs") return routes.products({ board: second, q: subject.code ?? subject.name });
+  }
+  return null;
+}
