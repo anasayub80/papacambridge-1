@@ -140,6 +140,10 @@ describe("product page", () => {
       Delivery: "Not decided",
       "With Pro": "Not decided",
     });
+    expect(screen.getByRole("link", { name: /Not decided: see how Free and Pro compare/ })).toHaveAttribute(
+      "href",
+      `/pro?from=${encodeURIComponent(`/products/${MATHS}`)}#compare`,
+    );
     expect(document.body.textContent).not.toMatch(PRICE_LIKE);
     expect(screen.getByText(/Buying isn.t available in this prototype/)).toBeInTheDocument();
   });
@@ -265,15 +269,19 @@ describe("cart", () => {
 });
 
 describe("Pro and sign-in", () => {
-  it("Pro states the confirmed rules, sets no price or length, and cannot be bought", () => {
+  it("Pro states the confirmed rules, sets no price, labels its durations as samples and cannot be bought", () => {
     renderWithProviders(<ProPage />);
     expect(
-      screen.getByRole("heading", { level: 1, name: "Pro for a fixed period. No automatic renewal." }),
+      screen.getByRole("heading", { level: 1, name: "Pro for a fixed period. Never a subscription." }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Nothing renews automatically; extend or buy again only if you choose")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Get Pro" })).toBeDisabled();
+    expect(screen.getAllByText("One-time payment · no automatic renewal").length).toBeGreaterThan(0);
     expect(screen.getByText("Not decided yet")).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(PRICE_LIKE);
+    // Phase 1A.6: sample durations are shown (each tagged "Sample"); prices and currency never are.
+    const durations = screen.getByRole("radiogroup", { name: "Pro access duration" });
+    expect(within(durations).getAllByText("Sample")).toHaveLength(within(durations).getAllByRole("radio").length);
+    expect(screen.queryByRole("button", { name: /buy|pay|checkout/i })).toBeNull();
+    const text = document.body.textContent ?? "";
+    expect(text).not.toMatch(/[$£€₹]|\b(USD|GBP|EUR|PKR)\b|\/\s*(mo|month|year)\b/i);
   });
 
   it("sign-in collects nothing and never claims to sign anyone in", () => {

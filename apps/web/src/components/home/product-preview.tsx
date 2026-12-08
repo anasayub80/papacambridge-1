@@ -7,7 +7,7 @@
 
 import { BRAND_MANIFEST } from "@papacambridge/theme";
 
-export type PreviewName = "finder" | "compare" | "resources" | "course" | "pro";
+export type PreviewName = "finder" | "compare" | "resources" | "course" | "pro" | "assistant";
 
 export const PREVIEW_INFO: Record<PreviewName, { label: string; caption: string }> = {
   finder: {
@@ -29,6 +29,10 @@ export const PREVIEW_INFO: Record<PreviewName, { label: string; caption: string 
   pro: {
     label: "PapaCambridge Pro",
     caption: "A Pro study workspace with the access period always visible",
+  },
+  assistant: {
+    label: "Study assistant",
+    caption: "A question paper with the study assistant prototype beside it",
   },
 };
 
@@ -267,12 +271,47 @@ function Pro() {
   );
 }
 
+/** The reader with the study assistant prototype open beside the paper (Phase 1A.6). */
+function Assistant() {
+  return (
+    <>
+      <Bar path="0580 / 42 / may-june / assistant" />
+      <div className="pv__body">
+        <div className="pv__main">
+          <span className="pv__h">Mathematics 0580 · Paper 4</span>
+          <div className="pv__docs" style={{ gridTemplateColumns: "1fr" }}>
+            <Doc title="Question paper" />
+          </div>
+        </div>
+        <div className="pv__panel pv__chat">
+          <span className="pv__chat-h">
+            Study assistant
+            <span className="pv__pill">Prototype</span>
+          </span>
+          <span className="pv__ctx">Mathematics 0580 · Question paper</span>
+          <span className="pv__msg pv__msg--you">How should I approach this paper?</span>
+          <span className="pv__msg">
+            <span className="pv__ln w9" />
+            <span className="pv__ln w8" />
+            <span className="pv__ln w6" />
+          </span>
+          <span className="pv__compose">
+            Ask about this paper
+            <i />
+          </span>
+        </div>
+      </div>
+    </>
+  );
+}
+
 const SCREENS: Record<PreviewName, () => React.JSX.Element> = {
   finder: Finder,
   compare: Compare,
   resources: Resources,
   course: Course,
   pro: Pro,
+  assistant: Assistant,
 };
 
 export function ProductPreview({ name }: { name: PreviewName }) {

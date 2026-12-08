@@ -73,6 +73,8 @@ export const routes = {
   /** Lesson-player prototype (Phase 1A.5C). Not the learner area: no account, no real access. */
   coursePlayer: (slug: string, lesson?: string) => withParams(`/prototype/course-player/${slug}`, { lesson }),
   pro: () => "/pro",
+  /** Pro access and expiry states (Phase 1A.6 prototype): samples only, no real access. */
+  proAccess: () => "/prototype/pro-access",
   signIn: () => "/sign-in",
   /** Full results page. `type` narrows the category; `board` limits results to one board. */
   search: (query?: string, options: { type?: string; board?: BoardSlug } = {}) => {

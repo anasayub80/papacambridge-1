@@ -16,6 +16,10 @@ export interface ModalDialogProps {
   /** "sheet" is the full-screen phone menu that slides in from the right. */
   placement?: "center" | "drawer-right" | "sheet";
   className?: string;
+  /** Where focus goes on open (default: the first focusable element) and on close (default: the
+   *  control that opened it). Passed to Base UI's Dialog.Popup. */
+  initialFocus?: BaseDialog.Popup.Props["initialFocus"];
+  finalFocus?: BaseDialog.Popup.Props["finalFocus"];
   children: ReactNode;
 }
 
@@ -33,6 +37,8 @@ export function ModalDialog({
   hideHeader = false,
   placement = "center",
   className,
+  initialFocus,
+  finalFocus,
   children,
 }: ModalDialogProps) {
   const container = useOverlayContainer();
@@ -48,6 +54,8 @@ export function ModalDialog({
           )}
         />
         <BaseDialog.Popup
+          initialFocus={initialFocus}
+          finalFocus={finalFocus}
           className={cn(
             "fixed z-[150] flex flex-col text-text outline-none",
             "transition-[opacity,transform,translate,scale] duration-300 ease-[var(--ease)]",

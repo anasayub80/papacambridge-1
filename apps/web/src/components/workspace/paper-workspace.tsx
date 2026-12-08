@@ -35,6 +35,7 @@ import {
   Download,
   FileText,
   Maximize,
+  MessagesSquare,
   Minimize,
   MoreHorizontal,
   PanelLeftClose,
@@ -58,6 +59,8 @@ import {
 import type { ToolSettings } from "./annotations/annotation-layer";
 import { AnnotationToolbar } from "./annotations/annotation-toolbar";
 import { annotationStore, useAnnotations } from "./annotations/store";
+import { AssistantPanel, assistantMode, loadAssistantBody, type AssistantMode } from "./assistant/assistant-panel";
+import type { AssistantContext } from "./assistant/assistant-store";
 import { setPageTone, usePageTone, type PageTone } from "./page-tone";
 import { PaperIndex } from "./paper-index";
 import { clampSplit, SplitDivider } from "./split-divider";
@@ -210,6 +213,12 @@ function Workspace({
   const overlay = !wide && overlayIndex;
   const indexOpen = wide ? wideIndex : overlayIndex;
   const fullscreen = useSyncExternalStore(subscribeFullscreen, () => Boolean(document.fullscreenElement), () => false);
+  // Study assistant (prototype): closed until the student opens it, never restored from the URL.
+  const assistantId = useId();
+  const assistantTriggerRef = useRef<HTMLButtonElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [dockFits, setDockFits] = useState(true);
   const canFullscreen = useSyncExternalStore(
     noopSubscribe,
     () => Boolean(document.fullscreenEnabled),
@@ -217,6 +226,8 @@ function Workspace({
   );
 
   const split = view === "split";
+  const assistantLayout: AssistantMode = phone ? "sheet" : dockFits ? "dock" : "overlay";
+  const assistantSheet = assistantOpen && assistantLayout === "sheet";
   const activeIndex: 0 | 1 = split ? activePane : 0;
   const activeKind = activeIndex === 1 ? secondary : primary;
   const activeDoc = docs.find((doc) => doc.kind === activeKind) ?? docs[0]!;
@@ -280,6 +291,8 @@ function Workspace({
       if (!mod || event.altKey) return;
       const key = event.key.toLowerCase();
       if (key === "f") {
+        // The phone assistant covers the paper: leave Ctrl/Cmd+F to the browser there.
+        if (assistantSheet) return;
         event.preventDefault();
         sendRequest("find");
         return;
@@ -297,7 +310,29 @@ function Workspace({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [annotate, activeDoc.key, sendRequest]);
+  }, [annotate, activeDoc.key, sendRequest, assistantSheet]);
+
+  // Dock the assistant only while the document keeps a readable width beside it (the index
+  // column counts when it is open beside the document); otherwise it lies over the document.
+  useLayoutEffect(() => {
+    const element = bodyRef.current;
+    if (!element || typeof ResizeObserver !== "function") return;
+    const check = () => {
+      const index = wide ? (element.querySelector<HTMLElement>(":scope > .ws-index")?.offsetWidth ?? 0) : 0;
+      setDockFits(assistantMode({ phone: false, bodyWidth: element.clientWidth, indexWidth: index, split }) === "dock");
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [wide, wideIndex, split]);
+
+  const closeAssistant = useCallback(() => {
+    setAssistantOpen(false);
+    // Beside or over the document, focus goes back to the button; the phone sheet (a dialog)
+    // returns it itself.
+    if (!phone) assistantTriggerRef.current?.focus();
+  }, [phone]);
 
   const toggleFullscreen = useCallback(() => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
@@ -355,12 +390,38 @@ function Workspace({
 
   const relatedSeries = item.type === "paper" ? item.group.docs.filter((doc) => doc.available) : [];
 
+  const assistantContext: AssistantContext = {
+    key: `${board}/${qualificationSlug}/${subjectSlug}/${itemSlug}`,
+    subject: `${subject.name}${code}`,
+    paper: item.type === "paper" ? paperHeading(collection, item.paper) : rules.docs[item.doc.kind].label,
+    series: seriesLabel(item.group),
+    doc: activeDoc.label,
+  };
+
   // Offer only documents that exist (plus a missing one opened from a link, so the switch shows it).
   const switchDocs = docs.filter((doc) => doc.available || doc.kind === primary);
   const docSwitch = (placement: "header" | "dock") =>
     !split && switchDocs.length > 1 ? (
       <DocSwitch docs={switchDocs} value={primary} onChange={selectPrimary} placement={placement} />
     ) : null;
+
+  const assistantButton = (placement: "header" | "dock") => (
+    <button
+      ref={placement === "header" ? assistantTriggerRef : undefined}
+      type="button"
+      className={`ws-hbtn ws-hbtn--${placement} ws-asst-btn`}
+      aria-expanded={assistantOpen}
+      aria-controls={assistantOpen ? assistantId : undefined}
+      onPointerEnter={() => void loadAssistantBody()}
+      onFocus={() => void loadAssistantBody()}
+      onClick={() => setAssistantOpen((open) => !open)}
+    >
+      <MessagesSquare width={18} height={18} strokeWidth={2} aria-hidden="true" />
+      <span>
+        <span className="sr-only">Study</span> Assistant
+      </span>
+    </button>
+  );
 
   const splitButton = (placement: "header" | "dock") =>
     canSplit ? (
@@ -418,6 +479,7 @@ function Workspace({
       data-annotate={annotate ? "" : undefined}
       data-fullscreen={fullscreen ? "" : undefined}
       data-pages={darkPages ? "dark" : "light"}
+      data-assistant={assistantOpen && !phone ? assistantLayout : undefined}
       onKeyDown={(event) => {
         if (overlay && event.key === "Escape" && !event.defaultPrevented) {
           event.preventDefault();
@@ -471,6 +533,7 @@ function Workspace({
             <PenLine width={18} height={18} strokeWidth={2} aria-hidden="true" />
             <span>Annotate</span>
           </button>
+          {assistantButton("header")}
           {canFullscreen ? (
             <button
               type="button"
@@ -576,7 +639,7 @@ function Workspace({
         </div>
       </header>
 
-      <div className="ws-body">
+      <div className="ws-body" ref={bodyRef}>
         <PaperIndex
           id={indexId}
           board={board}
@@ -623,8 +686,19 @@ function Workspace({
           <div className="ws-dock">
             {docSwitch("dock")}
             {splitButton("dock")}
+            {assistantButton("dock")}
           </div>
         </div>
+
+        {/* After the document, so opening it never unmounts a pane (page, zoom and notes stay). */}
+        <AssistantPanel
+          id={assistantId}
+          open={assistantOpen}
+          mode={assistantLayout}
+          context={assistantContext}
+          onClose={closeAssistant}
+          covered={overlay}
+        />
       </div>
     </div>
   );

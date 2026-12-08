@@ -2,11 +2,13 @@ import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/
 import { AddToCart } from "@/components/products/add-to-cart";
 import { getBoardTerms } from "@/data/curriculum";
 import { hasPastPapers } from "@/data/past-papers";
+import { proHref } from "@/data/pro";
 import { getProduct, getProductType, relatedProducts } from "@/data/products";
 import { routes } from "@/lib/routes";
 import { subjectLabel } from "@/lib/subject-page";
 import { Check, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -35,11 +37,19 @@ export default async function ProductPage({ params }: Props) {
   const terms = getBoardTerms(product.board);
   const { subject, qualification } = product;
   const related = relatedProducts(product);
-  const facts = [
+  const facts: ReadonlyArray<{ label: string; value: ReactNode }> = [
     { label: "Price", value: "Not set" },
     { label: "Format", value: "To be confirmed" },
     { label: "Delivery", value: "Not decided" },
-    { label: "With Pro", value: "Not decided" },
+    {
+      label: "With Pro",
+      // Links to the comparison, which says the same; Back returns to this pack.
+      value: (
+        <Link href={proHref(routes.product(product.slug), "compare")} aria-label="Not decided: see how Free and Pro compare">
+          Not decided
+        </Link>
+      ),
+    },
   ];
 
   return (

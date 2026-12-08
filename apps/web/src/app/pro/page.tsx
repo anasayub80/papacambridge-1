@@ -1,106 +1,96 @@
-import { Breadcrumbs, PageContainer, PrototypeNote } from "@/components/discovery/page-intro";
-import { PRO_BENEFITS, ProVisual } from "@/components/home/pro-visual";
-import { CalendarCheck, Check, ChevronDown, CircleSlash, CreditCard, RefreshCw } from "lucide-react";
+import { Breadcrumbs, PrototypeNote } from "@/components/discovery/page-intro";
+import { BenefitExplorer } from "@/components/pro/benefit-explorer";
+import { ComparisonLegend, FeatureComparison } from "@/components/pro/feature-comparison";
+import { ProFaq } from "@/components/pro/pro-faq";
+import { ProPlans } from "@/components/pro/pro-plans";
+import { ReturnToStudy } from "@/components/pro/return-to-study";
+import { PRO_FAQ } from "@/data/pro";
+import { routes } from "@/lib/routes";
+import { ArrowRight, CalendarCheck, Check, CircleHelp, CreditCard, RefreshCw } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
+import "./pro.css";
 
 export const metadata: Metadata = {
   title: "PapaCambridge Pro",
-  description: "Pro is a one-time pass for a fixed period, with a visible end date and no automatic renewal.",
+  description: "Pro is a one-time payment for a fixed period, with a visible end date and no automatic renewal.",
 };
 
 /** The confirmed rules only (docs/PRODUCT.md §2): one-time payment, fixed period, visible end, no renewal. */
 const STEPS = [
-  {
-    Icon: CalendarCheck,
-    title: "Choose a period",
-    text: "Pro is sold for a fixed length of time. The lengths on offer are not decided yet.",
-  },
-  {
-    Icon: CreditCard,
-    title: "Pay once",
-    text: "One payment for the whole period. No subscription and no recurring charge.",
-  },
-  {
-    Icon: Check,
-    title: "See your end date",
-    text: "The date your access ends stays in view, so it never takes you by surprise.",
-  },
-  {
-    Icon: RefreshCw,
-    title: "Extend only if you choose",
-    text: "When the period ends, Pro stops. Extend or buy again yourself, if and when you want to.",
-  },
+  { Icon: CalendarCheck, title: "Choose a duration", text: "Pro is sold for a fixed length of time. The durations shown here are samples." },
+  { Icon: CreditCard, title: "Pay once", text: "One payment for the whole period. No subscription and no recurring charge." },
+  { Icon: Check, title: "See your end date", text: "Your end date and the time left stay in view, so the end never takes you by surprise." },
+  { Icon: RefreshCw, title: "Extend only if you choose", text: "When the period ends, Pro stops. Extend or buy again yourself, if and when you want to." },
 ] as const;
 
-/** Only answers PRODUCT.md settles; the open ones say they are open. */
-const QUESTIONS = [
-  {
-    q: "Does Pro renew automatically?",
-    a: "No. Pro is a one-time payment for a fixed period. Nothing renews or charges you again by itself.",
-  },
-  {
-    q: "How do I know when my access ends?",
-    a: "Your end date is shown while you have Pro, so you can decide in good time whether to extend.",
-  },
-  {
-    q: "Can I extend Pro?",
-    a: "Yes, by extending or buying again yourself. It never happens without you.",
-  },
-  {
-    q: "How much does Pro cost, and for how long?",
-    a: "Not decided yet. Lengths, prices and currency will be shown here once they are set.",
-  },
-  {
-    q: "What does Pro include?",
-    a: "Not decided yet. Which study tools, boards and courses Pro covers is still being worked out.",
-  },
-  {
-    q: "Can I get a refund?",
-    a: "The refund and extension rules are not decided yet.",
-  },
+const CONFIRMED = [
+  "One-time payment for a fixed period",
+  "Your end date is always visible",
+  "Nothing renews or charges you automatically",
+  "Extend or buy again only when you choose",
+] as const;
+
+const OPEN = [
+  "Durations, prices and currency (the durations here are samples)",
+  "What Pro includes and which boards it covers",
+  "Whether courses and study packs are part of Pro",
+  "When access starts, and how an extension adds time",
+  "Refund rules",
+  "What the study assistant does, who answers, and how it keeps students safe",
 ] as const;
 
 export default function ProPage() {
   return (
-    <>
-      <section className="ph pro-hero" aria-labelledby="pro-heading">
+    <div className="pro">
+      <section className="pro-hero" aria-labelledby="pro-heading">
         <div className="wrap">
-          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "PapaCambridge Pro" }]} />
-          <div className="split pro-hero__grid">
-            <div className="split__copy">
-              <p className="eyebrow">PapaCambridge Pro</p>
-              <h1 id="pro-heading">Pro for a fixed period. No automatic renewal.</h1>
-              <p className="ph__lede">
-                A one-time pass, not a subscription: it ends on the date shown and never renews by itself.
-              </p>
-              <ul className="checks">
-                {PRO_BENEFITS.map((point) => (
-                  <li key={point}>
-                    <Check width={20} height={20} strokeWidth={2.4} aria-hidden="true" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="ph__ctas">
-                <button type="button" className="btn btn--primary" disabled aria-describedby="pro-buy-why">
-                  Get Pro
-                </button>
-              </div>
-              <p id="pro-buy-why" className="sample-note pro-hero__why">
-                Buying Pro isn&rsquo;t available in this prototype: lengths and prices are not set.
-              </p>
-            </div>
-            <div className="split__media">
-              <ProVisual />
-            </div>
+          <div className="pro-hero__top">
+            <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "PapaCambridge Pro" }]} />
+            <ReturnToStudy />
           </div>
+          <p className="eyebrow pro-hero__eyebrow">PapaCambridge Pro</p>
+          <h1 id="pro-heading" className="pro-hero__title">
+            Pro for a fixed period. <span className="pro-accent">Never a subscription.</span>
+          </h1>
+          <p className="pro-hero__sub">
+            Pay once, see your end date the whole time, and extend only if you choose.
+          </p>
+
+          <section id="plans" className="pro-hero__plans" aria-labelledby="plans-heading">
+            <h2 id="plans-heading" className="sr-only">
+              Choose an access duration
+            </h2>
+            <ProPlans />
+          </section>
         </div>
       </section>
 
-      <PageContainer>
-        <section className="pg__block" aria-labelledby="how-heading">
-          <h2 id="how-heading" className="pg-h2">
-            How a Pro pass works
+      <div className="wrap">
+        <section className="pro-sec" aria-labelledby="benefits-heading">
+          <h2 id="benefits-heading" className="pro-sec__title">
+            What Pro could include
+          </h2>
+          <p className="pro-sec__sub">
+            Proposals for review, shown on sample screens. Which features Pro includes is not decided.
+          </p>
+          <BenefitExplorer />
+        </section>
+
+        <section className="pro-sec" id="compare" aria-labelledby="compare-heading">
+          <h2 id="compare-heading" className="pro-sec__title">
+            Free and Pro, side by side
+          </h2>
+          <p className="pro-sec__sub">
+            Every Pro rule below is a proposal. Nothing in this prototype is locked, and no access is checked.
+          </p>
+          <ComparisonLegend />
+          <FeatureComparison />
+        </section>
+
+        <section className="pro-sec" aria-labelledby="how-heading">
+          <h2 id="how-heading" className="pro-sec__title">
+            How Pro access works
           </h2>
           <ol className="points points--4 pro-steps">
             {STEPS.map(({ Icon, title, text }, index) => (
@@ -114,48 +104,68 @@ export default function ProPage() {
               </li>
             ))}
           </ol>
-        </section>
 
-        <section className="pg__block" aria-labelledby="plans-heading">
-          <h2 id="plans-heading" className="pg-h2">
-            Lengths and prices
-          </h2>
-          <div className="state">
-            <CircleSlash width={28} height={28} strokeWidth={1.7} aria-hidden="true" />
-            <p className="state__title">Not decided yet</p>
-            <p>
-              Which periods Pro is sold for, what each costs and in which currency are still open. Nothing here is a
-              price or an offer.
-            </p>
+          <div className="pro-terms">
+            <div className="pro-terms__col">
+              <h3>Confirmed</h3>
+              <ul>
+                {CONFIRMED.map((line) => (
+                  <li key={line}>
+                    <Check width={20} height={20} strokeWidth={2.4} aria-hidden="true" />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="pro-terms__col">
+              <h3>Not decided yet</h3>
+              <ul>
+                {OPEN.map((line) => (
+                  <li key={line}>
+                    <CircleHelp width={20} height={20} strokeWidth={1.8} aria-hidden="true" />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
+          <p className="pro-terms__more">
+            <Link className="link-arrow" href={routes.proAccess()}>
+              See how access, expiry and extending look
+              <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+            </Link>
+          </p>
         </section>
 
-        <section className="pg__block" aria-labelledby="faq-heading">
-          <h2 id="faq-heading" className="pg-h2">
-            Questions
+        <section className="pro-sec" aria-labelledby="faq-heading">
+          <h2 id="faq-heading" className="pro-sec__title">
+            Questions about Pro
           </h2>
-          <ul className="olist">
-            {QUESTIONS.map(({ q, a }) => (
-              <li key={q}>
-                <details className="olist__item">
-                  <summary className="olist__sum">
-                    <span className="olist__name">{q}</span>
-                    <ChevronDown className="olist__chev" width={20} height={20} strokeWidth={2} aria-hidden="true" />
-                  </summary>
-                  <div className="olist__body olist__body--flush">
-                    <p className="pro-faq__a">{a}</p>
-                  </div>
-                </details>
-              </li>
-            ))}
-          </ul>
+          <ProFaq items={PRO_FAQ} />
         </section>
+      </div>
 
+      <section className="pro-close" aria-labelledby="close-heading">
+        <div className="wrap pro-close__in">
+          <h2 id="close-heading">Choose a duration when you&rsquo;re ready.</h2>
+          <p>Reviewing a duration shows a summary only. Nothing is charged in this prototype.</p>
+          <div className="ph__ctas ph__ctas--center">
+            <a className="btn btn--primary" href="#plans">
+              Choose a duration
+            </a>
+            <Link className="btn btn--outline" href={routes.boards()}>
+              Browse exam boards
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <div className="wrap pro-foot">
         <PrototypeNote>
-          Prototype: only the confirmed Pro rules are stated here. Price, lengths, inclusions, board coverage and
-          refund rules are not decided. The access card is a sample.
+          Prototype: only the confirmed Pro rules are stated as facts. Durations are samples, prices are not set, and
+          every Pro inclusion is a proposal. Access states are demonstrations, not real access.
         </PrototypeNote>
-      </PageContainer>
-    </>
+      </div>
+    </div>
   );
 }
