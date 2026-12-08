@@ -1,6 +1,7 @@
 import type { BoardSlug } from "@/data/boards";
 import {
   SYNTHETIC_SEARCH_ITEMS,
+  paperSearchItems,
   type SearchItemKind,
   type SearchableItem,
 } from "@/data/synthetic-catalog";
@@ -104,7 +105,17 @@ export function runSyntheticSearch(
 
   const scored: Array<{ item: SearchableItem; score: number }> = [];
 
+  // A pasted paper identifier resolves to that exact paper (or series), ranked above everything.
+  const exact = paperSearchItems(query).filter(
+    (item) =>
+      (!filterBoardOnly || !activeBoard || item.boardSlug === activeBoard) &&
+      (kind === "all" || item.kind === kind),
+  );
+  for (const item of exact) scored.push({ item, score: 1000 });
+  const exactIds = new Set(exact.map((item) => item.id));
+
   for (const item of items) {
+    if (exactIds.has(item.id)) continue;
     if (filterBoardOnly && activeBoard && item.boardSlug !== activeBoard) {
       continue;
     }

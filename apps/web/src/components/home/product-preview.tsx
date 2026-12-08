@@ -51,9 +51,19 @@ function Side({ active }: { active: number }) {
   return (
     <div className="pv__side">
       <span className="pv__brand">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={BRAND_MANIFEST.logo.src} alt="" width={18} height={18} loading="lazy" decoding="async" />
-        PapaCambridge
+        {[BRAND_MANIFEST.wordmark, BRAND_MANIFEST.wordmarkDark].map((logo, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={logo.src}
+            className={i ? "logo--dark" : "logo--light"}
+            src={logo.src}
+            alt=""
+            width={logo.width}
+            height={logo.height}
+            loading="lazy"
+            decoding="async"
+          />
+        ))}
       </span>
       {items.map((item, i) => (
         <span key={item} className={`pv__nav${i === active ? " is-on" : ""}`}>

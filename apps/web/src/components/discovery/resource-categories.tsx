@@ -1,5 +1,6 @@
 import type { BoardSlug } from "@/data/boards";
 import type { BoardTerms, ResourceCategoryId, Subject } from "@/data/curriculum";
+import { hasPastPapers } from "@/data/past-papers";
 import { SYNTHETIC_SEARCH_ITEMS, type SearchableItem } from "@/data/synthetic-catalog";
 import { routes } from "@/lib/routes";
 import {
@@ -51,7 +52,9 @@ export function getSubjectCategories(
           id,
           label: "Yearly past papers",
           description: "Question papers and mark schemes, listed by year and exam series.",
-          href: resourceHref(id),
+          href: hasPastPapers(subject)
+            ? routes.pastPapers(board, subject.qualificationSlug, subject.slug)
+            : resourceHref(id),
           Icon: FileText,
         });
         break;

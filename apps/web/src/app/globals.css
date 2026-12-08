@@ -9,7 +9,7 @@
 
 @theme inline {
   --font-sans: var(--typeface-sans);
-  --font-mono: var(--typeface-mono);
+  --font-mono: var(--typeface-sans); /* owner: Plus Jakarta Sans everywhere, so `font-mono` is sans too */
 
   --color-bg: var(--bg);
   --color-card: var(--card);
@@ -68,6 +68,16 @@
     scroll-padding-top: 24px;
     scroll-behavior: smooth;
     background: var(--bg);
+    /* Brand red, never the browser's default blue: native checkboxes, radios, ranges and progress,
+       and the tap flash on phones. */
+    accent-color: var(--accent);
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+
+  /* One typeface everywhere: code, keyboard hints and form controls use Plus Jakarta Sans too
+     (Tailwind's base would give code and kbd a monospace font). */
+  code, kbd, samp, pre, input, button, select, textarea {
+    font-family: var(--typeface-sans);
   }
 
   body {

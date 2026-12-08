@@ -1,6 +1,13 @@
 import type { BoardSlug } from "@/data/boards";
 import type { ResourceCategoryId } from "@/data/curriculum";
 
+function withParams(path: string, params: Record<string, string | null | undefined>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) if (value) search.set(key, value);
+  const query = search.toString();
+  return query ? `${path}?${query}` : path;
+}
+
 /** Board context lives in the URL: these are the only builders for discovery routes. */
 export const routes = {
   boards: () => "/boards",
@@ -8,7 +15,22 @@ export const routes = {
   qualification: (board: BoardSlug, qualification: string) => `/boards/${board}/${qualification}`,
   subject: (board: BoardSlug, qualification: string, subject: string) =>
     `/boards/${board}/${qualification}/${subject}`,
-  /** Paper listings, notes and the reader arrive in the next UI batch: placeholder routes. */
+  /** Sample past-paper listing. `params` holds the filters (year, session, paper, …). */
+  pastPapers: (
+    board: BoardSlug,
+    qualification: string,
+    subject: string,
+    params: Record<string, string | null | undefined> = {},
+  ) => withParams(`/boards/${board}/${qualification}/${subject}/past-papers`, params),
+  /** Reading workspace for a paper (`2025-mj-42`) or a series document (`2025-mj-gt`). */
+  paper: (
+    board: BoardSlug,
+    qualification: string,
+    subject: string,
+    item: string,
+    params: { doc?: string; view?: "split"; side?: string } = {},
+  ) => withParams(`/boards/${board}/${qualification}/${subject}/past-papers/${item}`, params),
+  /** Notes, topical papers and other categories arrive in later UI batches: placeholder routes. */
   subjectResource: (
     board: BoardSlug,
     qualification: string,

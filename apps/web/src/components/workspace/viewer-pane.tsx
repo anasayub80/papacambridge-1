@@ -1,0 +1,535 @@
+"use client";
+
+import type { DocKind } from "@/data/past-papers";
+import { EmptyState, ErrorState } from "@papacambridge/ui";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, FileX2, Minus, Plus, Search, X } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import { AnnotationLayer, type ToolSettings } from "./annotations/annotation-layer";
+import { useAnnotations } from "./annotations/store";
+import { extractPageText, findMatches, spanHighlights, type FindMatch, type PageText } from "./find";
+import type { PDFDocumentProxy } from "./pdf-engine";
+import { nextZoomStep, PdfViewer, ZOOM_STEPS, type ViewerHandle, type ZoomSetting } from "./pdf-viewer";
+import { usePdfDocument, type PageSize } from "./use-pdf-document";
+
+export interface WorkspaceDoc {
+  kind: DocKind;
+  /** "Question paper". */
+  label: string;
+  /** "QP". */
+  short: string;
+  available: boolean;
+  file: string;
+  /** Annotation key: one per real document, even when several share a sample file. */
+  key: string;
+}
+
+/** Documents kept loaded per pane, so switching back is instant (oldest unused is freed). */
+const KEEP_LOADED = 3;
+
+export interface ViewerPaneProps {
+  docs: readonly WorkspaceDoc[];
+  current: DocKind;
+  /** Pane-level controls before the page controls, e.g. the split-view document picker. */
+  leading: ReactNode;
+  active: boolean;
+  onActivate: () => void;
+  settings: ToolSettings;
+  dimmed: boolean;
+  /** Incremented to open find (Ctrl/Cmd+F); the active pane's visible document opens it. */
+  findRequest: number;
+  onFallback: (kind: DocKind) => void;
+  /** QA only: make this pane's documents fail to load. */
+  simulateError: boolean;
+  name: string;
+}
+
+export function ViewerPane({
+  docs,
+  current,
+  leading,
+  active,
+  onActivate,
+  settings,
+  dimmed,
+  findRequest,
+  onFallback,
+  simulateError,
+  name,
+}: ViewerPaneProps) {
+  const [visited, setVisited] = useState<DocKind[]>([current]);
+  const shown = visited.includes(current) ? visited : [...visited, current].slice(-KEEP_LOADED);
+  if (shown !== visited) setVisited(shown);
+
+  return (
+    <section
+      className="ws-pane"
+      data-active={active ? "" : undefined}
+      aria-label={name}
+      onPointerDownCapture={onActivate}
+      onFocusCapture={onActivate}
+    >
+      {shown.map((kind) => {
+        const doc = docs.find((candidate) => candidate.kind === kind);
+        if (!doc) return null;
+        const visible = kind === current;
+        return (
+          <DocumentView
+            key={kind}
+            doc={doc}
+            docs={docs}
+            visible={visible}
+            leading={leading}
+            settings={settings}
+            dimmed={dimmed}
+            findRequest={findRequest}
+            findTarget={visible && active}
+            onFallback={onFallback}
+            simulateError={simulateError}
+          />
+        );
+      })}
+    </section>
+  );
+}
+
+function DocumentView({
+  doc,
+  docs,
+  visible,
+  leading,
+  settings,
+  dimmed,
+  findRequest,
+  findTarget,
+  onFallback,
+  simulateError,
+}: {
+  doc: WorkspaceDoc;
+  docs: readonly WorkspaceDoc[];
+  visible: boolean;
+  leading: ReactNode;
+  settings: ToolSettings;
+  dimmed: boolean;
+  findRequest: number;
+  findTarget: boolean;
+  onFallback: (kind: DocKind) => void;
+  simulateError: boolean;
+}) {
+  const source = doc.available ? (simulateError ? "/samples/papers/missing-qa.pdf" : doc.file) : null;
+  const state = usePdfDocument(source);
+  const ready = state.status === "ready";
+  const viewerRef = useRef<ViewerHandle>(null);
+  const [zoom, setZoom] = useState<ZoomSetting>({ mode: "auto" });
+  const [scale, setScale] = useState(1);
+  const [page, setPage] = useState(0);
+  const [findOpen, setFindOpen] = useState(false);
+  const pageCount = ready ? state.pages.length : 0;
+
+  const [seenRequest, setSeenRequest] = useState(findRequest);
+  if (findRequest !== seenRequest) {
+    setSeenRequest(findRequest);
+    if (findTarget) setFindOpen(true);
+  }
+
+  const zoomStep = (direction: 1 | -1) => setZoom({ mode: "custom", scale: nextZoomStep(scale, direction) });
+
+  let body: ReactNode;
+  if (!doc.available) {
+    const fallback = docs.find((candidate) => candidate.kind === "qp" && candidate.available && candidate.kind !== doc.kind);
+    body = (
+      <div className="ws-state">
+        <EmptyState
+          icon={<FileX2 className="h-7 w-7" strokeWidth={1.75} />}
+          title={`No ${doc.label.toLowerCase()} for this paper`}
+          description={`The sample set has no ${doc.label.toLowerCase()} for this paper, so there is nothing to open here.`}
+          action={
+            fallback ? (
+              <button type="button" className="btn btn--outline btn--md" onClick={() => onFallback(fallback.kind)}>
+                Open the {fallback.label.toLowerCase()}
+              </button>
+            ) : null
+          }
+        />
+      </div>
+    );
+  } else if (state.status === "error") {
+    body = (
+      <div className="ws-state">
+        <ErrorState
+          title={`The ${doc.label.toLowerCase()} didn't load`}
+          description="Check your connection and try again. The rest of the workspace still works."
+          onRetry={state.retry}
+        />
+      </div>
+    );
+  } else if (state.status === "loading") {
+    const { progress } = state;
+    const percent = progress?.total ? Math.min(100, Math.round((progress.loaded / progress.total) * 100)) : null;
+    body = (
+      <div className="ws-loading" role="status" aria-live="polite">
+        <div className="ws-loading__page" aria-hidden="true" />
+        <p>
+          Loading {doc.label.toLowerCase()}
+          {percent !== null ? ` · ${percent}%` : "…"}
+        </p>
+      </div>
+    );
+  } else {
+    body = (
+      <ReadyDocument
+        viewerRef={viewerRef}
+        doc={doc}
+        pdf={state.doc}
+        pages={state.pages}
+        visible={visible}
+        zoom={zoom}
+        onZoomChange={setZoom}
+        onScaleChange={setScale}
+        onPageChange={setPage}
+        settings={settings}
+        dimmed={dimmed}
+        findOpen={findOpen}
+        onCloseFind={() => {
+          setFindOpen(false);
+          viewerRef.current?.focus();
+        }}
+        page={page}
+      />
+    );
+  }
+
+  return (
+    <div className="ws-doc" data-visible={visible ? "" : undefined} inert={!visible}>
+      <div className="ws-bar" role="toolbar" aria-label={`${doc.label} controls`}>
+        <div className="ws-bar__lead">{leading}</div>
+        {ready ? (
+          <div className="ws-bar__tools">
+            <button
+              type="button"
+              className="ws-ibtn"
+              aria-label={`Find in ${doc.label.toLowerCase()}`}
+              aria-pressed={findOpen}
+              onClick={() => setFindOpen((open) => !open)}
+            >
+              <Search width={18} height={18} strokeWidth={2} aria-hidden="true" />
+            </button>
+            <PageControl page={page} count={pageCount} onGo={(index) => viewerRef.current?.goToPage(index)} label={doc.label} />
+            <div className="ws-zoom" role="group" aria-label="Zoom">
+              <button type="button" className="ws-ibtn" aria-label="Zoom out" onClick={() => zoomStep(-1)} disabled={scale <= 0.26}>
+                <Minus width={18} height={18} strokeWidth={2} aria-hidden="true" />
+              </button>
+              <ZoomSelect zoom={zoom} scale={scale} onChange={setZoom} />
+              <button type="button" className="ws-ibtn" aria-label="Zoom in" onClick={() => zoomStep(1)} disabled={scale >= 3.99}>
+                <Plus width={18} height={18} strokeWidth={2} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </div>
+      {body}
+    </div>
+  );
+}
+
+function ReadyDocument({
+  viewerRef,
+  doc,
+  pdf,
+  pages,
+  visible,
+  zoom,
+  onZoomChange,
+  onScaleChange,
+  onPageChange,
+  settings,
+  dimmed,
+  findOpen,
+  onCloseFind,
+  page,
+}: {
+  viewerRef: RefObject<ViewerHandle | null>;
+  doc: WorkspaceDoc;
+  pdf: PDFDocumentProxy;
+  pages: readonly PageSize[];
+  visible: boolean;
+  zoom: ZoomSetting;
+  onZoomChange: (zoom: ZoomSetting) => void;
+  onScaleChange: (scale: number) => void;
+  onPageChange: (page: number) => void;
+  settings: ToolSettings;
+  dimmed: boolean;
+  findOpen: boolean;
+  onCloseFind: () => void;
+  page: number;
+}) {
+  const annotations = useAnnotations(doc.key);
+  const [editNote, setEditNote] = useState<string | null>(null);
+  const find = useFind(pdf, pages.length, findOpen, page);
+  const { current: currentMatch, matches } = find;
+
+  useEffect(() => {
+    const match = currentMatch === null ? null : matches[currentMatch];
+    if (match) viewerRef.current?.revealPage(match.page);
+  }, [currentMatch, matches, viewerRef]);
+
+  const renderOverlay = useCallback(
+    (index: number, size: PageSize) => (
+      <AnnotationLayer
+        docKey={doc.key}
+        page={index}
+        size={size}
+        items={annotations.items}
+        settings={settings}
+        editNoteId={editNote}
+        onEditNote={setEditNote}
+      />
+    ),
+    [doc.key, annotations.items, settings, editNote],
+  );
+
+  return (
+    <>
+      {findOpen ? <FindBar find={find} label={doc.label} onClose={onCloseFind} /> : null}
+      <PdfViewer
+        ref={viewerRef}
+        doc={pdf}
+        pages={pages}
+        zoom={zoom}
+        onZoomChange={onZoomChange}
+        onScaleChange={onScaleChange}
+        onPageChange={onPageChange}
+        visible={visible}
+        highlights={find.highlights}
+        renderOverlay={renderOverlay}
+        label={`${doc.label} pages`}
+        dimmed={dimmed}
+      />
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Find
+// ---------------------------------------------------------------------------
+
+interface FindState {
+  query: string;
+  setQuery: (query: string) => void;
+  matches: readonly FindMatch[];
+  current: number | null;
+  searching: boolean;
+  step: (direction: 1 | -1) => void;
+  highlights: ReadonlyMap<number, ReturnType<typeof spanHighlights>>;
+}
+
+const NO_HIGHLIGHTS = new Map<number, ReturnType<typeof spanHighlights>>();
+const NO_MATCHES: readonly FindMatch[] = [];
+
+function useFind(pdf: PDFDocumentProxy, pageCount: number, open: boolean, page: number): FindState {
+  const [query, setQuery] = useState("");
+  const [texts, setTexts] = useState<PageText[] | null>(null);
+  const [debounced, setDebounced] = useState("");
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebounced(query), 180);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  // Extract text only once find is first used.
+  useEffect(() => {
+    if (!open || texts) return;
+    let cancelled = false;
+    Promise.all(Array.from({ length: pageCount }, (_, index) => extractPageText(pdf, index)))
+      .then((result) => {
+        if (!cancelled) setTexts(result);
+      })
+      .catch(() => {
+        if (!cancelled) setTexts([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, texts, pdf, pageCount]);
+
+  const matches = useMemo(() => (open && texts ? findMatches(texts, debounced) : NO_MATCHES), [open, texts, debounced]);
+
+  // A new result set starts at the first match on or after the page being read.
+  const [cursor, setCursor] = useState<{ matches: readonly FindMatch[]; index: number | null }>({
+    matches: NO_MATCHES,
+    index: null,
+  });
+  let current = cursor.index;
+  if (cursor.matches !== matches) {
+    const from = matches.findIndex((match) => match.page >= page);
+    current = matches.length ? (from === -1 ? 0 : from) : null;
+    setCursor({ matches, index: current });
+  }
+
+  const highlights = useMemo(() => {
+    if (!texts || !matches.length) return NO_HIGHLIGHTS;
+    const map = new Map<number, ReturnType<typeof spanHighlights>>();
+    let first = 0;
+    for (let pageIndex = 0; pageIndex < texts.length; pageIndex++) {
+      const onPage = matches.filter((match) => match.page === pageIndex);
+      if (onPage.length) map.set(pageIndex, spanHighlights(texts[pageIndex]!, onPage, current, first));
+      first += onPage.length;
+    }
+    return map;
+  }, [texts, matches, current]);
+
+  const step = useCallback(
+    (direction: 1 | -1) => {
+      if (!matches.length) return;
+      setCursor((prev) => ({
+        matches: prev.matches,
+        index: ((prev.index ?? -direction) + direction + prev.matches.length) % prev.matches.length,
+      }));
+    },
+    [matches.length],
+  );
+
+  return { query, setQuery, matches, current, searching: open && !texts && query.length > 0, step, highlights };
+}
+
+function FindBar({ find, label, onClose }: { find: FindState; label: string; onClose: () => void }) {
+  const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => inputRef.current?.focus(), []);
+  const total = find.matches.length;
+  const status = !find.query.trim()
+    ? ""
+    : find.searching
+      ? "Searching…"
+      : total === 0
+        ? "No matches"
+        : `${(find.current ?? 0) + 1} of ${total}${total >= 500 ? "+" : ""}`;
+
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      find.step(event.shiftKey ? -1 : 1);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      onClose();
+    }
+  };
+
+  return (
+    <div className="ws-find" role="search">
+      <label htmlFor={inputId} className="sr-only">
+        Find in {label.toLowerCase()}
+      </label>
+      <Search className="ws-find__icon" width={16} height={16} strokeWidth={2} aria-hidden="true" />
+      <input
+        id={inputId}
+        ref={inputRef}
+        type="search"
+        value={find.query}
+        onChange={(event) => find.setQuery(event.target.value)}
+        onKeyDown={onKeyDown}
+        placeholder={`Find in ${label.toLowerCase()}`}
+        autoComplete="off"
+        enterKeyHint="search"
+      />
+      <span className="ws-find__count" aria-live="polite">
+        {status}
+      </span>
+      <button type="button" className="ws-ibtn" aria-label="Previous match" onClick={() => find.step(-1)} disabled={!total}>
+        <ChevronUp width={18} height={18} strokeWidth={2} aria-hidden="true" />
+      </button>
+      <button type="button" className="ws-ibtn" aria-label="Next match" onClick={() => find.step(1)} disabled={!total}>
+        <ChevronDown width={18} height={18} strokeWidth={2} aria-hidden="true" />
+      </button>
+      <button type="button" className="ws-ibtn" aria-label="Close find" onClick={onClose}>
+        <X width={18} height={18} strokeWidth={2} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Page and zoom controls
+// ---------------------------------------------------------------------------
+
+function PageControl({ page, count, onGo, label }: { page: number; count: number; onGo: (index: number) => void; label: string }) {
+  const inputId = useId();
+  const [draft, setDraft] = useState<string | null>(null);
+  const go = (index: number) => onGo(Math.max(0, Math.min(count - 1, index)));
+  return (
+    <div className="ws-pages" role="group" aria-label={`${label} page`}>
+      <button type="button" className="ws-ibtn" aria-label="Previous page" onClick={() => go(page - 1)} disabled={page <= 0}>
+        <ChevronLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
+      </button>
+      <label htmlFor={inputId} className="sr-only">
+        Page number, {count} pages
+      </label>
+      <input
+        id={inputId}
+        className="ws-pages__input"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        value={draft ?? String(page + 1)}
+        onFocus={(event) => event.currentTarget.select()}
+        onChange={(event) => setDraft(event.target.value.replace(/\D/g, "").slice(0, 4))}
+        onBlur={() => setDraft(null)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            const value = Number.parseInt(draft ?? "", 10);
+            if (Number.isFinite(value)) go(value - 1);
+            setDraft(null);
+            event.currentTarget.blur();
+          } else if (event.key === "Escape") {
+            setDraft(null);
+            event.currentTarget.blur();
+          }
+        }}
+      />
+      <span className="ws-pages__total" aria-hidden="true">
+        / {count}
+      </span>
+      <button type="button" className="ws-ibtn" aria-label="Next page" onClick={() => go(page + 1)} disabled={page >= count - 1}>
+        <ChevronRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+function ZoomSelect({ zoom, scale, onChange }: { zoom: ZoomSetting; scale: number; onChange: (zoom: ZoomSetting) => void }) {
+  const percent = `${Math.round(scale * 100)}%`;
+  const preset = zoom.mode === "custom" && ZOOM_STEPS.some((step) => Math.abs(step - zoom.scale) < 0.001);
+  const value = zoom.mode === "custom" ? (preset ? String(zoom.scale) : "custom") : zoom.mode;
+  return (
+    <span className="ws-zsel">
+      <span aria-hidden="true">{percent}</span>
+      <select
+        aria-label={`Zoom level, ${percent}`}
+        value={value}
+        onChange={(event) => {
+          const next = event.target.value;
+          if (next === "auto" || next === "fit-width" || next === "fit-page") onChange({ mode: next });
+          else if (next !== "custom") onChange({ mode: "custom", scale: Number(next) });
+        }}
+      >
+        <option value="auto">Automatic</option>
+        <option value="fit-width">Fit width</option>
+        <option value="fit-page">Fit page</option>
+        {value === "custom" ? <option value="custom">{percent}</option> : null}
+        {ZOOM_STEPS.map((step) => (
+          <option key={step} value={String(step)}>
+            {Math.round(step * 100)}%
+          </option>
+        ))}
+      </select>
+    </span>
+  );
+}

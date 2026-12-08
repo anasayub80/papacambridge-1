@@ -7,6 +7,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./menu": {
+      "types": "./src/menu.tsx",
+      "default": "./src/menu.tsx"
     }
   },
   "scripts": {

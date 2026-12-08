@@ -91,6 +91,20 @@
   --pv-video-paper: #f1f3f4;
   --pv-video-rule: #dadce0;
 
+  /* Paper reader. Pages and annotations look the same in both themes: a PDF is never inverted.
+     Only the desk around the pages follows the theme. */
+  --pdf-paper: #ffffff;
+  --pdf-desk: #e8eaed;
+  --pdf-find: rgba(250, 204, 21, .5);
+  --pdf-find-current: rgba(234, 88, 12, .55);
+  --annot-red: #d0021b;
+  --annot-blue: #1a56db;
+  --annot-green: #0e7a3a;
+  --annot-black: #202124;
+  --annot-yellow: #f5c400;
+  --annot-note-bg: #fff8d6;
+  --annot-note-ink: #202124;
+
   /* Logo plate (the official mark has an opaque white interior) */
   --logo-plate-bg: #ffffff;
   --logo-plate-line: transparent;
@@ -176,6 +190,7 @@
   --scrim: rgba(0, 0, 0, .72);
 
   --logo-plate-line: #3a3a3a;
+  --pdf-desk: #0f0f0f;
 
   --primary: #ececec;
   --primary-ink: #171717;

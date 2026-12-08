@@ -64,15 +64,18 @@ describe("homepage course showcase", () => {
         expect(img).toHaveAttribute("alt", "");
         expect(img).toHaveAttribute("loading", "lazy");
         const native = Number(img.getAttribute("width"));
-        expect(native).toBeLessThanOrEqual(374);
+        expect(native).toBeLessThanOrEqual(297); // the subject strips only, no illustration
         expect(img.style.maxWidth).toBe(`min(100%, ${native}px)`);
       }
     }
 
-    // Covers that share artwork never sit side by side, and none sits within the next three cards.
+    // Covers that share a strip never sit side by side: with three strips, a repeat comes at most
+    // every third card.
     const artOf = (card: HTMLElement) => card.querySelector("img")!.getAttribute("src");
+    const strips = new Set(cards.map(artOf));
+    expect(strips.size).toBe(3);
     cards.forEach((card, i) => {
-      for (const later of cards.slice(i + 1, i + 4)) expect(artOf(later)).not.toBe(artOf(card));
+      for (const later of cards.slice(i + 1, i + strips.size)) expect(artOf(later)).not.toBe(artOf(card));
     });
 
     // No invented ratings, prices, counts or availability.

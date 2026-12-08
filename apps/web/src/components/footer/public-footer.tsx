@@ -4,7 +4,6 @@ import { useBoard, useBoardHomeHref } from "@/context/board-provider";
 import { useTheme } from "@/context/theme-provider";
 import { EXAM_BOARDS } from "@/data/boards";
 import { routes } from "@/lib/routes";
-import { BRAND_MANIFEST } from "@papacambridge/theme";
 import { BrandMark, ThemeSwitch } from "@papacambridge/ui";
 import Link from "next/link";
 
@@ -70,7 +69,7 @@ export function PublicFooter() {
       <div className="wrap">
         <div className="foot__top">
           <p className="foot__follow">
-            <b>{BRAND_MANIFEST.name}</b> <span className="sep" aria-hidden="true" /> Past papers, study resources and
+            <BrandMark size="sm" /> <span className="sep" aria-hidden="true" /> Past papers, study resources and
             courses for your exam board.
           </p>
           <p className="foot__copy">

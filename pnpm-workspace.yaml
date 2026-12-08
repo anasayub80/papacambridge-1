@@ -3,3 +3,7 @@ packages:
   - "apps/*"
 minimumReleaseAgeExclude:
   - '@fontsource-variable/plus-jakarta-sans@5.3.1'
+# pdfjs-dist lists @napi-rs/canvas as optional for Node-side rendering only; the browser viewer
+# never loads it, so skip the native binary.
+ignoredOptionalDependencies:
+  - '@napi-rs/canvas'

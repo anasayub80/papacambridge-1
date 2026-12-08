@@ -3,6 +3,7 @@ import { BoardDiscoverySection } from "@/components/home/board-discovery";
 import { AppProviders } from "@/components/providers";
 import { BOARD_STORAGE_KEY } from "@/data/boards";
 import { BRAND_MANIFEST, THEME_STORAGE_KEY, getThemeBootScript } from "@papacambridge/theme";
+import { BrandMark } from "@papacambridge/ui";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -15,12 +16,26 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
   it("uses the approved PapaCambridge brand palette and official logo manifest", () => {
     expect(BRAND_MANIFEST.name).toBe("PapaCambridge");
     expect(BRAND_MANIFEST.logo.src).toBe("/brand/papacambridge-logo.png");
+    expect(BRAND_MANIFEST.wordmark.src).toBe("/brand/papacambridge-wordmark.png");
+    expect(BRAND_MANIFEST.wordmarkDark.src).toBe("/brand/papacambridge-wordmark-dark.png");
     expect(BRAND_MANIFEST.palette.red).toBe("#C41419");
     expect(BRAND_MANIFEST.palette.navy).toBe("#14114D");
     expect(BRAND_MANIFEST.palette.green).toBe("#005728");
     expect(BRAND_MANIFEST.palette.lightBg).toBe("#FFFFFF");
     expect(BRAND_MANIFEST.palette.darkBg).toBe("#000000");
     expect(getThemeBootScript()).toContain(THEME_STORAGE_KEY);
+  });
+
+  it("shows the brand as the official text logo, never as typed lettering", () => {
+    const { container } = render(<BrandMark />);
+    // The colour logo for the light theme and the owner's white one for the dark theme; CSS shows
+    // only the active theme's copy (jsdom loads no stylesheet, so both are in the tree here).
+    const logos = screen.getAllByRole("img", { name: "PapaCambridge" });
+    expect(logos.map((img) => [img.getAttribute("src"), img.className])).toEqual([
+      [BRAND_MANIFEST.wordmark.src, "brand__logo logo--light"],
+      [BRAND_MANIFEST.wordmarkDark.src, "brand__logo logo--dark"],
+    ]);
+    expect(container.textContent).toBe("");
   });
 
   it("persists selected exam board across re-mounts and updates qualification pills", () => {
@@ -83,13 +98,14 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Start with your exam board/i })).toBeInTheDocument();
 
-    // The search and board picker come before any decorative preview in the page order. Four
-    // tiles are sample screens; one is asset-pack artwork, named as an illustration.
+    // The search and board picker come before any decorative preview in the page order. All five
+    // tiles are sample screens (the owner removed the hero's book illustration, 8 Dec 2026).
     const search = screen.getByRole("combobox", { name: /search subjects, syllabus codes/i });
-    const previewButtons = screen.getAllByRole("button", { name: /^View (sample preview|illustration):/ });
+    const previewButtons = screen.getAllByRole("button", { name: /^View sample preview:/ });
     expect(previewButtons).toHaveLength(5);
-    expect(screen.getAllByRole("button", { name: /^View sample preview:/ })).toHaveLength(4);
-    expect(screen.getByRole("button", { name: "View illustration: Study resources" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "View sample preview: Study resources" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^View illustration:/ })).toBeNull();
+    expect(container.querySelector(".gx picture")).toBeNull(); // no asset-pack artwork in the hero
     for (const button of previewButtons) {
       expect(button).toHaveAttribute("aria-haspopup", "dialog");
       expect(search.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -111,7 +127,7 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
     for (const img of images) {
       const src = img.getAttribute("src") ?? "";
       expect(img).toHaveAttribute("alt", "");
-      if (src === BRAND_MANIFEST.logo.src) continue;
+      if ([BRAND_MANIFEST.logo.src, BRAND_MANIFEST.wordmark.src, BRAND_MANIFEST.wordmarkDark.src].includes(src)) continue;
       const match = /^\/art\/([a-z-]+)-(light|dark)\.webp$/.exec(src);
       expect(match, src).not.toBeNull();
       expect(src).not.toMatch(/concept|section|student|emblem|original/);
@@ -129,7 +145,6 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
       "course-maths",
       "course-physics",
       "pro-laptop",
-      "study-books",
     ]);
     for (const themes of art.values()) expect([...themes].sort()).toEqual(["dark", "light"]);
 

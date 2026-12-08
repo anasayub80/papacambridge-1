@@ -64,13 +64,13 @@ export function PageIntro({
 }
 
 /** Every discovery page states that its subjects and codes are sample data. */
-export function PrototypeNote() {
+export function PrototypeNote({ children }: { children?: ReactNode }) {
   return (
     <p className="note pg__note">
       <Info width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
       <span>
-        Prototype: boards, subjects and codes on this page are sample data for design review. They
-        do not confirm which boards or subjects PapaCambridge will cover.
+        {children ??
+          "Prototype: boards, subjects and codes on this page are sample data for design review. They do not confirm which boards or subjects PapaCambridge will cover."}
       </span>
     </p>
   );

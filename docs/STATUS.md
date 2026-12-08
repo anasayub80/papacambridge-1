@@ -1,67 +1,104 @@
 # Project status — single source of truth
 
-**Current stage:** **Complete UI/UX replacement through Phase 1A.2 committed as `a858715` on branch `phase-1a-ui-replacement` and fast-forwarded and pushed to `main` on 8 Dec 2026 with owner authorization; the owner-requested homepage refinements and course card redesign were committed and pushed to `main` on 8 Dec 2026 with owner authorization.** The owner rejected the previous UI on 8 Dec 2026 and made the Tickring landing page the authoritative visual template (UI_GUIDELINES v1.1). Phase 1A.3 has not started. Phase 1A.1, design-asset Phase A and the illustrations were committed and pushed to `main` at `028f8a6` on 7 Dec 2026 with owner approval; the homepage QA fix and Phase 1A.2 were committed as `edf3732` on branch `phase-1a2-discovery-ui` and fast-forwarded and pushed to `main` on 7 Dec 2026 with owner approval. Approved sequence: public website UI/UX → approval → learner UI/UX → approval → admin UI → production engineering (see DEVELOPMENT_PLAN). No backend, auth, database, payments, AI, hosting or deployment exist.
+**Current stage:** **Phase 1A.3 (past papers and reader workspace) committed and pushed to `main` on 8 Dec 2026 with owner authorization, together with the brand logo, font and book-illustration changes; awaiting owner visual approval; the homepage approval is also still pending.** The UI replacement through 1A.2 (`a858715`) and the homepage refinements and course cards (`34cc73e`) were committed and pushed to `main` on 8 Dec 2026 with owner authorization; earlier phases are at `028f8a6` (1A.1) and `edf3732` (1A.2). The owner rejected the previous UI on 8 Dec 2026 and made the Tickring landing page the visual template (UI_GUIDELINES v1.1). Approved sequence: public website UI/UX → approval → learner UI/UX → approval → admin UI → production engineering (see DEVELOPMENT_PLAN). No backend, auth, database, payments, AI, hosting or deployment exist.
 
 | Workstream | State | Next action |
 |---|---|---|
 | Product direction | Confirmed; details open | See PRODUCT; open decisions in `docs/PHASE_0_DISCOVERY_PLAN.md` §7 |
 | Reference audit | Phase 0 complete 7 Dec 2026 (public pages only) | Authorized Papafy Pro / `premium.papacambridge.com` walkthrough if owner provides access |
-| Brand | Approved 7 Dec 2026: official supplied logo, red `#C41419`, navy `#14114D`, green `#005728`, `#FFFFFF` / `#000000` | Owner review of refined homepage & dark-mode logo plate |
+| Brand | Approved 7 Dec 2026: official supplied logo, red `#C41419`, navy `#14114D`, green `#005728`, `#FFFFFF` / `#000000` | Owner review of refined homepage & white dark-mode logo |
 | UI guidelines | v1.1 (8 Dec 2026): reference landing page is the visual template, with the refinements below; tokens in `packages/theme/src/tokens.css` | Owner approval of the refined homepage |
-| Frontend workspace | `apps/web`, `packages/theme`, `packages/ui` (pnpm 11.25.0, Node 26) | Owner instruction for Phase 1A.3 |
-| UI replacement (through 1A.2) | Rebuilt on the reference design (`a858715`), then refined 8 Dec 2026 (on `main`): asset-pack artwork, course row and course cards, blank-space and header fixes | Phase 1A.3 only on owner instruction |
+| Frontend workspace | `apps/web`, `packages/theme`, `packages/ui` (pnpm 11.25.0, Node 26); `pdfjs-dist` added for 1A.3 | Owner review of 1A.3 |
+| UI replacement (through 1A.2) | Rebuilt on the reference design (`a858715`), then refined 8 Dec 2026 (on `main`): asset-pack artwork, course row and course cards, blank-space and header fixes | Owner visual approval (homepage pending) |
+| Phase 1A.3 (past papers & reader) | Committed and pushed to `main` 8 Dec 2026 (below) | Owner visual approval before 1A.4 |
 | Phase 1A.2 (board & subject discovery) | Functionality unchanged; presentation replaced 8 Dec 2026 | Covered by the replacement approval |
 | Rejected UI v1 (Phase 1A.1 + 1A.2 design, design-asset Phase A, concept art) | Rejected by the owner 8 Dec 2026; archived locally (below) | None. Its layout directions (design-asset Phases B and C) are superseded; the pack's brand assets and artwork stay in use (owner, 8 Dec 2026) |
 | Production release | None | No deployment or migration |
 
-## UI refinements (8 Dec 2026, on `main`)
+## Phase 1A.3 — past papers and reader workspace (8 Dec 2026, on `main`)
 
-Owner brief "Tickring UI/UX Final Refinements". Two parallel sessions in separate worktrees (homepage; header and board pickers) each left changes uncommitted. They were copied into this checkout with the owner's approval; the `site.css` three-way merge had no conflicts. The owner-approved Tickring wording is in AGENTS, PRODUCT and UI_GUIDELINES.
-- **Artwork:** asset-pack images in `apps/web/public/art/` (20 files, 108 KB on disk), as light/dark AVIF + WebP via `ThemeArt`. They cover the hero study-resources tile (labelled as an illustration), three course thumbnails with baked-in play buttons cropped out, and the Pro laptop. Only the active theme's copy is fetched; never shown above native size.
-- **Course row:** 4 synthetic fixtures were appended to `SYNTHETIC_COURSES` (7 in all, labelled "Sample", no prices, ratings or counts). The cards were then redesigned (below).
-- **Blank space, cause:** `.reveal` blocks stayed invisible until an observer saw them, so in full-page captures (or with JS delayed) 19 of 19 were hidden. Content is now visible by default and animates only when entering from below. The pinned study-packs carousel's reserved travel showed as a gap only in captures; in a real browser the pinned block fills the window through the whole range (measured at 0–100% of it: block at 27–873px of 900, 3–4 cards in view).
-  - The homepage session first reserved that travel only near the carousel. That broke focus and jumps: a focused course card landed off-screen (top at 2079px), and a smooth scroll to `#courses` landed 1,761px short.
-  - The coordinator changed it back to always reserving, keeping the session's position compensation. Instant, smooth, jump-row and focus navigation all land on target, and the page height stays constant (7,389px at 1440).
-  - QA full-page captures flatten the travel (capture only).
-- **Header and pickers:**
-  - **4px overflow:** caused by the header row, not the phone menu. The board pill widens with the code, and with Edexcel the page overflowed at 320–413px whether the menu was open or not. At 720px and below the pill now shows only the code.
-  - **Check mark:** it was squeezed to 0px; all three pickers now share one selected style (tint, edge, weight 600, `BoardCheck` badge).
-  - **Unrequested change, flagged to the owner:** the header collapses at 1180px instead of 1060px, because the nav overlapped the logo and board pill at 1061–1250px.
-- **Copy:** headline kept. The subtitle is "Find past papers, notes and courses for your exam board, by subject or syllabus code."; Pro says "Pro for a fixed period. No automatic renewal.", with no prices or new benefits.
-- **Checks (combined):**
-  - `pnpm lint` (0 warnings), `pnpm typecheck` and `pnpm build` (231 pages) pass.
-  - `pnpm test` passes: 10 files, 62 tests (47 + 15 new). No existing assertion was weakened. The session's own pinning test was replaced with tests for the always-reserved behaviour and position compensation.
-  - Home JS gzip is 247.5 KB (+1.5); other pages are +0.3 to +0.4 KB.
-- **Browser QA:** headless Chrome via CDP plus the in-app browser, with Edexcel (the longest code) selected.
-  - **Overflow:** none at 320/375/390/768/1024/1280/1440 in both themes, nor with the phone menu open at 320/375/390 (the sheet spans exactly 0–width).
-  - **Reveals:** 0 of 12 hidden at load, after scrolling, with reduced motion and with JS off.
-  - **Artwork:** every visible image loads, at or below native size.
-  - **Pickers:** the check mark measures 12px in all of them.
-  - **Journeys:** board switch and persistence, level links, the course row's Next button, and `/search?q=9709` with the subject first. Only `localhost:3000` is requested.
-  - The sessions also verified keyboard, touch emulation, scroll lock, focus trap and return, and contrast (new text ≥ 5.74:1 light and 8.22:1 dark; check badge 6.07 and 5.26:1).
-- **Screenshots** (untracked): `qa/ui-refinements/combined/` (35: full pages at 7 widths × 2 themes, course section at 375/1440 × 2 themes, phone menu at 320/375/390 × 2 themes, folds, header 1100/1200, reduced motion, no-JS, discovery pages), plus each session's own sets in `qa/ui-refinements/homepage/` and `qa/ui-refinements/nav/`.
-- **Not verified:** Safari, Firefox, real phones and notches, screen readers, 200% zoom, Windows-style scrollbars, Lighthouse.
+Owner brief "Phase 1A.3", relayed by the coordinating session: build it while the homepage approval is pending. Frontend only, synthetic data, nothing committed.
+- **Routes** (dynamic; unknown slugs 404):
+  - `/boards/[board]/[qualification]/[subject]/past-papers`: the listing. Filters `year`, `session`, `paper`, `variant`, `tier`, `doc` and `q` live in the URL (replaced in place, so refresh, Back and shared links keep them). A filter shows only when it has more than one value; variants (CAIE only) and document filters sit under More filters.
+  - `…/past-papers/[item]`: the reader. `item` is a paper (`2025-mj-42`) or a series document (`2025-mj-gt`, `2025-mj-er`); `?doc=`, `?view=split` and `?side=` pick the documents. The site header and footer are hidden here (`SiteChrome`).
+  - **Route decision (reversible):** nested under the subject, which keeps the board, qualification and breadcrumbs, instead of Phase 0's flat `/papers/[slug]`. The owner may change it before production URLs exist.
+- **Data** (`data/past-papers.ts`): generated from per-board rules, never a CAIE template. There are 19 qualification plans across the 8 boards, covering:
+  - session names and codes;
+  - the component term;
+  - variants (CAIE only), tiers and inserts;
+  - examiner reports per paper or per series, and thresholds per series or per qualification;
+  - identifiers in each board's format (`0580/42/M/J/25`, `8461/1H/Jun/25`).
+
+  That gives 179 of 195 sample subjects and 6,446 sample papers, 2022–2026. Sessions after Sept 2026 are left out, and some mark schemes are missing on purpose to show the unavailable state. All of it is labelled sample data.
+- **Sample PDFs:** 9 synthetic files (1.0 MB) in `public/samples/papers/`, written from scratch by `apps/web/scripts/generate-sample-pdfs.mjs` (Chrome print). Every page has a "Synthetic sample · Not an examination paper" band, no board is named and nothing was downloaded. One file per document and subject type, so every paper of a subject shows the same sample.
+- **Search:** ⌘K and `/search` send a pasted identifier (`0580/42/M/J/25`, `9709_w25_qp_12`, `8461/1H/Jun/25`) straight to that paper, ranked first; `0580 m/j 2025` opens the filtered listing. Enter on an exact identifier in the listing opens it. Subject pages link to the listing.
+- **Reader** (`components/workspace/`):
+  - **Rendering:** pdf.js canvas and text layer, no iframe. Only pages within a screen of the view are drawn (pixel ratio capped at 2, at most 16 MP per canvas); off-screen bitmaps are freed and render tasks cancelled.
+  - **Zoom:** Automatic (fit width, at most 125%), Fit width, Fit page and 50–400%; Ctrl/⌘ + wheel and pinch zoom at the pointer.
+  - **Controls:** page field, Find (⌘/Ctrl+F) with count and highlights, Full screen where supported, Dim pages, and download of the local sample only.
+  - **States:** loading with progress, error with retry, and "No mark scheme for this paper".
+  - **Series index** (owner request, 8 Dec 2026, from screenshots of a third-party reader; `paper-index.tsx`):
+    - **Placement:** a left column, open by default from 1061px. On tablets and phones it is a toggle that opens over the document; Escape closes it.
+    - **Contents:** the series picker, "All papers in {series}", and the series' documents grouped by type in board terms.
+    - **Only what exists:** missing mark schemes are not listed, and AQA shows a report per paper where CAIE shows one per series.
+    - **Navigation:** same-paper entries switch in place. Other papers and series replace the history entry, so Back still reaches the listing. In split view each pane keeps its type.
+- **Split view:**
+  - On desktop the documents sit side by side with a draggable, keyboard-operable divider (20–80%). Each pane has its own document, page, zoom and scroll, and pages are never paired.
+  - Phones show one pane with a QP/MS dock, plus an optional top/bottom split.
+  - Each pane keeps up to 3 documents loaded, so switching keeps the position.
+  - Only offered with two available documents. Series documents and papers without a mark scheme get no switch and no split, and `?view=split` falls back to single view.
+- **Annotations:** pen, highlighter, eraser and text notes (5 colours, 3 widths), undo/redo (⌘Z, ⌘⇧Z), clear with confirmation, and a save status.
+  - **Storage (prototype default):** stored in PDF points per page in `sessionStorage` (`pc_annotations_v1:<board>/<qualification>/<subject>/<item>/<doc>`). They survive refresh and Back in the same tab, and go when the tab closes; undo history is memory only. Saving to an account needs Phase 3–4.
+  - **Behaviour:** the PDF is never modified, and touch scrolls unless a drawing tool is on.
+- **Theme:** the reader chrome follows System/Light/Dark, while pages and ink never change (`--pdf-*` and `--annot-*` tokens).
+- **Dependency:** `pdfjs-dist` 6.5.438 (Mozilla, Apache-2.0), the Phase 0 choice: Node ≥ 22.13 (we run 26.13), no React peer, a module worker under Next 16.5 Turbopack. Only the reader loads it (134 KB gzip plus a worker); the Node-only `@napi-rs/canvas` is skipped (`ignoredOptionalDependencies`).
+- **Shared code:**
+  - `packages/ui` gains Base UI `Menu` primitives under the `@papacambridge/ui/menu` subpath, so other pages don't ship them.
+  - `layout.tsx` wraps the header and footer in `SiteChrome`.
+  - This phase changed no homepage file.
+- **Checks:** lint (0 warnings), typecheck and build (231 pages) pass. Tests: 14 files, 118 passing (62 before). The new files are `past-papers`, `paper-listing`, `paper-workspace` and `paper-index`, and the discovery test was updated for the listing link. No assertion was weakened.
+- **JS** (gzip, initial scripts, production build):
+
+  | Page | Gzip |
+  |---|---|
+  | Home | 253.2 KB |
+  | Subject | 241.6 KB |
+  | Listing | 245.3 KB |
+  | Reader | 274.6 KB (+1.6 for the index), plus pdf.js on demand |
+
+  The measurement includes the logo and typeface changes committed with 1A.3, so the difference from 247.8 KB is not 1A.3 alone.
+- **Browser QA:**
+  - **Screenshots:** `qa/phase-1a3/` (88 + `qa-report.json`, re-run with the index). The listing, reader and split view at 320/375/390/768/1024/1280/1440 in both themes, plus states (More filters, empty, annotate, find, mark scheme, grade thresholds, menu, AQA and SQA terms, unavailable mark scheme) at 375 and 1280, and the index (20–22: overlay at 375 and 768, AQA split at 1280, SQA at 1440).
+  - **Matrix results:** no overflow, no external requests, no app errors.
+  - **In-app browser:** drawing, eraser, notes, find, split, the phone dock, Back to the filtered listing at its scroll position, ⌘K identifier → reader, and a styled reader after client-side navigation in production.
+- **Not verified:** Safari/iOS, Firefox, real phones and notches, on-screen keyboards, real stylus and palm rejection, screen readers, 200% zoom, Lighthouse, slow networks, large real PDFs.
 - **Open:**
-  - Course thumbnails are low-resolution strips (about 4:1); licensed 2× artwork is needed before launch.
-  - At 375px the homepage is 7,594px tall, because phones stack every section.
+  - At 320px the split-pane picker truncates ("Questio…").
+  - The phone annotation toolbar scrolls sideways with no visible hint.
+  - Notes are at least 11px.
+  - Pen, highlighter and eraser need a pointer, and no keyboard path places a note.
+  - The optional Pro chat mockup was not built.
+  - There is no AI, grading, calculators or MCQ.
+
+## Brand logo, font and book illustration (8 Dec 2026, on `main`)
+
+Owner request.
+- **Book illustration removed:** the hero tile is the "Study resources" sample preview again (5 sample tiles, no artwork), and the Mathematics 9709 course uses the maths strip. The `studyBooks` art and its 4 files were removed (recoverable from git). With 3 strips for 7 courses, a strip repeats every third card, so a 4-card desktop view shows one repeat.
+- **Logo:** the official text logo (`BRAND_MANIFEST.wordmark`, 632×120 PNG, 8.9 KB, from `Papacambridge-logos/New Logo.png`) replaces the typed name in the header, phone menu, footer and sample previews. Dark mode uses the owner's white transparent logo (`wordmarkDark`, 623×120 PNG, 8.2 KB, from `website-logo-wite-transparent-background.webp`), with no plate. The 1180px header collapse still clears (nav 23px from its neighbours at 1281px).
+- **Font and colour:** code, kbd, form controls and `font-mono` use Plus Jakarta Sans; global red `accent-color` and tap highlight. A render audit in both themes found no Tickring blue; brand navy remains in selected states and labels.
+- **Checks:** lint, typecheck, 118 tests and the production build pass with 1A.3 (no reference-brand names in `.next`). Screenshots: `qa/ui-refinements/no-books/` and `dark-logo/` (untracked).
+
+## Homepage refinements and course cards (8 Dec 2026, `main` at `34cc73e`)
+
+Full notes: `git show 34cc73e:docs/STATUS.md`. Still relevant:
+- **Artwork and courses:** asset-pack artwork in `apps/web/public/art/` via `ThemeArt`. 7 synthetic courses labelled "Sample", with no prices, ratings or counts.
+- **Page behaviour:** `.reveal` content is visible by default, and the pinned study-packs carousel always reserves its travel.
+- **Flagged to the owner:** the header collapses at 1180px instead of 1060px, an unrequested change.
+- **Screenshots:** `qa/ui-refinements/` (untracked).
+- **Open:**
+  - Course thumbnails are low-resolution strips; licensed 2× art is needed.
+  - At 375px the homepage is 7,594px tall.
   - The worktrees `.claude/worktrees/ui-refine-homepage-709288` and `ui-refine-nav-f3b611` still hold the sessions' copies.
-
-## Course card redesign (8 Dec 2026, on `main`)
-
-Owner brief "Homepage — Course Card UI/UX Redesign"; only the courses band changed.
-- **Section:** "Explore our courses", one sentence and one "Sample" disclosure (replacing the per-card tags), with "View all courses" (→ `/preview/courses`) beside the heading. The course-formats list under the row was removed.
-- **Cards:** whole-card link, 16:9 composed cover, category, two-line title, one board · qualification · code row; no descriptions. Covers sharing art are ordered four apart. Layout and cover rules are in UI_GUIDELINES §5 and §7.
-- **Fixed on the way:**
-  - The page grew to 1,742–2,284px wide. Cause: the visually hidden code label was positioned against the page, outside the row's clipping. The track is now positioned.
-  - Splitting titles into separate text nodes made Chrome's accessible names run together ("Mathematics0580—…"). The title now keeps its spaces inside text, and a test guards it.
-- **Checks:** `pnpm lint`, `pnpm typecheck` and `pnpm build` pass. `pnpm test` passes 62 tests. The course and homepage tests were rewritten for the new card, with the no-price/rating/count check kept. Home JS gzip is 247.8 KB (+0.3).
-- **Browser QA** (production build, headless Chrome):
-  - **Overflow:** none at 320/375/390/768/1024/1280/1440 in both themes.
-  - **Layout:** cards fill the container exactly from 768px, with equal heights.
-  - **Interaction:** Tab reaches all 7 cards, each shown whole with its ring. Next/Previous work with Enter, Space and click. A touch swipe snaps one card.
-  - **Chrome accessibility tree:** each link is named by its title and described as category + board · qualification · code term + code.
-  - **Screenshots:** `qa/ui-refinements/courses/` (+ `matrix.json`).
-- **Not verified:** Safari, Firefox, real devices, screen readers.
 
 ## UI replacement on the reference design (8 Dec 2026, `main` at `a858715`)
 
@@ -69,7 +106,7 @@ Owner brief "Homepage — Course Card UI/UX Redesign"; only the courses band cha
   - It holds a git bundle of all refs (HEAD `edf3732`), the uncommitted patch, untracked files, a working-tree snapshot, 40 "before" screenshots, the before JS sizes and a SHA-256 manifest.
   - Recovery was tested on 8 Dec 2026. The restore steps are in its `README.md`. `git show edf3732:<path>` also recovers any single file.
 - **Reference:** Tickring landing page, worktree `tickring-worktrees/vonka-landingpage`, branch `tickring`, commit `34c241e`. Only read; its git status stayed clean and the local server used for screenshots was stopped. Component mapping: UI_GUIDELINES §8.
-- **Isolation:** no reference code, backend, routes, copy, assets, legal text, analytics or identifiers were copied. Storage keys stay `pc_theme_preference`, `pc_selected_board` and `pc_recent_qualifications` (no cookies); pages request only `localhost:3000`. A grep finds no reference or company names in `apps/web/src` (except the test's leakage regex), the built HTML or `.next/static`.
+- **Isolation:** no reference backend, routes, copy, assets, legal text, analytics or identifiers; own storage keys (`pc_*`, no cookies); a grep finds no reference names in `apps/web/src` (except the test's leakage regex), the built HTML or `.next/static`.
 - **Changed** (full list: `git show a858715:docs/STATUS.md`): new `site.css`, header nav data and theme toggle, home previews, resources, study-packs carousel, home bands and reveal observer. Every header, discovery and 1A.1/1A.2 page component, the tokens and `packages/ui` primitives were rewritten; the concept-art component and `public/concept-art/*` were removed. No dependencies were added.
 - **Checks:** lint, typecheck and build (231 pages) passed. 47 tests passed; only the homepage test was rewritten, still checking the h1, board radios, sample labelling, lightbox focus and no reference-brand leakage.
 - **Browser QA** (local production build): 56 screenshots in `qa/ui-replacement/after/` (home at 7 widths, plus discovery pages, search, 404 and placeholder at 375 and 1440, both themes), with reference fold comparisons in `qa/ui-replacement/compare/`; no overflow. The lightbox, carousel, header drawers, ⌘K, board persistence, the discovery journey, the phone menu and theme persistence were verified with real clicks and keys.
@@ -80,7 +117,7 @@ Owner brief "Homepage — Course Card UI/UX Redesign"; only the courses band cha
 ## Phase 1A.2 — board and subject discovery (7 Dec 2026, `main` at `edf3732`)
 
 Full notes: `git show edf3732:docs/STATUS.md`. What still holds (functionality unchanged by the UI replacement):
-- **Routes:** 231 pages, all static except `/search`. Unknown slugs return 404 (`dynamicParams = false`).
+- **Routes:** static except `/search` (and the 1A.3 paper routes). Unknown slugs return 404 (`dynamicParams = false`).
   - `/boards`: the 8 candidate boards.
   - `/boards/[board]`: a hub with board-scoped search, a qualification list and a "Last viewed" badge.
   - `/boards/[board]/[qualification]`: a subject directory. Search covers name, code, alias and short forms, and Enter opens the best match. Group chips show at 9 or more subjects; `?q=&group=` is kept in the URL.
@@ -89,23 +126,23 @@ Full notes: `git show edf3732:docs/STATUS.md`. What still holds (functionality u
   - A custom 404 and an error boundary.
 - **Fixtures:** 8 boards, 21 qualifications and 195 subjects, all labelled sample data.
 - **Board terms** come from `data/curriculum.ts`, never hardcoded to CAIE.
-- **Board context:** on `/boards/*` the URL decides the board (server-rendered, no switch after load). Storage remembers `pc_selected_board` and `pc_recent_qualifications`. Switching board keeps the qualification when offered. In the pickers, arrow keys only move the choice on board pages.
+- **Board context:** on `/boards/*` the URL decides the board (server-rendered); storage remembers the last board and qualifications, and switching board keeps the qualification when offered.
 - **Search:** one shared index. An exact code ranks first (0610, 9709, 4BI1, 8461). ⌘K has "See all results" → `/search`.
 - **Decisions (prototype):** no specimen papers, and no route-level loading UI. Loading and error states can be previewed in dev ("Preview states").
-- **Not verified then:** screen readers, Safari/Firefox, physical touch devices, Lighthouse, slow networks.
 - **Preview:** `pnpm install`, `pnpm dev` (or `pnpm build && pnpm start`), then http://localhost:3000.
 
 ## Earlier verification (7 Dec 2026, rejected UI v1)
 
-Its visual QA, concept-art notes and page heights describe the rejected design; the full text is in the archive snapshot (`snapshot/docs/STATUS.md`) and in git at `edf3732`. Behaviour from that work that the replacement keeps:
-- The hero search is a combobox (`aria-activedescendant`; Up/Down, Enter, Escape keeps the query), and the cart reads "Open cart (1 item)" (`hero-search-and-cart.test.tsx`).
-- ⌘K opens a single dialog owned by `SearchProvider` (`search-shortcut.test.tsx`). Board, theme and filter pickers share `useRadioGroup` (`radio-groups.test.tsx`).
-- Site-wide `noindex`. Reviewer-only controls render only outside production. No coverage, rights or Pro-inclusion claims. `packages/ui` is linted, and `typecheck` runs `next typegen` first.
-- Lighthouse (desktop, before `noindex`) scored 100 for Accessibility, Best Practices and SEO on the old design; it has not been re-run on the replacement.
+Full text: archive snapshot `snapshot/docs/STATUS.md` and git `edf3732`. Kept behaviour:
+- **Hero search:** the combobox (`hero-search-and-cart.test.tsx`).
+- **Search dialog:** the single ⌘K dialog (`search-shortcut.test.tsx`).
+- **Pickers:** the shared `useRadioGroup` (`radio-groups.test.tsx`).
+- **Site-wide rules:** `noindex`, and reviewer-only controls outside production.
+- **Lighthouse:** 100 for Accessibility, Best Practices and SEO on the old design only.
 
 ## Open blockers / decisions
 
-Launch boards and content rights; the real board, qualification and subject catalogue (the fixtures are illustrative); legacy migration (accounts, orders, pre-orders, wallet, SEO redirects); Pro durations/pricing/inclusions; chat purpose/provider/minor safeguards; legal entity, policies and support contact; ad policy for free tier; owner approval of the neutral homepage and Pro copy.
+Launch boards and content rights; the real board, qualification and subject catalogue (the fixtures are illustrative); legacy migration (accounts, orders, pre-orders, wallet, SEO redirects); Pro durations/pricing/inclusions; chat purpose/provider/minor safeguards; legal entity, policies and support contact; ad policy for free tier; owner approval of the neutral homepage and Pro copy; paper URL shape (nested under the subject for now), real paper rights and storage, which documents may be downloaded, and where annotations are kept beyond the tab.
 
 Design-asset pack, open with the owner:
 - The headline "Your exams. Your preparation." comes from the concepts and is not yet approved as final copy.

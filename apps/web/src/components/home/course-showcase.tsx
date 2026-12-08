@@ -10,23 +10,18 @@ import { ThemeArt, type ArtName } from "./theme-art";
 /**
  * Course covers. The design-asset pack has no 16:9 course art: its course extracts are ~296×71px
  * strips (and two 188px frames with baked-in play buttons, not used). So each 16:9 cover is
- * composed: the code and subject set in type, and the pack's artwork at about its native size,
- * either as a band along the bottom (the strips, top and left edges feathered) or as a spot on the
- * right (the books illustration). Covers that share artwork are kept apart in the row.
+ * composed: the code and subject set in type, and the subject's strip at about its native size
+ * along the bottom edge (top and left edges feathered). No illustrations: the owner removed the
+ * books illustration (8 Dec 2026). Covers that share a strip are kept apart in the row.
  */
-type Cover = { art: ArtName; fit: "band" | "spot" };
-const COVER_BY_KIND: Record<SyntheticCoursePreview["visualKind"], Cover> = {
-  math: { art: "courseMaths", fit: "band" },
-  physics: { art: "coursePhysics", fit: "band" },
-  biology: { art: "courseBiology", fit: "band" },
-};
-const COVER_BY_COURSE: Partial<Record<string, Cover>> = {
-  // A past-paper course: the books, past paper and video illustration.
-  "course-solving-9709": { art: "studyBooks", fit: "spot" },
+const ART_BY_KIND: Record<SyntheticCoursePreview["visualKind"], ArtName> = {
+  math: "courseMaths",
+  physics: "coursePhysics",
+  biology: "courseBiology",
 };
 
-function coverOf(course: SyntheticCoursePreview): Cover {
-  return COVER_BY_COURSE[course.id] ?? COVER_BY_KIND[course.visualKind];
+function artOf(course: SyntheticCoursePreview): ArtName {
+  return ART_BY_KIND[course.visualKind];
 }
 
 /**
@@ -36,7 +31,7 @@ function coverOf(course: SyntheticCoursePreview): Cover {
 function spaceOutArt(courses: readonly SyntheticCoursePreview[]) {
   const groups = new Map<ArtName, SyntheticCoursePreview[]>();
   for (const course of courses) {
-    const key = coverOf(course).art;
+    const key = artOf(course);
     groups.set(key, [...(groups.get(key) ?? []), course]);
   }
   const lists = [...groups.values()];
@@ -189,7 +184,7 @@ export function CourseShowcase() {
       <ul className="ccar__track" id="course-track" ref={track} aria-label="Sample courses" onFocus={revealFocused}>
         {COURSES.map((course) => {
           const codeTerm = getBoardTerms(course.boardSlug).codeTerm;
-          const cover = coverOf(course);
+          const art = artOf(course);
           const subject = subjectOf(course);
           const showCode = Boolean(codeTerm && course.syllabusCode);
           const titleId = `${course.id}-title`;
@@ -206,8 +201,8 @@ export function CourseShowcase() {
                 <div className="cc__cover" aria-hidden="true">
                   <span className="cc__code">{showCode ? course.syllabusCode : subject}</span>
                   {showCode ? <span className="cc__subject">{subject}</span> : null}
-                  <span className={`cc__art cc__art--${cover.fit}`}>
-                    <ThemeArt name={cover.art} className="cc__img" />
+                  <span className="cc__art">
+                    <ThemeArt name={art} className="cc__img" />
                   </span>
                   <span className="cc__play">
                     <Play width={16} height={16} strokeWidth={2.2} />

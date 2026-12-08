@@ -6,6 +6,7 @@ import { PublicFooter } from "@/components/footer/public-footer";
 import { PublicHeader } from "@/components/header/public-header";
 import { AppProviders } from "@/components/providers";
 import { RevealObserver } from "@/components/reveal-observer";
+import { SiteChrome } from "@/components/site-chrome";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -39,9 +40,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <AppProviders>
-          <PublicHeader />
+          <SiteChrome>
+            <PublicHeader />
+          </SiteChrome>
           <main id="main-content">{children}</main>
-          <PublicFooter />
+          <SiteChrome>
+            <PublicFooter />
+          </SiteChrome>
           <RevealObserver />
         </AppProviders>
       </body>

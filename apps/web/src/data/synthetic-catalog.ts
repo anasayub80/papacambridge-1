@@ -1,6 +1,13 @@
 import { routes } from "@/lib/routes";
 import { EXAM_BOARDS, type BoardSlug } from "./boards";
 import { getBoardTerms, getQualifications, getSubjects } from "./curriculum";
+import {
+  getPastPapers,
+  paperDetail,
+  paperHeading,
+  resolvePaperQuery,
+  type PaperQueryMatch,
+} from "./past-papers";
 
 export type SearchItemKind =
   | "board"
@@ -24,19 +31,6 @@ export interface SearchableItem {
   readonly href: string;
   readonly accessLabel: "Free preview" | "Synthetic resource" | "Course preview" | "Board hub";
   readonly keywords: readonly string[];
-}
-
-export interface SyntheticPaperRow {
-  readonly id: string;
-  readonly boardSlug: BoardSlug;
-  readonly qualification: string;
-  readonly subject: string;
-  readonly syllabusCode: string;
-  readonly year: number;
-  readonly series: string;
-  readonly paperLabel: string;
-  readonly paperCode: string;
-  readonly availableDocs: readonly ("QP" | "MS" | "ER" | "GT")[];
 }
 
 export interface SyntheticCoursePreview {
@@ -116,6 +110,29 @@ function buildDiscoveryItems(): SearchableItem[] {
           accessLabel: "Free preview",
           keywords: [...terms.keywords, subject.name, subject.tiers ?? "", "subject"].filter(Boolean),
         });
+
+        // One "past papers" result per subject with a sample listing (never one per paper:
+        // exact paper identifiers are resolved on demand by `paperSearchItems`).
+        const papers = getPastPapers(subject);
+        if (papers) {
+          const years = papers.groups.map((group) => group.year);
+          items.push({
+            id: `papers-${board.slug}-${subject.slug}`,
+            kind: "paper",
+            title: `${subject.name} past papers`,
+            subtitle: [`${board.code} ${qualification.name}`, code, `${Math.min(...years)}–${Math.max(...years)} samples`]
+              .filter(Boolean)
+              .join(" · "),
+            boardSlug: board.slug,
+            boardCode: board.code,
+            qualification: qualification.name,
+            ...(subject.code ? { syllabusCode: subject.code } : {}),
+            ...(subject.aliasCodes ? { aliasCodes: subject.aliasCodes } : {}),
+            href: routes.pastPapers(board.slug, qualification.slug, subject.slug),
+            accessLabel: "Free preview",
+            keywords: [...terms.keywords, subject.name, "past papers", "question papers", "mark schemes"],
+          });
+        }
       }
     }
   }
@@ -127,64 +144,6 @@ function buildDiscoveryItems(): SearchableItem[] {
  * Does not represent verified launch inventory, approved pricing or live content rights.
  */
 const CONTENT_ITEMS: readonly SearchableItem[] = [
-  // Paper Identifiers
-  {
-    id: "paper-0610-11-mj26",
-    kind: "paper",
-    title: "0610/11/M/J/26 — Biology Paper 1 (Core MCQ)",
-    subtitle: "CAIE IGCSE · May/June 2026 · QP, MS, ER & GT paired",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "IGCSE",
-    syllabusCode: "0610",
-    paperIdentifier: "0610/11/M/J/26",
-    href: "/preview/papers/0610-s26-qp-11",
-    accessLabel: "Free preview",
-    keywords: ["0610/11/m/j/26", "0610_s26_qp_11", "biology", "paper 1", "mcq", "2026"],
-  },
-  {
-    id: "paper-0580-42-mj26",
-    kind: "paper",
-    title: "0580/42/M/J/26 — Mathematics Paper 4 (Extended)",
-    subtitle: "CAIE IGCSE · May/June 2026 · QP & Mark Scheme split view",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "IGCSE",
-    syllabusCode: "0580",
-    paperIdentifier: "0580/42/M/J/26",
-    href: "/preview/papers/0580-s26-qp-42",
-    accessLabel: "Free preview",
-    keywords: ["0580/42/m/j/26", "0580_s26_qp_42", "maths", "extended", "paper 4", "2026"],
-  },
-  {
-    id: "paper-9709-12-on25",
-    kind: "paper",
-    title: "9709/12/O/N/25 — Pure Mathematics 1",
-    subtitle: "CAIE AS & A Level · Oct/Nov 2025 · QP, MS & Thresholds",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "AS & A Level",
-    syllabusCode: "9709",
-    paperIdentifier: "9709/12/O/N/25",
-    href: "/preview/papers/9709-w25-qp-12",
-    accessLabel: "Free preview",
-    keywords: ["9709/12/o/n/25", "9709_w25_qp_12", "pure math", "paper 1", "2025"],
-  },
-  {
-    id: "paper-4bi1-1b-jun25",
-    kind: "paper",
-    title: "4BI1/1B/Jun/25 — Biology Paper 1B",
-    subtitle: "Edexcel International GCSE · June 2025 · QP & Mark Scheme",
-    boardSlug: "edexcel",
-    boardCode: "Edexcel",
-    qualification: "International GCSE",
-    syllabusCode: "4BI1",
-    paperIdentifier: "4BI1/1B/Jun/25",
-    href: "/preview/papers/4bi1-1b-jun25",
-    accessLabel: "Free preview",
-    keywords: ["4bi1/1b", "4bi1", "edexcel", "biology", "june 2025"],
-  },
-
   // Educational Resources & Products
   {
     id: "res-0580-topical",
@@ -284,140 +243,58 @@ export const SYNTHETIC_SEARCH_ITEMS: readonly SearchableItem[] = [
   ...CONTENT_ITEMS,
 ];
 
-export const SYNTHETIC_PAPER_ROWS: readonly SyntheticPaperRow[] = [
-  {
-    id: "row-caie-0580-42",
-    boardSlug: "caie",
-    qualification: "IGCSE",
-    subject: "Mathematics",
-    syllabusCode: "0580",
-    year: 2026,
-    series: "May/June",
-    paperLabel: "Paper 4 · Extended (v2)",
-    paperCode: "0580/42/M/J/26",
-    availableDocs: ["QP", "MS", "ER", "GT"],
-  },
-  {
-    id: "row-caie-0610-11",
-    boardSlug: "caie",
-    qualification: "IGCSE",
-    subject: "Biology",
-    syllabusCode: "0610",
-    year: 2026,
-    series: "May/June",
-    paperLabel: "Paper 1 · Multiple Choice (v1)",
-    paperCode: "0610/11/M/J/26",
-    availableDocs: ["QP", "MS", "GT"],
-  },
-  {
-    id: "row-caie-9709-12",
-    boardSlug: "caie",
-    qualification: "AS & A Level",
-    subject: "Mathematics",
-    syllabusCode: "9709",
-    year: 2025,
-    series: "Oct/Nov",
-    paperLabel: "Paper 1 · Pure Mathematics 1 (v2)",
-    paperCode: "9709/12/O/N/25",
-    availableDocs: ["QP", "MS", "ER", "GT"],
-  },
-  {
-    id: "row-edexcel-4bi1-1b",
-    boardSlug: "edexcel",
-    qualification: "International GCSE",
-    subject: "Biology",
-    syllabusCode: "4BI1",
-    year: 2025,
-    series: "May/June",
-    paperLabel: "Paper 1B · Core & Extended",
-    paperCode: "4BI1/1B/Jun/25",
-    availableDocs: ["QP", "MS", "ER", "GT"],
-  },
-  {
-    id: "row-edexcel-4ma1-2h",
-    boardSlug: "edexcel",
-    qualification: "International GCSE",
-    subject: "Mathematics A",
-    syllabusCode: "4MA1",
-    year: 2025,
-    series: "May/June",
-    paperLabel: "Paper 2H · Higher Tier",
-    paperCode: "4MA1/2H/Jun/25",
-    availableDocs: ["QP", "MS", "GT"],
-  },
-  {
-    id: "row-aqa-8461-1h",
-    boardSlug: "aqa",
-    qualification: "GCSE",
-    subject: "Biology",
-    syllabusCode: "8461",
-    year: 2025,
-    series: "June",
-    paperLabel: "Paper 1 · Higher Tier",
-    paperCode: "8461/1H/Jun/25",
-    availableDocs: ["QP", "MS", "ER"],
-  },
-  {
-    id: "row-ocr-h446-01",
-    boardSlug: "ocr",
-    qualification: "A Level",
-    subject: "Computer Science",
-    syllabusCode: "H446",
-    year: 2025,
-    series: "June",
-    paperLabel: "Component 01 · Computer Systems",
-    paperCode: "H446/01/Jun/25",
-    availableDocs: ["QP", "MS", "ER"],
-  },
-  {
-    id: "row-ib-math-aa-p1",
-    boardSlug: "ib",
-    qualification: "Diploma Programme",
-    subject: "Mathematics AA",
-    syllabusCode: "AA HL",
-    year: 2025,
-    series: "May",
-    paperLabel: "Paper 1 · Non-Calculator (TZ2)",
-    paperCode: "M25/5/MATHY/HP1/TZ2",
-    availableDocs: ["QP", "MS"],
-  },
-  {
-    id: "row-wjec-3300-u1",
-    boardSlug: "wjec",
-    qualification: "GCSE",
-    subject: "Mathematics",
-    syllabusCode: "3300",
-    year: 2025,
-    series: "Summer",
-    paperLabel: "Unit 1 · Higher Tier",
-    paperCode: "3300U50-1",
-    availableDocs: ["QP", "MS"],
-  },
-  {
-    id: "row-ccea-g101-m4",
-    boardSlug: "ccea",
-    qualification: "GCSE",
-    subject: "Mathematics",
-    syllabusCode: "G101",
-    year: 2025,
-    series: "Summer",
-    paperLabel: "Module M4 · Higher Tier",
-    paperCode: "GMC41/Sum/25",
-    availableDocs: ["QP", "MS"],
-  },
-  {
-    id: "row-sqa-c847-p1",
-    boardSlug: "sqa",
-    qualification: "Higher",
-    subject: "Mathematics",
-    syllabusCode: "C847",
-    year: 2025,
-    series: "May",
-    paperLabel: "Paper 1 · Non-Calculator",
-    paperCode: "X847/76/01",
-    availableDocs: ["QP", "MS", "ER"],
-  },
-] as const;
+function matchToItem(match: PaperQueryMatch): SearchableItem | null {
+  const { subject, collection, paper, group, doc } = match;
+  const board = EXAM_BOARDS.find((b) => b.slug === subject.boardSlug);
+  const qualification = getQualifications(subject.boardSlug).find((q) => q.slug === subject.qualificationSlug);
+  if (!board || !qualification || !group) return null;
+  const base = {
+    boardSlug: board.slug,
+    boardCode: board.code,
+    qualification: qualification.name,
+    ...(subject.code ? { syllabusCode: subject.code } : {}),
+    accessLabel: "Free preview" as const,
+    keywords: [],
+  };
+  if (paper) {
+    const yy = String(paper.year).slice(-2);
+    const detail = paperDetail(paper);
+    const docName = doc && doc !== "qp" ? collection.rules.docs[doc].label : null;
+    return {
+      ...base,
+      id: `paper-${(subject.code ?? subject.slug).toLowerCase()}-${paper.component.toLowerCase()}-${paper.session.id}${yy}`,
+      kind: "paper",
+      title: `${paper.identifier ?? paperHeading(collection, paper)} — ${subject.name} ${paperHeading(collection, paper)}`,
+      subtitle: [`${board.code} ${qualification.name}`, `${paper.session.label} ${paper.year}`, detail, docName]
+        .filter(Boolean)
+        .join(" · "),
+      ...(paper.identifier ? { paperIdentifier: paper.identifier } : {}),
+      href: routes.paper(board.slug, qualification.slug, subject.slug, paper.slug, doc && doc !== "qp" ? { doc } : {}),
+    };
+  }
+  return {
+    ...base,
+    id: `series-${board.slug}-${subject.slug}-${group.key}`,
+    kind: "paper",
+    title: `${subject.name}${subject.code ? ` ${subject.code}` : ""} — ${group.session.label} ${group.year} papers`,
+    subtitle: `${board.code} ${qualification.name} · ${group.papers.length} sample papers in this series`,
+    href: routes.pastPapers(board.slug, qualification.slug, subject.slug, {
+      year: String(group.year),
+      session: group.session.id,
+    }),
+  };
+}
+
+/**
+ * Results for a pasted paper identifier ("0580/42/M/J/25", "9709_w25_qp_12", "8461/1H/Jun/25"):
+ * the exact paper, or the series when no component is given. Built on demand from the
+ * generated fixtures, so search never ships an index of every paper.
+ */
+export function paperSearchItems(query: string): SearchableItem[] {
+  return resolvePaperQuery(query)
+    .map(matchToItem)
+    .filter((item): item is SearchableItem => item !== null);
+}
 
 export const EDUCATIONAL_RESOURCES = [
   {
