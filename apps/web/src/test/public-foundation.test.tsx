@@ -71,18 +71,25 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
     expect(boards.filter((radio) => radio.getAttribute("aria-checked") === "true")).toHaveLength(1);
     expect(screen.getByRole("heading", { name: /Study resources for CAIE/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Study packs for focused revision/i })).toBeInTheDocument();
+    // Courses: heading, one section-level "Sample" disclosure (not one per card) and the link to
+    // all courses beside the heading; the explanatory blocks under the row are gone.
+    const courses = screen.getByRole("region", { name: "Explore our courses" });
+    expect(within(courses).getAllByText("Sample")).toHaveLength(1);
+    expect(within(courses).getByText(/illustrative examples, not live courses/i)).toBeInTheDocument();
+    expect(within(courses).getByRole("link", { name: "View all courses" })).toHaveAttribute("href", "/preview/courses");
+    expect(within(courses).getAllByRole("list")).toHaveLength(1);
     expect(
-      screen.getByRole("heading", { name: /Past-paper solving & crash courses/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: /Faster paper practice\. Zero surprise renewals/i }),
+      screen.getByRole("heading", { name: /Pro for a fixed period\. No automatic renewal/i }),
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Start with your exam board/i })).toBeInTheDocument();
 
-    // The search and board picker come before any decorative preview in the page order.
+    // The search and board picker come before any decorative preview in the page order. Four
+    // tiles are sample screens; one is asset-pack artwork, named as an illustration.
     const search = screen.getByRole("combobox", { name: /search subjects, syllabus codes/i });
-    const previewButtons = screen.getAllByRole("button", { name: /^View sample preview:/ });
+    const previewButtons = screen.getAllByRole("button", { name: /^View (sample preview|illustration):/ });
     expect(previewButtons).toHaveLength(5);
+    expect(screen.getAllByRole("button", { name: /^View sample preview:/ })).toHaveLength(4);
+    expect(screen.getByRole("button", { name: "View illustration: Study resources" })).toBeInTheDocument();
     for (const button of previewButtons) {
       expect(button).toHaveAttribute("aria-haspopup", "dialog");
       expect(search.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -96,12 +103,35 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
       expect(preview).toHaveAttribute("aria-hidden", "true");
       expect(preview.querySelector(".pv__tag")?.textContent).toBe("Sample");
     }
-    // The only images are the official logo; no prototype concept art or stock photos.
+    // Images are the official logo or standalone asset-pack art (decorative, lazy, explicit
+    // native size, a light and a dark file each); never flattened mockups, the rejected student
+    // hero, redrawn emblems or the unapproved original logo, and no stock photos.
     const images = [...container.querySelectorAll("img")];
+    const art = new Map<string, Set<string>>();
     for (const img of images) {
-      expect(img.getAttribute("src")).toBe(BRAND_MANIFEST.logo.src);
+      const src = img.getAttribute("src") ?? "";
       expect(img).toHaveAttribute("alt", "");
+      if (src === BRAND_MANIFEST.logo.src) continue;
+      const match = /^\/art\/([a-z-]+)-(light|dark)\.webp$/.exec(src);
+      expect(match, src).not.toBeNull();
+      expect(src).not.toMatch(/concept|section|student|emblem|original/);
+      expect(img).toHaveAttribute("loading", "lazy");
+      expect(Number(img.getAttribute("width"))).toBeLessThanOrEqual(389);
+      expect(img.closest("picture")?.querySelector('source[type="image/avif"]')).toHaveAttribute(
+        "srcset",
+        src.replace(/\.webp$/, ".avif"),
+      );
+      const [, name, theme] = match!;
+      art.set(name!, (art.get(name!) ?? new Set()).add(theme!));
     }
+    expect([...art.keys()].sort()).toEqual([
+      "course-biology",
+      "course-maths",
+      "course-physics",
+      "pro-laptop",
+      "study-books",
+    ]);
+    for (const themes of art.values()) expect([...themes].sort()).toEqual(["dark", "light"]);
 
     // The lightbox is only in the page while open; Escape closes it and focus goes back.
     expect(screen.queryByRole("dialog")).toBeNull();

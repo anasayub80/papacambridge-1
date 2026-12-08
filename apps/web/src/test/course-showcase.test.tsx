@@ -1,0 +1,157 @@
+import { CourseShowcase } from "@/components/home/course-showcase";
+import { getBoardTerms } from "@/data/curriculum";
+import { SYNTHETIC_COURSES } from "@/data/synthetic-catalog";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useParams: () => ({}),
+}));
+
+/** jsdom has no layout: give the row a size and a scroll position by hand. */
+function setRowGeometry(track: HTMLElement, { scrollWidth, clientWidth, scrollLeft }: Record<string, number>) {
+  Object.defineProperty(track, "scrollWidth", { configurable: true, value: scrollWidth });
+  Object.defineProperty(track, "clientWidth", { configurable: true, value: clientWidth });
+  Object.defineProperty(track, "scrollLeft", { configurable: true, writable: true, value: scrollLeft });
+}
+
+describe("homepage course showcase", () => {
+  it("shows every sample course once as a whole-card link with category, title and one metadata row", () => {
+    render(<CourseShowcase />);
+    const list = screen.getByRole("list", { name: "Sample courses" });
+    const cards = within(list).getAllByRole("listitem");
+    expect(cards).toHaveLength(SYNTHETIC_COURSES.length);
+    expect(SYNTHETIC_COURSES.length).toBeGreaterThan(4);
+
+    // Both course formats are represented.
+    const categories = new Set(SYNTHETIC_COURSES.map((course) => course.category));
+    expect(categories).toEqual(new Set(["Past-Paper Solving", "Crash Course"]));
+
+    for (const course of SYNTHETIC_COURSES) {
+      // The card is one link named by the course title; nothing else in it is interactive.
+      const link = within(list).getByRole("link", { name: course.title });
+      const card = link.closest("li")!;
+      expect(within(card).getAllByRole("link")).toHaveLength(1);
+      expect(within(card).queryByRole("button")).toBeNull();
+      expect(link).toHaveAttribute("href", course.href);
+      expect(course.href).toMatch(/^\/preview\/courses\/[a-z0-9-]+$/);
+      const heading = within(card).getByRole("heading", { level: 3, name: course.title });
+      // Chrome drops whitespace-only text nodes from accessible names ("Mathematics0580—…"), so
+      // the title's spaces must sit inside its word-bearing text nodes.
+      const blank = [...heading.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE && !n.textContent?.trim());
+      expect(blank).toHaveLength(0);
+
+      // Category as students read it, then board · qualification · code (the code named for
+      // screen readers with the board's own term).
+      const label = course.category === "Crash Course" ? "Crash Course" : "Past Paper Course";
+      expect(within(card).getByText(label)).toBeInTheDocument();
+      const codeTerm = getBoardTerms(course.boardSlug).codeTerm;
+      expect(link).toHaveAccessibleDescription(
+        `${label} ${course.boardCode} · ${course.qualification}${codeTerm ? ` · ${codeTerm} ${course.syllabusCode}` : ""}`,
+      );
+
+      // No per-card badge or long description: the section carries the one "Sample" disclosure.
+      expect(within(card).queryByText("Sample")).toBeNull();
+      expect(card.textContent).not.toContain(course.summary);
+      expect(card.textContent).not.toContain(course.meta);
+
+      // The cover: decorative, a lazy picture per theme, never drawn above the file's native size.
+      expect(card.querySelector(".cc__cover")).toHaveAttribute("aria-hidden", "true");
+      const pictures = card.querySelectorAll("picture");
+      expect([...pictures].map((p) => p.className)).toEqual(["art art--light", "art art--dark"]);
+      for (const img of card.querySelectorAll("img")) {
+        expect(img).toHaveAttribute("alt", "");
+        expect(img).toHaveAttribute("loading", "lazy");
+        const native = Number(img.getAttribute("width"));
+        expect(native).toBeLessThanOrEqual(374);
+        expect(img.style.maxWidth).toBe(`min(100%, ${native}px)`);
+      }
+    }
+
+    // Covers that share artwork never sit side by side, and none sits within the next three cards.
+    const artOf = (card: HTMLElement) => card.querySelector("img")!.getAttribute("src");
+    cards.forEach((card, i) => {
+      for (const later of cards.slice(i + 1, i + 4)) expect(artOf(later)).not.toBe(artOf(card));
+    });
+
+    // No invented ratings, prices, counts or availability.
+    const text = list.textContent ?? "";
+    expect(text).not.toMatch(/[$£€]|\brating|\bstars?\b|\d+\s*(lessons|students|learners|reviews|hours)|enrol|available now/i);
+  });
+
+  it("only shows the previous/next controls when the row overflows, and they scroll by whole cards", async () => {
+    render(<CourseShowcase />);
+    const track = screen.getByRole("list", { name: "Sample courses" });
+    // jsdom: nothing overflows, so the controls stay out of the way.
+    expect(screen.queryByRole("button", { name: "Next courses" })).toBeNull();
+
+    const scrollBy = vi.fn();
+    track.scrollBy = scrollBy as unknown as typeof track.scrollBy;
+    setRowGeometry(track, { scrollWidth: 2400, clientWidth: 1000, scrollLeft: 0 });
+    act(() => {
+      fireEvent.scroll(track);
+    });
+    const next = await screen.findByRole("button", { name: "Next courses" });
+    const prev = screen.getByRole("button", { name: "Previous courses" });
+    expect(prev).toHaveAttribute("aria-disabled", "true");
+    expect(next).toHaveAttribute("aria-disabled", "false");
+    expect(next).toHaveAttribute("aria-controls", track.id);
+
+    fireEvent.click(prev);
+    expect(scrollBy).not.toHaveBeenCalled();
+    fireEvent.click(next);
+    expect(scrollBy).toHaveBeenCalledTimes(1);
+    expect(scrollBy.mock.calls[0]![0]).toMatchObject({ left: expect.any(Number) });
+    expect(scrollBy.mock.calls[0]![0].left).toBeGreaterThan(0);
+
+    // At the far end, "Next" is disabled but keeps focus (it is not hidden or removed).
+    next.focus();
+    setRowGeometry(track, { scrollWidth: 2400, clientWidth: 1000, scrollLeft: 1400 });
+    act(() => {
+      fireEvent.scroll(track);
+    });
+    await waitFor(() => expect(next).toHaveAttribute("aria-disabled", "true"));
+    expect(prev).toHaveAttribute("aria-disabled", "false");
+    expect(next).toHaveFocus();
+    fireEvent.click(next);
+    expect(scrollBy).toHaveBeenCalledTimes(1);
+    fireEvent.click(prev);
+    expect(scrollBy.mock.calls[1]![0].left).toBeLessThan(0);
+  });
+
+  it("brings a focused card that is cut off at either edge fully into view, on a snap position", async () => {
+    render(<CourseShowcase />);
+    const track = screen.getByRole("list", { name: "Sample courses" });
+    // A 1440px row, 32px side padding, 304px cards every 320px (4 fit), scrolled by `scrolled`.
+    track.style.padding = "0 32px";
+    let scrolled = 0;
+    Object.defineProperty(track, "scrollLeft", { configurable: true, get: () => scrolled });
+    vi.spyOn(track, "getBoundingClientRect").mockReturnValue({ left: 0, right: 1440 } as DOMRect);
+    const cards = within(track).getAllByRole("listitem");
+    cards.forEach((card, i) => {
+      vi.spyOn(card, "getBoundingClientRect").mockImplementation(
+        () => ({ left: 32 + i * 320 - scrolled, right: 32 + i * 320 + 304 - scrolled }) as DOMRect,
+      );
+    });
+    const scrollTo = vi.fn();
+    track.scrollTo = scrollTo as unknown as typeof track.scrollTo;
+    const links = within(track).getAllByRole("link");
+
+    // Card 4 is fully in view: nothing moves.
+    act(() => links[3]!.focus());
+    await new Promise((r) => requestAnimationFrame(r));
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    // Card 5 shows only 96px at the right edge: move to the first snap position that shows all of it.
+    act(() => links[4]!.focus());
+    await waitFor(() => expect(scrollTo).toHaveBeenCalledTimes(1));
+    expect(scrollTo.mock.calls[0]![0]).toMatchObject({ left: 320 });
+
+    // Scrolled to card 3, Shift+Tab back to card 2 (cut off at the left): its own snap position.
+    scrolled = 640;
+    act(() => links[1]!.focus());
+    await waitFor(() => expect(scrollTo).toHaveBeenCalledTimes(2));
+    expect(scrollTo.mock.calls[1]![0]).toMatchObject({ left: 320 });
+  });
+});

@@ -5,13 +5,14 @@ import { BOARD_SLUGS, EXAM_BOARDS } from "@/data/boards";
 import { getQualifications } from "@/data/curriculum";
 import { routes } from "@/lib/routes";
 import { useRadioGroup } from "@papacambridge/ui";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { BoardCheck } from "../header/board-check";
 
 /**
  * Board picker directly under the hero search. Eight pill radios (one row on desktop, 4×2 on
  * phones) and the level shortcuts for the chosen board. The selected board is marked by a tint,
- * an edge and a check, never by colour alone.
+ * an accent edge, a heavier weight and a check badge (`BoardCheck`), never by colour alone.
  */
 export function BoardDiscoverySection() {
   const { board, boardSlug, setBoardSlug } = useBoard();
@@ -35,7 +36,7 @@ export function BoardDiscoverySection() {
               className="bchip"
             >
               {item.code}
-              {selected ? <Check width={14} height={14} strokeWidth={2.6} aria-hidden="true" /> : null}
+              {selected ? <BoardCheck /> : null}
             </button>
           );
         })}

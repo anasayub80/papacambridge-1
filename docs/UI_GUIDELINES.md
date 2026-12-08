@@ -1,8 +1,8 @@
 # UI / UX, brand and design system
 
-**Canonical UI specification · v1.0 · Owner decision 8 Dec 2026: the reference landing page is the visual template**
+**Canonical UI specification · v1.1 · Owner decision 8 Dec 2026: the reference landing page is the visual template; refinements 8 Dec 2026**
 
-The previous PapaCambridge UI (v0.3) was rejected by the owner on 8 Dec 2026 and archived outside the repository (see STATUS). The Tickring landing page (reference commit `34c241e`, read-only) is now the authoritative visual and interaction reference for the public website: its layout, spacing, components, motion and responsive behaviour are reproduced as closely as possible, with PapaCambridge's own brand, copy, data and functionality. Only presentation is borrowed: no reference backend, product logic, copy, assets, legal text, links, storage keys or identifiers. Tokens live in `packages/theme/src/tokens.css`; page-level classes in `apps/web/src/app/site.css`; shared primitives in `packages/ui`.
+The previous PapaCambridge UI (v0.3) was rejected by the owner on 8 Dec 2026 and archived outside the repository (see STATUS). The Tickring landing page (reference commit `34c241e`, read-only) is now the authoritative visual and interaction reference for the public website: its layout, spacing, components, motion and responsive behaviour are reproduced as closely as possible, with PapaCambridge's own brand, copy, data and functionality. Selective reuse and adaptation of its presentation-layer source code, styling, layouts, components, animations and interactions is permitted. Not reused: its backend, business logic, infrastructure, authentication, billing, product integrations, branding, copy, legal text, links, storage keys or identifiers. PapaCambridge imagery comes from the PapaCambridge Design Assets pack. Tokens live in `packages/theme/src/tokens.css`; page-level classes in `apps/web/src/app/site.css`; shared primitives in `packages/ui`.
 
 ## 1. Visual direction
 
@@ -21,19 +21,19 @@ Calm, precise and spacious, like the reference: centred display headline, white 
 
 - Plus Jakarta Sans Variable, self-hosted. Body 16/24, letter-spacing .1px. Hero title `clamp(48px, 7.2vw, 128px)`, weight 500, line height 1, −0.03em, two lines (one per sentence). Section titles (`.h-section`) 40/50 weight 500, 30/38 on phones; sub-heads (`.h-sub`) 18/28 muted. Internal page titles 48/56 weight 600; eyebrows 14px uppercase muted.
 - Layout: content width `--wrap: 1376px`, footer `--wide: 1880px`; gutters 32 / 24 (≤1060px) / 16 (≤720px). Header 74px, 64px ≤1060px. Sections (`.band`) 88px vertical, 64px on phones.
-- Breakpoints follow the reference: 1439, 1240, 1060 (header collapses to the menu button), 720 (phone layout), 400 and 374. Test at 320, 375, 390, 768, 1024, 1280 and 1440 in both themes. No horizontal page scroll at any width.
+- Breakpoints follow the reference: 1439, 1240, 1060, 720 (phone layout), 400 and 374. The header alone collapses to the menu button at 1180px (its five actions need more room than the reference's) and keeps compact link sizes up to 1279px. Test at 320, 375, 390, 768, 1024, 1280 and 1440 in both themes. No horizontal page scroll at any width.
 
 ## 4. Page composition
 
-**Header (`.gh`)**: brand left; Exam Boards, Past Papers, Resources and Courses menus plus Pro; right side board picker (`.bpick`), search, theme toggle, cart and Sign in. Menus open a full-width drawer under the bar on hover or click (`grid-template-rows` 0fr→1fr), `inert` while closed, Escape closes and returns focus. At 1060px and below a full-screen sheet (`.mnav`) replaces the nav; at 720px and below the cart and theme switch move into it (the sheet shows the cart count), and at 374px and below the search button does too (the sheet opens with search at the top).
+**Header (`.gh`)**: brand left; Exam Boards, Past Papers, Resources and Courses menus plus Pro; right side board picker (`.bpick`), search, theme toggle, cart and Sign in. Menus open a full-width drawer under the bar on hover or click (`grid-template-rows` 0fr→1fr), `inert` while closed, Escape closes and returns focus. At 1180px and below a full-screen sheet (`.mnav`) replaces the nav; at 720px and below the cart and theme switch move into it (the sheet shows the cart count) and the board pill shows only the board code; at 374px and below the search button moves too (the sheet opens with search at the top). The bar never widens the page: with the longest board code it keeps at least 8px free from 320px up. The sheet locks page scroll, restores the position on close and pads for safe-area insets.
 
 **Homepage order**:
 1. Hero `.gx`: headline, subtitle, search combobox, Popular chips, then the board picker and level links.
-2. Five floating sample previews around the copy. They are behind it, come after it in the tab order, and open a lightbox.
+2. Five floating tiles around the copy: four sample product previews and one asset-pack illustration. They are behind the copy, come after it in the tab order, and open a lightbox.
 3. Resources overview `.included`: three pillars and the study-library tiles, each with a hover/focus card.
 4. Study-packs carousel `.features`: pinned on desktop, so vertical scroll moves the cards sideways; a native snap row on phones.
 5. Jump row `.fx-jump`.
-6. Courses band: sample course cards, then two alternating splits with framed previews.
+6. Courses band `#courses`: a left-aligned header ("Explore our courses", one sentence, the single "Sample" disclosure for the whole section) with "View all courses" at its right, then the course row (`CourseShowcase`). Nothing sits under the row except its controls.
 7. Pro band: fixed-period access, no price.
 8. Closing `.runs__grid`: copy and CTAs left, the eight boards as divided rows right.
 9. Footer `.foot`: five link columns, the prototype notice and a bar with policies and the theme switch.
@@ -47,7 +47,9 @@ Calm, precise and spacious, like the reference: centred display headline, white 
 | Pattern | Rule |
 |---|---|
 | Buttons | Pills. `.btn` 48px (`--md` 44, `--sm` 36); primary is red with white text, outline is card with accent text and tint hover, neutral is card with text colour. Icon buttons are 40px circles (`.icon-btn`). One primary per group. |
-| Pills and chips | `.pill-link` and `.bchip`: 36–40px pills; selected state is tint + edge + weight (+ check on boards), never colour alone. |
+| Pills and chips | `.pill-link` and `.bchip`: 36–40px pills; selected state is tint + edge + weight, never colour alone. A selected board looks the same in all three pickers (homepage, header, phone menu): tint, accent edge, weight 600 and the shared check badge (`BoardCheck`; on chips it sits on the top-right edge so a narrow chip can't squeeze it). Chip hover stays neutral. |
+| Carousels | Course rows are native scroll rows with snap. From 721px the row is the content container (8px extra for focus rings), filled edge to edge with whole cards: 2, 3 and 4 from 721, 900 and 1212px (desktop cards 272–340px, 329px at full width). Phones run the row full width: one card plus a 32px peek. Previous/next buttons (44px, round) and a progress bar sit under the row at the right, appear only when it overflows and are `aria-disabled` at the ends; phones show the bar only. A focused card is brought fully into view. The track is `position: relative` so nothing absolute inside a card escapes its clipping. No carousel may widen the document. |
+| Course cards | `.cc`: one link per card (named by the title), a 16:9 cover, then category ("Past Paper Course" or "Crash Course"), a two-line title (min height 2 lines; hyphenated words kept whole) and one row: board · qualification · code. No description, per-card badge, rating, price or count. Minimal border (1px inset on the cover only), no shadow. Hover zooms the art 5%, shows a play glyph and tints the title; focus shows the ring and play glyph. |
 | Cards | `.card-link`: 20px radius, 1px line, card background; hover lifts 3px with `--shadow-2` and the arrow moves. No card inside a card. |
 | Rows | `.rows`/`.row-link`: hairline dividers, 64px min height, accent icon, muted arrow that moves on hover. |
 | Tags | `.tag` 12px pills: neutral, `--accent`, `--navy`, `--green`, `--amber` (used for "Sample"). |
@@ -66,12 +68,15 @@ Every data view defines loading (skeleton), populated, empty (`.state`), error w
   - Previews also move at their own depth while the page scrolls.
 - Hovering a preview dims the others and the copy, and shows the expand icon.
 - The lightbox grows the preview into the stage and shrinks it back (600ms); a timer guarantees it opens and closes even if the browser pauses animations.
-- Sections fade up once as they enter (`.reveal` with `RevealObserver`). The carousel's progress bar uses the accent gradient.
+- Reveals never hide content while they wait. A `.reveal` block is visible by default and fades up (24px rise, 0.7s) only when it enters from below the window. Blocks already in view, reduced motion and no-JS show at once, and no stylesheet rule may hide `.reveal` before it is revealed (guarded by a test). The carousels' progress bars use the accent gradient.
+- The pinned study-packs carousel reserves its sideways travel as soon as it can pin and keeps it, so the page never changes height while scrolling and focus, smooth scrolls and in-page jumps past it land on their targets. While scrolling, that height is spent moving the cards, so it never shows as empty space. Only a full-page capture, which does not scroll, shows it as a gap. QA full-page captures flatten it (capture only). It never pins at 720px and below.
 - `prefers-reduced-motion` turns off float, scroll drift, word animation and reveals.
 
-## 7. Sample previews and honesty
+## 7. Sample previews, artwork and honesty
 
 The reference shows product screenshots; PapaCambridge has no product yet, so `ProductPreview` draws synthetic screens in HTML (container-query units, so they stay sharp from a 180px tile to full screen and follow the theme). The screens are the paper finder, paper beside mark scheme, study resources, video course and Pro workspace. Every preview carries a visible "Sample" tag and is `aria-hidden`. Its control or caption says what it shows, and the lightbox caption says "Sample preview, not a live feature." Previews show sample subjects and codes only, never prices. Copy avoids unapproved claims ("official", "every past paper", "every supported board", "high-yield"). Pro copy states only the approved rules (one-time payment, fixed period, visible expiry, no auto-renewal).
+
+Artwork comes from the PapaCambridge Design Assets pack as theme pairs in `apps/web/public/art/` (`{name}-{light|dark}.{avif|webp}`), rendered by `ThemeArt`. Each is one lazy `<picture>` per theme, with explicit native width and height and never wider than its native size, and only the active theme's copy is fetched. Light copies sit on white; dark copies are tone-mapped onto the dark card colour. Crop baked-in controls. Course covers are composed, since the pack has no 16:9 course art: the code and subject in type, and the art at no more than native size, either a strip along the bottom edge (top and left edges feathered) or the books illustration as a spot on the right. Covers that share art are ordered at least four cards apart. Never embed concept boards, section mock-ups, the logo-redrawing emblems, `brand/papacambridge-original.png` or the rejected student illustration. Artwork is labelled "Illustration, not a product screen"; synthetic product previews stay labelled "Sample". The pack's art is low-resolution prototype artwork: replace it with clean, licensed art before launch.
 
 ## 8. Reference mapping (reference `34c241e` → PapaCambridge)
 
@@ -81,6 +86,7 @@ The reference shows product screenshots; PapaCambridge has no product yet, so `P
 | `Hero`, `Shot` | `home/hero-section.tsx`, `product-preview.tsx` | Search combobox and board picker replace the CTAs; synthetic screens replace screenshots |
 | `Included` | `home/resources-overview.tsx` | Study library tiles replace the app grid |
 | `FeatureCarousel`, `ShotCrop` | `home/study-packs-carousel.tsx` | Study-pack categories |
+| `FeatureCarousel` (styling) | `home/course-showcase.tsx`, `theme-art.tsx` | Course row with asset-pack thumbnails |
 | `FeatureSections` (`JumpNav`, splits) | `home/home-bands.tsx` (`JumpNav`, `CoursesBand`, `ProBand`) | Courses and Pro replace the feature sections |
 | `Closing` | `home/home-bands.tsx` (`ClosingSection`) | Board rows replace the trial and run lists |
 | `Footer` | `footer/public-footer.tsx` | PapaCambridge links and prototype notice only |

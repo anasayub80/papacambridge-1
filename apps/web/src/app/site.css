@@ -64,7 +64,8 @@
 .gh__link.is-open svg { transform: rotate(-180deg); }
 .gh__link.is-current::after { content: ""; position: absolute; left: 22px; right: 22px; bottom: 0; height: 2px; background: var(--accent); pointer-events: none; z-index: 1; }
 .gh__link:focus-visible { outline-offset: -6px; border-radius: 10px; }
-.gh__actions { display: flex; align-items: center; gap: 12px; flex: none; }
+/* The actions may shrink (only the board code truncates) so the bar can never widen the page. */
+.gh__actions { display: flex; align-items: center; gap: 12px; flex: 0 1 auto; min-width: 0; }
 .gh__cta { display: inline-flex; align-items: center; height: 48px; padding: 0 28px; border-radius: 60px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font-size: 18px; line-height: 24px; letter-spacing: .2px; white-space: nowrap; transition: background-color .3s ease, border-color .3s ease, box-shadow .3s ease; }
 .gh__cta:hover { background: var(--accent-hover); border-color: var(--accent-hover); box-shadow: 0 1px 4px rgba(60, 64, 67, .25); }
 .gh__burger { display: none; width: 40px; height: 40px; border-radius: 50%; place-items: center; color: var(--text); margin-right: -8px; cursor: pointer; }
@@ -85,23 +86,25 @@
 .gh__scrim { position: fixed; inset: 0; z-index: 90; }
 
 /* Board picker pill in the header */
-.bpick { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 15px; line-height: 20px; font-weight: 500; color: var(--text); white-space: nowrap; cursor: pointer; transition: background-color .2s, border-color .2s; }
+.bpick { display: inline-flex; align-items: center; gap: 8px; min-width: 0; height: 40px; padding: 0 12px 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 15px; line-height: 20px; font-weight: 500; color: var(--text); white-space: nowrap; cursor: pointer; transition: background-color .2s, border-color .2s; }
 .bpick:hover { background: var(--gray-50); }
 .bpick[aria-expanded="true"], .bpick[data-popup-open] { background: var(--accent-tint); border-color: var(--accent-tint-2); }
 .bpick__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
-.bpick svg { color: var(--muted); transition: transform .25s var(--ease); }
+.bpick__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bpick svg { flex: none; color: var(--muted); transition: transform .25s var(--ease); }
 .bpick[data-popup-open] svg { transform: rotate(180deg); }
 .bpanel { width: 380px; padding: 8px; }
 .bpanel__label { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px 12px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .bpanel__list { display: grid; gap: 2px; }
 .bpanel__item { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 12px; border-radius: 14px; text-align: left; color: var(--text); cursor: pointer; transition: background-color .15s; }
 .bpanel__item:hover { background: var(--gray-50); }
-.bpanel__item[aria-checked="true"] { background: var(--accent-tint); }
+/* Selected row: the board-chip rule (tint + accent edge + weight + check badge) */
+.bpanel__item[aria-checked="true"] { background: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent-line); }
+.bpanel__item[aria-checked="true"] .bpanel__name { color: var(--text); font-weight: 600; }
 .bpanel__code { width: 64px; flex: none; font-size: 15px; line-height: 20px; font-weight: 600; }
 .bpanel__text { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .bpanel__name { font-size: 14px; line-height: 20px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bpanel__sub { font-size: 13px; line-height: 18px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bpanel__check { color: var(--accent-text); flex: none; }
 .bpanel__foot { margin-top: 6px; padding: 6px 4px 2px; border-top: 1px solid var(--line-2); }
 .bpanel__foot a { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; font-size: 15px; font-weight: 500; color: var(--accent-text); }
 .bpanel__foot a:hover { background: var(--accent-tint); }
@@ -109,12 +112,14 @@
 /* Floating surfaces (menus, popovers, dialogs): solid edge + plain shadow */
 .float-surface { border-radius: 20px; border: 1px solid var(--line-2); background: var(--card); color: var(--text); box-shadow: var(--float-shadow); }
 
-/* Mobile navigation: a full-screen sheet from the right */
+/* Mobile navigation: a full-screen sheet from the right. It is `position: fixed; inset: 0` (never
+   100vw), so it matches the layout viewport. The safe-area insets are 0 under the default
+   viewport-fit and keep the head and the buttons clear of notches if `cover` is ever adopted. */
 .mnav { background: var(--bg); color: var(--text); }
-.mnav__head { height: var(--header); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.mnav__head { height: calc(var(--header) + env(safe-area-inset-top)); flex: none; display: flex; align-items: center; justify-content: space-between; padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); border-bottom: 1px solid var(--line); }
 .mnav__end { display: flex; align-items: center; gap: 8px; }
 .mnav__end .gh__burger { display: grid; }
-.mnav__body { flex: 1; overflow-y: auto; padding: 8px 16px; }
+.mnav__body { flex: 1; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); }
 .mnav__body details, .mnav__top { border-bottom: 1px solid var(--line-2); }
 .mnav__body summary, .mnav__top { display: flex; align-items: center; justify-content: space-between; padding: 18px 8px; font-size: 18px; font-weight: 500; cursor: pointer; list-style: none; }
 .mnav__body summary::-webkit-details-marker { display: none; }
@@ -125,14 +130,22 @@
 .mnav__body details a:last-child { margin-bottom: 12px; }
 .mnav__boards { padding: 20px 8px 8px; }
 .mnav__boards-label { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.mnav__boards [role="radiogroup"] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.mnav__foot { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; border-top: 1px solid var(--line); }
+.mnav__boards [role="radiogroup"] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; }
+.mnav__boards .bchip { padding: 0 4px; font-size: 14px; }
+.mnav__foot { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); border-top: 1px solid var(--line); }
 
-/* Board chips (single-choice): accent tint + deep ink + check when selected, never colour alone */
-.bchip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 100px; border: 1px solid var(--line); background: var(--card); font-size: 15px; line-height: 20px; font-weight: 500; color: var(--text-2); white-space: nowrap; cursor: pointer; transition: background-color .2s, border-color .2s, color .2s; }
-.bchip:hover { border-color: var(--accent-line); color: var(--accent-deep-text); background: var(--accent-tint); }
+/* Board chips (single-choice). Selected = tint + accent edge + weight + check badge, the same rule
+   as the header panel rows; never colour alone. Hover stays neutral so it never looks selected. */
+.bchip { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border-radius: 100px; border: 1px solid var(--line); background: var(--card); font-size: 15px; line-height: 20px; font-weight: 500; color: var(--text-2); white-space: nowrap; cursor: pointer; transition: background-color .2s, border-color .2s, color .2s; }
+@media (hover: hover) {
+  .bchip:hover { background: var(--gray-50); border-color: var(--control-line); color: var(--text); }
+}
 .bchip[aria-checked="true"] { background: var(--accent-tint); border-color: var(--accent-line); color: var(--accent-deep-text); font-weight: 600; }
-.bchip svg { color: var(--accent-text); }
+/* Check badge (BoardCheck): white check on the accent, 5.3–6.1:1 in both themes. On chips it sits
+   on the top-right edge, out of the flow, so a narrow chip can never squeeze it away. */
+.bcheck { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+.bcheck svg { flex: none; }
+.bchip .bcheck { position: absolute; top: -6px; right: -2px; width: 18px; height: 18px; box-shadow: 0 0 0 2px var(--bg); pointer-events: none; }
 
 /* ---------- Theme switches ---------- */
 .tt__btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--text-2); border: 1px solid var(--line); background: var(--card); cursor: pointer; transition: background .2s, border-color .2s; }
@@ -181,6 +194,12 @@ main { position: relative; }
   box-shadow: 0 2px 6px rgba(60, 64, 67, .10), 0 12px 32px rgba(60, 64, 67, .14);
 }
 .gx__media::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+/* The study-resources tile shows asset-pack artwork on a plate of its own background colour,
+   never larger than the file's native size (the lightbox centres it rather than enlarging it). */
+.gx__art { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: var(--card); }
+.gx__pan > .gx__art { position: absolute; inset: 0; aspect-ratio: auto; }
+/* Fills the plate (minus a margin), shrinks to fit whole, and stops at the 374 x 334 native size. */
+.gx__art img { position: absolute; inset: 6%; margin: auto; width: 88%; height: 88%; max-height: 334px; object-fit: contain; }
 .gx__expand {
   position: absolute; top: 50%; left: 50%; width: 56px; height: 56px; display: grid; place-items: center;
   color: var(--text); filter: drop-shadow(0 0 2px var(--bg)) drop-shadow(0 1px 8px var(--bg)); opacity: 0; pointer-events: none;
@@ -451,6 +470,133 @@ main { position: relative; }
 .fc__sample { position: absolute; top: 10px; right: 12px; z-index: 2; }
 .fc__link:hover .crop__pan, .fc__link:focus-visible .crop__pan { transform: translate(-16px, -10px); }
 
+/* ---------- Artwork from the asset pack (components/home/theme-art.tsx) ----------
+   Each picture exists once per theme; the other theme's copy is not rendered, so its lazy image
+   is never fetched. */
+.art { display: contents; }
+.art--dark { display: none; }
+[data-theme="dark"] .art--light { display: none; }
+[data-theme="dark"] .art--dark { display: contents; }
+
+/* ---------- Courses: heading row, then course cards in a native scroll row ---------- */
+.chead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 40px; flex-wrap: wrap; margin-bottom: 32px; }
+.chead__copy { max-width: 720px; }
+/* Left-aligned (unlike centred section heads) so the heading lines up with the cards and the link. */
+.chead .h-section, .chead .h-sub { text-align: left; margin-inline: 0; }
+.chead__copy .h-sub { margin-top: 12px; }
+.chead__note { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; font-size: 14px; line-height: 24px; color: var(--muted); }
+.chead__note .tag { flex: none; }
+.chead__all { flex: none; margin-bottom: 4px; }
+
+/* Tablet and desktop: the row is the content container (plus a ring of room for focus outlines),
+   so whole cards fill it edge to edge; phones (below) run the row full width with a peek. */
+.ccar { --ccar-pad: max(var(--gutter), calc((100% - var(--wrap)) / 2)); --cc-gap: 20px; --cc-ring: 8px; }
+.ccar__track {
+  /* position: the track is the containing block for anything absolute inside a card (the covers'
+     layers, visually hidden text), so the row's clipping applies to it and the page never widens. */
+  position: relative; display: flex; align-items: stretch; gap: var(--cc-gap); overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: var(--cc-ring);
+  margin-inline: calc(var(--ccar-pad) - var(--cc-ring)); padding: 8px var(--cc-ring) 24px; scrollbar-width: none;
+}
+.ccar__track::-webkit-scrollbar { display: none; }
+/* Card width: n whole cards across the container (2 up to 899px, 3 to 1211px, 4 above), which keeps
+   desktop cards at about 300-340px (272px at the 4-up switch, 329px at full width). */
+.cc { --n: 2; flex: 0 0 calc((100% - (var(--n) - 1) * var(--cc-gap)) / var(--n)); display: flex; scroll-snap-align: start; }
+@media (min-width: 900px) { .cc { --n: 3; } }
+@media (min-width: 1212px) { .cc { --n: 4; } }
+.cc__link { position: relative; display: flex; flex-direction: column; width: 100%; border-radius: 18px; color: inherit; }
+.cc__link:focus-visible { outline-offset: 4px; }
+
+/* 16:9 cover: type plus pack artwork on the card colour (the art files share that background). */
+.cc__cover {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 16px;
+  background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.cc__code { position: absolute; left: 20px; top: 16px; font-size: 32px; line-height: 38px; font-weight: 600; letter-spacing: -.03em; color: var(--text); }
+.cc__subject { position: absolute; left: 21px; top: 54px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted); }
+.cc__art { position: absolute; display: block; transition: transform .5s var(--ease); }
+.cc__art img { display: block; }
+/* Strips (~296x71): along the bottom edge at about native size, top and left edges feathered. */
+.cc__art--band { right: 0; bottom: 0; width: min(100%, 297px); transform-origin: 80% 100%; }
+.cc__art--band img {
+  width: 100%; height: auto;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 55%), linear-gradient(to right, transparent, #000 45%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent, #000 55%), linear-gradient(to right, transparent, #000 45%);
+  mask-composite: intersect;
+}
+/* The books illustration (374x334): a spot on the right, scaled down. */
+.cc__art--spot { right: 6%; bottom: 0; height: 88%; transform-origin: 50% 100%; }
+.cc__art--spot img { height: 100%; width: auto; }
+.cc__play {
+  position: absolute; left: 20px; bottom: 16px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--text); color: var(--bg); opacity: 0; transform: scale(.85); transition: opacity .25s, transform .25s var(--ease);
+}
+.cc__play svg { margin-left: 2px; fill: currentColor; }
+
+.cc__body { display: flex; flex-direction: column; gap: 4px; padding: 14px 4px 4px; }
+.cc__cat { font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: .02em; color: var(--accent-text); }
+.cc__cat--crash { color: var(--accent-deep-text); }
+.cc__title {
+  min-height: 48px; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -.2px; color: var(--text);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; text-wrap: balance;
+  transition: color .2s;
+}
+.cc__nb { white-space: nowrap; }
+.cc__meta { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) {
+  .cc__link:hover .cc__art { transform: scale(1.05); }
+  .cc__link:hover .cc__play { opacity: 1; transform: none; }
+  .cc__link:hover .cc__title { color: var(--accent-text); }
+}
+.cc__link:focus-visible .cc__play { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cc__art, .cc__play { transition: none; }
+  .cc__link:hover .cc__art { transform: none; }
+}
+
+.ccar__foot { display: flex; justify-content: flex-end; margin-top: 4px; }
+.ccar__foot[hidden] { display: none; }
+.ccar__nav { display: flex; align-items: center; gap: 12px; }
+.ccar__bar { margin: 0 8px 0 0; width: 120px; }
+.ccar__btn { position: static; transform: none; width: 44px; height: 44px; }
+.ccar__btn[aria-disabled="true"] { opacity: .4; cursor: default; box-shadow: none; }
+.ccar__btn[aria-disabled="true"]:hover { background: var(--card); }
+
+/* ---------- Pro artwork: laptop illustration with a sample access card ---------- */
+.pro-art { margin: 0; }
+.pro-art__plate {
+  position: relative; display: grid; place-items: center; padding: 48px 32px 112px; border-radius: 24px;
+  background: var(--card); box-shadow: var(--float-shadow), 0 0 0 1px var(--line-2);
+}
+.pro-art__plate img { display: block; width: 100%; height: auto; }
+.pro-art__card {
+  position: absolute; right: 28px; bottom: 28px; width: min(264px, calc(100% - 56px));
+  display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 18px; border-radius: 16px;
+  background: var(--card); border: 1px solid var(--line-2); box-shadow: var(--shadow-2);
+}
+.pro-art__tags { display: flex; gap: 6px; margin-bottom: 4px; }
+.pro-art__card b { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--text); }
+.pro-art__card > span:not(.pro-art__tags, .pro-art__meter) { font-size: 14px; line-height: 20px; color: var(--muted); }
+.pro-art__meter { height: 6px; margin-top: 6px; border-radius: 3px; background: var(--gray-100); overflow: hidden; }
+.pro-art__meter i { display: block; height: 100%; width: 64%; background: var(--accent-grad); }
+.pro-art figcaption { margin-top: 14px; font-size: 14px; color: var(--muted); text-align: center; }
+
+@media (max-width: 720px) {
+  .chead { margin-bottom: 24px; }
+  .ccar { --cc-gap: 12px; }
+  .ccar__track { margin-inline: 0; padding: 6px var(--ccar-pad) 20px; scroll-padding-inline: var(--ccar-pad); }
+  .cc { flex-basis: min(320px, calc(100vw - 2 * var(--gutter) - 44px)); }
+  .cc__code { left: 16px; top: 12px; font-size: 28px; line-height: 34px; }
+  .cc__subject { left: 17px; top: 46px; }
+  .cc__play { left: 16px; bottom: 12px; }
+  .ccar__foot { justify-content: center; }
+  .ccar__btn { display: none; }
+  .ccar__bar { margin: 0; width: 96px; }
+  .pro-art__plate { padding: 28px 16px 0; display: flex; flex-direction: column; align-items: center; }
+  .pro-art__card { position: relative; right: auto; bottom: auto; width: calc(100% + 0px); margin: 16px 0 16px; }
+}
+
 /* ---------- Jump row ---------- */
 .fx-jump { padding: 16px 0 40px; }
 .fx-jump .wrap { display: flex; align-items: center; justify-content: center; gap: 12px 16px; flex-wrap: wrap; }
@@ -542,11 +688,14 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .foot__theme button:hover { color: var(--text); }
 .foot__theme button[aria-checked="true"] { background: var(--accent-tint); color: var(--accent-deep-text); font-weight: 600; }
 
-/* ---------- Reveal on scroll ---------- */
-.js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
-.js .reveal.d1 { transition-delay: .08s; }
-.js .reveal.d2 { transition-delay: .16s; }
-.js .reveal.is-in { opacity: 1; transform: none; }
+/* ---------- Reveal on scroll ----------
+   Nothing waits hidden: every block is visible by default (JavaScript off or late, print,
+   full-page captures). RevealObserver adds `is-in` just before a block scrolls in from below, and
+   these keyframes fade it up from there; `is-shown` marks blocks that were already in view. */
+@keyframes reveal-up { from { opacity: 0; transform: translateY(24px); } }
+.reveal.is-in { animation: reveal-up .7s var(--ease) backwards; }
+.reveal.is-in.d1 { animation-delay: .08s; }
+.reveal.is-in.d2 { animation-delay: .16s; }
 
 /* ---------- Public pages ---------- */
 .ph { padding: 56px 0 24px; }
@@ -802,7 +951,7 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
   .gh__actions .bpick { width: auto; padding: 0 8px 0 10px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .js .reveal { opacity: 1; transform: none; }
+  .reveal.is-in { animation: none; }
 }
 
 /* ---------- Utilities shared by states ---------- */
@@ -811,13 +960,32 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 @keyframes pc-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 .brand--sm .brand__plate { width: 28px; height: 28px; border-radius: 7px; }
 .brand--sm .brand__word { font-size: 18px; }
-@media (max-width: 1060px) { .gh__desk { display: none !important; } }
-@media (min-width: 1061px) { .gh__phone { display: none !important; } }
+/* The header carries five actions (board pill, search, theme, cart, Sign in), more than the
+   reference, so its five-link nav needs more room: measured with the longest board code, the links
+   overlapped the wordmark and the board pill by up to 37px between 1061 and 1135px, and by up to
+   5px between 1241 and 1250px. So the menu button takes over at 1180px and below (links then clear
+   their neighbours by 23px or more), and the compact link size runs to 1279px. */
+@media (max-width: 1180px) {
+  .gh__nav { display: none; }
+  .gh__burger { display: grid; }
+  .gh__actions { margin-left: auto; }
+  .gh__desk { display: none !important; }
+}
+@media (min-width: 1181px) { .gh__phone { display: none !important; } }
+@media (min-width: 1241px) and (max-width: 1279px) {
+  .gh__link { padding: 0 12px; font-size: 16px; }
+  .gh__link.is-current::after { left: 12px; right: 12px; }
+  .gh__menu-list a, .gh__menu-group { padding: 0 12px; }
+}
 /* Phones: the theme switch and cart move into the menu (which shows the cart count); at 374px
-   and below the search button does too (the menu opens with a search button at the top). */
+   and below the search button does too (the menu opens with a search button at the top).
+   The board pill drops its dot and chevron, as the reference's header pill does at 720px, so the
+   longest board code ("Edexcel") fits: the bar ends at least 9px inside the viewport from 320px
+   up (it overflowed by up to 13px before). */
 @media (max-width: 720px) {
   .gh__theme, .gh__cart { display: none !important; }
-  .bpick__dot { display: none; }
+  .bpick__dot, .bpick__chev { display: none; }
+  .gh__actions .bpick { padding: 0 10px; }
 }
 @media (max-width: 374px) {
   .gh__search { display: none !important; }

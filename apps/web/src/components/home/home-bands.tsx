@@ -2,12 +2,11 @@
 
 import { useBoard } from "@/context/board-provider";
 import { EXAM_BOARDS } from "@/data/boards";
-import { SYNTHETIC_COURSES } from "@/data/synthetic-catalog";
 import { routes } from "@/lib/routes";
-import { ArrowRight, Check, ChevronRight, GraduationCap, PlayCircle } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, GraduationCap } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { PREVIEW_INFO, ProductPreview, type PreviewName } from "./product-preview";
+import { CourseShowcase } from "./course-showcase";
+import { ThemeArt } from "./theme-art";
 
 /** In-page anchors, in page order. */
 const SECTIONS = [
@@ -38,120 +37,31 @@ export function JumpNav() {
   );
 }
 
-/** A sample screen in a window frame, with a caption that says it is a sample. */
-function Framed({ preview, caption }: { preview: PreviewName; caption?: string }) {
-  return (
-    <figure className="framed">
-      <div className="framed__win">
-        <ProductPreview name={preview} />
-      </div>
-      <figcaption>Sample preview: {caption ?? PREVIEW_INFO[preview].caption.toLowerCase()}</figcaption>
-    </figure>
-  );
-}
-
-function Split({
-  id,
-  eyebrow,
-  title,
-  body,
-  media,
-  reverse,
-  children,
-}: {
-  id?: string;
-  eyebrow: string;
-  title: string;
-  body: ReactNode;
-  media: ReactNode;
-  reverse?: boolean;
-  children?: ReactNode;
-}) {
-  return (
-    <div className={`split${reverse ? " split--rev" : ""}`} id={id}>
-      <div className="split__copy reveal">
-        <p className="eyebrow">{eyebrow}</p>
-        <h3 className="split__h">{title}</h3>
-        <p>{body}</p>
-        {children}
-      </div>
-      <div className="split__media reveal d1">{media}</div>
-    </div>
-  );
-}
-
 /* ---------- Courses ---------- */
 
 export function CoursesBand() {
   return (
     <section className="band band--soft" id="courses" aria-labelledby="courses-heading">
       <div className="wrap">
-        <div className="shead reveal">
-          <p className="eyebrow shead__eyebrow">Courses</p>
-          <h2 id="courses-heading" className="h-section">
-            Past-paper solving &amp; crash courses
-          </h2>
-          <p className="h-sub">Focused video lessons built around past exam papers and key syllabus topics.</p>
-        </div>
-
-        <ul className="points points--3" aria-label="Sample courses">
-          {SYNTHETIC_COURSES.map((course, i) => (
-            <li key={course.id} className={`reveal${i === 1 ? " d1" : i === 2 ? " d2" : ""}`}>
-              <Link className="points__card" href={course.href}>
-                <span className="points__ic">
-                  <PlayCircle width={32} height={32} strokeWidth={1.7} aria-hidden="true" />
-                </span>
-                <span className="points__tags">
-                  <span className={`tag ${course.category === "Crash Course" ? "tag--navy" : "tag--accent"}`}>
-                    {course.category}
-                  </span>
-                  <span className="tag tag--amber">Sample</span>
-                </span>
-                <h3>{course.title}</h3>
-                <p>
-                  {course.boardCode} {course.qualification} · {course.summary}
-                </p>
-                <span className="u-link">View course preview</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-        <div className="fx-splits">
-          <Split
-            eyebrow="Past-paper solving"
-            title="Past papers, worked through question by question."
-            body="Each lesson takes one past-paper question and shows the working and the mark-scheme method behind it."
-            media={<Framed preview="course" />}
-          >
-            <div className="ph__ctas">
-              <Link className="btn btn--outline" href="/preview/courses/past-paper-solving">
-                Past-paper solving courses
-              </Link>
-            </div>
-          </Split>
-          <Split
-            reverse
-            eyebrow="Crash courses"
-            title="A whole syllabus, in one structured track."
-            body="Short lessons that pair the core ideas of a syllabus with the exam questions that test them."
-            media={<Framed preview="compare" />}
-          >
-            <div className="ph__ctas">
-              <Link className="btn btn--outline" href="/preview/courses/crash-courses">
-                Crash courses
-              </Link>
-            </div>
-          </Split>
-        </div>
-
-        <p className="band__more reveal">
-          <Link className="link-arrow" href="/preview/courses">
-            <span>Browse all courses</span>
+        <div className="chead reveal">
+          <div className="chead__copy">
+            <h2 id="courses-heading" className="h-section">
+              Explore our courses
+            </h2>
+            <p className="h-sub">Video courses that work through past papers, or recap a whole syllabus before the exam.</p>
+            <p className="chead__note">
+              <span className="tag tag--amber">Sample</span>
+              <span>The courses shown are illustrative examples, not live courses.</span>
+            </p>
+          </div>
+          <Link className="link-arrow chead__all" href="/preview/courses">
+            <span>View all courses</span>
             <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
           </Link>
-        </p>
+        </div>
       </div>
+
+      <CourseShowcase />
     </section>
   );
 }
@@ -161,9 +71,32 @@ export function CoursesBand() {
 // Only confirmed Pro rules (docs/PRODUCT.md §2). Tools, boards, durations and price are undecided.
 const PRO_BENEFITS = [
   "One-time payment for a fixed access period",
-  "Expiry date always visible, and nothing renews automatically",
-  "Extend or buy again manually, only when you choose",
+  "Your access end date is always visible",
+  "Nothing renews automatically; extend or buy again only if you choose",
 ] as const;
+
+/** Pro artwork: the laptop illustration with a sample access card that shows the end date. */
+function ProVisual() {
+  return (
+    <figure className="pro-art">
+      <div className="pro-art__plate">
+        <ThemeArt name="proLaptop" className="pro-art__img" />
+        <div className="pro-art__card" aria-hidden="true">
+          <span className="pro-art__tags">
+            <span className="tag tag--navy">Pro access</span>
+            <span className="tag tag--amber">Sample</span>
+          </span>
+          <b>Access until 14 June</b>
+          <span>Fixed period · No automatic renewal</span>
+          <span className="pro-art__meter">
+            <i />
+          </span>
+        </div>
+      </div>
+      <figcaption>Sample preview: the access end date stays in view.</figcaption>
+    </figure>
+  );
+}
 
 export function ProBand() {
   return (
@@ -172,10 +105,10 @@ export function ProBand() {
         <div className="split">
           <div className="split__copy reveal">
             <p className="eyebrow">PapaCambridge Pro</p>
-            <h2 id="pro-heading">Faster paper practice. Zero surprise renewals.</h2>
+            <h2 id="pro-heading">Pro for a fixed period. No automatic renewal.</h2>
             <p>
-              A one-time pass for a fixed period, not a subscription. Which study tools and boards Pro covers is still
-              being decided, and the workspace shown is a design preview.
+              A one-time pass, not a subscription: it ends on the date shown and never renews by itself. Which study
+              tools and boards Pro covers is still being decided.
             </p>
             <ul className="checks">
               {PRO_BENEFITS.map((point) => (
@@ -193,7 +126,7 @@ export function ProBand() {
             </div>
           </div>
           <div className="split__media reveal d1">
-            <Framed preview="pro" caption="the access end date stays in view" />
+            <ProVisual />
           </div>
         </div>
       </div>

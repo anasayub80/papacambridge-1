@@ -9,6 +9,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { runSyntheticSearch } from "../search/search-engine";
 import { BoardDiscoverySection } from "./board-discovery";
 import { PREVIEW_INFO, ProductPreview, type PreviewName } from "./product-preview";
+import { ThemeArt, type ArtName } from "./theme-art";
 
 const QUICK_SEARCH_CHIPS = [
   { label: "0610 Biology", query: "0610" },
@@ -25,10 +26,13 @@ const SEARCH_ALL_OPTION_ID = "hero-opt-search-all";
  * (lg, then md at 1240px and below), widths in vw. At 1060px and below they sit in bands above
  * and below the copy; phones (720px and below) drop the top band so the headline, search and
  * board picker come first. Previews are never in the way: they sit behind the copy and come
- * after it in the tab order.
+ * after it in the tab order. One tile is artwork from the asset pack (study resources) rather than
+ * a sample screen; it is labelled as an illustration, never as a product preview.
  */
 type Tile = {
   preview: PreviewName;
+  /** Shows this asset-pack illustration instead of the sample screen. */
+  art?: ArtName;
   lg: [x: number, y: number, w: number];
   md: [x: number, y: number, w: number];
   sm?: { x: number; w: number; top?: number; bottom?: number };
@@ -40,15 +44,38 @@ const TILES: Tile[] = [
   { preview: "finder", lg: [2, 10, 18], md: [2, 10, 19], sm: { x: 4, w: 44, top: 16 }, depth: 0, float: [9, 0, 1] },
   { preview: "compare", lg: [80, 9, 18], md: [79, 8, 19], sm: { x: 52, w: 44, top: 40 }, depth: 0.1, float: [12, -1.7, -1] },
   { preview: "pro", lg: [80, 67, 18], md: [80, 70, 18], sm: { x: 52, w: 44, bottom: 16 }, depth: 0.2, float: [10, -3.4, 1] },
-  { preview: "resources", lg: [2, 64, 18], md: [2, 68, 18], sm: { x: 4, w: 44, bottom: 40 }, depth: 0.05, float: [13, -5.1, -1] },
+  { preview: "resources", art: "studyBooks", lg: [2, 64, 18], md: [2, 68, 18], sm: { x: 4, w: 44, bottom: 40 }, depth: 0.05, float: [13, -5.1, -1] },
   { preview: "course", lg: [86, 38, 12], md: [83, 37, 15], depth: 0.15, float: [11, -6.8, 1] },
 ];
 
+/** What a tile is called and what its lightbox caption says. */
+function tileInfo(tile: Tile): { label: string; caption: string; kind: string } {
+  if (tile.art) {
+    return {
+      label: "Study resources",
+      caption: "Past papers, revision books and video lessons",
+      kind: "Illustration, not a product screen.",
+    };
+  }
+  return { ...PREVIEW_INFO[tile.preview], kind: "Sample preview, not a live feature." };
+}
+
+function TileMedia({ tile }: { tile: Tile }) {
+  if (tile.art) {
+    return (
+      <span className="gx__art" aria-hidden="true">
+        <ThemeArt name={tile.art} />
+      </span>
+    );
+  }
+  return <ProductPreview name={tile.preview} />;
+}
+
 const TITLE = ["Your", "exams.", "Your", "preparation."];
 const SUBTITLE: { w: string; b?: boolean }[] = [
-  ..."Past papers, study resources and courses for".split(" ").map((w) => ({ w })),
-  ..."your exam board.".split(" ").map((w) => ({ w, b: true })),
-  ..."All in one place.".split(" ").map((w) => ({ w })),
+  ..."Find past papers, notes and courses for".split(" ").map((w) => ({ w })),
+  ..."your exam board,".split(" ").map((w) => ({ w, b: true })),
+  ..."by subject or syllabus code.".split(" ").map((w) => ({ w })),
 ];
 
 const EASE = "cubic-bezier(.2, 0, 0, 1)";
@@ -282,13 +309,13 @@ function HeroPreviews({ rootRef }: { rootRef: React.RefObject<HTMLElement | null
               className={cls}
               style={style}
               onClick={() => open(i)}
-              aria-label={`View sample preview: ${PREVIEW_INFO[t.preview].label}`}
+              aria-label={`${t.art ? "View illustration" : "View sample preview"}: ${tileInfo(t).label}`}
               aria-haspopup="dialog"
             >
               <span className="gx__enter">
                 <span className="gx__float">
                   <span className="gx__media">
-                    <ProductPreview name={t.preview} />
+                    <TileMedia tile={t} />
                   </span>
                   <span className="gx__expand" aria-hidden="true">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -326,12 +353,11 @@ function HeroPreviews({ rootRef }: { rootRef: React.RefObject<HTMLElement | null
           }}
         >
           <p className="gx__caption" id="gx-caption">
-            <b>{PREVIEW_INFO[current.preview].label}</b> · Sample preview, not a live feature.{" "}
-            {PREVIEW_INFO[current.preview].caption}.
+            <b>{tileInfo(current).label}</b> · {tileInfo(current).kind} {tileInfo(current).caption}.
           </p>
           <div className="gx__stage" ref={stage}>
             <div className={`gx__pan${swap ? " is-swap" : ""}`} key={`${current.preview}-${swap}`}>
-              <ProductPreview name={current.preview} />
+              <TileMedia tile={current} />
             </div>
           </div>
           <div className="gx__controls">

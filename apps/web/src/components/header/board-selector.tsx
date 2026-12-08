@@ -3,10 +3,11 @@
 import { useBoard, useBoardPicker } from "@/context/board-provider";
 import { BOARD_SLUGS, EXAM_BOARDS, type BoardSlug } from "@/data/boards";
 import { NavPopover, cn, useRadioGroup } from "@papacambridge/ui";
-import { ArrowRight, Check, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { routes } from "@/lib/routes";
 import Link from "next/link";
 import { useState } from "react";
+import { BoardCheck } from "./board-check";
 
 export interface BoardSelectorProps {
   /** Kept for callers; the pill is the same size everywhere. */
@@ -58,8 +59,8 @@ export function BoardSelector({
           className={cn("bpick", className)}
         >
           <span className="bpick__dot" aria-hidden="true" />
-          <span>{board.code}</span>
-          <ChevronDown width={18} height={18} strokeWidth={2} aria-hidden="true" />
+          <span className="bpick__label">{board.code}</span>
+          <ChevronDown className="bpick__chev" width={18} height={18} strokeWidth={2} aria-hidden="true" />
         </button>
       }
     >
@@ -83,9 +84,7 @@ export function BoardSelector({
                 <span className="bpanel__name">{item.name}</span>
                 <span className="bpanel__sub">{item.qualifications.join(" · ")}</span>
               </span>
-              {selected ? (
-                <Check className="bpanel__check" width={18} height={18} strokeWidth={2.4} aria-hidden="true" />
-              ) : null}
+              {selected ? <BoardCheck /> : null}
             </button>
           );
         })}

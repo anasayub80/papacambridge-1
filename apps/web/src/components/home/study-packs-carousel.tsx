@@ -30,6 +30,14 @@ const CARD_ART: Record<string, { icon: LucideIcon; preview: PreviewName; w: numb
  * Scroll-driven carousel: the section pins while the page scrolls, and that vertical scroll moves
  * the cards sideways. Once the last card is in view the pin releases and the page carries on.
  * Phones (720px and below) get a native swipe row with scroll snapping instead.
+ *
+ * Pinning needs the section to be taller than its content by the sideways travel. That travel is
+ * reserved as soon as pinning is possible and kept, so the page never changes height while it is
+ * being scrolled: keyboard focus, smooth scrolls and in-page jumps past the carousel land on their
+ * targets. While scrolling, the travel is spent moving the cards sideways, so it never shows as
+ * empty space; only a full-page capture (which does not scroll) shows it as a gap. If the travel is
+ * added while later content is on screen (a restored scroll position or a resize), the page is
+ * scrolled by the same amount so that content stays put.
  */
 const PHONE = "(max-width: 720px)";
 
@@ -40,7 +48,8 @@ export function StudyPacksCarousel() {
   const distance = useRef(0);
   const phone = useRef(false);
   const pinTop = useRef(0);
-  const [height, setHeight] = useState<string | undefined>(undefined);
+  const blockHeight = useRef(0);
+  const armed = useRef(false);
   const [edge, setEdge] = useState({ start: true, end: false });
 
   const render = useCallback(() => {
@@ -52,7 +61,7 @@ export function StudyPacksCarousel() {
       const max = el.scrollWidth - el.clientWidth;
       p = max > 0 ? Math.min(1, Math.max(0, el.scrollLeft / max)) : 0;
     } else {
-      const d = distance.current;
+      const d = armed.current ? distance.current : 0;
       p = d > 0 ? Math.min(1, Math.max(0, (pinTop.current - wrap.getBoundingClientRect().top) / d)) : 0;
       el.style.transform = `translate3d(${-p * d}px, 0, 0)`;
     }
@@ -63,6 +72,30 @@ export function StudyPacksCarousel() {
     });
   }, []);
 
+  const setArmed = useCallback((next: boolean) => {
+    const wrap = pin.current;
+    if (!wrap || next === armed.current) return;
+    const root = document.documentElement;
+    const bottom = wrap.getBoundingClientRect().bottom;
+    // Content after the section is on screen: keep it where it is instead of letting it slide.
+    const keep = bottom < window.innerHeight;
+    if (keep) root.style.setProperty("overflow-anchor", "none");
+    armed.current = next;
+    wrap.style.height = next ? `${blockHeight.current + distance.current}px` : "";
+    if (keep) {
+      const delta = wrap.getBoundingClientRect().bottom - bottom;
+      if (delta) window.scrollTo({ top: window.scrollY + delta, behavior: "instant" });
+      requestAnimationFrame(() => root.style.removeProperty("overflow-anchor"));
+    }
+  }, []);
+
+  /** Reserves the sideways travel whenever the carousel can pin (released on phones), then redraws. */
+  const sync = useCallback(() => {
+    if (!pin.current) return;
+    setArmed(!phone.current && distance.current > 0);
+    render();
+  }, [render, setArmed]);
+
   const measure = useCallback(() => {
     const el = track.current;
     if (!el || typeof window.matchMedia !== "function") return;
@@ -72,8 +105,7 @@ export function StudyPacksCarousel() {
       distance.current = 0;
       el.style.transform = "";
       if (sticky) sticky.style.top = "";
-      setHeight(undefined);
-      render();
+      sync();
       return;
     }
     const cards = el.querySelectorAll<HTMLElement>(".fc");
@@ -83,11 +115,12 @@ export function StudyPacksCarousel() {
     // The pinned block pins centred in the window and the section is only as tall as the block
     // plus one pixel of scroll per pixel of sideways travel, so nothing empty is left over.
     const h = sticky?.offsetHeight ?? window.innerHeight;
+    blockHeight.current = h;
     pinTop.current = Math.max(0, Math.round((window.innerHeight - h) / 2));
     if (sticky) sticky.style.top = `${pinTop.current}px`;
-    setHeight(distance.current > 0 ? `${h + distance.current}px` : undefined);
-    render();
-  }, [render]);
+    if (armed.current && pin.current) pin.current.style.height = `${h + distance.current}px`;
+    sync();
+  }, [sync]);
 
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return;
@@ -95,7 +128,7 @@ export function StudyPacksCarousel() {
     let frame = 0;
     const onScroll = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(render);
+      frame = requestAnimationFrame(sync);
     };
     const ro = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
     if (track.current) ro?.observe(track.current);
@@ -113,7 +146,7 @@ export function StudyPacksCarousel() {
       window.removeEventListener("resize", measure);
       mq.removeEventListener?.("change", measure);
     };
-  }, [measure, render]);
+  }, [measure, sync]);
 
   const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -129,6 +162,7 @@ export function StudyPacksCarousel() {
     const el = track.current;
     const wrap = pin.current;
     if (!el || !wrap) return;
+    sync();
     const card = el.querySelector<HTMLElement>(".fc");
     const amount = card ? card.offsetWidth + 16 : el.clientWidth * 0.8;
     if (phone.current) {
@@ -144,14 +178,16 @@ export function StudyPacksCarousel() {
     if (phone.current) return; // the swipe row scrolls focused cards into view itself
     const card = (e.target as HTMLElement).closest<HTMLElement>(".fc");
     const el = track.current;
-    if (!card || !el || distance.current === 0) return;
+    sync();
+    if (!card || !el || !armed.current) return;
     const padStart = parseFloat(getComputedStyle(el).paddingLeft) || 0;
     scrollToX(card.offsetLeft - padStart);
   };
 
   return (
     <section className="features" id="study-packs" aria-labelledby="study-packs-heading">
-      <div className="hscroll" ref={pin} style={{ height }}>
+      {/* Its height is set from JavaScript only while pinning (see sync). */}
+      <div className="hscroll" ref={pin}>
         <div className="hscroll__sticky">
           <h2 id="study-packs-heading" className="h-section">
             Study packs for focused revision.

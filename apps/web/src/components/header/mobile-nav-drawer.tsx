@@ -5,8 +5,9 @@ import { useCart } from "@/context/cart-provider";
 import { useTheme } from "@/context/theme-provider";
 import { BOARD_SLUGS, EXAM_BOARDS } from "@/data/boards";
 import { BrandMark, ModalDialog, ThemeSwitch, useRadioGroup } from "@papacambridge/ui";
-import { ArrowRight, Check, ChevronDown, Search, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Search, X } from "lucide-react";
 import Link from "next/link";
+import { BoardCheck } from "./board-check";
 import { PRO_HREF, SIGN_IN_HREF, navMenus } from "./nav-data";
 
 export interface MobileNavDrawerProps {
@@ -116,7 +117,7 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
                   className="bchip"
                 >
                   {item.code}
-                  {selected ? <Check width={14} height={14} strokeWidth={2.6} aria-hidden="true" /> : null}
+                  {selected ? <BoardCheck /> : null}
                 </button>
               );
             })}
