@@ -1,6 +1,6 @@
 # Project status — single source of truth
 
-**Current stage:** **Phase 1A.3 (past papers and reader workspace) committed and pushed to `main` on 8 Dec 2026 with owner authorization, together with the brand logo, font and book-illustration changes; awaiting owner visual approval; the homepage approval is also still pending.** **Phase 1A.4 was visually approved by the owner and committed and pushed to `main` on 8 Dec 2026 with owner authorization (below).** The UI replacement through 1A.2 (`a858715`) and the homepage refinements and course cards (`34cc73e`) were committed and pushed to `main` on 8 Dec 2026 with owner authorization; earlier phases are at `028f8a6` (1A.1) and `edf3732` (1A.2). The owner rejected the previous UI on 8 Dec 2026 and made the Tickring landing page the visual template (UI_GUIDELINES v1.1). Approved sequence: public website UI/UX → approval → learner UI/UX → approval → admin UI → production engineering (see DEVELOPMENT_PLAN). No backend, auth, database, payments, AI, hosting or deployment exist.
+**Current stage:** **Phase 1A.5 (courses and video learning) was visually approved by the owner and committed and pushed to `main` on 8 Dec 2026 with owner authorization (below).** **Phase 1A.3 (past papers and reader workspace) committed and pushed to `main` on 8 Dec 2026 with owner authorization, together with the brand logo, font and book-illustration changes; awaiting owner visual approval; the homepage approval is also still pending.** **Phase 1A.4 was visually approved by the owner and committed and pushed to `main` on 8 Dec 2026 with owner authorization (below).** The UI replacement through 1A.2 (`a858715`) and the homepage refinements and course cards (`34cc73e`) were committed and pushed to `main` on 8 Dec 2026 with owner authorization; earlier phases are at `028f8a6` (1A.1) and `edf3732` (1A.2). The owner rejected the previous UI on 8 Dec 2026 and made the Tickring landing page the visual template (UI_GUIDELINES v1.1). Approved sequence: public website UI/UX → approval → learner UI/UX → approval → admin UI → production engineering (see DEVELOPMENT_PLAN). No backend, auth, database, payments, AI, hosting or deployment exist.
 
 | Workstream | State | Next action |
 |---|---|---|
@@ -10,11 +10,53 @@
 | UI guidelines | v1.1 (8 Dec 2026): reference landing page is the visual template, with the refinements below; tokens in `packages/theme/src/tokens.css` | Owner approval of the refined homepage |
 | Frontend workspace | `apps/web`, `packages/theme`, `packages/ui` (pnpm 11.25.0, Node 26); `pdfjs-dist` added for 1A.3 | Owner review of 1A.3 |
 | UI replacement (through 1A.2) | Rebuilt on the reference design (`a858715`), then refined 8 Dec 2026 (on `main`): asset-pack artwork, course row and course cards, blank-space and header fixes | Owner visual approval (homepage pending) |
-| Phase 1A.4 (study library, packs, Pro, sign-in) | Built, visually approved by the owner, and committed and pushed to `main` 8 Dec 2026 (below). The owner started it before approving the UI replacement and 1A.3; that is not approval of either | None; 1A.5 (courses) next when the owner schedules it |
+| Phase 1A.5 (courses & video learning) | Built, visually approved by the owner, and committed and pushed to `main` 8 Dec 2026 (below) | None; 1A.6 not started |
+| Phase 1A.4 (study library, packs, Pro, sign-in) | Built, visually approved by the owner, and committed and pushed to `main` 8 Dec 2026 (below). The owner started it before approving the UI replacement and 1A.3; that is not approval of either | None |
 | Phase 1A.3 (past papers & reader) | Committed and pushed to `main` 8 Dec 2026 (below) | Owner visual approval before 1A.4 |
 | Phase 1A.2 (board & subject discovery) | Functionality unchanged; presentation replaced 8 Dec 2026 | Covered by the replacement approval |
 | Rejected UI v1 (Phase 1A.1 + 1A.2 design, design-asset Phase A, concept art) | Rejected by the owner 8 Dec 2026; archived locally (below) | None. Its layout directions (design-asset Phases B and C) are superseded; the pack's brand assets and artwork stay in use (owner, 8 Dec 2026) |
 | Production release | None | No deployment or migration |
+
+## Phase 1A.5 — courses and video learning (8 Dec 2026, on `main`)
+
+Owner brief "Phase 1A.5", relayed by the coordinating session. Frontend only: 12 synthetic courses and three synthetic clips generated locally (no downloads). **Owner visual approval: 8 Dec 2026** (1A.5 only); committed and pushed to `main` the same day with owner authorization. Do not start 1A.6 until the owner schedules it.
+- **Routes:**
+  - **`/courses`:** search, category pills with counts, Board → Qualification → Subject → code filters, a count and Clear. All are held in the URL, replaced in place. The page has loading, error and empty states, and results are grouped by category. Students who chose a board are offered "Show only X courses"; the filter is never applied unasked.
+  - **`/courses/[course]`** (12 static pages): context, a cover with "Preview this course", objectives, requirements and facts marked "sample". The curriculum expands; free previews play, and locked lessons are rows with no link. Get access is disabled with the reason. Related courses follow, and the panel is sticky on desktop. The preview dialog is lazy and plays only after a click; focus returns to the opener.
+  - **`/prototype/course-player/[course]?lesson=`** (noindex, full window): the player, collapsible course content (a tab below 1024px), Lesson complete, Previous/Next and progress, plus four tabs:
+    - Overview;
+    - Notes (timestamped);
+    - Resources (links to the subject's papers, topics and notes);
+    - Transcript (built from the captions; a line seeks the video).
+    Progress, resume points and notes stay in the tab (`pc_course_proto_v1:<slug>`).
+  - **Links:** header, footer, homepage, search, board hubs, qualification directories and subject resource pages link to courses. Old placeholder course URLs redirect (`lib/preview-redirects.ts`); unknown ones keep the placeholder with "Browse all courses".
+- **Data:**
+  - `data/course-list.ts` holds light summaries for client bundles; `data/courses.ts` holds curricula and is imported by server pages only.
+  - Lesson titles, counts and durations are labelled samples.
+  - There are no instructors, ratings, prices, enrolment or learner counts.
+- **Player** (`components/video/`):
+  - Custom controls over native `<video>`, with Space/K, J/L, arrows, Home/End, M, C and F.
+  - Speed, and captions drawn above the bar. Preferences stay in the tab (`pc_player_prefs`).
+  - Loading, error and ended states. It never autoplays.
+  - Clips: `public/samples/video/`, from `scripts/generate-sample-videos.swift`.
+- **Security honesty:** the prototype opens every lesson. The course page's locks are display only and protect nothing. Real lessons need server entitlement checks and short-lived signed media (BLUEPRINT). No private lesson URL is in any fixture.
+- **Fixed during QA:**
+  - **Cached clips:** a clip that loaded before React attached the player skipped play, resume and captions. The player now replays the metadata event.
+  - **Focus:** starting a lesson and Previous/Next at either end lost keyboard focus. The player now takes focus when it replaces the focused control, and the step buttons use `aria-disabled`.
+  - **320px overflow:** the long category pill widened the page by 1px; it now wraps.
+  - **Clips:** the clock moved from the bottom to under the top band, where the controls no longer cover it.
+  - **Small frames:** after the first play, the big Play button is hidden so it never covers captions.
+  - **Resume notice:** it now leaves after 8 s, unless it has focus.
+  - **Screen readers:** category pills read "Crash Courses, 6".
+- **Checks:**
+  - Lint, typecheck and build (292 pages) pass. 246 tests pass in 22 files; the new files are `courses` and `courses-ui`.
+  - No dependency changes. No reference names in `.next`.
+  - JS gzip: Home 255.2 KB (254.0 at 1A.4), course page 246.5 KB. The player's code loads only on Play.
+- **QA:**
+  - 62 screenshots in `qa/phase-1a5/`: catalog, course page, preview dialog and workspace at 320/375/390/768/1024/1280/1440 in both themes, plus the playing workspace at 375/768/1440. No horizontal overflow.
+  - The dark workspace shots show the "Resume from" state left by an earlier shot in the same tab.
+  - In-browser checks of URL filters, the dialog's Escape and focus return, playback, captions, keyboard shortcuts and resume after refresh.
+  - Safari, real devices and screen readers are not checked.
 
 ## Phase 1A.4 — study library, study packs, Pro and sign-in (8 Dec 2026, on `main`)
 
@@ -188,7 +230,7 @@ Full text: archive snapshot `snapshot/docs/STATUS.md` and git `edf3732`. Kept be
 
 ## Open blockers / decisions
 
-Launch boards and content rights; the real board, qualification and subject catalogue (the fixtures are illustrative); legacy migration (accounts, orders, pre-orders, wallet, SEO redirects); Pro durations/pricing/inclusions; chat purpose/provider/minor safeguards; legal entity, policies and support contact; ad policy for free tier; owner approval of the neutral homepage and Pro copy; paper URL shape (nested under the subject for now), real paper rights and storage, which documents may be downloaded, and where annotations are kept beyond the tab. From 1A.4: which pack types exist and how they are split, their prices, formats and delivery; whether Pro includes packs; real syllabus documents, notes, topic lists and timetables; and how sign-in works.
+Launch boards and content rights; the real board, qualification and subject catalogue (the fixtures are illustrative); legacy migration (accounts, orders, pre-orders, wallet, SEO redirects); Pro durations/pricing/inclusions; chat purpose/provider/minor safeguards; legal entity, policies and support contact; ad policy for free tier; owner approval of the neutral homepage and Pro copy; paper URL shape (nested under the subject for now), real paper rights and storage, which documents may be downloaded, and where annotations are kept beyond the tab. From 1A.4: which pack types exist and how they are split, their prices, formats and delivery; whether Pro includes packs; real syllabus documents, notes, topic lists and timetables; and how sign-in works. From 1A.5: which courses exist and who teaches them; course prices, access, enrolment and whether Pro includes courses; real lesson media, hosting and signed delivery; course and player URL shapes (`/courses/[slug]` and the prototype route are reversible); licensed course art; the accent (blue site, red logo) still awaits final sign-off.
 
 Design-asset pack, open with the owner:
 - The headline "Your exams. Your preparation." comes from the concepts and is not yet approved as final copy.

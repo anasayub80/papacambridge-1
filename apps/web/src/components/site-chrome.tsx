@@ -3,12 +3,17 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-/** The paper reader (`…/past-papers/<item>`) is a full-screen workspace with its own header. */
+/** The paper reader (`…/past-papers/<item>`) and the lesson-player prototype are full-window
+ *  workspaces with their own headers. */
 export function isWorkspacePath(pathname: string | null): boolean {
-  return /^\/boards\/[^/]+\/[^/]+\/[^/]+\/past-papers\/[^/]+\/?$/.test(pathname ?? "");
+  const path = pathname ?? "";
+  return (
+    /^\/boards\/[^/]+\/[^/]+\/[^/]+\/past-papers\/[^/]+\/?$/.test(path) ||
+    /^\/prototype\/course-player\/[^/]+\/?$/.test(path)
+  );
 }
 
-/** Renders the public header or footer everywhere except inside the reader workspace. */
+/** Renders the public header or footer everywhere except inside a workspace. */
 export function SiteChrome({ children }: { children: ReactNode }) {
   return isWorkspacePath(usePathname()) ? null : children;
 }

@@ -18,7 +18,7 @@ function formatSlugPath(segments: string[]): string {
 function getPlannedPhase(segments: string[]): string {
   const first = segments[0] ?? "";
   if (first === "courses" || segments.includes("courses")) {
-    return "Phase 1A.5: course catalog, course pages and video (after Phase 1A.4 is approved)";
+    return "Courses are built (Phase 1A.5), but this old course link matches no sample course. Browse all courses instead.";
   }
   if (first === "legal" || first === "support" || first === "company") {
     return "Needs owner decisions first: legal entity, policies and support contact";
@@ -78,13 +78,18 @@ export function PrototypePlaceholder() {
           </div>
 
           <div className="ph__ctas">
+            {segments[0] === "courses" ? (
+              <Link href={routes.courses()} className="btn btn--primary">
+                <span>Browse all courses</span>
+              </Link>
+            ) : null}
             {subjectHref ? (
               <Link href={subjectHref} className="btn btn--primary">
                 <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
                 <span>Back to subject</span>
               </Link>
             ) : null}
-            <Link href="/" className={subjectHref ? "btn btn--outline" : "btn btn--primary"}>
+            <Link href="/" className={subjectHref || segments[0] === "courses" ? "btn btn--outline" : "btn btn--primary"}>
               <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
               <span>Back to homepage (keep {board.code})</span>
             </Link>

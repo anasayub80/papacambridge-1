@@ -247,7 +247,12 @@ describe("search results page", () => {
     fireEvent.click(within(types).getByRole("radio", { name: /Courses/ }));
     const rows = within(screen.getByRole("list", { name: "Results" })).getAllByRole("link");
     expect(rows.length).toBeGreaterThan(0);
-    for (const row of rows) expect(row.getAttribute("href")).toMatch(/^\/preview\/courses\//);
+    // Phase 1A.5: course results open the real course pages (0580 has two sample courses).
+    expect(rows.map((row) => row.getAttribute("href"))).toEqual([
+      expect.stringMatching(/^\/courses\/caie-igcse-mathematics-0580-(past-paper-solving|crash-course)$/),
+      expect.stringMatching(/^\/courses\/caie-igcse-mathematics-0580-(past-paper-solving|crash-course)$/),
+    ]);
+    expect(new Set(rows.map((row) => row.getAttribute("href"))).size).toBe(2);
   });
 
   it("keeps a board scope from a board page", () => {

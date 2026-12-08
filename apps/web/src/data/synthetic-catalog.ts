@@ -1,5 +1,7 @@
 import { routes } from "@/lib/routes";
 import { EXAM_BOARDS, type BoardSlug } from "./boards";
+import { getCourseSummaries } from "./course-list";
+import { getCourseCategory } from "./course-model";
 import { getBoardTerms, getQualifications, getSubjects } from "./curriculum";
 import {
   getPastPapers,
@@ -31,20 +33,6 @@ export interface SearchableItem {
   readonly href: string;
   readonly accessLabel: "Free preview" | "Synthetic resource" | "Course preview" | "Board hub";
   readonly keywords: readonly string[];
-}
-
-export interface SyntheticCoursePreview {
-  readonly id: string;
-  readonly category: "Past-Paper Solving" | "Crash Course";
-  readonly boardSlug: BoardSlug;
-  readonly boardCode: string;
-  readonly qualification: string;
-  readonly syllabusCode: string;
-  readonly title: string;
-  readonly summary: string;
-  readonly meta: string;
-  readonly visualKind: "math" | "physics" | "biology";
-  readonly href: string;
 }
 
 export interface SyntheticProductCategory {
@@ -182,65 +170,42 @@ const CONTENT_ITEMS: readonly SearchableItem[] = [
     accessLabel: "Free preview",
     keywords: ["timetable", "schedule", "zone", "exam dates", "caie"],
   },
-
-  // Courses
-  {
-    id: "course-0580-solving",
-    kind: "course",
-    title: "IGCSE Mathematics 0580 — Past-Paper Solving Course",
-    subtitle: "Past-Paper Solving · Demo video & expandable curriculum preview",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "IGCSE",
-    syllabusCode: "0580",
-    href: "/preview/courses/igcse-math-0580-past-paper-solving",
-    accessLabel: "Course preview",
-    keywords: ["course", "past paper solving", "0580", "mathematics", "video"],
-  },
-  {
-    id: "course-0625-crash",
-    kind: "course",
-    title: "IGCSE Physics 0625 — Intensive Crash Course",
-    subtitle: "Crash Course · Core & Extended structured revision track",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "IGCSE",
-    syllabusCode: "0625",
-    href: "/preview/courses/igcse-physics-0625-crash-course",
-    accessLabel: "Course preview",
-    keywords: ["crash course", "revision", "0625", "physics", "video"],
-  },
-  {
-    id: "course-9709-solving",
-    kind: "course",
-    title: "A Level Mathematics 9709 — Pure 1 & Mechanics Solving",
-    subtitle: "Past-Paper Solving · Mark-scheme method walkthroughs",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "AS & A Level",
-    syllabusCode: "9709",
-    href: "/preview/courses/alevel-math-9709-solving",
-    accessLabel: "Course preview",
-    keywords: ["course", "solving", "9709", "pure 1", "mechanics", "a level"],
-  },
-  {
-    id: "course-4bi1-crash",
-    kind: "course",
-    title: "Edexcel IGCSE Biology 4BI1 — Pre-Exam Crash Course",
-    subtitle: "Crash Course · Specification-mapped revision preview",
-    boardSlug: "edexcel",
-    boardCode: "Edexcel",
-    qualification: "International GCSE",
-    syllabusCode: "4BI1",
-    href: "/preview/courses/edexcel-bio-4bi1-crash",
-    accessLabel: "Course preview",
-    keywords: ["crash course", "edexcel", "4bi1", "biology", "revision"],
-  },
 ];
+
+/** Sample courses come from the course list, so search, cards and course pages always agree. */
+function buildCourseItems(): SearchableItem[] {
+  return getCourseSummaries().map((course) => {
+    const category = getCourseCategory(course.category);
+    const terms = getBoardTerms(course.board.slug);
+    return {
+      id: `course-${course.slug}`,
+      kind: "course",
+      title: course.title,
+      subtitle: `${category.label} · ${course.board.code} ${course.qualification.name}`,
+      boardSlug: course.board.slug,
+      boardCode: course.board.code,
+      qualification: course.qualification.name,
+      ...(course.subject.code ? { syllabusCode: course.subject.code } : {}),
+      ...(course.subject.aliasCodes ? { aliasCodes: course.subject.aliasCodes } : {}),
+      href: routes.course(course.slug),
+      accessLabel: "Course preview",
+      keywords: [
+        "course",
+        "video",
+        category.title,
+        category.label,
+        course.subject.name,
+        course.qualification.name,
+        ...terms.keywords,
+      ],
+    };
+  });
+}
 
 export const SYNTHETIC_SEARCH_ITEMS: readonly SearchableItem[] = [
   ...buildDiscoveryItems(),
   ...CONTENT_ITEMS,
+  ...buildCourseItems(),
 ];
 
 function matchToItem(match: PaperQueryMatch): SearchableItem | null {
@@ -367,102 +332,5 @@ export const EXISTING_PRODUCT_CATEGORIES: readonly SyntheticProductCategory[] = 
     description: "Focused revision notes and recommended subject coursebooks.",
     formatNote: "Subject reference",
     href: routes.products({ type: "notes-and-books" }),
-  },
-] as const;
-
-export const SYNTHETIC_COURSES: readonly SyntheticCoursePreview[] = [
-  {
-    id: "course-solving-0580",
-    category: "Past-Paper Solving",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "IGCSE",
-    syllabusCode: "0580",
-    title: "Mathematics 0580 — Past-Paper Solving",
-    summary: "Full Paper 2 & Paper 4 walkthroughs focused on method marks and exam pacing.",
-    meta: "Demo video · Free preview lessons",
-    visualKind: "math",
-    href: "/preview/courses/igcse-math-0580-past-paper-solving",
-  },
-  {
-    id: "course-crash-0625",
-    category: "Crash Course",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "IGCSE",
-    syllabusCode: "0625",
-    title: "Physics 0625 — Intensive Crash Course",
-    summary: "Fast, structured syllabus revision pairing core concepts with key exam questions.",
-    meta: "Demo video · Free preview lessons",
-    visualKind: "physics",
-    href: "/preview/courses/igcse-physics-0625-crash-course",
-  },
-  {
-    id: "course-crash-4bi1",
-    category: "Crash Course",
-    boardSlug: "edexcel",
-    boardCode: "Edexcel",
-    qualification: "IGCSE",
-    syllabusCode: "4BI1",
-    title: "Biology 4BI1 — Pre-Exam Crash Course",
-    summary: "Topic recaps and structured data-question walkthroughs for Paper 1B & 2B.",
-    meta: "Demo video · Free preview lessons",
-    visualKind: "biology",
-    href: "/preview/courses/edexcel-bio-4bi1-crash",
-  },
-  // Sample cards added for the homepage course showcase (8 Dec 2026). Synthetic, like the rest:
-  // no ratings, lesson counts, learner totals, prices or availability. The subjects and codes
-  // exist in the curriculum fixtures; the 9709 href matches its search item.
-  {
-    id: "course-solving-9709",
-    category: "Past-Paper Solving",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "AS & A Level",
-    syllabusCode: "9709",
-    title: "Mathematics 9709 — Past-Paper Solving",
-    summary: "Pure Mathematics 1 and Mechanics questions worked through with the mark-scheme method.",
-    meta: "Sample course",
-    visualKind: "math",
-    href: "/preview/courses/alevel-math-9709-solving",
-  },
-  {
-    id: "course-solving-0610",
-    category: "Past-Paper Solving",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "IGCSE",
-    syllabusCode: "0610",
-    title: "Biology 0610 — Past-Paper Solving",
-    summary: "Theory and practical-skills questions answered step by step against the mark scheme.",
-    meta: "Sample course",
-    visualKind: "biology",
-    href: "/preview/courses/igcse-biology-0610-past-paper-solving",
-  },
-  {
-    id: "course-crash-9702",
-    category: "Crash Course",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "AS & A Level",
-    syllabusCode: "9702",
-    title: "Physics 9702 — AS Crash Course",
-    summary: "The AS topics in syllabus order, each paired with the exam questions that test it.",
-    meta: "Sample course",
-    visualKind: "physics",
-    href: "/preview/courses/alevel-physics-9702-crash-course",
-  },
-  {
-    id: "course-crash-0580",
-    category: "Crash Course",
-    boardSlug: "caie",
-    boardCode: "CAIE",
-    qualification: "IGCSE",
-    syllabusCode: "0580",
-    title: "Mathematics 0580 — Crash Course",
-    summary: "Number, algebra, geometry and statistics recapped with short exam-style examples.",
-    meta: "Sample course",
-    visualKind: "math",
-    href: "/preview/courses/igcse-math-0580-crash-course",
   },
 ] as const;

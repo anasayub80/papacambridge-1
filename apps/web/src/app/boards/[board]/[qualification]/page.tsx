@@ -2,9 +2,12 @@ import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/
 import { QualificationSwitcher } from "@/components/discovery/qualification-switcher";
 import { SubjectDirectory, SubjectDirectoryFromUrl } from "@/components/discovery/subject-directory";
 import { BOARD_SLUGS, getBoardBySlug, isBoardSlug } from "@/data/boards";
+import { filterCourses, getCourseSummaries } from "@/data/course-list";
 import { getBoardTerms, getQualification, getQualifications, getSubjects } from "@/data/curriculum";
 import { routes } from "@/lib/routes";
+import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -45,6 +48,7 @@ export default async function QualificationPage({
   const { board, qualification } = found;
   const terms = getBoardTerms(board.slug);
   const subjects = getSubjects(board.slug, qualification.slug);
+  const courseCount = filterCourses(getCourseSummaries(), { board: board.slug, qualification: qualification.slug }).length;
   const directoryProps = {
     board: board.slug,
     qualificationSlug: qualification.slug,
@@ -82,6 +86,24 @@ export default async function QualificationPage({
       <Suspense fallback={<SubjectDirectory {...directoryProps} />}>
         <SubjectDirectoryFromUrl {...directoryProps} />
       </Suspense>
+
+      {courseCount > 0 ? (
+        <section className="pg__block" aria-labelledby="courses-heading">
+          <h2 id="courses-heading" className="pg-h2">
+            Video courses
+          </h2>
+          <p className="pg-sub">
+            {courseCount === 1 ? "One sample course" : `${courseCount} sample courses`} for {board.code}{" "}
+            {qualification.name}: past-paper solving and crash courses.
+          </p>
+          <p className="ph__meta">
+            <Link href={routes.courses({ board: board.slug, qualification: qualification.slug })} className="link-arrow">
+              {board.code} {qualification.name} courses
+              <ChevronRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+            </Link>
+          </p>
+        </section>
+      ) : null}
 
       <PrototypeNote />
     </PageContainer>

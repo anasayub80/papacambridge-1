@@ -1,7 +1,10 @@
 import { isBoardSlug } from "@/data/boards";
+import { LEGACY_COURSE_SLUGS } from "@/data/course-list";
+import { isCourseCategory } from "@/data/course-model";
 import { getSubject } from "@/data/curriculum";
 import { isProductType } from "@/data/products";
 import { hasRevisionNotes, hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
+import { subjectCoursesHref } from "./course-links";
 import { routes } from "./routes";
 
 /** Placeholder links that earlier prototype pages handed out for products, before 1A.4. */
@@ -11,8 +14,8 @@ const LEGACY_PRODUCTS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Where a `/preview/...` placeholder URL lives now that Phase 1A.4 built the page, or null when it
- * is still a placeholder (courses, legal, support). Keeps old links, bookmarks and history working.
+ * Where a `/preview/...` placeholder URL lives now that Phase 1A.4 or 1A.5 built the page, or null
+ * when it is still a placeholder (legal, support). Keeps old links, bookmarks and history working.
  */
 export function previewRedirect(segments: readonly string[]): string | null {
   const [first, second, third, fourth, fifth] = segments;
@@ -22,6 +25,12 @@ export function previewRedirect(segments: readonly string[]): string | null {
     if (segments.length === 1) return routes.products();
     if (segments.length === 2 && isProductType(second)) return routes.products({ type: second });
     if (segments.length === 2 && second && LEGACY_PRODUCTS[second]) return routes.product(LEGACY_PRODUCTS[second]);
+    return null;
+  }
+  if (first === "courses") {
+    if (segments.length === 1) return routes.courses();
+    if (segments.length === 2 && isCourseCategory(second)) return routes.courses({ category: second });
+    if (segments.length === 2 && second && LEGACY_COURSE_SLUGS[second]) return routes.course(LEGACY_COURSE_SLUGS[second]);
     return null;
   }
   if (first === "resources" && second === "timetables" && segments.length === 2) return routes.timetables("caie");
@@ -54,6 +63,7 @@ export function previewRedirect(segments: readonly string[]): string | null {
     if (fifth === "revision-notes" && hasRevisionNotes(subject)) return routes.notes(second, third, fourth);
     if (fifth === "syllabus" && hasSyllabusPage(subject)) return routes.syllabus(second, third, fourth);
     if (fifth === "study-packs") return routes.products({ board: second, q: subject.code ?? subject.name });
+    if (fifth === "courses") return subjectCoursesHref(subject) ?? routes.courses({ board: second });
   }
   return null;
 }

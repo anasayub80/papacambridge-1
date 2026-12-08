@@ -54,7 +54,7 @@ export function CoursesBand() {
               <span>The courses shown are illustrative examples, not live courses.</span>
             </p>
           </div>
-          <Link className="link-arrow chead__all" href="/preview/courses">
+          <Link className="link-arrow chead__all" href={routes.courses()}>
             <span>View all courses</span>
             <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
           </Link>

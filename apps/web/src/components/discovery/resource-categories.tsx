@@ -1,8 +1,9 @@
 import type { BoardSlug } from "@/data/boards";
 import type { BoardTerms, ResourceCategoryId, Subject } from "@/data/curriculum";
 import { hasPastPapers } from "@/data/past-papers";
+import { coursesForSubject } from "@/data/course-list";
 import { hasTopicalPapers } from "@/data/topics";
-import { SYNTHETIC_SEARCH_ITEMS, type SearchableItem } from "@/data/synthetic-catalog";
+import { subjectCoursesHref } from "@/lib/course-links";
 import { routes } from "@/lib/routes";
 import {
   BookOpenText,
@@ -24,17 +25,6 @@ interface CategoryEntry {
   Icon: LucideIcon;
 }
 
-/** Sample courses linked to a subject by board and code. */
-export function getCoursesForSubject(subject: Subject): SearchableItem[] {
-  if (!subject.code) return [];
-  return SYNTHETIC_SEARCH_ITEMS.filter(
-    (item) =>
-      item.kind === "course" &&
-      item.boardSlug === subject.boardSlug &&
-      item.syllabusCode === subject.code,
-  );
-}
-
 /** Only the categories that apply to this subject, in a fixed order. */
 export function getSubjectCategories(
   board: BoardSlug,
@@ -43,7 +33,8 @@ export function getSubjectCategories(
 ): CategoryEntry[] {
   const resourceHref = (id: ResourceCategoryId) =>
     routes.subjectResource(board, subject.qualificationSlug, subject.slug, id);
-  const courses = getCoursesForSubject(subject);
+  const courses = coursesForSubject(subject);
+  const coursesHref = subjectCoursesHref(subject);
   const entries: CategoryEntry[] = [];
 
   for (const id of subject.resources) {
@@ -103,16 +94,13 @@ export function getSubjectCategories(
   }
 
   // Courses appear only where a sample course exists for this subject.
-  if (courses.length > 0) {
-    const [first] = courses;
+  const [first] = courses;
+  if (first && coursesHref) {
     const entry: CategoryEntry = {
       id: "courses",
       label: courses.length === 1 ? "Course" : "Courses",
-      description:
-        courses.length === 1 && first
-          ? first.title
-          : `${courses.length} video courses for this subject.`,
-      href: courses.length === 1 && first ? first.href : resourceHref("courses"),
+      description: courses.length === 1 ? first.title : `${courses.length} sample video courses for this subject.`,
+      href: coursesHref,
       Icon: GraduationCap,
     };
     // Keep the fixed display order: courses follow revision notes.

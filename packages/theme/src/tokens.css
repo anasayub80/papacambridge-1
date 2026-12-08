@@ -94,6 +94,21 @@
   --pv-video-paper: #f1f3f4;
   --pv-video-rule: #dadce0;
 
+  /* Video player (courses): controls sit over the picture, so they stay light-on-dark in both
+     themes. The progress fill is the dark theme's accent, which holds 3:1 on the bar. */
+  --vp-frame: #0b0c0e;
+  --vp-ink: #ffffff;
+  --vp-ink-2: rgba(255, 255, 255, .8);
+  --vp-bar: rgba(11, 12, 14, .74);
+  --vp-hover: rgba(255, 255, 255, .16);
+  --vp-track: rgba(255, 255, 255, .3);
+  --vp-buffer: rgba(255, 255, 255, .55);
+  --vp-fill: #38a3ff;
+  --vp-big: rgba(255, 255, 255, .94);
+  --vp-big-ink: #0b0c0e;
+  --vp-overlay: rgba(11, 12, 14, .84);
+  --vp-focus: #ffffff;
+
   /* Paper reader: light pages. Dark pages (the dark theme's default, or the reader's Pages
      choice) override these inside the pages, in the reader's stylesheet. */
   --pdf-paper: #ffffff;

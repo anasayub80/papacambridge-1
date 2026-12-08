@@ -220,10 +220,15 @@ describe("subject hub", () => {
       "Yearly past papers",
       "Topical past papers",
       "Revision notes",
-      "Course",
+      "Courses",
       "Study packs",
       "Syllabus",
     ]);
+    // Phase 1A.5: two sample courses, so the card opens the catalog filtered to this subject.
+    expect(screen.getByRole("link", { name: /^Courses/ })).toHaveAttribute(
+      "href",
+      "/courses?board=caie&qualification=igcse&subject=mathematics&code=0580",
+    );
     expect(screen.getByText("Syllabus code").nextElementSibling).toHaveTextContent("0580");
     expect(screen.getByText("Also listed as").nextElementSibling).toHaveTextContent("0980");
     expect(screen.getByText("Tiers").nextElementSibling).toHaveTextContent("Core & Extended");
@@ -258,8 +263,14 @@ describe("subject hub", () => {
       "Yearly past papers",
       "Topical past papers",
       "Revision notes",
+      "Course",
       "Specification",
     ]);
+    // One sample course: the card opens it directly. No study packs for AQA.
+    expect(screen.getByRole("link", { name: /^Course/ })).toHaveAttribute(
+      "href",
+      "/courses/aqa-gcse-biology-8461-past-paper-solving",
+    );
     expect(screen.getByText("Specification code").nextElementSibling).toHaveTextContent("8461");
   });
 

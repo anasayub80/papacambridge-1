@@ -47,9 +47,9 @@ export function PublicFooter() {
     {
       h: "Courses & Pro",
       items: [
-        { label: "Past-paper solving", href: "/preview/courses/past-paper-solving" },
-        { label: "Crash courses", href: "/preview/courses/crash-courses" },
-        { label: "All courses", href: "/preview/courses" },
+        { label: "Past-paper solving", href: routes.courses({ category: "past-paper-solving" }) },
+        { label: "Crash courses", href: routes.courses({ category: "crash-courses" }) },
+        { label: "All courses", href: routes.courses() },
         { label: "PapaCambridge Pro", href: routes.pro() },
       ],
     },

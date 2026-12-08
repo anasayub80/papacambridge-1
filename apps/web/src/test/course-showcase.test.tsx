@@ -1,6 +1,8 @@
 import { CourseShowcase } from "@/components/home/course-showcase";
+import { getFeaturedCourses } from "@/data/course-list";
+import { getCourseCategory } from "@/data/course-model";
 import { getBoardTerms } from "@/data/curriculum";
-import { SYNTHETIC_COURSES } from "@/data/synthetic-catalog";
+import { routes } from "@/lib/routes";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -16,26 +18,28 @@ function setRowGeometry(track: HTMLElement, { scrollWidth, clientWidth, scrollLe
   Object.defineProperty(track, "scrollLeft", { configurable: true, writable: true, value: scrollLeft });
 }
 
+const FEATURED = getFeaturedCourses();
+
 describe("homepage course showcase", () => {
   it("shows every sample course once as a whole-card link with category, title and one metadata row", () => {
     render(<CourseShowcase />);
     const list = screen.getByRole("list", { name: "Sample courses" });
     const cards = within(list).getAllByRole("listitem");
-    expect(cards).toHaveLength(SYNTHETIC_COURSES.length);
-    expect(SYNTHETIC_COURSES.length).toBeGreaterThan(4);
+    expect(cards).toHaveLength(FEATURED.length);
+    expect(FEATURED.length).toBeGreaterThan(4);
 
     // Both course formats are represented.
-    const categories = new Set(SYNTHETIC_COURSES.map((course) => course.category));
-    expect(categories).toEqual(new Set(["Past-Paper Solving", "Crash Course"]));
+    const categories = new Set(FEATURED.map((course) => course.category));
+    expect(categories).toEqual(new Set(["past-paper-solving", "crash-courses"]));
 
-    for (const course of SYNTHETIC_COURSES) {
+    for (const course of FEATURED) {
       // The card is one link named by the course title; nothing else in it is interactive.
       const link = within(list).getByRole("link", { name: course.title });
       const card = link.closest("li")!;
       expect(within(card).getAllByRole("link")).toHaveLength(1);
       expect(within(card).queryByRole("button")).toBeNull();
-      expect(link).toHaveAttribute("href", course.href);
-      expect(course.href).toMatch(/^\/preview\/courses\/[a-z0-9-]+$/);
+      expect(link).toHaveAttribute("href", routes.course(course.slug));
+      expect(routes.course(course.slug)).toMatch(/^\/courses\/[a-z0-9-]+$/);
       const heading = within(card).getByRole("heading", { level: 3, name: course.title });
       // Chrome drops whitespace-only text nodes from accessible names ("Mathematics0580—…"), so
       // the title's spaces must sit inside its word-bearing text nodes.
@@ -44,17 +48,17 @@ describe("homepage course showcase", () => {
 
       // Category as students read it, then board · qualification · code (the code named for
       // screen readers with the board's own term).
-      const label = course.category === "Crash Course" ? "Crash Course" : "Past Paper Course";
+      const label = getCourseCategory(course.category).label;
+      expect(label).toBe(course.category === "crash-courses" ? "Crash Course" : "Past Paper Course");
       expect(within(card).getByText(label)).toBeInTheDocument();
-      const codeTerm = getBoardTerms(course.boardSlug).codeTerm;
+      const codeTerm = getBoardTerms(course.board.slug).codeTerm;
       expect(link).toHaveAccessibleDescription(
-        `${label} ${course.boardCode} · ${course.qualification}${codeTerm ? ` · ${codeTerm} ${course.syllabusCode}` : ""}`,
+        `${label} ${course.board.code} · ${course.qualification.name}${codeTerm ? ` · ${codeTerm} ${course.subject.code}` : ""}`,
       );
 
       // No per-card badge or long description: the section carries the one "Sample" disclosure.
       expect(within(card).queryByText("Sample")).toBeNull();
       expect(card.textContent).not.toContain(course.summary);
-      expect(card.textContent).not.toContain(course.meta);
 
       // The cover: decorative, a lazy picture per theme, never drawn above the file's native size.
       expect(card.querySelector(".cc__cover")).toHaveAttribute("aria-hidden", "true");

@@ -1,5 +1,6 @@
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
 import { BOARD_SLUGS, getBoardBySlug, isBoardSlug } from "@/data/boards";
+import { courseBoards } from "@/data/course-list";
 import { getBoardTerms, getQualifications, getSubjects } from "@/data/curriculum";
 import { hasPastPapers } from "@/data/past-papers";
 import { productBoards } from "@/data/products";
@@ -12,6 +13,7 @@ import {
   CalendarDays,
   ChevronRight,
   FileText,
+  GraduationCap,
   ListTree,
   Package,
   ScrollText,
@@ -109,6 +111,15 @@ export default async function BoardResourcesPage({ params }: PageProps<"/boards/
           description: "Predicted, solved, topical and practice packs, notes and books.",
           href: routes.products({ board: board.slug }),
           Icon: Package,
+        }
+      : null,
+    courseBoards().includes(board.slug)
+      ? {
+          id: "courses",
+          label: "Video courses",
+          description: "Past-paper solving courses and crash courses.",
+          href: routes.courses({ board: board.slug }),
+          Icon: GraduationCap,
         }
       : null,
   ].filter((entry): entry is LibraryEntry => entry !== null);

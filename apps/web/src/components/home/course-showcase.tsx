@@ -1,41 +1,26 @@
 "use client";
 
-import { getBoardTerms } from "@/data/curriculum";
-import { SYNTHETIC_COURSES, type SyntheticCoursePreview } from "@/data/synthetic-catalog";
-import { ChevronLeft, ChevronRight, Play } from "lucide-react";
-import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
-import { ThemeArt, type ArtName } from "./theme-art";
+import { COURSE_ART, CourseCard } from "@/components/courses/course-card";
+import { getFeaturedCourses } from "@/data/course-list";
+import type { CourseSummary as Course } from "@/data/course-model";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type FocusEvent } from "react";
+import type { ArtName } from "./theme-art";
 
-/**
- * Course covers. The design-asset pack has no 16:9 course art: its course extracts are ~296×71px
- * strips (and two 188px frames with baked-in play buttons, not used). So each 16:9 cover is
- * composed: the code and subject set in type, and the subject's strip at about its native size
- * along the bottom edge (top and left edges feathered). No illustrations: the owner removed the
- * books illustration (8 Dec 2026). Covers that share a strip are kept apart in the row.
- */
-const ART_BY_KIND: Record<SyntheticCoursePreview["visualKind"], ArtName> = {
-  math: "courseMaths",
-  physics: "coursePhysics",
-  biology: "courseBiology",
-};
-
-function artOf(course: SyntheticCoursePreview): ArtName {
-  return ART_BY_KIND[course.visualKind];
-}
+const artOf = (course: Course): ArtName => COURSE_ART[course.art];
 
 /**
  * Row order: one course per artwork in turn (catalogue order within each artwork), so covers that
  * share artwork are as far apart as the number of artworks allows and never sit side by side.
  */
-function spaceOutArt(courses: readonly SyntheticCoursePreview[]) {
-  const groups = new Map<ArtName, SyntheticCoursePreview[]>();
+function spaceOutArt(courses: readonly Course[]) {
+  const groups = new Map<ArtName, Course[]>();
   for (const course of courses) {
     const key = artOf(course);
     groups.set(key, [...(groups.get(key) ?? []), course]);
   }
   const lists = [...groups.values()];
-  const rows: SyntheticCoursePreview[] = [];
+  const rows: Course[] = [];
   for (let i = 0; rows.length < courses.length; i++) {
     for (const list of lists) {
       const course = list[i];
@@ -45,44 +30,7 @@ function spaceOutArt(courses: readonly SyntheticCoursePreview[]) {
   return rows;
 }
 
-const COURSES = spaceOutArt(SYNTHETIC_COURSES);
-
-/**
- * Keeps hyphenated words ("Past-Paper", "Pre-Exam") whole, so titles only break between words.
- * The rest stays in as few text nodes as possible, spaces included: Chrome leaves whitespace-only
- * text nodes out of an accessible name, which would run the link's words together.
- */
-function keepWordsWhole(title: string): ReactNode[] {
-  const nodes: ReactNode[] = [];
-  let text = "";
-  title.split(/(\s+)/).forEach((part, i) => {
-    if (!part.includes("-")) {
-      text += part;
-      return;
-    }
-    if (text) nodes.push(text);
-    text = "";
-    nodes.push(
-      <span className="cc__nb" key={i}>
-        {part}
-      </span>,
-    );
-  });
-  if (text) nodes.push(text);
-  return nodes;
-}
-
-/** Course categories as students read them. */
-const CATEGORY_LABEL: Record<SyntheticCoursePreview["category"], string> = {
-  "Past-Paper Solving": "Past Paper Course",
-  "Crash Course": "Crash Course",
-};
-
-/** "Mathematics 0580 — Past-Paper Solving" → "Mathematics". */
-function subjectOf(course: SyntheticCoursePreview) {
-  const head = course.title.split(" — ")[0] ?? course.title;
-  return course.syllabusCode ? head.replace(course.syllabusCode, "").trim() : head.trim();
-}
+const COURSES = spaceOutArt(getFeaturedCourses());
 
 const reducedMotion = () =>
   typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -182,53 +130,9 @@ export function CourseShowcase() {
   return (
     <div className="ccar">
       <ul className="ccar__track" id="course-track" ref={track} aria-label="Sample courses" onFocus={revealFocused}>
-        {COURSES.map((course) => {
-          const codeTerm = getBoardTerms(course.boardSlug).codeTerm;
-          const art = artOf(course);
-          const subject = subjectOf(course);
-          const showCode = Boolean(codeTerm && course.syllabusCode);
-          const titleId = `${course.id}-title`;
-          const catId = `${course.id}-cat`;
-          const metaId = `${course.id}-meta`;
-          return (
-            <li className="cc" key={course.id}>
-              <Link
-                className="cc__link"
-                href={course.href}
-                aria-labelledby={titleId}
-                aria-describedby={`${catId} ${metaId}`}
-              >
-                <div className="cc__cover" aria-hidden="true">
-                  <span className="cc__code">{showCode ? course.syllabusCode : subject}</span>
-                  {showCode ? <span className="cc__subject">{subject}</span> : null}
-                  <span className="cc__art">
-                    <ThemeArt name={art} className="cc__img" />
-                  </span>
-                  <span className="cc__play">
-                    <Play width={16} height={16} strokeWidth={2.2} />
-                  </span>
-                </div>
-                <div className="cc__body">
-                  <p className={`cc__cat${course.category === "Crash Course" ? " cc__cat--crash" : ""}`} id={catId}>
-                    {CATEGORY_LABEL[course.category]}
-                  </p>
-                  <h3 className="cc__title" id={titleId}>
-                    {keepWordsWhole(course.title)}
-                  </h3>
-                  <p className="cc__meta" id={metaId}>
-                    {course.boardCode} · {course.qualification}
-                    {showCode ? (
-                      <>
-                        {" · "}
-                        <span className="sr-only">{codeTerm}</span> {course.syllabusCode}
-                      </>
-                    ) : null}
-                  </p>
-                </div>
-              </Link>
-            </li>
-          );
-        })}
+        {COURSES.map((course) => (
+          <CourseCard key={course.slug} course={course} />
+        ))}
       </ul>
       <div className="wrap ccar__foot" hidden={!edge.scrollable}>
         <div className="ccar__nav">

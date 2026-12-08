@@ -56,9 +56,9 @@ export function navMenus(boardSlug: BoardSlug, boardCode: string): NavMenu[] {
       groups: [
         {
           items: [
-            { label: "Past-Paper Solving Courses", href: "/preview/courses/past-paper-solving" },
-            { label: "Crash Courses", href: "/preview/courses/crash-courses" },
-            { label: "All course categories", href: "/preview/courses" },
+            { label: "Past-Paper Solving Courses", href: routes.courses({ category: "past-paper-solving" }) },
+            { label: "Crash Courses", href: routes.courses({ category: "crash-courses" }) },
+            { label: "All courses", href: routes.courses() },
           ],
         },
       ],

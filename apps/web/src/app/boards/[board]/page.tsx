@@ -1,6 +1,8 @@
+import { CourseCard } from "@/components/courses/course-card";
 import { LastViewedBadge } from "@/components/discovery/board-list";
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
 import { BOARD_SLUGS, getBoardBySlug, isBoardSlug } from "@/data/boards";
+import { filterCourses, getCourseSummaries } from "@/data/course-list";
 import { getBoardTerms, getQualifications, getSubjects, searchExample } from "@/data/curriculum";
 import { routes } from "@/lib/routes";
 import { ChevronRight, Search } from "lucide-react";
@@ -41,6 +43,7 @@ export default async function BoardHubPage({ params }: PageProps<"/boards/[board
   const example = searchExample(allSubjects);
   // The submit button shares the field, so keep the hint to an example that fits a 320px phone.
   const placeholder = `e.g. ${example}`;
+  const courses = filterCourses(getCourseSummaries(), { board: board.slug });
 
   return (
     <PageContainer>
@@ -132,6 +135,28 @@ export default async function BoardHubPage({ params }: PageProps<"/boards/[board
           </Link>
         </p>
       </section>
+
+      {courses.length > 0 ? (
+        <section className="pg__block" aria-labelledby="courses-heading">
+          <div className="ccat__head">
+            <h2 id="courses-heading" className="pg-h2">
+              Video courses
+            </h2>
+            <p className="pg-sub">Sample past-paper solving courses and crash courses for {board.code}.</p>
+          </div>
+          <ul className="cgrid">
+            {courses.slice(0, 4).map((course) => (
+              <CourseCard key={course.slug} course={course} />
+            ))}
+          </ul>
+          <p className="ph__meta">
+            <Link href={routes.courses({ board: board.slug })} className="link-arrow">
+              {courses.length > 4 ? `All ${courses.length} ${board.code} courses` : `Browse ${board.code} courses`}
+              <ChevronRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+            </Link>
+          </p>
+        </section>
+      ) : null}
 
       <PrototypeNote />
     </PageContainer>

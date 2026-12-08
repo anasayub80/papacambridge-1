@@ -56,7 +56,7 @@ export const routes = {
   /** Sample exam timetable; `params` holds the filters (qualification, zone, q). */
   timetables: (board: BoardSlug, params: Record<string, string | null | undefined> = {}) =>
     withParams(`/boards/${board}/timetables`, params),
-  /** Categories without a page yet (courses until Phase 1A.5): placeholder routes. */
+  /** Categories without a page of their own: placeholder routes. */
   subjectResource: (
     board: BoardSlug,
     qualification: string,
@@ -67,6 +67,11 @@ export const routes = {
   products: (params: Record<string, string | null | undefined> = {}) => withParams("/products", params),
   product: (slug: string) => `/products/${slug}`,
   cart: () => "/cart",
+  /** Course catalog; `params` holds the filters (category, board, qualification, subject, code, q). */
+  courses: (params: Record<string, string | null | undefined> = {}) => withParams("/courses", params),
+  course: (slug: string) => `/courses/${slug}`,
+  /** Lesson-player prototype (Phase 1A.5C). Not the learner area: no account, no real access. */
+  coursePlayer: (slug: string, lesson?: string) => withParams(`/prototype/course-player/${slug}`, { lesson }),
   pro: () => "/pro",
   signIn: () => "/sign-in",
   /** Full results page. `type` narrows the category; `board` limits results to one board. */
