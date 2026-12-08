@@ -10,27 +10,22 @@ export interface Crumb {
 /** Board → qualification → subject trail. The last crumb is the current page. */
 export function Breadcrumbs({ items }: { items: readonly Crumb[] }) {
   return (
-    <nav aria-label="Breadcrumb">
-      <ol className="flex flex-wrap items-center gap-x-1 text-[13px] text-muted">
+    <nav aria-label="Breadcrumb" className="crumbs">
+      <ol>
         {items.map((item, index) => {
           const last = index === items.length - 1;
           return (
-            <li key={`${item.label}-${index}`} className="inline-flex items-center gap-1">
+            <li key={`${item.label}-${index}`}>
               {item.href && !last ? (
-                <Link
-                  href={item.href}
-                  className="inline-flex min-h-8 min-w-6 items-center justify-center rounded-[var(--radius-sm)] underline-offset-4 hover:text-text hover:underline"
-                >
+                <Link href={item.href} className="inline-flex min-h-8 items-center">
                   {item.label}
                 </Link>
               ) : (
-                <span aria-current="page" className="inline-flex min-h-8 items-center font-medium text-text-secondary">
+                <span aria-current="page" className="inline-flex min-h-8 items-center">
                   {item.label}
                 </span>
               )}
-              {last ? null : (
-                <ChevronRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} aria-hidden="true" />
-              )}
+              {last ? null : <ChevronRight width={16} height={16} strokeWidth={2} aria-hidden="true" />}
             </li>
           );
         })}
@@ -40,10 +35,10 @@ export function Breadcrumbs({ items }: { items: readonly Crumb[] }) {
 }
 
 export function PageContainer({ children }: { children: ReactNode }) {
-  return <div className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-4 pb-14 sm:pt-6 lg:pb-20">{children}</div>;
+  return <div className="wrap pg">{children}</div>;
 }
 
-/** Title, short contextual subtitle and an optional action, per the page hierarchy rule. */
+/** Breadcrumbs, title, short contextual subtitle and optional actions, per the page hierarchy rule. */
 export function PageIntro({
   crumbs,
   eyebrow,
@@ -58,27 +53,11 @@ export function PageIntro({
   children?: ReactNode;
 }) {
   return (
-    <div className="pb-6 sm:pb-8">
+    <div className="ph ph--plain pg__head">
       <Breadcrumbs items={crumbs} />
-      {eyebrow ? (
-        <p className="mt-4 text-[13px] font-semibold uppercase tracking-[0.06em] text-accent-text">
-          {eyebrow}
-        </p>
-      ) : null}
-      <h1
-        className={
-          eyebrow
-            ? "mt-1.5 text-[28px] sm:text-[34px] lg:text-[36px] font-semibold leading-[1.15] tracking-[-0.02em] text-display-ink"
-            : "mt-4 text-[28px] sm:text-[34px] lg:text-[36px] font-semibold leading-[1.15] tracking-[-0.02em] text-display-ink"
-        }
-      >
-        {title}
-      </h1>
-      {description ? (
-        <p className="mt-2 max-w-[640px] text-[15px] sm:text-[16px] leading-relaxed text-text-secondary">
-          {description}
-        </p>
-      ) : null}
+      {eyebrow ? <p className="eyebrow pg__eyebrow">{eyebrow}</p> : null}
+      <h1>{title}</h1>
+      {description ? <p className="ph__lede">{description}</p> : null}
       {children}
     </div>
   );
@@ -87,8 +66,8 @@ export function PageIntro({
 /** Every discovery page states that its subjects and codes are sample data. */
 export function PrototypeNote() {
   return (
-    <p className="mt-10 flex items-start gap-2 border-t border-border pt-4 text-[13px] leading-relaxed text-muted">
-      <Info className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+    <p className="note pg__note">
+      <Info width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
       <span>
         Prototype: boards, subjects and codes on this page are sample data for design review. They
         do not confirm which boards or subjects PapaCambridge will cover.

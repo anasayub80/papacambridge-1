@@ -1,197 +1,193 @@
 /* ==========================================================================
-   PapaCambridge Canonical Design Tokens (v0.3 — Approved Brand Identity)
-   Source of truth: docs/UI_GUIDELINES.md
-   Pure white light mode (#FFFFFF) | Pure black neutral dark mode (#000000)
-   Primary Brand Red: #C41419 | Secondary Navy: #14114D | Supporting Green: #005728
+   PapaCambridge design tokens (v1.0, 8 Dec 2026)
+   Visual foundation: the approved reference landing page's neutral system (owner decision 8 Dec 2026),
+   with its blue accent replaced by PapaCambridge red #C41419, navy #14114D and green #005728.
+   Light: white + neutral gray. Dark: pure black + neutral gray; colour stays on buttons, icons,
+   previews and meaningful badges. Source of truth: docs/UI_GUIDELINES.md.
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* Neutral surfaces & ink (strictly neutral, zero color cast) */
+  /* Neutral foundation */
   --bg: #ffffff;
-  --sidebar: #f7f7f7;
-  --surface: #ffffff;
-  --raised: #f5f5f5;
-  --hover: #eeeeee;
-  --selected: #eaeaea;
-  --border: #e5e5e5;
-  --border-subtle: #eeeeee;
-  --border-strong: #a3a3a3;
-  --scrim: rgba(0, 0, 0, 0.45);
+  --card: #ffffff;
+  --text: #202124;
+  --text-2: #3c4043;
+  --muted: #5f6368;
+  --line: #dadce0;
+  --line-2: #e8eaed;
+  --gray-50: #f8f9fa;
+  --gray-100: #f1f3f4;
+  --panel: #f8f9fa;
+  --control-line: #80868b; /* >= 3:1 boundary for inputs and controls */
 
-  --text: #171717;
-  --text-secondary: #454545;
-  --muted: #595959;
-  /* Display headings only (hero first line): brand navy in light, neutral ink in dark */
-  --display-ink: #14114d;
-
-  /* Primary Brand Red (#C41419) — WCAG 2.2 AA verified */
+  /* Brand accent (red), deep accent (navy) and their text/tint roles */
   --accent: #c41419;
-  --accent-ink: #ffffff;
   --accent-hover: #a61015;
   --accent-active: #8b0d11;
+  --accent-deep: #14114d;
+  --accent-tint: #fdf2f2;
+  --accent-tint-2: #f5c6c8;
   --accent-text: #c41419;
-  --accent-soft: #fdf2f2;
+  --accent-deep-text: #14114d;
+  --accent-line: #c41419;
   --accent-soft-ink: #9e1014;
-  --accent-border: #f5c6c8;
+  --on-accent: #ffffff;
+  /* Honest progress fills only (UI_GUIDELINES §1) */
+  --accent-grad: linear-gradient(90deg, #e2474c, #c41419);
 
-  /* Secondary Brand Navy (#14114D) — WCAG 2.2 AA/AAA verified */
+  /* Secondary navy */
   --secondary: #14114d;
   --secondary-ink: #ffffff;
   --secondary-hover: #1e1a6b;
-  --secondary-active: #0e0c38;
   --secondary-text: #14114d;
   --secondary-soft: #efeff8;
   --secondary-soft-ink: #14114d;
   --secondary-border: #d4d3eb;
 
-  /* Supporting Forest Green (#005728) — used sparingly */
-  --brand-green: #005728;
-  --brand-green-ink: #ffffff;
-  --brand-green-hover: #004520;
-  --brand-green-active: #003518;
-  --brand-green-text: #005728;
-  --brand-green-soft: #ecf7f0;
-  --brand-green-soft-ink: #005728;
-  --brand-green-border: #bfe3cc;
+  /* Supporting green */
+  --green: #005728;
+  --green-tint: #ecf7f0;
+  --green-line: #bfe3cc;
 
-  /* Neutral primary action & focus */
-  --primary: #171717;
-  --primary-ink: #ffffff;
-  --primary-hover: #2e2e2e;
-  --focus: #c41419;
-  --focus-neutral: #525252;
-
-  /* Disabled states */
-  --disabled-bg: #f0f0f0;
-  --disabled-text: #737373;
-  --disabled-border: #e0e0e0;
-
-  /* Semantic status */
-  --success: #005728;
-  --success-bg: #ecf7f0;
-  --warning: #92400e;
-  --warning-bg: #fef3c7;
+  /* Status */
+  --amber: #92400e;
+  --amber-tint: #fef3c7;
   --danger: #b91c1c;
-  --danger-bg: #fee2e2;
-  --info: #14114d;
-  --info-bg: #efeff8;
+  --danger-tint: #fee2e2;
 
-  /* Typography, spacing, radius, layout, motion.
-     Typefaces avoid Tailwind's --font-* namespace so @theme can map to them without a self-reference. */
-  --typeface-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Elevation: solid edges and plain neutral shadows (no glass, no coloured glow) */
+  --shadow-1: 0 1px 2px rgba(60, 64, 67, .3), 0 1px 3px 1px rgba(60, 64, 67, .15);
+  --shadow-2: 0 1px 3px rgba(60, 64, 67, .3), 0 4px 8px 3px rgba(60, 64, 67, .15);
+  --shadow-ui: 0 2px 6px rgba(60, 64, 67, .12), 0 1px 2px rgba(60, 64, 67, .08);
+  --float-shadow: 0 24px 60px -16px rgba(0, 0, 0, .2), 0 6px 18px rgba(0, 0, 0, .08);
+  --scrim: rgba(32, 33, 36, .4);
+
+  /* Typeface (outside Tailwind's --font-* namespace; globals.css maps --font-sans to it) */
+  --typeface-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --typeface-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  /* Layout */
+  --wrap: 1376px;
+  --gutter: 32px;
+  --wide: 1880px;
+  --header: 74px;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
   --radius-pill: 999px;
 
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-12: 48px;
-
-  --header-height: 64px;
-  --sidebar-width: 264px;
-  --sidebar-rail: 72px;
-
+  /* Motion */
+  --ease: cubic-bezier(.2, 0, 0, 1);
   --motion-fast: 120ms;
-  --motion-normal: 180ms;
-  --motion-panel: 240ms;
-  --motion-reveal: 360ms;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-normal: 200ms;
+  --motion-panel: 300ms;
 
-  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.05);
+  /* Sample product previews: a video frame stays dark in both themes */
+  --pv-video: #111214;
+  --pv-video-paper: #f1f3f4;
+  --pv-video-rule: #dadce0;
 
-  /* Brand mark plate & dark-paper preview tokens */
+  /* Logo plate (the official mark has an opaque white interior) */
   --logo-plate-bg: #ffffff;
-  --paper-dark-bg: #0a0a0a;
-  --paper-dark-border: #2a2a2a;
-  --paper-dark-text: #ececec;
+  --logo-plate-line: transparent;
 
-  /* Prototype concept art with baked light backgrounds (no dimming in light mode) */
-  --art-filter: none;
+  /* --- Aliases used by packages/ui primitives and Tailwind utilities --- */
+  --surface: var(--card);
+  --raised: var(--gray-50);
+  --hover: var(--gray-100);
+  --selected: var(--gray-100);
+  --sidebar: var(--gray-50);
+  --border: var(--line);
+  --border-subtle: var(--line-2);
+  --border-strong: var(--control-line);
+  --text-secondary: var(--text-2);
+  --display-ink: var(--text);
+  --accent-ink: var(--on-accent);
+  --accent-soft: var(--accent-tint);
+  --accent-border: var(--accent-tint-2);
+  --brand-green: var(--green);
+  --brand-green-soft: var(--green-tint);
+  --brand-green-soft-ink: var(--green);
+  --brand-green-border: var(--green-line);
+  --primary: #202124;
+  --primary-ink: #ffffff;
+  --primary-hover: #3c4043;
+  --focus: var(--accent-text);
+  --disabled-bg: #f1f3f4;
+  --disabled-text: #80868b;
+  --disabled-border: #e8eaed;
+  --header-height: var(--header);
+  --shadow-elevated: var(--float-shadow);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Pure black & neutral grays (zero blue or red cast) */
   --bg: #000000;
-  --sidebar: #0d0d0d;
-  --surface: #121212;
-  --raised: #1a1a1a;
-  --hover: #212121;
-  --selected: #262626;
-  --border: #262626;
-  --border-subtle: #1c1c1c;
-  --border-strong: #6e6e6e;
-  --scrim: rgba(0, 0, 0, 0.72);
-
+  --card: #171717;
   --text: #ececec;
-  --text-secondary: #cdcdcd;
-  --muted: #a3a3a3;
-  --display-ink: #ececec;
+  --text-2: #cdcdcd;
+  --muted: #b4b4b4;
+  --line: #3a3a3a;
+  --line-2: #2a2a2a;
+  --gray-50: #1c1c1c;
+  --gray-100: #262626;
+  --panel: #171717;
+  --control-line: #6e6e6e;
 
-  /* Dark-mode accessible Brand Red variants (AA/AAA verified) */
   --accent: #d41c22;
-  --accent-ink: #ffffff;
-  --accent-hover: #e02d33;
-  --accent-active: #b8141a;
-  --accent-text: #f87175;
-  --accent-soft: #2a1214;
+  --accent-hover: #b8141a;
+  --accent-active: #9e1116;
+  --accent-deep: #ececec;
+  --accent-tint: #212121;
+  --accent-tint-2: #2a2a2a;
+  --accent-text: #ececec;
+  --accent-deep-text: #ececec;
+  --accent-line: #8f8f8f;
   --accent-soft-ink: #ffb3b6;
-  --accent-border: #5c2225;
+  --on-accent: #ffffff;
+  --accent-grad: linear-gradient(90deg, #ef4b50, #d41c22);
 
-  /* Dark-mode accessible Brand Navy variants */
   --secondary: #252275;
   --secondary-ink: #ffffff;
   --secondary-hover: #302c8f;
-  --secondary-active: #1c195c;
-  --secondary-text: #a6aeff;
+  --secondary-text: #c7cbff;
   --secondary-soft: #151438;
   --secondary-soft-ink: #c7cbff;
   --secondary-border: #2f2d6b;
 
-  /* Dark-mode accessible Supporting Forest Green variants */
-  --brand-green: #0c6e39;
-  --brand-green-ink: #ffffff;
-  --brand-green-hover: #108446;
-  --brand-green-active: #08542b;
-  --brand-green-text: #4ade80;
-  --brand-green-soft: #0b2618;
-  --brand-green-soft-ink: #a7f3c4;
-  --brand-green-border: #1b4d33;
+  --green: #4ade80;
+  --green-tint: #0b2618;
+  --green-line: #1b4d33;
 
-  /* Neutral primary action & focus */
+  --amber: #fcd34d;
+  --amber-tint: #352714;
+  --danger: #fca5a5;
+  --danger-tint: #351c1c;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .5), 0 1px 3px 1px rgba(0, 0, 0, .3);
+  --shadow-2: 0 1px 3px rgba(0, 0, 0, .5), 0 4px 8px 3px rgba(0, 0, 0, .3);
+  --shadow-ui: 0 2px 6px rgba(0, 0, 0, .4);
+  --float-shadow: 0 18px 40px rgba(0, 0, 0, .55);
+  --scrim: rgba(0, 0, 0, .72);
+
+  --logo-plate-line: #3a3a3a;
+
   --primary: #ececec;
   --primary-ink: #171717;
-  --primary-hover: #d6d6d6;
-  --focus: #f87175;
-  --focus-neutral: #d4d4d4;
-
-  /* Disabled states */
+  --primary-hover: #cdcdcd;
   --disabled-bg: #1c1c1c;
-  --disabled-text: #737373;
+  --disabled-text: #8f8f8f;
   --disabled-border: #2a2a2a;
+}
 
-  /* Semantic status */
-  --success: #4ade80;
-  --success-bg: #0b2618;
-  --warning: #fcd34d;
-  --warning-bg: #352714;
-  --danger: #fca5a5;
-  --danger-bg: #351c1c;
-  --info: #a6aeff;
-  --info-bg: #151438;
-
-  --shadow-elevated: 0 16px 40px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.06);
-
-  --art-filter: brightness(0.9);
+@media (max-width: 1060px) {
+  :root { --gutter: 24px; --header: 64px; }
+}
+@media (max-width: 720px) {
+  :root { --gutter: 16px; }
 }

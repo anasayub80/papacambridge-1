@@ -35,15 +35,15 @@ export function NavPopover({
           align={align}
           sideOffset={sideOffset}
           collisionPadding={12}
-          className="z-50"
+          className="z-[120]"
         >
           <BasePopover.Popup
             className={cn(
               "max-h-[min(84vh,640px)] max-w-[calc(100vw-24px)] overflow-y-auto",
-              "rounded-[var(--radius-md)] border border-border bg-surface text-text shadow-[var(--shadow-elevated)] outline-none",
-              "transition-[opacity,transform] duration-[var(--motion-normal)] ease-[var(--ease)]",
-              "data-[starting-style]:opacity-0 data-[starting-style]:-translate-y-1",
-              "data-[ending-style]:opacity-0 data-[ending-style]:-translate-y-1",
+              "rounded-[20px] border border-line-2 bg-card text-text shadow-[var(--float-shadow)] outline-none",
+              "origin-[var(--transform-origin)] transition-[opacity,transform] duration-200 ease-[var(--ease)]",
+              "data-[starting-style]:opacity-0 data-[starting-style]:-translate-y-1 data-[starting-style]:scale-[0.98]",
+              "data-[ending-style]:opacity-0 data-[ending-style]:-translate-y-1 data-[ending-style]:scale-[0.98]",
               className,
             )}
           >

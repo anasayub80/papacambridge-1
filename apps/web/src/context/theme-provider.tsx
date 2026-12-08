@@ -20,8 +20,15 @@ import {
 interface ThemeContextValue {
   preference: ThemePreference;
   resolved: ResolvedTheme;
-  setPreference: (next: ThemePreference) => void;
+  /** `origin` (viewport px, usually the clicked control) is where the new theme grows from. */
+  setPreference: (next: ThemePreference, origin?: { x: number; y: number }) => void;
 }
+
+type ViewTransitionDoc = Document & {
+  startViewTransition?: (update: () => void) => { ready: Promise<void> };
+};
+
+let switching = false;
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 const THEME_EVENT = "pc:theme-change";
@@ -96,16 +103,51 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     applyThemeToDocument(preference, resolved);
   }, [preference, resolved]);
 
-  const setPreference = useCallback((next: ThemePreference) => {
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // Non-fatal in private browsing
-    }
-    const nextResolved = resolveTheme(next, getSystemDarkSnapshot());
-    applyThemeToDocument(next, nextResolved);
-    window.dispatchEvent(new Event(THEME_EVENT));
-  }, []);
+  const setPreference = useCallback(
+    (next: ThemePreference, origin?: { x: number; y: number }) => {
+      const before = document.documentElement.dataset.theme;
+      const nextResolved = resolveTheme(next, getSystemDarkSnapshot());
+      const commit = () => {
+        try {
+          window.localStorage.setItem(THEME_STORAGE_KEY, next);
+        } catch {
+          // Non-fatal in private browsing
+        }
+        applyThemeToDocument(next, nextResolved);
+        window.dispatchEvent(new Event(THEME_EVENT));
+      };
+
+      // When the look changes, the new theme grows out of `origin` as a circle where the
+      // browser supports View Transitions; otherwise (or with reduced motion) it switches at once.
+      const doc = document as ViewTransitionDoc;
+      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      if (
+        before === nextResolved ||
+        !doc.startViewTransition ||
+        reduce ||
+        document.visibilityState !== "visible" ||
+        switching
+      ) {
+        commit();
+        return;
+      }
+      switching = true;
+      const x = origin?.x ?? window.innerWidth - 40;
+      const y = origin?.y ?? 32;
+      const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      doc
+        .startViewTransition(commit)
+        .ready.then(() => {
+          document.documentElement.animate(
+            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+            { duration: 550, easing: "cubic-bezier(.2, 0, 0, 1)", pseudoElement: "::view-transition-new(root)" },
+          );
+        })
+        .catch(commit)
+        .finally(() => window.setTimeout(() => (switching = false), 560));
+    },
+    [],
+  );
 
   const value = useMemo(
     () => ({ preference, resolved, setPreference }),

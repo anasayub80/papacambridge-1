@@ -29,7 +29,7 @@ export const QUICK_EXAMPLES = [
 ] as const;
 
 export function KindIcon({ kind }: { kind: SearchItemKind }) {
-  const cls = "h-[18px] w-[18px] shrink-0 text-muted";
+  const cls = "row-link__ic h-5 w-5 shrink-0";
   switch (kind) {
     case "paper":
       return <FileText className={cls} strokeWidth={1.75} aria-hidden="true" />;

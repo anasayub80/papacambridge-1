@@ -12,23 +12,24 @@ export type ButtonVariant =
 
 export type ButtonSize = "sm" | "md" | "lg";
 
+/* Pill buttons: a solid accent primary, an outline secondary with accent text, neutral ghost. */
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   accent:
-    "bg-accent text-accent-ink border border-transparent hover:bg-accent-hover active:bg-accent-active",
+    "bg-accent text-on-accent border border-transparent hover:bg-accent-hover hover:shadow-[var(--shadow-1)] active:bg-accent-active",
   primary:
-    "bg-primary text-primary-ink border border-transparent hover:bg-primary-hover active:opacity-90",
+    "bg-primary text-primary-ink border border-transparent hover:bg-primary-hover",
   secondary:
-    "bg-secondary text-secondary-ink border border-transparent hover:bg-secondary-hover active:bg-secondary-active",
+    "bg-secondary text-secondary-ink border border-transparent hover:bg-secondary-hover",
   outline:
-    "bg-surface text-text border border-border hover:bg-hover hover:border-border-strong active:bg-selected",
+    "bg-card text-accent-text border border-line hover:bg-accent-tint hover:border-accent-tint-2",
   ghost:
-    "bg-transparent text-text border border-transparent hover:bg-hover active:bg-selected",
+    "bg-transparent text-text border border-transparent hover:bg-gray-100",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "h-9 px-3 text-[13px] gap-1.5 rounded-[var(--radius-sm)]",
-  md: "h-10 px-4 text-[14px] gap-2 rounded-[var(--radius-sm)]",
-  lg: "h-11 px-5 text-[15px] gap-2 rounded-[var(--radius-md)]",
+  sm: "min-h-9 px-4 text-[14px] leading-[22px] gap-1.5",
+  md: "min-h-11 px-5 text-[16px] leading-6 gap-2",
+  lg: "min-h-12 px-6 text-[16px] leading-6 gap-2",
 };
 
 export function buttonClasses({
@@ -41,9 +42,9 @@ export function buttonClasses({
   className?: string;
 } = {}): string {
   return cn(
-    "inline-flex items-center justify-center font-medium whitespace-nowrap select-none cursor-pointer",
-    "transition-[background-color,border-color,color,transform] duration-[var(--motion-fast)] ease-[var(--ease)]",
-    "disabled:cursor-not-allowed disabled:bg-[var(--disabled-bg)] disabled:text-[var(--disabled-text)] disabled:border-[var(--disabled-border)]",
+    "inline-flex items-center justify-center rounded-full font-medium tracking-[0.2px] whitespace-nowrap select-none cursor-pointer",
+    "transition-[background-color,border-color,color,box-shadow] duration-200",
+    "disabled:cursor-not-allowed disabled:bg-[var(--disabled-bg)] disabled:text-[var(--disabled-text)] disabled:border-[var(--disabled-border)] disabled:shadow-none",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]",
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
@@ -88,6 +89,7 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   children: ReactNode;
 }
 
+/* Round icon control: 40px circle with a hairline edge (outline) or bare (ghost). */
 export function IconButton({
   label,
   variant = "ghost",
@@ -103,12 +105,15 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cn(
-        "inline-flex items-center justify-center shrink-0 select-none cursor-pointer rounded-[var(--radius-sm)]",
-        "transition-[background-color,border-color,color] duration-[var(--motion-fast)] ease-[var(--ease)]",
+        "inline-flex items-center justify-center shrink-0 select-none cursor-pointer rounded-full",
+        "transition-[background-color,border-color,color] duration-200",
         "disabled:cursor-not-allowed disabled:opacity-50",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]",
-        size === "sm" ? "h-9 w-9" : "h-10 w-10 min-h-[40px] min-w-[40px]",
-        VARIANT_CLASSES[variant],
+        size === "sm" ? "h-9 w-9" : "h-10 w-10",
+        variant === "outline" &&
+          "bg-card text-text-2 border border-line hover:bg-accent-tint hover:border-accent-tint-2 hover:text-accent-deep-text",
+        variant === "ghost" && "bg-transparent text-text hover:bg-gray-100",
+        variant === "accent" && "bg-accent text-on-accent hover:bg-accent-hover",
         className,
       )}
       {...props}

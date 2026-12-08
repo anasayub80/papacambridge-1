@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@papacambridge/theme/tokens.css";
+@import "./site.css" layer(components);
 
 @source "../../../../packages/ui/src/**/*.{ts,tsx}";
 
@@ -11,42 +12,47 @@
   --font-mono: var(--typeface-mono);
 
   --color-bg: var(--bg);
-  --color-sidebar: var(--sidebar);
+  --color-card: var(--card);
   --color-surface: var(--surface);
   --color-raised: var(--raised);
   --color-hover: var(--hover);
   --color-selected: var(--selected);
+  --color-gray-50: var(--gray-50);
+  --color-gray-100: var(--gray-100);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
   --color-border: var(--border);
   --color-border-subtle: var(--border-subtle);
   --color-border-strong: var(--border-strong);
 
   --color-text: var(--text);
+  --color-text-2: var(--text-2);
   --color-text-secondary: var(--text-secondary);
   --color-muted: var(--muted);
-  --color-display-ink: var(--display-ink);
 
   --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
   --color-accent-hover: var(--accent-hover);
   --color-accent-active: var(--accent-active);
   --color-accent-text: var(--accent-text);
+  --color-accent-deep-text: var(--accent-deep-text);
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-tint-2: var(--accent-tint-2);
+  --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-accent-soft-ink: var(--accent-soft-ink);
   --color-accent-border: var(--accent-border);
+  --color-on-accent: var(--on-accent);
 
   --color-secondary: var(--secondary);
   --color-secondary-ink: var(--secondary-ink);
   --color-secondary-hover: var(--secondary-hover);
-  --color-secondary-active: var(--secondary-active);
   --color-secondary-text: var(--secondary-text);
   --color-secondary-soft: var(--secondary-soft);
   --color-secondary-soft-ink: var(--secondary-soft-ink);
   --color-secondary-border: var(--secondary-border);
 
-  --color-brand-green: var(--brand-green);
-  --color-brand-green-ink: var(--brand-green-ink);
-  --color-brand-green-hover: var(--brand-green-hover);
-  --color-brand-green-text: var(--brand-green-text);
+  --color-green: var(--green);
+  --color-green-tint: var(--green-tint);
   --color-brand-green-soft: var(--brand-green-soft);
   --color-brand-green-soft-ink: var(--brand-green-soft-ink);
   --color-brand-green-border: var(--brand-green-border);
@@ -58,85 +64,38 @@
 
 @layer base {
   html {
-    background-color: var(--bg);
-    color: var(--text);
-    font-family: var(--typeface-sans);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 24px;
     scroll-behavior: smooth;
+    background: var(--bg);
   }
 
   body {
-    background-color: var(--bg);
+    margin: 0;
+    background: var(--bg);
     color: var(--text);
     font-family: var(--typeface-sans);
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0.1px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
   }
 
-  *:focus-visible {
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
 
   ::selection {
-    background-color: var(--accent-soft);
-    color: var(--accent-soft-ink);
+    background-color: var(--accent-tint-2);
+    color: var(--text);
   }
-}
-
-@keyframes pc-shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-
-@keyframes pc-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.pc-shimmer {
-  background-image: linear-gradient(
-    90deg,
-    var(--raised) 0%,
-    var(--hover) 50%,
-    var(--raised) 100%
-  );
-  background-size: 200% 100%;
-  animation: pc-shimmer 1.4s var(--ease) infinite;
-}
-
-.pc-reveal {
-  animation: pc-fade-up var(--motion-reveal) var(--ease) both;
-}
-
-/* Concept art on a baked light background: dimmed slightly in dark mode to cut glare. */
-.pc-concept-art {
-  filter: var(--art-filter);
-}
-
-/* Soft left and top edges so a native-size course strip blends into its banner surface. */
-.pc-art-fade {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 32%),
-    linear-gradient(to bottom, transparent, #000 38%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent, #000 32%),
-    linear-gradient(to bottom, transparent, #000 38%);
-  mask-composite: intersect;
-}
-
-.pc-tabular {
-  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -146,8 +105,8 @@
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0.001ms !important;
   }
 }

@@ -4,8 +4,6 @@ import { AppProviders } from "@/components/providers";
 import { BOARD_STORAGE_KEY } from "@/data/boards";
 import { BRAND_MANIFEST, THEME_STORAGE_KEY, getThemeBootScript } from "@papacambridge/theme";
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({
@@ -53,14 +51,14 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
     );
   });
 
-  it("renders the concise 5-section homepage structure with zero reference-brand leakage", () => {
+  it("renders the homepage sections with labelled sample previews and zero reference-brand leakage", () => {
     const { container } = render(
       <AppProviders>
         <HomePage />
       </AppProviders>,
     );
 
-    // The two display lines must read as one sentence pair, not "exams.Your".
+    // The display words must read as one sentence pair, not "exams.Your".
     expect(
       screen.getByRole("heading", { level: 1, name: "Your exams. Your preparation." }),
     ).toBeInTheDocument();
@@ -72,33 +70,49 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
     expect(boards).toHaveLength(8);
     expect(boards.filter((radio) => radio.getAttribute("aria-checked") === "true")).toHaveLength(1);
     expect(screen.getByRole("heading", { name: /Study resources for CAIE/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Study packs for focused revision/i })).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: /Past-paper solving & crash courses/i }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: /Faster paper practice\. Zero surprise renewals/i }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Start with your exam board/i })).toBeInTheDocument();
 
-    // Prototype concept art: decorative, sized, lazy, AVIF + WebP from public/concept-art,
-    // never a logo-emblem crop.
-    const inPublic = (path: string) => existsSync(join(process.cwd(), "public", path));
-    const art = [...container.querySelectorAll("img")].filter((img) =>
-      (img.getAttribute("src") ?? "").startsWith("/concept-art/"),
-    );
-    expect(art).toHaveLength(8); // hero 1, course light+dark 6, Pro 1
-    for (const img of art) {
-      const src = img.getAttribute("src") ?? "";
-      const avif = img.parentElement?.querySelector('source[type="image/avif"]');
-      expect(img).toHaveAttribute("alt", "");
-      expect(img).toHaveAttribute("width");
-      expect(img).toHaveAttribute("height");
-      expect(img).toHaveAttribute("loading", "lazy");
-      expect(img.parentElement?.tagName).toBe("PICTURE");
-      expect(src).toMatch(/\.webp$/);
-      expect(src).not.toMatch(/emblem|student/); // logo crops and the rejected student photo
-      expect(inPublic(src)).toBe(true);
-      expect(inPublic(avif?.getAttribute("srcset") ?? "")).toBe(true);
+    // The search and board picker come before any decorative preview in the page order.
+    const search = screen.getByRole("combobox", { name: /search subjects, syllabus codes/i });
+    const previewButtons = screen.getAllByRole("button", { name: /^View sample preview:/ });
+    expect(previewButtons).toHaveLength(5);
+    for (const button of previewButtons) {
+      expect(button).toHaveAttribute("aria-haspopup", "dialog");
+      expect(search.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(boards[7]!.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
+
+    // Sample screens are drawn in HTML: decorative, and each one visibly tagged "Sample".
+    const previews = [...container.querySelectorAll(".pv")];
+    expect(previews.length).toBeGreaterThanOrEqual(5);
+    for (const preview of previews) {
+      expect(preview).toHaveAttribute("aria-hidden", "true");
+      expect(preview.querySelector(".pv__tag")?.textContent).toBe("Sample");
+    }
+    // The only images are the official logo; no prototype concept art or stock photos.
+    const images = [...container.querySelectorAll("img")];
+    for (const img of images) {
+      expect(img.getAttribute("src")).toBe(BRAND_MANIFEST.logo.src);
+      expect(img).toHaveAttribute("alt", "");
+    }
+
+    // The lightbox is only in the page while open; Escape closes it and focus goes back.
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(previewButtons[1]!);
+    const lightbox = screen.getByRole("dialog", { name: "Sample previews" });
+    expect(lightbox).toHaveTextContent(/Sample preview, not a live feature/);
+    fireEvent.click(within(lightbox).getByRole("button", { name: "Next preview" }));
+    expect(within(lightbox).getByText("3 / 5")).toBeInTheDocument();
+    fireEvent.keyDown(lightbox, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(previewButtons[2]).toHaveFocus();
 
     const text = container.textContent ?? "";
     expect(text).not.toMatch(/tickring|papafy|paperstack|save my exams|udemy/i);

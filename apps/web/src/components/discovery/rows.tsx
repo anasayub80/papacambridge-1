@@ -1,16 +1,16 @@
-import { ArrowRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
-/** Divider-separated link rows shared by the discovery pages (no card per item). */
-export const ROW_LIST = "grid grid-cols-1 border-t border-border";
-export const ROW_ITEM = "border-b border-border";
+/** Divided link rows shared by the discovery pages (no card per item). */
+export const ROW_LIST = "grid grid-cols-1 border-t border-line-2";
+export const ROW_ITEM = "border-b border-line-2";
 export const ROW_LINK =
-  "group -mx-2 flex items-center gap-4 rounded-[var(--radius-sm)] px-2 py-4 transition-colors duration-[var(--motion-fast)] hover:bg-hover";
+  "group flex min-h-16 items-center gap-4 rounded-[6px] px-2 py-[18px] transition-colors duration-200 hover:bg-gray-50";
 
 export function RowArrow() {
   return (
-    <ArrowRight
-      className="h-4 w-4 shrink-0 text-muted transition-[color,transform] duration-[var(--motion-fast)] group-hover:translate-x-0.5 group-hover:text-accent-text"
-      strokeWidth={1.8}
+    <ChevronRight
+      className="h-5 w-5 shrink-0 text-muted transition-[color,transform] duration-200 ease-[var(--ease)] group-hover:translate-x-[3px] group-hover:text-accent-text"
+      strokeWidth={2}
       aria-hidden="true"
     />
   );

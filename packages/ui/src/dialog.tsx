@@ -12,7 +12,8 @@ export interface ModalDialogProps {
   title: string;
   description?: string;
   hideHeader?: boolean;
-  placement?: "center" | "drawer-right";
+  /** "sheet" is the full-screen phone menu that slides in from the right. */
+  placement?: "center" | "drawer-right" | "sheet";
   className?: string;
   children: ReactNode;
 }
@@ -37,19 +38,22 @@ export function ModalDialog({
       <BaseDialog.Portal>
         <BaseDialog.Backdrop
           className={cn(
-            "fixed inset-0 z-50 bg-[var(--scrim)]",
+            "fixed inset-0 z-[140] bg-[var(--scrim)]",
+            placement === "sheet" && "hidden",
             "transition-opacity duration-[var(--motion-normal)] ease-[var(--ease)]",
             "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
           )}
         />
         <BaseDialog.Popup
           className={cn(
-            "fixed z-50 flex flex-col bg-surface text-text border-border shadow-[var(--shadow-elevated)] outline-none",
-            "transition-[opacity,transform] duration-[var(--motion-panel)] ease-[var(--ease)]",
+            "fixed z-[150] flex flex-col text-text outline-none",
+            "transition-[opacity,transform,translate,scale] duration-300 ease-[var(--ease)]",
             placement === "center" &&
-              "left-1/2 top-[8vh] sm:top-[10vh] w-[calc(100vw-24px)] max-w-[640px] max-h-[82vh] -translate-x-1/2 rounded-[var(--radius-lg)] border data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.98]",
+              "left-1/2 top-[8vh] sm:top-[10vh] w-[calc(100vw-24px)] max-w-[680px] max-h-[82vh] -translate-x-1/2 rounded-[20px] border border-line-2 bg-card shadow-[var(--float-shadow)] data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.98]",
             placement === "drawer-right" &&
-              "inset-y-0 right-0 w-full max-w-[380px] border-l data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full",
+              "inset-y-0 right-0 w-full max-w-[400px] border-l border-line bg-card shadow-[var(--float-shadow)] data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full",
+            placement === "sheet" &&
+              "inset-0 bg-bg data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full",
             className,
           )}
         >
@@ -63,27 +67,29 @@ export function ModalDialog({
               ) : null}
             </>
           ) : (
-            <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+            <div className="flex items-start justify-between gap-4 border-b border-line-2 px-6 py-5">
               <div className="min-w-0">
-                <BaseDialog.Title className="text-[16px] font-semibold tracking-[-0.01em] text-text">
+                <BaseDialog.Title className="text-[20px] leading-7 font-medium tracking-[-0.25px] text-text">
                   {title}
                 </BaseDialog.Title>
                 {description ? (
-                  <BaseDialog.Description className="mt-0.5 text-[13px] text-muted">
+                  <BaseDialog.Description className="mt-0.5 text-[14px] text-muted">
                     {description}
                   </BaseDialog.Description>
                 ) : null}
               </div>
               <BaseDialog.Close
                 render={
-                  <IconButton label={`Close ${title}`} size="sm" variant="ghost">
+                  <IconButton label={`Close ${title}`} variant="ghost">
                     <X className="h-[18px] w-[18px]" strokeWidth={1.8} />
                   </IconButton>
                 }
               />
             </div>
           )}
-          <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+          <div className={cn("min-h-0 flex-1", placement === "sheet" ? "flex flex-col" : "overflow-y-auto")}>
+            {children}
+          </div>
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </BaseDialog.Root>

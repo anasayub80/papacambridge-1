@@ -5,11 +5,12 @@ import type { ReactNode } from "react";
 import { PublicFooter } from "@/components/footer/public-footer";
 import { PublicHeader } from "@/components/header/public-header";
 import { AppProviders } from "@/components/providers";
+import { RevealObserver } from "@/components/reveal-observer";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: `${BRAND_MANIFEST.name} — Multi-Board Past Papers, Study Resources & Courses`,
+    default: `${BRAND_MANIFEST.name}: past papers, study resources and courses`,
     template: `%s · ${BRAND_MANIFEST.name}`,
   },
   description: BRAND_MANIFEST.tagline,
@@ -36,13 +37,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           }}
         />
       </head>
-      <body className="min-h-screen flex flex-col bg-bg text-text antialiased">
+      <body>
         <AppProviders>
           <PublicHeader />
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
+          <main id="main-content">{children}</main>
           <PublicFooter />
+          <RevealObserver />
         </AppProviders>
       </body>
     </html>

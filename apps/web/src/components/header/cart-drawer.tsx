@@ -24,10 +24,10 @@ export function CartDrawer() {
         if (!next) closeCart();
       }}
       title="Study Cart"
-      description="Prototype preview only — pricing and checkout are not enabled in Phase 1A.1."
+      description="Prototype preview only. Pricing and checkout are not built yet."
       placement="drawer-right"
     >
-      <div className="flex h-full flex-col justify-between p-5">
+      <div className="flex h-full flex-col justify-between p-6">
         {items.length === 0 ? (
           <EmptyState
             icon={<ShoppingBag className="h-6 w-6" strokeWidth={1.75} />}
@@ -38,7 +38,7 @@ export function CartDrawer() {
                 <Link
                   href="/preview/products"
                   onClick={closeCart}
-                  className="inline-flex h-9 items-center justify-center rounded-[var(--radius-sm)] border border-border px-3.5 text-[13px] font-medium text-text hover:bg-hover"
+                  className="btn btn--outline btn--sm"
                 >
                   Browse product categories
                 </Link>
@@ -66,11 +66,11 @@ export function CartDrawer() {
                 Clear all
               </button>
             </div>
-            <ul className="divide-y divide-border border-y border-border">
+            <ul className="divide-y divide-line-2 border-y border-line-2">
               {items.map((item) => (
                 <li key={item.id} className="flex items-start justify-between gap-3 py-3">
                   <div className="min-w-0">
-                    <p className="text-[14px] font-medium text-text">{item.title}</p>
+                    <p className="text-[15px] font-medium text-text">{item.title}</p>
                     <p className="mt-0.5 text-[12px] text-muted">
                       {item.boardCode} · {item.category}
                     </p>
@@ -79,7 +79,7 @@ export function CartDrawer() {
                     type="button"
                     aria-label={`Remove ${item.title} from cart`}
                     onClick={() => removeItem(item.id)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] text-muted hover:bg-hover hover:text-text cursor-pointer"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-gray-100 hover:text-text cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   </button>
@@ -89,7 +89,7 @@ export function CartDrawer() {
           </div>
         )}
 
-        <div className="mt-6 border-t border-border pt-4 space-y-3">
+        <div className="mt-6 border-t border-line-2 pt-4 space-y-3">
           <p className="text-[12px] leading-relaxed text-muted">
             UI prototype notice: no live payment gateway, order processing or unapproved pricing is active in Phase 1A.1.
           </p>

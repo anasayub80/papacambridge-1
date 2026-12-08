@@ -30,7 +30,7 @@ export function BrandLoader({
       className={cn("inline-flex items-center justify-center", className)}
     >
       <span
-        className="inline-flex overflow-hidden rounded-[7px] border border-[var(--border)] bg-[var(--logo-plate-bg)] animate-pulse"
+        className="inline-flex overflow-hidden rounded-[8px] border border-line bg-[var(--logo-plate-bg)] animate-pulse"
         style={{ width: size, height: size }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}

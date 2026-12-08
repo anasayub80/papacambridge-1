@@ -5,12 +5,11 @@ import { SUBJECT_GROUPS, searchExample, type Subject, type SubjectGroupId } from
 import { SHOW_PROTOTYPE_QA_CONTROLS } from "@/lib/prototype-qa";
 import { routes } from "@/lib/routes";
 import { replaceSearchParams } from "@/lib/url-state";
-import { EmptyState, ErrorState, Skeleton, buttonClasses, cn, useRadioGroup } from "@papacambridge/ui";
-import { Search, X } from "lucide-react";
+import { EmptyState, ErrorState, Skeleton, useRadioGroup } from "@papacambridge/ui";
+import { ChevronRight, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useMemo, useRef, useState, type FormEvent } from "react";
-import { ROW_ITEM, ROW_LINK, ROW_LIST, RowArrow } from "./rows";
 
 /** Group chips only help once a list is longer than a phone screen. */
 const MIN_SUBJECTS_FOR_GROUPS = 9;
@@ -137,17 +136,13 @@ export function SubjectDirectory({
 
   return (
     <section aria-label={`${qualificationName} subjects`}>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <form role="search" onSubmit={handleSubmit} className="w-full sm:max-w-[440px]">
-          <label htmlFor={inputId} className="mb-1.5 block text-[13px] font-medium text-text-secondary">
+      <div className="dir__bar">
+        <form role="search" onSubmit={handleSubmit} className="pg__search-form">
+          <label htmlFor={inputId} className="pg__label">
             Search {qualificationName} subjects
           </label>
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted"
-              strokeWidth={1.8}
-              aria-hidden="true"
-            />
+          <div className="field">
+            <Search width={20} height={20} strokeWidth={2} aria-hidden="true" />
             <input
               ref={inputRef}
               id={inputId}
@@ -158,32 +153,30 @@ export function SubjectDirectory({
               autoComplete="off"
               spellCheck={false}
               enterKeyHint="search"
-              className="h-11 w-full rounded-[var(--radius-md)] border border-border bg-surface pl-10 pr-11 text-[15px] text-text placeholder:text-muted transition-colors duration-[var(--motion-fast)] hover:border-border-strong focus-visible:border-border-strong [&::-webkit-search-cancel-button]:hidden"
             />
             {query ? (
               <button
                 type="button"
+                className="gx__clear"
                 onClick={() => {
                   updateQuery("");
                   inputRef.current?.focus();
                 }}
                 aria-label="Clear search"
-                className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-[var(--radius-sm)] text-muted hover:bg-hover hover:text-text cursor-pointer"
               >
-                <X className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+                <X width={18} height={18} strokeWidth={2} aria-hidden="true" />
               </button>
             ) : null}
           </div>
         </form>
-        <p aria-live="polite" className="pc-tabular text-[13px] text-muted lg:pb-3">
+        <p aria-live="polite" className="dir__count pc-tabular">
           {previewState === "ready" ? countLabel : ""}
         </p>
       </div>
 
       {groups.length > 0 ? (
-        <div role="radiogroup" aria-label="Subject group" className="mt-4 flex flex-wrap gap-2">
+        <div role="radiogroup" aria-label="Subject group" className="dir__groups">
           {groupIds.map((id) => {
-            const selected = id === group;
             const label = id === "all" ? "All" : (groups.find((g) => g.id === id)?.label ?? id);
             return (
               <button
@@ -191,13 +184,7 @@ export function SubjectDirectory({
                 type="button"
                 {...groupRadioProps(id)}
                 onClick={() => updateGroup(id)}
-                className={cn(
-                  "inline-flex h-9 items-center rounded-[var(--radius-pill)] border px-3.5 text-[13px] font-medium cursor-pointer",
-                  "transition-[background-color,border-color,color] duration-[var(--motion-fast)] ease-[var(--ease)]",
-                  selected
-                    ? "border-accent bg-accent-soft text-accent-soft-ink shadow-[inset_0_0_0_1px_var(--accent)]"
-                    : "border-border bg-surface text-text-secondary hover:border-border-strong hover:bg-hover hover:text-text",
-                )}
+                className="pill-link"
               >
                 {label}
               </button>
@@ -206,12 +193,12 @@ export function SubjectDirectory({
         </div>
       ) : null}
 
-      <div className="mt-5">
+      <div className="dir__results">
         {previewState === "loading" ? (
           <div role="status" aria-label="Loading subjects">
-            <ul className={cn(ROW_LIST, "sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3")}>
+            <ul className="cards cards--3">
               {Array.from({ length: Math.min(subjects.length, 9) }, (_, index) => (
-                <li key={index} className={cn(ROW_ITEM, "flex items-center gap-3 py-4")}>
+                <li key={index} className="card-link card-link--compact card-link--ghost">
                   <div className="flex-1 space-y-2">
                     <Skeleton className="h-4 w-2/3" />
                     <Skeleton className="h-3 w-1/3" />
@@ -226,11 +213,9 @@ export function SubjectDirectory({
             title="Subjects couldn't load"
             description="Check your connection and try again. Your search is kept."
             onRetry={() => setPreviewState("ready")}
-            className="border-t border-border"
           />
         ) : results.length === 0 ? (
           <EmptyState
-            className="border-t border-border"
             title={
               query.trim()
                 ? `No ${qualificationName} subjects match “${query.trim()}”`
@@ -242,41 +227,33 @@ export function SubjectDirectory({
                 : "Check the spelling, or search every board."
             }
             action={
-              <div className="flex flex-wrap justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={clearAll}
-                  className={buttonClasses({ variant: "outline", size: "sm" })}
-                >
+              <>
+                <button type="button" onClick={clearAll} className="btn btn--outline btn--sm">
                   Show all subjects
                 </button>
                 {query.trim() ? (
-                  <Link href={routes.search(query)} className={buttonClasses({ variant: "ghost", size: "sm" })}>
+                  <Link href={routes.search(query)} className="btn btn--neutral btn--sm">
                     Search all boards
                   </Link>
                 ) : null}
-              </div>
+              </>
             }
           />
         ) : (
-          <ul className={cn(ROW_LIST, "sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3")}>
+          <ul className="cards cards--3">
             {results.map((subject) => {
               const meta = subjectMeta(subject);
               return (
-                <li key={subject.slug} className={ROW_ITEM}>
+                <li key={subject.slug}>
                   <Link
                     href={routes.subject(board, qualificationSlug, subject.slug)}
-                    className={cn(ROW_LINK, "min-h-[64px] py-3")}
+                    className="card-link card-link--compact"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[15px] font-semibold leading-snug text-text">
-                        {subject.name}
-                      </span>
-                      {meta ? (
-                        <span className="pc-tabular mt-0.5 block text-[13px] text-muted">{meta}</span>
-                      ) : null}
+                      <span className="card-link__title block">{subject.name}</span>
+                      {meta ? <span className="card-link__sub pc-tabular">{meta}</span> : null}
                     </span>
-                    <RowArrow />
+                    <ChevronRight className="card-link__go shrink-0" width={20} height={20} strokeWidth={2} aria-hidden="true" />
                   </Link>
                 </li>
               );
@@ -286,7 +263,7 @@ export function SubjectDirectory({
       </div>
 
       {SHOW_PROTOTYPE_QA_CONTROLS ? (
-        <p className="mt-4 flex flex-wrap items-center gap-2 text-[12px] text-muted">
+        <p className="dir__qa">
           <span>Preview states:</span>
           <button
             type="button"

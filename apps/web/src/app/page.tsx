@@ -1,17 +1,18 @@
-import { BoardDiscoverySection } from "@/components/home/board-discovery";
-import { CoursesSection } from "@/components/home/courses-section";
+import { ClosingSection, CoursesBand, JumpNav, ProBand } from "@/components/home/home-bands";
 import { HeroSection } from "@/components/home/hero-section";
-import { ProSection } from "@/components/home/pro-section";
-import { ResourcesShowcaseSection } from "@/components/home/resources-showcase";
+import { ResourcesOverviewSection } from "@/components/home/resources-overview";
+import { StudyPacksCarousel } from "@/components/home/study-packs-carousel";
 
 export default function HomePage() {
   return (
     <>
       <HeroSection />
-      <BoardDiscoverySection />
-      <ResourcesShowcaseSection />
-      <CoursesSection />
-      <ProSection />
+      <ResourcesOverviewSection />
+      <StudyPacksCarousel />
+      <JumpNav />
+      <CoursesBand />
+      <ProBand />
+      <ClosingSection />
     </>
   );
 }

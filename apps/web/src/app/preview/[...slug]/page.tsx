@@ -4,7 +4,6 @@ import { useBoard } from "@/context/board-provider";
 import { isBoardSlug } from "@/data/boards";
 import { getSubject } from "@/data/curriculum";
 import { routes } from "@/lib/routes";
-import { Badge, buttonClasses } from "@papacambridge/ui";
 import { ArrowLeft, Compass } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -54,48 +53,42 @@ export default function PrototypePlaceholderPage() {
   const subjectHref = getSubjectHref(segments);
 
   return (
-    <section className="mx-auto max-w-[820px] px-4 sm:px-6 py-16 sm:py-24">
-      <div className="rounded-[var(--radius-lg)] border border-border bg-surface p-6 sm:p-8">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="accent">Prototype Placeholder</Badge>
-          <Badge tone="neutral">Active board preserved: {board.code}</Badge>
-        </div>
-
-        <div className="mt-5 flex items-start gap-3">
-          <Compass className="mt-1 h-6 w-6 shrink-0 text-accent-text" strokeWidth={1.75} aria-hidden="true" />
-          <div>
-            <h1 className="text-[24px] sm:text-[30px] font-semibold tracking-[-0.02em] text-text">
-              {title}
-            </h1>
-            <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">
-              This page is a navigation placeholder for a later UI batch. Going back keeps your
-              selected exam board (<strong>{board.code}</strong>) and colour theme.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-6 rounded-[var(--radius-md)] border border-border bg-sidebar p-4 text-[13px] space-y-1">
-          <p className="font-semibold text-text">Scheduled delivery slice</p>
-          <p className="text-text-secondary">{plannedPhase}</p>
-          <p className="text-muted pt-1">
-            Route path: <code className="font-mono text-text">/preview/{segments.join("/")}</code>
+    <section className="ph ph--center pv-page" aria-labelledby="preview-heading">
+      <div className="wrap ph__grid">
+        <div className="ph__copy">
+          <p className="ph__meta pv-page__tags">
+            <span className="tag tag--amber">Prototype placeholder</span>
+            <span className="tag">Active board preserved: {board.code}</span>
           </p>
-        </div>
+          <h1 id="preview-heading">{title}</h1>
+          <p className="ph__lede">
+            This page is a navigation placeholder for a later UI batch. Going back keeps your selected exam board (
+            <strong>{board.code}</strong>) and colour theme.
+          </p>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          {subjectHref ? (
-            <Link href={subjectHref} className={buttonClasses({ variant: "accent", size: "md" })}>
-              <ArrowLeft className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-              <span>Back to subject</span>
+          <div className="note pv-page__note">
+            <Compass width={20} height={20} strokeWidth={1.9} aria-hidden="true" />
+            <div>
+              <p className="pv-page__note-h">Scheduled delivery slice</p>
+              <p>{plannedPhase}</p>
+              <p className="pv-page__route">
+                Route path: <code>/preview/{segments.join("/")}</code>
+              </p>
+            </div>
+          </div>
+
+          <div className="ph__ctas">
+            {subjectHref ? (
+              <Link href={subjectHref} className="btn btn--primary">
+                <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                <span>Back to subject</span>
+              </Link>
+            ) : null}
+            <Link href="/" className={subjectHref ? "btn btn--outline" : "btn btn--primary"}>
+              <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
+              <span>Back to homepage (keep {board.code})</span>
             </Link>
-          ) : null}
-          <Link
-            href="/"
-            className={buttonClasses({ variant: subjectHref ? "outline" : "accent", size: "md" })}
-          >
-            <ArrowLeft className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-            <span>Back to homepage (keep {board.code})</span>
-          </Link>
+          </div>
         </div>
       </div>
     </section>

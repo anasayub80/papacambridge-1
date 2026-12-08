@@ -1,105 +1,124 @@
 "use client";
 
 import { useBoard, useBoardHomeHref } from "@/context/board-provider";
-import { routes } from "@/lib/routes";
 import { useTheme } from "@/context/theme-provider";
+import { EXAM_BOARDS } from "@/data/boards";
+import { routes } from "@/lib/routes";
 import { BRAND_MANIFEST } from "@papacambridge/theme";
 import { BrandMark, ThemeSwitch } from "@papacambridge/ui";
 import Link from "next/link";
 
+/**
+ * Footer: brand line, five link columns, the prototype notice and a bottom bar with the
+ * policy links and the Light / Dark / System switch. No social accounts, contact details or
+ * company information until they are approved (docs/PRODUCT.md §4).
+ */
 export function PublicFooter() {
   const { board, boardSlug } = useBoard();
   const boardHomeHref = useBoardHomeHref();
   const { preference, setPreference } = useTheme();
 
-  const columns = [
+  const cols = [
     {
-      heading: "Resources",
-      links: [
-        { label: `${board.code} Past Papers`, href: boardHomeHref },
-        { label: "All Exam Boards", href: routes.boards() },
+      h: "Exam boards",
+      items: [
+        { label: "All exam boards", href: routes.boards() },
+        ...EXAM_BOARDS.slice(0, 5).map((b) => ({ label: b.code, href: routes.board(b.slug) })),
+      ],
+    },
+    {
+      h: "Resources",
+      items: [
+        { label: `${board.code} past papers`, href: boardHomeHref },
         { label: "Syllabuses", href: `/preview/boards/${boardSlug}/syllabuses` },
-        { label: "Revision Notes", href: `/preview/boards/${boardSlug}/notes` },
-        { label: "Exam Timetables", href: `/preview/boards/${boardSlug}/timetables` },
+        { label: "Revision notes", href: `/preview/boards/${boardSlug}/notes` },
+        { label: "Exam timetables", href: `/preview/boards/${boardSlug}/timetables` },
+        { label: "Search subjects", href: routes.search() },
       ],
     },
     {
-      heading: "Study Packs",
-      links: [
-        { label: "Predicted Papers", href: "/preview/products/predicted-papers" },
-        { label: "Solved Past Papers", href: "/preview/products/solved-papers" },
-        { label: "Topical Past Papers", href: "/preview/products/topical-papers" },
-        { label: "Practice & Mock Sets", href: "/preview/products/practice-papers" },
+      h: "Study packs",
+      items: [
+        { label: "Predicted papers", href: "/preview/products/predicted-papers" },
+        { label: "Solved past papers", href: "/preview/products/solved-papers" },
+        { label: "Topical past papers", href: "/preview/products/topical-papers" },
+        { label: "Practice & mock sets", href: "/preview/products/practice-papers" },
       ],
     },
     {
-      heading: "Courses & Pro",
-      links: [
-        { label: "Past-Paper Solving", href: "/preview/courses/past-paper-solving" },
-        { label: "Crash Courses", href: "/preview/courses/crash-courses" },
-        { label: "All Courses", href: "/preview/courses" },
+      h: "Courses & Pro",
+      items: [
+        { label: "Past-paper solving", href: "/preview/courses/past-paper-solving" },
+        { label: "Crash courses", href: "/preview/courses/crash-courses" },
+        { label: "All courses", href: "/preview/courses" },
         { label: "PapaCambridge Pro", href: "/preview/pro" },
       ],
     },
     {
-      heading: "Company & Legal",
-      links: [
+      h: "Help & information",
+      items: [
         { label: "About PapaCambridge", href: "/preview/company/about" },
-        { label: "Help & Support", href: "/preview/support" },
-        { label: "Terms of Use", href: "/preview/legal/terms" },
-        { label: "Privacy Notice", href: "/preview/legal/privacy" },
+        { label: "Help & support", href: "/preview/support" },
+        { label: "Terms of use", href: "/preview/legal/terms" },
+        { label: "Privacy notice", href: "/preview/legal/privacy" },
       ],
     },
-  ] as const;
+  ];
 
   return (
-    <footer className="border-t border-border bg-sidebar">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-10 lg:py-12">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-4 space-y-3">
-            <Link href="/" className="inline-flex items-center">
-              <BrandMark size="md" />
-            </Link>
-            <p className="max-w-xs text-[13px] leading-relaxed text-muted">
-              {BRAND_MANIFEST.tagline}
-            </p>
-            <div className="pt-1">
-              <ThemeSwitch
-                preference={preference}
-                onChange={setPreference}
-                label="Footer color theme"
-              />
-            </div>
-          </div>
-
-          <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-6">
-            {columns.map((col) => (
-              <div key={col.heading}>
-                <h2 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-text">
-                  {col.heading}
-                </h2>
-                <ul className="mt-2.5 space-y-1.5">
-                  {col.links.map((item) => (
-                    <li key={item.label}>
-                      <Link
-                        href={item.href}
-                        className="text-[13px] text-muted hover:text-text underline-offset-4 hover:underline transition-colors"
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+    <footer className="foot">
+      <div className="wrap">
+        <div className="foot__top">
+          <p className="foot__follow">
+            <b>{BRAND_MANIFEST.name}</b> <span className="sep" aria-hidden="true" /> Past papers, study resources and
+            courses for your exam board.
+          </p>
+          <p className="foot__copy">
+            Active board: <b className="text-text font-medium">{board.code}</b>
+          </p>
         </div>
 
-        <div className="mt-8 flex flex-col gap-2 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between text-[12px] text-muted">
-          <p>{BRAND_MANIFEST.name} · Public UI Preview (sample educational data)</p>
+        <nav className="foot__cols" aria-label="Footer">
+          {cols.map((col) => (
+            <div key={col.h}>
+              <p className="foot__h">{col.h}</p>
+              <ul>
+                {col.items.map((item) => (
+                  <li key={item.label}>
+                    <Link href={item.href}>{item.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+
+        <div className="foot__company">
           <p>
-            Active board: <span className="font-medium text-text">{board.code}</span>
+            <b>Public UI preview</b>
+            <br />
+            Not a live service.
           </p>
+          <p>
+            Exam boards, qualifications, subjects, codes, papers, packs and courses shown on this preview are sample data
+            for design review. Prices, coverage and what PapaCambridge Pro includes are not decided yet.
+          </p>
+        </div>
+
+        <div className="foot__bar">
+          <div className="foot__barl">
+            <Link href="/" aria-label="PapaCambridge home" className="rounded-[8px]">
+              <BrandMark size="sm" />
+            </Link>
+            <nav aria-label="Policies">
+              <Link href="/preview/legal/privacy">Privacy</Link>
+              <Link href="/preview/legal/terms">Terms</Link>
+              <Link href="/preview/support">Help</Link>
+            </nav>
+          </div>
+          <div className="foot__barr">
+            <ThemeSwitch preference={preference} onChange={setPreference} label="Footer color theme" />
+          </div>
         </div>
       </div>
     </footer>

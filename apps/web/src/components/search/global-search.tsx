@@ -4,15 +4,7 @@ import { useBoard } from "@/context/board-provider";
 import type { SearchableItem } from "@/data/synthetic-catalog";
 import { SHOW_PROTOTYPE_QA_CONTROLS } from "@/lib/prototype-qa";
 import { routes } from "@/lib/routes";
-import {
-  Badge,
-  EmptyState,
-  ErrorState,
-  ModalDialog,
-  Skeleton,
-  cn,
-  useRadioGroup,
-} from "@papacambridge/ui";
+import { EmptyState, ErrorState, ModalDialog, Skeleton, useRadioGroup } from "@papacambridge/ui";
 import { ArrowRight, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -106,8 +98,8 @@ function GlobalSearchContent({
   return (
     <>
       {/* Search Input Row */}
-      <div className="flex items-center gap-2.5 border-b border-border px-4 py-3">
-        <Search className="h-[18px] w-[18px] shrink-0 text-muted" strokeWidth={1.8} aria-hidden="true" />
+      <div className="gs__head">
+        <Search width={20} height={20} strokeWidth={2} aria-hidden="true" />
         <input
           ref={inputRef}
           type="search"
@@ -128,7 +120,7 @@ function GlobalSearchContent({
           }}
           onKeyDown={handleKeyDown}
           placeholder="Search subject, code (0610, 4BI1), paper ID (0580/42/M/J/26), or course..."
-          className="h-9 flex-1 min-w-0 bg-transparent text-[15px] text-text placeholder:text-muted focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="gs__input"
         />
         {query ? (
           <button
@@ -139,9 +131,9 @@ function GlobalSearchContent({
               inputRef.current?.focus();
             }}
             aria-label="Clear search query"
-            className="inline-flex h-8 items-center gap-1 rounded-[var(--radius-sm)] px-2 text-[12px] font-medium text-muted hover:bg-hover hover:text-text cursor-pointer"
+            className="gs__clear"
           >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            <X width={14} height={14} strokeWidth={2.2} aria-hidden="true" />
             <span>Clear</span>
           </button>
         ) : null}
@@ -149,37 +141,29 @@ function GlobalSearchContent({
           type="button"
           onClick={onClose}
           aria-label="Close search"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-border text-muted hover:bg-hover hover:text-text cursor-pointer"
+          className="icon-btn"
         >
-          <X className="h-4 w-4" aria-hidden="true" />
+          <X width={20} height={20} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
 
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-sidebar px-4 py-2.5">
-        <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-label="Filter search category">
-          {FILTER_KINDS.map((item) => {
-            const active = kind === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                {...kindRadioProps(item.id)}
-                onClick={() => selectKind(item.id)}
-                className={cn(
-                  "h-7 rounded-[var(--radius-pill)] px-2.5 text-[12px] font-medium cursor-pointer transition-colors",
-                  active
-                    ? "bg-accent text-accent-ink"
-                    : "text-text-secondary hover:bg-hover",
-                )}
-              >
-                {item.label}
-              </button>
-            );
-          })}
+      <div className="gs__filters">
+        <div className="gs__kinds" role="radiogroup" aria-label="Filter search category">
+          {FILTER_KINDS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              {...kindRadioProps(item.id)}
+              onClick={() => selectKind(item.id)}
+              className="pill-link pill-link--sm"
+            >
+              {item.label}
+            </button>
+          ))}
         </div>
 
-        <label className="inline-flex items-center gap-1.5 text-[12px] text-text-secondary cursor-pointer select-none">
+        <label className="check check--sm">
           <input
             type="checkbox"
             checked={boardOnly}
@@ -187,7 +171,6 @@ function GlobalSearchContent({
               setBoardOnly(e.target.checked);
               setActiveIndex(0);
             }}
-            className="h-3.5 w-3.5 accent-[var(--accent)]"
           />
           <span>Only {board.code}</span>
         </label>
@@ -195,11 +178,9 @@ function GlobalSearchContent({
 
       {/* Quick Example Queries when empty */}
       {!query && simulatedState === "ready" ? (
-        <div className="border-b border-border px-4 py-2.5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted mb-2">
-            Try synthetic search patterns
-          </p>
-          <div className="flex flex-wrap gap-1.5">
+        <div className="gs__examples">
+          <p className="eyebrow">Try an example</p>
+          <div>
             {QUICK_EXAMPLES.map((example) => (
               <button
                 key={example}
@@ -209,7 +190,7 @@ function GlobalSearchContent({
                   setActiveIndex(0);
                   inputRef.current?.focus();
                 }}
-                className="rounded-[var(--radius-sm)] border border-border bg-raised px-2.5 py-1 text-[12px] font-medium text-text-secondary hover:bg-hover hover:text-text cursor-pointer transition-colors"
+                className="pill-link pill-link--sm pc-tabular"
               >
                 {example}
               </button>
@@ -223,10 +204,10 @@ function GlobalSearchContent({
         id="pc-global-search-results"
         role="listbox"
         aria-label="Search results"
-        className="max-h-[46vh] overflow-y-auto divide-y divide-border-subtle"
+        className="gs__results"
       >
         {simulatedState === "loading" ? (
-          <div className="space-y-3 p-4" role="status" aria-live="polite" aria-label="Searching fixtures">
+          <div className="space-y-3 p-3" role="status" aria-live="polite" aria-label="Searching fixtures">
             {[0, 1, 2, 3].map((idx) => (
               <div key={idx} className="flex items-center gap-3">
                 <Skeleton className="h-5 w-5 shrink-0" />
@@ -257,7 +238,7 @@ function GlobalSearchContent({
                   setBoardOnly(false);
                   inputRef.current?.focus();
                 }}
-                className="h-9 rounded-[var(--radius-sm)] border border-border px-3 text-[13px] font-medium text-text hover:bg-hover cursor-pointer"
+                className="btn btn--outline btn--sm"
               >
                 Reset search &amp; filters
               </button>
@@ -277,43 +258,18 @@ function GlobalSearchContent({
                 tabIndex={-1}
                 onMouseEnter={() => setActiveIndex(idx)}
                 onClick={() => handleSelectItem(item)}
-                className={cn(
-                  "w-full flex items-center justify-between gap-3 px-4 py-3 text-left cursor-pointer transition-colors",
-                  highlighted ? "bg-hover" : "bg-surface hover:bg-hover",
-                )}
+                className="gx__opt gs__opt"
               >
-                <div className="flex items-start gap-3 min-w-0">
-                  <div className="mt-0.5">
-                    <KindIcon kind={item.kind} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[14px] font-semibold text-text truncate">
-                        {item.title}
-                      </span>
-                      {item.syllabusCode ? (
-                        <span className="pc-tabular rounded-[4px] border border-border bg-raised px-1.5 py-0.5 text-[11px] font-medium text-text-secondary">
-                          {item.syllabusCode}
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="mt-0.5 text-[12px] text-muted truncate">{item.subtitle}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <Badge tone={item.kind === "course" ? "secondary" : "neutral"}>
-                    {item.boardCode}
-                  </Badge>
-                  <ArrowRight
-                    className={cn(
-                      "h-4 w-4 transition-opacity",
-                      highlighted ? "text-accent-text opacity-100" : "text-muted opacity-40",
-                    )}
-                    strokeWidth={1.8}
-                    aria-hidden="true"
-                  />
-                </div>
+                <KindIcon kind={item.kind} />
+                <span className="min-w-0 flex-1">
+                  <span className="gs__opt-title">
+                    <span className="gx__opt-title">{item.title}</span>
+                    {item.syllabusCode ? <span className="tag pc-tabular">{item.syllabusCode}</span> : null}
+                  </span>
+                  <span className="gx__opt-sub">{item.subtitle}</span>
+                </span>
+                <span className="gx__opt-board">{item.boardCode}</span>
+                <ArrowRight className="gs__opt-go" width={16} height={16} strokeWidth={2} aria-hidden="true" />
               </button>
             );
           })
@@ -321,9 +277,9 @@ function GlobalSearchContent({
       </div>
 
       {/* Footer status & QA state controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-sidebar px-4 py-2 text-[12px] text-muted">
-        <div className="flex items-center gap-3">
-          <span className="hidden sm:inline">↑↓ Navigate · Enter Open · Esc Close</span>
+      <div className="gs__foot">
+        <div className="gs__foot-l">
+          <span className="gs__keys">↑↓ Navigate · Enter Open · Esc Close</span>
           {query.trim() ? (
             <Link
               href={routes.search(query, {
@@ -331,22 +287,21 @@ function GlobalSearchContent({
                 board: boardOnly ? boardSlug : undefined,
               })}
               onClick={onClose}
-              className="inline-flex min-h-8 items-center gap-1 font-semibold text-accent-text underline-offset-4 hover:underline"
+              className="link-arrow gs__all"
             >
               <span>See all results</span>
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.9} aria-hidden="true" />
+              <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
             </Link>
           ) : (
-            <span className="sm:hidden">Synthetic search preview</span>
+            <span className="gs__note">Sample data</span>
           )}
         </div>
         {SHOW_PROTOTYPE_QA_CONTROLS ? (
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] text-muted">Preview states:</span>
+          <div className="dir__qa gs__qa">
+            <span>Preview states:</span>
             <button
               type="button"
               onClick={triggerLoadingPreview}
-              className="underline underline-offset-2 hover:text-text cursor-pointer"
             >
               Loading
             </button>
@@ -356,7 +311,6 @@ function GlobalSearchContent({
               onClick={() =>
                 setSimulatedState((s) => (s === "error" ? "ready" : "error"))
               }
-              className="underline underline-offset-2 hover:text-text cursor-pointer"
             >
               {simulatedState === "error" ? "Restore" : "Error"}
             </button>
@@ -384,6 +338,7 @@ export function GlobalSearchModal({
       description="Search synthetic prototype fixtures by board, qualification, subject, syllabus code, paper ID, resource or course."
       hideHeader
       placement="center"
+      className="gs"
     >
       {open ? (
         <GlobalSearchContent

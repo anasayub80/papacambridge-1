@@ -4,6 +4,7 @@ import { SYNTHETIC_SEARCH_ITEMS, type SearchableItem } from "@/data/synthetic-ca
 import { routes } from "@/lib/routes";
 import {
   BookOpenText,
+  ChevronRight,
   FileText,
   GraduationCap,
   ListTree,
@@ -12,7 +13,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { ROW_ITEM, ROW_LINK, ROW_LIST, RowArrow } from "./rows";
 
 interface CategoryEntry {
   id: ResourceCategoryId;
@@ -119,17 +119,17 @@ export function getSubjectCategories(
 
 export function ResourceCategoryList({ entries }: { entries: readonly CategoryEntry[] }) {
   return (
-    <ul className={`${ROW_LIST} sm:grid-cols-2 sm:gap-x-10`}>
+    <ul className="cards cards--3">
       {entries.map(({ id, label, description, href, Icon }) => (
-        <li key={id} className={ROW_ITEM}>
-          <Link href={href} className={`${ROW_LINK} items-start py-5`}>
-            <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent-text" strokeWidth={1.75} aria-hidden="true" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-[16px] font-semibold text-text">{label}</span>
-              <span className="mt-1 block text-[14px] leading-relaxed text-muted">{description}</span>
+        <li key={id}>
+          <Link href={href} className="card-link card-link--res">
+            <span className="card-link__top">
+              <Icon className="card-link__ic" width={28} height={28} strokeWidth={1.7} aria-hidden="true" />
+              <ChevronRight className="card-link__go" width={20} height={20} strokeWidth={2} aria-hidden="true" />
             </span>
-            <span className="mt-1">
-              <RowArrow />
+            <span className="card-link__txt">
+              <span className="card-link__title">{label}</span>
+              <span className="card-link__desc">{description}</span>
             </span>
           </Link>
         </li>

@@ -1,22 +1,13 @@
 "use client";
 
-import { ROW_ITEM, ROW_LIST } from "@/components/discovery/rows";
 import { useBoard } from "@/context/board-provider";
 import { getBoardBySlug, isBoardSlug } from "@/data/boards";
 import type { SearchableItem } from "@/data/synthetic-catalog";
 import { SHOW_PROTOTYPE_QA_CONTROLS } from "@/lib/prototype-qa";
 import { routes } from "@/lib/routes";
 import { replaceSearchParams } from "@/lib/url-state";
-import {
-  Badge,
-  EmptyState,
-  ErrorState,
-  Skeleton,
-  buttonClasses,
-  cn,
-  useRadioGroup,
-} from "@papacambridge/ui";
-import { ArrowRight, Search, X } from "lucide-react";
+import { EmptyState, ErrorState, Skeleton, useRadioGroup } from "@papacambridge/ui";
+import { ArrowRight, ChevronRight, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId, useMemo, useRef, useState } from "react";
@@ -34,34 +25,20 @@ const RESULT_LIMIT = 40;
 
 function ResultRow({ item, onOpen }: { item: SearchableItem; onOpen: () => void }) {
   return (
-    <li className={ROW_ITEM}>
-      <Link
-        href={item.href}
-        onClick={onOpen}
-        className="group -mx-2 flex items-start gap-3 rounded-[var(--radius-sm)] px-2 py-3.5 transition-colors duration-[var(--motion-fast)] hover:bg-hover"
-      >
-        <span className="mt-0.5">
-          <KindIcon kind={item.kind} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="text-[15px] font-semibold leading-snug text-text">{item.title}</span>
+    <li>
+      <Link href={item.href} onClick={onOpen} className="row-link">
+        <KindIcon kind={item.kind} />
+        <span className="row-link__txt">
+          <span className="row-link__title">
+            <span>{item.title}</span>
             {item.syllabusCode && item.kind !== "paper" ? (
-              <span className="pc-tabular rounded-[4px] border border-border bg-raised px-1.5 py-0.5 text-[12px] font-medium text-text-secondary">
-                {item.syllabusCode}
-              </span>
+              <span className="tag pc-tabular">{item.syllabusCode}</span>
             ) : null}
           </span>
-          <span className="mt-0.5 block text-[13px] text-muted">{item.subtitle}</span>
+          <span className="row-link__sub">{item.subtitle}</span>
         </span>
-        <span className="flex shrink-0 items-center gap-2">
-          <Badge tone="neutral">{item.boardCode}</Badge>
-          <ArrowRight
-            className="h-4 w-4 text-muted transition-[color,transform] duration-[var(--motion-fast)] group-hover:translate-x-0.5 group-hover:text-accent-text"
-            strokeWidth={1.8}
-            aria-hidden="true"
-          />
-        </span>
+        <span className="row-link__board">{item.boardCode}</span>
+        <ChevronRight className="runs__go" width={20} height={20} strokeWidth={2} aria-hidden="true" />
       </Link>
     </li>
   );
@@ -139,16 +116,12 @@ export function SearchResults() {
 
   return (
     <section aria-label="Search results">
-      <form role="search" onSubmit={(event) => event.preventDefault()} className="max-w-[640px]">
-        <label htmlFor={inputId} className="mb-1.5 block text-[13px] font-medium text-text-secondary">
+      <form role="search" onSubmit={(event) => event.preventDefault()} className="pg__search-form srch__form">
+        <label htmlFor={inputId} className="pg__label">
           Search boards, subjects, codes, papers and courses
         </label>
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted"
-            strokeWidth={1.8}
-            aria-hidden="true"
-          />
+        <div className="field">
+          <Search width={20} height={20} strokeWidth={2} aria-hidden="true" />
           <input
             ref={inputRef}
             id={inputId}
@@ -159,28 +132,26 @@ export function SearchResults() {
             autoComplete="off"
             spellCheck={false}
             enterKeyHint="search"
-            className="h-12 w-full rounded-[var(--radius-md)] border border-border bg-surface pl-11 pr-12 text-[16px] text-text placeholder:text-muted transition-colors duration-[var(--motion-fast)] hover:border-border-strong focus-visible:border-border-strong [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
             <button
               type="button"
+              className="gx__clear"
               onClick={() => {
                 updateQuery("");
                 inputRef.current?.focus();
               }}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-[var(--radius-sm)] text-muted hover:bg-hover hover:text-text cursor-pointer"
             >
-              <X className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+              <X width={18} height={18} strokeWidth={2} aria-hidden="true" />
             </button>
           ) : null}
         </div>
       </form>
 
-      <div className="mt-4 flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
-        <div role="radiogroup" aria-label="Result type" className="flex flex-wrap gap-1.5">
+      <div className="srch__filters">
+        <div role="radiogroup" aria-label="Result type" className="srch__kinds">
           {FILTER_KINDS.map((item) => {
-            const selected = kind === item.id;
             const count = hasQuery ? countFor(item.id) : null;
             return (
               <button
@@ -188,45 +159,30 @@ export function SearchResults() {
                 type="button"
                 {...kindRadioProps(item.id)}
                 onClick={() => updateKind(item.id)}
-                className={cn(
-                  "inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-pill)] border px-3 text-[13px] font-medium cursor-pointer",
-                  "transition-[background-color,border-color,color] duration-[var(--motion-fast)] ease-[var(--ease)]",
-                  selected
-                    ? "border-accent bg-accent-soft text-accent-soft-ink shadow-[inset_0_0_0_1px_var(--accent)]"
-                    : "border-border bg-surface text-text-secondary hover:border-border-strong hover:bg-hover hover:text-text",
-                )}
+                className="pill-link"
               >
                 <span>{item.label}</span>
-                {count !== null ? (
-                  <span className={cn("pc-tabular text-[12px]", selected ? "opacity-80" : "text-muted")}>
-                    {count}
-                  </span>
-                ) : null}
+                {count !== null ? <span className="count">{count}</span> : null}
               </button>
             );
           })}
         </div>
-        <label className="inline-flex min-h-9 items-center gap-2 text-[13px] text-text-secondary cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={boardOnly}
-            onChange={(event) => updateBoardOnly(event.target.checked)}
-            className="h-4 w-4 accent-[var(--accent)]"
-          />
+        <label className="check">
+          <input type="checkbox" checked={boardOnly} onChange={(event) => updateBoardOnly(event.target.checked)} />
           <span>Only {filterBoardCode}</span>
         </label>
       </div>
 
-      <p aria-live="polite" className="pc-tabular mt-3 min-h-5 text-[13px] text-muted">
+      <p aria-live="polite" className="srch__status pc-tabular">
         {status}
       </p>
 
-      <div className="mt-1">
+      <div>
         {previewState === "loading" ? (
           <div role="status" aria-label="Searching">
-            <ul className={ROW_LIST}>
+            <ul className="rows">
               {[0, 1, 2, 3, 4].map((index) => (
-                <li key={index} className={cn(ROW_ITEM, "flex items-center gap-3 py-4")}>
+                <li key={index} className="row-link">
                   <Skeleton className="h-5 w-5 shrink-0" />
                   <div className="flex-1 space-y-2">
                     <Skeleton className="h-4 w-2/3" />
@@ -244,31 +200,21 @@ export function SearchResults() {
             onRetry={() => setPreviewState("ready")}
           />
         ) : !hasQuery ? (
-          <div className="py-6">
-            <p className="text-[15px] text-text-secondary">
+          <div className="srch__empty">
+            <p className="pg-sub">
               Search by subject name, syllabus or specification code, paper identifier or course.
             </p>
-            <p className="mt-5 text-[12px] font-semibold uppercase tracking-[0.06em] text-muted">
-              Try an example
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <p className="eyebrow srch__try">Try an example</p>
+            <div className="srch__examples">
               {QUICK_EXAMPLES.map((example) => (
-                <button
-                  key={example}
-                  type="button"
-                  onClick={() => updateQuery(example)}
-                  className="pc-tabular inline-flex h-9 items-center rounded-[var(--radius-sm)] border border-border bg-surface px-3 text-[13px] font-medium text-text-secondary hover:border-border-strong hover:bg-hover hover:text-text cursor-pointer transition-colors"
-                >
+                <button key={example} type="button" onClick={() => updateQuery(example)} className="pill-link pc-tabular">
                   {example}
                 </button>
               ))}
             </div>
-            <Link
-              href={routes.boards()}
-              className="mt-6 inline-flex min-h-10 items-center gap-1.5 text-[14px] font-semibold text-accent-text underline-offset-4 hover:underline"
-            >
+            <Link href={routes.boards()} className="link-arrow srch__browse">
               <span>Or browse by exam board</span>
-              <ArrowRight className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
+              <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
             </Link>
           </div>
         ) : shown.length === 0 ? (
@@ -280,7 +226,7 @@ export function SearchResults() {
                 : "Check the code or spelling, or browse subjects by exam board."
             }
             action={
-              <div className="flex flex-wrap justify-center gap-2">
+              <>
                 {filtersActive ? (
                   <button
                     type="button"
@@ -288,19 +234,19 @@ export function SearchResults() {
                       updateKind("all");
                       updateBoardOnly(false);
                     }}
-                    className={buttonClasses({ variant: "outline", size: "sm" })}
+                    className="btn btn--outline btn--sm"
                   >
                     Clear filters
                   </button>
                 ) : null}
-                <Link href={routes.boards()} className={buttonClasses({ variant: "ghost", size: "sm" })}>
+                <Link href={routes.boards()} className="btn btn--neutral btn--sm">
                   Browse exam boards
                 </Link>
-              </div>
+              </>
             }
           />
         ) : (
-          <ul aria-label="Results">
+          <ul aria-label="Results" className="rows">
             {shown.map((item) => (
               <ResultRow key={item.id} item={item} onOpen={() => setBoardSlug(item.boardSlug)} />
             ))}
@@ -309,7 +255,7 @@ export function SearchResults() {
       </div>
 
       {SHOW_PROTOTYPE_QA_CONTROLS ? (
-        <p className="mt-4 flex flex-wrap items-center gap-2 text-[12px] text-muted">
+        <p className="dir__qa">
           <span>Preview states:</span>
           <button
             type="button"

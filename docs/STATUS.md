@@ -1,20 +1,77 @@
 # Project status — single source of truth
 
-**Current stage:** **Phase 1A.2 (exam board and subject discovery UI) built locally 7 Dec 2026; awaiting owner visual approval** before past paper listings and the PDF workspace. Phase 1A.1, design-asset Phase A and the illustrations were committed and pushed to `main` at `028f8a6` on 7 Dec 2026 with owner approval; the homepage QA fix and Phase 1A.2 are committed and pushed on branch `phase-1a2-discovery-ui` (7 Dec 2026, owner approved), not merged into `main`. Approved sequence: public website UI/UX → approval → learner UI/UX → approval → admin UI → production engineering (see DEVELOPMENT_PLAN). No backend, auth, database, payments, AI, hosting or deployment exist.
+**Current stage:** **Complete UI/UX replacement through Phase 1A.2 committed on branch `phase-1a-ui-replacement` and pushed 8 Dec 2026 with owner authorization (not merged into `main`); awaiting explicit owner visual approval.** The owner rejected the previous UI on 8 Dec 2026 and made the Tickring landing page the visual template (UI_GUIDELINES v1.0). Phase 1A.3 has not started. Phase 1A.1, design-asset Phase A and the illustrations were committed and pushed to `main` at `028f8a6` on 7 Dec 2026 with owner approval; the homepage QA fix and Phase 1A.2 were committed as `edf3732` on branch `phase-1a2-discovery-ui` and fast-forwarded and pushed to `main` on 7 Dec 2026 with owner approval. Approved sequence: public website UI/UX → approval → learner UI/UX → approval → admin UI → production engineering (see DEVELOPMENT_PLAN). No backend, auth, database, payments, AI, hosting or deployment exist.
 
 | Workstream | State | Next action |
 |---|---|---|
 | Product direction | Confirmed; details open | See PRODUCT; open decisions in `docs/PHASE_0_DISCOVERY_PLAN.md` §7 |
 | Reference audit | Phase 0 complete 7 Dec 2026 (public pages only) | Authorized Papafy Pro / `premium.papacambridge.com` walkthrough if owner provides access |
 | Brand | Approved 7 Dec 2026: official supplied logo, red `#C41419`, navy `#14114D`, green `#005728`, `#FFFFFF` / `#000000` | Owner review of refined homepage & dark-mode logo plate |
-| UI guidelines | v0.3; token block synced to `packages/theme/src/tokens.css` 7 Dec 2026 (text pairs AA-verified; hairline borders below 3:1 documented) | Trim to ~16 KB at next doc pass (currently ~19 KB) |
-| Frontend workspace | `apps/web`, `packages/theme`, `packages/ui` (pnpm 11.25.0, Node 26) | Owner visual approval of Phase 1A.2 |
-| Phase 1A.2 (board & subject discovery) | Homepage QA done; board list, board hubs, subject directories, subject hubs, `/search` and persistent board switching built on synthetic fixtures for the 8 candidate boards | **Owner visual approval**, then past paper listings, resource pages and the PDF workspace |
-| Phase 1A.1 screens | Refined 7-part public homepage + `/preview/*` placeholders | Owner visual approval |
-| Design-asset refinement (`PapaCambridge-Design-Assets/`) | Owner approved concept 02 layout, 01 light palette, 02 dark palette, 03 on phones. Phase A + the pack's illustrations (prototype concept art) committed | Owner visual review; then Phase B (resources + courses), Phase C (Pro, footer, header) |
+| UI guidelines | v1.0 (8 Dec 2026): reference landing page is the visual template; tokens in `packages/theme/src/tokens.css` | Owner approval of the replacement |
+| Frontend workspace | `apps/web`, `packages/theme`, `packages/ui` (pnpm 11.25.0, Node 26) | Owner visual approval of the UI replacement |
+| UI replacement (through 1A.2) | Homepage, header, footer and every 1A.1/1A.2 page and state rebuilt on the reference design; functionality and all 47 tests kept | **Owner visual approval**; then merge into `main` (on approval) and Phase 1A.3 |
+| Phase 1A.2 (board & subject discovery) | Functionality unchanged; presentation replaced 8 Dec 2026 | Covered by the replacement approval |
+| Rejected UI v1 (Phase 1A.1 + 1A.2 design, design-asset Phase A, concept art) | Rejected by the owner 8 Dec 2026; archived locally (below) | None. Design-asset Phases B and C refined the rejected design, so treat them as superseded unless the owner says otherwise |
 | Production release | None | No deployment or migration |
 
-## Phase 1A.2 — board and subject discovery (7 Dec 2026, branch `phase-1a2-discovery-ui`)
+## UI replacement on the reference design (8 Dec 2026, branch `phase-1a-ui-replacement`)
+
+- **Archive of the rejected UI:** `/Users/bullbillion/Desktop/Codes/papacambridge-archives/papacambridge-ui-v1-rejected/` (local only; no remote branch, tag or push).
+  - It holds a git bundle of all refs (HEAD `edf3732`), the uncommitted patch, untracked files, a working-tree snapshot, 40 "before" screenshots, the before JS sizes and a SHA-256 manifest.
+  - Recovery was tested on 8 Dec 2026. The restore steps are in its `README.md`. `git show edf3732:<path>` also recovers any single file.
+- **Reference:** Tickring landing page, worktree `tickring-worktrees/vonka-landingpage`, branch `tickring`, commit `34c241e`. Only read; its git status stayed clean and the local server used for screenshots was stopped. Component mapping: UI_GUIDELINES §8.
+- **Isolation:** no reference code, backend, routes, copy, assets, legal text, analytics or identifiers were copied.
+  - Storage keys stay `pc_theme_preference`, `pc_selected_board` and `pc_recent_qualifications`; no cookies.
+  - Pages request only `localhost:3000`.
+  - A grep finds no reference or company names in `apps/web/src` (except the test's leakage regex) or in the built HTML and `.next/static`. The only matches in `.next` are the local checkout path in server-side build metadata.
+- **Changed:**
+  - New:
+    - `app/site.css` (page patterns)
+    - `components/header/{nav-data.ts,theme-toggle.tsx}`
+    - `components/home/{product-preview,resources-overview,study-packs-carousel,home-bands}.tsx`
+    - `components/reveal-observer.tsx`
+  - Rewritten: header, phone menu, board picker, cart, footer, hero, board discovery, all discovery and search components, every 1A.1/1A.2 page, 404, error boundary, preview placeholders, `globals.css`, `layout.tsx`, `packages/theme` tokens and `packages/ui` primitives.
+  - Removed: the concept-art component, the old course, Pro and resource sections, and `public/concept-art/*` (16 files; all in the archive and in git history).
+  - No dependencies added.
+- **Homepage:**
+  - hero with search combobox, Popular chips, the 8-board picker and level links
+  - five floating sample previews, each opening a keyboard- and touch-accessible lightbox
+  - study resources, the pinned study-packs carousel, jump row
+  - courses (past-paper solving and crash courses), Pro (fixed period, no price)
+  - closing board list and footer
+  - On phones the search and board picker come first and the previews follow.
+- **Checks:**
+  - `pnpm lint` (0 warnings), `pnpm typecheck` and `pnpm build` (231 pages) pass.
+  - `pnpm test` passes: 7 files, 47 tests, the same count as before. The homepage test was rewritten for the new sections; it still checks the h1, board radios, sample labelling, lightbox keyboard and focus return, and no reference-brand leakage. No other test was changed.
+- **Browser QA**, on a local production build:
+  - **Screenshots:** 56 under `qa/ui-replacement/after/`: home at 320/375/390/768/1024/1280/1440, plus boards, hub, directory, subject, search, 404 and placeholder at 375 and 1440, all in both themes. There are also 28 reference captures and 14 side-by-side fold sheets (`qa/ui-replacement/compare/`). The `qa/` folder is untracked.
+  - No horizontal overflow in any of the 56.
+  - **Verified with real clicks and keys:**
+    - lightbox focus, arrows, Escape, focus return and scroll unlock
+    - carousel pinning and buttons
+    - header drawers and Escape
+    - ⌘K search
+    - board switching persistence
+    - homepage → hub → directory → `?q=` refresh and back → subject
+    - phone menu
+    - theme persistence
+- **JS** (gzip, summed from the built HTML's script tags):
+
+  | Page | Before | After |
+  |---|---|---|
+  | Home | 240.2 KB | 246.0 KB (+5.8) |
+  | Boards | 235.6 KB | 236.3 KB |
+  | Hub | 236.9 KB | 237.6 KB |
+  | Directory | 237.7 KB | 238.2 KB |
+  | Subject | 234.6 KB | 235.6 KB |
+- **Known issues (P3, open):**
+  - In the phone menu the selected board has tint and weight but no check icon.
+  - The page is 4px wider than a 375px window while the phone menu is open.
+  - Full-page captures show an empty band where the pinned carousel sits; the reference shows the same. It is a capture artifact, not visible when scrolling.
+  - The headline, subtitle and Pro copy are drafts and need owner approval.
+- **Not verified:** real screen readers, Safari/Firefox, physical touch devices, Lighthouse, slow networks.
+
+## Phase 1A.2 — board and subject discovery (7 Dec 2026, `main` at `edf3732`)
 
 - **Routes (all statically generated except `/search`; 231 pages):**
   - `/boards`: the 8 candidate boards. After a board has been chosen it shows a "Your board" badge.
@@ -92,58 +149,13 @@
 - **Not verified:** real screen readers, Safari/Firefox, physical touch devices, Lighthouse, tablet screenshots (768 and 1024 were audited, not captured), and slow-network route changes.
 - **Preview:** `pnpm install`, then `pnpm dev` and open http://localhost:3000/boards. For a production build, run `pnpm build && pnpm start`. The dev server also shows "Preview states" controls.
 
-## Earlier verification (7 Dec 2026, local only)
+## Earlier verification (7 Dec 2026, rejected UI v1)
 
-- Phase 1A.2 homepage QA at 320/375/768/1024/1440, light and dark:
-  - Scripted checks: no overflow, no AA text-contrast failures on solid backgrounds, no unnamed controls, images without `alt` or duplicate ids, correct landmarks and headings, and a working skip link.
-  - **Fixed (P2):** the hero search field's only focus cue was a 1px border change (2.52:1). It now shows the 2px `--focus` ring on `:focus-visible`.
-  - **Open (P3):**
-    - Footer and inline text links, and the homepage "All {board} resources" and "Browse catalog" links, are 17–20px tall. They are likely covered by the WCAG 2.5.8 inline and spacing exceptions; check when restyling.
-    - The 375px homepage is 4,914px tall; compact it in design-asset Phase B.
-    - The selected board looks different on the homepage picker than in the drawer and header picker; align it in Phase C.
-    - The hero fades in over 360ms on every load.
-    - The mobile menu button lacks `aria-haspopup` and `aria-expanded`.
-    - Study-pack meta text wraps at 375px.
-- Design-asset Phase A:
-  - Centered two-line "Your exams. / Your preparation." hero, with the `--display-ink` token.
-  - The search stacks above a full-width button below 640px.
-  - The compact 8-board picker sits under the search (8 / 4×2 / 2 columns), with level shortcuts below.
-  - Keyboard: the picker is one Tab stop with Arrow/Home/End, ⌘K opens a single dialog, and Escape returns focus.
-- Illustrations: **prototype concept art, to be replaced before launch.**
-  - The art is AI-generated and 1× only, never shown above native width: 8 images in `apps/web/public/concept-art/` as AVIF plus WebP.
-  - Where it appears:
-    - the desktop hero (1024px and wider only)
-    - the course card strips
-    - the Pro laptop and pixel motif
-  - In dark mode it sits on dimmed plates (`--art-filter`).
-  - Markup is `<picture>`, not `next/image`. Only the active theme's AVIF is fetched.
-  - Not used:
-    - the student hero (rejected by the owner)
-    - the logo-redrawing emblems
-    - `sections/*` (baked copy)
-    - the pack's logo files
-    - the pack's icon SVGs (the site keeps Lucide)
-- Approval-pack fixes:
-  - The hero search is a combobox (`aria-activedescendant`): Up/Down, Enter, and Escape (which keeps the query).
-  - The cart reads "Open cart (1 item)".
-  - Tests: `hero-search-and-cart.test.tsx`.
-- Analysis fixes:
-  - No coverage, rights or Pro-inclusion claims.
-  - Site-wide `noindex`.
-  - Reviewer-only controls render only outside production.
-  - Board, theme and filter pickers share `useRadioGroup`.
-  - `packages/ui` is linted.
-  - Typeface tokens renamed to `--typeface-sans` / `--typeface-mono`.
-  - ⌘K opened two dialogs; `SearchProvider` now owns the shortcut (`search-shortcut.test.tsx`).
-  - `typecheck` runs `next typegen` first.
-- Homepage refinement cut page height by about 57%:
-
-  | Width | Before | After |
-  |---|---|---|
-  | 1440px | 7,265px | 3,069px |
-  | 375px | 13,373px | 5,844px |
-
-  Lighthouse desktop scored Accessibility, Best Practices and SEO 100, measured before `noindex` was added, so SEO now intentionally flags indexing as blocked.
+Its visual QA, concept-art notes and page heights describe the rejected design; the full text is in the archive snapshot (`snapshot/docs/STATUS.md`) and in git at `edf3732`. Behaviour from that work that the replacement keeps:
+- The hero search is a combobox (`aria-activedescendant`; Up/Down, Enter, Escape keeps the query), and the cart reads "Open cart (1 item)" (`hero-search-and-cart.test.tsx`).
+- ⌘K opens a single dialog owned by `SearchProvider` (`search-shortcut.test.tsx`). Board, theme and filter pickers share `useRadioGroup` (`radio-groups.test.tsx`).
+- Site-wide `noindex`. Reviewer-only controls render only outside production. No coverage, rights or Pro-inclusion claims. `packages/ui` is linted, and `typecheck` runs `next typegen` first.
+- Lighthouse (desktop, before `noindex`) scored 100 for Accessibility, Best Practices and SEO on the old design; it has not been re-run on the replacement.
 
 ## Open blockers / decisions
 
@@ -152,7 +164,7 @@ Launch boards and content rights; the real board, qualification and subject cata
 Design-asset pack, open with the owner:
 - The headline "Your exams. Your preparation." comes from the concepts and is not yet approved as final copy.
 - The pack's `brand/papacambridge-original.png` is not the approved logo: same shape, but 5,711 pixels differ in colour. Keep `apps/web/public/brand/papacambridge-logo.png`.
-- The artwork shown is AI-generated prototype concept art at 1× (course strips are 186–297px wide). Commission clean, licensed artwork at 2× before launch, and confirm whether the art-led desktop hero stays.
+- The AI-generated concept art was removed with the rejected UI. The replacement uses synthetic HTML sample previews; real product screenshots or licensed art are needed before launch.
 - The concepts' wording for Pro inclusions, coverage, durations, lesson counts and social links is not used. `pnpm-workspace.yaml` contains a pnpm-added `minimumReleaseAgeExclude` entry for `@fontsource-variable/plus-jakarta-sans@5.3.1` (published 2026-12-06 13:29 UTC); drop it once that version clears pnpm's release-age window. A production fixture guard, CI and browser E2E/visual/a11y automation are Phase 2 items (DEVELOPMENT_PLAN).
 
 ## Releases and rollback

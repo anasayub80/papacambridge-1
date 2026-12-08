@@ -79,19 +79,19 @@ export default async function SubjectPage({
         title={subject.name}
       >
         {facts.length > 0 ? (
-          <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+          <dl className="facts pg__facts">
             {facts.map((fact) => (
               <div key={fact.label}>
-                <dt className="text-[12px] font-medium text-muted">{fact.label}</dt>
-                <dd className="pc-tabular mt-0.5 text-[16px] font-semibold text-text">{fact.value}</dd>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
               </div>
             ))}
           </dl>
         ) : null}
       </PageIntro>
 
-      <section aria-labelledby="resources-heading">
-        <h2 id="resources-heading" className="mb-3 text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-text">
+      <section className="pg__block" aria-labelledby="resources-heading">
+        <h2 id="resources-heading" className="pg-h2">
           Study resources
         </h2>
         <ResourceCategoryList entries={categories} />
@@ -99,10 +99,10 @@ export default async function SubjectPage({
 
       <Link
         href={routes.qualification(board.slug, qualification.slug)}
-        className="mt-6 inline-flex min-h-11 items-center gap-2 text-[14px] font-medium text-text-secondary hover:text-text"
+        className="pg__back"
       >
-        <ArrowLeft className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-        <span className="underline underline-offset-4 decoration-border-strong">
+        <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
+        <span>
           All {board.code} {qualification.name} subjects
         </span>
       </Link>
