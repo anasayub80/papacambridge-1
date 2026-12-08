@@ -3,6 +3,7 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import type { ReactElement, ReactNode } from "react";
 import { cn } from "./cn";
+import { useOverlayContainer } from "./overlay-container";
 
 export interface NavPopoverProps {
   open?: boolean;
@@ -27,10 +28,11 @@ export function NavPopover({
   className,
   children,
 }: NavPopoverProps) {
+  const container = useOverlayContainer();
   return (
     <BasePopover.Root open={open} onOpenChange={onOpenChange}>
       <BasePopover.Trigger render={trigger} />
-      <BasePopover.Portal>
+      <BasePopover.Portal container={container}>
         <BasePopover.Positioner
           align={align}
           sideOffset={sideOffset}

@@ -13,7 +13,7 @@ import { initialPanes, PaperWorkspace, workspaceDocs } from "@/components/worksp
 import { nextZoomStep, pageTops, resolveScale } from "@/components/workspace/pdf-viewer";
 import { SplitDivider } from "@/components/workspace/split-divider";
 import { findPastPaperItem, getPastPapers, getSubjectsWithPastPapers } from "@/data/past-papers";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -285,6 +285,37 @@ describe("paper workspace", () => {
     renderWorkspace({ itemSlug: paper!.slug, initialDoc: "ms" });
     expect(screen.getByText("No mark scheme for this paper")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Open the question paper" })).toBeInTheDocument();
+  });
+
+  it("opens its menu and dialogs inside the reader while the reader is in full screen", async () => {
+    annotationStore.add(KEY, stroke("fs", [0, 0, 10, 10]));
+    const { container } = renderWorkspace();
+    const root = container.querySelector<HTMLElement>(".ws")!;
+    // jsdom has no Fullscreen API: stand in for the browser putting the reader in full screen. The
+    // browser then shows only that element, so overlays portalled to <body> would be out of sight.
+    const setFullscreen = (element: HTMLElement | null) => {
+      Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => element });
+      act(() => {
+        document.dispatchEvent(new Event("fullscreenchange"));
+      });
+    };
+    setFullscreen(root);
+    try {
+      expect(root).toHaveAttribute("data-fullscreen");
+      fireEvent.click(screen.getByRole("button", { name: "More options" }));
+      const menu = await screen.findByRole("menu");
+      expect(root).toContainElement(menu);
+      fireEvent.keyDown(menu, { key: "Escape" });
+      await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+
+      fireEvent.click(screen.getByRole("button", { name: "Annotate" }));
+      const toolbar = screen.getByRole("toolbar", { name: "Annotation tools" });
+      fireEvent.click(within(toolbar).getByRole("button", { name: "Clear annotations on question paper" }));
+      const dialog = await screen.findByRole("dialog", { name: "Clear annotations?" });
+      expect(root).toContainElement(dialog);
+    } finally {
+      setFullscreen(null);
+    }
   });
 
   it("opens the annotation tools and confirms before clearing", async () => {

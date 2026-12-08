@@ -28,12 +28,16 @@ export function usePdfDocument(src: string | null): PdfDocumentState & { retry: 
   useEffect(() => {
     if (!src) return;
     let cancelled = false;
+    // PDF.js can report download progress after the document has opened. Once it has, progress
+    // never puts the pane back into "Loading" (that left a loaded document stuck at "100%").
+    let settled = false;
     const setState = (value: PdfDocumentState) => setEntry({ key, value });
     const opened = openPdf(src, (progress) => {
-      if (!cancelled) setState({ status: "loading", progress });
+      if (!cancelled && !settled) setState({ status: "loading", progress });
     });
     opened.promise
       .then(async (doc) => {
+        settled = true;
         const pages = await Promise.all(
           Array.from({ length: doc.numPages }, async (_, index) => {
             const page = await doc.getPage(index + 1);
@@ -44,6 +48,7 @@ export function usePdfDocument(src: string | null): PdfDocumentState & { retry: 
         if (!cancelled) setState({ status: "ready", doc, pages });
       })
       .catch((error: unknown) => {
+        settled = true;
         if (cancelled) return;
         const message = error instanceof Error && error.message ? error.message : "The document could not be loaded.";
         setState({ status: "error", message });

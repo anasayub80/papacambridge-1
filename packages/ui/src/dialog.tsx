@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { IconButton } from "./button";
 import { cn } from "./cn";
+import { useOverlayContainer } from "./overlay-container";
 
 export interface ModalDialogProps {
   open: boolean;
@@ -21,7 +22,8 @@ export interface ModalDialogProps {
 /**
  * Accessible Dialog / Drawer wrapping @base-ui/react/dialog.
  * Uses solid surface + functional scrim (zero glassmorphism / backdrop-filter),
- * Escape handling, focus trapping, and focus return.
+ * Escape handling, focus trapping, and focus return. Opens inside the full-screen element when
+ * there is one.
  */
 export function ModalDialog({
   open,
@@ -33,9 +35,10 @@ export function ModalDialog({
   className,
   children,
 }: ModalDialogProps) {
+  const container = useOverlayContainer();
   return (
     <BaseDialog.Root open={open} onOpenChange={onOpenChange}>
-      <BaseDialog.Portal>
+      <BaseDialog.Portal container={container}>
         <BaseDialog.Backdrop
           className={cn(
             "fixed inset-0 z-[140] bg-[var(--scrim)]",

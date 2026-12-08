@@ -4,6 +4,7 @@ import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { Check } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import { cn } from "./cn";
+import { useOverlayContainer } from "./overlay-container";
 
 export interface MenuProps {
   trigger: ReactElement;
@@ -18,13 +19,15 @@ const ITEM =
 
 /**
  * Overflow / action menu wrapping @base-ui/react/menu: roving focus, typeahead, Escape and
- * outside-click dismissal, focus return. Solid neutral surface, same as NavPopover.
+ * outside-click dismissal, focus return. Solid neutral surface, same as NavPopover. Opens inside
+ * the full-screen element when there is one.
  */
 export function Menu({ trigger, align = "end", side = "bottom", className, children }: MenuProps) {
+  const container = useOverlayContainer();
   return (
     <BaseMenu.Root>
       <BaseMenu.Trigger render={trigger} />
-      <BaseMenu.Portal>
+      <BaseMenu.Portal container={container}>
         <BaseMenu.Positioner align={align} side={side} sideOffset={8} collisionPadding={12} className="z-[160]">
           <BaseMenu.Popup
             className={cn(

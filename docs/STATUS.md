@@ -71,6 +71,11 @@ Owner brief "Phase 1A.3", relayed by the coordinating session: build it while th
   - **Screenshots:** `qa/phase-1a3/` (88 + `qa-report.json`, re-run with the index). The listing, reader and split view at 320/375/390/768/1024/1280/1440 in both themes, plus states (More filters, empty, annotate, find, mark scheme, grade thresholds, menu, AQA and SQA terms, unavailable mark scheme) at 375 and 1280, and the index (20–22: overlay at 375 and 768, AQA split at 1280, SQA at 1440).
   - **Matrix results:** no overflow, no external requests, no app errors.
   - **In-app browser:** drawing, eraser, notes, find, split, the phone dock, Back to the filtered listing at its scroll position, ⌘K identifier → reader, and a styled reader after client-side navigation in production.
+- **Fixed after `8e9c4c1` (8 Dec 2026, on `main`):**
+  - In full screen the ⋯ menu (and dialogs) opened out of sight. Menus, popovers and dialogs now open inside the full-screen element (`packages/ui` `useOverlayContainer`).
+  - A pane could stay on "Loading … 100%": PDF.js reports progress after the document opens, which reset it to loading.
+  - Switching papers in split view often showed "didn't load": closing one document tore down the PDF.js worker shared by all. Each document now gets the shared worker without owning it.
+  - Regression tests were added for all three. Checked in Chrome with stress runs; real full screen was simulated with the top layer, because headless Chrome refuses it.
 - **Not verified:** Safari/iOS, Firefox, real phones and notches, on-screen keyboards, real stylus and palm rejection, screen readers, 200% zoom, Lighthouse, slow networks, large real PDFs.
 - **Open:**
   - At 320px the split-pane picker truncates ("Questio…").
