@@ -38,7 +38,7 @@ export type Annotation = StrokeAnnotation | NoteAnnotation;
 type Op =
   | { type: "add"; items: Annotation[] }
   | { type: "remove"; items: Annotation[]; gesture?: string }
-  | { type: "update"; before: Annotation; after: Annotation };
+  | { type: "update"; before: Annotation; after: Annotation; gesture?: string };
 
 export type SaveStatus = "empty" | "draft" | "saved" | "error";
 
@@ -181,6 +181,15 @@ function commit(key: string, op: Op) {
     last.items[0] = op.after;
   } else if (op.type === "remove" && op.gesture && last?.type === "remove" && last.gesture === op.gesture) {
     last.items.push(...op.items);
+  } else if (
+    op.type === "update" &&
+    op.gesture &&
+    last?.type === "update" &&
+    last.gesture === op.gesture &&
+    last.after.id === op.after.id
+  ) {
+    // Moving a note with the arrow keys is one step to undo, however many presses it took.
+    last.after = op.after;
   } else {
     entry.undo.push(op);
     if (entry.undo.length > MAX_HISTORY) entry.undo.shift();
@@ -199,11 +208,17 @@ export const annotationStore = {
     return () => set.delete(listener);
   },
   add: (key: string, item: Annotation) => commit(key, { type: "add", items: [item] }),
+  /** Several items that undo together, e.g. a highlight across lines. */
+  addAll: (key: string, items: Annotation[]) => {
+    if (items.length) commit(key, { type: "add", items });
+  },
   /** Items removed in one eraser gesture undo together. */
   remove: (key: string, items: Annotation[], gesture?: string) => {
     if (items.length) commit(key, { type: "remove", items, gesture });
   },
-  update: (key: string, before: Annotation, after: Annotation) => commit(key, { type: "update", before, after }),
+  /** Updates with the same `gesture` (one run of key presses) undo together. */
+  update: (key: string, before: Annotation, after: Annotation, gesture?: string) =>
+    commit(key, { type: "update", before, after, gesture }),
   /** Drops a just-created item (an empty note) together with its history entry. */
   discardNew(key: string, id: string) {
     const entry = entryFor(key);

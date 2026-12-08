@@ -34,7 +34,7 @@
 .btn--primary svg { transition: transform .25s var(--ease); }
 .btn--primary:hover svg { transform: translateX(3px); }
 .btn--outline { background: var(--card); border-color: var(--line); color: var(--accent-text); }
-.btn--outline:hover { background: var(--accent-tint); border-color: var(--accent-tint-2); }
+.btn--outline:hover { background: var(--accent-tint); border-color: var(--accent-tint-2); color: var(--accent-deep-text); }
 .btn--neutral { background: var(--card); border-color: var(--line); color: var(--text); }
 .btn--neutral:hover { background: var(--gray-50); }
 .icon-btn { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--text-2); border: 1px solid var(--line); background: var(--card); cursor: pointer; position: relative; transition: background .2s, border-color .2s, color .2s; }
@@ -115,7 +115,7 @@
 .bpanel__sub { font-size: 13px; line-height: 18px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bpanel__foot { margin-top: 6px; padding: 6px 4px 2px; border-top: 1px solid var(--line-2); }
 .bpanel__foot a { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; font-size: 15px; font-weight: 500; color: var(--accent-text); }
-.bpanel__foot a:hover { background: var(--accent-tint); }
+.bpanel__foot a:hover { background: var(--accent-tint); color: var(--accent-deep-text); }
 
 /* Floating surfaces (menus, popovers, dialogs): solid edge + plain shadow */
 .float-surface { border-radius: 20px; border: 1px solid var(--line-2); background: var(--card); color: var(--text); box-shadow: var(--float-shadow); }

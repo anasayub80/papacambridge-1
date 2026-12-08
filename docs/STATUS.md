@@ -6,7 +6,7 @@
 |---|---|---|
 | Product direction | Confirmed; details open | See PRODUCT; open decisions in `docs/PHASE_0_DISCOVERY_PLAN.md` §7 |
 | Reference audit | Phase 0 complete 7 Dec 2026 (public pages only) | Authorized Papafy Pro / `premium.papacambridge.com` walkthrough if owner provides access |
-| Brand | Approved 7 Dec 2026: official supplied logo, red `#C41419`, navy `#14114D`, green `#005728`, `#FFFFFF` / `#000000` | Owner review of refined homepage & white dark-mode logo |
+| Brand | Approved 7 Dec 2026: official supplied logo, red `#C41419`, navy `#14114D`, green `#005728`, `#FFFFFF` / `#000000`. Site accent: the reference's blue (owner, 8 Dec 2026); the logo keeps its red | Owner review of refined homepage & white dark-mode logo |
 | UI guidelines | v1.1 (8 Dec 2026): reference landing page is the visual template, with the refinements below; tokens in `packages/theme/src/tokens.css` | Owner approval of the refined homepage |
 | Frontend workspace | `apps/web`, `packages/theme`, `packages/ui` (pnpm 11.25.0, Node 26); `pdfjs-dist` added for 1A.3 | Owner review of 1A.3 |
 | UI replacement (through 1A.2) | Rebuilt on the reference design (`a858715`), then refined 8 Dec 2026 (on `main`): asset-pack artwork, course row and course cards, blank-space and header fixes | Owner visual approval (homepage pending) |
@@ -50,7 +50,7 @@ Owner brief "Phase 1A.3", relayed by the coordinating session: build it while th
 - **Annotations:** pen, highlighter, eraser and text notes (5 colours, 3 widths), undo/redo (⌘Z, ⌘⇧Z), clear with confirmation, and a save status.
   - **Storage (prototype default):** stored in PDF points per page in `sessionStorage` (`pc_annotations_v1:<board>/<qualification>/<subject>/<item>/<doc>`). They survive refresh and Back in the same tab, and go when the tab closes; undo history is memory only. Saving to an account needs Phase 3–4.
   - **Behaviour:** the PDF is never modified, and touch scrolls unless a drawing tool is on.
-- **Theme:** the reader chrome follows System/Light/Dark, while pages and ink never change (`--pdf-*` and `--annot-*` tokens).
+- **Theme:** the reader chrome follows System/Light/Dark, and pages follow it unless More options → Pages keeps them light or dark (`pc_reader_pages`). Stored ink never changes; dark pages show it lightened.
 - **Dependency:** `pdfjs-dist` 6.5.438 (Mozilla, Apache-2.0), the Phase 0 choice: Node ≥ 22.13 (we run 26.13), no React peer, a module worker under Next 16.5 Turbopack. Only the reader loads it (134 KB gzip plus a worker); the Node-only `@napi-rs/canvas` is skipped (`ignoredOptionalDependencies`).
 - **Shared code:**
   - `packages/ui` gains Base UI `Menu` primitives under the `@papacambridge/ui/menu` subpath, so other pages don't ship them.
@@ -76,12 +76,23 @@ Owner brief "Phase 1A.3", relayed by the coordinating session: build it while th
   - A pane could stay on "Loading … 100%": PDF.js reports progress after the document opens, which reset it to loading.
   - Switching papers in split view often showed "didn't load": closing one document tore down the PDF.js worker shared by all. Each document now gets the shared worker without owning it.
   - Regression tests were added for all three. Checked in Chrome with stress runs; real full screen was simulated with the top layer, because headless Chrome refuses it.
+- **Fixed after `736498c` (8 Dec 2026, on `main`):**
+  - **Pane names:** a pane shows the full document name while it fits beside the controls, else the short one (QP, MS, MI). This is measured, because names differ by board.
+  - **Phone toolbar:** when the tools overflow, previous and next buttons show and are disabled at each end. A focused tool scrolls fully into view.
+  - **Keyboard annotation:**
+    - With the note tool, Add note puts a note in view and opens it.
+    - Notes move with the arrow keys (one undo step per run), and Delete removes them.
+    - Escape returns focus to the note.
+    - While annotating, find offers Highlight this match.
+  - **Note text:** at least 13px.
+  - **Find in split view:** activating the other pane no longer reopens find there.
+  - **Default zoom (owner request):** Fit width. Pages fill each pane with an 8px margin (95–99% of the pane at 320–2300px). Automatic, which stopped at 125%, was removed.
+  - **Dark pages (owner request):** the dark theme shows dark pages and the light theme light ones. More options → Pages chooses Match theme, Light or Dark. The PDF is inverted with its hues kept, and ink is lightened on dark pages only.
+  - **Checks:** lint, typecheck, 141 tests and the build pass. Checked in Chrome at 320–1440px (and 2300px) in both themes, with no page overflow. The keyboard flows were run in the in-app browser.
 - **Not verified:** Safari/iOS, Firefox, real phones and notches, on-screen keyboards, real stylus and palm rejection, screen readers, 200% zoom, Lighthouse, slow networks, large real PDFs.
 - **Open:**
-  - At 320px the split-pane picker truncates ("Questio…").
-  - The phone annotation toolbar scrolls sideways with no visible hint.
-  - Notes are at least 11px.
-  - Pen, highlighter and eraser need a pointer, and no keyboard path places a note.
+  - Freehand pen, highlighter and eraser still need a pointer. The keyboard routes are notes, Highlight this match, Undo and Clear.
+  - Fit width makes pages very large on wide single panes (334% at 2300px); the owner may want a cap.
   - The optional Pro chat mockup was not built.
   - There is no AI, grading, calculators or MCQ.
 
@@ -90,7 +101,7 @@ Owner brief "Phase 1A.3", relayed by the coordinating session: build it while th
 Owner request.
 - **Book illustration removed:** the hero tile is the "Study resources" sample preview again (5 sample tiles, no artwork), and the Mathematics 9709 course uses the maths strip. The `studyBooks` art and its 4 files were removed (recoverable from git). With 3 strips for 7 courses, a strip repeats every third card, so a 4-card desktop view shows one repeat.
 - **Logo:** the official text logo (`BRAND_MANIFEST.wordmark`, 632×120 PNG, 8.9 KB, from `Papacambridge-logos/New Logo.png`) replaces the typed name in the header, phone menu, footer and sample previews. Dark mode uses the owner's white transparent logo (`wordmarkDark`, 623×120 PNG, 8.2 KB, from `website-logo-wite-transparent-background.webp`), with no plate. The 1180px header collapse still clears (nav 23px from its neighbours at 1281px).
-- **Font and colour:** code, kbd, form controls and `font-mono` use Plus Jakarta Sans; global red `accent-color` and tap highlight. A render audit in both themes found no Tickring blue; brand navy remains in selected states and labels.
+- **Font and colour:** code, kbd, form controls and `font-mono` use Plus Jakarta Sans. The accent request was first applied the wrong way round (red kept); since 8 Dec 2026 the accent is the reference's blue, `#0070f3` light and `#38a3ff` dark with dark button text. The global `accent-color` and tap highlight follow it. The logo keeps its red; navy remains in selected states and labels.
 - **Checks:** lint, typecheck, 118 tests and the production build pass with 1A.3 (no reference-brand names in `.next`). Screenshots: `qa/ui-refinements/no-books/` and `dark-logo/` (untracked).
 
 ## Homepage refinements and course cards (8 Dec 2026, `main` at `34cc73e`)

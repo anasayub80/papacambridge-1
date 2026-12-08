@@ -68,7 +68,7 @@
     scroll-padding-top: 24px;
     scroll-behavior: smooth;
     background: var(--bg);
-    /* Brand red, never the browser's default blue: native checkboxes, radios, ranges and progress,
+    /* The theme accent, not the browser default: native checkboxes, radios, ranges and progress,
        and the tap flash on phones. */
     accent-color: var(--accent);
     -webkit-tap-highlight-color: color-mix(in srgb, var(--accent) 14%, transparent);

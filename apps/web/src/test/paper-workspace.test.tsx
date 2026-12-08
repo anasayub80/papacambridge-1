@@ -10,6 +10,7 @@ import {
 } from "@/components/workspace/annotations/store";
 import { buildPageText, findMatches, spanHighlights } from "@/components/workspace/find";
 import { initialPanes, PaperWorkspace, workspaceDocs } from "@/components/workspace/paper-workspace";
+import { PAGE_TONE_STORAGE_KEY, resetPageTone } from "@/components/workspace/page-tone";
 import { nextZoomStep, pageTops, resolveScale } from "@/components/workspace/pdf-viewer";
 import { SplitDivider } from "@/components/workspace/split-divider";
 import { findPastPaperItem, getPastPapers, getSubjectsWithPastPapers } from "@/data/past-papers";
@@ -45,6 +46,7 @@ const stroke = (id: string, points: number[], page = 0): StrokeAnnotation => ({
 
 beforeEach(() => {
   annotationStore.reset();
+  resetPageTone();
   window.sessionStorage.clear();
   window.history.replaceState(null, "", "/boards/caie/igcse/mathematics-0580/past-papers/2025-mj-42");
 });
@@ -162,17 +164,18 @@ describe("viewer geometry", () => {
   ];
 
   it("fits width, fits page and clamps custom zoom", () => {
-    expect(resolveScale({ mode: "fit-width" }, pages, 624, 400)).toBeCloseTo(1);
-    expect(resolveScale({ mode: "auto" }, pages, 1224, 400)).toBe(1.25);
-    expect(resolveScale({ mode: "auto" }, pages, 324, 400)).toBeCloseTo(0.5);
-    expect(resolveScale({ mode: "fit-page" }, pages, 624, 424)).toBeCloseTo(0.5);
+    // Fit width (the default) fills the pane on wide screens too, leaving only an 8px margin.
+    expect(resolveScale({ mode: "fit-width" }, pages, 616, 400)).toBeCloseTo(1);
+    expect(resolveScale({ mode: "fit-width" }, pages, 1216, 400)).toBeCloseTo(2);
+    expect(resolveScale({ mode: "fit-width" }, pages, 316, 400)).toBeCloseTo(0.5);
+    expect(resolveScale({ mode: "fit-page" }, pages, 616, 416)).toBeCloseTo(0.5);
     expect(resolveScale({ mode: "custom", scale: 9 }, pages, 624, 400)).toBe(4);
     expect(nextZoomStep(1, 1)).toBe(1.25);
     expect(nextZoomStep(1.1, -1)).toBe(1);
   });
 
   it("lays pages out top to bottom", () => {
-    expect(pageTops(pages, 1)).toEqual({ tops: [12, 824], height: 1636 });
+    expect(pageTops(pages, 1)).toEqual({ tops: [8, 816], height: 1624 });
   });
 });
 
@@ -210,6 +213,56 @@ describe("route stylesheet", () => {
     expect(order).toBeGreaterThan(-1);
     expect(order).toBeLessThan(css.indexOf("@layer components {"));
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+  });
+});
+
+describe("page tone", () => {
+  const pages = (container: HTMLElement) => container.querySelector(".ws")!.getAttribute("data-pages");
+  const openPagesChoice = async () => {
+    fireEvent.click(screen.getByRole("button", { name: "More options" }));
+    return within(await screen.findByRole("group", { name: "Pages" }));
+  };
+
+  it("shows dark pages in the dark theme and light pages in the light theme by default", () => {
+    window.localStorage.setItem("pc_theme_preference", "dark");
+    const dark = renderWorkspace();
+    expect(pages(dark.container)).toBe("dark");
+    dark.unmount();
+
+    window.localStorage.setItem("pc_theme_preference", "light");
+    const light = renderWorkspace();
+    expect(pages(light.container)).toBe("light");
+  });
+
+  it("lets the reader keep pages light or dark whatever the theme, and go back to matching it", async () => {
+    window.localStorage.setItem("pc_theme_preference", "dark");
+    const { container } = renderWorkspace();
+    const group = await openPagesChoice();
+    expect(group.getByRole("menuitemradio", { name: "Match theme" })).toHaveAttribute("aria-checked", "true");
+
+    fireEvent.click(group.getByRole("menuitemradio", { name: "Light" }));
+    expect(pages(container)).toBe("light");
+    expect(window.localStorage.getItem(PAGE_TONE_STORAGE_KEY)).toBe("light");
+    // The site theme is untouched.
+    expect(window.localStorage.getItem("pc_theme_preference")).toBe("dark");
+
+    fireEvent.click(group.getByRole("menuitemradio", { name: "Match theme" }));
+    expect(pages(container)).toBe("dark");
+    expect(window.localStorage.getItem(PAGE_TONE_STORAGE_KEY)).toBeNull();
+  });
+
+  it("keeps a stored choice of dark pages in the light theme", () => {
+    window.localStorage.setItem("pc_theme_preference", "light");
+    window.localStorage.setItem(PAGE_TONE_STORAGE_KEY, "dark");
+    const { container } = renderWorkspace();
+    expect(pages(container)).toBe("dark");
+  });
+
+  it("ignores an unknown stored value", () => {
+    window.localStorage.setItem("pc_theme_preference", "light");
+    window.localStorage.setItem(PAGE_TONE_STORAGE_KEY, "sepia");
+    const { container } = renderWorkspace();
+    expect(pages(container)).toBe("light");
   });
 });
 

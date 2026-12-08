@@ -151,18 +151,47 @@
   .ws-switch__opt[data-off] > span:not(.sr-only) { text-decoration: line-through; text-decoration-thickness: 1px; }
   .ws-switch__short { display: none; }
 
-  /* ---------- Annotation toolbar ---------- */
-  .ws-annot {
+  /* ---------- Annotation toolbar ----------
+     Scrolls sideways when narrow; previous/next buttons (44px) show only while it overflows and
+     are disabled at each end, as for carousels. */
+  .ws-annot-row {
     display: flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 52px;
-    padding: 6px max(16px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left));
-    overflow-x: auto;
+    align-items: stretch;
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
     border-bottom: 1px solid var(--line-2);
     background: var(--bg);
+  }
+  .ws-annot {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 6px 16px;
+    overflow-x: auto;
     scrollbar-width: none;
   }
+  .ws-annot::-webkit-scrollbar { display: none; }
+  .ws-annot__more {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    border: 0;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: background-color .2s, color .2s;
+  }
+  .ws-annot__more:first-child { border-right: 1px solid var(--line-2); }
+  .ws-annot__more:last-child { border-left: 1px solid var(--line-2); }
+  .ws-annot__more:hover:not([aria-disabled="true"]) { background: var(--gray-100); }
+  .ws-annot__more[aria-disabled="true"] { color: var(--disabled-text); cursor: default; }
+  .ws-annot-row[data-scrollable] .ws-annot { padding-left: 8px; padding-right: 8px; }
+  .ws-annot__slot { justify-content: center; min-width: 124px; }
+  .ws-annot__add { flex: 1 1 auto; padding: 0 12px; }
+  .ws-annot__add:disabled { background: var(--card); color: var(--disabled-text); cursor: default; }
   .ws-annot__group { display: flex; flex: none; align-items: center; gap: 2px; }
   .ws-annot__group[data-muted] { opacity: .55; }
   .ws-annot__sep { flex: none; width: 1px; height: 24px; margin: 0 4px; background: var(--line); }
@@ -302,8 +331,14 @@
     background: var(--bg);
   }
   .ws[data-view="split"] .ws-pane[data-active] .ws-bar { box-shadow: inset 0 -2px 0 var(--accent); }
-  .ws-bar__lead { display: flex; align-items: center; min-width: 0; }
-  .ws-bar__title { overflow: hidden; color: var(--text); font-size: 14px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+  /* The lead takes the room the tools leave, so a label can measure what fits (FitLabel). */
+  .ws-bar__lead { display: flex; flex: 1 1 0; align-items: center; min-width: 0; }
+  .ws-bar__title { color: var(--text); font-size: 14px; font-weight: 600; }
+  .ws-fit { position: relative; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ws-fit__short { display: none; }
+  .ws-fit[data-compact] .ws-fit__short { display: inline; }
+  .ws-fit[data-compact] .ws-fit__long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ws-fit__measure { position: absolute; top: 0; left: 0; visibility: hidden; white-space: nowrap; pointer-events: none; }
   .ws-bar__tools { display: flex; flex: none; align-items: center; gap: 4px; }
   .ws-pages, .ws-zoom { display: flex; align-items: center; gap: 2px; }
   .ws-pages__input {
@@ -334,7 +369,7 @@
   }
   .ws-zsel { min-width: 64px; font-variant-numeric: tabular-nums; }
   .ws-picker { max-width: 100%; min-width: 0; padding-right: 28px; font-weight: 600; }
-  .ws-picker > span { overflow: hidden; text-overflow: ellipsis; }
+
   .ws-picker::after {
     content: "";
     position: absolute;
@@ -436,7 +471,7 @@
   }
   .pdf-view:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   /* Keep padding and gap in step with PAD and GAP in pdf-viewer.tsx. */
-  .pdf-view__pages { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px; box-sizing: border-box; }
+  .pdf-view__pages { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px; box-sizing: border-box; }
   .pdf-page {
     --total-scale-factor: calc(var(--scale-factor) * var(--user-unit, 1));
     --scale-round-x: 1px;
@@ -449,6 +484,22 @@
   }
   .pdf-page__canvas, .pdf-page__canvas canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
   .pdf-view[data-dimmed] .pdf-page__canvas { filter: brightness(.8); }
+  /* Dark pages (the default in the dark theme, or chosen under More options → Pages): the PDF is
+     drawn inverted with its hues kept (white becomes a dark grey sheet, black a light grey). Ink is
+     lightened to match inside the pages only, so the toolbar swatches keep their true colours. */
+  .ws[data-pages="dark"] .pdf-view,
+  .ws[data-pages="dark"] .ws-loading {
+    --pdf-paper: var(--pdf-dark-paper);
+    --annot-red: var(--annot-dark-red);
+    --annot-blue: var(--annot-dark-blue);
+    --annot-green: var(--annot-dark-green);
+    --annot-black: var(--annot-dark-black);
+    --annot-yellow: var(--annot-dark-yellow);
+    --annot-note-bg: var(--annot-dark-note-bg);
+    --annot-note-ink: var(--annot-dark-note-ink);
+  }
+  .ws[data-pages="dark"] .pdf-page__canvas canvas { filter: invert(.88) hue-rotate(180deg); }
+  .ws[data-pages="dark"] .annot__stroke--highlighter { opacity: .5; mix-blend-mode: screen; }
   .pdf-page__error { position: absolute; inset: 45% 0 auto; color: var(--annot-black); font-size: 14px; text-align: center; }
 
   /* PDF.js text layer (adapted from pdfjs-dist/web/pdf_viewer.css, Apache-2.0): invisible text
@@ -526,7 +577,8 @@
     box-shadow: var(--shadow-1);
     color: var(--annot-note-ink);
     font-family: var(--typeface-sans);
-    font-size: max(11px, calc(var(--scale-factor) * 9px));
+    /* Never below 13px, however far the page is zoomed out. */
+    font-size: max(13px, calc(var(--scale-factor) * 10px));
     line-height: 1.35;
     text-align: left;
     white-space: pre-wrap;
@@ -580,7 +632,9 @@
     .ws-head__actions .ws-hbtn { width: 44px; min-height: 44px; }
     .ws-head__actions .ws-ibtn--line, .ws-index-toggle { width: 44px; height: 44px; }
     .ws-head__tag { display: none; }
-    .ws-annot { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+    .ws-annot { padding-left: 12px; padding-right: 12px; }
+    .ws-annot__slot { min-width: 136px; }
+    .ws-annot__add { min-height: 44px; }
     .ws-tool { width: 44px; height: 44px; }
     .ws-swatch { width: 40px; height: 40px; }
     .ws-bar { padding-left: 12px; }

@@ -11,27 +11,22 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { PageBox } from "./annotations/highlight";
 import type { SpanHighlight } from "./find";
 import type { PDFDocumentProxy } from "./pdf-engine";
 import { PdfPage } from "./pdf-page";
 import type { PageSize } from "./use-pdf-document";
 
-export type ZoomSetting =
-  | { mode: "auto" }
-  | { mode: "fit-width" }
-  | { mode: "fit-page" }
-  | { mode: "custom"; scale: number };
-
-/** "Automatic" fits the width on small screens but stops at a comfortable reading size. */
-export const AUTO_MAX_SCALE = 1.25;
+/** The default, Fit width, fills the pane so the page, not the grey desk, takes the space. */
+export type ZoomSetting = { mode: "fit-width" } | { mode: "fit-page" } | { mode: "custom"; scale: number };
 
 export const MIN_SCALE = 0.25;
 export const MAX_SCALE = 4;
 export const ZOOM_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4] as const;
 
 /** Keep in step with `.pdf-view__pages` padding and gap in workspace.css. */
-const PAD = 12;
-const GAP = 12;
+const PAD = 8;
+const GAP = 8;
 const EMPTY: readonly SpanHighlight[] = [];
 
 export const clampScale = (scale: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
@@ -47,7 +42,6 @@ export function resolveScale(zoom: ZoomSetting, pages: readonly PageSize[], widt
   const maxHeight = Math.max(...pages.map((page) => page.height), 1);
   const fitWidth = (width - PAD * 2) / maxWidth;
   if (zoom.mode === "fit-width") return clampScale(fitWidth);
-  if (zoom.mode === "auto") return clampScale(Math.min(fitWidth, AUTO_MAX_SCALE));
   return clampScale(Math.min(fitWidth, (height - PAD * 2) / maxHeight));
 }
 
@@ -67,7 +61,14 @@ export interface ViewerHandle {
   /** Scrolls only when the page is off screen (find results position themselves). */
   revealPage: (index: number) => void;
   focus: () => void;
+  /** Just inside the top left of the visible part of the page being read, in page points. */
+  visibleSpot: () => { page: number; x: number; y: number } | null;
+  /** Where the current find match is drawn, per page, in page points (empty while not drawn). */
+  matchBoxes: () => Map<number, PageBox[]>;
 }
+
+/** How far inside the visible area a note added from the toolbar starts, in CSS px. */
+const SPOT_INSET = 16;
 
 export interface PdfViewerProps {
   doc: PDFDocumentProxy;
@@ -249,6 +250,44 @@ export const PdfViewer = forwardRef<ViewerHandle, PdfViewerProps>(function PdfVi
         }
       },
       focus: () => scrollerRef.current?.focus({ preventScroll: true }),
+      visibleSpot: () => {
+        const scroller = scrollerRef.current;
+        if (!scroller || !scale) return null;
+        const index = Math.max(0, pageRef.current);
+        const element = scroller.querySelector<HTMLElement>(`.pdf-page[data-page="${index + 1}"]`);
+        if (!element) return null;
+        const view = scroller.getBoundingClientRect();
+        const page = element.getBoundingClientRect();
+        return {
+          page: index,
+          x: (Math.max(page.left, view.left) - page.left + SPOT_INSET) / scale,
+          y: (Math.max(page.top, view.top) - page.top + SPOT_INSET) / scale,
+        };
+      },
+      matchBoxes: () => {
+        const result = new Map<number, PageBox[]>();
+        const scroller = scrollerRef.current;
+        if (!scroller) return result;
+        for (const mark of scroller.querySelectorAll<HTMLElement>(".pdf-hl--current")) {
+          const element = mark.closest<HTMLElement>(".pdf-page");
+          const index = Number(element?.dataset.page) - 1;
+          const size = pages[index];
+          if (!element || !size) continue;
+          const frame = element.getBoundingClientRect();
+          if (frame.width <= 0 || frame.height <= 0) continue;
+          const boxes = result.get(index) ?? [];
+          for (const rect of mark.getClientRects()) {
+            boxes.push({
+              x: ((rect.left - frame.left) / frame.width) * size.width,
+              y: ((rect.top - frame.top) / frame.height) * size.height,
+              width: (rect.width / frame.width) * size.width,
+              height: (rect.height / frame.height) * size.height,
+            });
+          }
+          result.set(index, boxes);
+        }
+        return result;
+      },
     }),
     [layout, pages, scale],
   );

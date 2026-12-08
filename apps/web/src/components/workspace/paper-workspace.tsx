@@ -44,13 +44,24 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type MouseEvent,
+} from "react";
 import type { ToolSettings } from "./annotations/annotation-layer";
 import { AnnotationToolbar } from "./annotations/annotation-toolbar";
 import { annotationStore, useAnnotations } from "./annotations/store";
+import { setPageTone, usePageTone, type PageTone } from "./page-tone";
 import { PaperIndex } from "./paper-index";
 import { clampSplit, SplitDivider } from "./split-divider";
-import { ViewerPane, type WorkspaceDoc } from "./viewer-pane";
+import { ViewerPane, type PaneRequest, type WorkspaceDoc } from "./viewer-pane";
 
 export type WorkspaceView = "single" | "split";
 
@@ -67,6 +78,12 @@ export interface PaperWorkspaceProps {
 
 const THEME_OPTIONS: ReadonlyArray<{ value: ThemePreference; label: string }> = [
   { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
+
+const PAGE_TONE_OPTIONS: ReadonlyArray<{ value: PageTone; label: string }> = [
+  { value: "theme", label: "Match theme" },
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
 ];
@@ -159,7 +176,9 @@ function Workspace({
   item,
 }: PaperWorkspaceProps & { collection: PastPaperCollection; item: PastPaperItem }) {
   const router = useRouter();
-  const { preference, setPreference } = useTheme();
+  const { preference, setPreference, resolved } = useTheme();
+  const pageTone = usePageTone();
+  const darkPages = pageTone === "dark" || (pageTone === "theme" && resolved === "dark");
   const rootRef = useRef<HTMLDivElement>(null);
   const panesId = useId();
   const subject = collection.subject;
@@ -179,7 +198,7 @@ function Workspace({
   const [annotate, setAnnotate] = useState(false);
   const [settings, setSettings] = useState<ToolSettings>({ tool: "pen", color: "red", width: 1 });
   const [dimmed, setDimmed] = useState(false);
-  const [findRequest, setFindRequest] = useState(0);
+  const [request, setRequest] = useState<PaneRequest | null>(null);
   const [qaError, setQaError] = useState<[boolean, boolean]>([false, false]);
   const phone = useMediaQuery("(max-width: 720px)");
   // Index: beside the document on wide screens, over it (with a scrim) on narrow ones.
@@ -198,7 +217,8 @@ function Workspace({
   );
 
   const split = view === "split";
-  const activeKind = split && activePane === 1 ? secondary : primary;
+  const activeIndex: 0 | 1 = split ? activePane : 0;
+  const activeKind = activeIndex === 1 ? secondary : primary;
   const activeDoc = docs.find((doc) => doc.kind === activeKind) ?? docs[0]!;
   const activeAnnotations = useAnnotations(activeDoc.key);
   const effectiveSettings = useMemo<ToolSettings>(() => (annotate ? settings : { ...settings, tool: null }), [annotate, settings]);
@@ -242,6 +262,12 @@ function Workspace({
     };
   }, []);
 
+  // Asks the active pane's visible document to open find or add a note in view.
+  const sendRequest = useCallback(
+    (kind: PaneRequest["kind"]) => setRequest((prev) => ({ kind, pane: activeIndex, n: (prev?.n ?? 0) + 1 })),
+    [activeIndex],
+  );
+
   // Workspace shortcuts: find, and undo/redo while annotating (never while typing).
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -250,7 +276,7 @@ function Workspace({
       const key = event.key.toLowerCase();
       if (key === "f") {
         event.preventDefault();
-        setFindRequest((n) => n + 1);
+        sendRequest("find");
         return;
       }
       const target = event.target as HTMLElement | null;
@@ -266,7 +292,7 @@ function Workspace({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [annotate, activeDoc.key]);
+  }, [annotate, activeDoc.key, sendRequest]);
 
   const toggleFullscreen = useCallback(() => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
@@ -357,7 +383,7 @@ function Workspace({
         label={`Document in ${position} pane`}
       />
     ) : (
-      <span className="ws-bar__title">{doc.label}</span>
+      <FitLabel className="ws-bar__title" label={doc.label} short={doc.short} />
     );
     return (
       <ViewerPane
@@ -369,7 +395,7 @@ function Workspace({
         onActivate={() => setActivePane(index)}
         settings={effectiveSettings}
         dimmed={dimmed}
-        findRequest={!split || activePane === index ? findRequest : 0}
+        request={request?.pane === index ? request : null}
         onFallback={onSelect}
         simulateError={qaError[index]}
         name={split ? `${position[0]!.toUpperCase()}${position.slice(1)} pane: ${doc.label}` : doc.label}
@@ -386,6 +412,7 @@ function Workspace({
       data-overlay={overlay ? "" : undefined}
       data-annotate={annotate ? "" : undefined}
       data-fullscreen={fullscreen ? "" : undefined}
+      data-pages={darkPages ? "dark" : "light"}
       onKeyDown={(event) => {
         if (overlay && event.key === "Escape" && !event.defaultPrevented) {
           event.preventDefault();
@@ -501,7 +528,7 @@ function Workspace({
             <MenuSeparator />
             <MenuCheckboxItem checked={dimmed} onCheckedChange={setDimmed}>
               Dim pages
-              <span className="ws-menu-sub">Lowers page brightness; colours are not inverted</span>
+              <span className="ws-menu-sub">Lowers page brightness</span>
             </MenuCheckboxItem>
             {canFullscreen ? (
               <MenuItem onClick={toggleFullscreen}>
@@ -513,6 +540,8 @@ function Workspace({
                 <span>{fullscreen ? "Exit full screen" : "Full screen"}</span>
               </MenuItem>
             ) : null}
+            <MenuSeparator />
+            <MenuRadioGroup label="Pages" value={pageTone} onValueChange={setPageTone} options={PAGE_TONE_OPTIONS} />
             <MenuSeparator />
             <MenuRadioGroup label="Theme" value={preference} onValueChange={(next) => setPreference(next)} options={THEME_OPTIONS} />
             {SHOW_PROTOTYPE_QA_CONTROLS ? (
@@ -561,6 +590,7 @@ function Workspace({
               docKey={activeDoc.available ? activeDoc.key : null}
               docLabel={activeDoc.label}
               state={activeAnnotations}
+              onAddNote={() => sendRequest("note")}
             />
           ) : null}
 
@@ -638,7 +668,8 @@ function PanePicker({
   const current = docs.find((doc) => doc.kind === value)!;
   return (
     <span className="ws-picker">
-      <span aria-hidden="true">{current.label}</span>
+      {/* The select names the document in full; this is only what shows. */}
+      <FitLabel className="ws-picker__text" label={current.label} short={current.short} hidden />
       <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value as DocKind)}>
         {docs.map((doc) => (
           <option key={doc.kind} value={doc.kind}>
@@ -647,6 +678,47 @@ function PanePicker({
           </option>
         ))}
       </select>
+    </span>
+  );
+}
+
+/**
+ * A document name for the narrow pane bar: the full name ("Marking instructions") while it fits
+ * beside the page and zoom controls, else the short one ("MI"). Measured, not a fixed width,
+ * because names differ in length between boards. The full name stays the accessible name.
+ */
+function FitLabel({ label, short, className, hidden = false }: { label: string; short: string; className: string; hidden?: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [compact, setCompact] = useState(false);
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    // The space the bar leaves for its leading control, and the control's own box (a picker's
+    // padding and arrow) around its text.
+    const lead = element?.closest<HTMLElement>(".ws-bar__lead");
+    const box = lead?.firstElementChild as HTMLElement | null | undefined;
+    const measure = element?.querySelector<HTMLElement>(".ws-fit__measure");
+    if (!element || !lead || !box || !measure || typeof ResizeObserver !== "function") return;
+    const check = () => {
+      // This label's own box is clipped to what fits; the measure copy keeps the full width.
+      const chrome = box.offsetWidth - element.offsetWidth;
+      setCompact(measure.offsetWidth + chrome > lead.clientWidth + 0.5);
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(lead);
+    return () => observer.disconnect();
+  }, [label]);
+
+  return (
+    <span ref={ref} className={`ws-fit ${className}`} data-compact={compact ? "" : undefined} aria-hidden={hidden || undefined}>
+      <span className="ws-fit__long">{label}</span>
+      <span className="ws-fit__short" aria-hidden="true">
+        {short}
+      </span>
+      <span className="ws-fit__measure" aria-hidden="true">
+        {label}
+      </span>
     </span>
   );
 }

@@ -2,7 +2,7 @@
 
 import type { DocKind } from "@/data/past-papers";
 import { EmptyState, ErrorState } from "@papacambridge/ui";
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, FileX2, Minus, Plus, Search, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, FileX2, Highlighter, Minus, Plus, Search, X } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -15,7 +15,8 @@ import {
   type RefObject,
 } from "react";
 import { AnnotationLayer, type ToolSettings } from "./annotations/annotation-layer";
-import { useAnnotations } from "./annotations/store";
+import { highlightStrokes } from "./annotations/highlight";
+import { annotationStore, newAnnotationId, useAnnotations, type NoteAnnotation } from "./annotations/store";
 import { extractPageText, findMatches, spanHighlights, type FindMatch, type PageText } from "./find";
 import type { PDFDocumentProxy } from "./pdf-engine";
 import { nextZoomStep, PdfViewer, ZOOM_STEPS, type ViewerHandle, type ZoomSetting } from "./pdf-viewer";
@@ -36,6 +37,21 @@ export interface WorkspaceDoc {
 /** Documents kept loaded per pane, so switching back is instant (oldest unused is freed). */
 const KEEP_LOADED = 3;
 
+/**
+ * A one-off request from the workspace to one pane's visible document: open find (Ctrl/Cmd+F)
+ * or add a note in view (the toolbar's Add note). `pane` is fixed when the request is made, so
+ * activating the other pane later never replays it there.
+ */
+export interface PaneRequest {
+  readonly kind: "find" | "note";
+  readonly pane: 0 | 1;
+  /** Increases with every request. */
+  readonly n: number;
+}
+
+/** Room a note added from the toolbar keeps to the page's right and bottom edges, in page points. */
+const NOTE_ROOM = { x: 72, y: 40 };
+
 export interface ViewerPaneProps {
   docs: readonly WorkspaceDoc[];
   current: DocKind;
@@ -45,8 +61,8 @@ export interface ViewerPaneProps {
   onActivate: () => void;
   settings: ToolSettings;
   dimmed: boolean;
-  /** Incremented to open find (Ctrl/Cmd+F); the active pane's visible document opens it. */
-  findRequest: number;
+  /** The latest request for this pane, if any (see PaneRequest). */
+  request: PaneRequest | null;
   onFallback: (kind: DocKind) => void;
   /** QA only: make this pane's documents fail to load. */
   simulateError: boolean;
@@ -61,7 +77,7 @@ export function ViewerPane({
   onActivate,
   settings,
   dimmed,
-  findRequest,
+  request,
   onFallback,
   simulateError,
   name,
@@ -91,8 +107,7 @@ export function ViewerPane({
             leading={leading}
             settings={settings}
             dimmed={dimmed}
-            findRequest={findRequest}
-            findTarget={visible && active}
+            request={request}
             onFallback={onFallback}
             simulateError={simulateError}
           />
@@ -109,8 +124,7 @@ function DocumentView({
   leading,
   settings,
   dimmed,
-  findRequest,
-  findTarget,
+  request,
   onFallback,
   simulateError,
 }: {
@@ -120,8 +134,7 @@ function DocumentView({
   leading: ReactNode;
   settings: ToolSettings;
   dimmed: boolean;
-  findRequest: number;
-  findTarget: boolean;
+  request: PaneRequest | null;
   onFallback: (kind: DocKind) => void;
   simulateError: boolean;
 }) {
@@ -129,16 +142,19 @@ function DocumentView({
   const state = usePdfDocument(source);
   const ready = state.status === "ready";
   const viewerRef = useRef<ViewerHandle>(null);
-  const [zoom, setZoom] = useState<ZoomSetting>({ mode: "auto" });
+  const [zoom, setZoom] = useState<ZoomSetting>({ mode: "fit-width" });
   const [scale, setScale] = useState(1);
   const [page, setPage] = useState(0);
   const [findOpen, setFindOpen] = useState(false);
   const pageCount = ready ? state.pages.length : 0;
 
-  const [seenRequest, setSeenRequest] = useState(findRequest);
-  if (findRequest !== seenRequest) {
-    setSeenRequest(findRequest);
-    if (findTarget) setFindOpen(true);
+  const [noteRequest, setNoteRequest] = useState(0);
+  // A request made before this document was opened is not for it.
+  const [seenRequest, setSeenRequest] = useState(request?.n ?? 0);
+  if (request && request.n !== seenRequest) {
+    setSeenRequest(request.n);
+    if (visible && request.kind === "find") setFindOpen(true);
+    if (visible && request.kind === "note") setNoteRequest((n) => n + 1);
   }
 
   const zoomStep = (direction: 1 | -1) => setZoom({ mode: "custom", scale: nextZoomStep(scale, direction) });
@@ -204,6 +220,7 @@ function DocumentView({
           viewerRef.current?.focus();
         }}
         page={page}
+        noteRequest={noteRequest}
       />
     );
   }
@@ -256,6 +273,7 @@ function ReadyDocument({
   findOpen,
   onCloseFind,
   page,
+  noteRequest,
 }: {
   viewerRef: RefObject<ViewerHandle | null>;
   doc: WorkspaceDoc;
@@ -271,16 +289,59 @@ function ReadyDocument({
   findOpen: boolean;
   onCloseFind: () => void;
   page: number;
+  /** Increases when the toolbar's Add note asks for a note in view on this document. */
+  noteRequest: number;
 }) {
   const annotations = useAnnotations(doc.key);
   const [editNote, setEditNote] = useState<string | null>(null);
   const find = useFind(pdf, pages.length, findOpen, page);
   const { current: currentMatch, matches } = find;
+  const handledNote = useRef(noteRequest);
 
   useEffect(() => {
     const match = currentMatch === null ? null : matches[currentMatch];
     if (match) viewerRef.current?.revealPage(match.page);
   }, [currentMatch, matches, viewerRef]);
+
+  // Add note: near the top left of what is in view, never exactly on another note.
+  useEffect(() => {
+    if (noteRequest === handledNote.current) return;
+    handledNote.current = noteRequest;
+    const spot = viewerRef.current?.visibleSpot();
+    const size = spot ? pages[spot.page] : undefined;
+    if (!spot || !size) return;
+    const others = annotationStore
+      .get(doc.key)
+      .items.filter((item): item is NoteAnnotation => item.kind === "note" && item.page === spot.page);
+    let x = Math.min(spot.x, Math.max(0, size.width - NOTE_ROOM.x));
+    let y = Math.min(spot.y, Math.max(0, size.height - NOTE_ROOM.y));
+    for (let tries = 0; tries < 20 && others.some((other) => Math.abs(other.x - x) < 8 && Math.abs(other.y - y) < 8); tries++) {
+      x = Math.min(x + 12, Math.max(0, size.width - NOTE_ROOM.x));
+      y = Math.min(y + 12, Math.max(0, size.height - NOTE_ROOM.y));
+    }
+    const round = (value: number) => Math.round(value * 100) / 100;
+    const note: NoteAnnotation = {
+      id: newAnnotationId(),
+      kind: "note",
+      page: spot.page,
+      color: settings.color,
+      x: round(x),
+      y: round(y),
+      text: "",
+    };
+    annotationStore.add(doc.key, note);
+    setEditNote(note.id);
+  }, [noteRequest, viewerRef, pages, doc.key, settings.color]);
+
+  // Highlight match: the keyboard's way to highlight text (drawing needs a pointer).
+  const highlightMatch = () => {
+    const boxes = viewerRef.current?.matchBoxes();
+    if (!boxes?.size) return;
+    annotationStore.addAll(
+      doc.key,
+      [...boxes].flatMap(([index, list]) => highlightStrokes(index, list, settings.color)),
+    );
+  };
 
   const renderOverlay = useCallback(
     (index: number, size: PageSize) => (
@@ -299,7 +360,14 @@ function ReadyDocument({
 
   return (
     <>
-      {findOpen ? <FindBar find={find} label={doc.label} onClose={onCloseFind} /> : null}
+      {findOpen ? (
+        <FindBar
+          find={find}
+          label={doc.label}
+          onClose={onCloseFind}
+          onHighlight={settings.tool ? highlightMatch : undefined}
+        />
+      ) : null}
       <PdfViewer
         ref={viewerRef}
         doc={pdf}
@@ -401,7 +469,18 @@ function useFind(pdf: PDFDocumentProxy, pageCount: number, open: boolean, page: 
   return { query, setQuery, matches, current, searching: open && !texts && query.length > 0, step, highlights };
 }
 
-function FindBar({ find, label, onClose }: { find: FindState; label: string; onClose: () => void }) {
+function FindBar({
+  find,
+  label,
+  onClose,
+  onHighlight,
+}: {
+  find: FindState;
+  label: string;
+  onClose: () => void;
+  /** While annotating: highlight the current match with the chosen colour. */
+  onHighlight?: () => void;
+}) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => inputRef.current?.focus(), []);
@@ -450,6 +529,18 @@ function FindBar({ find, label, onClose }: { find: FindState; label: string; onC
       <button type="button" className="ws-ibtn" aria-label="Next match" onClick={() => find.step(1)} disabled={!total}>
         <ChevronDown width={18} height={18} strokeWidth={2} aria-hidden="true" />
       </button>
+      {onHighlight ? (
+        <button
+          type="button"
+          className="ws-ibtn"
+          aria-label="Highlight this match"
+          title="Highlight this match"
+          onClick={onHighlight}
+          disabled={!total || find.current === null}
+        >
+          <Highlighter width={18} height={18} strokeWidth={2} aria-hidden="true" />
+        </button>
+      ) : null}
       <button type="button" className="ws-ibtn" aria-label="Close find" onClick={onClose}>
         <X width={18} height={18} strokeWidth={2} aria-hidden="true" />
       </button>
@@ -516,11 +607,10 @@ function ZoomSelect({ zoom, scale, onChange }: { zoom: ZoomSetting; scale: numbe
         value={value}
         onChange={(event) => {
           const next = event.target.value;
-          if (next === "auto" || next === "fit-width" || next === "fit-page") onChange({ mode: next });
+          if (next === "fit-width" || next === "fit-page") onChange({ mode: next });
           else if (next !== "custom") onChange({ mode: "custom", scale: Number(next) });
         }}
       >
-        <option value="auto">Automatic</option>
         <option value="fit-width">Fit width</option>
         <option value="fit-page">Fit page</option>
         {value === "custom" ? <option value="custom">{percent}</option> : null}

@@ -1,7 +1,8 @@
 /* ==========================================================================
    PapaCambridge design tokens (v1.0, 8 Dec 2026)
-   Visual foundation: the approved reference landing page's neutral system (owner decision 8 Dec 2026),
-   with its blue accent replaced by PapaCambridge red #C41419, navy #14114D and green #005728.
+   Visual foundation: the approved reference landing page's neutral system and its blue accent
+   (owner decisions 8 Dec 2026), with navy #14114D and green #005728. The official logo keeps its
+   own red (brand.ts).
    Light: white + neutral gray. Dark: pure black + neutral gray; colour stays on buttons, icons,
    previews and meaningful badges. Source of truth: docs/UI_GUIDELINES.md.
    ========================================================================== */
@@ -22,20 +23,22 @@
   --panel: #f8f9fa;
   --control-line: #80868b; /* >= 3:1 boundary for inputs and controls */
 
-  /* Brand accent (red), deep accent (navy) and their text/tint roles */
-  --accent: #c41419;
-  --accent-hover: #a61015;
-  --accent-active: #8b0d11;
-  --accent-deep: #14114d;
-  --accent-tint: #fdf2f2;
-  --accent-tint-2: #f5c6c8;
-  --accent-text: #c41419;
-  --accent-deep-text: #14114d;
-  --accent-line: #c41419;
-  --accent-soft-ink: #9e1014;
+  /* Theme accent: the reference's blue (owner, 8 Dec 2026), its deep blue and their text/tint
+     roles. #0070f3 keeps white text and text on white above 4.5:1. The official logo keeps its
+     own colours (brand.ts). */
+  --accent: #0070f3;
+  --accent-hover: #005bc5;
+  --accent-active: #004ca8;
+  --accent-deep: #004ca8;
+  --accent-tint: #eaf4ff;
+  --accent-tint-2: #d4e9ff;
+  --accent-text: #0070f3;
+  --accent-deep-text: #004ca8;
+  --accent-line: #0070f3;
+  --accent-soft-ink: #004ca8;
   --on-accent: #ffffff;
   /* Honest progress fills only (UI_GUIDELINES §1) */
-  --accent-grad: linear-gradient(90deg, #e2474c, #c41419);
+  --accent-grad: linear-gradient(90deg, #38b6ff, #0070f3);
 
   /* Secondary navy */
   --secondary: #14114d;
@@ -91,8 +94,8 @@
   --pv-video-paper: #f1f3f4;
   --pv-video-rule: #dadce0;
 
-  /* Paper reader. Pages and annotations look the same in both themes: a PDF is never inverted.
-     Only the desk around the pages follows the theme. */
+  /* Paper reader: light pages. Dark pages (the dark theme's default, or the reader's Pages
+     choice) override these inside the pages, in the reader's stylesheet. */
   --pdf-paper: #ffffff;
   --pdf-desk: #e8eaed;
   --pdf-find: rgba(250, 204, 21, .5);
@@ -104,6 +107,16 @@
   --annot-yellow: #f5c400;
   --annot-note-bg: #fff8d6;
   --annot-note-ink: #202124;
+  /* Dark pages: the sheet an inverted page is drawn on (invert .88 turns white into this), and ink
+     lightened to read on it. The same in both site themes. */
+  --pdf-dark-paper: #1f1f1f;
+  --annot-dark-red: #ff6b78;
+  --annot-dark-blue: #7cb3ff;
+  --annot-dark-green: #5fd08f;
+  --annot-dark-black: #e8eaed;
+  --annot-dark-yellow: #ffd84d;
+  --annot-dark-note-bg: #3a3415;
+  --annot-dark-note-ink: #f3ecd2;
 
   /* Logo plate (the official mark has an opaque white interior) */
   --logo-plate-bg: #ffffff;
@@ -153,18 +166,19 @@
   --panel: #171717;
   --control-line: #6e6e6e;
 
-  --accent: #d41c22;
-  --accent-hover: #b8141a;
-  --accent-active: #9e1116;
-  --accent-deep: #ececec;
+  /* A lighter blue on black, so buttons carry dark text (white on it would be under 3:1). */
+  --accent: #38a3ff;
+  --accent-hover: #5cb8ff;
+  --accent-active: #80c8ff;
+  --accent-deep: #80c8ff;
   --accent-tint: #212121;
   --accent-tint-2: #2a2a2a;
   --accent-text: #ececec;
   --accent-deep-text: #ececec;
   --accent-line: #8f8f8f;
-  --accent-soft-ink: #ffb3b6;
-  --on-accent: #ffffff;
-  --accent-grad: linear-gradient(90deg, #ef4b50, #d41c22);
+  --accent-soft-ink: #9fd0ff;
+  --on-accent: #041529;
+  --accent-grad: linear-gradient(90deg, #38d9ff, #0080ff);
 
   --secondary: #252275;
   --secondary-ink: #ffffff;

@@ -21,7 +21,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   secondary:
     "bg-secondary text-secondary-ink border border-transparent hover:bg-secondary-hover",
   outline:
-    "bg-card text-accent-text border border-line hover:bg-accent-tint hover:border-accent-tint-2",
+    "bg-card text-accent-text border border-line hover:bg-accent-tint hover:border-accent-tint-2 hover:text-accent-deep-text",
   ghost:
     "bg-transparent text-text border border-transparent hover:bg-gray-100",
 };

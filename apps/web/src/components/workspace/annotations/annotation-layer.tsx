@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import type { PageSize } from "../use-pdf-document";
 import {
   annotationStore,
@@ -34,6 +41,17 @@ export interface AnnotationLayerProps {
 }
 
 const ERASER_RADIUS = 6;
+/** Arrow keys move a note this far, in page points; with Shift, further. */
+const NUDGE = 4;
+const NUDGE_FAR = 24;
+/** A note moved from the keyboard keeps at least this much of itself on the page, in page points. */
+const KEEP_ON_PAGE = 12;
+const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
 
 export function AnnotationLayer({ docKey, page, size, items, settings, editNoteId, onEditNote }: AnnotationLayerProps) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -44,6 +62,8 @@ export function AnnotationLayer({ docKey, page, size, items, settings, editNoteI
   const strokes = pageItems.filter((item): item is StrokeAnnotation => item.kind !== "note");
   const notes = pageItems.filter((item): item is NoteAnnotation => item.kind === "note");
   const drawing = settings.tool === "pen" || settings.tool === "highlighter" || settings.tool === "eraser" || settings.tool === "note";
+  const editable = settings.tool !== null;
+  const hintId = useId();
 
   const toPage = (event: { clientX: number; clientY: number }) => {
     const rect = svgRef.current!.getBoundingClientRect();
@@ -163,12 +183,18 @@ export function AnnotationLayer({ docKey, page, size, items, settings, editNoteI
           docKey={docKey}
           note={note}
           size={size}
-          editable={settings.tool !== null}
+          editable={editable}
           erasing={settings.tool === "eraser"}
           editing={editNoteId === note.id}
           onEdit={onEditNote}
+          hintId={hintId}
         />
       ))}
+      {editable && notes.length ? (
+        <span id={hintId} hidden>
+          Enter edits the note. Arrow keys move it, with Shift to move further. Delete removes it.
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -181,6 +207,7 @@ function Note({
   erasing,
   editing,
   onEdit,
+  hintId,
 }: {
   docKey: string;
   note: NoteAnnotation;
@@ -189,9 +216,15 @@ function Note({
   erasing: boolean;
   editing: boolean;
   onEdit: (id: string | null) => void;
+  hintId: string;
 }) {
   const fieldId = useId();
   const areaRef = useRef<HTMLTextAreaElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  /** Escape or Ctrl/Cmd+Enter closed the editor: focus goes back to the note, not the page. */
+  const returnFocus = useRef(false);
+  /** One run of arrow-key presses, undone as one step. */
+  const moveGesture = useRef<string | null>(null);
   const [draft, setDraft] = useState(note.text);
   const [wasEditing, setWasEditing] = useState(editing);
   // Start each edit from the saved text.
@@ -201,14 +234,49 @@ function Note({
   }
 
   useEffect(() => {
-    if (editing) areaRef.current?.focus({ preventScroll: false });
+    if (editing) {
+      areaRef.current?.focus({ preventScroll: false });
+    } else if (returnFocus.current) {
+      returnFocus.current = false;
+      buttonRef.current?.focus({ preventScroll: true });
+    }
   }, [editing]);
 
   const close = () => {
     const text = draft.trim();
-    if (!text) annotationStore.discardNew(docKey, note.id);
-    else if (text !== note.text) annotationStore.update(docKey, note, { ...note, text });
+    if (!text) {
+      // The note goes away; keep keyboard focus in the pages rather than dropping it on <body>.
+      const pages = returnFocus.current ? areaRef.current?.closest<HTMLElement>(".pdf-view") : null;
+      returnFocus.current = false;
+      annotationStore.discardNew(docKey, note.id);
+      pages?.focus({ preventScroll: true });
+    } else if (text !== note.text) {
+      annotationStore.update(docKey, note, { ...note, text });
+    }
     onEdit(null);
+  };
+
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+    if (!editable) return;
+    if (event.key === "Delete" || event.key === "Backspace") {
+      event.preventDefault();
+      const pages = event.currentTarget.closest<HTMLElement>(".pdf-view");
+      annotationStore.remove(docKey, [note]);
+      pages?.focus({ preventScroll: true });
+      return;
+    }
+    const direction = ARROWS[event.key];
+    if (!direction || event.altKey || event.metaKey || event.ctrlKey) return;
+    // Move the note, not the page under it.
+    event.preventDefault();
+    event.stopPropagation();
+    const distance = event.shiftKey ? NUDGE_FAR : NUDGE;
+    const clamp = (value: number, max: number) => Math.min(Math.max(0, max - KEEP_ON_PAGE), Math.max(0, value));
+    const x = clamp(note.x + direction[0] * distance, size.width);
+    const y = clamp(note.y + direction[1] * distance, size.height);
+    if (x === note.x && y === note.y) return;
+    moveGesture.current ??= newAnnotationId();
+    annotationStore.update(docKey, note, { ...note, x, y }, moveGesture.current);
   };
 
   const style = {
@@ -235,6 +303,7 @@ function Note({
           onKeyDown={(event) => {
             if (event.key === "Escape" || ((event.metaKey || event.ctrlKey) && event.key === "Enter")) {
               event.preventDefault();
+              returnFocus.current = true;
               event.currentTarget.blur();
             }
           }}
@@ -245,12 +314,18 @@ function Note({
 
   return (
     <button
+      ref={buttonRef}
       type="button"
       className="annot-note"
       style={style}
       tabIndex={editable ? 0 : -1}
       data-interactive={editable ? "" : undefined}
-      aria-label={erasing ? `Delete note: ${note.text}` : `Note on page ${note.page + 1}: ${note.text}. Edit`}
+      aria-label={erasing ? `Delete note: ${note.text}` : `Note on page ${note.page + 1}: ${note.text}`}
+      aria-describedby={editable ? hintId : undefined}
+      onKeyDown={onKeyDown}
+      onBlur={() => {
+        moveGesture.current = null;
+      }}
       onPointerDown={(event) => event.stopPropagation()}
       onClick={() => {
         if (!editable) return;
