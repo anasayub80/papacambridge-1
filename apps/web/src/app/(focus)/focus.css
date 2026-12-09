@@ -1,0 +1,186 @@
+/* ==========================================================================
+   Focused screens (Phase 1A.7): the demo checkout, its demo confirmation and the account screens
+   (sign in, sign up, forgot and reset password, email verification). A minimal shell (logo, one
+   way back, theme) in the reference's language: white or black page, hairlines, pill buttons,
+   generous spacing, no marketing. Tokens only (no hex; tested). Form fields live in site.css.
+   ========================================================================== */
+
+/* Next.js may insert this route stylesheet before the global one on client navigation. Declare
+   Tailwind's layer order first, so `components` never ends up below preflight (`base`). */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ---------- Shell ---------- */
+  .fs { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+  .fs__inner { display: flex; align-items: center; gap: 12px 16px; width: min(calc(100% - 2 * var(--gutter)), var(--wrap)); margin: 0 auto; }
+  .fs__bar { border-bottom: 1px solid var(--line-2); padding-top: env(safe-area-inset-top); background: var(--bg); }
+  .fs__bar .fs__inner { min-height: 72px; }
+  .fs__brand { display: inline-flex; align-items: center; min-height: 44px; border-radius: 8px; }
+  .fs__tag { flex: none; }
+  .fs__right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .fs__back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border: 1px solid var(--line); border-radius: 100px; background: var(--card); color: var(--text); font-size: 15px; font-weight: 500; white-space: nowrap; transition: background-color .2s; }
+  .fs__back:hover { background: var(--gray-50); }
+  .fs__main { flex: 1; }
+  .fs__page { padding-top: 40px; padding-bottom: 88px; }
+  .fs__foot { border-top: 1px solid var(--line-2); padding-bottom: env(safe-area-inset-bottom); color: var(--muted); font-size: 14px; line-height: 20px; }
+  .fs__foot .fs__inner { flex-wrap: wrap; justify-content: space-between; min-height: 64px; padding: 16px 0; }
+  .fs__foot nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .fs__foot a { display: inline-flex; align-items: center; min-height: 32px; color: var(--text-2); }
+  .fs__foot a:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ---------- Checkout ---------- */
+  .cko--pending { min-height: 480px; }
+  .cko__head { max-width: 760px; }
+  .cko__h1 { font-size: 48px; line-height: 56px; font-weight: 600; letter-spacing: -.5px; }
+  .cko__lede { margin-top: 12px; font-size: 18px; line-height: 28px; color: var(--muted); }
+  .cko__lede b { color: var(--text); font-weight: 600; }
+  .cko__grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 56px; align-items: start; margin-top: 32px; }
+  .cko__form { display: grid; gap: 20px; min-width: 0; }
+  .cko__step { min-width: 0; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
+  fieldset.cko__step { margin: 0; }
+  fieldset.cko__step:disabled { opacity: .72; }
+  legend.cko__step-h { float: left; }
+  legend.cko__step-h + * { clear: both; }
+  /* A floated legend sits inside the card instead of cutting a notch into its top border. */
+  .cko__step-h { display: flex; align-items: center; gap: 12px; float: none; width: 100%; padding: 0; margin-bottom: 14px; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--text); }
+  .cko__n { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--gray-100); color: var(--text); font-size: 14px; font-weight: 600; }
+  .cko__fields { display: grid; gap: 16px; margin-top: 12px; }
+  .cko__fields--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cko__acct { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 14px 16px; border-radius: 14px; background: var(--gray-50); color: var(--text-2); }
+  .cko__acct > svg { flex: none; color: var(--muted); }
+  .cko__acct p { flex: 1; min-width: 200px; font-size: 15px; line-height: 22px; }
+  .cko__acct b { color: var(--text); font-weight: 600; }
+  .cko__acct-mail { display: block; color: var(--muted); font-size: 14px; }
+  .cko__signin { display: grid; gap: 14px; }
+  .cko__signin > p:first-child { font-size: 15px; line-height: 24px; color: var(--text-2); }
+  .cko__signin-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cko__info, .cko__warn, .cko__alert { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 21px; }
+  .cko__info { background: var(--gray-50); color: var(--text-2); }
+  .cko__info svg { flex: none; margin-top: 1px; color: var(--muted); }
+  .cko__warn { background: var(--amber-tint); color: var(--amber); font-weight: 500; }
+  .cko__warn svg, .cko__alert svg { flex: none; margin-top: 1px; }
+  .cko__alert { margin-top: 14px; background: var(--danger-tint); color: var(--danger); font-weight: 500; }
+  .cko__alert:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .cko__alert--fail { margin: 0 0 14px; }
+  .cko__alert b { font-weight: 700; }
+  .cko__pay { display: grid; gap: 10px; padding: 18px; border: 1px dashed var(--control-line); border-radius: 16px; background: var(--gray-50); }
+  .cko__pay-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--text); }
+  .cko__pay-h svg { color: var(--muted); }
+  .cko__pay-p { font-size: 14px; line-height: 21px; color: var(--text-2); }
+  .cko__outcomes { display: grid; gap: 8px; margin: 6px 0 0; padding: 0; border: 0; min-width: 0; }
+  .cko__outcomes legend { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 0; font-size: 14px; font-weight: 600; color: var(--text); }
+  .cko__outcome { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; transition: border-color .2s, background-color .2s; }
+  .cko__outcome:has(input:checked) { border-color: var(--accent-line, var(--accent)); background: var(--accent-tint); }
+  .cko__outcome:has(input:checked) b, .cko__outcome:has(input:checked) small { color: var(--accent-deep-text); }
+  .cko__outcome:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .cko__outcome input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); }
+  .cko__outcome b { display: block; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text); }
+  .cko__outcome small { display: block; font-size: 13px; line-height: 19px; color: var(--muted); }
+  .cko__terms { display: grid; gap: 8px; margin-bottom: 18px; padding-left: 20px; list-style: disc; font-size: 15px; line-height: 23px; color: var(--text-2); }
+  .cko__terms b { color: var(--text); font-weight: 600; }
+  .cko__terms a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+  .cko__place { min-height: 56px; font-size: 17px; }
+  .cko__place[aria-disabled="true"] { cursor: progress; }
+  .cko__reason { margin-top: 10px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--amber); }
+  .cko__status { min-height: 20px; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+  /* Not sticky: the aside lists every line and can be taller than the window. */
+  .cko__aside { position: static; }
+  /* The summary column is narrow: the amount goes under the text, as on phones, and the art shrinks. */
+  .cko__aside .cline, .cko__mob .cline { grid-template-columns: auto minmax(0, 1fr); }
+  .cko__aside .cline .cart-art, .cko__mob .cline .cart-art { grid-column: 1; grid-row: 1 / span 2; width: 80px; padding: 7px 9px; border-radius: 10px; }
+  .cko__aside .cline .cart-art__code, .cko__mob .cline .cart-art__code { font-size: 14px; line-height: 18px; }
+  .cko__aside .cline .cart-art__pro, .cko__mob .cline .cart-art__pro { font-size: 18px; line-height: 22px; }
+  .cko__aside .cline .cart-art__sub, .cko__mob .cline .cart-art__sub { display: none; }
+  .cko__aside .cline .cart-art__type, .cko__mob .cline .cart-art__type { left: 8px; bottom: 6px; font-size: 10px; line-height: 15px; padding: 0 6px; }
+  .cko__aside .cline__main, .cko__mob .cline__main { grid-column: 2; grid-row: 1; }
+  .cko__aside .cline__price, .cko__mob .cline__price { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; justify-items: start; text-align: left; }
+  .cko__sum { display: grid; gap: 16px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
+  .cko__edit { margin-top: -4px; }
+  .cko__mob { display: none; }
+  .cko__done { padding: 120px 0; text-align: center; color: var(--text-2); }
+  .clines--summary { border-top: 0; }
+  .clines--summary .cline:last-child { border-bottom: 0; }
+  .cko-empty { display: grid; gap: 24px; }
+
+  /* ---------- Demo confirmation ---------- */
+  .ocf__head { display: grid; justify-items: center; gap: 4px; max-width: 760px; margin: 0 auto; text-align: center; }
+  .ocf__tags { margin-bottom: 12px; }
+  .ocf__icon { margin-bottom: 8px; color: var(--green); }
+  .ocf__ref { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 32px; margin-top: 24px; padding: 16px 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--gray-50); }
+  .ocf__ref dt { font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: .3px; text-transform: uppercase; color: var(--muted); }
+  .ocf__ref dd { margin-top: 2px; font-size: 18px; line-height: 26px; font-weight: 600; color: var(--text); }
+  .ocf__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; margin-top: 56px; }
+  .ocf__items { display: grid; gap: 16px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
+  .ocf__steps { display: grid; gap: 0; margin-top: 16px; border-top: 1px solid var(--line-2); }
+  .ocf__steps > li { display: flex; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line-2); }
+  .ocf__steps > li > svg { flex: none; margin-top: 2px; color: var(--accent-text); }
+  .ocf__steps > li > div { display: grid; gap: 6px; justify-items: start; }
+  .ocf__steps p { font-size: 15px; line-height: 23px; color: var(--text-2); }
+  .ocf__step-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; color: var(--text) !important; }
+  .ocf__more { margin-top: 32px; }
+  .ocf__more-h { font-size: 20px; line-height: 28px; font-weight: 600; }
+  .ocf__more .ph__ctas { margin-top: 14px; }
+
+  /* ---------- Account screens ---------- */
+  .auth { display: grid; justify-items: center; padding: 56px 0 88px; }
+  .auth__card { display: grid; gap: 20px; width: min(100%, 460px); }
+  .auth__head { display: grid; justify-items: center; gap: 10px; text-align: center; }
+  .auth__h1 { font-size: 40px; line-height: 48px; font-weight: 600; letter-spacing: -.5px; }
+  .auth__lede { font-size: 16px; line-height: 24px; color: var(--muted); }
+  .auth__panel { display: grid; gap: 18px; padding: 28px; border: 1px solid var(--line); border-radius: 24px; background: var(--card); }
+  .auth__form { display: grid; gap: 18px; }
+  .auth__row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: -6px; }
+  .auth__link { display: inline-flex; align-items: center; min-height: 36px; font-size: 14px; font-weight: 500; color: var(--accent-text); text-decoration: underline; text-decoration-color: var(--accent-tint-2); text-underline-offset: 4px; }
+  .auth__link:hover { text-decoration-color: currentColor; }
+  .auth__submit { min-height: 52px; }
+  .auth__submit[aria-disabled="true"] { cursor: progress; }
+  .auth__alt { text-align: center; font-size: 15px; line-height: 22px; color: var(--text-2); }
+  .auth__alt a { font-weight: 600; color: var(--accent-text); text-decoration: underline; text-underline-offset: 4px; }
+  .auth__demo { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--gray-50); color: var(--text-2); font-size: 13px; line-height: 20px; }
+  .auth__demo svg { flex: none; margin-top: 1px; color: var(--muted); }
+  .auth__demo b { color: var(--text); font-weight: 600; }
+  .auth__next { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 12px; background: var(--accent-tint); color: var(--accent-deep-text); font-size: 14px; line-height: 20px; font-weight: 500; }
+  .auth__alert { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--danger-tint); color: var(--danger); font-size: 14px; line-height: 21px; font-weight: 500; }
+  .auth__alert svg { flex: none; margin-top: 1px; }
+  .auth__alert:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .auth__ok { display: grid; justify-items: center; gap: 12px; text-align: center; }
+  .auth__ok > svg { color: var(--green); }
+  .auth__ok p { font-size: 15px; line-height: 23px; color: var(--text-2); }
+  .auth__ok .ph__ctas { margin-top: 4px; justify-content: center; }
+  .auth__rules { display: grid; gap: 4px; font-size: 13px; line-height: 19px; color: var(--muted); }
+  .auth__rules li { display: flex; gap: 8px; align-items: center; }
+  .auth__rules li[data-met] { color: var(--green); }
+  .auth__status { min-height: 0; font-size: 14px; color: var(--text-2); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1060px) {
+    .cko__grid, .ocf__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .cko__aside { display: none; }
+    .cko__mob { display: block; margin-top: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+    .cko__mob > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 20px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .cko__mob > summary b { font-size: 17px; }
+    .cko__mob-body { display: grid; gap: 16px; padding: 0 20px 20px; }
+  }
+  @media (max-width: 720px) {
+    .fs__bar .fs__inner { min-height: 64px; }
+    .fs__tag { display: none; }
+    .fs__back { padding: 0 12px 0 10px; font-size: 14px; }
+    .fs__count { display: none; }
+    .fs__page { padding-top: 24px; padding-bottom: 64px; }
+    .cko__h1 { font-size: 34px; line-height: 42px; }
+    .cko__lede { font-size: 16px; line-height: 24px; }
+    .cko__step { padding: 20px 16px; border-radius: 16px; }
+    .cko__fields--2 { grid-template-columns: minmax(0, 1fr); }
+    .cko__signin-actions > * { flex: 1 1 100%; }
+    .ocf__ref { gap: 8px 20px; padding: 14px 16px; }
+    .ocf__items { padding: 16px; }
+    .auth { padding: 32px 0 64px; }
+    .auth__h1 { font-size: 32px; line-height: 40px; }
+    .auth__panel { padding: 20px 16px; border-radius: 20px; }
+  }
+  .fs__short { display: none; }
+  @media (max-width: 400px) {
+    .fs__long { display: none; }
+    .fs__short { display: inline; }
+  }
+}

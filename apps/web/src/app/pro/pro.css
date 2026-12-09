@@ -186,32 +186,7 @@
   .pro-terms__more { margin-top: 24px; text-align: center; }
   .pro-terms__more .link-arrow { min-height: 44px; }
 
-  /* ---------- Questions (the reference's accordion) ---------- */
-  .pfaq { max-width: 880px; margin: 36px auto 0; }
-  .pfaq__tools { display: flex; justify-content: flex-end; margin-bottom: 8px; }
-  .pfaq__all { min-height: 44px; padding: 0 4px; color: var(--accent-text); font-size: 15px; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
-  .pfaq__item { border-bottom: 1px solid var(--line); }
-  .pfaq__item:first-child { border-top: 1px solid var(--line); }
-  .pfaq__item h3 button {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    width: 100%;
-    padding: 24px 0;
-    color: var(--text);
-    font-size: 20px;
-    line-height: 28px;
-    font-weight: 500;
-    text-align: left;
-    cursor: pointer;
-  }
-  .pfaq__item h3 svg { flex: none; color: var(--accent-text); transition: transform .3s var(--ease); }
-  .pfaq__item[data-open] h3 svg { transform: rotate(180deg); }
-  .pfaq__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--ease); }
-  .pfaq__panel > div { overflow: hidden; }
-  .pfaq__item[data-open] .pfaq__panel { grid-template-rows: 1fr; }
-  .pfaq__panel p { padding: 0 48px 24px 0; color: var(--muted); font-size: 16px; line-height: 24px; }
+  /* Questions: the shared accordion (.pfaq) is in site.css; the help centre uses it too. */
 
   /* ---------- Closing ---------- */
   .pro-close { margin-top: 140px; padding: 88px 0; background: var(--gray-50); text-align: center; }
@@ -353,8 +328,6 @@
 
     .pro-terms { grid-template-columns: minmax(0, 1fr); }
     .pro-terms__col { padding: 22px 18px; }
-    .pfaq__item h3 button { gap: 16px; padding: 18px 0; font-size: 17px; line-height: 24px; }
-    .pfaq__panel p { padding-right: 0; }
     .pro-close { margin-top: 96px; padding: 64px 0; }
     .pro-close h2 { font-size: 28px; line-height: 36px; }
 
@@ -371,6 +344,5 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .pbx__perks { animation: none; }
-    .pfaq__panel, .pfaq__item h3 svg { transition: none; }
   }
 }

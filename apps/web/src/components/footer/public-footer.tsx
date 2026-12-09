@@ -56,10 +56,12 @@ export function PublicFooter() {
     {
       h: "Help & information",
       items: [
-        { label: "About PapaCambridge", href: "/preview/company/about" },
-        { label: "Help & support", href: "/preview/support" },
-        { label: "Terms of use", href: "/preview/legal/terms" },
-        { label: "Privacy notice", href: "/preview/legal/privacy" },
+        { label: "About PapaCambridge", href: routes.about() },
+        { label: "Help centre", href: routes.help() },
+        { label: "Contact support", href: routes.contact() },
+        { label: "Your wishlist", href: routes.wishlist() },
+        { label: "Terms of use (draft)", href: routes.legal("terms") },
+        { label: "Privacy notice (draft)", href: routes.legal("privacy") },
       ],
     },
   ];
@@ -110,9 +112,10 @@ export function PublicFooter() {
               <BrandMark size="sm" />
             </Link>
             <nav aria-label="Policies">
-              <Link href="/preview/legal/privacy">Privacy</Link>
-              <Link href="/preview/legal/terms">Terms</Link>
-              <Link href="/preview/support">Help</Link>
+              <Link href={routes.legal("privacy")}>Privacy</Link>
+              <Link href={routes.legal("terms")}>Terms</Link>
+              <Link href={routes.legal("cookies")}>Cookies</Link>
+              <Link href={routes.help()}>Help</Link>
             </nav>
           </div>
           <div className="foot__barr">

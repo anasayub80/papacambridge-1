@@ -11,7 +11,6 @@ import {
   type CourseSummary,
 } from "@/data/course-model";
 import { getBoardTerms } from "@/data/curriculum";
-import { SHOW_PROTOTYPE_QA_CONTROLS } from "@/lib/prototype-qa";
 import { replaceSearchParams } from "@/lib/url-state";
 import { EmptyState, ErrorState, Skeleton, useRadioGroup } from "@papacambridge/ui";
 import { Search, X } from "lucide-react";
@@ -305,7 +304,7 @@ export function CourseCatalog() {
         ))
       )}
 
-      {SHOW_PROTOTYPE_QA_CONTROLS ? (
+      {process.env.NODE_ENV !== "production" ? (
         <p className="dir__qa">
           <span>Preview states:</span>
           <button

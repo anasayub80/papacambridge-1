@@ -1,12 +1,17 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import Link from "next/link";
 import { useId, useState } from "react";
 
 export interface FaqItem {
   readonly id: string;
   readonly q: string;
   readonly a: string;
+  /** The answer depends on an owner decision that has not been made: shown with a "Not decided" tag. */
+  readonly undecided?: boolean;
+  /** An onward link under the answer (a page on this site). */
+  readonly link?: { readonly href: string; readonly label: string };
 }
 
 /**
@@ -39,7 +44,10 @@ export function ProFaq({ items }: { items: readonly FaqItem[] }) {
                   aria-controls={`${uid}-a${index}`}
                   onClick={() => setOpen((prev) => prev.map((value, at) => (at === index ? !value : value)))}
                 >
-                  <span>{item.q}</span>
+                  <span className="pfaq__q">
+                    {item.q}
+                    {item.undecided ? <span className="tag tag--amber pfaq__tag">Not decided</span> : null}
+                  </span>
                   <ChevronDown width={22} height={22} strokeWidth={2} aria-hidden="true" />
                 </button>
               </h3>
@@ -52,6 +60,13 @@ export function ProFaq({ items }: { items: readonly FaqItem[] }) {
               >
                 <div>
                   <p>{item.a}</p>
+                  {item.link ? (
+                    <p className="pfaq__more">
+                      <Link className="link-arrow" href={item.link.href}>
+                        {item.link.label}
+                      </Link>
+                    </p>
+                  ) : null}
                 </div>
               </div>
             </div>

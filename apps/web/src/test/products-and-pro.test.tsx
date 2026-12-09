@@ -2,7 +2,6 @@ import CartPage from "@/app/cart/page";
 import PreviewPage from "@/app/preview/[...slug]/page";
 import ProPage from "@/app/pro/page";
 import ProductPage from "@/app/products/[slug]/page";
-import SignInPage from "@/app/sign-in/page";
 import { CartDrawer } from "@/components/header/cart-drawer";
 import { ProductCatalog, PRODUCTS_PER_PAGE } from "@/components/products/product-catalog";
 import { AppProviders } from "@/components/providers";
@@ -145,7 +144,7 @@ describe("product page", () => {
       `/pro?from=${encodeURIComponent(`/products/${MATHS}`)}#compare`,
     );
     expect(document.body.textContent).not.toMatch(PRICE_LIKE);
-    expect(screen.getByText(/Buying isn.t available in this prototype/)).toBeInTheDocument();
+    expect(screen.getByText(/Demo checkout only: no payment is taken/)).toBeInTheDocument();
   });
 
   it("adds the pack to this tab's cart with the chosen sample papers", async () => {
@@ -199,18 +198,17 @@ describe("cart", () => {
     expect(screen.getByRole("link", { name: "Browse study packs" })).toHaveAttribute("href", "/products");
   });
 
-  it("lists sample items with no total and a disabled checkout", async () => {
+  it("lists sample items with labelled sample amounts and a demo checkout", async () => {
     renderWithProviders(
       <>
         <Seed count={2} />
         <CartPage />
       </>,
     );
-    const summary = await screen.findByRole("complementary", { name: "Summary" });
-    expect(within(summary).getByText("Not set")).toBeInTheDocument();
-    const checkout = within(summary).getByRole("button", { name: "Checkout not available" });
-    expect(checkout).toBeDisabled();
-    expect(checkout).toHaveAccessibleDescription(/no payments, orders or accounts/);
+    const summary = await screen.findByRole("complementary", { name: "Order summary" });
+    expect(within(summary).getByText("Not decided")).toBeInTheDocument();
+    expect(within(summary).getAllByText(/^XTS \d+\.\d{2}$/).length).toBeGreaterThan(0);
+    expect(within(summary).getByRole("link", { name: "Proceed to checkout" })).toHaveAttribute("href", "/checkout");
     expect(document.body.textContent).not.toMatch(PRICE_LIKE);
 
     const [first] = getProducts();
@@ -236,16 +234,17 @@ describe("cart", () => {
     await waitFor(() => expect(screen.getByRole("link", { name: "Browse study packs" })).toHaveFocus());
   });
 
-  it("drawer offers no working checkout", async () => {
+  it("drawer leads to the demo checkout and the cart", async () => {
     renderWithProviders(
       <>
         <Seed />
         <CartDrawer />
       </>,
     );
-    const dialog = await screen.findByRole("dialog", { name: "Study Cart" });
-    expect(within(dialog).getByRole("button", { name: "Checkout not available" })).toBeDisabled();
+    const dialog = await screen.findByRole("dialog", { name: "Your cart" });
+    expect(within(dialog).getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout");
     expect(within(dialog).getByRole("link", { name: "View cart" })).toHaveAttribute("href", "/cart");
+    expect(within(dialog).getByText(/Demo checkout only: no payment is taken/)).toBeInTheDocument();
   });
 
   it("ignores stored lines it does not recognise", () => {
@@ -264,11 +263,12 @@ describe("cart", () => {
       JSON.stringify([{ id: MATHS, title: "Stored pack", boardCode: "CAIE", category: "Sample" }]),
     );
     renderWithProviders(<CartPage />);
-    expect(await screen.findByText("Stored pack")).toBeInTheDocument();
+    expect((await screen.findAllByText("Stored pack")).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Remove Stored pack from cart" })).toBeInTheDocument();
   });
 });
 
-describe("Pro and sign-in", () => {
+describe("Pro", () => {
   it("Pro states the confirmed rules, sets no price, labels its durations as samples and cannot be bought", () => {
     renderWithProviders(<ProPage />);
     expect(
@@ -284,15 +284,6 @@ describe("Pro and sign-in", () => {
     expect(text).not.toMatch(/[$£€₹]|\b(USD|GBP|EUR|PKR)\b|\/\s*(mo|month|year)\b/i);
   });
 
-  it("sign-in collects nothing and never claims to sign anyone in", () => {
-    const { container } = renderWithProviders(<SignInPage />);
-    expect(screen.getByRole("heading", { level: 1, name: "Sign in" })).toBeInTheDocument();
-    expect(screen.getByText("Not available yet")).toBeInTheDocument();
-    expect(container.querySelector("form, input, textarea, select")).toBeNull();
-    expect(screen.queryByRole("textbox")).toBeNull();
-    expect(document.body.textContent).not.toMatch(/signed in|welcome back/i);
-    expect(screen.getByRole("link", { name: "Browse exam boards" })).toHaveAttribute("href", "/boards");
-  });
 });
 
 describe("placeholder URLs from before Phase 1A.4", () => {
@@ -308,14 +299,19 @@ describe("placeholder URLs from before Phase 1A.4", () => {
     [["boards", "ocr", "past-papers"], "/boards/ocr"],
     [["boards", "caie", "igcse", "mathematics-0580", "topical-papers"], "/boards/caie/igcse/mathematics-0580/topical-papers"],
     [["boards", "caie", "igcse", "mathematics-0580", "study-packs"], "/products?board=caie&q=0580"],
+    [["support"], "/help"],
+    [["company", "about"], "/about"],
+    [["legal", "privacy"], "/legal/privacy"],
+    [["legal", "terms"], "/legal/terms"],
+    [["legal", "refund"], "/legal/refunds"],
   ])("send %j to %s", (segments, target) => {
     expect(previewRedirect(segments)).toBe(target);
   });
 
   it.each([
     [["courses", "igcse-maths"]],
-    [["legal", "privacy"]],
-    [["support"]],
+    [["legal", "gdpr"]],
+    [["company", "careers"]],
     [["products", "not-a-type"]],
     [["boards", "nowhere", "syllabuses"]],
     [["boards", "caie", "igcse", "not-a-subject", "topical-papers"]],

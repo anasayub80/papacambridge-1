@@ -1,3 +1,4 @@
+import { CourseAccess } from "@/components/courses/course-access";
 import { CourseCard, CourseCover } from "@/components/courses/course-card";
 import { CourseCurriculum } from "@/components/courses/course-curriculum";
 import { CoursePreviewProvider, PreviewCoverButton, type PreviewItem } from "@/components/courses/course-preview";
@@ -144,12 +145,20 @@ export default async function CoursePage({ params }: Props) {
                     <span>Price</span>
                     <b>Not set</b>
                   </p>
-                  <button type="button" className="btn btn--primary cdp__cta" disabled aria-describedby="access-why">
-                    Get access
-                  </button>
+                  <CourseAccess
+                    slug={course.slug}
+                    title={course.title}
+                    board={board.slug}
+                    boardCode={board.code}
+                    category={category.label}
+                    context={`${qualification.name} · ${subject.name}${subject.code ? ` ${subject.code}` : ""}`}
+                    {...(subject.code ? { code: subject.code } : {})}
+                    subject={subject.name}
+                    art={course.art}
+                  />
                   <p id="access-why" className="cdp__why">
-                    Not available yet: course prices and access aren&rsquo;t decided, so nothing can be bought in this
-                    prototype. Whether <Link href={routes.pro()}>Pro</Link> includes courses is not decided either.
+                    Demo checkout only: course prices and access aren&rsquo;t decided, so nothing is charged and no access
+                    is granted. Whether <Link href={routes.pro()}>Pro</Link> includes courses is not decided either.
                   </p>
                 </div>
                 <Link className="link-arrow cdp__player" href={routes.coursePlayer(course.slug)}>

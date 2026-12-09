@@ -133,18 +133,25 @@ describe("Pro page", () => {
     expect(screen.getByRole("radio", { name: "1 month selected" })).toHaveAttribute("aria-checked", "true");
   });
 
-  it("reviews access in a labelled prototype summary that collects nothing and cannot pay", async () => {
+  it("reviews access in a labelled prototype summary that collects nothing and only adds to the demo cart", async () => {
     renderPage(<ProPage />);
     fireEvent.click(screen.getByRole("button", { name: /Review 1 month of Pro/ }));
     const dialog = await screen.findByRole("dialog", { name: "Review your Pro access" });
     expect(within(dialog).getByText("Prototype summary · no payment is taken")).toBeInTheDocument();
-    const pay = within(dialog).getByRole("button", { name: "Continue to payment" });
-    expect(pay).toBeDisabled();
-    expect(pay).toHaveAccessibleDescription(/Payment isn.t available in this prototype/);
+    const add = within(dialog).getByRole("button", { name: "Add to cart" });
+    expect(add).toHaveAccessibleDescription(/nothing\s+is charged and no access is granted/);
     expect(within(dialog).getByText("Never automatic")).toBeInTheDocument();
     expect(dialog.querySelector("form, input, textarea, select")).toBeNull();
     expect(dialog.textContent).not.toMatch(/success|thank you|receipt|order (number|placed)|payment (complete|received)/i);
     expect(dialog.textContent).not.toMatch(MONEY_LIKE);
+
+    fireEvent.click(add);
+    expect(within(dialog).getByRole("status")).toHaveTextContent("1 month of Pro is in your cart.");
+    expect(within(dialog).getByRole("link", { name: "Go to demo checkout" })).toHaveAttribute("href", "/checkout");
+    expect(JSON.parse(window.sessionStorage.getItem("pc_cart_v1") ?? "[]")).toEqual([
+      expect.objectContaining({ id: "pro", kind: "pro", duration: "1m" }),
+    ]);
+    window.sessionStorage.clear();
   });
 
   it("returns to the paper the student came from, and only to a safe path", () => {

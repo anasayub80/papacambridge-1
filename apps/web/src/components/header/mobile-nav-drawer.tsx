@@ -4,11 +4,14 @@ import { useBoard, useBoardHomeHref, useBoardPicker } from "@/context/board-prov
 import { useCart } from "@/context/cart-provider";
 import { useTheme } from "@/context/theme-provider";
 import { BOARD_SLUGS, EXAM_BOARDS } from "@/data/boards";
+import { isSignedIn, useDemoAccount } from "@/lib/demo-state";
+import { routes } from "@/lib/routes";
 import { BrandMark, ModalDialog, ThemeSwitch, useRadioGroup } from "@papacambridge/ui";
 import { ArrowRight, ChevronDown, Search, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { BoardCheck } from "./board-check";
-import { PRO_HREF, SIGN_IN_HREF, navMenus } from "./nav-data";
+import { PRO_HREF, navMenus } from "./nav-data";
 
 export interface MobileNavDrawerProps {
   open: boolean;
@@ -25,7 +28,9 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
   const { board, boardSlug, isBoardRoute } = useBoard();
   const boardHomeHref = useBoardHomeHref();
   const { preference, setPreference } = useTheme();
-  const { items, openCart } = useCart();
+  const { count, openCart } = useCart();
+  const account = useDemoAccount();
+  const pathname = usePathname();
   // On board pages a switch navigates, so close the menu once the choice is committed.
   const picker = useBoardPicker(() => {
     if (isBoardRoute) onOpenChange(false);
@@ -141,10 +146,10 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
             openCart();
           }}
         >
-          Cart{items.length > 0 ? ` (${items.length})` : ""}
+          Cart{count > 0 ? ` (${count})` : ""}
         </button>
-        <Link className="btn btn--primary" href={SIGN_IN_HREF} onClick={close}>
-          Sign in
+        <Link className="btn btn--primary" href={routes.signIn(pathname)} onClick={close}>
+          {isSignedIn(account) ? "Demo account" : "Sign in"}
         </Link>
       </div>
     </ModalDialog>

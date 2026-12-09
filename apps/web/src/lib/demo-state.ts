@@ -1,0 +1,112 @@
+import { parseCart, type PrototypeCartItem } from "./cart-model";
+import { isDemoEmail } from "@/data/commerce";
+import { createTabStore, parseList, useTabStore } from "./tab-store";
+
+/*
+ * Demo-only state for Phase 1A.7 (accounts, already-owned scenario, demo order). Kept in this tab
+ * (sessionStorage) and never sent anywhere. There is no real account, session, cookie, password
+ * storage or entitlement: a "demo account" is a name and an example.com address in this tab, and
+ * no password is ever stored, compared or transmitted.
+ */
+
+/* ---------- Demo account ---------- */
+
+export interface DemoAccount {
+  readonly name: string;
+  readonly email: string;
+  /** False after demo sign-up until the demo verification link is "opened". */
+  readonly verified: boolean;
+}
+
+export const DEMO_ACCOUNT_KEY = "pc_demo_account_v1";
+
+/** The ready-made synthetic student for "Use the demo account". */
+export const SAMPLE_STUDENT: DemoAccount = { name: "Sample Student", email: "student@example.com", verified: true };
+
+function parseAccount(raw: string): DemoAccount | null {
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw) as Record<string, unknown> | null;
+    if (
+      value &&
+      typeof value.name === "string" &&
+      value.name.length <= 80 &&
+      typeof value.email === "string" &&
+      isDemoEmail(value.email) &&
+      typeof value.verified === "boolean"
+    ) {
+      return { name: value.name, email: value.email, verified: value.verified };
+    }
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
+export const demoAccountStore = createTabStore<DemoAccount | null>(DEMO_ACCOUNT_KEY, parseAccount, (value) =>
+  value ? JSON.stringify(value) : null,
+);
+
+export function useDemoAccount(): DemoAccount | null {
+  return useTabStore(demoAccountStore, parseAccount);
+}
+
+/** Signed in for checkout purposes: a verified demo account. */
+export function isSignedIn(account: DemoAccount | null): boolean {
+  return Boolean(account?.verified);
+}
+
+/* ---------- Prototype scenario: items the demo account "already owns" ---------- */
+
+export const DEMO_OWNED_KEY = "pc_demo_owned_v1";
+const isString = (value: unknown): value is string => typeof value === "string" && value.length <= 200;
+const parseOwned = (raw: string) => parseList(raw, isString, 50);
+
+export const demoOwnedStore = createTabStore<string[]>(DEMO_OWNED_KEY, parseOwned, (ids) =>
+  ids.length ? JSON.stringify(ids) : null,
+);
+
+export function useDemoOwned(): readonly string[] {
+  return useTabStore(demoOwnedStore, parseOwned);
+}
+
+/* ---------- Demo order (for the demo confirmation page) ---------- */
+
+export interface DemoOrder {
+  readonly ref: string;
+  readonly items: readonly PrototypeCartItem[];
+  readonly total: number;
+  /** The prototype's fixed "today" (never the device clock). */
+  readonly date: string;
+}
+
+export const DEMO_ORDER_KEY = "pc_demo_order_v1";
+
+function parseOrder(raw: string): DemoOrder | null {
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw) as Record<string, unknown> | null;
+    if (
+      value &&
+      typeof value.ref === "string" &&
+      /^DEMO-[A-Z0-9]{3}-[A-Z0-9]{4}$/.test(value.ref) &&
+      typeof value.total === "number" &&
+      typeof value.date === "string" &&
+      Array.isArray(value.items)
+    ) {
+      const items = parseCart(JSON.stringify(value.items));
+      return items.length ? { ref: value.ref, items, total: value.total, date: value.date } : null;
+    }
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
+export const demoOrderStore = createTabStore<DemoOrder | null>(DEMO_ORDER_KEY, parseOrder, (value) =>
+  value ? JSON.stringify(value) : null,
+);
+
+export function useDemoOrder(): DemoOrder | null {
+  return useTabStore(demoOrderStore, parseOrder);
+}

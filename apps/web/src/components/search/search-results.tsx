@@ -3,7 +3,6 @@
 import { useBoard } from "@/context/board-provider";
 import { getBoardBySlug, isBoardSlug } from "@/data/boards";
 import type { SearchableItem } from "@/data/synthetic-catalog";
-import { SHOW_PROTOTYPE_QA_CONTROLS } from "@/lib/prototype-qa";
 import { routes } from "@/lib/routes";
 import { replaceSearchParams } from "@/lib/url-state";
 import { EmptyState, ErrorState, Skeleton, useRadioGroup } from "@papacambridge/ui";
@@ -254,7 +253,7 @@ export function SearchResults() {
         )}
       </div>
 
-      {SHOW_PROTOTYPE_QA_CONTROLS ? (
+      {process.env.NODE_ENV !== "production" ? (
         <p className="dir__qa">
           <span>Preview states:</span>
           <button

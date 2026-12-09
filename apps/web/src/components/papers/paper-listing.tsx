@@ -19,7 +19,6 @@ import {
   type SeriesGroup,
 } from "@/data/past-papers";
 import { rememberListing } from "@/lib/paper-return";
-import { SHOW_PROTOTYPE_QA_CONTROLS } from "@/lib/prototype-qa";
 import { routes } from "@/lib/routes";
 import { replaceSearchParams } from "@/lib/url-state";
 import { EmptyState, ErrorState, Skeleton } from "@papacambridge/ui";
@@ -338,7 +337,7 @@ function ListingBody({
         </div>
       )}
 
-      {SHOW_PROTOTYPE_QA_CONTROLS ? (
+      {process.env.NODE_ENV !== "production" ? (
         <p className="dir__qa">
           <span>Preview states:</span>
           <button

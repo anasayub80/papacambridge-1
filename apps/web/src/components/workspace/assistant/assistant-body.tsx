@@ -1,6 +1,5 @@
 "use client";
 
-import { SHOW_PROTOTYPE_QA_CONTROLS } from "@/lib/prototype-qa";
 import { Menu, MenuRadioGroup } from "@papacambridge/ui/menu";
 import { ArrowLeft, ArrowUp, FileText, FlaskConical, Info, MessagesSquare, RotateCcw, SquarePen, X } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -273,7 +272,7 @@ export default function AssistantBody({ context, variant, onClose, titleId }: As
         <p id={noteId} className="asst__fine">
           Prototype: messages stay in this tab and are never sent anywhere.
         </p>
-        {SHOW_PROTOTYPE_QA_CONTROLS ? (
+        {process.env.NODE_ENV !== "production" ? (
           <Menu
             side="top"
             trigger={

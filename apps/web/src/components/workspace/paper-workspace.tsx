@@ -14,7 +14,6 @@ import {
   type PastPaperItem,
 } from "@/data/past-papers";
 import { rememberedListing } from "@/lib/paper-return";
-import { SHOW_PROTOTYPE_QA_CONTROLS } from "@/lib/prototype-qa";
 import { routes } from "@/lib/routes";
 import { replaceSearchParams } from "@/lib/url-state";
 import type { ThemePreference } from "@papacambridge/theme";
@@ -617,7 +616,7 @@ function Workspace({
             <MenuRadioGroup label="Pages" value={pageTone} onValueChange={setPageTone} options={PAGE_TONE_OPTIONS} />
             <MenuSeparator />
             <MenuRadioGroup label="Theme" value={preference} onValueChange={(next) => setPreference(next)} options={THEME_OPTIONS} />
-            {SHOW_PROTOTYPE_QA_CONTROLS ? (
+            {process.env.NODE_ENV !== "production" ? (
               <>
                 <MenuSeparator />
                 <MenuLabel>Prototype QA (dev only)</MenuLabel>

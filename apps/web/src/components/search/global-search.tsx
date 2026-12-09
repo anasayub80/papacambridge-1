@@ -2,7 +2,6 @@
 
 import { useBoard } from "@/context/board-provider";
 import type { SearchableItem } from "@/data/synthetic-catalog";
-import { SHOW_PROTOTYPE_QA_CONTROLS } from "@/lib/prototype-qa";
 import { routes } from "@/lib/routes";
 import { EmptyState, ErrorState, ModalDialog, Skeleton, useRadioGroup } from "@papacambridge/ui";
 import { ArrowRight, Search, X } from "lucide-react";
@@ -296,7 +295,7 @@ function GlobalSearchContent({
             <span className="gs__note">Sample data</span>
           )}
         </div>
-        {SHOW_PROTOTYPE_QA_CONTROLS ? (
+        {process.env.NODE_ENV !== "production" ? (
           <div className="dir__qa gs__qa">
             <span>Preview states:</span>
             <button

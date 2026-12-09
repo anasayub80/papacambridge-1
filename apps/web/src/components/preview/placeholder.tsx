@@ -20,8 +20,8 @@ function getPlannedPhase(segments: string[]): string {
   if (first === "courses" || segments.includes("courses")) {
     return "Courses are built (Phase 1A.5), but this old course link matches no sample course. Browse all courses instead.";
   }
-  if (first === "legal" || first === "support" || first === "company") {
-    return "Needs owner decisions first: legal entity, policies and support contact";
+  if (first === "boards" && segments.length === 5) {
+    return "This subject has no sample data for this section yet, so there is nothing to list. Subjects with sample data link straight to their pages. Which subjects launch with what is an owner decision.";
   }
   return "Not scheduled yet (owner to decide)";
 }

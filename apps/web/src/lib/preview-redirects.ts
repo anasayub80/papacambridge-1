@@ -15,12 +15,19 @@ const LEGACY_PRODUCTS: Readonly<Record<string, string>> = {
 
 /**
  * Where a `/preview/...` placeholder URL lives now that Phase 1A.4 or 1A.5 built the page, or null
- * when it is still a placeholder (legal, support). Keeps old links, bookmarks and history working.
+ * when it is still a placeholder (subject sections without sample data). Keeps old links, bookmarks and history working.
  */
 export function previewRedirect(segments: readonly string[]): string | null {
   const [first, second, third, fourth, fifth] = segments;
   if (segments.length === 1 && first === "pro") return routes.pro();
   if (segments.length === 1 && first === "sign-in") return routes.signIn();
+  // Phase 1A.7 built the help centre, about page and draft policy layouts.
+  if (segments.length === 1 && first === "support") return routes.help();
+  if (segments.length === 2 && first === "company" && second === "about") return routes.about();
+  if (segments.length === 2 && first === "legal") {
+    if (second === "terms" || second === "privacy" || second === "cookies") return routes.legal(second);
+    if (second === "refunds" || second === "refund") return routes.legal("refunds");
+  }
   if (first === "products") {
     if (segments.length === 1) return routes.products();
     if (segments.length === 2 && isProductType(second)) return routes.products({ type: second });

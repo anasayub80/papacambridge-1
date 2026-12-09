@@ -30,7 +30,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    // data-scroll-behavior: Next.js switches the CSS smooth scroll off while it changes route, so a new
+    // page opens at the top instead of visibly sliding up from the previous scroll position.
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

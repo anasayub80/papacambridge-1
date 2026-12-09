@@ -203,7 +203,7 @@ describe("course page", () => {
     return renderWithProviders(await CoursePage({ params: Promise.resolve({ course: slug }) } as PageProps<"/courses/[course]">));
   }
 
-  it("shows the course in its board context, with access not for sale yet", async () => {
+  it("shows the course in its board context, with a demo cart and no access granted", async () => {
     await renderCourse(SOLVING);
     const course = getCourse(SOLVING)!;
     expect(screen.getByRole("heading", { level: 1, name: course.title })).toBeInTheDocument();
@@ -216,9 +216,10 @@ describe("course page", () => {
     expect(screen.getByText("Syllabus code", { selector: "dt" }).nextElementSibling).toHaveTextContent("0580");
 
     const access = screen.getByRole("complementary", { name: "Preview and access" });
-    const cta = within(access).getByRole("button", { name: "Get access" });
-    expect(cta).toBeDisabled();
-    expect(cta).toHaveAccessibleDescription(/prices and access aren.t decided/);
+    const cta = within(access).getByRole("button", { name: "Add to cart" });
+    expect(cta).toBeEnabled();
+    expect(cta).toHaveAccessibleDescription(/Demo checkout only.*no access is granted/);
+    expect(within(access).getByRole("button", { name: "Save" })).toHaveAttribute("aria-pressed", "false");
     expect(within(access).getByText("Not set")).toBeInTheDocument();
     expect(within(access).getByText("Lesson counts and durations are sample values.")).toBeInTheDocument();
     expect(within(access).getByRole("link", { name: "Try the lesson player prototype" })).toHaveAttribute(

@@ -2,7 +2,6 @@
 
 import type { BoardSlug } from "@/data/boards";
 import { SUBJECT_GROUPS, searchExample, type Subject, type SubjectGroupId } from "@/data/curriculum";
-import { SHOW_PROTOTYPE_QA_CONTROLS } from "@/lib/prototype-qa";
 import { routes } from "@/lib/routes";
 import { replaceSearchParams } from "@/lib/url-state";
 import { EmptyState, ErrorState, Skeleton, useRadioGroup } from "@papacambridge/ui";
@@ -262,7 +261,7 @@ export function SubjectDirectory({
         )}
       </div>
 
-      {SHOW_PROTOTYPE_QA_CONTROLS ? (
+      {process.env.NODE_ENV !== "production" ? (
         <p className="dir__qa">
           <span>Preview states:</span>
           <button

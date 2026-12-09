@@ -1,10 +1,11 @@
+import { CartContents } from "@/components/cart/cart-page";
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
-import { CartContents } from "@/components/products/cart-page";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Cart",
-  description: "Prototype cart with sample study packs. Checkout is not available.",
+  description: "Prototype cart for sample study packs, courses and Pro access. Amounts are samples; nothing is charged.",
+  robots: { index: false, follow: false },
 };
 
 export default function CartPage() {
@@ -13,7 +14,8 @@ export default function CartPage() {
       <PageIntro crumbs={[{ label: "Home", href: "/" }, { label: "Cart" }]} title="Your cart" />
       <CartContents />
       <PrototypeNote>
-        Prototype: the cart holds sample items in this browser tab only. Nothing is sent, ordered or paid for.
+        Prototype: the cart holds sample items in this browser tab only, with sample amounts. Nothing is sent, ordered
+        or paid for, and no personal details are asked for.
       </PrototypeNote>
     </PageContainer>
   );

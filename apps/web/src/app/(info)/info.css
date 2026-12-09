@@ -1,0 +1,100 @@
+/* ==========================================================================
+   Help centre, contact support, about and the draft policy layouts (Phase 1A.7D). Adapted from the
+   reference's FAQ page (topic pills, accordion beside side cards) and legal page (contents list
+   beside numbered sections) with PapaCambridge's tokens only (no hex; tested). The question
+   accordion itself (.pfaq) is shared with the Pro page in site.css.
+   ========================================================================== */
+
+/* Next.js may insert this route stylesheet before the global one on client navigation. Declare
+   Tailwind's layer order first, so `components` never ends up below preflight (`base`). */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ---------- Help centre and contact: main column beside side cards ---------- */
+  .hjump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .hjump a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text-2); font-size: 14px; font-weight: 500; }
+  .hjump a:hover { border-color: var(--accent-line); color: var(--accent-text); }
+
+  .hgrid { display: grid; grid-template-columns: minmax(0, 1fr) 352px; gap: 72px; align-items: start; margin-top: 40px; }
+  .hgrid__main { display: grid; gap: 56px; min-width: 0; }
+  .hgrid__side { position: sticky; top: 24px; display: grid; gap: 24px; }
+
+  .hsec { scroll-margin-top: 24px; }
+  .hsec__head p { margin-top: 6px; color: var(--muted); font-size: 16px; line-height: 24px; }
+  .hsec .pfaq { max-width: none; margin: 16px 0 0; }
+  .hsec .pfaq__tools { display: none; }
+
+  .side-card { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
+  .side-card h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--text); font-size: 22px; line-height: 30px; font-weight: 500; letter-spacing: -.25px; }
+  .side-card p { color: var(--muted); font-size: 16px; line-height: 24px; }
+  .side-card p .tag { vertical-align: 1px; }
+  .side-card__links { display: grid; gap: 2px; width: 100%; }
+  .side-card__links a { display: flex; align-items: center; min-height: 40px; color: var(--text-2); font-size: 15px; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+  .side-card__links a:hover { color: var(--accent-text); text-decoration-color: currentColor; }
+
+  /* ---------- Contact form ---------- */
+  .ctf { display: grid; gap: 20px; max-width: 640px; }
+  .ctf .ff__area { min-height: 160px; }
+  .ctf__count { min-height: 20px; margin-top: -12px; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .ctf__submit { justify-self: start; }
+  .ctf--done { justify-items: start; padding: 28px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
+  .ctf--done > svg { color: var(--green); }
+  .ctf--done p { color: var(--text-2); font-size: 16px; line-height: 24px; }
+  .ctf--done h2:focus { outline: none; }
+
+  /* ---------- About ---------- */
+  .about__sec { margin-top: 56px; display: grid; gap: 20px; }
+  .about__parts { margin-top: 4px; }
+  .about__parts .link-arrow { min-height: 40px; font-size: 15px; }
+  .about__list { display: grid; gap: 12px; max-width: 760px; padding-left: 20px; list-style: disc; color: var(--text-2); font-size: 17px; line-height: 26px; }
+  .about__p { max-width: 760px; color: var(--text-2); font-size: 17px; line-height: 26px; }
+
+  /* ---------- Draft policies (the reference's legal page) ---------- */
+  .legal { padding: 56px 0 96px; }
+  .legal__head h1 { margin-top: 10px; color: var(--text); font-size: 54px; line-height: 64px; font-weight: 600; letter-spacing: -.5px; }
+  .legal__summary { margin-top: 14px; max-width: 720px; color: var(--muted); font-size: 18px; line-height: 28px; }
+  .legal__draft { display: flex; gap: 12px; align-items: flex-start; max-width: 760px; margin-top: 20px; padding: 14px 18px; border-radius: 14px; background: var(--amber-tint); color: var(--amber); }
+  .legal__draft > svg { flex: none; margin-top: 2px; }
+  .legal__draft p { font-size: 15px; line-height: 23px; }
+  .legal__grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 64px; align-items: start; margin-top: 48px; }
+  .legal__toc { position: sticky; top: 24px; padding: 20px; border: 1px solid var(--line-2); border-radius: 18px; background: var(--gray-50); font-size: 14px; }
+  .legal__tochead { margin-bottom: 10px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .legal__toc ol { display: grid; gap: 4px; padding-left: 18px; list-style: decimal; color: var(--muted); }
+  .legal__toc a { display: inline-flex; align-items: center; min-height: 32px; color: var(--text-2); }
+  .legal__toc a:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+  .legal__other { display: flex; flex-direction: column; gap: 2px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .legal__body { max-width: 760px; min-width: 0; }
+  .legal__body section { scroll-margin-top: 24px; }
+  .legal__body section + section { margin-top: 40px; }
+  .legal__body h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 14px; color: var(--text); font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -.25px; }
+  .legal__body h2 > span:first-child { color: var(--accent-text); }
+  .legal__tag { font-size: 12px; letter-spacing: 0; }
+  .legal__body p { color: var(--text-2); font-size: 16px; line-height: 24px; }
+  .legal__body p + p { margin-top: 14px; }
+  .legal__body ul { display: grid; gap: 8px; margin-top: 12px; padding-left: 20px; list-style: disc; color: var(--text-2); line-height: 26px; }
+  .legal__body a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+  .legal__table { margin-top: 16px; overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+  .legal__table:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .legal__table table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 14px; line-height: 20px; }
+  .legal__table th, .legal__table td { padding: 10px 14px; border-bottom: 1px solid var(--line-2); text-align: left; vertical-align: top; color: var(--text-2); }
+  .legal__table thead th { background: var(--gray-50); color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .legal__table tbody tr:last-child > * { border-bottom: 0; }
+  .legal__table th[scope="row"] { white-space: nowrap; }
+  .legal__table code { font-family: var(--typeface-sans); font-size: 13px; font-weight: 500; color: var(--text); }
+
+  @media (max-width: 1060px) {
+    .hgrid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+    .hgrid__side { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .legal__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .legal__toc { position: static; }
+    .about__parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .hgrid__side, .about__parts { grid-template-columns: minmax(0, 1fr); }
+    .hgrid__main { gap: 44px; }
+    .side-card { padding: 20px; }
+    .legal { padding: 40px 0 72px; }
+    .legal__head h1 { font-size: 36px; line-height: 44px; }
+    .ctf--done { padding: 20px; }
+  }
+}

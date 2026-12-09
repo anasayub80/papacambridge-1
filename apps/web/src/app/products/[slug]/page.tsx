@@ -103,8 +103,12 @@ export default async function ProductPage({ params }: Props) {
           <AddToCart
             slug={product.slug}
             title={product.title}
+            board={product.board}
             boardCode={product.boardCode}
             category={type.title}
+            context={`${qualification.name} · ${subjectLabel(subject)}`}
+            {...(subject.code ? { code: subject.code } : {})}
+            subject={subject.name}
             options={product.paperOptions}
             optionsLabel={`${product.componentTerm ?? "Paper"}s`}
           />
@@ -160,7 +164,7 @@ export default async function ProductPage({ params }: Props) {
 
       <PrototypeNote>
         Prototype: this pack is sample data. Prices, currency, formats, delivery, refunds and whether Pro includes
-        packs are not decided.
+        packs are not decided. The cart and demo checkout show sample amounts only.
       </PrototypeNote>
     </PageContainer>
   );

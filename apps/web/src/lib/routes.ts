@@ -67,6 +67,16 @@ export const routes = {
   products: (params: Record<string, string | null | undefined> = {}) => withParams("/products", params),
   product: (slug: string) => `/products/${slug}`,
   cart: () => "/cart",
+  /** Demo checkout and its demo confirmation (Phase 1A.7): no payment, order or entitlement. */
+  checkout: () => "/checkout",
+  checkoutConfirmation: () => "/checkout/confirmation",
+  /** Saved study packs and courses, kept in this tab (Phase 1A.7). */
+  wishlist: () => "/wishlist",
+  /** Help centre (questions by category), contact form, about and policy layouts (Phase 1A.7). */
+  help: (category?: string) => (category ? `/help#${category}` : "/help"),
+  contact: (topic?: string) => withParams("/contact", { topic }),
+  about: () => "/about",
+  legal: (doc: "terms" | "privacy" | "refunds" | "cookies") => `/legal/${doc}`,
   /** Course catalog; `params` holds the filters (category, board, qualification, subject, code, q). */
   courses: (params: Record<string, string | null | undefined> = {}) => withParams("/courses", params),
   course: (slug: string) => `/courses/${slug}`,
@@ -75,7 +85,13 @@ export const routes = {
   pro: () => "/pro",
   /** Pro access and expiry states (Phase 1A.6 prototype): samples only, no real access. */
   proAccess: () => "/prototype/pro-access",
-  signIn: () => "/sign-in",
+  /** Demo authentication screens (Phase 1A.7). `next` returns to the original page (same site only). */
+  signIn: (next?: string | null) => withParams("/sign-in", { next: next && next !== "/" ? next : null }),
+  signUp: (next?: string | null) => withParams("/sign-up", { next: next && next !== "/" ? next : null }),
+  forgotPassword: (next?: string | null) => withParams("/forgot-password", { next: next && next !== "/" ? next : null }),
+  resetPassword: (token?: string) => withParams("/reset-password", { token }),
+  verifyEmail: (params: { status?: string; next?: string | null } = {}) =>
+    withParams("/verify-email", { status: params.status, next: params.next && params.next !== "/" ? params.next : null }),
   /** Full results page. `type` narrows the category; `board` limits results to one board. */
   search: (query?: string, options: { type?: string; board?: BoardSlug } = {}) => {
     const params = new URLSearchParams();

@@ -1,5 +1,6 @@
 "use client";
 
+import { isFocusedPath } from "@/lib/focused-paths";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -13,7 +14,9 @@ export function isWorkspacePath(pathname: string | null): boolean {
   );
 }
 
-/** Renders the public header or footer everywhere except inside a workspace. */
+/** Renders the public header or footer everywhere except inside a workspace, and on the focused
+ *  checkout and account screens (Phase 1A.7), which have their own minimal shell. */
 export function SiteChrome({ children }: { children: ReactNode }) {
-  return isWorkspacePath(usePathname()) ? null : children;
+  const pathname = usePathname();
+  return isWorkspacePath(pathname) || isFocusedPath(pathname) ? null : children;
 }

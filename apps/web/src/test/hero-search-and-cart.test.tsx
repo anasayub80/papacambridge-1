@@ -11,6 +11,7 @@ const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, replace: vi.fn() }),
   useParams: () => ({}),
+  usePathname: () => "/",
 }));
 
 function renderHomeWithHeader() {
@@ -128,15 +129,16 @@ describe("hero search suggestions keyboard support", () => {
 
 describe("header cart button", () => {
   it("names the item count with the right plural", async () => {
+    const line = { id: "sample-pack", title: "Sample pack", boardCode: "CAIE", category: "Sample" };
+    window.sessionStorage.setItem("pc_cart_v1", JSON.stringify([line]));
+    const { unmount } = renderHomeWithHeader();
+    expect(await screen.findByRole("button", { name: "Open cart (1 item)" })).toBeInTheDocument();
+    unmount();
+
+    // A printed copy counts its quantity, not its line.
+    window.sessionStorage.setItem("pc_cart_v1", JSON.stringify([line, { ...line, id: "printed", format: "printed", quantity: 2 }]));
     renderHomeWithHeader();
-    fireEvent.click(screen.getByRole("button", { name: "Open cart (0 items)" }));
-
-    // The sample-item control exists outside production builds only.
-    fireEvent.click(await screen.findByRole("button", { name: "Preview with a sample item" }));
-
-    // The open drawer hides the header from assistive tech, so include hidden elements.
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Open cart (1 item)", hidden: true })).toBeInTheDocument(),
-    );
+    expect(await screen.findByRole("button", { name: "Open cart (3 items)" })).toBeInTheDocument();
+    window.sessionStorage.clear();
   });
 });

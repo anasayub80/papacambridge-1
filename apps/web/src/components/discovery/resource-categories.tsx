@@ -74,8 +74,8 @@ export function getSubjectCategories(
         entries.push({
           id,
           label: "Study packs",
-          description: "Downloadable topic packs for revision away from the screen.",
-          href: resourceHref(id),
+          description: "Paper and note packs for this subject, from the study pack catalogue.",
+          href: routes.products({ board, q: subject.code ?? subject.name }),
           Icon: Package,
         });
         break;

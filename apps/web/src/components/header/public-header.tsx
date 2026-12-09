@@ -3,15 +3,18 @@
 import { useBoard, useBoardHomeHref } from "@/context/board-provider";
 import { useCart } from "@/context/cart-provider";
 import { useSearch } from "@/context/search-provider";
+import { isSignedIn, useDemoAccount } from "@/lib/demo-state";
+import { routes } from "@/lib/routes";
 import { BrandMark } from "@papacambridge/ui";
 import { ChevronDown, Menu, Search, ShoppingBag } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { GlobalSearchModal } from "../search/global-search";
 import { BoardSelector } from "./board-selector";
 import { CartDrawer } from "./cart-drawer";
 import { MobileNavDrawer } from "./mobile-nav-drawer";
-import { PRO_HREF, SIGN_IN_HREF, navMenus } from "./nav-data";
+import { PRO_HREF, navMenus } from "./nav-data";
 import { ThemeToggle } from "./theme-toggle";
 
 type NavItem = { menu: string } | { label: string; href: string; current?: boolean };
@@ -25,7 +28,9 @@ const canHover = () => window.matchMedia?.("(hover: hover)").matches ?? false;
 export function PublicHeader() {
   const { board, boardSlug, isBoardRoute } = useBoard();
   const boardHomeHref = useBoardHomeHref();
-  const { items, openCart } = useCart();
+  const { count, openCart } = useCart();
+  const account = useDemoAccount();
+  const pathname = usePathname();
   const { isOpen: searchOpen, initialQuery, openSearch, setSearchOpen } = useSearch();
 
   const [open, setOpen] = useState<string | null>(null);
@@ -74,7 +79,7 @@ export function PublicHeader() {
   };
 
   const drawer = menus.find((menu) => menu.id === shown);
-  const cartLabel = `Open cart (${items.length} ${items.length === 1 ? "item" : "items"})`;
+  const cartLabel = `Open cart (${count} ${count === 1 ? "item" : "items"})`;
 
   return (
     <>
@@ -146,14 +151,15 @@ export function PublicHeader() {
             </span>
             <button type="button" className="icon-btn gh__cart" aria-label={cartLabel} title="Cart" onClick={openCart}>
               <ShoppingBag width={20} height={20} strokeWidth={2} aria-hidden="true" />
-              {items.length > 0 ? (
+              {count > 0 ? (
                 <span className="icon-btn__count" aria-hidden="true">
-                  {items.length}
+                  {count}
                 </span>
               ) : null}
             </button>
-            <Link className="gh__cta gh__desk" href={SIGN_IN_HREF}>
-              Sign in
+            {/* Demo accounts only (Phase 1A.7): the label says so while one is "signed in" in this tab. */}
+            <Link className="gh__cta gh__desk" href={routes.signIn(pathname)}>
+              {isSignedIn(account) ? "Demo account" : "Sign in"}
             </Link>
             <button
               type="button"
