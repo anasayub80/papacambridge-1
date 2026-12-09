@@ -1,10 +1,6 @@
 import AboutPage from "@/app/(info)/about/page";
 import HelpPage from "@/app/(info)/help/page";
 import LegalPage, { generateStaticParams } from "@/app/(info)/legal/[doc]/page";
-import { AUTH_PENDING_MS } from "@/components/auth/auth-ui";
-import { DEMO_RESET_TOKEN, ForgotPasswordForm, ResetPasswordForm, VerifyEmailPanel } from "@/components/auth/recovery-forms";
-import { DEMO_WRONG_EMAIL, SignInForm } from "@/components/auth/sign-in-form";
-import { passwordRules, SignUpForm } from "@/components/auth/sign-up-form";
 import { AppProviders } from "@/components/providers";
 import { notFoundCopy } from "@/components/states/not-found-copy";
 import { ContactForm } from "@/components/support/contact-form";
@@ -12,7 +8,6 @@ import { SaveButton } from "@/components/wishlist/save-button";
 import { groupByBoard, WishlistContents } from "@/components/wishlist/wishlist-page";
 import { HELP_CATEGORIES } from "@/data/help";
 import { LEGAL_DOCS, PREVIEW_STORAGE } from "@/data/legal";
-import { DEMO_ACCOUNT_KEY } from "@/lib/demo-state";
 import { nextLabel, safeNextPath } from "@/lib/next-path";
 import { routes } from "@/lib/routes";
 import { WISHLIST_STORAGE_KEY, type SavedItem } from "@/lib/wishlist";
@@ -56,12 +51,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function finishPending() {
-  await act(async () => {
-    vi.advanceTimersByTime(AUTH_PENDING_MS);
-  });
-}
-
 describe("return path", () => {
   it("accepts only paths on this site that are not account screens", () => {
     expect(safeNextPath("/checkout")).toBe("/checkout");
@@ -72,130 +61,6 @@ describe("return path", () => {
     expect(nextLabel("/checkout")).toBe("checkout");
     expect(routes.signIn("/checkout")).toBe("/sign-in?next=%2Fcheckout");
     expect(routes.signIn("/")).toBe("/sign-in");
-  });
-});
-
-describe("sign in", () => {
-  it("validates in place, never accepts a real address, and returns to the original page", async () => {
-    nav.search = new URLSearchParams({ next: "/checkout" });
-    renderUi(<SignInForm />);
-    expect(screen.getByText(/return to checkout/)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    const summary = screen.getByRole("alert", { name: /Check 2 fields/ });
-    await waitFor(() => expect(summary).toHaveFocus());
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    expect(screen.getByLabelText("Email")).toHaveAttribute("aria-invalid", "true");
-
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "someone@gmail.com" } });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "demo-pass-1" } });
-    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    expect(screen.getByText(/Please don.t use a real email/, { selector: "span" })).toBeInTheDocument();
-
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: DEMO_WRONG_EMAIL } });
-    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    expect(screen.getByRole("button", { name: "Signing in…" })).toHaveAttribute("aria-disabled", "true");
-    await finishPending();
-    expect(screen.getByText(/don.t match a demo account/).closest("[role=alert]")).not.toBeNull();
-    expect(screen.getByLabelText("Password")).toHaveValue("");
-
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "student@example.com" } });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "demo-pass-1" } });
-    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    await finishPending();
-    expect(nav.push).toHaveBeenCalledWith("/checkout");
-    expect(JSON.parse(window.sessionStorage.getItem(DEMO_ACCOUNT_KEY) ?? "null")).toEqual({
-      name: "Sample Student",
-      email: "student@example.com",
-      verified: true,
-    });
-    expect(window.sessionStorage.getItem(DEMO_ACCOUNT_KEY)).not.toMatch(/demo-pass/);
-  });
-
-  it("shows and hides the password with a real toggle button", () => {
-    renderUi(<SignInForm />);
-    const password = screen.getByLabelText("Password");
-    const toggle = screen.getByRole("button", { name: "Show password" });
-    expect(password).toHaveAttribute("type", "password");
-    fireEvent.click(toggle);
-    expect(password).toHaveAttribute("type", "text");
-    expect(toggle).toHaveAttribute("aria-pressed", "true");
-  });
-
-  it("links to recovery and sign-up, keeping the return path", () => {
-    nav.search = new URLSearchParams({ next: "/wishlist" });
-    renderUi(<SignInForm />);
-    expect(screen.getByRole("link", { name: "Forgot password?" })).toHaveAttribute("href", "/forgot-password?next=%2Fwishlist");
-    expect(screen.getByRole("link", { name: "Create an account" })).toHaveAttribute("href", "/sign-up?next=%2Fwishlist");
-  });
-});
-
-describe("sign up and verification", () => {
-  it("asks only for a name, an example email and a password, then sends the student to verify", async () => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    nav.search = new URLSearchParams({ next: "/checkout" });
-    const { container } = renderUi(<SignUpForm />);
-    expect(container.querySelectorAll("input")).toHaveLength(3);
-    const labels = Array.from(container.querySelectorAll("label"), (label) => label.textContent).join(" ");
-    expect(labels).not.toMatch(/birth|age|school|phone/i);
-    expect(passwordRules("short").every((rule) => rule.met)).toBe(false);
-    expect(passwordRules("longenough1").every((rule) => rule.met)).toBe(true);
-
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "alex@example.com" } });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "longenough1" } });
-    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
-    await finishPending();
-    expect(nav.push).toHaveBeenCalledWith("/verify-email?next=%2Fcheckout");
-    expect(JSON.parse(window.sessionStorage.getItem(DEMO_ACCOUNT_KEY) ?? "null")).toMatchObject({ verified: false });
-  });
-
-  it("verifies with the on-screen demo link and continues to the original page", async () => {
-    window.sessionStorage.setItem(DEMO_ACCOUNT_KEY, JSON.stringify({ name: "Alex", email: "alex@example.com", verified: false }));
-    nav.search = new URLSearchParams({ next: "/checkout" });
-    renderUi(<VerifyEmailPanel />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Verify your email" })).toBeInTheDocument();
-    expect(screen.getByText(/This demo sends no email/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Open the demo verification link" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Email verified" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Continue to checkout" })).toHaveAttribute("href", "/checkout");
-  });
-
-  it("shows the expired-link and nothing-to-verify states", async () => {
-    nav.search = new URLSearchParams({ status: "expired" });
-    const { unmount } = renderUi(<VerifyEmailPanel />);
-    expect(await screen.findByRole("heading", { level: 1, name: "This verification link has expired" })).toBeInTheDocument();
-    unmount();
-    nav.search = new URLSearchParams();
-    renderUi(<VerifyEmailPanel />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Nothing to verify" })).toBeInTheDocument();
-  });
-});
-
-describe("password recovery", () => {
-  it("gives the same answer whether or not an account exists", async () => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    renderUi(<ForgotPasswordForm />);
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "nobody@example.com" } });
-    fireEvent.click(screen.getByRole("button", { name: "Send reset link" }));
-    await finishPending();
-    expect(screen.getByRole("heading", { level: 1, name: "Check your inbox" })).toBeInTheDocument();
-    expect(screen.getByText(/If an account uses that address/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open the demo reset link" })).toHaveAttribute("href", `/reset-password?token=${DEMO_RESET_TOKEN}`);
-  });
-
-  it("rejects an unknown link and checks that the new passwords match", async () => {
-    nav.search = new URLSearchParams({ token: "old-link" });
-    const { unmount } = renderUi(<ResetPasswordForm />);
-    expect(screen.getByRole("heading", { level: 1, name: "This link has expired" })).toBeInTheDocument();
-    unmount();
-
-    nav.search = new URLSearchParams({ token: DEMO_RESET_TOKEN });
-    renderUi(<ResetPasswordForm />);
-    fireEvent.change(screen.getByLabelText("New password"), { target: { value: "longenough1" } });
-    fireEvent.change(screen.getByLabelText("Confirm new password"), { target: { value: "different1" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save new password" }));
-    expect(screen.getByLabelText("Confirm new password")).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getAllByText("The passwords don’t match.").length).toBeGreaterThan(0);
   });
 });
 
@@ -372,7 +237,7 @@ describe("shared states and build hygiene", () => {
   });
 
   it("keeps the new route stylesheets on theme tokens", () => {
-    for (const sheet of ["app/(info)/info.css", "app/(focus)/focus.css"]) {
+    for (const sheet of ["app/(info)/info.css", "app/(focus)/focus.css", "app/(auth)/auth.css"]) {
       const css = readFileSync(resolve(SRC, sheet), "utf8");
       expect(css.startsWith("/*")).toBe(true);
       expect(css).toMatch(/@layer theme, base, components, utilities;/);

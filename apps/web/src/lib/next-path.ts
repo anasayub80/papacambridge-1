@@ -1,8 +1,7 @@
+import { AUTH_PATHS } from "./focused-paths";
 import { isSitePath } from "./tab-store";
 
 /* ---------- Return to the original destination ---------- */
-
-const AUTH_PATHS = ["/sign-in", "/sign-up", "/forgot-password", "/reset-password", "/verify-email"];
 
 /**
  * `?next=` for the auth pages: a path on this site only, never another origin, and never an auth

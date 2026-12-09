@@ -1,8 +1,8 @@
 /* ==========================================================================
-   Focused screens (Phase 1A.7): the demo checkout, its demo confirmation and the account screens
-   (sign in, sign up, forgot and reset password, email verification). A minimal shell (logo, one
-   way back, theme) in the reference's language: white or black page, hairlines, pill buttons,
-   generous spacing, no marketing. Tokens only (no hex; tested). Form fields live in site.css.
+   Focused screens (Phase 1A.7): the demo checkout and its demo confirmation, plus the learner
+   welcome steps. A minimal shell (logo, one way back, theme) in the reference's language: white or
+   black page, hairlines, pill buttons, generous spacing, no marketing. Tokens only (no hex;
+   tested). Form fields live in site.css. The account screens have their own shell: app/(auth).
    ========================================================================== */
 
 /* Next.js may insert this route stylesheet before the global one on client navigation. Declare
@@ -121,37 +121,6 @@
   .ocf__more-h { font-size: 20px; line-height: 28px; font-weight: 600; }
   .ocf__more .ph__ctas { margin-top: 14px; }
 
-  /* ---------- Account screens ---------- */
-  .auth { display: grid; justify-items: center; padding: 56px 0 88px; }
-  .auth__card { display: grid; gap: 20px; width: min(100%, 460px); }
-  .auth__head { display: grid; justify-items: center; gap: 10px; text-align: center; }
-  .auth__h1 { font-size: 40px; line-height: 48px; font-weight: 600; letter-spacing: -.5px; }
-  .auth__lede { font-size: 16px; line-height: 24px; color: var(--muted); }
-  .auth__panel { display: grid; gap: 18px; padding: 28px; border: 1px solid var(--line); border-radius: 24px; background: var(--card); }
-  .auth__form { display: grid; gap: 18px; }
-  .auth__row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: -6px; }
-  .auth__link { display: inline-flex; align-items: center; min-height: 36px; font-size: 14px; font-weight: 500; color: var(--accent-text); text-decoration: underline; text-decoration-color: var(--accent-tint-2); text-underline-offset: 4px; }
-  .auth__link:hover { text-decoration-color: currentColor; }
-  .auth__submit { min-height: 52px; }
-  .auth__submit[aria-disabled="true"] { cursor: progress; }
-  .auth__alt { text-align: center; font-size: 15px; line-height: 22px; color: var(--text-2); }
-  .auth__alt a { font-weight: 600; color: var(--accent-text); text-decoration: underline; text-underline-offset: 4px; }
-  .auth__demo { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--gray-50); color: var(--text-2); font-size: 13px; line-height: 20px; }
-  .auth__demo svg { flex: none; margin-top: 1px; color: var(--muted); }
-  .auth__demo b { color: var(--text); font-weight: 600; }
-  .auth__next { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 12px; background: var(--accent-tint); color: var(--accent-deep-text); font-size: 14px; line-height: 20px; font-weight: 500; }
-  .auth__alert { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--danger-tint); color: var(--danger); font-size: 14px; line-height: 21px; font-weight: 500; }
-  .auth__alert svg { flex: none; margin-top: 1px; }
-  .auth__alert:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .auth__ok { display: grid; justify-items: center; gap: 12px; text-align: center; }
-  .auth__ok > svg { color: var(--green); }
-  .auth__ok p { font-size: 15px; line-height: 23px; color: var(--text-2); }
-  .auth__ok .ph__ctas { margin-top: 4px; justify-content: center; }
-  .auth__rules { display: grid; gap: 4px; font-size: 13px; line-height: 19px; color: var(--muted); }
-  .auth__rules li { display: flex; gap: 8px; align-items: center; }
-  .auth__rules li[data-met] { color: var(--green); }
-  .auth__status { min-height: 0; font-size: 14px; color: var(--text-2); }
-
   /* ---------- Responsive ---------- */
   @media (max-width: 1060px) {
     .cko__grid, .ocf__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
@@ -174,9 +143,6 @@
     .cko__signin-actions > * { flex: 1 1 100%; }
     .ocf__ref { gap: 8px 20px; padding: 14px 16px; }
     .ocf__items { padding: 16px; }
-    .auth { padding: 32px 0 64px; }
-    .auth__h1 { font-size: 32px; line-height: 40px; }
-    .auth__panel { padding: 20px 16px; border-radius: 20px; }
   }
   .fs__short { display: none; }
   @media (max-width: 400px) {

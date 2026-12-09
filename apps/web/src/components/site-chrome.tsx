@@ -1,6 +1,6 @@
 "use client";
 
-import { isFocusedPath } from "@/lib/focused-paths";
+import { isAuthPath, isFocusedPath } from "@/lib/focused-paths";
 import { isLearnerPath, isLearnerShellPath } from "@/lib/learner-paths";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -24,9 +24,10 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   return isWorkspacePath(pathname) || isFocusedPath(pathname) || isLearnerPath(pathname) ? null : children;
 }
 
-/** The page's main landmark. The learner shell renders its own `<main>` beside its navigation, so
- *  there it is left out here (one main landmark per page). */
+/** The page's main landmark. The learner shell renders its own `<main>` beside its navigation, and the
+ *  account shell its own between the theme toggle and its footer, so there it is left out here (one
+ *  main landmark per page). */
 export function SiteMain({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  return isLearnerShellPath(pathname) ? children : <main id="main-content">{children}</main>;
+  return isLearnerShellPath(pathname) || isAuthPath(pathname) ? children : <main id="main-content">{children}</main>;
 }

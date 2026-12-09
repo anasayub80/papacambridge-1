@@ -1,5 +1,5 @@
-import { SignInForm } from "@/components/auth/sign-in-form";
-import { AUTH_PENDING_MS } from "@/components/auth/auth-ui";
+import { SignInFlow } from "@/components/auth/sign-in-flow";
+import { AUTH_PENDING_MS } from "@/lib/demo-auth";
 import { LibraryPage, LearnerProPage } from "@/components/learner/account-pages";
 import { HomeDashboard } from "@/components/learner/home-dashboard";
 import { LearnerShell } from "@/components/learner/learner-shell";
@@ -293,13 +293,15 @@ describe("portal entry", () => {
   });
 
   it("opens the learner area after sign-in when nothing else was asked for", async () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    window.history.replaceState(null, "", "/sign-in");
     render(
       <AppProviders>
-        <SignInForm />
+        <SignInFlow />
       </AppProviders>,
     );
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "student@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "anything-1" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     await act(async () => {

@@ -1,0 +1,258 @@
+/* ==========================================================================
+   Account screens (sign in, sign up, password recovery, email verification): the account shell,
+   adapted from the reference account app's sign-in card (UI_GUIDELINES §8). A full-height page,
+   the theme toggle top right, one wide borderless card on a soft shadow (its fill alone in dark),
+   the logo at its top left and the step's title beside its form, pill buttons with the neutral
+   inverse pill as the main action, and a minimal footer. Plus Jakarta Sans and theme tokens only
+   (no hex; tested); the site's blue stays on focus, selection and links.
+   ========================================================================== */
+
+/* Next.js may insert this route stylesheet before the global one on client navigation. Declare
+   Tailwind's layer order first, so `components` never ends up below preflight (`base`). */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ---------- Page ---------- */
+  .au { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; letter-spacing: 0; }
+  .au__top { display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding: calc(12px + env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 0 8px; }
+  .au__main { display: flex; flex: 1; align-items: flex-start; justify-content: center; padding: 8px 16px 40px; }
+  .au__card { position: relative; width: 100%; max-width: 34rem; overflow: hidden; }
+  .au__height { overflow: hidden; transition: height 200ms cubic-bezier(.22, 1, .36, 1); }
+  .au__grid { display: grid; grid-template-columns: minmax(0, 1fr); padding: 8px 0; }
+  .au__brand { display: inline-flex; align-items: center; justify-self: start; border-radius: 8px; }
+  .au__brand .brand { --logo-h: 34px; }
+  .au__lead { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; margin-top: 24px; }
+  .au__steps { margin-bottom: 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-2); }
+  .au__title { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -.02em; color: var(--text); text-wrap: balance; }
+  .au__title:focus { outline: none; }
+  .au__sub { margin-top: 12px; max-width: 100%; font-size: 16px; line-height: 24px; color: var(--text-2); }
+  .au__sub b, .au__em { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+  .au__nowrap { white-space: nowrap; }
+  .au__body { display: flex; flex-direction: column; min-width: 0; margin-top: 32px; }
+
+  /* Loading: one accent bar running along the card's top edge with no track, above a veil that
+     washes out the page (the card makes no stacking context, so the bar clears the veil). */
+  .au__bar { position: absolute; inset: 0 0 auto 0; z-index: 40; height: 4px; overflow: hidden; transition: opacity 250ms ease-out; }
+  .au__bar::before, .au__bar::after { content: ""; position: absolute; top: 0; bottom: 0; background: var(--accent); will-change: left, right; }
+  .au__bar::before { animation: au-bar-1 2.1s cubic-bezier(.65, .815, .735, .395) infinite; }
+  .au__bar::after { animation: au-bar-2 2.1s cubic-bezier(.165, .84, .44, 1) 1.15s infinite; }
+  .au__bar.is-out { opacity: 0; }
+  .au__veil { position: fixed; inset: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 60%, transparent); cursor: progress; animation: au-fade 120ms ease-out; }
+
+  /* A step's title and form arriving: from the right going on, from the left going back. */
+  .au-in { animation: au-in 220ms cubic-bezier(.22, 1, .36, 1) both; }
+  .au-in-back { animation: au-in-back 220ms cubic-bezier(.22, 1, .36, 1) both; }
+  .au-msg-in { animation: au-fade 150ms ease-out both; }
+
+  /* Theme toggle: a quiet 32px icon button showing the theme it switches to. */
+  .au__top .tt__btn { width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); transition: background-color .1s ease-out, color .1s ease-out, transform .1s ease-out; }
+  .au__top .tt__btn:hover { background: var(--gray-100); border-color: transparent; color: var(--text); }
+  .au__top .tt__btn:active { transform: scale(.96); }
+  .au__top .tt__icon { width: 18px; height: 18px; }
+  .au__top .tt__icon svg { width: 18px; height: 18px; }
+  .au__top .tt__icon:not(.is-dark) .tt__sun { opacity: 0; transform: rotate(90deg) scale(.4); }
+  .au__top .tt__icon:not(.is-dark) .tt__moon { opacity: 1; transform: none; }
+  .au__top .tt__icon.is-dark .tt__sun { opacity: 1; transform: none; }
+  .au__top .tt__icon.is-dark .tt__moon { opacity: 0; transform: rotate(-90deg) scale(.4); }
+
+  /* ---------- Footer ---------- */
+  .au__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 20px; width: 100%; padding: 32px 16px calc(32px + env(safe-area-inset-bottom)); font-size: 12px; line-height: 16px; color: var(--muted); }
+  .au__foot-id { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; }
+  .au__foot-brand { display: inline-flex; align-items: center; border-radius: 6px; }
+  .au__foot-brand .brand { --logo-h: 22px; }
+  .au__foot-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
+  .au__foot-nav a { display: inline-flex; align-items: center; min-height: 24px; transition: color .1s ease-out; }
+  .au__foot-nav a:hover { color: var(--text); }
+
+  /* ---------- Fields (the shared TextField, compact) ---------- */
+  .au .au-field { gap: 6px; }
+  .au .au-field .ff__label { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--text-2); }
+  .au .au-field .ff__opt { color: var(--muted); }
+  .au .au-field .ff__control { appearance: none; -webkit-appearance: none; min-height: 48px; padding: 11px 14px; border: 1px solid var(--control-line); border-radius: 14px; background: transparent; color: var(--text); font-size: 16px; line-height: 24px; box-shadow: none; transition: border-color 160ms cubic-bezier(.4, 0, .2, 1), box-shadow 160ms cubic-bezier(.4, 0, .2, 1); }
+  .au .au-field .ff__control::placeholder { color: var(--muted); opacity: .8; }
+  .au .au-field .ff__control:hover:not(:disabled) { border-color: color-mix(in srgb, var(--text) 70%, transparent); }
+  .au .au-field .ff__control:focus, .au .au-field .ff__control:focus-visible, .au .au-field .ff__control[data-popup-open] { outline: none; border-color: var(--focus); box-shadow: inset 0 0 0 1px var(--focus); }
+  .au .au-field[data-invalid] .ff__control { border-color: var(--danger); }
+  .au .au-field[data-invalid] .ff__control:focus { box-shadow: inset 0 0 0 1px var(--danger); }
+  .au .au-field .ff__control:disabled { cursor: not-allowed; opacity: .5; }
+  .au .au-field .ff__control:-webkit-autofill { -webkit-text-fill-color: var(--text); box-shadow: inset 0 0 0 1000px var(--card); caret-color: var(--text); }
+  .au .au-field .ff__hint { margin: 0; font-size: 12px; line-height: 20px; color: var(--muted); }
+  .au .au-field .ff__err { display: block; font-size: 12px; line-height: 20px; font-weight: 500; color: var(--danger); animation: au-fade 150ms ease-out both; }
+  .au .au-field .ff__err svg { display: none; }
+  .au .au-field--code .ff__control { min-height: 48px; text-align: center; font-size: 20px; line-height: 28px; letter-spacing: .5em; text-indent: .5em; font-variant-numeric: tabular-nums; }
+
+  /* Phone: the country (the shared Select) beside the number. */
+  .au-phone__row { display: flex; gap: 8px; }
+  .au .au-phone .au-phone__country { display: inline-flex; flex: none; align-items: center; gap: 6px; width: auto; padding-right: 10px; cursor: pointer; font-size: 16px; }
+  .au-phone__flag { font-size: 16px; line-height: 1; }
+  .au-phone__chev { color: var(--muted); transition: transform .2s var(--ease); }
+  .au-phone__country[data-popup-open] .au-phone__chev { transform: rotate(180deg); }
+  .au .au-phone .au-phone__number { flex: 1; min-width: 0; }
+  .au-phone__list { width: min(360px, calc(100vw - 24px)); }
+
+  /* ---------- Buttons ---------- */
+  .au-btn { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 6px; font-weight: 500; white-space: nowrap; user-select: none; cursor: pointer; transition: background-color .1s ease-out, color .1s ease-out, box-shadow .1s ease-out, opacity .1s ease-out, transform .1s ease-out; }
+  .au-btn:active:not(:disabled) { transform: scale(.985); }
+  .au-btn:disabled { cursor: not-allowed; opacity: .5; }
+  .au-btn svg { flex-shrink: 0; }
+  .au-btn--md { min-height: 40px; padding: 0 18px; font-size: 14px; line-height: 20px; }
+  .au-btn--md svg { width: 18px; height: 18px; }
+  .au-btn--lg { min-height: 48px; padding: 0 24px; font-size: 15px; line-height: 20px; }
+  .au-btn--lg svg { width: 20px; height: 20px; }
+  .au-btn--primary { border-radius: 999px; background: var(--primary); color: var(--primary-ink); }
+  .au-btn--primary:hover:not(:disabled) { opacity: .86; }
+  .au-btn--primary:disabled { background: var(--gray-100); color: var(--muted); opacity: 1; }
+  .au-btn--outline { border-radius: 999px; background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--control-line); }
+  .au-btn--outline:hover:not(:disabled) { background: var(--gray-100); }
+  .au-btn--ghost { border-radius: 10px; background: transparent; color: var(--text-2); }
+  .au-btn--ghost:hover:not(:disabled) { background: var(--gray-100); color: var(--text); }
+  .au-btn--link { min-height: 0; padding: 0; border-radius: 6px; color: var(--accent-text); font-size: 14px; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 25%, transparent); text-underline-offset: 4px; }
+  .au-btn--link:hover:not(:disabled) { text-decoration-color: currentColor; }
+  .au-btn--link:active:not(:disabled) { transform: none; }
+  .au-btn--link:disabled { color: var(--muted); opacity: 1; text-decoration: none; }
+  .au-btn--block { width: 100%; }
+  .au-btn[aria-disabled="true"] { cursor: progress; }
+  .au-submit { min-width: 8.5rem; }
+  .au-submit__cell { display: grid; place-items: center; }
+  .au-submit__cell > * { grid-area: 1 / 1; }
+  .au-submit__pending { display: inline-flex; align-items: center; gap: 8px; }
+  .au-submit .is-hidden { visibility: hidden; }
+
+  .au-spin { display: inline-block; width: 1.1em; height: 1.1em; flex: none; border-radius: 999px; border: 2px solid color-mix(in srgb, currentColor 22%, transparent); border-top-color: currentColor; animation: au-spin .7s linear infinite; }
+
+  /* Links in text: the site's link colour, medium, a soft underline that firms up on hover. */
+  .au-link { color: var(--accent-text); font-size: 14px; font-weight: 500; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 25%, transparent); text-underline-offset: 4px; transition: text-decoration-color .1s ease-out; border-radius: 4px; }
+  .au-link:hover { text-decoration-color: currentColor; }
+  .au-text-link { color: var(--accent-text); font-weight: 500; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 25%, transparent); text-underline-offset: 4px; }
+  .au-text-link:hover { text-decoration-color: currentColor; }
+
+  /* ---------- Step parts ---------- */
+  .au-form { display: flex; flex-direction: column; }
+  .au-form--gap { gap: 16px; }
+  .au-form--gap-lg { gap: 20px; }
+  .au-start { align-self: flex-start; }
+  .au-remember--tight { margin-top: 4px; }
+  .au-remember--spaced { margin-top: 20px; }
+  .au-field--spaced { margin-top: 20px; }
+  .au-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 12px; margin-top: 32px; }
+  .au-actions__secondary { min-width: 0; }
+  .au-actions__main { margin-left: auto; }
+  .au-linkrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 16px; font-size: 14px; }
+  .au-msg { margin-bottom: 16px; }
+
+  .au-chip { display: inline-flex; max-width: 100%; align-items: center; gap: 8px; margin-top: 16px; padding: 4px 10px 4px 4px; border-radius: 999px; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 500; box-shadow: inset 0 0 0 1px var(--control-line); cursor: pointer; transition: background-color .1s ease-out, transform .1s ease-out; }
+  .au-chip:hover { background: var(--gray-100); }
+  .au-chip:active { transform: scale(.985); }
+  .au-chip__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .au-chip__icon { flex: none; color: var(--muted); }
+  .au-chip--static { cursor: default; }
+  .au-chip--static:hover { background: transparent; }
+  .au-avatar { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 700; line-height: 1; user-select: none; }
+
+  .au-show { display: inline-flex; align-self: flex-start; align-items: center; gap: 10px; margin-top: 12px; color: var(--text-2); font-size: 14px; cursor: pointer; user-select: none; }
+  .au .au-show input, .au .au-remember input { width: 16px; height: 16px; border-radius: 4px; }
+  .au .au-show input::before, .au .au-remember input::before { width: 9px; height: 9px; }
+
+  .au-rules { margin-top: 12px; }
+  .au-rules ul { display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 20px; }
+  .au-rules li { display: flex; align-items: center; gap: 8px; color: var(--text-2); }
+  .au-rules li[data-ok] { color: var(--text); }
+  .au-rules__mark { display: grid; width: 16px; height: 16px; flex: none; place-items: center; }
+  .au-rules__dot { width: 6px; height: 6px; border-radius: 999px; background: var(--muted); }
+  .au-rules__check { color: var(--green); animation: au-fade 140ms ease-out both; }
+  .au-rules__note { margin-top: 8px; font-size: 12px; line-height: 20px; color: var(--text-2); }
+
+  .au-providers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .au-provider { display: flex; min-width: 0; height: 48px; align-items: center; justify-content: center; gap: 8px; padding: 0 8px; border-radius: 999px; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 500; box-shadow: inset 0 0 0 1px var(--control-line); cursor: pointer; user-select: none; transition: background-color .1s ease-out, transform .1s ease-out; }
+  .au-provider:hover { background: var(--gray-100); }
+  .au-provider:active { transform: scale(.985); }
+  .au-provider[aria-disabled="true"] { cursor: progress; }
+  .au-provider__icon { display: grid; width: 18px; height: 18px; flex-shrink: 0; place-items: center; }
+  .au-provider__icon img { display: block; width: 18px; height: 18px; }
+
+  .au-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; font-size: 12px; line-height: 16px; color: var(--text-2); }
+  .au-divider > span { flex: 1; height: 1px; background: var(--line-2); }
+
+  .au-remember { display: flex; align-items: flex-start; gap: 10px; }
+  .au-remember input { margin-top: 2px; }
+  .au-remember__text { min-width: 0; font-size: 14px; line-height: 20px; }
+  .au-remember__text label { font-weight: 500; color: var(--text); cursor: pointer; user-select: none; }
+  .au-remember__text p { font-size: 12px; line-height: 20px; color: var(--text-2); }
+
+  .au-alert { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 16px; color: var(--text); font-size: 14px; line-height: 20px; }
+  .au-alert__icon { flex-shrink: 0; margin-top: 1px; }
+  .au-alert__body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .au-alert__title { font-weight: 600; }
+  .au-alert__text { margin-top: 2px; color: var(--text-2); }
+  .au-alert--danger { background: var(--danger-tint); }
+  .au-alert--danger .au-alert__icon { color: var(--danger); }
+  .au-alert--success { background: var(--green-tint); }
+  .au-alert--success .au-alert__icon { color: var(--green); }
+  .au-alert--warning { background: var(--amber-tint); }
+  .au-alert--warning .au-alert__icon { color: var(--amber); }
+  .au-alert--info { background: var(--gray-100); }
+  .au-alert--info .au-alert__icon { color: var(--muted); }
+
+  .au-info { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+  .au-info svg { flex-shrink: 0; margin-top: 2px; color: var(--muted); }
+  .au-hint-line { margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+  .au-note { font-size: 14px; line-height: 24px; color: var(--text-2); }
+  .au-fine { margin-top: 24px; font-size: 12px; line-height: 20px; color: var(--muted); }
+  .au-fine--terms { margin-top: 20px; }
+  .au-note--spaced { margin-top: 16px; }
+  .au-fine b { font-weight: 600; color: var(--text-2); }
+  .au-sep { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line-2); font-size: 14px; line-height: 24px; color: var(--text-2); }
+  .au-ok { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--green); }
+
+  /* 2-Step Verification: the ways to confirm, as rows. */
+  .au-ways { display: flex; flex-direction: column; gap: 8px; }
+  .au-ways__lede { margin-bottom: 8px; font-size: 14px; color: var(--text-2); }
+  .au-way { display: flex; min-height: 48px; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--line-2); border-radius: 16px; color: var(--text); font-size: 14px; line-height: 20px; text-align: left; cursor: pointer; transition: background-color .1s ease-out, transform .1s ease-out; }
+  .au-way:hover { background: var(--gray-100); }
+  .au-way:active { transform: scale(.985); }
+  .au-way > svg { flex-shrink: 0; width: 18px; height: 18px; color: var(--text-2); }
+  .au-way__text { flex: 1; min-width: 0; }
+  .au-way small { display: block; color: var(--muted); font-size: 12px; line-height: 18px; }
+
+  /* The signed-in account. */
+  .au-account { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--gray-50); }
+  .au-account__text { min-width: 0; }
+  .au-account b { display: block; font-weight: 600; color: var(--text); }
+  .au-account span { display: block; color: var(--text-2); overflow-wrap: anywhere; }
+
+  /* ---------- Responsive (the reference's 40rem and 64rem) ---------- */
+  @media (min-width: 640px) {
+    .au__top { padding-right: max(16px, env(safe-area-inset-right)); padding-left: 16px; }
+    .au__main { align-items: center; padding: 0 24px 40px; }
+    .au__card { border-radius: 28px; background: var(--card); box-shadow: var(--card-shadow-soft); }
+    .au__grid { padding: 40px; }
+    .au__title { font-size: 34px; line-height: 42px; }
+    .au__foot { justify-content: space-between; padding-right: 24px; padding-left: 24px; }
+    .au__foot-id { justify-content: flex-start; }
+  }
+  @media (min-width: 1024px) {
+    .au__top { padding-right: max(24px, env(safe-area-inset-right)); padding-left: 24px; }
+    .au__card { max-width: 1040px; }
+    .au__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto 1fr; column-gap: 56px; min-height: 26rem; align-content: start; }
+    .au__brand { grid-column: 1; grid-row: 1; }
+    .au__lead { grid-column: 1; grid-row: 2; }
+    .au__body { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; padding-top: 48px; }
+    .au__foot { padding-right: 32px; padding-left: 32px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .au-in, .au-in-back, .au-msg-in, .au-spin, .au__veil, .au-rules__check, .au .au-field .ff__err { animation: none !important; }
+    .au__height { transition: none; }
+    .au__bar::before { animation: none; left: 0; right: 0; opacity: .6; }
+    .au__bar::after { animation: none; display: none; }
+    .au-btn, .au-chip, .au-provider, .au-way { transition: none; }
+    .au-btn:active, .au-chip:active, .au-provider:active, .au-way:active { transform: none; }
+  }
+}
+
+@keyframes au-spin { to { transform: rotate(360deg); } }
+@keyframes au-bar-1 { 0% { left: -35%; right: 100%; } 60%, 100% { left: 100%; right: -90%; } }
+@keyframes au-bar-2 { 0% { left: -200%; right: 100%; } 60%, 100% { left: 107%; right: -8%; } }
+@keyframes au-in { from { opacity: 0; transform: translateX(12px); } }
+@keyframes au-in-back { from { opacity: 0; transform: translateX(-12px); } }
+@keyframes au-fade { from { opacity: 0; } }

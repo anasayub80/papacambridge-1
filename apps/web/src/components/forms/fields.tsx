@@ -21,12 +21,58 @@ interface FieldShellProps {
   className?: string;
   /** Clicking the label only focuses the control, as with a native select (it would open the list). */
   labelFocusOnly?: boolean;
+  /**
+   * The account screens' layout (Tickring-style fields): the hint under the control, replaced by the
+   * error while there is one, and the error inside a polite live region that is always in the page,
+   * so a new error is read out once when it appears.
+   */
+  compact?: boolean;
+  /** More ids for `aria-describedby` (e.g. password rules shown under the field). */
+  describedByExtra?: string;
 }
 
-function FieldShell({ id, label, hint, error, optional, children, className = "", labelFocusOnly = false }: FieldShellProps) {
-  const hintId = hint ? `${id}-hint` : undefined;
+export function FieldShell({
+  id,
+  label,
+  hint,
+  error,
+  optional,
+  children,
+  className = "",
+  labelFocusOnly = false,
+  compact = false,
+  describedByExtra,
+}: FieldShellProps) {
+  const showHint = Boolean(hint) && !(compact && error);
+  const hintId = showHint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
-  const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
+  const describedBy = [hintId, errorId, describedByExtra].filter(Boolean).join(" ") || undefined;
+  const hintNode = showHint ? (
+    <div className="ff__hint" id={hintId}>
+      {hint}
+    </div>
+  ) : null;
+  const errorNode = error ? (
+    <p className="ff__err" id={errorId}>
+      <AlertCircle width={16} height={16} strokeWidth={2} aria-hidden="true" />
+      <span>{error}</span>
+    </p>
+  ) : null;
+  if (compact) {
+    return (
+      <div className={`ff ff--compact ${className}`} data-invalid={error ? "" : undefined}>
+        <label className="ff__label" htmlFor={id}>
+          {label}
+          {optional ? <span className="ff__opt"> (optional)</span> : null}
+        </label>
+        {children(describedBy)}
+        {hintNode}
+        <div className="ff__live" aria-live="polite">
+          {errorNode}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className={`ff ${className}`} data-invalid={error ? "" : undefined}>
       <label
@@ -44,18 +90,9 @@ function FieldShell({ id, label, hint, error, optional, children, className = ""
         {label}
         {optional ? <span className="ff__opt"> (optional)</span> : null}
       </label>
-      {hint ? (
-        <div className="ff__hint" id={hintId}>
-          {hint}
-        </div>
-      ) : null}
+      {hintNode}
       {children(describedBy)}
-      {error ? (
-        <p className="ff__err" id={errorId}>
-          <AlertCircle width={16} height={16} strokeWidth={2} aria-hidden="true" />
-          <span>{error}</span>
-        </p>
-      ) : null}
+      {errorNode}
     </div>
   );
 }
@@ -67,14 +104,26 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   error?: string | null;
   optional?: boolean;
   fieldClassName?: string;
+  /** See `FieldShell`: the account screens' field layout. */
+  compact?: boolean;
+  describedByExtra?: string;
 }
 
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { id, label, hint, error, optional, fieldClassName, className = "", ...input },
+  { id, label, hint, error, optional, fieldClassName, className = "", compact, describedByExtra, ...input },
   ref,
 ) {
   return (
-    <FieldShell id={id} label={label} hint={hint} error={error} optional={optional} className={fieldClassName}>
+    <FieldShell
+      id={id}
+      label={label}
+      hint={hint}
+      error={error}
+      optional={optional}
+      className={fieldClassName}
+      compact={compact}
+      describedByExtra={describedByExtra}
+    >
       {(describedBy) => (
         <input
           ref={ref}
