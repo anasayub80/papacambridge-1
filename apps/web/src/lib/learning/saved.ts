@@ -14,6 +14,8 @@ export interface SaveLearningInput {
   readonly itemId: string;
   readonly subjectKey: string;
   readonly topicId: string;
+  /** Cards and written questions: their subtopic, kept with the saved item (1B.5). */
+  readonly subtopicId?: string;
   readonly title: string;
   readonly boardCode: string;
   /** "IGCSE · Physics 0625". */
@@ -61,6 +63,8 @@ export function toggleSavedLearning(input: SaveLearningInput): boolean {
             itemId: input.itemId,
             subjectKey: input.subjectKey,
             topicId: input.topicId,
+            ...(input.subtopicId ? { subtopicId: input.subtopicId } : {}),
+            savedAt: Date.now(),
           },
           ...items,
         ],

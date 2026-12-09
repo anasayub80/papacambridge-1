@@ -1,0 +1,195 @@
+/* ==========================================================================
+   My Library (Phase 1B.5): section navigation, search and filters, owned pack and course cards,
+   saved and history rows. Built on the learner portal's sections, tags, meters and the public
+   course-card cover (UI_GUIDELINES §5, §9). Tokens only: no hex values, gradients or decorative
+   icon containers. Layout follows the content width (`lc` container), not the viewport.
+   ========================================================================== */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ---------- Section navigation (links held in the address bar) ---------- */
+  .mlib-nav { margin: -12px 0 28px; }
+  .mlib-nav ul { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mlib-nav .pill-link { min-height: 40px; height: auto; }
+
+  .mlib-alert {
+    margin: -8px 0 24px;
+    padding: 12px 16px;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: var(--raised);
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 22px;
+  }
+  .mlib-alert a { color: var(--accent-text); font-weight: 600; }
+  .mlib-alert a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .mlib-partial { margin-bottom: 24px; }
+
+  /* ---------- Search and filters ---------- */
+  .mlib-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 20px; }
+  .mlib-tools__row { display: flex; align-items: center; gap: 8px; }
+  .mlib-search { flex: 1 1 auto; min-width: 0; max-width: 560px; }
+  .mlib-field { height: 44px; padding: 0 4px 0 14px; }
+  .mlib-field input { font-size: 16px; }
+  .mlib-tools__toggle { flex: none; height: 44px; }
+  .mlib-tools__toggle .count, .mlib-chip .count { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .mlib-tools__more[data-open="false"] { display: none; }
+  .mlib-tools__selects { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mlib-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mlib-chip { min-height: 36px; height: auto; }
+  .mlib-tools__status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 36px; }
+  .mlib-count { color: var(--muted); font-size: 14px; line-height: 22px; }
+  .mlib-count:empty { display: none; }
+  .mlib-clear { min-height: 36px; padding: 0 4px; color: var(--accent-text); font-size: 14px; font-weight: 600; }
+  .mlib-clear:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ---------- Rows: saved items, history, search results ---------- */
+  .mlib-rows { display: flex; flex-direction: column; }
+  .mlib-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 4px 14px;
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .mlib-row:last-child { border-bottom: 0; }
+  .mlib-row:has(> .mlib-row__remove) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .mlib-row__icon { grid-row: 1; margin-top: 2px; color: var(--muted); }
+  .mlib-row__body { grid-row: 1; }
+  .mlib-row__body { min-width: 0; }
+  .mlib-row__end { grid-row: 1; }
+  .mlib-row__kind { color: var(--muted); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+  .mlib-row__title { display: block; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; overflow-wrap: anywhere; }
+  a.mlib-row__title::after { content: ""; position: absolute; inset: 0; }
+  a.mlib-row__title:hover { color: var(--accent-text); }
+  .mlib-row[data-off] .mlib-row__title { color: var(--text-2); }
+  .mlib-row__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 4px; color: var(--text-2); font-size: 13px; line-height: 20px; }
+  .mlib-row__meta .lmeter { width: 96px; }
+  .mlib-row__more { margin-top: 2px; }
+  .mlib-row__alt { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 32px; color: var(--accent-text); font-size: 14px; font-weight: 600; }
+  .mlib-row__alt:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .mlib-row__end { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .mlib-row__when { color: var(--muted); font-size: 13px; line-height: 20px; white-space: nowrap; }
+  .mlib-row__go { color: var(--accent-text); font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+  .mlib-row__remove {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    grid-row: 1;
+    align-self: start;
+    width: 40px;
+    height: 40px;
+    margin: -8px -8px 0 0;
+    border-radius: 50%;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color var(--motion-fast), color var(--motion-fast);
+  }
+  .mlib-row__remove:hover { background: var(--gray-100); color: var(--text); }
+
+  .mlib-tag--off { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); }
+  .mlib-tag--pro { background: var(--secondary-soft); color: var(--secondary-soft-ink); }
+
+  /* Undo after Remove: the status line is always in the page (so it is announced); it only shows
+     a box while it has something to say. */
+  .mlib-live { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--text-2); font-size: 14px; line-height: 22px; }
+  .mlib-live[data-on] { margin-bottom: 16px; padding: 8px 8px 8px 16px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--raised); }
+  .mlib-live p { flex: 1 1 220px; }
+  .mlib-live p:empty { flex: 0; }
+
+  /* ---------- Owned pack and course cards ---------- */
+  .mlib-group + .mlib-group { margin-top: 32px; }
+  .mlib-group__title { margin-bottom: 12px; color: var(--text-2); font-size: 14px; line-height: 20px; font-weight: 600; }
+  .mlib-day + .mlib-day { margin-top: 24px; }
+  .mlib-day .mlib-group__title { margin-bottom: 4px; }
+
+  .mlib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(264px, 100%), 1fr)); gap: 28px 20px; }
+  .mlib-card { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .mlib-cover { flex: none; }
+  /* Pack covers carry type only (no artwork), so they are shorter than course covers. */
+  .mlib-cover--pack { aspect-ratio: 2 / 1; }
+  .mlib-card[data-off] .mlib-cover > * { opacity: .55; }
+  .mlib-cover__type {
+    position: absolute;
+    left: 20px;
+    bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-2);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+  }
+  .mlib-cover__type svg { flex: none; color: var(--accent-text); }
+  .mlib-cover__sample { position: absolute; top: 14px; right: 14px; }
+  .mlib-card__body { display: flex; flex: 1; flex-direction: column; gap: 4px; padding: 14px 4px 0; }
+  .mlib-card__cat { color: var(--accent-text); font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: .02em; }
+  .mlib-card__title { color: var(--text); font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -.2px; text-wrap: balance; transition: color .2s; }
+  .mlib-card:has(.mlib-stretch:hover) .mlib-card__title { color: var(--accent-text); }
+  .mlib-card__meta { color: var(--muted); font-size: 14px; line-height: 20px; font-weight: 500; }
+  .mlib-card__facts { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 8px; }
+  .mlib-card__facts dt { color: var(--muted); font-size: 12px; line-height: 18px; }
+  .mlib-card__facts dd { color: var(--text); font-size: 14px; line-height: 20px; font-weight: 500; }
+  .mlib-card__progress { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .mlib-card__progress .lmeter { width: 100%; }
+  .mlib-card__state { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
+  .mlib-card__ptext { color: var(--text-2); font-size: 13px; line-height: 20px; }
+  .mlib-card__next { color: var(--muted); font-size: 13px; line-height: 20px; }
+  .mlib-card__status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; color: var(--text-2); font-size: 13px; line-height: 20px; }
+  .mlib-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; padding: 0 4px; }
+  /* The card's main action covers the card (one Tab stop); the other controls sit above it. */
+  .mlib-stretch::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+  .mlib-card__dl, .mlib-card__link { position: relative; z-index: 1; }
+  .mlib-card__link { display: inline-flex; align-items: center; min-height: 36px; color: var(--accent-text); font-size: 14px; font-weight: 600; }
+  .mlib-card__link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .mlib-card__online { color: var(--muted); font-size: 13px; line-height: 20px; }
+
+  /* ---------- Overview ---------- */
+  .mlib-sum { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 12px; }
+  .mlib-sum__link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    height: 100%;
+    padding: 16px 48px 16px 18px;
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    background: var(--card);
+    transition: border-color .2s;
+  }
+  .mlib-sum__link:hover { border-color: var(--accent-line); }
+  .mlib-sum__title { color: var(--text); font-size: 16px; line-height: 24px; font-weight: 600; }
+  .mlib-sum__text { color: var(--text-2); font-size: 14px; line-height: 20px; }
+  .mlib-sum__go { position: absolute; top: 19px; right: 16px; color: var(--muted); }
+  .mlib-sum__link:hover .mlib-sum__go { color: var(--accent-text); }
+
+  .mlib-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .mlib-note { max-width: 760px; margin-top: 20px; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .mlib-note + .mlib-note { margin-top: 6px; }
+
+  /* ---------- Content-width layouts ---------- */
+  /* Wide: every filter in view, no Filters button. */
+  @container lc (min-width: 720px) {
+    .mlib-tools__toggle { display: none; }
+    .mlib-tools__more[data-open] { display: block; }
+  }
+  /* Narrow: a row's time, action and Remove move under its text. */
+  @container lc (max-width: 559.98px) {
+    .mlib-row { grid-template-columns: auto minmax(0, 1fr); }
+    .mlib-row:has(> .mlib-row__remove) { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .mlib-row__end { grid-column: 2; grid-row: 2; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 12px; }
+    .mlib-cover--pack { aspect-ratio: 5 / 2; }
+    .mlib-sum__link { padding-block: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mlib-card__title, .mlib-sum__link, .mlib-row__remove { transition: none; }
+  }
+}

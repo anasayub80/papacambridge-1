@@ -353,6 +353,7 @@ function Study({ context, deck, from }: { context: FlashcardContext; deck: Flash
                     itemId: card.id,
                     subjectKey: context.subjectKey,
                     topicId: context.topicId,
+                    subtopicId: card.subtopicId,
                     title: inlineToText(card.front.c),
                     boardCode: context.boardCode,
                     context: `${context.qualificationName} · ${context.subjectLabel}`,

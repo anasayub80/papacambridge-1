@@ -19,7 +19,7 @@ export default function LearnerProgressPage() {
       open="whether strengths and weaknesses is free or part of Pro, and the minimum number of answers before a score shows"
       today={[
         { label: "My subjects", href: routes.learnSubjects() },
-        { label: "My Library: recent activity", href: routes.learnLibrary("recent") },
+        { label: "My Library: study history", href: routes.learnLibrary("history") },
       ]}
     />
   );

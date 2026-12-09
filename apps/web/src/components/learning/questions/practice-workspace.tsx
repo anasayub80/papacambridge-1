@@ -329,6 +329,7 @@ function Workspace({
               itemId: id,
               subjectKey: context.subjectKey,
               topicId: context.topicId,
+              subtopicId: q.topic.subtopicId,
               title: `${context.topicName} · ${q.paper.name} question`,
               boardCode: context.boardCode,
               context: `${context.qualificationName} · ${context.subjectLabel}`,

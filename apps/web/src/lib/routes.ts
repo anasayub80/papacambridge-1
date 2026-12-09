@@ -123,7 +123,13 @@ export const routes = {
   ) => withParams(`/learn/subjects/${board}/${qualification}/${subject}/topics/${topic}/flashcards`, params),
   learnPlanner: () => "/learn/planner",
   learnProgress: () => "/learn/progress",
-  learnLibrary: (section?: string) => (section ? `/learn/library#${section}` : "/learn/library"),
+  /**
+   * My Library (1B.5): `section` is products, courses, saved or history (the overview without one),
+   * `params` its filters (q, type, board, qual, subject, topic, access, when, status). Older
+   * `#products`/`#recent` links still land on the matching section.
+   */
+  learnLibrary: (section?: "overview" | "products" | "courses" | "saved" | "history" | null, params: Record<string, string | null | undefined> = {}) =>
+    withParams("/learn/library", { section: section && section !== "overview" ? section : null, ...params }),
   learnPro: () => "/learn/pro",
   learnSettings: () => "/learn/settings",
   /** Free MCQ solver (Phase 1B.3): discovery, browse, start, workspace and results. */

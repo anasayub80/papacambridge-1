@@ -155,7 +155,7 @@ export type ToolBadge =
   | { readonly kind: "free"; readonly label: string };
 
 /** Pro features show as included only while a pass runs (expiring included). */
-function runningPass(access: AccessStateId): boolean {
+export function runningPass(access: AccessStateId): boolean {
   return access === "active" || access === "expiring";
 }
 

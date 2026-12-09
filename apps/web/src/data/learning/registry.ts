@@ -161,3 +161,36 @@ export async function topicQuestionSet(subject: Subject, syllabusVersion: string
   }
   return { questions: [...written, ...mcq], stimuli };
 }
+
+/* ---------- Content index (My Library, 1B.5) ---------- */
+
+export interface LearningContentIndex {
+  /** Note and deck id → content version. */
+  readonly notes: Readonly<Record<string, string>>;
+  readonly decks: Readonly<Record<string, string>>;
+  /** Card id → its subtopic id. */
+  readonly cards: Readonly<Record<string, string>>;
+  /** Written question id → its subtopic id. */
+  readonly questions: Readonly<Record<string, string>>;
+}
+
+/**
+ * Which notes, decks, cards and written questions exist today and their versions, without the
+ * content: My Library checks saved items and records against it (a removed item says so instead
+ * of opening a broken page). Server-side; the result is plain data.
+ */
+export function learningContentIndex(): LearningContentIndex {
+  const notes: Record<string, string> = {};
+  const decks: Record<string, string> = {};
+  const cards: Record<string, string> = {};
+  const questions: Record<string, string> = {};
+  for (const content of Object.values(CONTENT)) {
+    for (const note of content.notes) notes[note.id] = note.version;
+    for (const deck of content.decks) {
+      decks[deck.id] = deck.version;
+      for (const card of deck.cards) cards[card.id] = card.subtopicId;
+    }
+    for (const question of content.questions) questions[question.id] = question.topic.subtopicId;
+  }
+  return { notes, decks, cards, questions };
+}

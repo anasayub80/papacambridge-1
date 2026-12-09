@@ -44,8 +44,14 @@ export function keepWordsWhole(title: string): ReactNode[] {
   return nodes;
 }
 
+/** What a cover needs: the course summary, or the light copy My Library gets from the server. */
+export type CoverSource = Pick<CourseSummary, "art"> & {
+  readonly board: Pick<CourseSummary["board"], "slug">;
+  readonly subject: Pick<CourseSummary["subject"], "code" | "name">;
+};
+
 /** The 16:9 cover: code and subject in type over the subject's strip. Decorative. */
-export function CourseCover({ course, className = "" }: { course: CourseSummary; className?: string }) {
+export function CourseCover({ course, className = "" }: { course: CoverSource; className?: string }) {
   const showCode = Boolean(getBoardTerms(course.board.slug).codeTerm && course.subject.code);
   return (
     <div className={`cc__cover ${className}`} aria-hidden="true">

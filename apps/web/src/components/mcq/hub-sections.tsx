@@ -1,9 +1,9 @@
 "use client";
 
-import type { BoardSlug } from "@/data/boards";
-import { answeredCount, modeLabel, sourceLabel, type McqAttempt } from "@/lib/mcq/attempt";
+import { answeredCount, modeLabel, sourceLabel } from "@/lib/mcq/attempt";
 import { useMcqOwner, useOwnerAttempts } from "@/lib/mcq/attempt-store";
 import { deriveMistakes } from "@/lib/mcq/progress";
+import { solveHref } from "@/lib/mcq/links";
 import { useSavedQuestions } from "@/lib/mcq/saved";
 import { routes } from "@/lib/routes";
 import { useHydrated } from "@/lib/tab-store";
@@ -11,21 +11,7 @@ import { Bookmark, ChevronRight, History, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 
-/** "caie/igcse/physics-0625" → route parts. */
-export function subjectParts(subjectKey: string): { board: BoardSlug; qualification: string; subject: string } {
-  const [board, qualification, subject] = subjectKey.split("/");
-  return { board: board as BoardSlug, qualification: qualification ?? "", subject: subject ?? "" };
-}
-
-export function solveHref(attempt: Pick<McqAttempt, "id" | "subjectKey">, from?: string | null): string {
-  const { board, qualification, subject } = subjectParts(attempt.subjectKey);
-  return routes.mcqSolve(board, qualification, subject, attempt.id, { from });
-}
-
-export function resultsHref(attempt: Pick<McqAttempt, "id" | "subjectKey">): string {
-  const { board, qualification, subject } = subjectParts(attempt.subjectKey);
-  return routes.mcqResults(board, qualification, subject, attempt.id);
-}
+export { resultsHref, solveHref, subjectParts } from "@/lib/mcq/links";
 
 /** Unfinished attempts in this tab, newest first. Renders nothing when there are none. */
 export function ContinueAttempts({ limit = 3, from, headingId = "mq-continue-heading" }: { limit?: number; from?: string | null; headingId?: string }) {

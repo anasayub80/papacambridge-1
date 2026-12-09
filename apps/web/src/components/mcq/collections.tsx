@@ -359,7 +359,7 @@ export function SavedQuestionList({ dir }: { dir: McqDirectory }) {
         </section>
       ))}
       <p className="mqr-note">
-        Saved questions also appear in <Link href={routes.learnLibrary("saved")}>My Library</Link>.
+        Saved questions also appear in <Link href={routes.learnLibrary("saved", { type: "mcq" })}>My Library</Link>.
       </p>
       <TabNote />
     </div>

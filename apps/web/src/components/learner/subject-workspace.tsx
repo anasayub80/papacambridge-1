@@ -177,6 +177,10 @@ export function SubjectWorkspace({ subjectKey, codeTerm, publicHref, tools, syll
         Each planned tool arrives in the phase shown and has no button until then. Open a topic to see its notes, videos
         and questions in one place.
       </p>
+      <p className="lnote-line lnote-line--tight">
+        In My Library for this subject: <Link href={routes.learnLibrary("saved", { subject: subjectKey })}>what you saved</Link> and{" "}
+        <Link href={routes.learnLibrary("history", { subject: subjectKey })}>your study history</Link>.
+      </p>
       <SampleFootnote>
         Prototype: which tools are free or Pro follows owner direction where it exists and is marked &ldquo;proposed&rdquo; or
         &ldquo;not decided&rdquo; otherwise. Labels change with the sample Pro state; nothing is locked or unlocked.

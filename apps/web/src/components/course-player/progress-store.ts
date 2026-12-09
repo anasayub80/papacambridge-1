@@ -1,5 +1,6 @@
 "use client";
 
+import { GUEST, useStudyOwner } from "@/lib/owner";
 import { useCallback, useSyncExternalStore } from "react";
 
 /**
@@ -7,9 +8,18 @@ import { useCallback, useSyncExternalStore } from "react";
  * and the learner's notes, per course, in this browser tab only (sessionStorage, `pc_course_proto_v1:`).
  * It survives refresh and Back, and is gone when the tab closes. Production progress belongs to
  * the learner's account on the server (Phase 6), with revision checks; nothing here is sent anywhere.
+ *
+ * Since 1B.5 progress belongs to an owner like MCQ attempts and topic records: a guest's under
+ * `pc_course_proto_v1:<course>` (as before), a signed-in demo account's under
+ * `pc_course_proto_v1:<course>@<owner>`, so My Library never shows a guest's lessons as the account's.
+ * Each write records when it happened (`updatedAt`) for the library's history.
  */
 export const PROGRESS_PREFIX = "pc_course_proto_v1:";
 const EVENT = "pc:course-progress";
+
+export function progressKey(courseSlug: string, owner: string): string {
+  return PROGRESS_PREFIX + courseSlug + (owner === GUEST ? "" : `@${owner}`);
+}
 
 export interface LessonNote {
   readonly id: string;
@@ -23,6 +33,8 @@ export interface CourseProgress {
   readonly last: string | null;
   readonly positions: Readonly<Record<string, number>>;
   readonly notes: Readonly<Record<string, readonly LessonNote[]>>;
+  /** When this tab last changed it (ms); absent for progress saved before 1B.5. */
+  readonly updatedAt?: number;
 }
 
 export const EMPTY_PROGRESS: CourseProgress = { completed: [], last: null, positions: {}, notes: {} };
@@ -38,6 +50,7 @@ function parse(raw: string | null): CourseProgress {
       last: typeof data.last === "string" ? data.last : null,
       positions: data.positions && typeof data.positions === "object" ? data.positions : {},
       notes: data.notes && typeof data.notes === "object" ? data.notes : {},
+      ...(typeof data.updatedAt === "number" && Number.isFinite(data.updatedAt) ? { updatedAt: data.updatedAt } : {}),
     };
   } catch {
     return EMPTY_PROGRESS;
@@ -58,7 +71,8 @@ function read(key: string): CourseProgress {
   return value;
 }
 
-function write(key: string, value: CourseProgress) {
+function write(key: string, change: CourseProgress) {
+  const value = { ...change, updatedAt: Date.now() };
   try {
     window.sessionStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -66,6 +80,15 @@ function write(key: string, value: CourseProgress) {
     cache.set(key, { raw: null, value });
   }
   window.dispatchEvent(new Event(EVENT));
+}
+
+/** One course's progress for one owner, outside React (My Library reads several at once). */
+export function readCourseProgress(courseSlug: string, owner: string): CourseProgress {
+  return typeof window === "undefined" ? EMPTY_PROGRESS : read(progressKey(courseSlug, owner));
+}
+
+export function subscribeCourseProgress(callback: () => void) {
+  return subscribe(callback);
 }
 
 function subscribe(callback: () => void) {
@@ -78,7 +101,8 @@ function subscribe(callback: () => void) {
 }
 
 export function useCourseProgress(courseSlug: string) {
-  const key = PROGRESS_PREFIX + courseSlug;
+  const { owner } = useStudyOwner();
+  const key = progressKey(courseSlug, owner);
   const progress = useSyncExternalStore(
     subscribe,
     () => read(key),

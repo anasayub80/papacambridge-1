@@ -314,6 +314,7 @@
 
   .lnote-line { margin-top: 32px; color: var(--muted); font-size: 14px; line-height: 22px; }
   .lnote-line a { color: var(--accent-text); font-weight: 600; }
+  .lnote-line--tight { margin-top: 8px; }
   .lfoot { display: flex; align-items: flex-start; gap: 8px; margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line-2); color: var(--muted); font-size: 13px; line-height: 20px; }
   .lfoot > svg { flex: none; margin-top: 2px; }
 

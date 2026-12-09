@@ -1,29 +1,20 @@
 "use client";
 
 import { EXISTING_PRODUCT_CATEGORIES } from "@/data/synthetic-catalog";
-import {
-  BookMarked,
-  ChevronLeft,
-  ChevronRight,
-  ClipboardCheck,
-  Layers,
-  ListTree,
-  PenLine,
-  Sparkles,
-  type LucideIcon,
-} from "lucide-react";
+import { PACK_ICONS } from "@/components/products/pack-icons";
+import { ChevronLeft, ChevronRight, Layers, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ProductPreview, type PreviewName } from "./product-preview";
 
 /** How each pack category is pictured: which sample screen, and which part of it the card shows. */
 const CARD_ART: Record<string, { icon: LucideIcon; preview: PreviewName; w: number; x: number; y: number }> = {
-  "predicted-papers": { icon: Sparkles, preview: "finder", w: 150, x: 22, y: 0 },
-  "solved-papers": { icon: PenLine, preview: "compare", w: 140, x: 0, y: 0 },
-  "topical-papers": { icon: ListTree, preview: "resources", w: 150, x: 22, y: 0 },
-  "practice-papers": { icon: ClipboardCheck, preview: "compare", w: 160, x: 50, y: 0 },
-  "compiled-yearly": { icon: Layers, preview: "finder", w: 135, x: 0, y: 0 },
-  "notes-and-books": { icon: BookMarked, preview: "resources", w: 135, x: 0, y: 0 },
+  "predicted-papers": { icon: PACK_ICONS["predicted-papers"]!, preview: "finder", w: 150, x: 22, y: 0 },
+  "solved-papers": { icon: PACK_ICONS["solved-papers"]!, preview: "compare", w: 140, x: 0, y: 0 },
+  "topical-papers": { icon: PACK_ICONS["topical-papers"]!, preview: "resources", w: 150, x: 22, y: 0 },
+  "practice-papers": { icon: PACK_ICONS["practice-papers"]!, preview: "compare", w: 160, x: 50, y: 0 },
+  "compiled-yearly": { icon: PACK_ICONS["compiled-yearly"]!, preview: "finder", w: 135, x: 0, y: 0 },
+  "notes-and-books": { icon: PACK_ICONS["notes-and-books"]!, preview: "resources", w: 135, x: 0, y: 0 },
 };
 
 /*

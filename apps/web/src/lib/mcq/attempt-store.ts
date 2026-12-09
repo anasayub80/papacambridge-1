@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { createAttempt, GUEST, isAttempt, ownerForEmail, type McqAttempt, type NewAttempt } from "./attempt";
-import { isSignedIn, useDemoAccount } from "@/lib/demo-state";
+import { createAttempt, isAttempt, type McqAttempt, type NewAttempt } from "./attempt";
+import { GUEST, useStudyOwner } from "@/lib/owner";
 
 /*
  * MCQ attempts kept in this browser tab only (sessionStorage `pc_mcq_attempts_v1`): a refresh, Back
@@ -181,11 +181,7 @@ export function useAttempt(id: string | null): McqAttempt | null {
 }
 
 /** Whose attempts this tab shows: the signed-in demo account, or the guest. */
-export function useMcqOwner(): { owner: string; signedIn: boolean } {
-  const account = useDemoAccount();
-  const signedIn = isSignedIn(account);
-  return useMemo(() => ({ owner: signedIn ? ownerForEmail(account?.email) : GUEST, signedIn }), [account?.email, signedIn]);
-}
+export const useMcqOwner = useStudyOwner;
 
 /** Plain-language save status for the workspace. */
 export function saveStatusText(status: McqSaveStatus): string {

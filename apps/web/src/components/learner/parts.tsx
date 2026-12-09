@@ -85,6 +85,7 @@ export function Section({
   state = "ready",
   onRetry,
   rows = 3,
+  errorText,
   children,
 }: {
   id: string;
@@ -95,6 +96,8 @@ export function Section({
   state?: SectionFixture;
   onRetry?: () => void;
   rows?: number;
+  /** What a failure says (default: the simulated dashboard failure). */
+  errorText?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -119,7 +122,11 @@ export function Section({
         <div className="lsec__error" role="alert">
           <AlertCircle width={20} height={20} strokeWidth={1.9} aria-hidden="true" />
           <p>
-            <b>{title} didn&rsquo;t load.</b> The rest of your dashboard still works. This failure is simulated.
+            {errorText ?? (
+              <>
+                <b>{title} didn&rsquo;t load.</b> The rest of your dashboard still works. This failure is simulated.
+              </>
+            )}
           </p>
           <button type="button" className="btn btn--neutral btn--sm" onClick={onRetry}>
             Try again

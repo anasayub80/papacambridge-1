@@ -139,8 +139,9 @@ export const SAMPLE_CONTINUE: readonly ActivityItem[] = [
     kind: "lesson",
     title: "Mathematics 0580 — Past-Paper Solving",
     subjectKey: "caie/igcse/mathematics-0580",
-    detail: "Lesson 3 · resume at 4:12",
-    progress: 0.25,
+    // Matches the sample owned course in My Library (2 of its 19 lessons finished, lesson 3 next; tested).
+    detail: "2 of 19 lessons finished · lesson 3 next",
+    progress: 2 / 19,
     href: routes.coursePlayer("caie-igcse-mathematics-0580-past-paper-solving", "l3"),
     when: "2026-12-04",
   },
@@ -202,51 +203,6 @@ export function sampleTopicProgress(key: SubjectKey, order: number): number | nu
 export function sampleSubtopicsDone(progress: number | null, count: number): number {
   return progress === null ? 0 : Math.round(progress * count);
 }
-
-/* ---------- Sample purchases ---------- */
-
-export interface OwnedItem {
-  readonly id: string;
-  readonly kind: "product" | "course";
-  readonly title: string;
-  readonly subjectKey: SubjectKey;
-  readonly category: string;
-  readonly href: string;
-  /** What the student opens it with today. */
-  readonly openLabel: string;
-  readonly openHref: string;
-  /** How long it lasts: separate from Pro, and not decided. */
-  readonly access: string;
-}
-
-/**
- * Bought separately (sample). Pro does not include these and its end does not remove them: they
- * stay under their own terms, which are not decided (PRODUCT §4).
- */
-export const SAMPLE_OWNED: readonly OwnedItem[] = [
-  {
-    id: "owned-pack",
-    kind: "product",
-    title: "Physics 0625 Topical Past Papers",
-    subjectKey: "caie/igcse/physics-0625",
-    category: "Study pack",
-    href: routes.product("caie-igcse-physics-0625-topical-papers"),
-    openLabel: "Open topics",
-    openHref: routes.topical("caie", "igcse", "physics-0625"),
-    access: "Access terms not decided",
-  },
-  {
-    id: "owned-course",
-    kind: "course",
-    title: "Mathematics 0580 — Past-Paper Solving",
-    subjectKey: "caie/igcse/mathematics-0580",
-    category: "Past Paper Course",
-    href: routes.course("caie-igcse-mathematics-0580-past-paper-solving"),
-    openLabel: "Continue course",
-    openHref: routes.coursePlayer("caie-igcse-mathematics-0580-past-paper-solving", "l3"),
-    access: "Course access length not decided",
-  },
-];
 
 /* ---------- Dates ---------- */
 

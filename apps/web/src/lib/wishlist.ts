@@ -38,6 +38,10 @@ export interface SavedItem {
   readonly topicId?: string;
   /** Learning items only: the note, question or card id. */
   readonly itemId?: string;
+  /** Cards and written questions: the subtopic they belong to (1B.5). */
+  readonly subtopicId?: string;
+  /** When it was saved (ms). Entries saved before 1B.5 have none and keep their place in the list. */
+  readonly savedAt?: number;
 }
 
 export const WISHLIST_STORAGE_KEY = "pc_wishlist_v1";
@@ -45,6 +49,7 @@ const MAX_SAVED = 300;
 
 const short = (value: unknown, max = 200) => typeof value === "string" && value.length <= max;
 const optional = (value: unknown, max = 120) => value === undefined || short(value, max);
+const optionalTime = (value: unknown) => value === undefined || (typeof value === "number" && Number.isFinite(value) && value >= 0);
 
 function isSaved(value: unknown): value is SavedItem {
   if (!value || typeof value !== "object") return false;
@@ -62,7 +67,9 @@ function isSaved(value: unknown): value is SavedItem {
     isSitePath(item.href) &&
     optional(item.code, 20) &&
     optional(item.subject) &&
-    optional(item.art, 20)
+    optional(item.art, 20) &&
+    optional(item.subtopicId) &&
+    optionalTime(item.savedAt)
   );
 }
 
@@ -87,11 +94,20 @@ export function useAllSaved(): readonly SavedItem[] {
 export function toggleSaved(item: SavedItem): boolean {
   const saved = wishlistStore.read().some((entry) => entry.id === item.id);
   wishlistStore.update((items) =>
-    saved ? items.filter((entry) => entry.id !== item.id) : [item, ...items.filter((entry) => entry.id !== item.id)],
+    saved
+      ? items.filter((entry) => entry.id !== item.id)
+      : [{ ...item, savedAt: Date.now() }, ...items.filter((entry) => entry.id !== item.id)],
   );
   return !saved;
 }
 
 export function removeSaved(id: string) {
   wishlistStore.update((items) => items.filter((entry) => entry.id !== id));
+}
+
+/** Puts a removed entry back where it was (My Library's Undo). Does nothing if it is saved again. */
+export function restoreSaved(item: SavedItem, index: number) {
+  wishlistStore.update((items) =>
+    items.some((entry) => entry.id === item.id) ? items : [...items.slice(0, index), item, ...items.slice(index)],
+  );
 }

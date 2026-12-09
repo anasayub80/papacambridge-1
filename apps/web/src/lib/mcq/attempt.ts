@@ -114,19 +114,7 @@ export const MAX_NOTE = 2000;
 
 /* ---------- Owners ---------- */
 
-export const GUEST = "guest";
-
-/** A stable owner id for a demo account without storing its address. */
-export function ownerForEmail(email: string | null | undefined): string {
-  if (!email) return GUEST;
-  let h = 2166136261;
-  const value = email.trim().toLowerCase();
-  for (let i = 0; i < value.length; i++) {
-    h ^= value.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return `acct:${(h >>> 0).toString(36)}`;
-}
+export { GUEST, ownerForEmail } from "@/lib/owner";
 
 /* ---------- Creation ---------- */
 

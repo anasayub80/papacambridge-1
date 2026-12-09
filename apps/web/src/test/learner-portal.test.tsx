@@ -1,10 +1,11 @@
 import { SignInFlow } from "@/components/auth/sign-in-flow";
 import { AUTH_PENDING_MS } from "@/lib/demo-auth";
-import { LibraryPage, LearnerProPage } from "@/components/learner/account-pages";
+import { LearnerProPage } from "@/components/learner/account-pages";
 import { HomeDashboard } from "@/components/learner/home-dashboard";
 import { LearnerShell } from "@/components/learner/learner-shell";
 import { activeNavId, LEARNER_NAV_ITEMS, SUBJECT_TOOL_GROUPS } from "@/components/learner/nav-config";
 import { Onboarding } from "@/components/learner/onboarding";
+import { MyLibrary } from "@/components/my-library/my-library";
 import { AppProviders } from "@/components/providers";
 import { SiteChrome, SiteMain } from "@/components/site-chrome";
 import { BOARD_STORAGE_KEY } from "@/data/boards";
@@ -15,11 +16,12 @@ import {
   relativeDay,
   resolveSubject,
   SAMPLE_CONTINUE,
-  SAMPLE_OWNED,
   SAMPLE_RECENT,
   SAMPLE_STUDENT_SUBJECTS,
   SAMPLE_SUBJECT_PROGRESS,
 } from "@/data/learner";
+import { buildLibraryCatalog } from "@/data/library-catalog";
+import { OPEN_OWNED, OWNED_COURSES, OWNED_PRODUCTS } from "@/data/library-fixtures";
 import { findMcqPaper } from "@/data/mcq/catalog";
 import { findPastPaperItem, getPastPapers } from "@/data/past-papers";
 import { getProduct } from "@/data/products";
@@ -133,10 +135,7 @@ describe("learner sample data", () => {
         expectResolvable(item.planned.fallbackHref);
       }
     }
-    for (const owned of SAMPLE_OWNED) {
-      expectResolvable(owned.href);
-      expectResolvable(owned.openHref);
-    }
+    for (const owned of OPEN_OWNED) expectResolvable(owned.openHref);
     // Continue studying covers the four kinds the brief asks for.
     expect(SAMPLE_CONTINUE.map((item) => item.kind).sort()).toEqual(["lesson", "mcq", "note", "paper"]);
   });
@@ -414,9 +413,16 @@ describe("learner Home", () => {
   it("keeps separately bought items in My Library after Pro ends", async () => {
     signIn();
     setFixtures({ access: "expired" });
-    renderPortal(<LibraryPage />, "/learn/library");
+    const catalog = buildLibraryCatalog();
+    nav.search = new URLSearchParams("section=products");
+    const products = renderPortal(<MyLibrary catalog={catalog} />, "/learn/library");
     expect(await screen.findByText(/everything you bought separately is still here/)).toBeInTheDocument();
-    for (const owned of SAMPLE_OWNED) expect(screen.getAllByText(owned.title).length).toBeGreaterThan(0);
+    for (const owned of OWNED_PRODUCTS) expect(screen.getByRole("heading", { level: 3, name: owned.title })).toBeInTheDocument();
+    products.unmount();
+    nav.search = new URLSearchParams("section=courses");
+    renderPortal(<MyLibrary catalog={catalog} />, "/learn/library");
+    for (const owned of OWNED_COURSES) expect(await screen.findByRole("heading", { level: 3, name: owned.title })).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(MONEY);
   });
 
   it("explains on the Pro page that Pro is an exam-session pass and excludes separately sold products", async () => {

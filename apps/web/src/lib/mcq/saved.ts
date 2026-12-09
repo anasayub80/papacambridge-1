@@ -55,6 +55,7 @@ export function toggleSavedQuestion(input: SaveQuestionInput): boolean {
             questionId: input.questionId,
             subjectKey: input.subjectKey,
             topicId: input.topicId,
+            savedAt: Date.now(),
           },
           ...items,
         ],

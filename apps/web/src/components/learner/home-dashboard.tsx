@@ -7,13 +7,14 @@ import {
   relativeDay,
   resolveSubject,
   SAMPLE_CONTINUE,
-  SAMPLE_OWNED,
   SAMPLE_RECENT,
   SAMPLE_SUBJECT_PROGRESS,
   subjectLabel,
   type LearnerSubject,
 } from "@/data/learner";
 import type { BoardSlug } from "@/data/boards";
+import { OPEN_OWNED } from "@/data/library-fixtures";
+import { boardFirst } from "@/lib/library/order";
 import { getBoardTerms } from "@/data/curriculum";
 import { plural } from "@/data/pro-sessions";
 import { answeredCount, modeLabel, sourceLabel } from "@/lib/mcq/attempt";
@@ -194,7 +195,7 @@ function UnfinishedLearning() {
     .slice(0, 4);
   if (!open.length) return null;
   return (
-    <Section id="home-learning" title="Pick up where you left off" action={<Link className="lsec__link" href={routes.learnLibrary("recent")}>All topic learning</Link>}>
+    <Section id="home-learning" title="Pick up where you left off" action={<Link className="lsec__link" href={routes.learnLibrary("history")}>Study history</Link>}>
       <ul className="lacts">
         {open.map((entry) => (
           <ActivityRow key={entry.item.id} item={entry.item} showWhen={false} />
@@ -328,7 +329,7 @@ function RecentActivity() {
       onRetry={retry}
       rows={2}
       action={
-        <Link className="lsec__link" href={routes.learnLibrary("recent")}>
+        <Link className="lsec__link" href={routes.learnLibrary("history")}>
           See all
           <span className="sr-only"> recent activity</span>
         </Link>
@@ -378,12 +379,17 @@ function QuickAccess() {
   );
 }
 
+/** How many sample purchases Home lists before "N more in My Library". */
+const HOME_OWNED_MAX = 3;
+
 function LibraryShortcuts() {
-  const { activity } = useLearner();
+  const { activity, profile } = useLearner();
   const { owner } = useMcqOwner();
   // Everything My Library lists as saved: packs and courses, MCQs, notes, topical questions and cards.
   const savedCount = useWishlist().length + useSavedQuestions(owner).length + useSavedLearning(owner).length;
-  const owned = activity === "sample" ? SAMPLE_OWNED : [];
+  // The student's board and qualification first; purchases elsewhere are counted, never hidden.
+  const owned = activity === "sample" ? boardFirst(OPEN_OWNED, profile?.board ?? null, profile?.qualification ?? null) : [];
+  const more = owned.length - HOME_OWNED_MAX;
   return (
     <Section
       id="home-library"
@@ -397,14 +403,17 @@ function LibraryShortcuts() {
     >
       {owned.length ? (
         <ul className="lowned">
-          {owned.map((item) => (
+          {owned.slice(0, HOME_OWNED_MAX).map((item) => (
             <li key={item.id} className="lowned__item">
-              <p className="lowned__kind">{item.category}</p>
+              <p className="lowned__kind">
+                {item.category} · <SubjectContext subjectKey={item.subjectKey} />
+              </p>
               <Link className="lowned__title" href={item.openHref}>
                 {item.title}
+                <span className="sr-only">. {item.openLabel}</span>
               </Link>
               <p className="lowned__meta">
-                <CircleCheck width={14} height={14} strokeWidth={2} aria-hidden="true" /> Bought separately · {item.access}
+                <CircleCheck width={14} height={14} strokeWidth={2} aria-hidden="true" /> Bought separately (sample)
               </p>
             </li>
           ))}
@@ -415,6 +424,12 @@ function LibraryShortcuts() {
         </EmptyNote>
       )}
       <p className="lowned__saved">
+        {more > 0 ? (
+          <>
+            <Link href={routes.learnLibrary("products")}>{plural(more, "more purchase")}</Link>
+            {" · "}
+          </>
+        ) : null}
         {savedCount ? (
           <Link href={routes.learnLibrary("saved")}>{plural(savedCount, "saved item")}</Link>
         ) : (
