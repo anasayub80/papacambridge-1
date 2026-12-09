@@ -41,7 +41,7 @@ const ITEM =
   "flex min-h-11 w-full cursor-pointer select-none items-center gap-3 rounded-[12px] px-3 text-left text-[15px] leading-6 text-text outline-none data-[highlighted]:bg-gray-100 data-[selected]:font-semibold data-[disabled]:cursor-not-allowed data-[disabled]:text-[var(--disabled-text)]";
 
 /**
- * The site's dropdown, in place of the native `<select>` (owner trial, 9 Dec 2026): the same look
+ * The site's dropdown, in place of the native `<select>` (owner approved, 9 Dec 2026): the same look
  * in every browser and on every device, drawn from theme tokens like `Menu`. Wraps
  * @base-ui/react/select, which supplies the combobox and listbox roles, arrows, Home/End,
  * type-ahead, Enter/Space, Escape and Tab, focus return and a hidden input for forms.

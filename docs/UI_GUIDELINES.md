@@ -48,7 +48,7 @@ Calm, precise and spacious, like the reference: centred display headline, white 
 | Single choice | Board, theme, filter and result-type pickers are a named `radiogroup` using `useRadioGroup`: one Tab stop, Arrow/Home/End move and select. Don't give boards their own colours. |
 | Menus and dialogs | Solid surfaces (`.float-surface`, 20px radius, `--float-shadow`), collision handling, Escape, focus trap and return; they open inside the full-screen element when there is one. The search dialog keeps the field in its header, pills for result type, and option rows driven by `aria-activedescendant`. |
 | Forms | Visible labels, real inputs; placeholders are examples, never labels. |
-| Dropdowns | `Select` (`@papacambridge/ui/select`, Base UI), never a native `<select>`: the menu surface, 44px rows with a check on the chosen one, opens below the control (above without room), scrolls past 360px, opens inside the full-screen element; each surface styles its own trigger. Owner trial, 9 Dec 2026. |
+| Dropdowns | `Select` (`@papacambridge/ui/select`, Base UI), never a native `<select>`: the menu surface, 44px rows with a check on the chosen one, opens below the control (above without room), scrolls past 360px, opens inside the full-screen element; each surface styles its own trigger. Owner approved, 9 Dec 2026. |
 
 Every data view defines loading (skeleton), populated, empty (`.state`), error with retry, and keeps the shell and other content visible. No fake success, fake progress or blank screens.
 
