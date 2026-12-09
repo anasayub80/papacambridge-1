@@ -342,10 +342,21 @@ function renderWorkspace(attempt: McqAttempt) {
   );
 }
 
+/**
+ * The workspace runs on the real clock. An exam whose clock started at the fixed T0 ran out
+ * PAPER.minutes later (09:45 UTC on 9 Dec 2026), and from then on the workspace submits it on
+ * opening and shows "Time's up". Exams that should still be running start their clock now,
+ * or `elapsedMs` before now.
+ */
+function examStarted(ids: readonly string[], elapsedMs = 0): McqAttempt {
+  const attempt = newAttempt("exam", ids);
+  return { ...attempt, timer: { ...attempt.timer, runningSince: Date.now() - elapsedMs } };
+}
+
 describe("MCQ workspace", () => {
   it("never asks for answers during an exam, then marks once on submit", async () => {
     const ids = questions.slice(0, 3).map((q) => q.id);
-    const attempt = { ...newAttempt("exam", ids), timer: { ...newAttempt("exam", ids).timer, runningSince: Date.now() } };
+    const attempt = examStarted(ids);
     renderWorkspace(attempt);
     const first = await screen.findByRole("article", { name: /Question 1/ });
     expect(screen.queryByRole("button", { name: "Check answer" })).toBeNull();
@@ -379,7 +390,7 @@ describe("MCQ workspace", () => {
 
   it("takes A–D and 1–4 from the keyboard even when focus is on the page body", async () => {
     const ids = questions.slice(0, 3).map((q) => q.id);
-    const attempt = newAttempt("exam", ids);
+    const attempt = examStarted(ids);
     renderWorkspace(attempt);
     await screen.findByRole("article", { name: /Question 1/ });
     fireEvent.keyDown(document.body, { key: "c" });
@@ -393,6 +404,20 @@ describe("MCQ workspace", () => {
     fireEvent.keyDown(field, { key: "a" });
     expect(mcqAttemptStore.find(attempt.id)!.answers[ids[2]!]).toBeUndefined();
     field.remove();
+  });
+
+  it("submits an exam that ran out while the page was closed as soon as it opens, and takes no more answers", async () => {
+    const ids = questions.slice(0, 2).map((q) => q.id);
+    const limit = PAPER.minutes * 60_000;
+    const attempt = examStarted(ids, limit + 60_000);
+    renderWorkspace(attempt);
+    expect(await screen.findByRole("dialog", { name: "Time's up" })).toBeInTheDocument();
+    await waitFor(() => expect(mcqAttemptStore.find(attempt.id)!.status).toBe("submitted"));
+    const stored = mcqAttemptStore.find(attempt.id)!;
+    expect(stored.submitReason).toBe("time");
+    expect(stored.result).toMatchObject({ marks: 0, unanswered: 2, timeMs: limit });
+    fireEvent.keyDown(document.body, { key: "a" });
+    expect(mcqAttemptStore.find(attempt.id)!.answers).toEqual({});
   });
 
   it("reviews a submitted exam read-only, with the time used on the timer", async () => {
