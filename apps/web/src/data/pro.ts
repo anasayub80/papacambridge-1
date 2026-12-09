@@ -172,7 +172,8 @@ export const FREE_DETAILS: Readonly<Partial<Record<FeatureKey, FeatureDetail>>> 
   },
   "mcq-solver": {
     title: "MCQ solver",
-    body: "Answer full multiple-choice papers online and get marked, as a guest or signed in. Free, and planned for Phase 1B.3.",
+    body: "Answer full multiple-choice papers online in practice or exam mode, as a guest or signed in, then review every answer and practise your mistakes. Free for everyone, with no daily limit.",
+    sample: { href: routes.mcq(), label: "Open multiple-choice practice" },
   },
   "topical-papers": {
     title: "Topical past papers",

@@ -39,15 +39,17 @@ export interface WorkspaceDoc {
 const KEEP_LOADED = 3;
 
 /**
- * A one-off request from the workspace to one pane's visible document: open find (Ctrl/Cmd+F)
- * or add a note in view (the toolbar's Add note). `pane` is fixed when the request is made, so
- * activating the other pane later never replays it there.
+ * A one-off request from the workspace to one pane's visible document: open find (Ctrl/Cmd+F),
+ * add a note in view (the toolbar's Add note) or go to a page (the MCQ workspace's "Show in the
+ * paper", 1B.3; `page` is 0-based and clamped to the document). `pane` is fixed when the request is
+ * made, so activating the other pane later never replays it there.
  */
 export interface PaneRequest {
-  readonly kind: "find" | "note";
+  readonly kind: "find" | "note" | "page";
   readonly pane: 0 | 1;
   /** Increases with every request. */
   readonly n: number;
+  readonly page?: number;
 }
 
 /** Room a note added from the toolbar keeps to the page's right and bottom edges, in page points. */
@@ -150,13 +152,23 @@ function DocumentView({
   const pageCount = ready ? state.pages.length : 0;
 
   const [noteRequest, setNoteRequest] = useState(0);
-  // A request made before this document was opened is not for it.
+  const [pageRequest, setPageRequest] = useState<number | null>(request?.kind === "page" ? (request.page ?? null) : null);
+  // A request made before this document was opened is not for it (a page request is: it says where to open).
   const [seenRequest, setSeenRequest] = useState(request?.n ?? 0);
   if (request && request.n !== seenRequest) {
     setSeenRequest(request.n);
     if (visible && request.kind === "find") setFindOpen(true);
     if (visible && request.kind === "note") setNoteRequest((n) => n + 1);
+    if (visible && request.kind === "page" && request.page !== undefined) setPageRequest(request.page);
   }
+  useEffect(() => {
+    if (pageRequest === null || !ready || !pageCount) return;
+    const frame = requestAnimationFrame(() => {
+      viewerRef.current?.goToPage(Math.min(Math.max(0, pageRequest), pageCount - 1));
+      setPageRequest(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pageRequest, ready, pageCount]);
 
   const zoomStep = (direction: 1 | -1) => setZoom({ mode: "custom", scale: nextZoomStep(scale, direction) });
 

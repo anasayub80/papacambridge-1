@@ -28,7 +28,7 @@ beforeEach(() => {
 
 describe("Pro presentation rules", () => {
   it("adds no restriction to anything open today, and keeps the MCQ solver free", () => {
-    const openToday = ["past-papers", "reader", "annotations", "topical-papers", "revision-notes", "course-previews"];
+    const openToday = ["past-papers", "reader", "annotations", "topical-papers", "revision-notes", "course-previews", "mcq-solver"];
     const rows = COMPARISON.flatMap((group) => group.rows);
     for (const row of rows) {
       // Only an owner-confirmed Pro feature that isn't built yet may be "Not included" in Free.
@@ -38,9 +38,10 @@ describe("Pro presentation rules", () => {
       }
       if (openToday.includes(row.id)) expect(row.free.status, row.id).toBe("available");
     }
+    // Built in 1B.3: open to everyone today, with nothing planned or held back.
     const mcq = rows.find((row) => row.id === "mcq-solver")!;
-    expect(mcq.free.status).toBe("included");
-    expect(mcq.free.note).toBe("Planned · 1B.3");
+    expect(mcq.free.status).toBe("available");
+    expect(mcq.free.note).toBeUndefined();
   });
 
   it("only returns to this site's study pages", () => {

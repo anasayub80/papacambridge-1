@@ -60,7 +60,7 @@ interface FreeTool {
 const FREE_TOOLS: readonly FreeTool[] = [
   { label: "Past papers and the reader", sub: "Free for everyone", Icon: FileText, href: SAMPLE_PAPER },
   { label: "Topical past papers", sub: "Free for everyone", Icon: Search, href: routes.topical("caie", "igcse", "mathematics-0580") },
-  { label: "MCQ solver", sub: "Free for everyone · planned · 1B.3", Icon: SquareCheckBig, info: { feature: "mcq-solver" } },
+  { label: "MCQ solver", sub: "Free for everyone", Icon: SquareCheckBig, info: { feature: "mcq-solver" } },
 ];
 
 /**

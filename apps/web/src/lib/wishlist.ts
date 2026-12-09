@@ -1,12 +1,15 @@
+import { useMemo } from "react";
 import { createTabStore, isSitePath, parseList, useTabStore } from "./tab-store";
 
 /*
  * Wishlist prototype (Phase 1A.7): study packs and courses saved in this browser tab only
  * (sessionStorage, like the cart). No account sync, no reminders, nothing sent anywhere. Past
  * papers are not saved here: the reader has its own tools, and one bookmarks system is enough.
+ * Phase 1B.3 adds multiple-choice questions to the same list (kind "question", with their owner),
+ * so My Library shows them beside packs and courses instead of a second bookmarks system.
  */
 
-export type SavedKind = "product" | "course";
+export type SavedKind = "product" | "course" | "question";
 
 export interface SavedItem {
   readonly id: string;
@@ -23,10 +26,15 @@ export interface SavedItem {
   readonly code?: string;
   readonly subject?: string;
   readonly art?: string;
+  /** Questions only: "guest" or the demo account's owner id, the question and its topic. */
+  readonly owner?: string;
+  readonly questionId?: string;
+  readonly subjectKey?: string;
+  readonly topicId?: string;
 }
 
 export const WISHLIST_STORAGE_KEY = "pc_wishlist_v1";
-const MAX_SAVED = 100;
+const MAX_SAVED = 300;
 
 const short = (value: unknown, max = 200) => typeof value === "string" && value.length <= max;
 const optional = (value: unknown, max = 120) => value === undefined || short(value, max);
@@ -36,7 +44,8 @@ function isSaved(value: unknown): value is SavedItem {
   const item = value as Record<string, unknown>;
   return (
     short(item.id) &&
-    (item.kind === "product" || item.kind === "course") &&
+    (item.kind === "product" || item.kind === "course" || item.kind === "question") &&
+    (item.kind !== "question" || (short(item.owner, 40) && short(item.questionId) && short(item.subjectKey, 120) && short(item.topicId, 120))) &&
     short(item.title) &&
     short(item.board, 40) &&
     short(item.boardCode, 20) &&
@@ -55,7 +64,14 @@ export const wishlistStore = createTabStore<SavedItem[]>(WISHLIST_STORAGE_KEY, p
   items.length ? JSON.stringify(items) : null,
 );
 
+/** Saved study packs and courses (questions have their own list: `useSavedQuestions`). */
 export function useWishlist(): readonly SavedItem[] {
+  const all = useTabStore(wishlistStore, parseWishlist);
+  return useMemo(() => all.filter((item) => item.kind !== "question"), [all]);
+}
+
+/** Every saved entry, questions included (for the MCQ saved-question helpers). */
+export function useAllSaved(): readonly SavedItem[] {
   return useTabStore(wishlistStore, parseWishlist);
 }
 

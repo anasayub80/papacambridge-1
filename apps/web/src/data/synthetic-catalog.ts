@@ -3,6 +3,7 @@ import { EXAM_BOARDS, type BoardSlug } from "./boards";
 import { getCourseSummaries } from "./course-list";
 import { getCourseCategory } from "./course-model";
 import { getBoardTerms, getQualifications, getSubjects } from "./curriculum";
+import { hasMcqContent } from "./mcq/registry";
 import {
   getPastPapers,
   paperDetail,
@@ -119,6 +120,24 @@ function buildDiscoveryItems(): SearchableItem[] {
             href: routes.pastPapers(board.slug, qualification.slug, subject.slug),
             accessLabel: "Free preview",
             keywords: [...terms.keywords, subject.name, "past papers", "question papers", "mark schemes"],
+          });
+        }
+
+        // Subjects with prepared multiple-choice papers (Phase 1B.3): one result each.
+        if (hasMcqContent(`${board.slug}/${qualification.slug}/${subject.slug}`)) {
+          items.push({
+            id: `mcq-${board.slug}-${subject.slug}`,
+            kind: "paper",
+            title: `${subject.name} multiple-choice practice`,
+            subtitle: [`${board.code} ${qualification.name}`, code, "Solve online and get marked"].filter(Boolean).join(" · "),
+            boardSlug: board.slug,
+            boardCode: board.code,
+            qualification: qualification.name,
+            ...(subject.code ? { syllabusCode: subject.code } : {}),
+            ...(subject.aliasCodes ? { aliasCodes: subject.aliasCodes } : {}),
+            href: routes.mcqSubject(board.slug, qualification.slug, subject.slug),
+            accessLabel: "Free preview",
+            keywords: [...terms.keywords, subject.name, "multiple choice", "mcq", "solver", "practice", "quiz"],
           });
         }
       }

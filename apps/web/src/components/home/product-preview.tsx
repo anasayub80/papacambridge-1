@@ -353,7 +353,7 @@ function Questions() {
   );
 }
 
-/** The MCQ solver (free, planned for Phase 1B.3): a multiple-choice question and the running mark. */
+/** The MCQ solver (free, Phase 1B.3): a multiple-choice question and the running mark. */
 function Mcq() {
   const options: [string, string][] = [
     ["A", ""],

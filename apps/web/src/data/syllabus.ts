@@ -2,7 +2,7 @@ import { routes } from "@/lib/routes";
 import type { BoardSlug } from "./boards";
 import { coursesForSubject } from "./course-list";
 import type { Subject } from "./curriculum";
-import { getPastPapers } from "./past-papers";
+import { hasMcqContent } from "./mcq/registry";
 import type { SubjectResources } from "./topic-resources";
 import { getTopics, hasRevisionNotes, hasTopicalPapers, topicFamily, topicSlug, type TopicFamily } from "./topics";
 
@@ -107,14 +107,13 @@ export function syllabusFor(subject: Subject, subjectKey?: string, session?: str
 
 export function subjectResources(board: BoardSlug, qualification: string, subject: Subject): SubjectResources {
   const crash = coursesForSubject(subject).find((course) => course.category === "crash-courses");
-  const collection = getPastPapers(subject);
   return {
     board,
     qualification,
     subject: subject.slug,
     notes: hasRevisionNotes(subject),
     topicalPapers: hasTopicalPapers(subject),
-    mcq: collection?.papers.some((paper) => /multiple choice/i.test(paper.title ?? "")) ?? false,
+    mcq: hasMcqContent(`${board}/${qualification}/${subject.slug}`),
     crashCourse: crash ? { href: routes.course(crash.slug), title: crash.title } : null,
   };
 }

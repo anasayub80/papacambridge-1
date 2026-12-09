@@ -325,11 +325,11 @@ describe("syllabus topics", () => {
     expect(resources["topic-video"]).toEqual({ state: "planned", phase: "1B.6" });
     expect(resources["topical-questions"]).toMatchObject({ state: "planned", phase: "1B.4", related: { label: "Topical past papers (free, available now)" } });
     expect(resources["mark-schemes"]).toEqual({ state: "planned", phase: "1B.4" });
-    expect(resources["mcq-practice"]).toEqual({ state: "none", reason: "This subject's sample papers have no multiple-choice paper." });
+    expect(resources["mcq-practice"]).toEqual({ state: "none", reason: "No multiple-choice papers are prepared for this subject yet." });
 
     const physicsTopic = syllabusFor(physics).topics[0]!;
     const physicsMcq = topicResources(physicsHave, physicsTopic, null).find((r) => r.kind === "mcq-practice")!;
-    expect(physicsMcq.status).toEqual({ state: "planned", phase: "1B.3" });
+    expect(physicsMcq.status).toEqual({ state: "available", href: `/mcq/caie/igcse/physics-0625/practice?set=topic&topic=${encodeURIComponent(physicsTopic.id)}` });
     expect(FEATURE_RULES[physicsMcq.feature].tier).toBe("free");
   });
 
@@ -475,7 +475,7 @@ describe("topic workspace", () => {
     expect(row("Interactive topical questions")).toHaveTextContent("Planned · 1B.4");
     expect(row("Interactive topical questions")).toHaveTextContent("Pro");
     expect(within(row("Interactive topical questions")).getByRole("link", { name: "Topical past papers (free, available now)" })).toBeInTheDocument();
-    expect(row("MCQ topical practice")).toHaveTextContent("Planned · 1B.3");
+    expect(within(row("MCQ topical practice")).getByRole("link", { name: /Open/ })).toHaveAttribute("href", expect.stringMatching(/^\/mcq\/caie\/igcse\/physics-0625\/practice\?set=topic&topic=/));
     expect(row("MCQ topical practice")).toHaveTextContent("Free");
     expect(row("MCQ topical practice")).not.toHaveTextContent(/\bPro\b/);
   });

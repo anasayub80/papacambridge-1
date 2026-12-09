@@ -174,8 +174,8 @@ export function topicResources(have: SubjectResources, topic: SyllabusTopic, sub
         break;
       case "mcq-practice":
         status = have.mcq
-          ? { state: "planned", phase: phase ?? "1B.3" }
-          : { state: "none", reason: "This subject's sample papers have no multiple-choice paper." };
+          ? { state: "available", href: routes.mcqPractice(board, qualification, subject, { set: "topic", topic: topic.id, sub: subtopic?.id ?? null }) }
+          : { state: "none", reason: "No multiple-choice papers are prepared for this subject yet." };
         break;
       default:
         status = phase ? { state: "planned", phase } : { state: "none", reason: "Not available for this topic." };

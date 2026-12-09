@@ -35,6 +35,7 @@ export function navMenus(boardSlug: BoardSlug, boardCode: string): NavMenu[] {
             { label: "Exam Timetables", href: routes.timetables(boardSlug) },
             { label: "Revision Notes", href: routes.boardNotes(boardSlug) },
             { label: "Topical Papers", href: routes.boardTopical(boardSlug) },
+            { label: "Multiple-Choice Practice", href: routes.mcq() },
             { label: "All study resources", href: routes.boardResources(boardSlug) },
           ],
         },

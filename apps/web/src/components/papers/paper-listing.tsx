@@ -18,11 +18,12 @@ import {
   type PastPaperCollection,
   type SeriesGroup,
 } from "@/data/past-papers";
+import { isSupportedPaper } from "@/data/mcq/registry";
 import { rememberListing } from "@/lib/paper-return";
 import { routes } from "@/lib/routes";
 import { replaceSearchParams } from "@/lib/url-state";
 import { EmptyState, ErrorState, Skeleton } from "@papacambridge/ui";
-import { Columns2, Search, SlidersHorizontal, X } from "lucide-react";
+import { Columns2, ListChecks, Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
@@ -416,6 +417,13 @@ function PaperRow({
   const rules = collection.rules;
   const ms = paper.docs.find((doc) => doc.kind === "ms");
   const extras = paper.docs.filter((doc) => (doc.kind === "in" || doc.kind === "er") && doc.available);
+  // Prepared multiple-choice papers can also be solved online (free, Phase 1B.3).
+  const subject = collection.subject;
+  const key = `${subject.boardSlug}/${subject.qualificationSlug}/${subject.slug}`;
+  const solveHref =
+    /multiple choice/i.test(paper.title ?? "") && isSupportedPaper(key, { paper: paper.paper, year: paper.year, variant: paper.variant ?? null })
+      ? routes.mcqPaper(subject.boardSlug, subject.qualificationSlug, subject.slug, paper.slug)
+      : null;
 
   return (
     <li className="pp-row">
@@ -461,6 +469,13 @@ function PaperRow({
             <ActLabel short={rules.docs[doc.kind].short} long={rules.docs[doc.kind].label} />
           </Link>
         ))}
+        {solveHref ? (
+          <Link href={solveHref} className="pp-act pp-act--solve">
+            <ListChecks width={16} height={16} strokeWidth={2} aria-hidden="true" />
+            <span>Solve</span>
+            <span className="pp-act__long-only"> online</span>
+          </Link>
+        ) : null}
       </div>
     </li>
   );

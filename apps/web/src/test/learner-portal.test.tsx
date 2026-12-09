@@ -20,6 +20,7 @@ import {
   SAMPLE_STUDENT_SUBJECTS,
   SAMPLE_SUBJECT_PROGRESS,
 } from "@/data/learner";
+import { findMcqPaper } from "@/data/mcq/catalog";
 import { findPastPaperItem, getPastPapers } from "@/data/past-papers";
 import { getProduct } from "@/data/products";
 import { returnLabel, safeReturnPath } from "@/data/pro";
@@ -105,6 +106,9 @@ function expectResolvable(href: string) {
       expect(kind === "revision-notes" ? hasRevisionNotes(subject!.subject) : hasTopicalPapers(subject!.subject), href).toBe(true);
       if (item) expect(getTopic(subject!.subject, item), href).toBeDefined();
     }
+  } else if ((match = path.match(/^\/mcq\/([^/]+)\/([^/]+)\/([^/]+)\/([^/]+)$/))) {
+    const found = findMcqPaper(match[1]!, match[2]!, match[3]!, match[4]!);
+    expect(found?.status, href).toBe("supported");
   } else if ((match = path.match(/^\/products\/([^/]+)$/))) {
     expect(getProduct(match[1]!), href).toBeDefined();
   } else if ((match = path.match(/^\/courses\/([^/]+)$/))) {
@@ -228,7 +232,7 @@ describe("free and Pro presentation", () => {
     expect(toolBadges("solving-videos", "expiring").map((b) => b.label)).toContain("Included with Pro");
     expect(toolBadges("solving-videos", "expired").map((b) => b.label)).toContain("Pro");
     expect(toolBadges("past-papers", "free").map((b) => b.label)).toEqual(["Free"]);
-    expect(toolBadges("mcq-solver", "active").map((b) => b.label)).toEqual(["Planned · 1B.3", "Free"]);
+    expect(toolBadges("mcq-solver", "active").map((b) => b.label)).toEqual(["Free"]);
     expect(toolBadges("mock-exams", "free").map((b) => b.label)).toContain("Free or Pro not decided");
     expect(toolBadges("study-packs", "active").map((b) => b.label)).toContain("Sold separately");
     expect(OWNERSHIP_RULES).toEqual({
@@ -355,7 +359,8 @@ describe("learner Home", () => {
     const cont = screen.getByRole("region", { name: "Continue studying" });
     expect(within(cont).getByText("Sample")).toBeInTheDocument();
     expect(within(cont).getByRole("link", { name: /Resume/ })).toHaveAttribute("href", SAMPLE_CONTINUE[0]!.href);
-    expect(within(cont).getByText(/MCQ solver isn.t built yet/)).toBeInTheDocument();
+    // The MCQ solver is built (1B.3): the sample MCQ session opens the paper's start page.
+    expect(within(cont).getByRole("link", { name: /Paper 2 \(Multiple Choice/ })).toHaveAttribute("href", "/mcq/caie/igcse/biology-0610/2025-mj-22");
     const subjects = screen.getByRole("region", { name: "My subjects" });
     expect(within(subjects).getAllByRole("link", { name: /Open workspace/ })).toHaveLength(3);
     // Recent activity doesn't repeat what "Continue studying" shows.

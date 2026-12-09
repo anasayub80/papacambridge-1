@@ -6,6 +6,8 @@ import { benefitPhase, OWNERSHIP_RULES, PRO_BENEFITS } from "@/data/learner-acce
 import { contextLabel, SAMPLE_OWNED, SAMPLE_RECENT, subjectLabel } from "@/data/learner";
 import { proHref } from "@/lib/pro-links";
 import { routes } from "@/lib/routes";
+import { useMcqOwner } from "@/lib/mcq/attempt-store";
+import { useSavedQuestions } from "@/lib/mcq/saved";
 import { useWishlist } from "@/lib/wishlist";
 import { ThemeSwitch } from "@papacambridge/ui";
 import { Check, CircleCheck } from "lucide-react";
@@ -31,6 +33,8 @@ const LIBRARY_SECTIONS = [
 export function LibraryPage() {
   const { activity, accessState } = useLearner();
   const saved = useWishlist();
+  const { owner } = useMcqOwner();
+  const questions = useSavedQuestions(owner);
   const owned = activity === "sample" ? SAMPLE_OWNED : [];
   const products = owned.filter((item) => item.kind === "product");
   const courses = owned.filter((item) => item.kind === "course");
@@ -111,12 +115,37 @@ export function LibraryPage() {
                   </li>
                 ))}
               </ul>
-            ) : (
+            ) : questions.length ? null : (
               <EmptyNote title="Nothing saved yet">Use Save on a study pack or course page and it appears here (this tab only).</EmptyNote>
             )}
-            <p className="lsec__more">
-              <Link href={routes.wishlist()}>Open the full saved list</Link>
-            </p>
+            {saved.length ? (
+              <p className="lsec__more">
+                <Link href={routes.wishlist()}>Open the full saved list</Link>
+              </p>
+            ) : null}
+            {questions.length ? (
+              <>
+                <ul className="lrows">
+                  {questions.slice(0, 5).map((item) => (
+                    <li key={item.id} className="lrow">
+                      <div className="lrow__body">
+                        <p className="lrow__kind">
+                          {item.category} · {item.boardCode} · {item.context}
+                        </p>
+                        <Link className="lrow__title" href={item.href}>
+                          {item.title}
+                        </Link>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <p className="lsec__more">
+                  <Link href={routes.mcqSaved()}>
+                    {questions.length === 1 ? "Your saved question" : `All ${questions.length} saved questions`}
+                  </Link>
+                </p>
+              </>
+            ) : null}
           </Section>
         </div>
         <div id="recent">

@@ -130,12 +130,7 @@ export const SAMPLE_CONTINUE: readonly ActivityItem[] = [
     subjectKey: "caie/igcse/biology-0610",
     detail: "18 of 40 questions answered",
     progress: 0.45,
-    href: null,
-    planned: {
-      phase: "1B.3",
-      fallbackLabel: "Open the paper in the reader",
-      fallbackHref: routes.paper("caie", "igcse", "biology-0610", "2025-mj-22"),
-    },
+    href: routes.mcqPaper("caie", "igcse", "biology-0610", "2025-mj-22"),
     when: "2026-12-05",
   },
   {

@@ -8,8 +8,9 @@ import {
   getSubject,
   getSubjects,
 } from "@/data/curriculum";
+import { hasMcqContent } from "@/data/mcq/registry";
 import { routes } from "@/lib/routes";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronRight, ListChecks } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -96,6 +97,26 @@ export default async function SubjectPage({
         </h2>
         <ResourceCategoryList entries={categories} />
       </section>
+
+      {hasMcqContent(`${board.slug}/${qualification.slug}/${subject.slug}`) ? (
+        <section className="pg__block" aria-labelledby="mcq-heading">
+          <h2 id="mcq-heading" className="pg-h2">
+            Practise online
+          </h2>
+          <ul className="rows">
+            <li>
+              <Link href={routes.mcqSubject(board.slug, qualification.slug, subject.slug)} className="row-link">
+                <ListChecks className="row-link__ic" width={20} height={20} strokeWidth={2} aria-hidden="true" />
+                <span className="row-link__txt">
+                  <span className="row-link__title">Multiple-choice practice</span>
+                  <span className="row-link__sub">Solve multiple-choice papers online, by paper or by topic, and get marked. Free.</span>
+                </span>
+                <ChevronRight className="runs__go" width={20} height={20} strokeWidth={2} aria-hidden="true" />
+              </Link>
+            </li>
+          </ul>
+        </section>
+      ) : null}
 
       <Link
         href={routes.qualification(board.slug, qualification.slug)}

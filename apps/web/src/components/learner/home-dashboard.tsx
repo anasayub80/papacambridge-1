@@ -16,7 +16,10 @@ import {
 import type { BoardSlug } from "@/data/boards";
 import { getBoardTerms } from "@/data/curriculum";
 import { plural } from "@/data/pro-sessions";
+import { answeredCount, modeLabel, sourceLabel } from "@/lib/mcq/attempt";
+import { useMcqOwner, useOwnerAttempts } from "@/lib/mcq/attempt-store";
 import { routes } from "@/lib/routes";
+import { solveHref } from "@/components/mcq/hub-sections";
 import { useWishlist } from "@/lib/wishlist";
 import {
   ArrowRight,
@@ -24,6 +27,7 @@ import {
   CircleCheck,
   Clapperboard,
   FileText,
+  ListChecks,
   NotebookText,
   Plus,
 } from "lucide-react";
@@ -143,6 +147,36 @@ function ContinueStudying() {
             <ActivityRow key={item.id} item={item} showWhen={false} showProgress />
           ),
         )}
+      </ul>
+    </Section>
+  );
+}
+
+/** Real unfinished multiple-choice attempts in this tab (not sample data), resumable from Home. */
+function UnfinishedMcq() {
+  const { owner } = useMcqOwner();
+  const attempts = useOwnerAttempts(owner);
+  const open = attempts.filter((attempt) => attempt.status === "in-progress").slice(0, 3);
+  if (!open.length) return null;
+  return (
+    <Section id="home-mcq" title="Unfinished multiple-choice" action={<Link href={routes.mcqHistory()}>All attempts</Link>}>
+      <ul className="lacts">
+        {open.map((attempt) => (
+          <ActivityRow
+            key={attempt.id}
+            showWhen={false}
+            item={{
+              id: attempt.id,
+              kind: "mcq",
+              title: `${attempt.title} · ${sourceLabel(attempt.source)}`,
+              subjectKey: attempt.subjectKey,
+              detail: `${modeLabel(attempt.mode)} · ${answeredCount(attempt)} of ${attempt.questionIds.length} answered`,
+              progress: null,
+              href: solveHref(attempt, routes.learn()),
+              when: new Date(attempt.updatedAt).toISOString().slice(0, 10),
+            }}
+          />
+        ))}
       </ul>
     </Section>
   );
@@ -294,6 +328,7 @@ function QuickAccess() {
     { label: "Past papers", sub: "Question papers and mark schemes", href: papersHref(board, profile?.qualification ?? null), Icon: FileText },
     { label: "Revision notes", sub: "Topic notes by subject", href: board ? routes.boardNotes(board) : routes.boards(), Icon: NotebookText },
     { label: "Topical questions", sub: "Past-paper questions by topic", href: board ? routes.boardTopical(board) : routes.boards(), Icon: BookMarked },
+    { label: "Multiple-choice practice", sub: "Solve papers online and get marked", href: routes.mcq(), Icon: ListChecks },
     { label: "Courses", sub: "Solving and crash courses", href: routes.courses(board ? { board } : {}), Icon: Clapperboard },
   ];
   return (
@@ -313,7 +348,7 @@ function QuickAccess() {
         ))}
       </ul>
       <p className="ltools__next">
-        <span className="ltools__next-k">Coming next</span> MCQ solver (1B.3), flashcards and topic questions (1B.4), mock exams
+        <span className="ltools__next-k">Coming next</span> Flashcards and topic questions (1B.4), mock exams
         and custom tests (1B.8). Not built yet, so there are no buttons for them.
       </p>
     </Section>
@@ -449,6 +484,7 @@ export function HomeDashboard() {
       ) : (
         <div className="lhome__grid">
           <div className="lhome__main">
+            <UnfinishedMcq />
             {sample ? <ContinueStudying /> : <FirstSession />}
             <MySubjects />
             {sample ? <RecentActivity /> : null}

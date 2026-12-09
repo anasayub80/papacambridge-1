@@ -115,7 +115,7 @@ export function WishlistContents() {
                 const inCart = cartItems.some((line) => line.id === item.id);
                 return (
                   <li key={item.id} className="cline cline--saved">
-                    <CartArt item={{ ...item, kind: item.kind }} />
+                    <CartArt item={{ ...item, kind: item.kind === "course" ? "course" : "product" }} />
                     <div className="cline__main">
                       <p className="cline__kind">{item.kind === "course" ? "Video course" : "Study pack"}</p>
                       <p className="cline__title">

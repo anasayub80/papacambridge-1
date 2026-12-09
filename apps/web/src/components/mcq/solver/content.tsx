@@ -1,0 +1,167 @@
+import type { Block, Inline, MathNode } from "@/data/mcq/model";
+import { Fragment, type ReactNode } from "react";
+import { Figure } from "./figures";
+
+/*
+ * Renders the MCQ content model (Phase 1B.3): paragraphs, maths, tables, numbered lists and figures.
+ * Maths is real text (italic variables, <sup>/<sub>, stacked fractions, roots) with a spoken form
+ * for display equations, so it scales, selects, wraps and reads aloud without an image or a maths
+ * library.
+ */
+
+export function MathRun({ nodes }: { nodes: readonly MathNode[] }) {
+  return (
+    <>
+      {nodes.map((node, index) => (
+        <MathPart key={index} node={node} />
+      ))}
+    </>
+  );
+}
+
+function MathPart({ node }: { node: MathNode }): ReactNode {
+  if (typeof node === "string") return node;
+  if ("v" in node) return <i className="mqm-v">{node.v}</i>;
+  if ("sup" in node)
+    return (
+      <sup>
+        <MathRun nodes={node.sup} />
+      </sup>
+    );
+  if ("sub" in node)
+    return (
+      <sub>
+        <MathRun nodes={node.sub} />
+      </sub>
+    );
+  if ("frac" in node)
+    return (
+      <span className="mqm-frac">
+        <span className="mqm-frac__n">
+          <MathRun nodes={node.frac[0]} />
+        </span>
+        <span className="mqm-frac__d">
+          <MathRun nodes={node.frac[1]} />
+        </span>
+      </span>
+    );
+  return (
+    <span className="mqm-sqrt">
+      <span aria-hidden="true">√</span>
+      <span className="mqm-sqrt__in">
+        <MathRun nodes={node.sqrt} />
+      </span>
+    </span>
+  );
+}
+
+export function InlineRun({ content }: { content: readonly Inline[] }) {
+  return (
+    <>
+      {content.map((part, index) => {
+        if (typeof part === "string") return <Fragment key={index}>{part}</Fragment>;
+        if ("b" in part) return <strong key={index}>{part.b}</strong>;
+        if ("i" in part) return <em key={index}>{part.i}</em>;
+        return (
+          <span key={index} className="mqm">
+            <MathRun nodes={part.m} />
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
+export function Blocks({ blocks, figureWidth }: { blocks: readonly Block[]; figureWidth?: number }) {
+  return (
+    <>
+      {blocks.map((block, index) => (
+        <BlockView key={index} block={block} figureWidth={figureWidth} />
+      ))}
+    </>
+  );
+}
+
+function BlockView({ block, figureWidth }: { block: Block; figureWidth?: number }) {
+  switch (block.t) {
+    case "p":
+      return (
+        <p className="mqc-p">
+          <InlineRun content={block.c} />
+        </p>
+      );
+    case "math":
+      return (
+        <p className="mqc-math">
+          <span aria-hidden="true">
+            <MathRun nodes={block.c} />
+          </span>
+          <span className="sr-only">{block.speak}</span>
+        </p>
+      );
+    case "list":
+      return (
+        <ol className="mqc-list">
+          {block.items.map((item, index) => (
+            <li key={index}>
+              <InlineRun content={item} />
+            </li>
+          ))}
+        </ol>
+      );
+    case "table":
+      return (
+        <table className="mqc-table">
+          {block.caption ? <caption>{block.caption}</caption> : null}
+          <thead>
+            <tr>
+              {block.head.map((cell, index) => (
+                <th key={index} scope="col">
+                  <InlineRun content={cell} />
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {block.rows.map((row, r) => (
+              <tr key={r}>
+                {row.map((cell, c) => (
+                  <td key={c}>
+                    <InlineRun content={cell} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      );
+    case "figure":
+      return (
+        <figure className="mqc-fig" style={{ width: `${Math.round((block.size ?? 1) * 100)}%` }}>
+          <Figure spec={block.fig} alt={block.alt} width={figureWidth} />
+          {block.caption ? <figcaption>{block.caption}</figcaption> : null}
+        </figure>
+      );
+  }
+}
+
+/** Plain text of inline content, for labels ("Option B: 12 m/s"). */
+export function inlineText(content: readonly Inline[] | undefined): string {
+  if (!content) return "";
+  const math = (nodes: readonly MathNode[]): string =>
+    nodes
+      .map((node) => {
+        if (typeof node === "string") return node;
+        if ("v" in node) return node.v;
+        if ("sup" in node) return `^${math(node.sup)}`;
+        if ("sub" in node) return math(node.sub);
+        if ("frac" in node) return `${math(node.frac[0])} over ${math(node.frac[1])}`;
+        return `root ${math(node.sqrt)}`;
+      })
+      .join("");
+  return content
+    .map((part) => (typeof part === "string" ? part : "b" in part ? part.b : "i" in part ? part.i : math(part.m)))
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
+}

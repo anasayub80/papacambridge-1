@@ -132,7 +132,7 @@ Pro is a one-time exam-session pass that never auto-renews: each configured pack
 | 2 | Learner home, my subjects, jump back in | SME dashboard | Not built (1B) | 1B |
 | 3 | Revision notes with topic tree, progress, tips, cross-links | SME notes | 1A.4 synthetic notes pages | Upgrade page anatomy (§4.4) |
 | 4 | Topic questions (MCQ + written), difficulty, navigator, save, mark scheme, worked answer | SME exam questions | Topical *papers* only (1A.4) | New question-level experience |
-| 5 | **MCQ solver** | QuickMark | Not built | New, free (§4.3 A) |
+| 5 | **MCQ solver** | QuickMark | 1B.3 prototype built (awaiting owner approval) | New, free (§4.3 A) |
 | 6 | Past papers + reader + split view + annotate | SME (weak) | **1A.3 built** | Add record score, completion, "Solve online" (MCQ), "Watch solution" (Pro) |
 | 7 | **Past-paper solving videos** | — (SME has topic videos only) | Video player (1A.5) | New, Pro (§4.3 B) |
 | 8 | **Notes and crash-course videos** | SME note videos | Courses + player (1A.5) | New surfaces, Pro (§4.3 C) |
@@ -158,6 +158,7 @@ Pro is a one-time exam-session pass that never auto-renews: each configured pack
 - **Guest vs account:** guests practise fully with progress on the device and a non-blocking prompt to save; accounts get history, per-subject paper grid and topic statistics (feeds item 13).
 - **Content pipeline:** QP + MS PDF → automatic question segmentation (crop boxes) + answer-key parse → human verification in admin (crops, keys, topic tags, syllabus flags, alt text) → versioned publish. Attempts record the content version.
 - **Integrity (PRODUCT §5):** marking is server-side; exam-mode keys are never sent to the client before submit; practice mode checks one question at a time; duplicate submits are idempotent; responses survive refresh.
+- **1B.3 prototype (9 Dec 2026, awaiting owner approval; STATUS):** routes `/mcq`, `/mcq/[board]/[qualification]/[subject]` (picker), `…/[paper]` (start), `…/practice` (topic, mistakes and saved sets), `…/solve?attempt=`, `…/results?attempt=`, `/mcq/history`, `/mcq/mistakes`, `/mcq/saved`. Synthetic typeset questions, not crops; keys checked in the browser for practice only (production: server). Not built: "not in current syllabus" marker, per-device picker memory, paper grid statistics, grade estimates, solution videos and AI (Pro, 1B.6 and 1B.7).
 - **Explanations:** prefer written, reviewed explanations stored as content (cheap, safe, free); AI explanations only as a Pro add-on under §4.3 D.
 - **Out of first scope:** ranked matches, public leaderboards, teacher codes.
 

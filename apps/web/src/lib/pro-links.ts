@@ -19,7 +19,7 @@ export const LEGACY_DURATION_PARAM = "duration";
 export function safeReturnPath(value: string | null | undefined): string | null {
   if (!value || value.length > 600) return null;
   if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null;
-  if (!/^\/(boards|courses|products|learn|cart|prototype\/course-player|prototype\/pro-access)(\/|\?|$)/.test(value)) return null;
+  if (!/^\/(boards|courses|products|learn|cart|mcq|prototype\/course-player|prototype\/pro-access)(\/|\?|$)/.test(value)) return null;
   if (/^\/learn\/welcome(\/|\?|$)/.test(value)) return null;
   try {
     const url = new URL(value, "https://papacambridge.invalid");
@@ -38,6 +38,8 @@ export function returnLabel(path: string): string {
   if (path === "/learn" || path.startsWith("/learn?")) return "Back to your dashboard";
   if (/^\/learn\/subjects\/[^/]+\/[^/]+\/[^/]+\/topics\//.test(path)) return "Back to your topic";
   if (path.startsWith("/learn/")) return "Back to your learner area";
+  if (/^\/mcq\/[^/]+\/[^/]+\/[^/]+\/(solve|results)(\/|\?|$)/.test(path)) return "Back to your questions";
+  if (path.startsWith("/mcq")) return "Back to multiple-choice practice";
   return "Back to where you were";
 }
 

@@ -4,6 +4,7 @@ import { coursesForSubject } from "@/data/course-list";
 import { getBoardTerms, getQualification, getQualifications, getSubject, getSubjects } from "@/data/curriculum";
 import type { LearnerToolId } from "@/data/learner-access";
 import { subjectKey, subjectLabel } from "@/data/learner";
+import { hasMcqContent } from "@/data/mcq/registry";
 import { hasPastPapers } from "@/data/past-papers";
 import { syllabusFor } from "@/data/syllabus";
 import { hasRevisionNotes, hasTopicalPapers } from "@/data/topics";
@@ -48,6 +49,8 @@ export default async function LearnerSubjectPage({ params }: PageProps<"/learn/s
   const crash = courses.find((course) => course.category === "crash-courses");
   const solving = courses.find((course) => course.category === "past-paper-solving");
   const papers = hasPastPapers(subject);
+  const key = subjectKey(board, qualification, subject.slug);
+  const mcq = hasMcqContent(key);
   const tools: Partial<Record<LearnerToolId, ToolLink>> = {
     "revision-notes": hasRevisionNotes(subject)
       ? { href: routes.notes(board, qualification, subject.slug) }
@@ -59,17 +62,20 @@ export default async function LearnerSubjectPage({ params }: PageProps<"/learn/s
     "topic-questions": hasTopicalPapers(subject)
       ? { related: { label: "Topical past papers (available now)", href: routes.topical(board, qualification, subject.slug) } }
       : {},
-    "mcq-solver": papers ? { related: { label: "Past papers in the reader", href: routes.pastPapers(board, qualification, subject.slug) } } : {},
+    "mcq-solver": mcq
+      ? { href: routes.mcqSubject(board, qualification, subject.slug) }
+      : { none: "No multiple-choice papers prepared for this subject yet" },
+    mistakes: mcq ? { href: routes.mcqMistakes({ subject: key }) } : { none: "Comes with the MCQ solver, which this subject doesn't have yet" },
     "solving-videos": solving ? { related: { label: "Past-Paper Solving course (available now)", href: routes.course(solving.slug) } } : {},
   };
 
   return (
     <SubjectWorkspace
-      subjectKey={subjectKey(board, qualification, subject.slug)}
+      subjectKey={key}
       codeTerm={getBoardTerms(board).codeTerm ?? "Code"}
       publicHref={routes.subject(board, qualification, subject.slug)}
       tools={tools}
-      syllabus={syllabusFor(subject, subjectKey(board, qualification, subject.slug))}
+      syllabus={syllabusFor(subject, key)}
     />
   );
 }

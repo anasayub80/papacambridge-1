@@ -60,7 +60,7 @@ export const FEATURE_RULES: Readonly<Record<FeatureKey, ToolRule>> = {
   "revision-videos": { tier: "pro", basis: "owner", built: { phase: "1B.6" } },
   "crash-courses": { tier: "pro", basis: "owner", built: true, note: "Which crash courses Pro includes is not decided" },
   "past-papers": { tier: "free", basis: "owner", built: true },
-  "mcq-solver": { tier: "free", basis: "owner", built: { phase: "1B.3" }, note: "Full multiple-choice papers, for guests too" },
+  "mcq-solver": { tier: "free", basis: "owner", built: true, note: "Full multiple-choice papers, for guests too" },
   "topic-questions": {
     tier: "pro",
     basis: "owner",
@@ -70,7 +70,7 @@ export const FEATURE_RULES: Readonly<Record<FeatureKey, ToolRule>> = {
   "mock-exams": { tier: "undecided", basis: "undecided", built: { phase: "1B.8" } },
   "solving-videos": { tier: "pro", basis: "owner", built: { phase: "1B.6" } },
   strengths: { tier: "undecided", basis: "undecided", built: { phase: "1B.9" } },
-  mistakes: { tier: "free", basis: "proposed", built: { phase: "1B.3" } },
+  mistakes: { tier: "free", basis: "proposed", built: true },
   "custom-tests": { tier: "undecided", basis: "undecided", built: { phase: "1B.8" } },
   progress: { tier: "free", basis: "proposed", built: { phase: "1B.9" } },
   "study-assistant": { tier: "pro", basis: "owner", built: { phase: "1B.7" }, note: "Prototype in the reader; no AI yet" },

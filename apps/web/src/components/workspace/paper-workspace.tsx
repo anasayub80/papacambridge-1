@@ -13,6 +13,7 @@ import {
   type PastPaperCollection,
   type PastPaperItem,
 } from "@/data/past-papers";
+import { isSupportedPaper } from "@/data/mcq/registry";
 import { rememberedListing } from "@/lib/paper-return";
 import { routes } from "@/lib/routes";
 import { replaceSearchParams } from "@/lib/url-state";
@@ -34,6 +35,7 @@ import {
   Columns2,
   Download,
   FileText,
+  ListChecks,
   Maximize,
   MessagesSquare,
   Minimize,
@@ -389,6 +391,13 @@ function Workspace({
   const shortDetail = `${subject.name}${code} · ${seriesLabel(item.group)}`;
 
   const relatedSeries = item.type === "paper" ? item.group.docs.filter((doc) => doc.available) : [];
+  // A prepared multiple-choice paper can also be solved online (free, Phase 1B.3).
+  const solveHref =
+    item.type === "paper" &&
+    /multiple choice/i.test(item.paper.title ?? "") &&
+    isSupportedPaper(`${board}/${qualificationSlug}/${subjectSlug}`, { paper: item.paper.paper, year: item.paper.year, variant: item.paper.variant ?? null })
+      ? routes.mcqPaper(board, qualificationSlug, subjectSlug, item.paper.slug)
+      : null;
 
   const assistantContext: AssistantContext = {
     key: `${board}/${qualificationSlug}/${subjectSlug}/${itemSlug}`,
@@ -556,6 +565,12 @@ function Workspace({
               </button>
             }
           >
+            {solveHref ? (
+              <MenuLinkItem href={solveHref}>
+                <ListChecks width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                <span>Solve this paper online</span>
+              </MenuLinkItem>
+            ) : null}
             {activeDoc.available ? (
               <MenuLinkItem href={activeDoc.file} download={`papacambridge-synthetic-sample-${activeDoc.kind}.pdf`}>
                 <Download width={18} height={18} strokeWidth={2} aria-hidden="true" />

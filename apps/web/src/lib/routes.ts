@@ -110,6 +110,24 @@ export const routes = {
   learnLibrary: (section?: string) => (section ? `/learn/library#${section}` : "/learn/library"),
   learnPro: () => "/learn/pro",
   learnSettings: () => "/learn/settings",
+  /** Free MCQ solver (Phase 1B.3): discovery, browse, start, workspace and results. */
+  mcq: (params: Record<string, string | null | undefined> = {}) => withParams("/mcq", params),
+  mcqSubject: (board: BoardSlug, qualification: string, subject: string, params: Record<string, string | null | undefined> = {}) =>
+    withParams(`/mcq/${board}/${qualification}/${subject}`, params),
+  /** Start page of one paper; `from` is a same-site return path. */
+  mcqPaper: (board: BoardSlug, qualification: string, subject: string, paper: string, params: { from?: string | null } = {}) =>
+    withParams(`/mcq/${board}/${qualification}/${subject}/${paper}`, params),
+  /** Start page of a question set: `set` is topic, mistakes or saved, with its filters. */
+  mcqPractice: (board: BoardSlug, qualification: string, subject: string, params: Record<string, string | null | undefined>) =>
+    withParams(`/mcq/${board}/${qualification}/${subject}/practice`, params),
+  /** The full-window workspace for one attempt; `q` is the 1-based question to open. */
+  mcqSolve: (board: BoardSlug, qualification: string, subject: string, attempt: string, params: { q?: number | null; from?: string | null } = {}) =>
+    withParams(`/mcq/${board}/${qualification}/${subject}/solve`, { attempt, q: params.q ? String(params.q) : null, from: params.from }),
+  mcqResults: (board: BoardSlug, qualification: string, subject: string, attempt: string) =>
+    withParams(`/mcq/${board}/${qualification}/${subject}/results`, { attempt }),
+  mcqHistory: () => "/mcq/history",
+  mcqMistakes: (params: Record<string, string | null | undefined> = {}) => withParams("/mcq/mistakes", params),
+  mcqSaved: () => "/mcq/saved",
   /** Full results page. `type` narrows the category; `board` limits results to one board. */
   search: (query?: string, options: { type?: string; board?: BoardSlug } = {}) => {
     const params = new URLSearchParams();
