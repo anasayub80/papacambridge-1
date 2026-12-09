@@ -918,16 +918,16 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 /* minmax(0, 1fr): groups skipped by content-visibility must not widen the column (timetable overflowed on phones). */
 .pp__groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 4px; }
 .pp__more-row { display: flex; justify-content: center; }
-.fsel { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 38px 0 16px; border-radius: 100px; border: 1px solid var(--line); background: var(--card); font-size: 14px; line-height: 20px; white-space: nowrap; transition: border-color .2s, background-color .2s; }
+.fsel { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 38px 0 16px; border-radius: 100px; border: 1px solid var(--line); background: var(--card); font-size: 14px; line-height: 20px; white-space: nowrap; cursor: pointer; transition: border-color .2s, background-color .2s; }
 .fsel:hover { border-color: var(--control-line); }
 .fsel__k { color: var(--muted); font-weight: 500; }
 .fsel__v { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
 .fsel[data-set] { border-color: var(--accent-line); background: var(--accent-tint); }
 .fsel[data-set] .fsel__v { color: var(--accent-deep-text); font-weight: 600; }
-.fsel__chev { position: absolute; right: 14px; top: 50%; translate: 0 -50%; color: var(--muted); pointer-events: none; }
-/* 16px keeps iOS from zooming the page when the picker opens. */
-.fsel select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font: inherit; font-size: 16px; cursor: pointer; appearance: none; }
-.fsel:has(select:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fsel__chev { position: absolute; right: 14px; top: 50%; translate: 0 -50%; color: var(--muted); pointer-events: none; transition: rotate .2s var(--ease); }
+/* The pill is the themed select's trigger (@papacambridge/ui/select); its list is the shared popup. */
+.fsel[data-popup-open] .fsel__chev { rotate: 180deg; }
+.fsel:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .pp-group { content-visibility: auto; contain-intrinsic-size: auto 640px; }
 .pp-group__head { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 12px 0 10px; border-bottom: 1px solid var(--line); background: var(--bg); }
 .pp-group__title { font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -.2px; }
@@ -1038,9 +1038,9 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .ff__control:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--accent); }
 .ff__control:disabled { background: var(--disabled-bg); border-color: var(--disabled-border); color: var(--disabled-text); cursor: not-allowed; }
 .ff[data-invalid] .ff__control { border-color: var(--danger); }
-.ff__sel { position: relative; display: block; }
-.ff__select { appearance: none; padding-right: 44px; }
-.ff__sel svg { position: absolute; top: 50%; right: 14px; transform: translateY(-50%); color: var(--text-2); pointer-events: none; }
+/* The themed select's trigger (@papacambridge/ui/select): a button with the input's box. */
+.ff__select { display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; }
+.ff__select svg { color: var(--text-2); }
 .ff__area { min-height: 140px; resize: vertical; }
 .ff__err { display: flex; gap: 6px; align-items: flex-start; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--danger); }
 .ff__err svg { flex: none; margin-top: 2px; }
@@ -1528,8 +1528,9 @@ button.cdp__cover:focus-visible { outline: 2px solid var(--focus); outline-offse
 .vp__btn[aria-pressed="true"] { background: var(--vp-hover); color: var(--vp-fill); }
 .vp__time { margin: 0 8px; font-size: 13px; line-height: 20px; color: var(--vp-ink-2); white-space: nowrap; }
 .vp__fill { flex: 1 1 auto; }
-.vp__rate select { height: 32px; padding: 0 6px; border: 1px solid var(--vp-track); border-radius: 8px; background: transparent; color: var(--vp-ink); font: inherit; font-size: 13px; cursor: pointer; }
-.vp__rate option { background: var(--card); color: var(--text); }
+/* The themed select's trigger (@papacambridge/ui/select); the list is the shared popup. */
+.vp__rate { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 44px; height: 32px; padding: 0 8px; border: 1px solid var(--vp-track); border-radius: 8px; background: transparent; color: var(--vp-ink); font-size: 13px; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color .2s; }
+.vp__rate:hover, .vp__rate[data-popup-open] { background: var(--vp-hover); }
 .vp__seek, .vp__vol { height: 24px; margin: 0; background: transparent; cursor: pointer; appearance: none; -webkit-appearance: none; }
 .vp__seek { width: 100%; }
 .vp__vol { flex: none; width: 72px; }

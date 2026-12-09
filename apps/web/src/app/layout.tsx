@@ -6,7 +6,8 @@ import { PublicFooter } from "@/components/footer/public-footer";
 import { PublicHeader } from "@/components/header/public-header";
 import { AppProviders } from "@/components/providers";
 import { RevealObserver } from "@/components/reveal-observer";
-import { SiteChrome } from "@/components/site-chrome";
+import { SiteChrome, SiteMain } from "@/components/site-chrome";
+import { SIDEBAR_BOOT_SCRIPT } from "@/lib/learner-paths";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -34,9 +35,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // page opens at the top instead of visibly sliding up from the previous scroll position.
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        {/* Theme, then the learner sidebar's collapsed preference: both are applied before the first paint. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: getThemeBootScript(),
+            __html: `${getThemeBootScript()};${SIDEBAR_BOOT_SCRIPT}`,
           }}
         />
       </head>
@@ -45,7 +47,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <SiteChrome>
             <PublicHeader />
           </SiteChrome>
-          <main id="main-content">{children}</main>
+          <SiteMain>{children}</SiteMain>
           <SiteChrome>
             <PublicFooter />
           </SiteChrome>

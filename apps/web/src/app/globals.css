@@ -80,6 +80,48 @@
     font-family: var(--typeface-sans);
   }
 
+  /* Checkboxes and radios (owner trial, 9 Dec 2026): the real inputs, drawn from theme tokens so
+     every browser and phone shows the same control. Components set the size and `--pc-check`
+     (the checked colour, default accent). Windows contrast themes keep the native controls. */
+  input:where([type="checkbox"], [type="radio"]) {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--control-line);
+    border-radius: 5px;
+    background: var(--card);
+    color: var(--on-accent);
+    cursor: pointer;
+    transition: background-color .2s, border-color .2s;
+  }
+  input:where([type="radio"]) { border-radius: 50%; }
+  input:where([type="checkbox"], [type="radio"])::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    transform: scale(0);
+    transition: transform .15s var(--ease);
+  }
+  input:where([type="checkbox"])::before {
+    background: currentColor;
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  }
+  input:where([type="radio"])::before { width: 8px; height: 8px; border-radius: 50%; background: var(--pc-check, var(--accent)); }
+  input:where([type="checkbox"], [type="radio"]):hover { border-color: var(--text-2); }
+  input:where([type="checkbox"]):checked { border-color: var(--pc-check, var(--accent)); background: var(--pc-check, var(--accent)); }
+  input:where([type="radio"]):checked { border-color: var(--pc-check, var(--accent)); }
+  input:where([type="checkbox"], [type="radio"]):checked::before { transform: scale(1); }
+  input:where([type="checkbox"], [type="radio"]):disabled { border-color: var(--disabled-border); background: var(--disabled-bg); color: var(--disabled-text); cursor: not-allowed; }
+  input:where([type="radio"]):disabled::before { background: var(--disabled-text); }
+  @media (forced-colors: active) {
+    input:where([type="checkbox"], [type="radio"]) { appearance: auto; -webkit-appearance: auto; }
+    input:where([type="checkbox"], [type="radio"])::before { content: none; }
+  }
+
   body {
     margin: 0;
     background: var(--bg);

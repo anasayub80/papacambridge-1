@@ -2,6 +2,7 @@
 
 import type { SampleClip } from "@/data/course-model";
 import { clockTime, spokenTime } from "@/lib/media-time";
+import { Select } from "@papacambridge/ui/select";
 import {
   Captions,
   LoaderCircle,
@@ -55,6 +56,7 @@ export interface VideoPlayerProps {
 }
 
 export const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
+const RATE_OPTIONS = PLAYBACK_RATES.map((rate) => ({ value: String(rate), label: `${rate}×` }));
 const PREFS_KEY = "pc_player_prefs";
 const SEEK_STEP = 5;
 
@@ -246,7 +248,10 @@ export function VideoPlayer({
     window.clearTimeout(hideTimer.current);
     hideTimer.current = window.setTimeout(() => {
       const el = video.current;
-      const focusInside = root.current?.querySelector(".vp__bar")?.contains(document.activeElement);
+      // The open speed list lives in a portal, outside the bar: the controls stay while it is open.
+      const focusInside =
+        root.current?.querySelector(".vp__bar")?.contains(document.activeElement) ||
+        root.current?.querySelector('.vp__bar [aria-expanded="true"]');
       if (el && !el.paused && !focusInside) setIdle(true);
     }, 2500);
   }, []);
@@ -255,6 +260,8 @@ export function VideoPlayer({
     const target = event.target as HTMLElement;
     const tag = target.tagName;
     if (tag === "SELECT" || tag === "TEXTAREA" || (tag === "INPUT" && (target as HTMLInputElement).type !== "range")) return;
+    // The speed list (a themed select) keeps its own keys: arrows, Home/End, Space, letters.
+    if (target.closest('[role="combobox"], [role="listbox"]')) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const onRange = tag === "INPUT";
     const onButton = tag === "BUTTON";
@@ -530,16 +537,16 @@ export function VideoPlayer({
             {clockTime(time)} / {clockTime(total)}
           </span>
           <span className="vp__fill" />
-          <label className="vp__rate">
-            <span className="sr-only">Playback speed</span>
-            <select value={prefs.rate} onChange={(event) => updatePrefs({ rate: Number(event.target.value) })}>
-              {PLAYBACK_RATES.map((rate) => (
-                <option key={rate} value={rate}>
-                  {rate}×
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            className="vp__rate"
+            aria-label="Playback speed"
+            value={String(prefs.rate)}
+            options={RATE_OPTIONS}
+            align="end"
+            onValueChange={(rate) => updatePrefs({ rate: Number(rate) })}
+          >
+            <span>{prefs.rate}×</span>
+          </Select>
           <button
             type="button"
             className="vp__btn"

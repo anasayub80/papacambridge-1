@@ -25,7 +25,8 @@ function validate(email: string, password: string): FormErrorItem[] {
 
 /**
  * Demo sign-in (Phase 1A.7C). Accepts any example address and any password, shows a pending state,
- * a field-level and a credential error (`wrong@example.com`), and returns to `?next=` when given.
+ * a field-level and a credential error (`wrong@example.com`), and returns to `?next=` when given,
+ * otherwise opens the learner portal (Phase 1B.1).
  * No account, session, cookie or password storage exists: success writes a demo name and address
  * to this tab, and the password is discarded.
  */
@@ -54,8 +55,8 @@ export function SignInForm() {
             Signed in to the demo as <b>{account?.name}</b> ({account?.email}).
           </p>
           <div className="ph__ctas">
-            <Link className="btn btn--primary" href={next ?? "/"}>
-              {next ? `Continue to ${nextLabel(next)}` : "Go to the homepage"}
+            <Link className="btn btn--primary" href={next ?? routes.learn()}>
+              {next ? `Continue to ${nextLabel(next)}` : "Go to my learner area"}
             </Link>
             <button type="button" className="btn btn--outline" onClick={() => demoAccountStore.write(null)}>
               Sign out of demo
@@ -96,8 +97,9 @@ export function SignInForm() {
         verified: true,
       });
       setPhase("idle");
-      if (next) router.push(next);
-      else focusSoon(() => document.getElementById("si-done"));
+      // Back to where sign-in started (a paper, course or checkout), else the learner area, which
+      // sends a new student to the welcome steps and a returning one straight to Home.
+      router.push(next ?? routes.learn());
     }, AUTH_PENDING_MS);
   }
 

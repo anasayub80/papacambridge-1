@@ -364,7 +364,8 @@ export const PRO_FAQ: ReadonlyArray<{ id: string; q: string; a: string }> = [
 export function safeReturnPath(value: string | null | undefined): string | null {
   if (!value || value.length > 600) return null;
   if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null;
-  if (!/^\/(boards|courses|products|prototype\/course-player)(\/|\?|$)/.test(value)) return null;
+  if (!/^\/(boards|courses|products|learn|prototype\/course-player)(\/|\?|$)/.test(value)) return null;
+  if (/^\/learn\/welcome(\/|\?|$)/.test(value)) return null;
   try {
     const url = new URL(value, "https://papacambridge.invalid");
     return url.origin === "https://papacambridge.invalid" ? `${url.pathname}${url.search}` : null;
@@ -377,6 +378,8 @@ export function returnLabel(path: string): string {
   if (/\/past-papers\/[^/?]+/.test(path)) return "Back to your paper";
   if (path.startsWith("/prototype/course-player/") || path.startsWith("/courses/")) return "Back to your course";
   if (path.startsWith("/products")) return "Back to study packs";
+  if (path === "/learn" || path.startsWith("/learn?")) return "Back to your dashboard";
+  if (path.startsWith("/learn/")) return "Back to your learner area";
   return "Back to where you were";
 }
 

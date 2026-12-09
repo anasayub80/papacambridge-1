@@ -49,6 +49,10 @@ export const PREVIEW_STORAGE: readonly StorageEntry[] = [
   { key: "pc_demo_account_v1", purpose: "The demo account's name and example email", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_demo_owned_v1", purpose: "The cart's “already owned” test scenario", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_demo_order_v1", purpose: "The last demo order, for its confirmation page", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
+  { key: "pc_learner_profiles_v1", purpose: "Exam board, qualification and subjects chosen in the learner area", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
+  { key: "pc_learner_draft_v1", purpose: "Choices made so far in the learner area's welcome steps", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
+  { key: "pc_learner_fixtures_v1", purpose: "Which sample state the learner area prototype is showing", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
+  { key: "pc_learn_sidebar", purpose: "Whether the learner area's sidebar is collapsed", where: "Local storage", lasts: UNTIL_CLEARED },
 ];
 
 export const LEGAL_DOCS: readonly LegalDoc[] = [

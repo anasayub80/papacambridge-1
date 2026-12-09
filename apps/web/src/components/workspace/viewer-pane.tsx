@@ -2,6 +2,7 @@
 
 import type { DocKind } from "@/data/past-papers";
 import { EmptyState, ErrorState } from "@papacambridge/ui";
+import { Select } from "@papacambridge/ui/select";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, FileX2, Highlighter, Minus, Plus, Search, X } from "lucide-react";
 import {
   useCallback,
@@ -599,27 +600,27 @@ function ZoomSelect({ zoom, scale, onChange }: { zoom: ZoomSetting; scale: numbe
   const percent = `${Math.round(scale * 100)}%`;
   const preset = zoom.mode === "custom" && ZOOM_STEPS.some((step) => Math.abs(step - zoom.scale) < 0.001);
   const value = zoom.mode === "custom" ? (preset ? String(zoom.scale) : "custom") : zoom.mode;
+  const options = [
+    { value: "fit-width", label: "Fit width" },
+    { value: "fit-page", label: "Fit page" },
+    ...(value === "custom" ? [{ value: "custom", label: percent }] : []),
+    ...ZOOM_STEPS.map((step) => ({ value: String(step), label: `${Math.round(step * 100)}%` })),
+  ];
   return (
-    <span className="ws-zsel">
+    <Select
+      className="ws-zsel"
+      aria-label={`Zoom level, ${percent}`}
+      value={value}
+      options={options}
+      align="end"
+      onValueChange={(next) => {
+        if (next === "fit-width" || next === "fit-page") onChange({ mode: next });
+        else if (next !== "custom") onChange({ mode: "custom", scale: Number(next) });
+      }}
+    >
       <span aria-hidden="true">{percent}</span>
-      <select
-        aria-label={`Zoom level, ${percent}`}
-        value={value}
-        onChange={(event) => {
-          const next = event.target.value;
-          if (next === "fit-width" || next === "fit-page") onChange({ mode: next });
-          else if (next !== "custom") onChange({ mode: "custom", scale: Number(next) });
-        }}
-      >
-        <option value="fit-width">Fit width</option>
-        <option value="fit-page">Fit page</option>
-        {value === "custom" ? <option value="custom">{percent}</option> : null}
-        {ZOOM_STEPS.map((step) => (
-          <option key={step} value={String(step)}>
-            {Math.round(step * 100)}%
-          </option>
-        ))}
-      </select>
-    </span>
+      {/* The chosen setting ("Fit width") is the value screen readers hear, as with the native select. */}
+      <span className="sr-only">{options.find((option) => option.value === value)?.label}</span>
+    </Select>
   );
 }

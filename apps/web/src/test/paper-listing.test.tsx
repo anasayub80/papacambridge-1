@@ -1,6 +1,7 @@
 import { PaperListing } from "@/components/papers/paper-listing";
 import { AppProviders } from "@/components/providers";
 import { rememberedListing } from "@/lib/paper-return";
+import { chooseOption, selectedOption } from "@/test/select-helpers";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -44,14 +45,14 @@ describe("past paper listing", () => {
 
   it("restores filters from a shared URL", () => {
     renderListing("year=2025&session=mj&paper=4");
-    expect(screen.getByRole("combobox", { name: "Year" })).toHaveValue("2025");
+    expect(selectedOption(screen.getByRole("combobox", { name: "Year" }))).toBe("2025");
     expect(screen.getByText("3 papers in 1 series")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "May/June 2025" })).toBeInTheDocument();
   });
 
   it("writes filter changes to the URL without a navigation", async () => {
     renderListing();
-    fireEvent.change(screen.getByRole("combobox", { name: "Year" }), { target: { value: "2024" } });
+    chooseOption(screen.getByRole("combobox", { name: "Year" }), "2024");
     await waitFor(() => expect(window.location.search).toBe("?year=2024"));
     expect(nav.push).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /Clear filters/ }));

@@ -8,6 +8,7 @@ import { AppProviders } from "@/components/providers";
 import { CART_STORAGE_KEY, parseCart, useCart } from "@/context/cart-provider";
 import { getProduct, getProducts, PRODUCT_TYPES, productBoards } from "@/data/products";
 import { previewRedirect } from "@/lib/preview-redirects";
+import { chooseOption, selectedOption } from "@/test/select-helpers";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useEffect, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -77,8 +78,8 @@ describe("product catalog", () => {
     renderCatalog("type=topical-papers&board=caie&qualification=igcse");
     const types = screen.getByRole("radiogroup", { name: "Pack type" });
     expect(within(types).getByRole("radio", { name: /^Topical Past Papers/ })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByRole("combobox", { name: "Board" })).toHaveValue("caie");
-    expect(screen.getByRole("combobox", { name: "Qualification" })).toHaveValue("igcse");
+    expect(selectedOption(screen.getByRole("combobox", { name: "Board" }))).toBe("CAIE");
+    expect(selectedOption(screen.getByRole("combobox", { name: "Qualification" }))).toBe("IGCSE");
     const hrefs = cardTitles();
     expect(hrefs.length).toBeGreaterThan(0);
     for (const href of hrefs) expect(href).toMatch(/^\/products\/caie-igcse-.+-topical-papers$/);
@@ -90,7 +91,7 @@ describe("product catalog", () => {
     renderCatalog("type=lifetime-deal&board=nowhere&qualification=igcse");
     expect(within(screen.getByRole("radiogroup", { name: "Pack type" })).getByRole("radio", { name: /^All packs/ }))
       .toHaveAttribute("aria-checked", "true");
-    expect(screen.getByRole("combobox", { name: "Board" })).toHaveValue("");
+    expect(selectedOption(screen.getByRole("combobox", { name: "Board" }))).toBe("All boards");
     expect(screen.queryByRole("combobox", { name: "Qualification" })).toBeNull();
     expect(cardTitles()).toHaveLength(PRODUCTS_PER_PAGE);
   });
@@ -99,7 +100,7 @@ describe("product catalog", () => {
     renderCatalog("board=caie&qualification=igcse");
     fireEvent.click(screen.getByRole("radio", { name: /^Solved Past Papers/ }));
     await waitFor(() => expect(window.location.search).toBe("?board=caie&qualification=igcse&type=solved-papers"));
-    fireEvent.change(screen.getByRole("combobox", { name: "Board" }), { target: { value: "ib" } });
+    chooseOption(screen.getByRole("combobox", { name: "Board" }), "IB");
     await waitFor(() => expect(window.location.search).toBe("?board=ib&type=solved-papers"));
     // IB has notes and books only, so this combination is empty and says why.
     expect(screen.getByText("No packs match these filters")).toBeInTheDocument();

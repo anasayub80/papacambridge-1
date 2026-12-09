@@ -9,6 +9,7 @@ import {
   type StrokeAnnotation,
 } from "@/components/workspace/annotations/store";
 import { PaperWorkspace } from "@/components/workspace/paper-workspace";
+import { selectedOption } from "@/test/select-helpers";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -295,9 +296,12 @@ describe("pane document names", () => {
     expect(labels()).toHaveLength(2);
     expect(labels().every((label) => label.hasAttribute("data-compact"))).toBe(true);
     expect(labels()[0]).toHaveTextContent("QP");
-    // The select still names the document in full.
+    // The select still names the document in full: its value text and its chosen option.
     const picker = screen.getByRole("combobox", { name: "Document in left pane" });
-    expect(within(picker).getByRole("option", { name: "Question paper" })).toHaveProperty("selected", true);
+    const full = labels()[0]!.querySelector(".ws-fit__long")!;
+    expect(full).toHaveTextContent("Question paper");
+    expect(full.closest("[aria-hidden]")).toBeNull();
+    expect(selectedOption(picker)).toBe("Question paper");
     unmount();
 
     stubLayout({ clientWidth: { "ws-bar__lead": 160 } });

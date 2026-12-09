@@ -14,6 +14,7 @@ import { PAGE_TONE_STORAGE_KEY, resetPageTone } from "@/components/workspace/pag
 import { nextZoomStep, pageTops, resolveScale } from "@/components/workspace/pdf-viewer";
 import { SplitDivider } from "@/components/workspace/split-divider";
 import { findPastPaperItem, getPastPapers, getSubjectsWithPastPapers } from "@/data/past-papers";
+import { selectedOption } from "@/test/select-helpers";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -327,7 +328,7 @@ describe("paper workspace", () => {
     expect(screen.getByRole("region", { name: "Left pane: Question paper" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Right pane: Mark scheme" })).toBeInTheDocument();
     expect(screen.getByRole("separator", { name: "Resize panes" })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Document in right pane" })).toHaveValue("ms");
+    expect(selectedOption(screen.getByRole("combobox", { name: "Document in right pane" }))).toBe("Mark scheme");
     await waitFor(() => expect(window.location.search).toBe("?view=split"));
   });
 

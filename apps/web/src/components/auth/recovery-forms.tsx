@@ -304,8 +304,8 @@ export function VerifyEmailPanel() {
             <b>{account.email}</b> is verified for this demo, and you&rsquo;re signed in as {account.name}.
           </p>
           <div className="ph__ctas">
-            <Link className="btn btn--primary" href={next ?? "/"}>
-              {next ? `Continue to ${nextLabel(next)}` : "Go to the homepage"}
+            <Link className="btn btn--primary" href={next ?? routes.learnWelcome()}>
+              {next ? `Continue to ${nextLabel(next)}` : "Set up my learner area"}
             </Link>
           </div>
         </div>

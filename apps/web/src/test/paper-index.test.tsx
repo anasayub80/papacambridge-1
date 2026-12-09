@@ -2,6 +2,7 @@ import { AppProviders } from "@/components/providers";
 import { docBadge, itemParams, seriesIndex, seriesSwitchTarget } from "@/components/workspace/paper-index";
 import { canSplitDocs, PaperWorkspace, workspaceDocs } from "@/components/workspace/paper-workspace";
 import { findPastPaperItem, getPastPapersFor, type PastPaperCollection } from "@/data/past-papers";
+import { chooseOption, openSelect, selectedOption } from "@/test/select-helpers";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -146,7 +147,9 @@ describe("reader with the index", () => {
 
   it("switches series without adding history", () => {
     renderWorkspace();
-    fireEvent.change(screen.getByRole("combobox", { name: "Series" }), { target: { value: "2024-on" } });
+    const series = screen.getByRole("combobox", { name: "Series" });
+    expect(selectedOption(series)).toBe("May/June 2025");
+    chooseOption(series, "Oct/Nov 2024");
     expect(nav.replace).toHaveBeenCalledWith(`${LISTING}/2024-on-42`, { scroll: false });
     expect(nav.push).not.toHaveBeenCalled();
   });
@@ -161,6 +164,20 @@ describe("reader with the index", () => {
     fireEvent.keyDown(screen.getByRole("navigation", { name: /Documents in/ }), { key: "Escape" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle).toHaveFocus();
+  });
+
+  it("Escape in the series list closes only the list, not the index over the document", async () => {
+    renderWorkspace();
+    const toggle = screen.getByRole("button", { name: "Documents in this series" });
+    fireEvent.click(toggle);
+    const series = screen.getByRole("combobox", { name: "Series" });
+    const listbox = openSelect(series);
+    fireEvent.keyDown(listbox, { key: "Escape" });
+    await waitFor(() => expect(series).toHaveAttribute("aria-expanded", "false"));
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    // A second Escape, from the index itself, closes it as before.
+    fireEvent.keyDown(screen.getByRole("navigation", { name: /Documents in/ }), { key: "Escape" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 
   it("shows no document switch or split view for a paper without a mark scheme", () => {

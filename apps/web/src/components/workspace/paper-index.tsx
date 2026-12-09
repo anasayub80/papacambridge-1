@@ -16,6 +16,7 @@ import {
   type SeriesGroup,
 } from "@/data/past-papers";
 import { routes } from "@/lib/routes";
+import { Select } from "@papacambridge/ui/select";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -220,16 +221,15 @@ export function PaperIndex({
           {subject.name}
           {subject.code ? <span className="ws-ix__code">{subject.code}</span> : null}
         </p>
-        <span className="ws-picker ws-ix__series">
-          <span aria-hidden="true">{series}</span>
-          <select aria-label={collection.rules.sessionTerm} value={group.key} onChange={(event) => onSeries(event.target.value)}>
-            {collection.groups.map((option) => (
-              <option key={option.key} value={option.key}>
-                {seriesLabel(option)}
-              </option>
-            ))}
-          </select>
-        </span>
+        <Select
+          className="ws-picker ws-ix__series"
+          aria-label={collection.rules.sessionTerm}
+          value={group.key}
+          options={collection.groups.map((option) => ({ value: option.key, label: seriesLabel(option) }))}
+          onValueChange={onSeries}
+        >
+          <span className="ws-ix__series-v">{series}</span>
+        </Select>
         <Link
           className="ws-ix__all"
           href={routes.pastPapers(board, qualificationSlug, subjectSlug, {

@@ -157,9 +157,9 @@ export function PublicHeader() {
                 </span>
               ) : null}
             </button>
-            {/* Demo accounts only (Phase 1A.7): the label says so while one is "signed in" in this tab. */}
-            <Link className="gh__cta gh__desk" href={routes.signIn(pathname)}>
-              {isSignedIn(account) ? "Demo account" : "Sign in"}
+            {/* Demo accounts only (Phase 1A.7): signed in, it opens the learner portal prototype (1B.1). */}
+            <Link className="gh__cta gh__desk" href={isSignedIn(account) ? routes.learn() : routes.signIn(pathname)}>
+              {isSignedIn(account) ? "My learning" : "Sign in"}
             </Link>
             <button
               type="button"

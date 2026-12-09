@@ -17,6 +17,10 @@ export interface AccessStatusProps {
   /** Opens the extension (running pass) or repurchase (ended pass) prototype. */
   onExtend?: () => void;
   today?: string;
+  /** Where "See Pro durations" goes for a free account (the learner portal adds its return path). */
+  plansHref?: string;
+  /** Where "Keep studying" goes (the learner portal sends it to the student's Home). */
+  studyHref?: string;
 }
 
 /**
@@ -24,7 +28,7 @@ export interface AccessStatusProps {
  * dates, the time left and that nothing renews. Display only: the state comes from sample data and
  * never allows or blocks anything.
  */
-export function AccessStatus({ access, onExtend, today }: AccessStatusProps) {
+export function AccessStatus({ access, onExtend, today, plansHref, studyHref }: AccessStatusProps) {
   const info = describeAccess(access, today);
   const state: AccessStateId = info.state;
   const duration = access ? getDuration(access.duration) : null;
@@ -103,7 +107,7 @@ export function AccessStatus({ access, onExtend, today }: AccessStatusProps) {
 
       <div className="acard__actions">
         {!access ? (
-          <Link href={`${routes.pro()}#plans`} className="btn btn--primary btn--md">
+          <Link href={plansHref ?? `${routes.pro()}#plans`} className="btn btn--primary btn--md">
             See Pro durations
           </Link>
         ) : (
@@ -116,7 +120,7 @@ export function AccessStatus({ access, onExtend, today }: AccessStatusProps) {
             {state === "expired" ? "Buy Pro again" : "Extend access"}
           </button>
         )}
-        <Link href={routes.boards()} className="btn btn--neutral btn--md">
+        <Link href={studyHref ?? routes.boards()} className="btn btn--neutral btn--md">
           Keep studying
         </Link>
       </div>

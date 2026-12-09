@@ -148,8 +148,12 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
         >
           Cart{count > 0 ? ` (${count})` : ""}
         </button>
-        <Link className="btn btn--primary" href={routes.signIn(pathname)} onClick={close}>
-          {isSignedIn(account) ? "Demo account" : "Sign in"}
+        <Link
+          className="btn btn--primary"
+          href={isSignedIn(account) ? routes.learn() : routes.signIn(pathname)}
+          onClick={close}
+        >
+          {isSignedIn(account) ? "My learning" : "Sign in"}
         </Link>
       </div>
     </ModalDialog>

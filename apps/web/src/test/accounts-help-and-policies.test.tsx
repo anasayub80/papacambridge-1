@@ -16,6 +16,7 @@ import { DEMO_ACCOUNT_KEY } from "@/lib/demo-state";
 import { nextLabel, safeNextPath } from "@/lib/next-path";
 import { routes } from "@/lib/routes";
 import { WISHLIST_STORAGE_KEY, type SavedItem } from "@/lib/wishlist";
+import { selectedOption } from "@/test/select-helpers";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -282,7 +283,7 @@ describe("contact support", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     nav.search = new URLSearchParams({ topic: "orders" });
     const { container } = renderUi(<ContactForm />);
-    expect(screen.getByLabelText("What is it about?")).toHaveValue("orders");
+    expect(selectedOption(screen.getByLabelText("What is it about?"))).toBe("Orders and fulfilment");
     expect(container.querySelector('input[type="file"]')).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Send (demo)" }));

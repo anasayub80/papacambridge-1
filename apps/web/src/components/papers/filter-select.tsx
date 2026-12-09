@@ -1,12 +1,13 @@
 "use client";
 
+import { Select } from "@papacambridge/ui/select";
 import { ChevronDown } from "lucide-react";
 import type { FacetOption } from "@/data/past-papers";
 
 /**
- * A filter pill backed by a native select: the system picker on phones, full keyboard support
- * everywhere. The visible pill shows the label and the current choice; the select itself sits on
- * top, transparent, so the whole pill opens it.
+ * A filter pill backed by the site's themed select (`@papacambridge/ui/select`): the same list on
+ * every browser and phone, with full keyboard support. The pill shows the label and the current
+ * choice; the choice is the control's value for screen readers, the label its name.
  */
 export function FilterSelect<T extends string | number>({
   label,
@@ -22,31 +23,24 @@ export function FilterSelect<T extends string | number>({
   onChange: (value: T | undefined) => void;
 }) {
   const current = options.find((option) => option.value === value);
+  const items = [
+    { value: "", label: allLabel },
+    ...options.map((option) => ({ value: String(option.value), label: option.label })),
+  ];
   return (
-    <span className="fsel" data-set={current ? "" : undefined}>
+    <Select
+      className="fsel"
+      data-set={current ? "" : undefined}
+      aria-label={label}
+      value={value === undefined ? "" : String(value)}
+      options={items}
+      onValueChange={(raw) => onChange(options.find((option) => String(option.value) === raw)?.value)}
+    >
       <span className="fsel__k" aria-hidden="true">
         {label}
       </span>
-      <span className="fsel__v" aria-hidden="true">
-        {current?.label ?? allLabel}
-      </span>
+      <span className="fsel__v">{current?.label ?? allLabel}</span>
       <ChevronDown className="fsel__chev" width={16} height={16} strokeWidth={2} aria-hidden="true" />
-      <select
-        aria-label={label}
-        value={value === undefined ? "" : String(value)}
-        onChange={(event) => {
-          const raw = event.target.value;
-          const match = options.find((option) => String(option.value) === raw);
-          onChange(match?.value);
-        }}
-      >
-        <option value="">{allLabel}</option>
-        {options.map((option) => (
-          <option key={String(option.value)} value={String(option.value)}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </span>
+    </Select>
   );
 }

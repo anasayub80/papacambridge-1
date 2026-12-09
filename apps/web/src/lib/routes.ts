@@ -92,6 +92,16 @@ export const routes = {
   resetPassword: (token?: string) => withParams("/reset-password", { token }),
   verifyEmail: (params: { status?: string; next?: string | null } = {}) =>
     withParams("/verify-email", { status: params.status, next: params.next && params.next !== "/" ? params.next : null }),
+  /** Learner portal (Phase 1B.1): demo session only, no real account or authorization. */
+  learn: () => "/learn",
+  learnWelcome: (next?: string | null) => withParams("/learn/welcome", { next }),
+  learnSubjects: () => "/learn/subjects",
+  learnSubject: (board: BoardSlug, qualification: string, subject: string) => `/learn/subjects/${board}/${qualification}/${subject}`,
+  learnPlanner: () => "/learn/planner",
+  learnProgress: () => "/learn/progress",
+  learnLibrary: (section?: string) => (section ? `/learn/library#${section}` : "/learn/library"),
+  learnPro: () => "/learn/pro",
+  learnSettings: () => "/learn/settings",
   /** Full results page. `type` narrows the category; `board` limits results to one board. */
   search: (query?: string, options: { type?: string; board?: BoardSlug } = {}) => {
     const params = new URLSearchParams();

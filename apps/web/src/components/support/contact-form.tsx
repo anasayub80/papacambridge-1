@@ -15,6 +15,9 @@ export const CONTACT_TOPICS: readonly { value: string; label: string }[] = [
   { value: "other", label: "Something else" },
 ];
 
+/** The field starts on "Choose a topic", which stays a choice in the list, as before. */
+const TOPIC_OPTIONS = [{ value: "", label: "Choose a topic" }, ...CONTACT_TOPICS];
+
 export const MESSAGE_MIN = 20;
 export const MESSAGE_MAX = 2000;
 const SEND_MS = 700;
@@ -115,17 +118,11 @@ export function ContactForm() {
         id="ct-topic"
         label="What is it about?"
         value={topic}
-        onChange={(event) => setTopic(event.target.value)}
+        onValueChange={setTopic}
+        options={TOPIC_OPTIONS}
         error={errorFor("ct-topic")}
         disabled={pending}
-      >
-        <option value="">Choose a topic</option>
-        {CONTACT_TOPICS.map((entry) => (
-          <option key={entry.value} value={entry.value}>
-            {entry.label}
-          </option>
-        ))}
-      </SelectField>
+      />
       <TextField
         id="ct-email"
         label="Email for the reply"

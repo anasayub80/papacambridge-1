@@ -28,6 +28,7 @@ import {
   MenuRadioGroup,
   MenuSeparator,
 } from "@papacambridge/ui/menu";
+import { Select } from "@papacambridge/ui/select";
 import {
   ArrowLeft,
   Columns2,
@@ -297,7 +298,7 @@ function Workspace({
         return;
       }
       const target = event.target as HTMLElement | null;
-      const typing = target?.closest("input, textarea, select, [contenteditable='true']");
+      const typing = target?.closest("input, textarea, select, [role='combobox'], [role='listbox'], [contenteditable='true']");
       if (!annotate || typing) return;
       if (key === "z" && !event.shiftKey) {
         event.preventDefault();
@@ -749,19 +750,13 @@ function PanePicker({
   label: string;
 }) {
   const current = docs.find((doc) => doc.kind === value)!;
+  const options = docs.map((doc) => ({ value: doc.kind, label: doc.available ? doc.label : `${doc.label} (not available)` }));
   return (
-    <span className="ws-picker">
-      {/* The select names the document in full; this is only what shows. */}
-      <FitLabel className="ws-picker__text" label={current.label} short={current.short} hidden />
-      <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value as DocKind)}>
-        {docs.map((doc) => (
-          <option key={doc.kind} value={doc.kind}>
-            {doc.label}
-            {doc.available ? "" : " (not available)"}
-          </option>
-        ))}
-      </select>
-    </span>
+    // The trigger is the bar lead's first child, so FitLabel measures its padding and arrow.
+    <Select className="ws-picker" aria-label={label} value={value} options={options} onValueChange={onChange}>
+      {/* The full name stays the control's value for screen readers; QP/MS/MI only shows when it doesn't fit. */}
+      <FitLabel className="ws-picker__text" label={current.label} short={current.short} />
+    </Select>
   );
 }
 
@@ -770,7 +765,7 @@ function PanePicker({
  * beside the page and zoom controls, else the short one ("MI"). Measured, not a fixed width,
  * because names differ in length between boards. The full name stays the accessible name.
  */
-function FitLabel({ label, short, className, hidden = false }: { label: string; short: string; className: string; hidden?: boolean }) {
+function FitLabel({ label, short, className }: { label: string; short: string; className: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [compact, setCompact] = useState(false);
 
@@ -794,7 +789,7 @@ function FitLabel({ label, short, className, hidden = false }: { label: string; 
   }, [label]);
 
   return (
-    <span ref={ref} className={`ws-fit ${className}`} data-compact={compact ? "" : undefined} aria-hidden={hidden || undefined}>
+    <span ref={ref} className={`ws-fit ${className}`} data-compact={compact ? "" : undefined}>
       <span className="ws-fit__long">{label}</span>
       <span className="ws-fit__short" aria-hidden="true">
         {short}

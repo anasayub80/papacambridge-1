@@ -1,0 +1,72 @@
+import { SubjectWorkspace, type ToolLink } from "@/components/learner/subject-workspace";
+import { BOARD_SLUGS, isBoardSlug } from "@/data/boards";
+import { coursesForSubject } from "@/data/course-list";
+import { getBoardTerms, getQualification, getQualifications, getSubject, getSubjects } from "@/data/curriculum";
+import type { LearnerToolId } from "@/data/learner-access";
+import { subjectKey, subjectLabel } from "@/data/learner";
+import { hasPastPapers } from "@/data/past-papers";
+import { hasRevisionNotes, hasTopicalPapers } from "@/data/topics";
+import { routes } from "@/lib/routes";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return BOARD_SLUGS.flatMap((board) =>
+    getQualifications(board).flatMap((qualification) =>
+      getSubjects(board, qualification.slug).map((subject) => ({ board, qualification: qualification.slug, subject: subject.slug })),
+    ),
+  );
+}
+
+function resolve(board: string, qualification: string, slug: string) {
+  if (!isBoardSlug(board) || !getQualification(board, qualification)) return null;
+  const subject = getSubject(board, qualification, slug);
+  return subject ? { board, qualification, subject } : null;
+}
+
+export async function generateMetadata({ params }: PageProps<"/learn/subjects/[board]/[qualification]/[subject]">): Promise<Metadata> {
+  const { board, qualification, subject } = await params;
+  const found = resolve(board, qualification, subject);
+  return { title: found ? subjectLabel(found.subject) : "Subject" };
+}
+
+/**
+ * Subject workspace foundation (Phase 1B.1). The server works out what each tool can open for this
+ * subject from the existing fixtures; the client adds the sample Pro labels.
+ */
+export default async function LearnerSubjectPage({ params }: PageProps<"/learn/subjects/[board]/[qualification]/[subject]">) {
+  const { board: boardParam, qualification: qualParam, subject: subjectParam } = await params;
+  const found = resolve(boardParam, qualParam, subjectParam);
+  if (!found) notFound();
+  const { board, qualification, subject } = found;
+
+  const courses = coursesForSubject(subject);
+  const crash = courses.find((course) => course.category === "crash-courses");
+  const solving = courses.find((course) => course.category === "past-paper-solving");
+  const papers = hasPastPapers(subject);
+  const tools: Partial<Record<LearnerToolId, ToolLink>> = {
+    "revision-notes": hasRevisionNotes(subject)
+      ? { href: routes.notes(board, qualification, subject.slug) }
+      : { none: "No revision notes for this subject in the prototype" },
+    "past-papers": papers
+      ? { href: routes.pastPapers(board, qualification, subject.slug) }
+      : { none: "No sample past papers for this subject yet" },
+    "crash-courses": crash ? { href: routes.course(crash.slug) } : { none: "No crash course for this subject yet" },
+    "topic-questions": hasTopicalPapers(subject)
+      ? { related: { label: "Topical past papers (available now)", href: routes.topical(board, qualification, subject.slug) } }
+      : {},
+    "mcq-solver": papers ? { related: { label: "Past papers in the reader", href: routes.pastPapers(board, qualification, subject.slug) } } : {},
+    "solving-videos": solving ? { related: { label: "Past-Paper Solving course (available now)", href: routes.course(solving.slug) } } : {},
+  };
+
+  return (
+    <SubjectWorkspace
+      subjectKey={subjectKey(board, qualification, subject.slug)}
+      codeTerm={getBoardTerms(board).codeTerm ?? "Code"}
+      publicHref={routes.subject(board, qualification, subject.slug)}
+      tools={tools}
+    />
+  );
+}

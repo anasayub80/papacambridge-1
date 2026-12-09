@@ -1,0 +1,1879 @@
+{
+ "out": [
+  {
+   "name": "320-light",
+   "steps": [
+    {
+     "closed": {
+      "sw": 320,
+      "cw": 320,
+      "iw": 320,
+      "sy": 0,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/320-light-1-header-closed.png"
+    },
+    {
+     "scrollChips": {
+      "interrupted": false
+     }
+    },
+    {
+     "homeCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 66,
+      "textW": 66,
+      "weight": "600",
+      "checkOnBadge": 6.07,
+      "badgeOnSurface": 6.07,
+      "textOnTint": 15.74,
+      "edge": "rgb(196, 20, 25) / ",
+      "edgeOnSurface": 6.07,
+      "tint": "rgb(253, 242, 242)",
+      "surface": "rgb(255, 255, 255)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/320-light-2-home-picker.png"
+    },
+    {
+     "panelOpen": {
+      "sw": 320,
+      "cw": 320,
+      "iw": 320,
+      "sy": 0,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "panelRect": {
+      "left": 12,
+      "right": 308,
+      "w": 296,
+      "vw": 320
+     }
+    },
+    {
+     "panelCheck": {
+      "selected": "EdexcelPears",
+      "badge": [
+       20,
+       20
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 278,
+      "textW": 278,
+      "weight": "400",
+      "checkOnBadge": 6.07,
+      "badgeOnSurface": 6.07,
+      "textOnTint": 14.69,
+      "edge": "rgb(32, 33, 36) / rgb(196, 20, 25) 0px 0px 0px 1px inset",
+      "edgeOnSurface": 6.07,
+      "tint": "rgb(253, 242, 242)",
+      "surface": "rgb(255, 255, 255)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/320-light-3-header-panel.png"
+    },
+    {
+     "panelFocusReturn": true
+    },
+    {
+     "beforeOpen": {
+      "sw": 320,
+      "cw": 320,
+      "iw": 320,
+      "sy": 20,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "menuOpen": {
+      "sw": 320,
+      "cw": 320,
+      "iw": 320,
+      "sy": 20,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": "overflow: hidden;",
+      "locked": false
+     }
+    },
+    {
+     "sheet": {
+      "left": 0,
+      "right": 320,
+      "w": 320,
+      "h": 812,
+      "bodySW": 320,
+      "bodyCW": 320
+     }
+    },
+    {
+     "focusStart": {
+      "inDialog": true,
+      "active": "PapaCambridge home"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/320-light-4-menu-open.png"
+    },
+    {
+     "afterWheel": {
+      "sw": 320,
+      "cw": 320,
+      "iw": 320,
+      "sy": 20,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": "overflow: hidden;",
+      "locked": false
+     }
+    },
+    {
+     "toChips": true
+    },
+    {
+     "menuCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 62,
+      "textW": 62,
+      "weight": "600",
+      "checkOnBadge": 6.07,
+      "badgeOnSurface": 6.07,
+      "textOnTint": 15.74,
+      "edge": "rgb(196, 20, 25) / ",
+      "edgeOnSurface": 6.07,
+      "tint": "rgb(253, 242, 242)",
+      "surface": "rgb(255, 255, 255)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/320-light-5-menu-boards.png"
+    },
+    {
+     "focusChip": "Edexcel"
+    },
+    {
+     "afterArrow": {
+      "selected": "AQA",
+      "focused": true,
+      "badge": true,
+      "stored": "aqa",
+      "tabStops": 2
+     }
+    },
+    {
+     "trapAfter40Tabs": {
+      "inDialog": true,
+      "active": "PapaCambridge home"
+     }
+    },
+    {
+     "trapAfterShiftTabs": {
+      "inDialog": true,
+      "active": "PapaCambridge Pro"
+     }
+    },
+    {
+     "closed2": {
+      "sw": 320,
+      "cw": 320,
+      "iw": 320,
+      "sy": 20,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": "",
+      "locked": false
+     }
+    },
+    {
+     "focusReturn": {
+      "onBurger": true,
+      "expanded": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "320-dark",
+   "steps": [
+    {
+     "closed": {
+      "sw": 320,
+      "cw": 320,
+      "iw": 320,
+      "sy": 0,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/320-dark-1-header-closed.png"
+    },
+    {
+     "scrollChips": {
+      "interrupted": false
+     }
+    },
+    {
+     "homeCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 66,
+      "textW": 66,
+      "weight": "600",
+      "checkOnBadge": 5.26,
+      "badgeOnSurface": 3.99,
+      "textOnTint": 13.63,
+      "edge": "rgb(143, 143, 143) / ",
+      "edgeOnSurface": 6.49,
+      "tint": "rgb(33, 33, 33)",
+      "surface": "rgb(0, 0, 0)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/320-dark-2-home-picker.png"
+    },
+    {
+     "panelOpen": {
+      "sw": 320,
+      "cw": 320,
+      "iw": 320,
+      "sy": 0,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "panelRect": {
+      "left": 12,
+      "right": 308,
+      "w": 296,
+      "vw": 320
+     }
+    },
+    {
+     "panelCheck": {
+      "selected": "EdexcelPears",
+      "badge": [
+       20,
+       20
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 278,
+      "textW": 278,
+      "weight": "400",
+      "checkOnBadge": 5.26,
+      "badgeOnSurface": 3.41,
+      "textOnTint": 13.63,
+      "edge": "rgb(236, 236, 236) / rgb(143, 143, 143) 0px 0px 0px 1px inset",
+      "edgeOnSurface": 5.54,
+      "tint": "rgb(33, 33, 33)",
+      "surface": "rgb(23, 23, 23)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/320-dark-3-header-panel.png"
+    },
+    {
+     "panelFocusReturn": true
+    },
+    {
+     "beforeOpen": {
+      "sw": 320,
+      "cw": 320,
+      "iw": 320,
+      "sy": 20,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "menuOpen": {
+      "sw": 320,
+      "cw": 320,
+      "iw": 320,
+      "sy": 20,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": "overflow: hidden;",
+      "locked": false
+     }
+    },
+    {
+     "sheet": {
+      "left": 0,
+      "right": 320,
+      "w": 320,
+      "h": 812,
+      "bodySW": 320,
+      "bodyCW": 320
+     }
+    },
+    {
+     "focusStart": {
+      "inDialog": true,
+      "active": "PapaCambridge home"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/320-dark-4-menu-open.png"
+    },
+    {
+     "afterWheel": {
+      "sw": 320,
+      "cw": 320,
+      "iw": 320,
+      "sy": 20,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": "overflow: hidden;",
+      "locked": false
+     }
+    },
+    {
+     "toChips": true
+    },
+    {
+     "menuCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 62,
+      "textW": 62,
+      "weight": "600",
+      "checkOnBadge": 5.26,
+      "badgeOnSurface": 3.99,
+      "textOnTint": 13.63,
+      "edge": "rgb(143, 143, 143) / ",
+      "edgeOnSurface": 6.49,
+      "tint": "rgb(33, 33, 33)",
+      "surface": "rgb(0, 0, 0)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/320-dark-5-menu-boards.png"
+    },
+    {
+     "focusChip": "Edexcel"
+    },
+    {
+     "afterArrow": {
+      "selected": "AQA",
+      "focused": true,
+      "badge": true,
+      "stored": "aqa",
+      "tabStops": 2
+     }
+    },
+    {
+     "trapAfter40Tabs": {
+      "inDialog": true,
+      "active": "PapaCambridge home"
+     }
+    },
+    {
+     "trapAfterShiftTabs": {
+      "inDialog": true,
+      "active": "PapaCambridge Pro"
+     }
+    },
+    {
+     "closed2": {
+      "sw": 320,
+      "cw": 320,
+      "iw": 320,
+      "sy": 20,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": "",
+      "locked": false
+     }
+    },
+    {
+     "focusReturn": {
+      "onBurger": true,
+      "expanded": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "375-light",
+   "steps": [
+    {
+     "closed": {
+      "sw": 375,
+      "cw": 375,
+      "iw": 375,
+      "sy": 0,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/375-light-1-header-closed.png"
+    },
+    {
+     "scrollChips": {
+      "interrupted": false
+     }
+    },
+    {
+     "homeCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 79.8,
+      "textW": 80,
+      "weight": "600",
+      "checkOnBadge": 6.07,
+      "badgeOnSurface": 6.07,
+      "textOnTint": 15.74,
+      "edge": "rgb(196, 20, 25) / ",
+      "edgeOnSurface": 6.07,
+      "tint": "rgb(253, 242, 242)",
+      "surface": "rgb(255, 255, 255)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/375-light-2-home-picker.png"
+    },
+    {
+     "panelOpen": {
+      "sw": 375,
+      "cw": 375,
+      "iw": 375,
+      "sy": 0,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "panelRect": {
+      "left": 12,
+      "right": 363,
+      "w": 351,
+      "vw": 375
+     }
+    },
+    {
+     "panelCheck": {
+      "selected": "EdexcelPears",
+      "badge": [
+       20,
+       20
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 333,
+      "textW": 333,
+      "weight": "400",
+      "checkOnBadge": 6.07,
+      "badgeOnSurface": 6.07,
+      "textOnTint": 14.69,
+      "edge": "rgb(32, 33, 36) / rgb(196, 20, 25) 0px 0px 0px 1px inset",
+      "edgeOnSurface": 6.07,
+      "tint": "rgb(253, 242, 242)",
+      "surface": "rgb(255, 255, 255)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/375-light-3-header-panel.png"
+    },
+    {
+     "panelFocusReturn": true
+    },
+    {
+     "beforeOpen": {
+      "sw": 375,
+      "cw": 375,
+      "iw": 375,
+      "sy": 20,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "menuOpen": {
+      "sw": 375,
+      "cw": 375,
+      "iw": 375,
+      "sy": 20,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": "overflow: hidden;",
+      "locked": false
+     }
+    },
+    {
+     "sheet": {
+      "left": 0,
+      "right": 375,
+      "w": 375,
+      "h": 812,
+      "bodySW": 375,
+      "bodyCW": 375
+     }
+    },
+    {
+     "focusStart": {
+      "inDialog": true,
+      "active": "PapaCambridge home"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/375-light-4-menu-open.png"
+    },
+    {
+     "afterWheel": {
+      "sw": 375,
+      "cw": 375,
+      "iw": 375,
+      "sy": 20,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": "overflow: hidden;",
+      "locked": false
+     }
+    },
+    {
+     "toChips": true
+    },
+    {
+     "menuCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 75.8,
+      "textW": 76,
+      "weight": "600",
+      "checkOnBadge": 6.07,
+      "badgeOnSurface": 6.07,
+      "textOnTint": 15.74,
+      "edge": "rgb(196, 20, 25) / ",
+      "edgeOnSurface": 6.07,
+      "tint": "rgb(253, 242, 242)",
+      "surface": "rgb(255, 255, 255)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/375-light-5-menu-boards.png"
+    },
+    {
+     "focusChip": "Edexcel"
+    },
+    {
+     "afterArrow": {
+      "selected": "AQA",
+      "focused": true,
+      "badge": true,
+      "stored": "aqa",
+      "tabStops": 2
+     }
+    },
+    {
+     "trapAfter40Tabs": {
+      "inDialog": true,
+      "active": "PapaCambridge home"
+     }
+    },
+    {
+     "trapAfterShiftTabs": {
+      "inDialog": true,
+      "active": "PapaCambridge Pro"
+     }
+    },
+    {
+     "closed2": {
+      "sw": 375,
+      "cw": 375,
+      "iw": 375,
+      "sy": 20,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": "",
+      "locked": false
+     }
+    },
+    {
+     "focusReturn": {
+      "onBurger": true,
+      "expanded": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "375-dark",
+   "steps": [
+    {
+     "closed": {
+      "sw": 375,
+      "cw": 375,
+      "iw": 375,
+      "sy": 0,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/375-dark-1-header-closed.png"
+    },
+    {
+     "scrollChips": {
+      "interrupted": false
+     }
+    },
+    {
+     "homeCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 79.8,
+      "textW": 80,
+      "weight": "600",
+      "checkOnBadge": 5.26,
+      "badgeOnSurface": 3.99,
+      "textOnTint": 13.63,
+      "edge": "rgb(143, 143, 143) / ",
+      "edgeOnSurface": 6.49,
+      "tint": "rgb(33, 33, 33)",
+      "surface": "rgb(0, 0, 0)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/375-dark-2-home-picker.png"
+    },
+    {
+     "panelOpen": {
+      "sw": 375,
+      "cw": 375,
+      "iw": 375,
+      "sy": 0,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "panelRect": {
+      "left": 12,
+      "right": 363,
+      "w": 351,
+      "vw": 375
+     }
+    },
+    {
+     "panelCheck": {
+      "selected": "EdexcelPears",
+      "badge": [
+       20,
+       20
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 333,
+      "textW": 333,
+      "weight": "400",
+      "checkOnBadge": 5.26,
+      "badgeOnSurface": 3.41,
+      "textOnTint": 13.63,
+      "edge": "rgb(236, 236, 236) / rgb(143, 143, 143) 0px 0px 0px 1px inset",
+      "edgeOnSurface": 5.54,
+      "tint": "rgb(33, 33, 33)",
+      "surface": "rgb(23, 23, 23)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/375-dark-3-header-panel.png"
+    },
+    {
+     "panelFocusReturn": true
+    },
+    {
+     "beforeOpen": {
+      "sw": 375,
+      "cw": 375,
+      "iw": 375,
+      "sy": 20,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "menuOpen": {
+      "sw": 375,
+      "cw": 375,
+      "iw": 375,
+      "sy": 20,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": "overflow: hidden;",
+      "locked": false
+     }
+    },
+    {
+     "sheet": {
+      "left": 0,
+      "right": 375,
+      "w": 375,
+      "h": 812,
+      "bodySW": 375,
+      "bodyCW": 375
+     }
+    },
+    {
+     "focusStart": {
+      "inDialog": true,
+      "active": "PapaCambridge home"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/375-dark-4-menu-open.png"
+    },
+    {
+     "afterWheel": {
+      "sw": 375,
+      "cw": 375,
+      "iw": 375,
+      "sy": 20,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": "overflow: hidden;",
+      "locked": false
+     }
+    },
+    {
+     "toChips": true
+    },
+    {
+     "menuCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 75.8,
+      "textW": 76,
+      "weight": "600",
+      "checkOnBadge": 5.26,
+      "badgeOnSurface": 3.99,
+      "textOnTint": 13.63,
+      "edge": "rgb(143, 143, 143) / ",
+      "edgeOnSurface": 6.49,
+      "tint": "rgb(33, 33, 33)",
+      "surface": "rgb(0, 0, 0)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/375-dark-5-menu-boards.png"
+    },
+    {
+     "focusChip": "Edexcel"
+    },
+    {
+     "afterArrow": {
+      "selected": "AQA",
+      "focused": true,
+      "badge": true,
+      "stored": "aqa",
+      "tabStops": 2
+     }
+    },
+    {
+     "trapAfter40Tabs": {
+      "inDialog": true,
+      "active": "PapaCambridge home"
+     }
+    },
+    {
+     "trapAfterShiftTabs": {
+      "inDialog": true,
+      "active": "PapaCambridge Pro"
+     }
+    },
+    {
+     "closed2": {
+      "sw": 375,
+      "cw": 375,
+      "iw": 375,
+      "sy": 20,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": "",
+      "locked": false
+     }
+    },
+    {
+     "focusReturn": {
+      "onBurger": true,
+      "expanded": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "390-light",
+   "steps": [
+    {
+     "closed": {
+      "sw": 390,
+      "cw": 390,
+      "iw": 390,
+      "sy": 0,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/390-light-1-header-closed.png"
+    },
+    {
+     "scrollChips": {
+      "interrupted": false
+     }
+    },
+    {
+     "homeCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 83.5,
+      "textW": 84,
+      "weight": "600",
+      "checkOnBadge": 6.07,
+      "badgeOnSurface": 6.07,
+      "textOnTint": 15.74,
+      "edge": "rgb(196, 20, 25) / ",
+      "edgeOnSurface": 6.07,
+      "tint": "rgb(253, 242, 242)",
+      "surface": "rgb(255, 255, 255)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/390-light-2-home-picker.png"
+    },
+    {
+     "panelOpen": {
+      "sw": 390,
+      "cw": 390,
+      "iw": 390,
+      "sy": 0,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "panelRect": {
+      "left": 12,
+      "right": 378,
+      "w": 366,
+      "vw": 390
+     }
+    },
+    {
+     "panelCheck": {
+      "selected": "EdexcelPears",
+      "badge": [
+       20,
+       20
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 348,
+      "textW": 348,
+      "weight": "400",
+      "checkOnBadge": 6.07,
+      "badgeOnSurface": 6.07,
+      "textOnTint": 14.69,
+      "edge": "rgb(32, 33, 36) / rgb(196, 20, 25) 0px 0px 0px 1px inset",
+      "edgeOnSurface": 6.07,
+      "tint": "rgb(253, 242, 242)",
+      "surface": "rgb(255, 255, 255)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/390-light-3-header-panel.png"
+    },
+    {
+     "panelFocusReturn": true
+    },
+    {
+     "beforeOpen": {
+      "sw": 390,
+      "cw": 390,
+      "iw": 390,
+      "sy": 20,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "menuOpen": {
+      "sw": 390,
+      "cw": 390,
+      "iw": 390,
+      "sy": 20,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": "overflow: hidden;",
+      "locked": false
+     }
+    },
+    {
+     "sheet": {
+      "left": 0,
+      "right": 390,
+      "w": 390,
+      "h": 812,
+      "bodySW": 390,
+      "bodyCW": 390
+     }
+    },
+    {
+     "focusStart": {
+      "inDialog": true,
+      "active": "PapaCambridge home"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/390-light-4-menu-open.png"
+    },
+    {
+     "afterWheel": {
+      "sw": 390,
+      "cw": 390,
+      "iw": 390,
+      "sy": 20,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": "overflow: hidden;",
+      "locked": false
+     }
+    },
+    {
+     "toChips": true
+    },
+    {
+     "menuCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 79.5,
+      "textW": 80,
+      "weight": "600",
+      "checkOnBadge": 6.07,
+      "badgeOnSurface": 6.07,
+      "textOnTint": 15.74,
+      "edge": "rgb(196, 20, 25) / ",
+      "edgeOnSurface": 6.07,
+      "tint": "rgb(253, 242, 242)",
+      "surface": "rgb(255, 255, 255)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/390-light-5-menu-boards.png"
+    },
+    {
+     "focusChip": "Edexcel"
+    },
+    {
+     "afterArrow": {
+      "selected": "AQA",
+      "focused": true,
+      "badge": true,
+      "stored": "aqa",
+      "tabStops": 2
+     }
+    },
+    {
+     "trapAfter40Tabs": {
+      "inDialog": true,
+      "active": "PapaCambridge home"
+     }
+    },
+    {
+     "trapAfterShiftTabs": {
+      "inDialog": true,
+      "active": "PapaCambridge Pro"
+     }
+    },
+    {
+     "closed2": {
+      "sw": 390,
+      "cw": 390,
+      "iw": 390,
+      "sy": 20,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": "",
+      "locked": false
+     }
+    },
+    {
+     "focusReturn": {
+      "onBurger": true,
+      "expanded": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "390-dark",
+   "steps": [
+    {
+     "closed": {
+      "sw": 390,
+      "cw": 390,
+      "iw": 390,
+      "sy": 0,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/390-dark-1-header-closed.png"
+    },
+    {
+     "scrollChips": {
+      "interrupted": false
+     }
+    },
+    {
+     "homeCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 83.5,
+      "textW": 84,
+      "weight": "600",
+      "checkOnBadge": 5.26,
+      "badgeOnSurface": 3.99,
+      "textOnTint": 13.63,
+      "edge": "rgb(143, 143, 143) / ",
+      "edgeOnSurface": 6.49,
+      "tint": "rgb(33, 33, 33)",
+      "surface": "rgb(0, 0, 0)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/390-dark-2-home-picker.png"
+    },
+    {
+     "panelOpen": {
+      "sw": 390,
+      "cw": 390,
+      "iw": 390,
+      "sy": 0,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "panelRect": {
+      "left": 12,
+      "right": 378,
+      "w": 366,
+      "vw": 390
+     }
+    },
+    {
+     "panelCheck": {
+      "selected": "EdexcelPears",
+      "badge": [
+       20,
+       20
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 348,
+      "textW": 348,
+      "weight": "400",
+      "checkOnBadge": 5.26,
+      "badgeOnSurface": 3.41,
+      "textOnTint": 13.63,
+      "edge": "rgb(236, 236, 236) / rgb(143, 143, 143) 0px 0px 0px 1px inset",
+      "edgeOnSurface": 5.54,
+      "tint": "rgb(33, 33, 33)",
+      "surface": "rgb(23, 23, 23)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/390-dark-3-header-panel.png"
+    },
+    {
+     "panelFocusReturn": true
+    },
+    {
+     "beforeOpen": {
+      "sw": 390,
+      "cw": 390,
+      "iw": 390,
+      "sy": 20,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "menuOpen": {
+      "sw": 390,
+      "cw": 390,
+      "iw": 390,
+      "sy": 20,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": "overflow: hidden;",
+      "locked": false
+     }
+    },
+    {
+     "sheet": {
+      "left": 0,
+      "right": 390,
+      "w": 390,
+      "h": 812,
+      "bodySW": 390,
+      "bodyCW": 390
+     }
+    },
+    {
+     "focusStart": {
+      "inDialog": true,
+      "active": "PapaCambridge home"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/390-dark-4-menu-open.png"
+    },
+    {
+     "afterWheel": {
+      "sw": 390,
+      "cw": 390,
+      "iw": 390,
+      "sy": 20,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": "overflow: hidden;",
+      "locked": false
+     }
+    },
+    {
+     "toChips": true
+    },
+    {
+     "menuCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 79.5,
+      "textW": 80,
+      "weight": "600",
+      "checkOnBadge": 5.26,
+      "badgeOnSurface": 3.99,
+      "textOnTint": 13.63,
+      "edge": "rgb(143, 143, 143) / ",
+      "edgeOnSurface": 6.49,
+      "tint": "rgb(33, 33, 33)",
+      "surface": "rgb(0, 0, 0)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/390-dark-5-menu-boards.png"
+    },
+    {
+     "focusChip": "Edexcel"
+    },
+    {
+     "afterArrow": {
+      "selected": "AQA",
+      "focused": true,
+      "badge": true,
+      "stored": "aqa",
+      "tabStops": 2
+     }
+    },
+    {
+     "trapAfter40Tabs": {
+      "inDialog": true,
+      "active": "PapaCambridge home"
+     }
+    },
+    {
+     "trapAfterShiftTabs": {
+      "inDialog": true,
+      "active": "PapaCambridge Pro"
+     }
+    },
+    {
+     "closed2": {
+      "sw": 390,
+      "cw": 390,
+      "iw": 390,
+      "sy": 20,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": "",
+      "locked": false
+     }
+    },
+    {
+     "focusReturn": {
+      "onBurger": true,
+      "expanded": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "768-light",
+   "steps": [
+    {
+     "closed": {
+      "sw": 768,
+      "cw": 768,
+      "iw": 768,
+      "sy": 0,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/768-light-1-header-closed.png"
+    },
+    {
+     "scrollChips": {
+      "interrupted": false
+     }
+    },
+    {
+     "homeCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 92.5,
+      "textW": 92,
+      "weight": "600",
+      "checkOnBadge": 6.07,
+      "badgeOnSurface": 6.07,
+      "textOnTint": 15.74,
+      "edge": "rgb(196, 20, 25) / ",
+      "edgeOnSurface": 6.07,
+      "tint": "rgb(253, 242, 242)",
+      "surface": "rgb(255, 255, 255)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/768-light-2-home-picker.png"
+    },
+    {
+     "panelOpen": {
+      "sw": 768,
+      "cw": 768,
+      "iw": 768,
+      "sy": 0,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "panelRect": {
+      "left": 184,
+      "right": 564,
+      "w": 380,
+      "vw": 768
+     }
+    },
+    {
+     "panelCheck": {
+      "selected": "EdexcelPears",
+      "badge": [
+       20,
+       20
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 362,
+      "textW": 362,
+      "weight": "400",
+      "checkOnBadge": 6.07,
+      "badgeOnSurface": 6.07,
+      "textOnTint": 14.69,
+      "edge": "rgb(32, 33, 36) / rgb(196, 20, 25) 0px 0px 0px 1px inset",
+      "edgeOnSurface": 6.07,
+      "tint": "rgb(253, 242, 242)",
+      "surface": "rgb(255, 255, 255)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/768-light-3-header-panel.png"
+    },
+    {
+     "panelFocusReturn": true
+    },
+    {
+     "beforeOpen": {
+      "sw": 768,
+      "cw": 768,
+      "iw": 768,
+      "sy": 20,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "menuOpen": {
+      "sw": 768,
+      "cw": 768,
+      "iw": 768,
+      "sy": 20,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": "overflow: hidden;",
+      "locked": false
+     }
+    },
+    {
+     "sheet": {
+      "left": 0,
+      "right": 768,
+      "w": 768,
+      "h": 1024,
+      "bodySW": 768,
+      "bodyCW": 768
+     }
+    },
+    {
+     "focusStart": {
+      "inDialog": true,
+      "active": "PapaCambridge home"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/768-light-4-menu-open.png"
+    },
+    {
+     "afterWheel": {
+      "sw": 768,
+      "cw": 768,
+      "iw": 768,
+      "sy": 20,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": "overflow: hidden;",
+      "locked": false
+     }
+    },
+    {
+     "toChips": true
+    },
+    {
+     "menuCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 174,
+      "textW": 174,
+      "weight": "600",
+      "checkOnBadge": 6.07,
+      "badgeOnSurface": 6.07,
+      "textOnTint": 15.74,
+      "edge": "rgb(196, 20, 25) / ",
+      "edgeOnSurface": 6.07,
+      "tint": "rgb(253, 242, 242)",
+      "surface": "rgb(255, 255, 255)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/768-light-5-menu-boards.png"
+    },
+    {
+     "focusChip": "Edexcel"
+    },
+    {
+     "afterArrow": {
+      "selected": "AQA",
+      "focused": true,
+      "badge": true,
+      "stored": "aqa",
+      "tabStops": 2
+     }
+    },
+    {
+     "trapAfter40Tabs": {
+      "inDialog": true,
+      "active": "PapaCambridge home"
+     }
+    },
+    {
+     "trapAfterShiftTabs": {
+      "inDialog": true,
+      "active": "PapaCambridge Pro"
+     }
+    },
+    {
+     "closed2": {
+      "sw": 768,
+      "cw": 768,
+      "iw": 768,
+      "sy": 20,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": "",
+      "locked": false
+     }
+    },
+    {
+     "focusReturn": {
+      "onBurger": true,
+      "expanded": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "768-dark",
+   "steps": [
+    {
+     "closed": {
+      "sw": 768,
+      "cw": 768,
+      "iw": 768,
+      "sy": 0,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/768-dark-1-header-closed.png"
+    },
+    {
+     "scrollChips": {
+      "interrupted": false
+     }
+    },
+    {
+     "homeCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 92.5,
+      "textW": 92,
+      "weight": "600",
+      "checkOnBadge": 5.26,
+      "badgeOnSurface": 3.99,
+      "textOnTint": 13.63,
+      "edge": "rgb(143, 143, 143) / ",
+      "edgeOnSurface": 6.49,
+      "tint": "rgb(33, 33, 33)",
+      "surface": "rgb(0, 0, 0)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/768-dark-2-home-picker.png"
+    },
+    {
+     "panelOpen": {
+      "sw": 768,
+      "cw": 768,
+      "iw": 768,
+      "sy": 0,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "panelRect": {
+      "left": 184,
+      "right": 564,
+      "w": 380,
+      "vw": 768
+     }
+    },
+    {
+     "panelCheck": {
+      "selected": "EdexcelPears",
+      "badge": [
+       20,
+       20
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 362,
+      "textW": 362,
+      "weight": "400",
+      "checkOnBadge": 5.26,
+      "badgeOnSurface": 3.41,
+      "textOnTint": 13.63,
+      "edge": "rgb(236, 236, 236) / rgb(143, 143, 143) 0px 0px 0px 1px inset",
+      "edgeOnSurface": 5.54,
+      "tint": "rgb(33, 33, 33)",
+      "surface": "rgb(23, 23, 23)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/768-dark-3-header-panel.png"
+    },
+    {
+     "panelFocusReturn": true
+    },
+    {
+     "beforeOpen": {
+      "sw": 768,
+      "cw": 768,
+      "iw": 768,
+      "sy": 20,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "menuOpen": {
+      "sw": 768,
+      "cw": 768,
+      "iw": 768,
+      "sy": 20,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": "overflow: hidden;",
+      "locked": false
+     }
+    },
+    {
+     "sheet": {
+      "left": 0,
+      "right": 768,
+      "w": 768,
+      "h": 1024,
+      "bodySW": 768,
+      "bodyCW": 768
+     }
+    },
+    {
+     "focusStart": {
+      "inDialog": true,
+      "active": "PapaCambridge home"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/768-dark-4-menu-open.png"
+    },
+    {
+     "afterWheel": {
+      "sw": 768,
+      "cw": 768,
+      "iw": 768,
+      "sy": 20,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": "overflow: hidden;",
+      "locked": false
+     }
+    },
+    {
+     "toChips": true
+    },
+    {
+     "menuCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 174,
+      "textW": 174,
+      "weight": "600",
+      "checkOnBadge": 5.26,
+      "badgeOnSurface": 3.99,
+      "textOnTint": 13.63,
+      "edge": "rgb(143, 143, 143) / ",
+      "edgeOnSurface": 6.49,
+      "tint": "rgb(33, 33, 33)",
+      "surface": "rgb(0, 0, 0)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/768-dark-5-menu-boards.png"
+    },
+    {
+     "focusChip": "Edexcel"
+    },
+    {
+     "afterArrow": {
+      "selected": "AQA",
+      "focused": true,
+      "badge": true,
+      "stored": "aqa",
+      "tabStops": 2
+     }
+    },
+    {
+     "trapAfter40Tabs": {
+      "inDialog": true,
+      "active": "PapaCambridge home"
+     }
+    },
+    {
+     "trapAfterShiftTabs": {
+      "inDialog": true,
+      "active": "PapaCambridge Pro"
+     }
+    },
+    {
+     "closed2": {
+      "sw": 768,
+      "cw": 768,
+      "iw": 768,
+      "sy": 20,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": "",
+      "locked": false
+     }
+    },
+    {
+     "focusReturn": {
+      "onBurger": true,
+      "expanded": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "1440-light",
+   "steps": [
+    {
+     "closed": {
+      "sw": 1440,
+      "cw": 1440,
+      "iw": 1440,
+      "sy": 0,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1440-light-1-header-closed.png"
+    },
+    {
+     "scrollChips": {
+      "interrupted": false
+     }
+    },
+    {
+     "homeCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 92.5,
+      "textW": 92,
+      "weight": "600",
+      "checkOnBadge": 6.07,
+      "badgeOnSurface": 6.07,
+      "textOnTint": 15.74,
+      "edge": "rgb(196, 20, 25) / ",
+      "edgeOnSurface": 6.07,
+      "tint": "rgb(253, 242, 242)",
+      "surface": "rgb(255, 255, 255)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1440-light-2-home-picker.png"
+    },
+    {
+     "panelOpen": {
+      "sw": 1440,
+      "cw": 1440,
+      "iw": 1440,
+      "sy": 0,
+      "htmlStyle": "color-scheme: light;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "panelRect": {
+      "left": 757,
+      "right": 1137,
+      "w": 380,
+      "vw": 1440
+     }
+    },
+    {
+     "panelCheck": {
+      "selected": "EdexcelPears",
+      "badge": [
+       20,
+       20
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 362,
+      "textW": 362,
+      "weight": "400",
+      "checkOnBadge": 6.07,
+      "badgeOnSurface": 6.07,
+      "textOnTint": 14.69,
+      "edge": "rgb(32, 33, 36) / rgb(196, 20, 25) 0px 0px 0px 1px inset",
+      "edgeOnSurface": 6.07,
+      "tint": "rgb(253, 242, 242)",
+      "surface": "rgb(255, 255, 255)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1440-light-3-header-panel.png"
+    },
+    {
+     "panelFocusReturn": true
+    }
+   ]
+  },
+  {
+   "name": "1440-dark",
+   "steps": [
+    {
+     "closed": {
+      "sw": 1440,
+      "cw": 1440,
+      "iw": 1440,
+      "sy": 0,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1440-dark-1-header-closed.png"
+    },
+    {
+     "scrollChips": {
+      "interrupted": false
+     }
+    },
+    {
+     "homeCheck": {
+      "selected": "Edexcel",
+      "badge": [
+       18,
+       18
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 92.5,
+      "textW": 92,
+      "weight": "600",
+      "checkOnBadge": 5.26,
+      "badgeOnSurface": 3.99,
+      "textOnTint": 13.63,
+      "edge": "rgb(143, 143, 143) / ",
+      "edgeOnSurface": 6.49,
+      "tint": "rgb(33, 33, 33)",
+      "surface": "rgb(0, 0, 0)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1440-dark-2-home-picker.png"
+    },
+    {
+     "panelOpen": {
+      "sw": 1440,
+      "cw": 1440,
+      "iw": 1440,
+      "sy": 0,
+      "htmlStyle": "color-scheme: dark;",
+      "bodyStyle": null,
+      "locked": false
+     }
+    },
+    {
+     "panelRect": {
+      "left": 757,
+      "right": 1137,
+      "w": 380,
+      "vw": 1440
+     }
+    },
+    {
+     "panelCheck": {
+      "selected": "EdexcelPears",
+      "badge": [
+       20,
+       20
+      ],
+      "badgeInsideViewport": true,
+      "chipW": 362,
+      "textW": 362,
+      "weight": "400",
+      "checkOnBadge": 5.26,
+      "badgeOnSurface": 3.41,
+      "textOnTint": 13.63,
+      "edge": "rgb(236, 236, 236) / rgb(143, 143, 143) 0px 0px 0px 1px inset",
+      "edgeOnSurface": 5.54,
+      "tint": "rgb(33, 33, 33)",
+      "surface": "rgb(23, 23, 23)"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1440-dark-3-header-panel.png"
+    },
+    {
+     "panelFocusReturn": true
+    }
+   ]
+  }
+ ],
+ "origins": [
+  "http://localhost:3102"
+ ]
+}

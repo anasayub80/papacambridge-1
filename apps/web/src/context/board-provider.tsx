@@ -191,6 +191,20 @@ export function useBoard(): BoardContextValue {
   return ctx;
 }
 
+/**
+ * Remember a board and qualification chosen outside the board routes (the learner portal's context
+ * switcher and onboarding), so the public site opens on the same place.
+ */
+export function rememberStudyContext(board: BoardSlug, qualification: string | null): void {
+  writeStorage(BOARD_STORAGE_KEY, board);
+  if (qualification && getQualification(board, qualification)) {
+    const recent = parseRecent(getRecentSnapshot());
+    if (recent[board] !== qualification) {
+      writeStorage(RECENT_QUALIFICATIONS_KEY, JSON.stringify({ ...recent, [board]: qualification }));
+    }
+  }
+}
+
 /** The qualification a student last browsed on this board, if any. */
 export function useRecentQualification(board: BoardSlug): string | null {
   const raw = useSyncExternalStore(subscribeStorage, getRecentSnapshot, getServerSnapshot);

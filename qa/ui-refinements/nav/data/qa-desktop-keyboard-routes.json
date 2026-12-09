@@ -1,0 +1,561 @@
+{
+ "out": [
+  {
+   "name": "sweep-edexcel",
+   "steps": [
+    {
+     "1061": "menu button"
+    },
+    {
+     "1071": "menu button"
+    },
+    {
+     "1081": "menu button"
+    },
+    {
+     "1091": "menu button"
+    },
+    {
+     "1101": "menu button"
+    },
+    {
+     "1111": "menu button"
+    },
+    {
+     "1121": "menu button"
+    },
+    {
+     "1131": "menu button"
+    },
+    {
+     "1141": "menu button"
+    },
+    {
+     "1151": "menu button"
+    },
+    {
+     "1161": "menu button"
+    },
+    {
+     "1171": "menu button"
+    },
+    {
+     "1181": 23
+    },
+    {
+     "1191": 28
+    },
+    {
+     "1201": 33
+    },
+    {
+     "1211": 38
+    },
+    {
+     "1221": 43
+    },
+    {
+     "1231": 48
+    },
+    {
+     "1241": 34
+    },
+    {
+     "1251": 39
+    },
+    {
+     "1261": 44
+    },
+    {
+     "1271": 49
+    },
+    {
+     "1281": 15
+    },
+    {
+     "1291": 20
+    },
+    {
+     "1301": 25
+    },
+    {
+     "1311": 30
+    },
+    {
+     "1321": 35
+    },
+    {
+     "1331": 40
+    },
+    {
+     "1341": 45
+    },
+    {
+     "1351": 50
+    },
+    {
+     "1361": 55
+    },
+    {
+     "1371": 60
+    },
+    {
+     "1381": 65
+    },
+    {
+     "1391": 70
+    },
+    {
+     "1401": 75
+    },
+    {
+     "1411": 80
+    },
+    {
+     "1421": 85
+    },
+    {
+     "1431": 90
+    },
+    {
+     "1441": 38
+    },
+    {
+     "1180": "menu button"
+    },
+    {
+     "1181": 23
+    },
+    {
+     "1240": 53
+    },
+    {
+     "1241": 34
+    },
+    {
+     "1279": 53
+    },
+    {
+     "1280": 15
+    }
+   ]
+  },
+  {
+   "name": "sweep-caie",
+   "steps": [
+    {
+     "1061": "menu button"
+    },
+    {
+     "1071": "menu button"
+    },
+    {
+     "1081": "menu button"
+    },
+    {
+     "1091": "menu button"
+    },
+    {
+     "1101": "menu button"
+    },
+    {
+     "1111": "menu button"
+    },
+    {
+     "1121": "menu button"
+    },
+    {
+     "1131": "menu button"
+    },
+    {
+     "1141": "menu button"
+    },
+    {
+     "1151": "menu button"
+    },
+    {
+     "1161": "menu button"
+    },
+    {
+     "1171": "menu button"
+    },
+    {
+     "1181": 35
+    },
+    {
+     "1191": 40
+    },
+    {
+     "1201": 45
+    },
+    {
+     "1211": 50
+    },
+    {
+     "1221": 55
+    },
+    {
+     "1231": 60
+    },
+    {
+     "1241": 45
+    },
+    {
+     "1251": 50
+    },
+    {
+     "1261": 55
+    },
+    {
+     "1271": 60
+    },
+    {
+     "1281": 27
+    },
+    {
+     "1291": 32
+    },
+    {
+     "1301": 37
+    },
+    {
+     "1311": 42
+    },
+    {
+     "1321": 47
+    },
+    {
+     "1331": 52
+    },
+    {
+     "1341": 57
+    },
+    {
+     "1351": 62
+    },
+    {
+     "1361": 67
+    },
+    {
+     "1371": 72
+    },
+    {
+     "1381": 77
+    },
+    {
+     "1391": 82
+    },
+    {
+     "1401": 87
+    },
+    {
+     "1411": 92
+    },
+    {
+     "1421": 97
+    },
+    {
+     "1431": 102
+    },
+    {
+     "1441": 49
+    },
+    {
+     "1180": "menu button"
+    },
+    {
+     "1181": 35
+    },
+    {
+     "1240": 64
+    },
+    {
+     "1241": 45
+    },
+    {
+     "1279": 64
+    },
+    {
+     "1280": 26
+    }
+   ]
+  },
+  {
+   "name": "desk-light",
+   "steps": [
+    {
+     "1100": {
+      "sw": 1100,
+      "cw": 1100
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1100-light-header-edexcel.png"
+    },
+    {
+     "1180": {
+      "sw": 1180,
+      "cw": 1180
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1180-light-header-edexcel.png"
+    },
+    {
+     "1181": {
+      "sw": 1181,
+      "cw": 1181
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1181-light-header-edexcel.png"
+    },
+    {
+     "1241": {
+      "sw": 1241,
+      "cw": 1241
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1241-light-header-edexcel.png"
+    },
+    {
+     "1280": {
+      "sw": 1280,
+      "cw": 1280
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1280-light-header-edexcel.png"
+    }
+   ]
+  },
+  {
+   "name": "desk-dark",
+   "steps": [
+    {
+     "1100": {
+      "sw": 1100,
+      "cw": 1100
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1100-dark-header-edexcel.png"
+    },
+    {
+     "1180": {
+      "sw": 1180,
+      "cw": 1180
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1180-dark-header-edexcel.png"
+    },
+    {
+     "1181": {
+      "sw": 1181,
+      "cw": 1181
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1181-dark-header-edexcel.png"
+    },
+    {
+     "1241": {
+      "sw": 1241,
+      "cw": 1241
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1241-dark-header-edexcel.png"
+    },
+    {
+     "1280": {
+      "sw": 1280,
+      "cw": 1280
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1280-dark-header-edexcel.png"
+    }
+   ]
+  },
+  {
+   "name": "menu-1100",
+   "steps": [
+    {
+     "open": {
+      "dialog": true,
+      "sw": 1100,
+      "cw": 1100
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1100-light-menu-open.png"
+    },
+    {
+     "focusReturn": true
+    }
+   ]
+  },
+  {
+   "name": "focus-1440-light",
+   "steps": [
+    {
+     "f": true
+    },
+    {
+     "focused": {
+      "sel": "AQA",
+      "outline": "solid rgb(196, 20, 25)",
+      "badge": true
+     }
+    },
+    {
+     "hoverStyle": {
+      "checked": "false",
+      "bg": "rgb(248, 249, 250)",
+      "border": "rgb(128, 134, 139)",
+      "weight": "500"
+     }
+    },
+    {
+     "s": true
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1440-light-chips-focus-hover.png"
+    }
+   ]
+  },
+  {
+   "name": "focus-375-light",
+   "steps": [
+    {
+     "f": "CAIE"
+    },
+    {
+     "state": {
+      "selected": "Edexcel",
+      "focused": true,
+      "tabStopsInBoardGroup": 1,
+      "badges": 1,
+      "outline": "solid"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/375-light-menu-keyboard-focus.png"
+    }
+   ]
+  },
+  {
+   "name": "focus-1440-dark",
+   "steps": [
+    {
+     "f": true
+    },
+    {
+     "focused": {
+      "sel": "AQA",
+      "outline": "solid rgb(236, 236, 236)",
+      "badge": true
+     }
+    },
+    {
+     "hoverStyle": {
+      "checked": "false",
+      "bg": "rgb(28, 28, 28)",
+      "border": "rgb(110, 110, 110)",
+      "weight": "500"
+     }
+    },
+    {
+     "s": true
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/1440-dark-chips-focus-hover.png"
+    }
+   ]
+  },
+  {
+   "name": "focus-375-dark",
+   "steps": [
+    {
+     "f": "CAIE"
+    },
+    {
+     "state": {
+      "selected": "Edexcel",
+      "focused": true,
+      "tabStopsInBoardGroup": 1,
+      "badges": 1,
+      "outline": "solid"
+     }
+    },
+    {
+     "shot": "/Users/bullbillion/Desktop/Codes/papacambridge/qa/ui-refinements/nav/375-dark-menu-keyboard-focus.png"
+    }
+   ]
+  },
+  {
+   "name": "route-375",
+   "steps": [
+    {
+     "start": {
+      "path": "/boards/aqa/gcse",
+      "pill": "AQA"
+     }
+    },
+    {
+     "s": true
+    },
+    {
+     "afterSwitch": {
+      "path": "/boards/edexcel/gcse",
+      "dialog": false,
+      "stored": "edexcel",
+      "pill": "Edexcel",
+      "sw": 375,
+      "cw": 375,
+      "bodyStyle": ""
+     }
+    },
+    {
+     "back": true
+    },
+    {
+     "afterBack": {
+      "path": "/boards/aqa/gcse",
+      "pill": "AQA"
+     }
+    },
+    {
+     "reload": true
+    },
+    {
+     "afterReload": {
+      "path": "/boards/aqa/gcse",
+      "pill": "AQA"
+     }
+    },
+    {
+     "cmdK": {
+      "dialog": "Search PapaCambridge",
+      "focusedInput": "INPUT"
+     }
+    },
+    {
+     "dark": true
+    },
+    {
+     "theme": {
+      "stored": "dark",
+      "attr": "dark"
+     }
+    }
+   ]
+  }
+ ],
+ "origins": [
+  "http://localhost:3102"
+ ]
+}

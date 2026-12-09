@@ -1,0 +1,816 @@
+{
+ "date": "2026-12-08",
+ "server": "production build (next start) on localhost:3000",
+ "results": {
+  "courses-light-1440": {
+   "overflow": 0,
+   "cards": [
+    [
+     32,
+     329,
+     297
+    ],
+    [
+     381,
+     329,
+     297
+    ],
+    [
+     730,
+     329,
+     297
+    ],
+    [
+     1079,
+     329,
+     297
+    ],
+    [
+     1428,
+     329,
+     297
+    ]
+   ],
+   "container": [
+    32,
+    1408
+   ],
+   "heights": [
+    297
+   ],
+   "imgs": [
+    [
+     "course-maths-light.avif",
+     true,
+     297,
+     297
+    ],
+    [
+     "course-physics-light.avif",
+     true,
+     296,
+     296
+    ],
+    [
+     "course-biology-light.avif",
+     true,
+     296,
+     296
+    ],
+    [
+     "study-books-light.avif",
+     true,
+     182,
+     374
+    ]
+   ]
+  },
+  "courses-dark-1440": {
+   "overflow": 0,
+   "cards": [
+    [
+     32,
+     329,
+     297
+    ],
+    [
+     381,
+     329,
+     297
+    ],
+    [
+     730,
+     329,
+     297
+    ],
+    [
+     1079,
+     329,
+     297
+    ],
+    [
+     1428,
+     329,
+     297
+    ]
+   ],
+   "container": [
+    32,
+    1408
+   ],
+   "heights": [
+    297
+   ],
+   "imgs": [
+    [
+     "course-maths-dark.avif",
+     true,
+     297,
+     297
+    ],
+    [
+     "course-physics-dark.avif",
+     true,
+     296,
+     296
+    ],
+    [
+     "course-biology-dark.avif",
+     true,
+     296,
+     296
+    ],
+    [
+     "study-books-dark.avif",
+     true,
+     182,
+     374
+    ]
+   ]
+  },
+  "courses-light-1280": {
+   "overflow": 0,
+   "cards": [
+    [
+     32,
+     289,
+     275
+    ],
+    [
+     341,
+     289,
+     275
+    ],
+    [
+     650,
+     289,
+     275
+    ],
+    [
+     959,
+     289,
+     275
+    ],
+    [
+     1268,
+     289,
+     275
+    ]
+   ],
+   "container": [
+    32,
+    1248
+   ],
+   "heights": [
+    275
+   ],
+   "imgs": [
+    [
+     "course-maths-light.avif",
+     true,
+     289,
+     297
+    ],
+    [
+     "course-physics-light.avif",
+     true,
+     289,
+     296
+    ],
+    [
+     "course-biology-light.avif",
+     true,
+     289,
+     296
+    ],
+    [
+     "study-books-light.avif",
+     true,
+     160,
+     374
+    ],
+    [
+     "course-maths-light.avif",
+     true,
+     289,
+     297
+    ]
+   ]
+  },
+  "courses-dark-1280": {
+   "overflow": 0,
+   "cards": [
+    [
+     32,
+     289,
+     275
+    ],
+    [
+     341,
+     289,
+     275
+    ],
+    [
+     650,
+     289,
+     275
+    ],
+    [
+     959,
+     289,
+     275
+    ],
+    [
+     1268,
+     289,
+     275
+    ]
+   ],
+   "container": [
+    32,
+    1248
+   ],
+   "heights": [
+    275
+   ],
+   "imgs": [
+    [
+     "course-maths-dark.avif",
+     true,
+     289,
+     297
+    ],
+    [
+     "course-physics-dark.avif",
+     true,
+     289,
+     296
+    ],
+    [
+     "course-biology-dark.avif",
+     true,
+     289,
+     296
+    ],
+    [
+     "study-books-dark.avif",
+     true,
+     160,
+     374
+    ],
+    [
+     "course-maths-dark.avif",
+     true,
+     289,
+     297
+    ]
+   ]
+  },
+  "courses-light-1024": {
+   "overflow": 0,
+   "cards": [
+    [
+     24,
+     312,
+     287
+    ],
+    [
+     356,
+     312,
+     287
+    ],
+    [
+     688,
+     312,
+     287
+    ],
+    [
+     1020,
+     312,
+     287
+    ],
+    [
+     1352,
+     312,
+     287
+    ]
+   ],
+   "container": [
+    24,
+    1000
+   ],
+   "heights": [
+    287
+   ],
+   "imgs": [
+    [
+     "course-maths-light.avif",
+     true,
+     297,
+     297
+    ],
+    [
+     "course-physics-light.avif",
+     true,
+     296,
+     296
+    ],
+    [
+     "course-biology-light.avif",
+     true,
+     296,
+     296
+    ]
+   ]
+  },
+  "courses-dark-1024": {
+   "overflow": 0,
+   "cards": [
+    [
+     24,
+     312,
+     287
+    ],
+    [
+     356,
+     312,
+     287
+    ],
+    [
+     688,
+     312,
+     287
+    ],
+    [
+     1020,
+     312,
+     287
+    ],
+    [
+     1352,
+     312,
+     287
+    ]
+   ],
+   "container": [
+    24,
+    1000
+   ],
+   "heights": [
+    287
+   ],
+   "imgs": [
+    [
+     "course-maths-dark.avif",
+     true,
+     297,
+     297
+    ],
+    [
+     "course-physics-dark.avif",
+     true,
+     296,
+     296
+    ],
+    [
+     "course-biology-dark.avif",
+     true,
+     296,
+     296
+    ]
+   ]
+  },
+  "courses-light-768": {
+   "overflow": 0,
+   "cards": [
+    [
+     24,
+     350,
+     309
+    ],
+    [
+     394,
+     350,
+     309
+    ],
+    [
+     764,
+     350,
+     309
+    ],
+    [
+     1134,
+     350,
+     309
+    ],
+    [
+     1504,
+     350,
+     309
+    ]
+   ],
+   "container": [
+    24,
+    744
+   ],
+   "heights": [
+    309
+   ],
+   "imgs": [
+    [
+     "course-maths-light.avif",
+     true,
+     297,
+     297
+    ],
+    [
+     "course-physics-light.avif",
+     true,
+     296,
+     296
+    ]
+   ]
+  },
+  "courses-dark-768": {
+   "overflow": 0,
+   "cards": [
+    [
+     24,
+     350,
+     309
+    ],
+    [
+     394,
+     350,
+     309
+    ],
+    [
+     764,
+     350,
+     309
+    ],
+    [
+     1134,
+     350,
+     309
+    ],
+    [
+     1504,
+     350,
+     309
+    ]
+   ],
+   "container": [
+    24,
+    744
+   ],
+   "heights": [
+    309
+   ],
+   "imgs": [
+    [
+     "course-maths-dark.avif",
+     true,
+     297,
+     297
+    ],
+    [
+     "course-physics-dark.avif",
+     true,
+     296,
+     296
+    ]
+   ]
+  },
+  "courses-light-390": {
+   "overflow": 0,
+   "cards": [
+    [
+     16,
+     314,
+     289
+    ],
+    [
+     342,
+     314,
+     289
+    ],
+    [
+     668,
+     314,
+     289
+    ],
+    [
+     994,
+     314,
+     289
+    ],
+    [
+     1320,
+     314,
+     289
+    ]
+   ],
+   "container": [
+    16,
+    374
+   ],
+   "heights": [
+    289
+   ],
+   "imgs": [
+    [
+     "course-maths-light.avif",
+     true,
+     297,
+     297
+    ],
+    [
+     "course-physics-light.avif",
+     true,
+     296,
+     296
+    ]
+   ]
+  },
+  "courses-dark-390": {
+   "overflow": 0,
+   "cards": [
+    [
+     16,
+     314,
+     289
+    ],
+    [
+     342,
+     314,
+     289
+    ],
+    [
+     668,
+     314,
+     289
+    ],
+    [
+     994,
+     314,
+     289
+    ],
+    [
+     1320,
+     314,
+     289
+    ]
+   ],
+   "container": [
+    16,
+    374
+   ],
+   "heights": [
+    289
+   ],
+   "imgs": [
+    [
+     "course-maths-dark.avif",
+     true,
+     297,
+     297
+    ],
+    [
+     "course-physics-dark.avif",
+     true,
+     296,
+     296
+    ]
+   ]
+  },
+  "courses-light-375": {
+   "overflow": 0,
+   "cards": [
+    [
+     16,
+     299,
+     280
+    ],
+    [
+     327,
+     299,
+     280
+    ],
+    [
+     638,
+     299,
+     280
+    ],
+    [
+     949,
+     299,
+     280
+    ],
+    [
+     1260,
+     299,
+     280
+    ]
+   ],
+   "container": [
+    16,
+    359
+   ],
+   "heights": [
+    280
+   ],
+   "imgs": [
+    [
+     "course-maths-light.avif",
+     true,
+     297,
+     297
+    ],
+    [
+     "course-physics-light.avif",
+     true,
+     296,
+     296
+    ]
+   ]
+  },
+  "courses-dark-375": {
+   "overflow": 0,
+   "cards": [
+    [
+     16,
+     299,
+     280
+    ],
+    [
+     327,
+     299,
+     280
+    ],
+    [
+     638,
+     299,
+     280
+    ],
+    [
+     949,
+     299,
+     280
+    ],
+    [
+     1260,
+     299,
+     280
+    ]
+   ],
+   "container": [
+    16,
+    359
+   ],
+   "heights": [
+    280
+   ],
+   "imgs": [
+    [
+     "course-maths-dark.avif",
+     true,
+     297,
+     297
+    ],
+    [
+     "course-physics-dark.avif",
+     true,
+     296,
+     296
+    ]
+   ]
+  },
+  "courses-light-320": {
+   "overflow": 0,
+   "cards": [
+    [
+     16,
+     244,
+     249
+    ],
+    [
+     272,
+     244,
+     249
+    ],
+    [
+     528,
+     244,
+     249
+    ],
+    [
+     784,
+     244,
+     249
+    ],
+    [
+     1040,
+     244,
+     249
+    ]
+   ],
+   "container": [
+    16,
+    304
+   ],
+   "heights": [
+    249
+   ],
+   "imgs": [
+    [
+     "course-maths-light.avif",
+     true,
+     244,
+     297
+    ],
+    [
+     "course-physics-light.avif",
+     true,
+     244,
+     296
+    ]
+   ]
+  },
+  "courses-dark-320": {
+   "overflow": 0,
+   "cards": [
+    [
+     16,
+     244,
+     249
+    ],
+    [
+     272,
+     244,
+     249
+    ],
+    [
+     528,
+     244,
+     249
+    ],
+    [
+     784,
+     244,
+     249
+    ],
+    [
+     1040,
+     244,
+     249
+    ]
+   ],
+   "container": [
+    16,
+    304
+   ],
+   "heights": [
+    249
+   ],
+   "imgs": [
+    [
+     "course-maths-dark.avif",
+     true,
+     244,
+     297
+    ],
+    [
+     "course-physics-dark.avif",
+     true,
+     244,
+     296
+    ]
+   ]
+  },
+  "home-full-light-1440": {
+   "overflow": 0
+  },
+  "home-full-dark-1440": {
+   "overflow": 0
+  },
+  "home-full-light-768": {
+   "overflow": 0
+  },
+  "home-full-dark-768": {
+   "overflow": 0
+  },
+  "home-full-light-375": {
+   "overflow": 0
+  },
+  "home-full-dark-375": {
+   "overflow": 0
+  }
+ },
+ "origins": [
+  "http://localhost:3000"
+ ],
+ "keyboard": "7 cards reached by Tab at 1280/1440/768/375; each focused card fully in view, :focus-visible ring 2px with >=8px room",
+ "buttons": "Next/Previous work with Enter, Space and click; at the end Next is aria-disabled and keeps focus",
+ "touch": "375px touch swipe: one-card snap (311px), page did not scroll vertically, no document overflow"
+}

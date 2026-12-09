@@ -11,6 +11,7 @@ import { getPastPapers } from "@/data/past-papers";
 import { countQuestionsByTopic, getTopicalQuestions, getTopics, hasTopicalPapers } from "@/data/topics";
 import { rememberListing, rememberedListing } from "@/lib/paper-return";
 import { routes } from "@/lib/routes";
+import { chooseOption, selectedOption } from "@/test/select-helpers";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -143,8 +144,8 @@ describe("topic questions", () => {
 
   it("restores filters from the URL and links each question to the reader", () => {
     renderQuestions("year=2025&sub=Equations");
-    expect(screen.getByRole("combobox", { name: "Year" })).toHaveValue("2025");
-    expect(screen.getByRole("combobox", { name: "Subtopic" })).toHaveValue("Equations");
+    expect(selectedOption(screen.getByRole("combobox", { name: "Year" }))).toBe("2025");
+    expect(selectedOption(screen.getByRole("combobox", { name: "Subtopic" }))).toBe("Equations");
     const rows = screen.getAllByRole("listitem").filter((li) => li.classList.contains("pp-row"));
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) expect(row).toHaveTextContent("Equations");
@@ -154,7 +155,7 @@ describe("topic questions", () => {
 
   it("writes filter changes to the URL and offers Clear filters", async () => {
     renderQuestions();
-    fireEvent.change(screen.getByRole("combobox", { name: "Year" }), { target: { value: "2024" } });
+    chooseOption(screen.getByRole("combobox", { name: "Year" }), "2024");
     await waitFor(() => expect(window.location.search).toBe("?year=2024"));
     expect(screen.getAllByRole("heading", { level: 2 }).every((h) => h.textContent?.endsWith("2024"))).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
@@ -163,7 +164,7 @@ describe("topic questions", () => {
 
   it("drops unknown filter values and pages long lists by series", () => {
     renderQuestions("year=1999&paper=zz");
-    expect(screen.getByRole("combobox", { name: "Year" })).toHaveValue("");
+    expect(selectedOption(screen.getByRole("combobox", { name: "Year" }))).toBe("All years");
     const more = screen.getByRole("button", { name: /Show \d+ more series/ });
     const before = screen.getAllByRole("heading", { level: 2 }).length;
     fireEvent.click(more);

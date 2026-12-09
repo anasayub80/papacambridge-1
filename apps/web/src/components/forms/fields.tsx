@@ -1,7 +1,8 @@
 "use client";
 
-import { AlertCircle, ChevronDown, Eye, EyeOff } from "lucide-react";
-import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { Select, type SelectOption } from "@papacambridge/ui/select";
+import { AlertCircle, Eye, EyeOff } from "lucide-react";
+import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
 
 /*
  * Accessible form fields for the Phase 1A.7 demo forms (checkout, sign-in, sign-up, password
@@ -18,15 +19,28 @@ interface FieldShellProps {
   optional?: boolean;
   children: (describedBy: string | undefined) => ReactNode;
   className?: string;
+  /** Clicking the label only focuses the control, as with a native select (it would open the list). */
+  labelFocusOnly?: boolean;
 }
 
-function FieldShell({ id, label, hint, error, optional, children, className = "" }: FieldShellProps) {
+function FieldShell({ id, label, hint, error, optional, children, className = "", labelFocusOnly = false }: FieldShellProps) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
   return (
     <div className={`ff ${className}`} data-invalid={error ? "" : undefined}>
-      <label className="ff__label" htmlFor={id}>
+      <label
+        className="ff__label"
+        htmlFor={id}
+        onClick={
+          labelFocusOnly
+            ? (event) => {
+                event.preventDefault();
+                document.getElementById(id)?.focus();
+              }
+            : undefined
+        }
+      >
         {label}
         {optional ? <span className="ff__opt"> (optional)</span> : null}
       </label>
@@ -120,40 +134,54 @@ export const PasswordField = forwardRef<HTMLInputElement, TextFieldProps>(functi
   );
 });
 
-export interface SelectFieldProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "id"> {
+export interface SelectFieldProps<V extends string> {
   id: string;
   label: ReactNode;
   hint?: ReactNode;
   error?: string | null;
   optional?: boolean;
-  children: ReactNode;
+  value: V;
+  onValueChange: (value: V) => void;
+  /** Every choice, including an empty "Choose…" entry when the field starts unset. */
+  options: readonly SelectOption<V>[];
+  name?: string;
+  disabled?: boolean;
+  className?: string;
 }
 
-export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(function SelectField(
-  { id, label, hint, error, optional, children, className = "", ...select },
-  ref,
-) {
+/** A labelled dropdown field: the site's themed select (`@papacambridge/ui/select`), not the native one. */
+export function SelectField<V extends string>({
+  id,
+  label,
+  hint,
+  error,
+  optional,
+  value,
+  onValueChange,
+  options,
+  name,
+  disabled,
+  className = "",
+}: SelectFieldProps<V>) {
   return (
-    <FieldShell id={id} label={label} hint={hint} error={error} optional={optional}>
+    <FieldShell id={id} label={label} hint={hint} error={error} optional={optional} labelFocusOnly>
       {(describedBy) => (
-        <span className="ff__sel">
-          <select
-            ref={ref}
-            id={id}
-            className={`ff__control ff__select ${className}`}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={describedBy}
-            required={!optional}
-            {...select}
-          >
-            {children}
-          </select>
-          <ChevronDown width={18} height={18} strokeWidth={2} aria-hidden="true" />
-        </span>
+        <Select
+          id={id}
+          className={`ff__control ff__select ${className}`}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          required={!optional}
+          name={name}
+          disabled={disabled}
+          value={value}
+          onValueChange={onValueChange}
+          options={options}
+        />
       )}
     </FieldShell>
   );
-});
+}
 
 export interface TextareaFieldProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "id"> {
   id: string;

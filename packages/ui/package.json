@@ -11,6 +11,10 @@
     "./menu": {
       "types": "./src/menu.tsx",
       "default": "./src/menu.tsx"
+    },
+    "./select": {
+      "types": "./src/select.tsx",
+      "default": "./src/select.tsx"
     }
   },
   "scripts": {

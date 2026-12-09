@@ -190,7 +190,7 @@ Order of delivery by value and risk:
 - **Study planner:** subjects → exam session → weekly hours → daily tasks across notes, questions, MCQ, flashcards; check off; re-plan when behind.
 
 ### 4.5 Learner shell and navigation (Phase 1B)
-- Left rail (collapsible; bottom bar or drawer on phones): Home, My subjects, Study plan, Saved, Pro status, Settings.
+- Left rail (collapsible; bottom bar or drawer on phones). As built in 1B.1: Home, My subjects, Study planner, My progress, My Library (products, courses, saved, recent), PapaCambridge Pro, Settings; study tools live in each subject workspace (UI_GUIDELINES).
 - Inside a subject: Overview, Revision notes, Topic questions, MCQ practice, Past papers, Mock exams, Flashcards, Videos (Pro), Progress. Board context kept in the URL as today.
 - Resource pages use a three-pane layout (rail, topic tree, content) that collapses to one pane with a topic sheet on phones; the AI assistant docks right on wide screens.
 
@@ -198,20 +198,8 @@ Order of delivery by value and risk:
 Board; Qualification; Subject; Syllabus (version, codes, first/last exam); Topic tree; Document (QP, MS, ER, GT, insert); Paper (component, variant, session, tier, duration, max marks); Question (source paper or original, type, marks, difficulty, topic tags, assets, version); Mark-scheme points / MCQ key; Note (version, author, reviewer); Flashcard deck/card; Video (paper/question/topic/lesson, chapters, captions); Course/Section/Lesson; Attempt + Response (content version, timing); Progress (note read, card pile); Study plan + tasks; Entitlement (Pro window, purchases); AI interaction (minimal, retention-limited).
 Admin (Phase 1C): content import, MCQ crop and key verification, topic tagging, note editor with review workflow, video upload and chapter tagging, versioned publish, rights ledger per document.
 
-### 4.7 Proposed phasing (fits DEVELOPMENT_PLAN; each step needs owner approval)
-Current position: 1A.7 built and awaiting approval; the public-UI gate precedes 1B.
-
-| Step | Scope (synthetic data, UI only unless stated) | Acceptance |
-|---|---|---|
-| 1A.8 (public, optional before the public gate) | MCQ solver: picker, session (practice + exam), submit, results/review, guest progress on device; revision-note page upgrade; topic-question page (MCQ check, written self-mark, mark scheme) | Owner visual approval 320–1440 px, both themes, keyboard; no answer keys in exam-mode client bundle (test) |
-| 1B.1 | Learner shell, home, my subjects, settings, Pro status | Owner approval |
-| 1B.2 | Subject overview with progress, saved items, topic tree progress, strengths & weaknesses (sample data) | Owner approval |
-| 1B.3 | Pro video surfaces: solution-video panel in reader, chapter deep links from MCQ/topic questions, note video slot, crash-course category | Owner approval |
-| 1B.4 | AI surfaces as labelled mocks in the 1A.6 assistant: explain on notes, question help, marking feedback layout (prewritten, "not AI") | Owner approval |
-| 1B.5 | Flashcards, custom test builder, mock exam mode | Owner approval |
-| 1B.6 | Study planner | Owner approval |
-| 1C | Admin: content pipeline, MCQ verification, tagging, notes editor, video chapters | Owner approval of workflows and roles |
-| 2–7 | Engineering per DEVELOPMENT_PLAN: foundation → identity/catalogue → paper slice **+ MCQ engine (server marking, attempts)** → commerce/Pro → courses/videos → AI and remaining tools | Each phase's gate |
+### 4.7 Phasing (superseded 9 Dec 2026)
+The owner's 1B.1 brief replaced this section's proposed steps with the sequence in DEVELOPMENT_PLAN (1B.1–1B.11, then 1C admin including content production and review). Mapping from the old proposal: 1A.8 MCQ solver → 1B.3 (inside the portal, guests and signed-in students); old 1B.1 → 1B.1; old 1B.2 → 1B.2 and 1B.9; old 1B.3 videos → 1B.6; old 1B.4 AI mocks → 1B.7; old 1B.5 flashcards, custom tests, mocks → 1B.4 and 1B.8; old 1B.6 planner → 1B.9. Engineering (2–7) is unchanged, with the MCQ engine (server marking, attempts) in the paper slice.
 
 ### 4.8 Decisions needed from the owner
 1. Confirm the Free/Pro table in §4.1 (notes, topic questions, flashcards free? mocks, custom tests, strengths & weaknesses, planner, downloads Pro?).
@@ -220,7 +208,7 @@ Current position: 1A.7 built and awaiting approval; the public-UI gate precedes 
 4. Videos: who records solving videos and crash courses, coverage priority, free previews, whether crash courses are inside Pro.
 5. AI: minimum age and consent, provider, daily caps/budget, which capabilities ship first, handwriting/photo upload.
 6. Rights: interactive display of board past-paper questions, solution videos of board papers, download rules.
-7. Where 1A.8 goes: build the MCQ solver and note/question prototypes before the public-UI gate, or hold them for 1B.
+7. ~~Where 1A.8 goes~~: resolved 9 Dec 2026, the MCQ solver is 1B.3 and notes/questions 1B.4 (DEVELOPMENT_PLAN).
 8. Teacher features (class codes, test builder): timing and role approval.
 
 ### 4.9 Naming

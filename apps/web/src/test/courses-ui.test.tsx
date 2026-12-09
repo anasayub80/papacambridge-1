@@ -11,6 +11,7 @@ import { courseLessons, getCourse, getCourses, LEGACY_COURSE_SLUGS, SAMPLE_CLIPS
 import { SYNTHETIC_SEARCH_ITEMS } from "@/data/synthetic-catalog";
 import { previewRedirect } from "@/lib/preview-redirects";
 import { routes } from "@/lib/routes";
+import { chooseOption, selectedOption } from "@/test/select-helpers";
 import { parseVtt } from "@/lib/vtt";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
@@ -155,7 +156,7 @@ describe("course catalog", () => {
       "aria-checked",
       "true",
     );
-    expect(screen.getByRole("combobox", { name: "Board" })).toHaveValue("caie");
+    expect(selectedOption(screen.getByRole("combobox", { name: "Board" }))).toBe("CAIE");
     expect(screen.queryByRole("heading", { name: "Past Paper Solving & Practice Courses" })).toBeNull();
     // Qualification appears once a board is chosen; the code filter uses the board's own term.
     expect(screen.getByRole("combobox", { name: "Qualification" })).toBeInTheDocument();
@@ -179,7 +180,7 @@ describe("course catalog", () => {
     await waitFor(() => expect(window.location.search).toBe("?q=0625"));
 
     // A board change clears narrower filters; then nothing matches, and Clear filters recovers.
-    fireEvent.change(screen.getByRole("combobox", { name: "Board" }), { target: { value: "aqa" } });
+    chooseOption(screen.getByRole("combobox", { name: "Board" }), "AQA");
     expect(await screen.findByText("No courses match “0625”")).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: "Clear filters" })[0]!);
     await waitFor(() => expect(screen.getByText(`${getCourses().length} sample courses`)).toBeInTheDocument());
@@ -342,8 +343,14 @@ describe("video player", () => {
     fireEvent.keyDown(player, { key: "c" });
     expect(screen.getByRole("button", { name: "Captions" })).toHaveAttribute("aria-pressed", "true");
 
-    fireEvent.change(screen.getByRole("combobox", { name: "Playback speed" }), { target: { value: "1.5" } });
+    chooseOption(screen.getByRole("combobox", { name: "Playback speed" }), "1.5×");
     expect(video.playbackRate).toBe(1.5);
+    // Keys on the speed control belong to it, not to the player's shortcuts (as with the native select).
+    const speed = screen.getByRole("combobox", { name: "Playback speed" });
+    fireEvent.keyDown(speed, { key: "j" });
+    fireEvent.keyDown(speed, { key: "m" });
+    expect(video.currentTime).toBe(12);
+    expect(video.muted).toBe(true);
     // Preferences carry to the next video in this tab only.
     expect(JSON.parse(window.sessionStorage.getItem("pc_player_prefs")!)).toMatchObject({ muted: true, rate: 1.5, captions: true });
 
