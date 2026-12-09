@@ -2,6 +2,7 @@ import { McqWorkspace, type SolverContext } from "@/components/mcq/solver/worksp
 import { getBoardBySlug, isBoardSlug } from "@/data/boards";
 import { getQualification, getSubject } from "@/data/curriculum";
 import { subjectKey } from "@/data/learner";
+import { deckFor } from "@/data/learning/registry";
 import { mcqPapersForSubject } from "@/data/mcq/catalog";
 import { mcqSubjectRule } from "@/data/mcq/registry";
 import { mcqTopicNames } from "@/data/mcq/topics";
@@ -9,6 +10,7 @@ import { hasRevisionNotes } from "@/data/topics";
 import { safeReturnPath } from "@/lib/pro-links";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import "../../../../../content.css";
 import "../../../../../boards/[board]/[qualification]/[subject]/past-papers/[item]/workspace.css";
 import "./solver.css";
 
@@ -57,6 +59,7 @@ export default async function McqSolvePage({ params, searchParams }: Props) {
     papers,
     topicNames: mcqTopicNames(subject),
     notes: hasRevisionNotes(subject),
+    cardTopics: Object.keys(mcqTopicNames(subject)).filter((topicId) => deckFor(key, topicId) !== null),
   };
 
   return (

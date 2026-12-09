@@ -113,7 +113,7 @@ Walkthrough 9 Dec 2026 as a guest, desktop.
 | Revision notes (read online) | Yes | + completion tracking | + PDF download (proposed) | Proposed (SEO, mirrors SME) |
 | Topical past papers (questions by topic, opened in their source paper) | Yes | Same | Same | **Owner: free** (1B.2) |
 | **Interactive topical questions** (one at a time, mark scheme, worked answer) | Preview (open) | Preview (open) | **Yes** + AI marking, hints, stepped breakdown | **Owner: Pro** (1B.2); previews open |
-| Flashcards | Preview | Yes + pile states | Same | Proposed |
+| Flashcards | Preview | Yes + pile states | Same | Proposed; the 1B.4 prototype opens them to everyone |
 | **Past-paper solving videos** | 1 sample per subject (proposed) | Same | **All** | **Owner: Pro** |
 | **Notes videos and crash courses** | Previews | Previews | **All** (crash-course inclusion open) | **Owner: Pro** |
 | **AI** (explain, hints, marking, guided practice) | No | No (maybe a small trial, open) | **Yes**, with caps and safeguards | **Owner: Pro** |
@@ -130,14 +130,14 @@ Pro is a one-time exam-session pass that never auto-renews: each configured pack
 |---|---|---|---|---|
 | 1 | Board → level → subject → syllabus catalogue, subject hub | SME level page, course hub | 1A.2 discovery under `/boards/[board]/[qualification]/[subject]` | Add syllabus/spec code chips, "add to my subjects", resource cards with Study/Practice/Diagnose grouping, progress summary |
 | 2 | Learner home, my subjects, jump back in | SME dashboard | Not built (1B) | 1B |
-| 3 | Revision notes with topic tree, progress, tips, cross-links | SME notes | 1A.4 synthetic notes pages | Upgrade page anatomy (§4.4) |
-| 4 | Topic questions (MCQ + written), difficulty, navigator, save, mark scheme, worked answer | SME exam questions | Topical *papers* only (1A.4) | New question-level experience |
-| 5 | **MCQ solver** | QuickMark | 1B.3 prototype built (awaiting owner approval) | New, free (§4.3 A) |
+| 3 | Revision notes with topic tree, progress, tips, cross-links | SME notes | 1A.4 synthetic notes pages; 1B.4 shared note renderer (approved, on `main`) | Upgrade page anatomy (§4.4) |
+| 4 | Topic questions (MCQ + written), difficulty, navigator, save, mark scheme, worked answer | SME exam questions | Topical *papers* (1A.4); 1B.4 Pro question workspace prototype (approved, on `main`) | New question-level experience |
+| 5 | **MCQ solver** | QuickMark | 1B.3 prototype (approved, on `main`) | New, free (§4.3 A) |
 | 6 | Past papers + reader + split view + annotate | SME (weak) | **1A.3 built** | Add record score, completion, "Solve online" (MCQ), "Watch solution" (Pro) |
 | 7 | **Past-paper solving videos** | — (SME has topic videos only) | Video player (1A.5) | New, Pro (§4.3 B) |
 | 8 | **Notes and crash-course videos** | SME note videos | Courses + player (1A.5) | New surfaces, Pro (§4.3 C) |
 | 9 | **AI** study assistant, marking, hints | SME AI tools | Assistant panel mock (1A.6) | Pro (§4.3 D) |
-| 10 | Flashcards | SME flashcards | Not built | New |
+| 10 | Flashcards | SME flashcards | 1B.4 prototype (approved, on `main`) | New |
 | 11 | Mock exams (exam mode) | SME mocks | Not built | Later |
 | 12 | Custom test builder | SME target test | Not built | Later |
 | 13 | Strengths & weaknesses | SME | Not built | Later (needs attempt data) |
@@ -158,7 +158,7 @@ Pro is a one-time exam-session pass that never auto-renews: each configured pack
 - **Guest vs account:** guests practise fully with progress on the device and a non-blocking prompt to save; accounts get history, per-subject paper grid and topic statistics (feeds item 13).
 - **Content pipeline:** QP + MS PDF → automatic question segmentation (crop boxes) + answer-key parse → human verification in admin (crops, keys, topic tags, syllabus flags, alt text) → versioned publish. Attempts record the content version.
 - **Integrity (PRODUCT §5):** marking is server-side; exam-mode keys are never sent to the client before submit; practice mode checks one question at a time; duplicate submits are idempotent; responses survive refresh.
-- **1B.3 prototype (9 Dec 2026, awaiting owner approval; STATUS):** routes `/mcq`, `/mcq/[board]/[qualification]/[subject]` (picker), `…/[paper]` (start), `…/practice` (topic, mistakes and saved sets), `…/solve?attempt=`, `…/results?attempt=`, `/mcq/history`, `/mcq/mistakes`, `/mcq/saved`. Synthetic typeset questions, not crops; keys checked in the browser for practice only (production: server). Not built: "not in current syllabus" marker, per-device picker memory, paper grid statistics, grade estimates, solution videos and AI (Pro, 1B.6 and 1B.7).
+- **1B.3 prototype (9 Dec 2026, approved and on `main`; STATUS):** routes `/mcq`, `/mcq/[board]/[qualification]/[subject]` (picker), `…/[paper]` (start), `…/practice` (topic, mistakes and saved sets), `…/solve?attempt=`, `…/results?attempt=`, `/mcq/history`, `/mcq/mistakes`, `/mcq/saved`. Synthetic typeset questions, not crops; keys checked in the browser for practice only (production: server). Not built: "not in current syllabus" marker, per-device picker memory, paper grid statistics, grade estimates, solution videos and AI (Pro, 1B.6 and 1B.7).
 - **Explanations:** prefer written, reviewed explanations stored as content (cheap, safe, free); AI explanations only as a Pro add-on under §4.3 D.
 - **Out of first scope:** ranked matches, public leaderboards, teacher codes.
 

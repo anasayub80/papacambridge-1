@@ -105,6 +105,22 @@ export const routes = {
     topic: string,
     params: { view?: string | null; sub?: string | null } = {},
   ) => withParams(`/learn/subjects/${board}/${qualification}/${subject}/topics/${topic}`, params),
+  /** Pro topical question practice (Phase 1B.4): full window; filters, `session` to resume, `q` a question id. */
+  learnPractice: (
+    board: BoardSlug,
+    qualification: string,
+    subject: string,
+    topic: string,
+    params: Record<string, string | null | undefined> = {},
+  ) => withParams(`/learn/subjects/${board}/${qualification}/${subject}/topics/${topic}/practice`, params),
+  /** Flashcard study (Phase 1B.4): full window; `sub` a subtopic slug, `only=learning` for cards still being learnt. */
+  learnFlashcards: (
+    board: BoardSlug,
+    qualification: string,
+    subject: string,
+    topic: string,
+    params: { sub?: string | null; only?: "learning" | null } = {},
+  ) => withParams(`/learn/subjects/${board}/${qualification}/${subject}/topics/${topic}/flashcards`, params),
   learnPlanner: () => "/learn/planner",
   learnProgress: () => "/learn/progress",
   learnLibrary: (section?: string) => (section ? `/learn/library#${section}` : "/learn/library"),

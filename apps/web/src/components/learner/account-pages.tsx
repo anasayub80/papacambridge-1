@@ -9,6 +9,8 @@ import { routes } from "@/lib/routes";
 import { useMcqOwner } from "@/lib/mcq/attempt-store";
 import { useSavedQuestions } from "@/lib/mcq/saved";
 import { useWishlist } from "@/lib/wishlist";
+import { useLearningActivity } from "@/lib/learning/activity";
+import { useSavedLearning } from "@/lib/learning/saved";
 import { ThemeSwitch } from "@papacambridge/ui";
 import { Check, CircleCheck } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -35,6 +37,8 @@ export function LibraryPage() {
   const saved = useWishlist();
   const { owner } = useMcqOwner();
   const questions = useSavedQuestions(owner);
+  const learningSaved = useSavedLearning(owner);
+  const learning = useLearningActivity(owner);
   const owned = activity === "sample" ? SAMPLE_OWNED : [];
   const products = owned.filter((item) => item.kind === "product");
   const courses = owned.filter((item) => item.kind === "course");
@@ -115,13 +119,29 @@ export function LibraryPage() {
                   </li>
                 ))}
               </ul>
-            ) : questions.length ? null : (
-              <EmptyNote title="Nothing saved yet">Use Save on a study pack or course page and it appears here (this tab only).</EmptyNote>
+            ) : questions.length || learningSaved.length ? null : (
+              <EmptyNote title="Nothing saved yet">Use Save on a study pack, course, revision note, topical question or flashcard and it appears here (this tab only).</EmptyNote>
             )}
             {saved.length ? (
               <p className="lsec__more">
                 <Link href={routes.wishlist()}>Open the full saved list</Link>
               </p>
+            ) : null}
+            {learningSaved.length ? (
+              <ul className="lrows" aria-label="Saved notes, topical questions and flashcards">
+                {learningSaved.map((item) => (
+                  <li key={item.id} className="lrow">
+                    <div className="lrow__body">
+                      <p className="lrow__kind">
+                        {item.category} · {item.boardCode} · {item.context}
+                      </p>
+                      <Link className="lrow__title" href={item.href}>
+                        {item.title}
+                      </Link>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             ) : null}
             {questions.length ? (
               <>
@@ -149,6 +169,16 @@ export function LibraryPage() {
           </Section>
         </div>
         <div id="recent">
+          {learning.length ? (
+            <Section id="lib-learning" title="Your topic learning">
+              <ul className="lacts">
+                {learning.slice(0, 12).map((entry) => (
+                  <ActivityRow key={entry.item.id} item={entry.item} />
+                ))}
+              </ul>
+              <p className="lsec__more">Notes, question sets and flashcard rounds from this tab, newest first.</p>
+            </Section>
+          ) : null}
           <Section id="lib-recent" title="Recent activity" sample={activity === "sample"}>
             {activity === "sample" ? (
               <ul className="lacts">

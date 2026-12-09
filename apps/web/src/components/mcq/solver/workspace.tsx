@@ -110,6 +110,8 @@ export interface SolverContext {
   readonly papers: readonly McqPaperMeta[];
   readonly topicNames: Readonly<Record<string, string>>;
   readonly notes: boolean;
+  /** Topic ids with a sample flashcard deck (Phase 1B.4). */
+  readonly cardTopics?: readonly string[];
 }
 
 interface Props {
@@ -759,6 +761,7 @@ function Solver({ ctx, attempt, initialQuestion, from, owner }: { ctx: SolverCon
         topicName: ctx.topicNames[topicId] ?? null,
         notesHref: ctx.notes && slug ? routes.note(ctx.board, ctx.qualification, ctx.subject, slug) : null,
         practiseHref: routes.mcqPractice(ctx.board, ctx.qualification, ctx.subject, { set: "topic", topic: topicId }),
+        flashcardsHref: slug && ctx.cardTopics?.includes(topicId) ? routes.learnFlashcards(ctx.board, ctx.qualification, ctx.subject, slug) : null,
       };
     },
     [ctx],

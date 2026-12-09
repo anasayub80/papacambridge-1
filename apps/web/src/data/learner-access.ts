@@ -56,7 +56,7 @@ export const FEATURE_RULES: Readonly<Record<FeatureKey, ToolRule>> = {
     built: true,
     note: "Today's sample notes stay open. Which written notes are Pro is not decided",
   },
-  flashcards: { tier: "free", basis: "proposed", built: { phase: "1B.4" } },
+  flashcards: { tier: "free", basis: "proposed", built: true, note: "Sample decks for two topics each of Physics 0625 and Biology 0610" },
   "revision-videos": { tier: "pro", basis: "owner", built: { phase: "1B.6" } },
   "crash-courses": { tier: "pro", basis: "owner", built: true, note: "Which crash courses Pro includes is not decided" },
   "past-papers": { tier: "free", basis: "owner", built: true },
@@ -64,7 +64,7 @@ export const FEATURE_RULES: Readonly<Record<FeatureKey, ToolRule>> = {
   "topic-questions": {
     tier: "pro",
     basis: "owner",
-    built: { phase: "1B.4" },
+    built: true,
     note: "Interactive questions by topic. Topical past papers and the MCQ solver stay free",
   },
   "mock-exams": { tier: "undecided", basis: "undecided", built: { phase: "1B.8" } },

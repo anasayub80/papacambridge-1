@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import "../content.css";
 import "./learn.css";
+import "./learning.css";
 
 export const metadata: Metadata = {
   title: { default: "My learning", template: "%s · My learning · PapaCambridge" },

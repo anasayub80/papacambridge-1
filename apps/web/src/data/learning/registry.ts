@@ -1,0 +1,163 @@
+import type { Subject } from "../curriculum";
+import { subjectKey as keyOf } from "../learner";
+import { mcqPapersForSubject } from "../mcq/catalog";
+import { loadQuestionSet, topicQuestionIds } from "../mcq/loaders";
+import type { McqPaperMeta, McqQuestion } from "../mcq/model";
+import { BIOLOGY_DECKS } from "./biology/cards";
+import { BIOLOGY_NOTES } from "./biology/notes";
+import { BIOLOGY_QUESTIONS, BIOLOGY_STIMULI } from "./biology/questions";
+import {
+  LEARNING_CONTENT_VERSION,
+  SYNTHETIC,
+  type ContentBlock,
+  type FlashcardDeck,
+  type QuestionStimulus,
+  type RevisionNote,
+  type TopicQuestion,
+} from "./model";
+import { PHYSICS_DECKS } from "./physics/cards";
+import { PHYSICS_NOTES } from "./physics/notes";
+import { PHYSICS_QUESTIONS, PHYSICS_STIMULI } from "./physics/questions";
+import { paperName } from "./question-kit";
+import { blocksText } from "./text";
+
+/*
+ * Server-side lookup of topic learning content (Phase 1B.4). Pages resolve a subject and topic,
+ * then pass plain data (a note, a deck, a question list) to client components: the fixtures
+ * themselves are never imported by a client module, and mark schemes load separately (schemes.ts)
+ * only when a student reviews an answer.
+ *
+ * Content exists for two sample subjects only (CAIE IGCSE Physics 0625 and Biology 0610, two topics
+ * each). Every other subject and topic gets an honest empty state, never invented content.
+ */
+
+interface SubjectContent {
+  readonly notes: readonly RevisionNote[];
+  readonly decks: readonly FlashcardDeck[];
+  readonly questions: readonly TopicQuestion[];
+  readonly stimuli: readonly QuestionStimulus[];
+}
+
+const CONTENT: Readonly<Record<string, SubjectContent>> = {
+  "caie/igcse/physics-0625": { notes: PHYSICS_NOTES, decks: PHYSICS_DECKS, questions: PHYSICS_QUESTIONS, stimuli: PHYSICS_STIMULI },
+  "caie/igcse/biology-0610": { notes: BIOLOGY_NOTES, decks: BIOLOGY_DECKS, questions: BIOLOGY_QUESTIONS, stimuli: BIOLOGY_STIMULI },
+};
+
+/** Subjects with any topic learning content. */
+export const LEARNING_SUBJECT_KEYS: readonly string[] = Object.keys(CONTENT);
+
+export function noteFor(subjectKey: string, topicId: string): RevisionNote | null {
+  return CONTENT[subjectKey]?.notes.find((note) => note.topicId === topicId) ?? null;
+}
+
+export function deckFor(subjectKey: string, topicId: string): FlashcardDeck | null {
+  return CONTENT[subjectKey]?.decks.find((deck) => deck.topicId === topicId) ?? null;
+}
+
+/** Topic ids of a subject with a written note (for indexes and links). */
+export function topicsWithNotes(subjectKey: string): readonly string[] {
+  return CONTENT[subjectKey]?.notes.map((note) => note.topicId) ?? [];
+}
+
+/** What a subject's topic has, without the content: for workspaces, indexes and links. */
+export interface TopicLearningSummary {
+  readonly note: { readonly id: string; readonly sections: number; readonly minutes: number } | null;
+  readonly deck: { readonly id: string; readonly cards: number; readonly bySubtopic: Readonly<Record<string, number>> } | null;
+  /** Written questions (self-marked); multiple-choice questions are counted separately. */
+  readonly written: number;
+}
+
+export function topicLearningSummary(subjectKey: string, topicId: string): TopicLearningSummary {
+  const note = noteFor(subjectKey, topicId);
+  const deck = deckFor(subjectKey, topicId);
+  const bySubtopic: Record<string, number> = {};
+  deck?.cards.forEach((card) => (bySubtopic[card.subtopicId] = (bySubtopic[card.subtopicId] ?? 0) + 1));
+  return {
+    note: note ? { id: note.id, sections: note.sections.length, minutes: note.sections.reduce((sum, s) => sum + s.minutes, 0) } : null,
+    deck: deck ? { id: deck.id, cards: deck.cards.length, bySubtopic } : null,
+    written: CONTENT[subjectKey]?.questions.filter((q) => q.topicId === topicId).length ?? 0,
+  };
+}
+
+/* ---------- Topical question sets ---------- */
+
+export interface TopicQuestionSet {
+  readonly questions: readonly TopicQuestion[];
+  readonly stimuli: readonly QuestionStimulus[];
+}
+
+/** How many multiple-choice questions from the 1B.3 bank a topic set includes. */
+export const MCQ_PER_TOPIC = 6;
+
+function fromMcq(question: McqQuestion, meta: McqPaperMeta, syllabusVersion: string): TopicQuestion {
+  return {
+    id: question.id,
+    version: LEARNING_CONTENT_VERSION,
+    subjectKey: meta.subjectKey,
+    syllabusVersion,
+    topicId: question.topic.topicId,
+    topic: question.topic,
+    kind: "mcq",
+    paper: { paper: meta.paper, name: paperName(meta.paper) },
+    year: meta.year,
+    session: { id: meta.sessionId, label: meta.sessionLabel },
+    source: { kind: "mcq-bank", paperId: meta.id, identifier: meta.identifier, number: question.number },
+    difficulty: null,
+    calculator: meta.calculator,
+    intro: [],
+    parts: [
+      {
+        id: "q",
+        label: "",
+        stem: question.stem as readonly ContentBlock[],
+        marks: question.marks,
+        response: "choice",
+        options: question.options,
+        optionLayout: question.optionLayout,
+        ...(question.optionHead ? { optionHead: question.optionHead } : {}),
+      },
+    ],
+    marking: "auto",
+    editorial: SYNTHETIC,
+  };
+}
+
+/**
+ * A topic's questions: the written sample questions (self-marked against a mark scheme), then up to
+ * MCQ_PER_TOPIC multiple-choice questions from the 1B.3 bank (marked by their key), newest paper
+ * first. Runs on the server (build or request); the result is plain data.
+ */
+export async function topicQuestionSet(subject: Subject, syllabusVersion: string, topicId: string): Promise<TopicQuestionSet> {
+  const key = keyOf(subject.boardSlug, subject.qualificationSlug, subject.slug);
+  const content = CONTENT[key];
+  const written = content?.questions.filter((q) => q.topicId === topicId) ?? [];
+  // Interactive sets exist only for the sample topics with written questions; elsewhere the topic
+  // keeps its free multiple-choice practice and says it has no interactive questions yet.
+  if (!written.length) return { questions: [], stimuli: [] };
+  const stimulusIds = new Set(written.map((q) => q.stimulusId).filter(Boolean));
+  const stimuli = content?.stimuli.filter((s) => stimulusIds.has(s.id)) ?? [];
+
+  const papers = mcqPapersForSubject(subject);
+  const mcq: TopicQuestion[] = [];
+  if (papers.length) {
+    // Papers share question templates, so take extra candidates and keep one of each wording.
+    const ids = await topicQuestionIds(
+      papers.map((paper) => paper.id),
+      topicId,
+      null,
+      MCQ_PER_TOPIC * 4,
+    );
+    const set = await loadQuestionSet(ids);
+    const metaById = new Map(papers.map((paper) => [paper.id, paper] as const));
+    const seen = new Set<string>();
+    for (const question of set.questions) {
+      const meta = metaById.get(question.paperId);
+      const wording = blocksText(question.stem as readonly ContentBlock[]);
+      if (!meta || seen.has(wording)) continue;
+      seen.add(wording);
+      mcq.push(fromMcq(question, meta, syllabusVersion));
+      if (mcq.length === MCQ_PER_TOPIC) break;
+    }
+  }
+  return { questions: [...written, ...mcq], stimuli };
+}

@@ -131,6 +131,17 @@ export interface SubjectResources {
   readonly crashCourse: { readonly href: string; readonly title: string } | null;
 }
 
+/**
+ * What one topic has beyond its subject's resources (Phase 1B.4): where its flashcards and its
+ * interactive questions open, or null when the prototype has none for it.
+ */
+export interface TopicHas {
+  readonly flashcards: string | null;
+  readonly questions: string | null;
+}
+
+const NOTHING: TopicHas = { flashcards: null, questions: null };
+
 function planned(def: TopicResourceDef): string | null {
   const built = FEATURE_RULES[def.feature].built;
   return def.topicPhase ?? (built === true ? null : built.phase);
@@ -140,7 +151,12 @@ function planned(def: TopicResourceDef): string | null {
  * The resources of one topic (and subtopic), each with what it opens today: an existing page, the
  * phase it is planned for (with something related that exists), or why this subject has none.
  */
-export function topicResources(have: SubjectResources, topic: SyllabusTopic, subtopic: SyllabusSubtopic | null): TopicResource[] {
+export function topicResources(
+  have: SubjectResources,
+  topic: SyllabusTopic,
+  subtopic: SyllabusSubtopic | null,
+  topicHas: TopicHas = NOTHING,
+): TopicResource[] {
   const { board, qualification, subject } = have;
   return TOPIC_RESOURCES.map((def): TopicResource => {
     const phase = planned(def);
@@ -161,16 +177,33 @@ export function topicResources(have: SubjectResources, topic: SyllabusTopic, sub
           ? { state: "planned", phase: phase ?? "1B.6", related: { label: `Open ${have.crashCourse.title}`, href: have.crashCourse.href } }
           : { state: "none", reason: "No crash course for this subject yet." };
         break;
+      case "flashcards":
+        status = topicHas.flashcards
+          ? { state: "available", href: topicHas.flashcards }
+          : phase
+            ? { state: "planned", phase }
+            : { state: "none", reason: "No flashcards for this topic in the prototype yet." };
+        break;
       case "topical-questions":
       case "mark-schemes":
       case "worked-answers":
-        status = {
-          state: "planned",
-          phase: phase ?? "1B.4",
-          ...(have.topicalPapers && def.kind === "topical-questions"
-            ? { related: { label: "Topical past papers (free, available now)", href: routes.topic(board, qualification, subject, topic.slug) } }
-            : {}),
-        };
+        status = topicHas.questions
+          ? { state: "available", href: topicHas.questions }
+          : phase
+            ? {
+                state: "planned",
+                phase,
+                ...(have.topicalPapers && def.kind === "topical-questions"
+                  ? { related: { label: "Topical past papers (free, available now)", href: routes.topic(board, qualification, subject, topic.slug) } }
+                  : {}),
+              }
+            : {
+                state: "none",
+                reason:
+                  def.kind === "topical-questions"
+                    ? "No interactive questions for this topic in the prototype yet. Topical past papers are free."
+                    : "Comes with the topic's interactive questions, which this topic doesn't have yet.",
+              };
         break;
       case "mcq-practice":
         status = have.mcq

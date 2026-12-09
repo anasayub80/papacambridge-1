@@ -36,6 +36,8 @@ export interface QuestionLinks {
   readonly topicName: string | null;
   readonly notesHref: string | null;
   readonly practiseHref: string | null;
+  /** The topic's flashcards (Phase 1B.4), where it has a sample deck. */
+  readonly flashcardsHref?: string | null;
 }
 
 export interface QuestionCardProps {
@@ -261,7 +263,8 @@ export const QuestionCard = memo(QuestionCardBase, sameCard);
 
 /* ---------- Options ---------- */
 
-function Options({
+/** Answer options (exported for topical multiple-choice parts, Phase 1B.4). */
+export function Options({
   question,
   headingId,
   selected,
@@ -273,7 +276,7 @@ function Options({
   onSelect,
   onStrike,
 }: {
-  question: McqQuestion;
+  question: Pick<McqQuestion, "options" | "optionLayout" | "optionHead">;
   headingId: string;
   selected: string | null;
   correct: string | null;
@@ -520,16 +523,21 @@ function LearningLinks({ links, review }: { links: QuestionLinks; review: boolea
         </Link>
       </li>,
     );
-  // Planned learning links appear only after submission, never as prompts during a paper.
+  // Flashcards and planned learning links appear only after submission, never as prompts during a paper.
+  if (review && links.flashcardsHref)
+    items.push(
+      <li key="cards">
+        <Link href={links.flashcardsHref} className="mqll__link">
+          <Layers width={16} height={16} strokeWidth={2} aria-hidden="true" />
+          Flashcards{links.topicName ? `: ${links.topicName}` : ""}
+        </Link>
+      </li>,
+    );
   if (review) {
     items.push(
       <li key="video" className="mqll__planned">
         <PlayCircle width={16} height={16} strokeWidth={2} aria-hidden="true" />
         Solution video <span className="tag tag--navy">Pro</span> <span className="tag">Planned · 1B.6</span>
-      </li>,
-      <li key="cards" className="mqll__planned">
-        <Layers width={16} height={16} strokeWidth={2} aria-hidden="true" />
-        Flashcards <span className="tag">Planned</span>
       </li>,
       <li key="assistant" className="mqll__planned">
         <MessageSquare width={16} height={16} strokeWidth={2} aria-hidden="true" />
@@ -545,7 +553,8 @@ function LearningLinks({ links, review }: { links: QuestionLinks; review: boolea
 
 type PadTool = "pen" | "eraser";
 
-function RoughWork({
+/** Typed and handwritten rough work (exported for topical questions, Phase 1B.4). */
+export function RoughWork({
   questionId,
   label,
   open,

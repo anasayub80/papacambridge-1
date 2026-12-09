@@ -121,41 +121,7 @@
   .mq-sheet__in { position: absolute; top: 0; left: 0; width: 360px; transform: scale(var(--mq-scale, 1)); transform-origin: 0 0; --scale-factor: 1; }
   .mq-sheet__content { padding: 4px 2px 6px; font-size: 17px; line-height: 26px; color: var(--text); overflow-wrap: break-word; }
   .mqw[data-annotate] .mq-sheet__content { user-select: none; }
-  .mqc-p + .mqc-p, .mqc-p + .mqc-math, .mqc-math + .mqc-p, .mqc-fig + .mqc-p, .mqc-p + .mqc-fig, .mqc-table + .mqc-p, .mqc-p + .mqc-table, .mqc-list + .mqc-p, .mqc-p + .mqc-list { margin-top: 10px; }
-  .mqc-math { text-align: center; font-size: 18px; }
-  .mqc-list { padding-left: 24px; list-style: decimal; }
-  .mqc-list li + li { margin-top: 4px; }
-  .mqc-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 22px; font-variant-numeric: tabular-nums; }
-  .mqc-table caption { margin-bottom: 4px; font-size: 14px; color: var(--text-2); text-align: left; }
-  .mqc-table th, .mqc-table td { padding: 5px 8px; border: 1px solid var(--control-line); text-align: center; }
-  .mqc-table th { font-weight: 600; background: var(--gray-50); }
-  .mqc-fig { margin: 8px auto 0; }
-  .mqc-fig figcaption { margin-top: 4px; font-size: 13px; color: var(--muted); text-align: center; }
-  .mqm-v { font-style: italic; }
-  .mqm-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; font-size: .9em; line-height: 1.15; }
-  .mqm-frac__n { padding: 0 3px 1px; border-bottom: 1px solid currentColor; }
-  .mqm-frac__d { padding: 1px 3px 0; }
-  .mqm-sqrt__in { padding: 0 2px; border-top: 1px solid currentColor; }
-  .mqm sup, .mqc-math sup, .mqo sup { font-size: .7em; line-height: 0; vertical-align: .45em; }
-  .mqm sub, .mqc-math sub, .mqo sub { font-size: .7em; line-height: 0; vertical-align: -.25em; }
-
-  /* Figures: drawn in the text colour, so they follow the theme without changing meaning. */
-  .mqf { display: block; width: 100%; height: auto; overflow: visible; color: var(--text); font-family: inherit; }
-  .mqf text { fill: currentColor; }
-  .mqf-grid { stroke: var(--line); stroke-width: .6; }
-  .mqf-axis { fill: none; stroke: currentColor; stroke-width: 1.4; }
-  .mqf-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-  .mqf-wire { stroke: currentColor; stroke-width: 1.6; fill: none; }
-  .mqf-thick { stroke-width: 4; }
-  .mqf-part { fill: var(--card); stroke: currentColor; stroke-width: 1.6; }
-  .mqf-thin { stroke-width: 1; }
-  .mqf-fill { fill: var(--gray-50); }
-  .mqf-fill-strong { fill: var(--gray-100); }
-  .mqf-hatch { fill: var(--gray-100); }
-  .mqf-lead { stroke: currentColor; stroke-width: 1; }
-  .mqf-ground { stroke: currentColor; stroke-width: 1.2; stroke-dasharray: 4 3; }
-  .mqf-head { fill: currentColor; }
-  .mqf--sketch { max-width: 180px; margin: 0 auto; }
+  /* Content blocks, maths and figures: shared with topic learning, in app/content.css. */
 
   /* Ink on the sheets uses the light-on-dark set in the dark theme, as on dark reader pages. */
   [data-theme="dark"] :is(.mq-sheet, .mq-pad) {

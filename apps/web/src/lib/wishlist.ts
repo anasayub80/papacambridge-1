@@ -7,9 +7,14 @@ import { createTabStore, isSitePath, parseList, useTabStore } from "./tab-store"
  * papers are not saved here: the reader has its own tools, and one bookmarks system is enough.
  * Phase 1B.3 adds multiple-choice questions to the same list (kind "question", with their owner),
  * so My Library shows them beside packs and courses instead of a second bookmarks system.
+ * Phase 1B.4 adds topic learning items the same way: revision notes, written topical questions and
+ * flashcards (kinds "note", "topic-question", "flashcard", each with its owner and content id).
  */
 
-export type SavedKind = "product" | "course" | "question";
+export type LearningSavedKind = "note" | "topic-question" | "flashcard";
+export type SavedKind = "product" | "course" | "question" | LearningSavedKind;
+
+export const isLearningKind = (kind: SavedKind): kind is LearningSavedKind => kind === "note" || kind === "topic-question" || kind === "flashcard";
 
 export interface SavedItem {
   readonly id: string;
@@ -31,6 +36,8 @@ export interface SavedItem {
   readonly questionId?: string;
   readonly subjectKey?: string;
   readonly topicId?: string;
+  /** Learning items only: the note, question or card id. */
+  readonly itemId?: string;
 }
 
 export const WISHLIST_STORAGE_KEY = "pc_wishlist_v1";
@@ -44,8 +51,9 @@ function isSaved(value: unknown): value is SavedItem {
   const item = value as Record<string, unknown>;
   return (
     short(item.id) &&
-    (item.kind === "product" || item.kind === "course" || item.kind === "question") &&
+    (item.kind === "product" || item.kind === "course" || item.kind === "question" || item.kind === "note" || item.kind === "topic-question" || item.kind === "flashcard") &&
     (item.kind !== "question" || (short(item.owner, 40) && short(item.questionId) && short(item.subjectKey, 120) && short(item.topicId, 120))) &&
+    (!isLearningKind(item.kind as SavedKind) || (short(item.owner, 60) && short(item.itemId) && short(item.subjectKey, 120) && short(item.topicId, 120))) &&
     short(item.title) &&
     short(item.board, 40) &&
     short(item.boardCode, 20) &&
@@ -64,10 +72,10 @@ export const wishlistStore = createTabStore<SavedItem[]>(WISHLIST_STORAGE_KEY, p
   items.length ? JSON.stringify(items) : null,
 );
 
-/** Saved study packs and courses (questions have their own list: `useSavedQuestions`). */
+/** Saved study packs and courses (questions and learning items have their own lists). */
 export function useWishlist(): readonly SavedItem[] {
   const all = useTabStore(wishlistStore, parseWishlist);
-  return useMemo(() => all.filter((item) => item.kind !== "question"), [all]);
+  return useMemo(() => all.filter((item) => item.kind === "product" || item.kind === "course"), [all]);
 }
 
 /** Every saved entry, questions included (for the MCQ saved-question helpers). */

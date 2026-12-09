@@ -21,6 +21,7 @@ import {
   CirclePlay,
   FileText,
   FlaskConical,
+  Layers,
   ListChecks,
   NotebookText,
   Package,
@@ -37,6 +38,7 @@ export const ACTIVITY_ICONS: Readonly<Record<ActivityKind, LucideIcon>> = {
   lesson: CirclePlay,
   topical: BookMarked,
   pack: Package,
+  flashcards: Layers,
 };
 
 /* ---------- Page header ---------- */

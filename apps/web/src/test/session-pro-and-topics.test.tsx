@@ -12,6 +12,7 @@ import { BOARD_SLUGS } from "@/data/boards";
 import { PRO_SAMPLE_AMOUNTS } from "@/data/commerce";
 import { getQualifications, getSubject, getSubjects } from "@/data/curriculum";
 import { FEATURE_RULES, PRO_BENEFIT_IDS, PRO_BENEFITS, toolBadges } from "@/data/learner-access";
+import { topicLearningSummary } from "@/data/learning/registry";
 import { resolveSubject, SAMPLE_STUDENT_SUBJECTS, sampleTopicProgress, subjectLabel } from "@/data/learner";
 import { COMPARISON } from "@/data/pro";
 import {
@@ -323,8 +324,10 @@ describe("syllabus topics", () => {
     expect(resources["topical-papers"]).toMatchObject({ state: "available" });
     expect((resources["topical-papers"] as { href: string }).href).toMatch(/^\/boards\/caie\/igcse\/mathematics-0580\/topical-papers\/geometry\?sub=Angles$/);
     expect(resources["topic-video"]).toEqual({ state: "planned", phase: "1B.6" });
-    expect(resources["topical-questions"]).toMatchObject({ state: "planned", phase: "1B.4", related: { label: "Topical past papers (free, available now)" } });
-    expect(resources["mark-schemes"]).toEqual({ state: "planned", phase: "1B.4" });
+    // Built in 1B.4 for the sample topics; Maths has none, so these say so instead of "planned".
+    expect(resources["topical-questions"]).toMatchObject({ state: "none", reason: expect.stringMatching(/Topical past papers are free/) });
+    expect(resources["mark-schemes"]).toMatchObject({ state: "none" });
+    expect(resources.flashcards).toMatchObject({ state: "none" });
     expect(resources["mcq-practice"]).toEqual({ state: "none", reason: "No multiple-choice papers are prepared for this subject yet." });
 
     const physicsTopic = syllabusFor(physics).topics[0]!;
@@ -467,17 +470,31 @@ describe("topic workspace", () => {
 
   it("lists the questions view with free topical papers, Pro interactive questions and free MCQ practice", async () => {
     nav.search = new URLSearchParams("view=questions");
-    renderPortal(await topicPage({ ...PHYSICS, topic: syllabusFor(getSubject("caie", "igcse", "physics-0625")!).topics[0]!.slug }), "/learn/subjects/caie/igcse/physics-0625/topics/x");
+    const topics = syllabusFor(getSubject("caie", "igcse", "physics-0625")!).topics;
+    // A topic without sample questions: the row says so and points to the free topical papers.
+    const bare = topics.find((topic) => !topicLearningSummary("caie/igcse/physics-0625", topic.id).written)!;
+    const { unmount } = renderPortal(await topicPage({ ...PHYSICS, topic: bare.slug }), "/learn/subjects/caie/igcse/physics-0625/topics/x");
     const panel = await screen.findByRole("region", { name: /^Questions/ });
-    const row = (label: string) => within(panel).getByText(label, { selector: ".ltres__label" }).closest("li")!;
-    expect(within(row("Topical past papers")).getByRole("link", { name: /Open/ })).toHaveAttribute("href", expect.stringMatching(/^\/boards\/caie\/igcse\/physics-0625\/topical-papers\//));
-    expect(row("Topical past papers")).toHaveTextContent("Free");
-    expect(row("Interactive topical questions")).toHaveTextContent("Planned · 1B.4");
-    expect(row("Interactive topical questions")).toHaveTextContent("Pro");
-    expect(within(row("Interactive topical questions")).getByRole("link", { name: "Topical past papers (free, available now)" })).toBeInTheDocument();
-    expect(within(row("MCQ topical practice")).getByRole("link", { name: /Open/ })).toHaveAttribute("href", expect.stringMatching(/^\/mcq\/caie\/igcse\/physics-0625\/practice\?set=topic&topic=/));
-    expect(row("MCQ topical practice")).toHaveTextContent("Free");
-    expect(row("MCQ topical practice")).not.toHaveTextContent(/\bPro\b/);
+    const row = (scope: HTMLElement, label: string) => within(scope).getByText(label, { selector: ".ltres__label" }).closest("li")!;
+    expect(within(row(panel, "Topical past papers")).getByRole("link", { name: /Open/ })).toHaveAttribute("href", expect.stringMatching(/^\/boards\/caie\/igcse\/physics-0625\/topical-papers\//));
+    expect(row(panel, "Topical past papers")).toHaveTextContent("Free");
+    expect(row(panel, "Interactive topical questions")).toHaveTextContent("No interactive questions for this topic in the prototype yet");
+    expect(row(panel, "Interactive topical questions")).not.toHaveTextContent("Planned");
+    expect(within(row(panel, "MCQ topical practice")).getByRole("link", { name: /Open/ })).toHaveAttribute("href", expect.stringMatching(/^\/mcq\/caie\/igcse\/physics-0625\/practice\?set=topic&topic=/));
+    expect(row(panel, "MCQ topical practice")).toHaveTextContent("Free");
+    expect(row(panel, "MCQ topical practice")).not.toHaveTextContent(/\bPro\b/);
+    unmount();
+
+    // A topic with sample questions lists them; a Free student explores Pro instead of answering.
+    const rich = topics.find((topic) => topicLearningSummary("caie/igcse/physics-0625", topic.id).written)!;
+    renderPortal(await topicPage({ ...PHYSICS, topic: rich.slug }), `/learn/subjects/caie/igcse/physics-0625/topics/${rich.slug}`);
+    const list = await screen.findByRole("region", { name: /^Interactive questions/ });
+    // The question list is loaded lazily (only topics with questions pay for it).
+    expect(await within(list).findByText(/\d+ questions · \d+ marks/)).toBeInTheDocument();
+    expect(within(list).getByRole("link", { name: "Explore Pro" })).toHaveAttribute("href", expect.stringMatching(/^\/pro\?from=/));
+    expect(within(list).queryByRole("link", { name: /^Practise/ })).toBeNull();
+    expect(row(list, "Topical past papers")).toHaveTextContent("Free");
+    expect(row(list, "MCQ topical practice")).toHaveTextContent("Free");
   });
 
   it("opens and closes subtopic lists, and offers the topic list as a drawer", async () => {

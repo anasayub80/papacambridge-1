@@ -21,12 +21,16 @@ import { useMcqOwner, useOwnerAttempts } from "@/lib/mcq/attempt-store";
 import { routes } from "@/lib/routes";
 import { solveHref } from "@/components/mcq/hub-sections";
 import { useWishlist } from "@/lib/wishlist";
+import { useLearningActivity } from "@/lib/learning/activity";
+import { useSavedLearning } from "@/lib/learning/saved";
+import { useSavedQuestions } from "@/lib/mcq/saved";
 import {
   ArrowRight,
   BookMarked,
   CircleCheck,
   Clapperboard,
   FileText,
+  Layers,
   ListChecks,
   NotebookText,
   Plus,
@@ -182,6 +186,24 @@ function UnfinishedMcq() {
   );
 }
 
+/** Real unfinished topic learning in this tab (Phase 1B.4): notes, question sets and flashcard rounds. */
+function UnfinishedLearning() {
+  const { owner } = useMcqOwner();
+  const open = useLearningActivity(owner)
+    .filter((entry) => !entry.done)
+    .slice(0, 4);
+  if (!open.length) return null;
+  return (
+    <Section id="home-learning" title="Pick up where you left off" action={<Link className="lsec__link" href={routes.learnLibrary("recent")}>All topic learning</Link>}>
+      <ul className="lacts">
+        {open.map((entry) => (
+          <ActivityRow key={entry.item.id} item={entry.item} showWhen={false} />
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
 function FirstSession() {
   const { profile } = useLearner();
   const { current } = useMySubjects();
@@ -329,6 +351,7 @@ function QuickAccess() {
     { label: "Revision notes", sub: "Topic notes by subject", href: board ? routes.boardNotes(board) : routes.boards(), Icon: NotebookText },
     { label: "Topical questions", sub: "Past-paper questions by topic", href: board ? routes.boardTopical(board) : routes.boards(), Icon: BookMarked },
     { label: "Multiple-choice practice", sub: "Solve papers online and get marked", href: routes.mcq(), Icon: ListChecks },
+    { label: "Notes, flashcards and questions", sub: "Study a topic in your subjects", href: routes.learnSubjects(), Icon: Layers },
     { label: "Courses", sub: "Solving and crash courses", href: routes.courses(board ? { board } : {}), Icon: Clapperboard },
   ];
   return (
@@ -348,8 +371,8 @@ function QuickAccess() {
         ))}
       </ul>
       <p className="ltools__next">
-        <span className="ltools__next-k">Coming next</span> Flashcards and topic questions (1B.4), mock exams
-        and custom tests (1B.8). Not built yet, so there are no buttons for them.
+        <span className="ltools__next-k">Coming next</span> Mock exams and custom tests (1B.8). Not built yet, so
+        there are no buttons for them.
       </p>
     </Section>
   );
@@ -357,7 +380,9 @@ function QuickAccess() {
 
 function LibraryShortcuts() {
   const { activity } = useLearner();
-  const saved = useWishlist();
+  const { owner } = useMcqOwner();
+  // Everything My Library lists as saved: packs and courses, MCQs, notes, topical questions and cards.
+  const savedCount = useWishlist().length + useSavedQuestions(owner).length + useSavedLearning(owner).length;
   const owned = activity === "sample" ? SAMPLE_OWNED : [];
   return (
     <Section
@@ -390,8 +415,8 @@ function LibraryShortcuts() {
         </EmptyNote>
       )}
       <p className="lowned__saved">
-        {saved.length ? (
-          <Link href={routes.learnLibrary("saved")}>{plural(saved.length, "saved item")}</Link>
+        {savedCount ? (
+          <Link href={routes.learnLibrary("saved")}>{plural(savedCount, "saved item")}</Link>
         ) : (
           "No saved items yet."
         )}
@@ -485,6 +510,7 @@ export function HomeDashboard() {
         <div className="lhome__grid">
           <div className="lhome__main">
             <UnfinishedMcq />
+            <UnfinishedLearning />
             {sample ? <ContinueStudying /> : <FirstSession />}
             <MySubjects />
             {sample ? <RecentActivity /> : null}

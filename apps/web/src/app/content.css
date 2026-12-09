@@ -1,0 +1,96 @@
+/* ==========================================================================
+   Shared study content (Phase 1B.3, shared in 1B.4): paragraphs, tables, lists, maths and drawn
+   figures rendered from the typed content model (MCQ questions, revision notes, topical questions,
+   flashcards). Imported by every route that renders that content. Tokens only.
+   ========================================================================== */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mqc-p + .mqc-p, .mqc-p + .mqc-math, .mqc-math + .mqc-p, .mqc-fig + .mqc-p, .mqc-p + .mqc-fig, .mqc-table + .mqc-p, .mqc-p + .mqc-table, .mqc-list + .mqc-p, .mqc-p + .mqc-list { margin-top: 10px; }
+  .mqc-math { text-align: center; font-size: 18px; }
+  .mqc-list { padding-left: 24px; list-style: decimal; }
+  .mqc-list li + li { margin-top: 4px; }
+  .mqc-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 22px; font-variant-numeric: tabular-nums; }
+  .mqc-table caption { margin-bottom: 4px; font-size: 14px; color: var(--text-2); text-align: left; }
+  .mqc-table th, .mqc-table td { padding: 5px 8px; border: 1px solid var(--control-line); text-align: center; }
+  .mqc-table th { font-weight: 600; background: var(--gray-50); }
+  .mqc-fig { margin: 8px auto 0; }
+  .mqc-fig figcaption { margin-top: 4px; font-size: 13px; color: var(--muted); text-align: center; }
+  .mqm-v { font-style: italic; }
+  .mqm-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; font-size: .9em; line-height: 1.15; }
+  .mqm-frac__n { padding: 0 3px 1px; border-bottom: 1px solid currentColor; }
+  .mqm-frac__d { padding: 1px 3px 0; }
+  .mqm-sqrt__in { padding: 0 2px; border-top: 1px solid currentColor; }
+  .mqm sup, .mqc-math sup, .mqo sup { font-size: .7em; line-height: 0; vertical-align: .45em; }
+  .mqm sub, .mqc-math sub, .mqo sub { font-size: .7em; line-height: 0; vertical-align: -.25em; }
+
+  /* Figures: drawn in the text colour, so they follow the theme without changing meaning. */
+  .mqf { display: block; width: 100%; height: auto; overflow: visible; color: var(--text); font-family: inherit; }
+  .mqf text { fill: currentColor; }
+  .mqf-grid { stroke: var(--line); stroke-width: .6; }
+  .mqf-axis { fill: none; stroke: currentColor; stroke-width: 1.4; }
+  .mqf-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .mqf-wire { stroke: currentColor; stroke-width: 1.6; fill: none; }
+  .mqf-thick { stroke-width: 4; }
+  .mqf-part { fill: var(--card); stroke: currentColor; stroke-width: 1.6; }
+  .mqf-thin { stroke-width: 1; }
+  .mqf-fill { fill: var(--gray-50); }
+  .mqf-fill-strong { fill: var(--gray-100); }
+  .mqf-hatch { fill: var(--gray-100); }
+  .mqf-lead { stroke: currentColor; stroke-width: 1; }
+  .mqf-ground { stroke: currentColor; stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .mqf-head { fill: currentColor; }
+  .mqf--sketch { max-width: 180px; margin: 0 auto; }
+
+  /* ---------- Topic learning blocks (Phase 1B.4): notes, questions, schemes, flashcards ---------- */
+  .lc-blocks { display: flex; flex-direction: column; gap: 14px; min-width: 0; font-size: 16px; line-height: 26px; color: var(--text); overflow-wrap: break-word; }
+  .lc-run { min-width: 0; }
+  .lc-run .mqc-table { width: auto; min-width: min(100%, 360px); max-width: 100%; }
+  .lc-run:has(.mqc-table) { overflow-x: auto; }
+  .lc-ul { display: grid; gap: 6px; padding-left: 22px; list-style: disc; }
+  .lc-ul li::marker { color: var(--muted); }
+  .lc-def { padding-left: 14px; border-left: 2px solid var(--accent-line); }
+  .lc-def__term { font-style: normal; font-weight: 600; color: var(--text); }
+  .lc-def__sep { color: var(--muted); }
+  .lc-callout { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--gray-50); }
+  .lc-callout .lc-blocks { gap: 8px; font-size: 15px; line-height: 24px; }
+  .lc-callout__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text); }
+  .lc-callout__head svg { flex: none; color: var(--muted); }
+  .lc-callout__kind { color: var(--muted); font-weight: 500; }
+  .lc-callout[data-kind="key"] { border-color: var(--accent-line); background: var(--accent-tint); }
+  .lc-callout[data-kind="key"] .lc-callout__head svg { color: var(--accent-text); }
+  .lc-callout[data-kind="mistake"] { border-color: var(--amber-tint); background: var(--amber-tint); }
+  .lc-callout[data-kind="mistake"] .lc-callout__head svg { color: var(--amber); }
+  .lc-callout[data-kind="tip"] .lc-callout__head svg { color: var(--green); }
+  .lc-worked { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+  .lc-worked__title { display: flex; flex-direction: column; gap: 2px; font-size: 16px; line-height: 24px; font-weight: 600; }
+  .lc-worked__eyebrow { color: var(--muted); font-size: 12px; line-height: 18px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; }
+  .lc-worked__problem { color: var(--text-2); }
+  .lc-worked__steps { display: grid; gap: 10px; padding-left: 22px; list-style: decimal; }
+  .lc-worked__steps li::marker { color: var(--muted); font-weight: 600; }
+  .lc-worked__label { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-2); }
+  .lc-worked__line { margin-top: 2px; padding: 2px 0; font-size: 17px; line-height: 28px; overflow-x: auto; overflow-y: hidden; }
+  .lc-worked__line sup, .lc-worked__line sub { font-size: .7em; line-height: 0; }
+  .lc-worked__answer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding-top: 10px; border-top: 1px solid var(--line-2); }
+  .lc-worked__answer-label { color: var(--green); font-size: 13px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; }
+  .lc-image { margin: 0; }
+  .lc-image img { display: block; max-width: 100%; height: auto; border-radius: 12px; }
+  .lc-image figcaption { margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 18px; }
+  .lc-blocks .mqc-fig { max-width: 420px; }
+  .lc-blocks .mqc-math { padding: 4px 0; font-size: 19px; line-height: 32px; overflow-x: auto; overflow-y: hidden; }
+
+  /* ---------- Revision note article ---------- */
+  .lnote { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
+  .lnote__intro { display: flex; flex-direction: column; gap: 16px; }
+  .lnote__lede { font-size: 18px; line-height: 28px; color: var(--text-2); }
+  .lnote__aims { padding: 16px 18px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--card); }
+  .lnote__aims-h { margin-bottom: 8px; color: var(--muted); font-size: 12px; line-height: 18px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; }
+  .lnote__aims ul, .lnote__points { display: grid; gap: 6px; padding-left: 22px; list-style: disc; font-size: 15px; line-height: 24px; }
+  .lnote__h { flex-wrap: wrap; row-gap: 2px; }
+  .lnote__h:focus { outline: none; }
+  .lnote__h:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 6px; }
+  .lnote__h-text { min-width: 0; }
+  .lnote__mins { margin-left: auto; color: var(--muted); font-size: 13px; line-height: 20px; font-weight: 500; white-space: nowrap; }
+  .lnote__prov { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; color: var(--muted); font-size: 13px; line-height: 20px; }
+}

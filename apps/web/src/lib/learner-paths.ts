@@ -6,11 +6,16 @@ export function isLearnerPath(pathname: string | null): boolean {
   return path === LEARNER_ROOT || path.startsWith(`${LEARNER_ROOT}/`);
 }
 
-/** Learner pages inside the application shell (which renders its own `<main>`); onboarding is not. */
+/** Full-window study screens (Phase 1B.4): topical practice and flashcards, outside the shell. */
+export function isLearnerStudyPath(pathname: string | null): boolean {
+  return /^\/learn\/subjects\/[^/]+\/[^/]+\/[^/]+\/topics\/[^/]+\/(practice|flashcards)\/?$/.test(pathname ?? "");
+}
+
+/** Learner pages inside the application shell (which renders its own `<main>`); onboarding and study screens are not. */
 export function isLearnerShellPath(pathname: string | null): boolean {
   const path = pathname ?? "";
   const welcome = `${LEARNER_ROOT}/welcome`;
-  return isLearnerPath(path) && path !== welcome && !path.startsWith(`${welcome}/`);
+  return isLearnerPath(path) && path !== welcome && !path.startsWith(`${welcome}/`) && !isLearnerStudyPath(path);
 }
 
 /* ---------- Sidebar rail preference (read by a pre-paint script, so it cannot live in a client module) ---------- */

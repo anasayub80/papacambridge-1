@@ -3,6 +3,8 @@ import { TopicWorkspace } from "@/components/learner/topic-workspace";
 import { isBoardSlug } from "@/data/boards";
 import { getQualification, getSubject } from "@/data/curriculum";
 import { resolveSubject, SAMPLE_STUDENT_SUBJECTS, subjectKey, subjectLabel } from "@/data/learner";
+import { deckFor, noteFor, topicQuestionSet } from "@/data/learning/registry";
+import { summariseDeck, summariseQuestion, type TopicLearningData } from "@/data/learning/summary";
 import { subjectResources, syllabusFor } from "@/data/syllabus";
 import { findTopic } from "@/data/topic-resources";
 import type { Metadata } from "next";
@@ -50,12 +52,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /**
  * Topic workspace (Phase 1B.2): the server resolves the subject, its topic tree and what each
  * resource can open today; the client reads the view and subtopic from the URL and adds the
- * sample progress and Pro labels.
+ * sample progress and Pro labels. Phase 1B.4 adds the topic's note, flashcard deck summary and
+ * question summaries (plain data; mark schemes are loaded only when an answer is reviewed).
  */
 export default async function LearnerTopicPage({ params }: Props) {
   const { board, qualification, subject, topic } = await params;
   const found = resolve(board, qualification, subject, topic);
   if (!found) notFound();
+  const deck = deckFor(found.key, found.topic.id);
+  const set = await topicQuestionSet(found.subject, found.syllabus.id, found.topic.id);
+  const learning: TopicLearningData = {
+    note: noteFor(found.key, found.topic.id),
+    deck: deck ? summariseDeck(deck) : null,
+    questions: set.questions.map((question) => summariseQuestion(question, set.stimuli)),
+  };
   return (
     <Suspense fallback={<ContentSkeleton label="Loading the topic" />}>
       <TopicWorkspace
@@ -63,6 +73,7 @@ export default async function LearnerTopicPage({ params }: Props) {
         syllabus={found.syllabus}
         topicSlug={found.topic.slug}
         have={subjectResources(found.board, found.qualification, found.subject)}
+        learning={learning}
       />
     </Suspense>
   );

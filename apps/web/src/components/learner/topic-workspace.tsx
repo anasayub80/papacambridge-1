@@ -14,15 +14,26 @@ import {
   type TopicResource,
   type TopicView,
 } from "@/data/topic-resources";
+import type { TopicLearningData } from "@/data/learning/summary";
+import { readSections } from "@/lib/learning/notes";
+import { noteRecords, useOwnedRecords } from "@/lib/learning/records";
+import { useMcqOwner } from "@/lib/mcq/attempt-store";
 import { routes } from "@/lib/routes";
+import { useHydrated } from "@/lib/tab-store";
 import { ModalDialog } from "@papacambridge/ui";
 import { ArrowLeft, ArrowRight, ChevronDown, CirclePlay, ListChecks, ListTree, NotebookText, X, type LucideIcon } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useLearner } from "./learner-context";
 import { Meter, SampleFootnote } from "./parts";
 import { progressText, useTopicProgress } from "./topic-overview";
+
+// Loaded only for topics that have a written note, a deck or questions (rendered on the server too).
+const NoteReader = dynamic(() => import("@/components/learning/notes/note-reader").then((module) => module.NoteReader));
+const DeckEntry = dynamic(() => import("@/components/learning/flashcards/deck-entry").then((module) => module.DeckEntry));
+const QuestionList = dynamic(() => import("@/components/learning/questions/question-list").then((module) => module.QuestionList));
 
 const VIEW_LABELS: Readonly<Record<TopicView, { label: string; Icon: LucideIcon; heading: string }>> = {
   notes: { label: "Notes", Icon: NotebookText, heading: "Notes and flashcards" },
@@ -38,6 +49,8 @@ export interface TopicWorkspaceProps {
   readonly topicSlug: string;
   /** What this subject has today, worked out on the server. */
   readonly have: SubjectResources;
+  /** This topic's note, flashcard deck and question list (Phase 1B.4), when the prototype has them. */
+  readonly learning: TopicLearningData;
 }
 
 type Href = (topic: SyllabusTopic, params?: { view?: TopicView; sub?: string | null }) => string;
@@ -158,13 +171,16 @@ function ResourceRow({ resource, access }: { resource: TopicResource; access: Re
  * subtopic and view live in the URL, so switching resources keeps the student's place. Built
  * resources open their existing pages; planned ones say which phase; nothing is locked.
  */
-export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have }: TopicWorkspaceProps) {
+export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning }: TopicWorkspaceProps) {
   const { accessState } = useLearner();
   const params = useSearchParams();
   const [drawer, setDrawer] = useState(false);
   const subject: LearnerSubject | null = resolveSubject(subjectKey);
   const topic = findTopic(syllabus, topicSlug);
   const progressOf = useTopicProgress(subject);
+  const { owner } = useMcqOwner();
+  const hydrated = useHydrated();
+  const noteRecord = useOwnedRecords(noteRecords, owner).find((item) => item.id === learning.note?.id) ?? null;
   if (!subject || !topic) return null;
 
   const viewParam = params.get("view");
@@ -176,9 +192,29 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have }: TopicW
       view: next.view && next.view !== "notes" ? next.view : null,
       sub: next.sub ?? null,
     });
-  const resources = topicResources(have, topic, sub).filter((resource) => resource.view === view);
-  const progress = progressOf(topic);
+  const { note, deck } = learning;
+  const flashcardsHref = (subSlug: string | null, only: "learning" | null = null) =>
+    routes.learnFlashcards(subject.board, subject.qualification.slug, subject.subject.slug, topic.slug, { sub: subSlug, only });
+  const topicHas = {
+    flashcards: deck ? flashcardsHref(sub?.slug ?? null) : null,
+    questions: learning.questions.length ? href(topic, { view: "questions", sub: sub?.slug }) : null,
+  };
+  const allResources = topicResources(have, topic, sub, topicHas);
+  const resources = allResources.filter((resource) => resource.view === view);
+  // A written note shows the student's own reading progress; other topics keep the sample figure.
+  const noteIdentity = note ? { sectionIds: note.sections.map((section) => section.id) } : null;
+  const readIds = new Set(noteIdentity && hydrated ? readSections(noteRecord, noteIdentity) : []);
+  const progress = note ? (note.sections.length ? readIds.size / note.sections.length : 0) : progressOf(topic);
   const doneSubs = sampleSubtopicsDone(progress, topic.subtopics.length);
+  const subDone = (subtopic: SyllabusSubtopic, index: number) => {
+    if (!note) return progress !== null && index < doneSubs;
+    const sections = note.sections.filter((section) => section.subtopicId === subtopic.id);
+    return sections.length > 0 && sections.every((section) => readIds.has(section.id));
+  };
+  const relatedTopics = (note?.related ?? []).flatMap((entry) => {
+    const other = findTopic(syllabus, entry.topicId);
+    return other ? [{ topic: other, why: entry.why }] : [];
+  });
   const { previous, next } = adjacentTopics(syllabus, topic);
   const ai = getBenefit("ai-study-tools");
   const context: AiTopicContext = {
@@ -235,7 +271,13 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have }: TopicW
                 <ListTree width={16} height={16} strokeWidth={2} aria-hidden="true" />
                 Topics
               </button>
-              {progress !== null ? (
+              {note ? (
+                <span className="ltw__progress">
+                  <Meter value={progress ?? 0} label={`${readIds.size} of ${note.sections.length} note sections read`} />
+                  {readIds.size} of {note.sections.length} note sections read
+                  {hydrated && noteRecord?.complete ? <span className="tag tag--green">Note complete</span> : null}
+                </span>
+              ) : progress !== null ? (
                 <span className="ltw__progress">
                   <Meter value={progress} label={`${Math.round(progress * 100)}% of ${topic.name} (sample)`} />
                   {progressText(progress, topic)}
@@ -276,7 +318,7 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have }: TopicW
                     className="ltw__chip"
                     href={href(topic, { view, sub: subtopic.slug })}
                     aria-current={sub?.id === subtopic.id ? "page" : undefined}
-                    data-done={progress !== null && index < doneSubs ? "" : undefined}
+                    data-done={subDone(subtopic, index) ? "" : undefined}
                   >
                     {subtopic.name}
                   </Link>
@@ -285,19 +327,104 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have }: TopicW
             </ul>
           </nav>
 
-          <section className="lsec ltw__panel" aria-labelledby="ltw-view-h">
-            <div className="lsec__head">
-              <h2 className="lsec__title" id="ltw-view-h">
-                {VIEW_LABELS[view].heading}
-                <span className="sr-only">: {where}</span>
-              </h2>
-            </div>
-            <ul className="ltres-list">
-              {resources.map((resource) => (
-                <ResourceRow key={resource.kind} resource={resource} access={accessState} />
-              ))}
-            </ul>
-          </section>
+          {view === "notes" && note ? (
+            <section className="lsec ltw__panel" aria-labelledby="ltw-view-h">
+              <div className="lsec__head">
+                <h2 className="lsec__title" id="ltw-view-h">
+                  Revision note
+                  <span className="sr-only">: {where}</span>
+                </h2>
+              </div>
+              {deck ? (
+                <DeckEntry
+                  deck={deck}
+                  subtopic={sub ? { id: sub.id, name: sub.name } : null}
+                  href={(only) => flashcardsHref(sub?.slug ?? null, only)}
+                  access={accessState}
+                />
+              ) : null}
+              <NoteReader
+                note={note}
+                topicNumber={topic.order}
+                topicName={topic.name}
+                subtopics={topic.subtopics}
+                sub={sub}
+                links={{
+                  here: href(topic, { view: "notes" }),
+                  whole: href(topic, { view: "notes" }),
+                  questions: (subSlug) => href(topic, { view: "questions", sub: subSlug }),
+                  flashcards: deck
+                    ? (subtopicId) => flashcardsHref(topic.subtopics.find((entry) => entry.id === subtopicId)?.slug ?? null)
+                    : null,
+                }}
+                cardsBySubtopic={deck?.bySubtopic ?? {}}
+                saveContext={{ boardCode: subject.boardCode, context: `${subject.qualification.name} · ${subjectLabel(subject.subject)}` }}
+              />
+              <div className="lnr__next">
+                <h3 className="lnr__next-h">Keep going with {topic.name}</h3>
+                <ul className="ltres-list">
+                  {allResources
+                    .filter((resource) => ["topical-questions", "mcq-practice", "topic-video"].includes(resource.kind))
+                    .map((resource) => (
+                      <ResourceRow key={resource.kind} resource={resource} access={accessState} />
+                    ))}
+                </ul>
+                {relatedTopics.length ? (
+                  <>
+                    <h3 className="lnr__next-h">Related notes</h3>
+                    <ul className="lnr__related">
+                      {relatedTopics.map(({ topic: other, why }) => (
+                        <li key={other.id}>
+                          <Link href={href(other, { view: "notes" })}>{other.name}</Link>
+                          <span>{why}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : null}
+              </div>
+            </section>
+          ) : view === "questions" && learning.questions.length ? (
+            <section className="lsec ltw__panel" aria-labelledby="ltw-view-h">
+              <div className="lsec__head">
+                <h2 className="lsec__title" id="ltw-view-h">
+                  Interactive questions
+                  <span className="sr-only">: {where}</span>
+                </h2>
+              </div>
+              <QuestionList
+                questions={learning.questions}
+                topicId={topic.id}
+                topicName={topic.name}
+                subtopics={topic.subtopics}
+                sub={sub}
+                access={accessState}
+                practiceHref={(practice) => routes.learnPractice(subject.board, subject.qualification.slug, subject.subject.slug, topic.slug, practice)}
+              />
+              <h3 className="lnr__next-h ltq__also">Also for {topic.name}</h3>
+              <ul className="ltres-list">
+                {resources
+                  .filter((resource) => resource.kind === "topical-papers" || resource.kind === "mcq-practice")
+                  .map((resource) => (
+                    <ResourceRow key={resource.kind} resource={resource} access={accessState} />
+                  ))}
+              </ul>
+            </section>
+          ) : (
+            <section className="lsec ltw__panel" aria-labelledby="ltw-view-h">
+              <div className="lsec__head">
+                <h2 className="lsec__title" id="ltw-view-h">
+                  {VIEW_LABELS[view].heading}
+                  <span className="sr-only">: {where}</span>
+                </h2>
+              </div>
+              <ul className="ltres-list">
+                {resources.map((resource) => (
+                  <ResourceRow key={resource.kind} resource={resource} access={accessState} />
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section className="lsec ltw__ctx" aria-labelledby="ltw-ctx-h">
             <div className="lsec__head">
@@ -352,8 +479,9 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have }: TopicW
           </nav>
 
           <SampleFootnote>
-            Prototype: a sample topic list, not an official syllabus. Progress is sample data, planned resources have no
-            content yet, and Free and Pro labels change with the sample Pro state; nothing is locked or unlocked.
+            Prototype: a sample topic list, not an official syllabus. Where a topic has a written sample note, progress is
+            your own reading, kept in this tab; elsewhere it is sample data. Notes, flashcards and questions are original
+            synthetic content. Free and Pro labels follow the sample Pro state; nothing is really granted or charged.
           </SampleFootnote>
         </div>
       </div>

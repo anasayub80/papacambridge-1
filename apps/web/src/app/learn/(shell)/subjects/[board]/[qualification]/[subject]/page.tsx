@@ -4,6 +4,7 @@ import { coursesForSubject } from "@/data/course-list";
 import { getBoardTerms, getQualification, getQualifications, getSubject, getSubjects } from "@/data/curriculum";
 import type { LearnerToolId } from "@/data/learner-access";
 import { subjectKey, subjectLabel } from "@/data/learner";
+import { topicLearningSummary } from "@/data/learning/registry";
 import { hasMcqContent } from "@/data/mcq/registry";
 import { hasPastPapers } from "@/data/past-papers";
 import { syllabusFor } from "@/data/syllabus";
@@ -51,6 +52,12 @@ export default async function LearnerSubjectPage({ params }: PageProps<"/learn/s
   const papers = hasPastPapers(subject);
   const key = subjectKey(board, qualification, subject.slug);
   const mcq = hasMcqContent(key);
+  const syllabus = syllabusFor(subject, key);
+  // Sample learning content (Phase 1B.4) exists for a few topics: the tools open the first of them.
+  const learning = syllabus.topics.map((topic) => ({ topic, has: topicLearningSummary(key, topic.id) }));
+  const deckTopic = learning.find((entry) => entry.has.deck)?.topic;
+  const questionTopic = learning.find((entry) => entry.has.written)?.topic;
+  const topicHref = (slug: string, view?: string) => routes.learnTopic(board, qualification, subject.slug, slug, { view });
   const tools: Partial<Record<LearnerToolId, ToolLink>> = {
     "revision-notes": hasRevisionNotes(subject)
       ? { href: routes.notes(board, qualification, subject.slug) }
@@ -59,9 +66,15 @@ export default async function LearnerSubjectPage({ params }: PageProps<"/learn/s
       ? { href: routes.pastPapers(board, qualification, subject.slug) }
       : { none: "No sample past papers for this subject yet" },
     "crash-courses": crash ? { href: routes.course(crash.slug) } : { none: "No crash course for this subject yet" },
-    "topic-questions": hasTopicalPapers(subject)
-      ? { related: { label: "Topical past papers (available now)", href: routes.topical(board, qualification, subject.slug) } }
-      : {},
+    flashcards: deckTopic ? { href: topicHref(deckTopic.slug) } : { none: "No flashcards for this subject in the prototype yet" },
+    "topic-questions": questionTopic
+      ? { href: topicHref(questionTopic.slug, "questions") }
+      : {
+          none: "No interactive questions for this subject in the prototype yet",
+          ...(hasTopicalPapers(subject)
+            ? { related: { label: "Topical past papers (available now)", href: routes.topical(board, qualification, subject.slug) } }
+            : {}),
+        },
     "mcq-solver": mcq
       ? { href: routes.mcqSubject(board, qualification, subject.slug) }
       : { none: "No multiple-choice papers prepared for this subject yet" },
@@ -75,7 +88,7 @@ export default async function LearnerSubjectPage({ params }: PageProps<"/learn/s
       codeTerm={getBoardTerms(board).codeTerm ?? "Code"}
       publicHref={routes.subject(board, qualification, subject.slug)}
       tools={tools}
-      syllabus={syllabusFor(subject, key)}
+      syllabus={syllabus}
     />
   );
 }
