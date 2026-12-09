@@ -97,6 +97,14 @@ export const routes = {
   learnWelcome: (next?: string | null) => withParams("/learn/welcome", { next }),
   learnSubjects: () => "/learn/subjects",
   learnSubject: (board: BoardSlug, qualification: string, subject: string) => `/learn/subjects/${board}/${qualification}/${subject}`,
+  /** A topic in the learner's subject workspace; `view` is notes, video or questions, `sub` a subtopic slug. */
+  learnTopic: (
+    board: BoardSlug,
+    qualification: string,
+    subject: string,
+    topic: string,
+    params: { view?: string | null; sub?: string | null } = {},
+  ) => withParams(`/learn/subjects/${board}/${qualification}/${subject}/topics/${topic}`, params),
   learnPlanner: () => "/learn/planner",
   learnProgress: () => "/learn/progress",
   learnLibrary: (section?: string) => (section ? `/learn/library#${section}` : "/learn/library"),

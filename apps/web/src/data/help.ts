@@ -132,25 +132,25 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
   {
     id: "pro",
     title: "PapaCambridge Pro",
-    summary: "Fixed-duration access with no automatic renewal.",
+    summary: "A one-time pass for your exam session, with no automatic renewal.",
     topic: "pro",
     items: [
       {
         id: "pro-renew",
         q: "Does Pro renew automatically?",
-        a: "No. Pro is a one-time purchase for a fixed period. It never renews and never charges you again on its own. Before it ends you can choose to buy another period.",
+        a: "No. Pro is a one-time purchase of an exam-session pass. It lasts until that session's date and never renews or charges you again on its own. You can choose another session if you want to.",
         link: { href: routes.pro(), label: "About Pro" },
       },
       {
         id: "pro-includes",
         q: "What does Pro include, and what does it cost?",
-        a: "What Pro includes, which boards it covers, its durations, prices and currency are not decided yet. The Pro page in this preview uses sample plans and amounts.",
+        a: "Four benefits: past-paper solving videos, notes and crash courses, AI study tools and topical past-paper questions. They are planned for later phases and not available yet. Which sessions are sold, which boards they cover, and their prices and currency are not decided. The Pro page in this preview uses sample sessions.",
         undecided: true,
       },
       {
         id: "pro-extend",
-        q: "Can I extend Pro before it ends?",
-        a: "Yes: extending adds a new period to your access. The exact rules for stacking periods and for refunds are not decided yet.",
+        q: "Can I extend Pro or buy another session?",
+        a: "Pro is never extended: each session pass ends on its own date, whenever you bought it. A later session gives access until that session's date. Whether you can buy one while a pass is still running, and how overlaps, upgrades and refunds work, is not decided yet.",
         undecided: true,
       },
     ],

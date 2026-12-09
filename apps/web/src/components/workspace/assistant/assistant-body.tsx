@@ -296,7 +296,7 @@ export default function AssistantBody({ context, variant, onClose, titleId }: As
         <FeatureInfoDialog
           open={info}
           onOpenChange={setInfo}
-          feature="assistant"
+          target={{ benefit: "ai-study-tools" }}
           from={from}
           closeLabel="Back to the paper"
           hideSample

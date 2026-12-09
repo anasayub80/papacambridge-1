@@ -5,14 +5,14 @@ import { ThemeArt } from "./theme-art";
  * lives outside home-bands.tsx: a server component cannot read plain values from a client module.
  */
 
-// Only confirmed Pro rules (docs/PRODUCT.md §2). Tools, boards, durations and price are undecided.
-export const PRO_BENEFITS = [
-  "One-time payment for a fixed access period",
-  "Your access end date is always visible",
-  "Nothing renews automatically; extend or buy again only if you choose",
+// Only confirmed Pro rules (docs/PRODUCT.md §2). Sessions, boards and prices are undecided.
+export const PRO_RULES = [
+  "One-time payment for an exam-session pass",
+  "Access until your session's date, which is always visible",
+  "Nothing renews automatically; choose another session only if you want to",
 ] as const;
 
-/** Pro artwork: the laptop illustration with a sample access card that shows the end date. */
+/** Pro artwork: the laptop illustration with a sample access card that shows the last day of access. */
 export function ProVisual() {
   return (
     <figure className="pro-art">
@@ -23,14 +23,14 @@ export function ProVisual() {
             <span className="tag tag--navy">Pro access</span>
             <span className="tag tag--amber">Sample</span>
           </span>
-          <b>Access until 14 June</b>
-          <span>Fixed period · No automatic renewal</span>
+          <b>Access until 30 June 2027</b>
+          <span>June 2027 session · No automatic renewal</span>
           <span className="pro-art__meter">
             <i />
           </span>
         </div>
       </div>
-      <figcaption>Sample preview: the access end date stays in view.</figcaption>
+      <figcaption>Sample preview: the session&rsquo;s last day of access stays in view.</figcaption>
     </figure>
   );
 }

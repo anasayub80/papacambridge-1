@@ -3,7 +3,7 @@
 import { isBoardSlug, type BoardSlug } from "@/data/boards";
 import { getQualification } from "@/data/curriculum";
 import { resolveSubject, SAMPLE_STUDENT_CONTEXT, SAMPLE_STUDENT_SUBJECTS, type SubjectKey } from "@/data/learner";
-import { SAMPLE_ACCESS, type AccessStateId, type SampleAccess } from "@/data/pro";
+import { SAMPLE_PASSES, type AccessStateId, type SessionPass } from "@/data/pro-sessions";
 import { useCallback, useSyncExternalStore } from "react";
 import { isSignedIn, SAMPLE_STUDENT, useDemoAccount, type DemoAccount } from "./demo-state";
 import { RAIL_ATTRIBUTE, SIDEBAR_KEY } from "./learner-paths";
@@ -130,8 +130,8 @@ export interface LearnerSession {
   /** Null until onboarding is finished or skipped. */
   readonly profile: LearnerProfile | null;
   readonly accessState: AccessStateId;
-  /** The sample pass for that state (fixed sample dates). Null for a free student. */
-  readonly access: SampleAccess | null;
+  /** The sample exam-session pass for that state (fixed sample dates). Null for a free student. */
+  readonly access: SessionPass | null;
   /** Whether the sample activity, purchases and progress show. */
   readonly activity: ActivityFixture;
   readonly sections: SectionFixture;
@@ -161,7 +161,7 @@ export function useLearnerSession(): LearnerSessionState {
       account,
       profile: profileFor(account.email, profiles),
       accessState,
-      access: SAMPLE_ACCESS[accessState],
+      access: SAMPLE_PASSES[accessState],
       activity: fixtures.activity ?? (sample ? "sample" : "none"),
       sections: fixtures.sections ?? "ready",
     },

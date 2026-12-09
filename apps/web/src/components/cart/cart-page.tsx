@@ -3,7 +3,7 @@
 import { useCart } from "@/context/cart-provider";
 import { CART_RULES } from "@/data/commerce";
 import { itemKind, type PrototypeCartItem } from "@/lib/cart-model";
-import { sampleSubtotal } from "@/lib/cart-lines";
+import { needsReselection, sampleSubtotal } from "@/lib/cart-lines";
 import { formatSampleAmount } from "@/data/commerce";
 import { useDemoOwned } from "@/lib/demo-state";
 import { routes } from "@/lib/routes";
@@ -69,7 +69,10 @@ export function CartContents() {
   if (!hydrated) return <div className="cartp cartp--pending" aria-hidden="true" />;
 
   const ownedIds = new Set(owned);
-  const blocked = CART_RULES.ownedItems === "block-checkout" && items.some((item) => ownedIds.has(item.id));
+  const owns = CART_RULES.ownedItems === "block-checkout" && items.some((item) => ownedIds.has(item.id));
+  // A Pro line saved with a duration, or whose session is no longer on sale, must be chosen again.
+  const stale = items.some((item) => needsReselection(item));
+  const blocked = owns || stale;
   const total = formatSampleAmount(sampleSubtotal(items));
 
   if (items.length === 0) {
@@ -197,7 +200,12 @@ export function CartContents() {
           </h2>
           <OrderTotals items={items} />
           {checkout}
-          {blocked ? (
+          {stale ? (
+            <p id="cart-blocked" className="cartp__blocked" role="note">
+              Choose an exam session for the Pro line to continue. Pro is sold by exam session, and a line saved before,
+              or for a session no longer on sale, is never changed for you.
+            </p>
+          ) : owns ? (
             <p id="cart-blocked" className="cartp__blocked" role="note">
               Remove the item the demo account already owns to continue. This is a prototype scenario, not a decided rule.
             </p>

@@ -1,26 +1,40 @@
 "use client";
 
+import { benefitPhase, PRO_BENEFITS } from "@/data/learner-access";
+import { proHref, type InfoTarget } from "@/data/pro";
 import {
   ACCESS_STATE_LABELS,
   describeAccess,
-  formatDay,
-  SAMPLE_ACCESS,
+  hasProAccess,
+  SAMPLE_PASSES,
   SAMPLE_TODAY,
   type AccessStateId,
-  type FeatureId,
-} from "@/data/pro";
+} from "@/data/pro-sessions";
+import { formatDay } from "@/lib/calendar-date";
 import { routes } from "@/lib/routes";
 import { replaceSearchParams } from "@/lib/url-state";
 import { useRadioGroup } from "@papacambridge/ui";
-import { ArrowRight, Columns2, FileText, Layers, Lock, MessagesSquare, type LucideIcon } from "lucide-react";
+import {
+  ArrowRight,
+  CircleCheck,
+  CirclePlay,
+  FileText,
+  ListChecks,
+  Lock,
+  MessagesSquare,
+  NotebookText,
+  Search,
+  SquareCheckBig,
+  type LucideIcon,
+} from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { AccessLine, AccessStatus } from "./access-status";
 
-const loadExtend = () => import("./extend-dialog");
+const loadSession = () => import("./session-dialog");
 const loadInfo = () => import("./feature-info-dialog");
-const ExtendDialog = dynamic(() => loadExtend().then((module) => module.ExtendDialog), { ssr: false });
+const SessionDialog = dynamic(() => loadSession().then((module) => module.SessionDialog), { ssr: false });
 const FeatureInfoDialog = dynamic(() => loadInfo().then((module) => module.FeatureInfoDialog), { ssr: false });
 
 const STATES: readonly AccessStateId[] = ["free", "active", "expiring", "expired"];
@@ -28,29 +42,32 @@ const isState = (value: unknown): value is AccessStateId => STATES.includes(valu
 const noopSubscribe = () => () => {};
 const SAMPLE_PAPER = routes.paper("caie", "igcse", "mathematics-0580", "2025-mj-42");
 
-interface Tool {
+const BENEFIT_ICONS: Readonly<Record<string, LucideIcon>> = {
+  "solving-videos": CirclePlay,
+  "notes-and-crash-courses": NotebookText,
+  "ai-study-tools": MessagesSquare,
+  "topical-questions": ListChecks,
+};
+
+interface FreeTool {
   label: string;
   sub: string;
   Icon: LucideIcon;
-  /** Open to everyone in the prototype: a plain link. */
   href?: string;
-  /** Proposed for Pro: shows the lock for free and ended passes, and explains itself. */
-  feature?: FeatureId;
-  /** Where a proposed tool's sample lives, for an active pass. */
-  sample?: string;
+  info?: InfoTarget;
 }
 
-const TOOLS: readonly Tool[] = [
-  { label: "Past papers and the reader", sub: "Open to everyone in this prototype", Icon: FileText, href: SAMPLE_PAPER },
-  { label: "Split view", sub: "Open to everyone in this prototype", Icon: Columns2, href: routes.paper("caie", "igcse", "mathematics-0580", "2025-mj-42", { view: "split" }) },
-  { label: "Study assistant", sub: "Proposed for Pro · prototype in the reader", Icon: MessagesSquare, feature: "assistant", sample: SAMPLE_PAPER },
-  { label: "Flashcards and practice", sub: "Proposed for Pro · not built", Icon: Layers, feature: "study-tools" },
+const FREE_TOOLS: readonly FreeTool[] = [
+  { label: "Past papers and the reader", sub: "Free for everyone", Icon: FileText, href: SAMPLE_PAPER },
+  { label: "Topical past papers", sub: "Free for everyone", Icon: Search, href: routes.topical("caie", "igcse", "mathematics-0580") },
+  { label: "MCQ solver", sub: "Free for everyone · planned · 1B.3", Icon: SquareCheckBig, info: { feature: "mcq-solver" } },
 ];
 
 /**
  * Pro access states side by side with what they change on screen: Free, active, ending soon and
- * ended, the compact status line, the extension prototype and how proposed Pro tools would look.
- * All sample data from a fixed "today"; nothing here grants, checks or blocks access.
+ * expired (back on Free), the compact status line, choosing another session, sessions that are no
+ * longer on sale, and how the four Pro benefits are labelled. All sample data from a fixed
+ * "today"; nothing here grants, checks or blocks access.
  */
 export function AccessDemo() {
   const fromUrl = useSyncExternalStore(
@@ -63,19 +80,23 @@ export function AccessDemo() {
   );
   const [picked, setPicked] = useState<AccessStateId | null>(null);
   const stateId = picked ?? fromUrl ?? "active";
-  const access = SAMPLE_ACCESS[stateId];
-  const hasPro = describeAccess(access).state === "active" || describeAccess(access).state === "expiring";
-  const [extendOpen, setExtendOpen] = useState(false);
-  const [extendShown, setExtendShown] = useState(false);
-  const [info, setInfo] = useState<FeatureId | null>(null);
-  const [infoShown, setInfoShown] = useState<FeatureId | null>(null);
+  const access = SAMPLE_PASSES[stateId];
+  const running = hasProAccess(describeAccess(access).state);
+  const [sessionOpen, setSessionOpen] = useState(false);
+  const [sessionShown, setSessionShown] = useState(false);
+  const [info, setInfo] = useState<InfoTarget | null>(null);
+  const [infoShown, setInfoShown] = useState<InfoTarget | null>(null);
 
   const choose = (next: AccessStateId) => {
     setPicked(next);
-    setExtendOpen(false);
+    setSessionOpen(false);
     replaceSearchParams({ state: next === "active" ? null : next });
   };
   const radio = useRadioGroup({ values: STATES, value: stateId, onChange: choose });
+  const openInfo = (target: InfoTarget) => {
+    setInfoShown(target);
+    setInfo(target);
+  };
 
   return (
     <div className="pacc">
@@ -88,27 +109,99 @@ export function AccessDemo() {
           ))}
         </div>
         <p className="pacc__today">
-          Sample dates, counted from a fixed &ldquo;today&rdquo; of <b>{formatDay(SAMPLE_TODAY)}</b>.
+          Sample passes, counted from a fixed &ldquo;today&rdquo; of <b>{formatDay(SAMPLE_TODAY)}</b>.
         </p>
 
         <AccessStatus
           key={stateId}
           access={access}
-          onExtend={() => {
-            void loadExtend();
-            setExtendShown(true);
-            setExtendOpen(true);
+          plansHref={proHref(routes.proAccess(), "plans")}
+          onChooseSession={() => {
+            void loadSession();
+            setSessionShown(true);
+            setSessionOpen(true);
           }}
         />
         <AccessLine access={access} />
+
+        <section className="atools pacc__scen" aria-labelledby="pacc-scen-title">
+          <h2 id="pacc-scen-title">Session scenarios</h2>
+          <p>States the Pro page and the cart handle. Nothing is converted, extended or charged.</p>
+          <ul>
+            <li>
+              <Link className="atool" href={proHref(routes.proAccess(), "plans", "pro-2026-11")}>
+                <Lock width={22} height={22} strokeWidth={1.8} aria-hidden="true" />
+                <span className="atool__label">
+                  A session that is no longer on sale
+                  <small>The November 2026 session: sales ended, so the page asks for another</small>
+                </span>
+                <ArrowRight className="atool__end" width={18} height={18} strokeWidth={2} aria-hidden="true" />
+              </Link>
+            </li>
+            <li>
+              <Link className="atool" href={`${routes.pro()}?duration=3m&from=${encodeURIComponent(routes.proAccess())}#plans`}>
+                <Lock width={22} height={22} strokeWidth={1.8} aria-hidden="true" />
+                <span className="atool__label">
+                  A link from before sessions
+                  <small>An old duration link: never turned into a session</small>
+                </span>
+                <ArrowRight className="atool__end" width={18} height={18} strokeWidth={2} aria-hidden="true" />
+              </Link>
+            </li>
+            <li>
+              <Link className="atool" href={routes.cart()}>
+                <Lock width={22} height={22} strokeWidth={1.8} aria-hidden="true" />
+                <span className="atool__label">
+                  A saved cart line from before sessions
+                  <small>In the cart&rsquo;s prototype scenarios: it asks for a session and blocks checkout</small>
+                </span>
+                <ArrowRight className="atool__end" width={18} height={18} strokeWidth={2} aria-hidden="true" />
+              </Link>
+            </li>
+          </ul>
+        </section>
       </div>
 
       <aside className="atools" aria-labelledby="atools-title">
         <h2 id="atools-title">Study tools with this pass</h2>
-        <p>How proposed Pro tools could look. Display only: nothing is locked or unlocked here.</p>
+        <p>The four Pro benefits and what stays free. Display only: nothing is locked or unlocked here.</p>
         <ul>
-          {TOOLS.map((tool) => {
-            const locked = Boolean(tool.feature) && !hasPro;
+          {PRO_BENEFITS.map((benefit) => {
+            const Icon = BENEFIT_ICONS[benefit.id] ?? CircleCheck;
+            const phase = benefitPhase(benefit);
+            return (
+              <li key={benefit.id}>
+                <button
+                  type="button"
+                  className="atool"
+                  aria-haspopup="dialog"
+                  aria-label={`${benefit.title}, ${running ? "included with this pass" : "Pro"}${phase ? `, planned for ${phase}` : ""}: about this benefit`}
+                  onPointerEnter={() => void loadInfo()}
+                  onClick={() => openInfo({ benefit: benefit.id })}
+                >
+                  <Icon width={22} height={22} strokeWidth={1.8} aria-hidden="true" />
+                  <span className="atool__label">
+                    {benefit.title}
+                    <small>
+                      {running ? "Included with this pass" : "Pro"}
+                      {phase ? ` · planned · ${phase}` : ""}
+                    </small>
+                  </span>
+                  <span className="atool__end">
+                    {running ? (
+                      <CircleCheck width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                    ) : (
+                      <>
+                        <Lock width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                        Pro
+                      </>
+                    )}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+          {FREE_TOOLS.map((tool) => {
             const content = (
               <>
                 <tool.Icon width={22} height={22} strokeWidth={1.8} aria-hidden="true" />
@@ -117,22 +210,14 @@ export function AccessDemo() {
                   <small>{tool.sub}</small>
                 </span>
                 <span className="atool__end">
-                  {locked ? (
-                    <>
-                      <Lock width={16} height={16} strokeWidth={2} aria-hidden="true" />
-                      Pro
-                    </>
-                  ) : (
-                    <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
-                  )}
+                  <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
                 </span>
               </>
             );
-            const href = tool.href ?? (!locked ? tool.sample : undefined);
             return (
               <li key={tool.label}>
-                {href ? (
-                  <Link href={href} className="atool">
+                {tool.href ? (
+                  <Link href={tool.href} className="atool">
                     {content}
                   </Link>
                 ) : (
@@ -140,12 +225,9 @@ export function AccessDemo() {
                     type="button"
                     className="atool"
                     aria-haspopup="dialog"
-                    aria-label={`${tool.label}${locked ? ", proposed for Pro" : ""}: about this tool`}
+                    aria-label={`${tool.label}, free: about this tool`}
                     onPointerEnter={() => void loadInfo()}
-                    onClick={() => {
-                      setInfoShown(tool.feature!);
-                      setInfo(tool.feature!);
-                    }}
+                    onClick={() => tool.info && openInfo(tool.info)}
                   >
                     {content}
                   </button>
@@ -156,14 +238,8 @@ export function AccessDemo() {
         </ul>
       </aside>
 
-      {extendShown && access ? (
-        <ExtendDialog
-          key={stateId}
-          open={extendOpen}
-          onOpenChange={setExtendOpen}
-          access={access}
-          mode={describeAccess(access).state === "expired" ? "again" : "extend"}
-        />
+      {sessionShown && access ? (
+        <SessionDialog key={stateId} open={sessionOpen} onOpenChange={setSessionOpen} access={access} />
       ) : null}
       {infoShown ? (
         <FeatureInfoDialog
@@ -171,7 +247,8 @@ export function AccessDemo() {
           onOpenChange={(open) => {
             if (!open) setInfo(null);
           }}
-          feature={infoShown}
+          target={infoShown}
+          from={routes.proAccess()}
           closeLabel="Back to access states"
         />
       ) : null}

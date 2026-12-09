@@ -7,7 +7,7 @@
 
 import { BRAND_MANIFEST } from "@papacambridge/theme";
 
-export type PreviewName = "finder" | "compare" | "resources" | "course" | "pro" | "assistant";
+export type PreviewName = "finder" | "compare" | "resources" | "course" | "pro" | "assistant" | "questions" | "mcq";
 
 export const PREVIEW_INFO: Record<PreviewName, { label: string; caption: string }> = {
   finder: {
@@ -33,6 +33,14 @@ export const PREVIEW_INFO: Record<PreviewName, { label: string; caption: string 
   assistant: {
     label: "Study assistant",
     caption: "A question paper with the study assistant prototype beside it",
+  },
+  questions: {
+    label: "Topical questions",
+    caption: "A past-paper question by syllabus topic, with its mark scheme and worked answer",
+  },
+  mcq: {
+    label: "MCQ solver",
+    caption: "A multiple-choice paper answered online and marked as you go",
   },
 };
 
@@ -255,15 +263,15 @@ function Pro() {
             <span className="pv__pill pv__pill--navy" style={{ alignSelf: "flex-start" }}>
               Pro access
             </span>
-            <b>Access until 14 June</b>
-            <span>Fixed period · No auto-renewal</span>
+            <b>Access until 30 June 2027</b>
+            <span>June 2027 session · No auto-renewal</span>
             <span className="pv__meter">
               <i />
             </span>
           </span>
           <span className="pv__flash">
-            Flashcards
-            <small>Rates of reaction · 12 cards</small>
+            Topic video
+            <small>Rates of reaction · beside the notes</small>
           </span>
         </div>
       </div>
@@ -305,6 +313,91 @@ function Assistant() {
   );
 }
 
+/** Interactive topical questions (Pro, planned for Phase 1B.4): one question, its mark scheme and worked answer. */
+function Questions() {
+  return (
+    <>
+      <Bar path="0580 / topics / algebra / questions" />
+      <div className="pv__body">
+        <div className="pv__main">
+          <span className="pv__h">Algebra · Question 3 of 12</span>
+          <span className="pv__sub">A past-paper question, by syllabus topic</span>
+          <span className="pv__msg">
+            <span className="pv__ln w9" />
+            <span className="pv__ln w8" />
+            <span className="pv__ln w5" />
+          </span>
+          <span className="pv__compose">
+            Your answer
+            <i />
+          </span>
+        </div>
+        <div className="pv__panel pv__chat">
+          <span className="pv__chat-h">
+            Mark scheme
+            <span className="pv__pill pv__pill--navy">Pro</span>
+          </span>
+          <span className="pv__msg">
+            <span className="pv__ln w8" />
+            <span className="pv__ln w6" />
+          </span>
+          <span className="pv__chat-h">Worked answer</span>
+          <span className="pv__msg">
+            <span className="pv__ln w9" />
+            <span className="pv__ln w7" />
+            <span className="pv__ln w4" />
+          </span>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** The MCQ solver (free, planned for Phase 1B.3): a multiple-choice question and the running mark. */
+function Mcq() {
+  const options: [string, string][] = [
+    ["A", ""],
+    ["B", "done"],
+    ["C", ""],
+    ["D", ""],
+  ];
+  return (
+    <>
+      <Bar path="0580 / paper-1 / mcq" />
+      <div className="pv__body">
+        <div className="pv__main">
+          <span className="pv__h">Multiple choice · Question 7 of 40</span>
+          <span className="pv__msg">
+            <span className="pv__ln w9" />
+            <span className="pv__ln w6" />
+          </span>
+          <span style={{ display: "flex", flexDirection: "column", gap: ".4cqw" }}>
+            {options.map(([letter, state]) => (
+              <span key={letter} className={`pv__lesson${state ? " is-on" : ""}`}>
+                <i className={state} />
+                {letter}
+                <span className="pv__ln w5" style={{ flex: 1 }} />
+              </span>
+            ))}
+          </span>
+        </div>
+        <div className="pv__panel">
+          <span className="pv__access">
+            <span className="pv__pill pv__pill--green" style={{ alignSelf: "flex-start" }}>
+              Free
+            </span>
+            <b>6 of 7 correct</b>
+            <span>Marked as you go</span>
+            <span className="pv__meter">
+              <i />
+            </span>
+          </span>
+        </div>
+      </div>
+    </>
+  );
+}
+
 const SCREENS: Record<PreviewName, () => React.JSX.Element> = {
   finder: Finder,
   compare: Compare,
@@ -312,6 +405,8 @@ const SCREENS: Record<PreviewName, () => React.JSX.Element> = {
   course: Course,
   pro: Pro,
   assistant: Assistant,
+  questions: Questions,
+  mcq: Mcq,
 };
 
 export function ProductPreview({ name }: { name: PreviewName }) {

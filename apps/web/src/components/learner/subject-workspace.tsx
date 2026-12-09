@@ -2,13 +2,16 @@
 
 import { TOOL_RULES, toolBadges, type LearnerToolId } from "@/data/learner-access";
 import { contextLabel, resolveSubject, subjectLabel } from "@/data/learner";
+import type { SyllabusVersion } from "@/data/syllabus";
 import { updateProfile } from "@/lib/learner-state";
 import { routes } from "@/lib/routes";
 import { ArrowRight, Check, Plus } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { useLearner } from "./learner-context";
 import { SUBJECT_TOOL_GROUPS } from "./nav-config";
 import { PageHead, SampleFootnote } from "./parts";
+import { ContinueTopic, TopicOverview } from "./topic-overview";
 
 /** What a tool can open for this subject today, worked out on the server from the fixtures. */
 export interface ToolLink {
@@ -25,15 +28,19 @@ export interface SubjectWorkspaceProps {
   readonly codeTerm: string;
   readonly publicHref: string;
   readonly tools: Readonly<Partial<Record<LearnerToolId, ToolLink>>>;
+  /** The subject's topic tree (the shared sample list until a board version is approved). */
+  readonly syllabus: SyllabusVersion;
 }
 
 /**
- * Subject workspace foundation (Phase 1B.1): the subject's study tools grouped as Study, Practice
- * and Improve from one configuration. Built tools open their existing pages; planned tools say so
- * and offer what exists today. Topic trees and progress come in Phase 1B.2.
+ * Subject workspace (Phase 1B.1, extended in 1B.2): the subject's facts, Continue studying, its
+ * topics with sample progress (each opens the topic workspace), and the study tools grouped as
+ * Study, Practice and Improve from one configuration, with their Free and Pro labels. Built tools
+ * open their existing pages; planned tools say so and offer what exists today.
  */
-export function SubjectWorkspace({ subjectKey, codeTerm, publicHref, tools }: SubjectWorkspaceProps) {
+export function SubjectWorkspace({ subjectKey, codeTerm, publicHref, tools, syllabus }: SubjectWorkspaceProps) {
   const { profile, accessState } = useLearner();
+  const [announce, setAnnounce] = useState("");
   const subject = resolveSubject(subjectKey);
   if (!subject || !profile) return null;
   const mine = profile.subjects.includes(subjectKey);
@@ -56,14 +63,16 @@ export function SubjectWorkspace({ subjectKey, codeTerm, publicHref, tools }: Su
             <button
               type="button"
               className={`btn btn--md ${mine ? "btn--neutral" : "btn--primary"}`}
-              onClick={() =>
+              aria-pressed={mine}
+              onClick={() => {
                 updateProfile(profile, {
                   subjects: mine ? profile.subjects.filter((k) => k !== subjectKey) : [...profile.subjects, subjectKey],
-                })
-              }
+                });
+                setAnnounce(mine ? `Removed ${subjectLabel(subject.subject)} from My subjects.` : `Added ${subjectLabel(subject.subject)} to My subjects.`);
+              }}
             >
               {mine ? <Check width={18} height={18} strokeWidth={2} aria-hidden="true" /> : <Plus width={18} height={18} strokeWidth={2} aria-hidden="true" />}
-              {mine ? "In my subjects" : "Add to my subjects"}
+              {mine ? "In My subjects" : "Add to My subjects"}
             </button>
             <Link className="btn btn--neutral btn--md" href={publicHref}>
               Public subject page
@@ -72,6 +81,14 @@ export function SubjectWorkspace({ subjectKey, codeTerm, publicHref, tools }: Su
         }
       >
         <dl className="lfacts">
+          <div>
+            <dt>Board</dt>
+            <dd>{subject.boardCode}</dd>
+          </div>
+          <div>
+            <dt>Qualification</dt>
+            <dd>{subject.qualification.name}</dd>
+          </div>
           {subject.subject.code ? (
             <div>
               <dt>{codeTerm}</dt>
@@ -85,11 +102,19 @@ export function SubjectWorkspace({ subjectKey, codeTerm, publicHref, tools }: Su
             </div>
           ) : null}
           <div>
-            <dt>Board</dt>
-            <dd>{subject.boardCode}</dd>
+            <dt>Topics</dt>
+            <dd>{syllabus.topics.length} · sample list</dd>
           </div>
         </dl>
+        <p className="sr-only" role="status">
+          {announce}
+        </p>
       </PageHead>
+
+      <div className="lsplit lsplit--subject">
+        <ContinueTopic subject={subject} syllabus={syllabus} />
+        <TopicOverview subject={subject} syllabus={syllabus} />
+      </div>
 
       <div className="lws">
         {SUBJECT_TOOL_GROUPS.map((group) => (
@@ -149,8 +174,8 @@ export function SubjectWorkspace({ subjectKey, codeTerm, publicHref, tools }: Su
         ))}
       </div>
       <p className="lnote-line">
-        This is the workspace foundation. Topic lists with progress arrive in Phase 1B.2 and each planned tool in the phase
-        shown; until then planned tools have no buttons.
+        Each planned tool arrives in the phase shown and has no button until then. Open a topic to see its notes, videos
+        and questions in one place.
       </p>
       <SampleFootnote>
         Prototype: which tools are free or Pro follows owner direction where it exists and is marked &ldquo;proposed&rdquo; or

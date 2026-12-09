@@ -74,7 +74,7 @@ export const LEARNER_NAV: readonly LearnerNavGroup[] = [
     title: "Your account",
     items: [
       { id: "library", label: "My Library", short: "Library", href: routes.learnLibrary(), icon: Library, sub: "Products, courses, saved", bottomBar: true },
-      { id: "pro", label: "PapaCambridge Pro", short: "Pro", href: routes.learnPro(), icon: Gem, sub: "Fixed-period access" },
+      { id: "pro", label: "PapaCambridge Pro", short: "Pro", href: routes.learnPro(), icon: Gem, sub: "Exam-session pass" },
       { id: "settings", label: "Settings", short: "Settings", href: routes.learnSettings(), icon: Settings, sub: "Preferences and theme" },
     ],
   },

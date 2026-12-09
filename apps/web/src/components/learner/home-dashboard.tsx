@@ -15,7 +15,7 @@ import {
 } from "@/data/learner";
 import type { BoardSlug } from "@/data/boards";
 import { getBoardTerms } from "@/data/curriculum";
-import { plural } from "@/data/pro";
+import { plural } from "@/data/pro-sessions";
 import { routes } from "@/lib/routes";
 import { useWishlist } from "@/lib/wishlist";
 import {

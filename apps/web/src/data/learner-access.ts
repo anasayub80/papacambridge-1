@@ -1,15 +1,19 @@
-import type { AccessStateId } from "./pro";
+import type { AccessStateId } from "./pro-sessions";
+import type { ProBenefitId } from "./pro-benefit-ids";
 
 /*
- * Presentation-only access model for the learner portal (Phase 1B.1). It decides which label a
- * tool shows (open, included with Pro, Pro, planned, not decided) and nothing else: it grants,
- * checks and blocks nothing. Real entitlements are enforced on the server in Phase 5 (BLUEPRINT).
+ * The one source of truth for how features are presented as Free or Pro (Phase 1B.1, extended in
+ * 1B.2): the learner workspaces, the topic workspace, the public comparison table, the benefit
+ * explorer, the homepage Pro band and the account screens all read these rules. They decide which
+ * label a feature shows and nothing else: they grant, check and block nothing. Real entitlements
+ * are enforced on the server in Phase 5 (BLUEPRINT).
  *
  * `basis` records where each rule comes from, so unresolved rules are never shown as decided:
- * "owner" = owner direction (9 Dec 2026, PRODUCT §2); "proposed" = FEATURE_PLAN §4.1, not
- * approved; "undecided" = open question.
+ * "owner" = owner direction (9 Dec 2026 and the 1B.2 brief, PRODUCT §2); "proposed" =
+ * FEATURE_PLAN §4.1, not approved; "undecided" = open question.
  */
 
+/** Study tools inside a subject workspace. */
 export type LearnerToolId =
   | "revision-notes"
   | "flashcards"
@@ -27,26 +31,42 @@ export type LearnerToolId =
   | "study-assistant"
   | "study-planner";
 
-export type ToolTier = "free" | "pro" | "undecided";
+/** Public features that are not a workspace tool. */
+export type PublicFeatureId = "reader" | "annotations" | "topical-papers" | "course-previews" | "full-courses" | "study-packs";
+
+export type FeatureKey = LearnerToolId | PublicFeatureId;
+
+/** "separate": sold on its own (study packs, courses), outside Free and Pro. */
+export type ToolTier = "free" | "pro" | "undecided" | "separate";
 export type RuleBasis = "owner" | "proposed" | "undecided";
 
 export interface ToolRule {
   readonly tier: ToolTier;
   readonly basis: RuleBasis;
-  /** Built today (a public page exists), or the phase it is planned for. */
+  /** Built today (a page exists), or the phase it is planned for. */
   readonly built: true | { readonly phase: string };
-  /** A qualifier shown with the rule, e.g. "Inclusion rules not decided". */
+  /** A qualifier shown with the rule, e.g. "Which crash courses Pro includes is not decided". */
   readonly note?: string;
 }
 
-export const TOOL_RULES: Readonly<Record<LearnerToolId, ToolRule>> = {
-  "revision-notes": { tier: "free", basis: "proposed", built: true },
+export const FEATURE_RULES: Readonly<Record<FeatureKey, ToolRule>> = {
+  "revision-notes": {
+    tier: "undecided",
+    basis: "undecided",
+    built: true,
+    note: "Today's sample notes stay open. Which written notes are Pro is not decided",
+  },
   flashcards: { tier: "free", basis: "proposed", built: { phase: "1B.4" } },
   "revision-videos": { tier: "pro", basis: "owner", built: { phase: "1B.6" } },
   "crash-courses": { tier: "pro", basis: "owner", built: true, note: "Which crash courses Pro includes is not decided" },
   "past-papers": { tier: "free", basis: "owner", built: true },
-  "mcq-solver": { tier: "free", basis: "owner", built: { phase: "1B.3" } },
-  "topic-questions": { tier: "free", basis: "proposed", built: { phase: "1B.4" } },
+  "mcq-solver": { tier: "free", basis: "owner", built: { phase: "1B.3" }, note: "Full multiple-choice papers, for guests too" },
+  "topic-questions": {
+    tier: "pro",
+    basis: "owner",
+    built: { phase: "1B.4" },
+    note: "Interactive questions by topic. Topical past papers and the MCQ solver stay free",
+  },
   "mock-exams": { tier: "undecided", basis: "undecided", built: { phase: "1B.8" } },
   "solving-videos": { tier: "pro", basis: "owner", built: { phase: "1B.6" } },
   strengths: { tier: "undecided", basis: "undecided", built: { phase: "1B.9" } },
@@ -55,32 +75,104 @@ export const TOOL_RULES: Readonly<Record<LearnerToolId, ToolRule>> = {
   progress: { tier: "free", basis: "proposed", built: { phase: "1B.9" } },
   "study-assistant": { tier: "pro", basis: "owner", built: { phase: "1B.7" }, note: "Prototype in the reader; no AI yet" },
   "study-planner": { tier: "undecided", basis: "undecided", built: { phase: "1B.9" } },
+  reader: { tier: "free", basis: "owner", built: true },
+  annotations: { tier: "free", basis: "owner", built: true, note: "Kept in this tab; saving to an account is not decided" },
+  "topical-papers": { tier: "free", basis: "owner", built: true },
+  "course-previews": { tier: "free", basis: "proposed", built: true },
+  "full-courses": { tier: "separate", basis: "undecided", built: true, note: "Whether Pro includes any individually sold course is not decided" },
+  "study-packs": { tier: "separate", basis: "owner", built: true, note: "Including topical study packs; not part of Pro" },
 };
 
-/** What the student's sample access means for a Pro rule. */
-export function hasProAccess(access: AccessStateId): boolean {
-  return access === "active" || access === "expiring";
+/** The workspace tools' rules (a view of FEATURE_RULES). */
+export const TOOL_RULES: Readonly<Record<LearnerToolId, ToolRule>> = FEATURE_RULES;
+
+/* ---------- The four core Pro benefits (owner, 1B.2 brief) ---------- */
+
+export { PRO_BENEFIT_IDS, type ProBenefitId } from "./pro-benefit-ids";
+
+export interface ProBenefit {
+  readonly id: ProBenefitId;
+  readonly title: string;
+  readonly summary: string;
+  /** The workspace tools that deliver it: their rules give its phase and labels. */
+  readonly tools: readonly LearnerToolId[];
+  /** What is still open about it. */
+  readonly open?: string;
 }
+
+/**
+ * Pro's four core benefits, in the owner's order. Every Pro surface (homepage, /pro, the learner Pro
+ * page, the dashboard and the workspaces) lists these and nothing else as Pro.
+ */
+export const PRO_BENEFITS: readonly ProBenefit[] = [
+  {
+    id: "solving-videos",
+    title: "Past-paper solving videos",
+    summary: "Past papers worked through question by question, opened from the paper you're reading.",
+    tools: ["solving-videos"],
+  },
+  {
+    id: "notes-and-crash-courses",
+    title: "Notes and crash courses",
+    summary: "Topic videos beside the revision notes, and crash courses before the exam.",
+    tools: ["revision-videos", "crash-courses"],
+    open: "Which written notes are Pro, and which crash courses are included, is not decided.",
+  },
+  {
+    id: "ai-study-tools",
+    title: "AI study tools",
+    summary: "Explanations, hints and answer checking beside what you're studying.",
+    tools: ["study-assistant"],
+    open: "There is no AI yet: it needs reviewed safeguards, limits and a provider first.",
+  },
+  {
+    id: "topical-questions",
+    title: "Topical past-paper questions",
+    summary: "Past-paper questions by syllabus topic, answered one at a time, with mark schemes and worked answers.",
+    tools: ["topic-questions"],
+    open: "Topical past papers and the MCQ solver stay free.",
+  },
+];
+
+export function getBenefit(id: ProBenefitId): ProBenefit {
+  return PRO_BENEFITS.find((benefit) => benefit.id === id)!;
+}
+
+/** "Planned · 1B.6" for the earliest unbuilt tool of a benefit, or null when all are built. */
+export function benefitPhase(benefit: ProBenefit): string | null {
+  const phases = benefit.tools.map((id) => TOOL_RULES[id].built).filter((built): built is { phase: string } => built !== true);
+  return phases.length ? phases.map((p) => p.phase).sort()[0]! : null;
+}
+
+/* ---------- Labels ---------- */
 
 export type ToolBadge =
   | { readonly kind: "planned"; readonly label: string }
   | { readonly kind: "pro-included"; readonly label: string }
   | { readonly kind: "pro"; readonly label: string }
   | { readonly kind: "undecided"; readonly label: string }
+  | { readonly kind: "separate"; readonly label: string }
   | { readonly kind: "free"; readonly label: string };
 
+/** Pro features show as included only while a pass runs (expiring included). */
+function runningPass(access: AccessStateId): boolean {
+  return access === "active" || access === "expiring";
+}
+
 /**
- * The labels a tool row shows. A Pro tool says "Included with Pro" while a sample pass runs and
- * "Pro" otherwise; it is never hidden. Planned tools say so first, whatever the tier.
+ * The labels a feature shows. A Pro feature says "Included with Pro" while a sample pass runs and
+ * "Pro" otherwise; it is never hidden. Planned features say so first, whatever the tier.
  */
-export function toolBadges(id: LearnerToolId, access: AccessStateId): ToolBadge[] {
-  const rule = TOOL_RULES[id];
+export function toolBadges(id: FeatureKey, access: AccessStateId): ToolBadge[] {
+  const rule = FEATURE_RULES[id];
   const badges: ToolBadge[] = [];
   if (rule.built !== true) badges.push({ kind: "planned", label: `Planned · ${rule.built.phase}` });
   if (rule.tier === "pro") {
-    badges.push(hasProAccess(access) ? { kind: "pro-included", label: "Included with Pro" } : { kind: "pro", label: "Pro" });
+    badges.push(runningPass(access) ? { kind: "pro-included", label: "Included with Pro" } : { kind: "pro", label: "Pro" });
   } else if (rule.tier === "undecided") {
     badges.push({ kind: "undecided", label: "Free or Pro not decided" });
+  } else if (rule.tier === "separate") {
+    badges.push({ kind: "separate", label: "Sold separately" });
   } else if (rule.basis !== "owner") {
     badges.push({ kind: "free", label: "Free (proposed)" });
   } else {
@@ -90,12 +182,15 @@ export function toolBadges(id: LearnerToolId, access: AccessStateId): ToolBadge[
 }
 
 /**
- * Pro and separately bought items are independent: buying Pro does not grant packs or courses, and
- * Pro ending does not remove them or any learning history (owner direction, 9 Dec 2026).
+ * Pro and separately bought items are independent: Pro does not include study packs, and Pro ending
+ * does not remove packs, courses, free resources or any learning history (owner direction).
+ * Whether Pro includes any individually sold course is open (1B.2 brief).
  */
 export const OWNERSHIP_RULES = {
-  proIncludesPurchases: false,
+  proIncludesPacks: false,
+  proIncludesCourses: "undecided",
   expiryKeepsPurchases: true,
   expiryKeepsHistory: true,
+  expiryKeepsFreeResources: true,
   autoRenew: false,
 } as const;

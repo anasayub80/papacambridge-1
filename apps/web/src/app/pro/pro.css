@@ -43,16 +43,18 @@
   .pro-hero__sub { max-width: 640px; margin: 20px auto 0; color: var(--text-2); font-size: 18px; line-height: 28px; text-align: center; }
   .pro-hero__plans { margin-top: 64px; scroll-margin-top: calc(var(--header) + 16px); }
 
-  /* ---------- Durations (the reference's plan cards) ---------- */
+  /* ---------- Exam sessions (the reference's plan cards) ---------- */
   .pro-plans__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
   .pro-plans__note { color: var(--text-2); font-size: 14px; line-height: 22px; font-weight: 500; }
   .pro-plans__sample { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--muted); font-size: 14px; line-height: 22px; }
 
   .pdur { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 16px; margin-top: 20px; }
+  .pdur[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 880px; margin-inline: auto; }
+  .pdur[data-count="1"] { grid-template-columns: minmax(0, 1fr); max-width: 440px; margin-inline: auto; }
   .pdur__card {
     display: grid;
     grid-template-rows: subgrid;
-    grid-row: span 7;
+    grid-row: span 8;
     row-gap: 0;
     align-content: start;
     min-width: 0;
@@ -66,7 +68,9 @@
   .pdur__card[data-selected] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   .pdur__eyebrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; color: var(--accent-text); font-size: 14px; line-height: 20px; font-weight: 500; }
   .pdur__name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; font-size: 30px; line-height: 38px; font-weight: 500; letter-spacing: -.3px; }
-  .pdur__desc { margin-top: 10px; color: var(--muted); font-size: 15px; line-height: 23px; }
+  .pdur__until { margin-top: 14px; color: var(--text-2); font-size: 16px; line-height: 24px; }
+  .pdur__until b { color: var(--text); font-weight: 600; }
+  .pdur__desc { margin-top: 4px; color: var(--muted); font-size: 15px; line-height: 23px; }
   .pdur__pricebox { align-self: end; margin-top: 24px; }
   .pdur__price { color: var(--text-2); font-size: 28px; line-height: 40px; font-weight: 500; letter-spacing: -.5px; }
   .pdur__billed { margin-top: 4px; color: var(--text-2); font-size: 13px; line-height: 20px; }
@@ -131,6 +135,19 @@
   .pro-pick__text b { color: var(--text); font-weight: 600; }
   .pro-pick__why { margin-top: 12px; text-align: center; }
 
+  /* A link asked for a session that can't be chosen (or an old duration) */
+  .pro-plans__notice { margin-top: 16px; padding: 12px 16px; font-size: 15px; line-height: 22px; }
+
+  /* Sessions that can't be chosen today: rows with the reason, never disabled radios */
+  .pclosed { display: grid; gap: 8px; }
+  .pro-plans .pclosed { max-width: 880px; margin: 28px auto 0; }
+  .pclosed__h { color: var(--text); font-size: 16px; line-height: 24px; font-weight: 600; }
+  .pclosed__list { display: grid; gap: 8px; }
+  .pclosed__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 12px 16px; border: 1px dashed var(--line); border-radius: 16px; background: var(--card); }
+  .pclosed__text { display: grid; min-width: 0; flex: 1 1 260px; }
+  .pclosed__text b { color: var(--text-2); font-size: 15px; line-height: 22px; font-weight: 600; }
+  .pclosed__text small { color: var(--muted); font-size: 13px; line-height: 20px; }
+
   /* ---------- Sections ---------- */
   .pro-sec { margin-top: 140px; scroll-margin-top: calc(var(--header) + 16px); }
   .pro-sec__title { max-width: 860px; margin: 0 auto; font-size: 48px; line-height: 56px; font-weight: 600; letter-spacing: -1px; text-align: center; text-wrap: balance; }
@@ -146,8 +163,10 @@
   @keyframes pbx-in { from { opacity: 0; transform: translateY(8px); } }
   .pbx__perk { display: flex; flex-direction: column; min-width: 0; }
   .pbx__ic { color: var(--accent-text); }
-  .pbx__perk h3 { margin-top: 18px; font-size: 22px; line-height: 30px; font-weight: 500; }
-  .pbx__perk > p:not(.pbx__rule) { flex: 1 1 auto; margin-top: 10px; color: var(--muted); font-size: 15px; line-height: 23px; }
+  .pbx__kind { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+  .pbx__kind .pbx__ic { margin-right: 4px; }
+  .pbx__perk h3 { margin-top: 16px; font-size: 22px; line-height: 30px; font-weight: 500; }
+  .pbx__perk > p:not(.pbx__rule, .pbx__kind) { flex: 1 1 auto; margin-top: 10px; color: var(--muted); font-size: 15px; line-height: 23px; }
   .pbx__rule { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; color: var(--muted); font-size: 14px; line-height: 20px; }
   .pbx__rule b { color: var(--text-2); font-weight: 600; }
   .pbx__links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin-top: 8px; }
@@ -269,6 +288,7 @@
   .atool__label small { display: block; color: var(--muted); font-size: 13px; line-height: 18px; font-weight: 400; }
   .atool__end { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
 
+  .pacc__scen { margin-top: 24px; }
   .pacc-ext { display: grid; gap: 20px; padding: 20px 24px 24px; }
   .pacc-ext > p { color: var(--text-2); font-size: 15px; line-height: 22px; }
 
@@ -285,10 +305,10 @@
     .pacc { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 860px) {
-    .pdur { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+    .pdur, .pdur[data-count] { grid-template-columns: minmax(0, 1fr); row-gap: 12px; max-width: none; }
     .pdur__card { display: flex; flex-direction: column; grid-row: auto; }
     .pdur__pricebox, .pdur__choose { align-self: stretch; }
-    /* Every duration lists the same terms: show them once, on the selected card. */
+    /* Every session lists the same terms: show them once, on the selected card. */
     .pdur__card:not([data-selected]) :is(.pdur__base, .pdur__feats) { display: none; }
     .pro-pick { border-radius: 24px; }
   }
@@ -305,7 +325,7 @@
     .pro-sec { margin-top: 96px; }
     .pro-sec__title { font-size: 30px; line-height: 38px; letter-spacing: -.5px; }
     .pro-sec__sub { font-size: 16px; line-height: 24px; }
-    .pbx__seg { margin-top: 28px; }
+    .pbx__seg { flex-wrap: wrap; justify-content: center; margin-top: 28px; border-radius: 22px; }
     .pbx__tab { padding: 8px 14px; font-size: 14px; }
     .pbx__perks { grid-template-columns: minmax(0, 1fr); gap: 48px; margin-top: 36px; }
     .cmp-legend { flex-direction: column; align-items: flex-start; gap: 8px; max-width: max-content; }

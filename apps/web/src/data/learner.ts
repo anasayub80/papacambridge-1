@@ -1,7 +1,7 @@
 import { routes } from "@/lib/routes";
 import { getBoardBySlug, isBoardSlug, type BoardSlug } from "./boards";
 import { getBoardTerms, getQualification, getSubject, type Qualification, type Subject } from "./curriculum";
-import { SAMPLE_TODAY } from "./pro";
+import { SAMPLE_TODAY } from "./pro-sessions";
 
 /*
  * Learner portal fixtures (Phase 1B.1). Everything here is synthetic and labelled "Sample" wherever
@@ -181,6 +181,31 @@ export const SAMPLE_SUBJECT_PROGRESS: Readonly<Record<SubjectKey, { readonly don
   "caie/igcse/physics-0625": { done: 3, total: 9, last: "2026-12-06" },
   "caie/igcse/biology-0610": { done: 1, total: 10, last: "2026-12-05" },
 };
+
+/** How far into the next topic the sample student is (the topic after the finished ones). */
+const SAMPLE_TOPIC_PARTIAL: Readonly<Record<SubjectKey, number>> = {
+  "caie/igcse/mathematics-0580": 0.5,
+  "caie/igcse/physics-0625": 0.67,
+  "caie/igcse/biology-0610": 0.25,
+};
+
+/**
+ * Sample progress through one topic (0–1), by its position in the syllabus: the first `done`
+ * topics are finished and the next is part-way (Thermal physics is the "2 of 3 subtopics read"
+ * above). Null for any subject the sample student doesn't study: there is no real progress.
+ */
+export function sampleTopicProgress(key: SubjectKey, order: number): number | null {
+  const subject = SAMPLE_SUBJECT_PROGRESS[key];
+  if (!subject) return null;
+  if (order <= subject.done) return 1;
+  if (order === subject.done + 1) return SAMPLE_TOPIC_PARTIAL[key] ?? 0;
+  return 0;
+}
+
+/** Subtopics finished in a topic with that progress (the first ones, in order). */
+export function sampleSubtopicsDone(progress: number | null, count: number): number {
+  return progress === null ? 0 : Math.round(progress * count);
+}
 
 /* ---------- Sample purchases ---------- */
 

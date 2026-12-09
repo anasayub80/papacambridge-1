@@ -1,67 +1,77 @@
-import {
-  formatDay,
-  getDuration,
-  proposedNewEnd,
-  SAMPLE_TODAY,
-  type DurationId,
-  type SampleAccess,
-} from "@/data/pro";
+import { describeAccess, plural, SAMPLE_TODAY, type ProSessionPackage, type SessionPass } from "@/data/pro-sessions";
+import { formatDay } from "@/lib/calendar-date";
+import { accessDaysIfBought } from "./session-picker";
 
 export interface AccessSummaryProps {
-  duration: DurationId;
-  /** A pass being extended (or bought again): its dates follow the proposed extension rule. */
-  current?: SampleAccess | null;
-  /** "extend" while the current pass is still running. */
-  mode?: "new" | "extend" | "again";
+  pkg: ProSessionPackage;
+  /** The student's own pass, when they are choosing another session: shown, never changed. */
+  current?: SessionPass | null;
+  today?: string;
 }
 
 /**
- * What the student is choosing, line by line: duration, one-time payment, when access starts and
- * ends, and that nothing renews. Prices are not set, and the dates are samples from the fixed
- * prototype "today"; proposed rules say so beside them.
+ * What the student is choosing, line by line: the session, the one-time payment, when access
+ * starts, its configured last day (the same whenever it is bought), the access left if bought
+ * today, and that nothing renews. No amount is shown: prices are not set. Sample dates come from
+ * the fixed prototype "today"; proposed rules say so beside them.
  */
-export function AccessSummary({ duration, current = null, mode = "new" }: AccessSummaryProps) {
-  const chosen = getDuration(duration);
-  const dates = proposedNewEnd(mode === "new" ? null : current, duration);
-  const extending = mode === "extend";
+export function AccessSummary({ pkg, current = null, today = SAMPLE_TODAY }: AccessSummaryProps) {
+  const own = current ? describeAccess(current, today) : null;
+  const days = accessDaysIfBought(pkg, today);
   return (
     <dl className="asum">
       <div>
-        <dt>{extending ? "Extension" : "Access"}</dt>
+        <dt>Session</dt>
         <dd>
-          <b>{chosen.label}</b> <span className="tag tag--amber">Sample duration</span>
+          <b>{pkg.name}</b> <span className="tag tag--amber">Sample session</span>
         </dd>
       </div>
       <div>
         <dt>Payment</dt>
         <dd>
           One-time payment
-          <small>Price not set</small>
+          <small>Amount not set yet</small>
         </dd>
       </div>
       <div>
-        <dt>{extending ? "Added from" : "Starts"}</dt>
+        <dt>Starts</dt>
         <dd>
-          {extending ? formatDay(dates.start) : "When your payment is confirmed"}
-          <small>
-            {extending ? "Your current end date · proposed rule" : `Proposed · e.g. ${formatDay(SAMPLE_TODAY)}`}
-          </small>
+          When your payment is confirmed
+          <small>Proposed · e.g. {formatDay(today)}</small>
         </dd>
       </div>
       <div>
-        <dt>Ends</dt>
+        <dt>Access until</dt>
         <dd>
-          {formatDay(dates.end)}
-          <small>
-            {extending ? `${chosen.label} after your current end date` : `${chosen.label} after it starts`} · sample date
-          </small>
+          {formatDay(pkg.accessUntil)}
+          <small>That day included · the same date whenever you buy it</small>
         </dd>
       </div>
+      <div>
+        <dt>Access left</dt>
+        <dd>
+          {plural(days, "day")} if bought on {formatDay(today)}
+          <small>Counted in whole days · the cut-off time zone is not decided</small>
+        </dd>
+      </div>
+      {own?.pkg && own.lastDay ? (
+        <div>
+          <dt>Your pass</dt>
+          <dd>
+            {own.pkg.name}, {own.state === "expired" ? "ended" : "until"} {formatDay(own.lastDay)}
+            <small>
+              {own.state === "expired"
+                ? "Nothing carries over from it."
+                : "Nothing is added to it: each pass ends on its own date."}
+            </small>
+          </dd>
+        </div>
+      ) : null}
       <div>
         <dt>Renewal</dt>
         <dd>
           Never automatic
-          <small>When it ends, Pro stops. Extend or buy again only if you choose.</small>
+          <small>When it ends you&rsquo;re back on Free. Buy another session only if you choose.</small>
         </dd>
       </div>
     </dl>

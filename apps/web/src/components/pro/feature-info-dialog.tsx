@@ -1,23 +1,24 @@
 "use client";
 
-import { CELL_LABELS, featureRule, getFeature, proHref, type CompareCell, type FeatureId } from "@/data/pro";
+import { CELL_LABELS, infoContent, proHref, type CompareCell, type InfoTarget } from "@/data/pro";
 import { ModalDialog } from "@papacambridge/ui";
 import { ArrowRight, Info } from "lucide-react";
 import Link from "next/link";
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { CellMark } from "./feature-comparison";
 
 export interface FeatureInfoDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  feature: FeatureId;
+  /** A Pro benefit (all its tools) or one free feature. */
+  target: InfoTarget;
   /** The study page to come back to from the Pro page (`?from=`). */
   from?: string | null;
   /** The close button's words, e.g. "Back to the paper". */
   closeLabel?: string;
   /** Hide "Try the sample" when the student is already in it. */
   hideSample?: boolean;
-  /** On the Pro page itself: show the durations in place instead of linking to the page. */
+  /** On the Pro page itself: show the sessions in place instead of linking to the page. */
   onShowPlans?: () => void;
 }
 
@@ -37,31 +38,31 @@ function Rule({ plan, cell }: { plan: string; cell: CompareCell }) {
 }
 
 /**
- * The "locked feature" information dialog: what the feature is, who could use it under the
- * proposed rules, and where to go next. It never blocks anything: in this prototype every built
- * feature stays open, and the dialog says the rules are proposals.
+ * The feature information dialog: what a Pro benefit or a free feature is, what Free and Pro
+ * include (the same rule as the comparison table), what is still open, and where to go next. It
+ * never blocks anything: in this prototype every built feature stays open.
  */
 export function FeatureInfoDialog({
   open,
   onOpenChange,
-  feature: id,
+  target,
   from = null,
   closeLabel = "Close",
   hideSample = false,
   onShowPlans,
 }: FeatureInfoDialogProps) {
   const toPlans = useRef(false);
-  const feature = getFeature(id);
-  const rule = featureRule(id);
-  if (!feature) return null;
+  const content = infoContent(target);
+  if (!content) return null;
+  const several = content.rows.length > 1;
   return (
     <ModalDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={feature.title}
-      description="Proposed for PapaCambridge Pro"
+      title={content.title}
+      description={content.kind === "pro" ? "PapaCambridge Pro benefit" : "Free for everyone"}
       className="max-w-[520px]!"
-      // "See Pro durations" hands focus to the selected duration instead of the opener.
+      // "Choose your exam session" hands focus to the selected session instead of the opener.
       finalFocus={() => {
         const plans = toPlans.current;
         toPlans.current = false;
@@ -69,16 +70,22 @@ export function FeatureInfoDialog({
       }}
     >
       <div className="fdlg">
-        <p className="fdlg__body">{feature.body}</p>
-        {rule ? (
-          <dl className="fdlg__rules" aria-label="Proposed access">
-            <Rule plan="Free" cell={rule.free} />
-            <Rule plan="Pro" cell={rule.pro} />
-          </dl>
-        ) : null}
+        <p className="fdlg__body">{content.body}</p>
+        {content.rows.map((row) => (
+          <Fragment key={row.id}>
+            {several ? <p className="fdlg__tool">{row.label}</p> : null}
+            <dl className="fdlg__rules" aria-label={several ? `${row.label}: Free and Pro` : "Free and Pro"}>
+              <Rule plan="Free" cell={row.free} />
+              <Rule plan="Pro" cell={row.pro} />
+            </dl>
+          </Fragment>
+        ))}
         <p className="note fdlg__note">
           <Info width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
-          <span>Who can use this is not decided. Nothing is locked in this prototype, and no access is checked.</span>
+          <span>
+            {content.open ? `${content.open} ` : ""}
+            Planned features aren&rsquo;t available yet. Nothing is locked in this prototype, and no access is checked.
+          </span>
         </p>
         <div className="fdlg__actions">
           {onShowPlans ? (
@@ -91,18 +98,18 @@ export function FeatureInfoDialog({
                 onShowPlans();
               }}
             >
-              See Pro durations
+              Choose your exam session
               <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
             </button>
           ) : (
             <Link href={proHref(from, "plans")} className="btn btn--primary btn--md">
-              See Pro access
+              See Pro sessions
               <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
             </Link>
           )}
-          {feature.sample && !hideSample ? (
-            <Link href={feature.sample.href} className="btn btn--outline btn--md">
-              {feature.sample.label}
+          {content.sample && !hideSample ? (
+            <Link href={content.sample.href} className="btn btn--outline btn--md">
+              {content.sample.label}
             </Link>
           ) : null}
           <button type="button" className="btn btn--neutral btn--md" onClick={() => onOpenChange(false)}>

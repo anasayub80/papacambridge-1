@@ -188,6 +188,18 @@ function slug(value: string): string {
     .replace(/^-|-$/g, "");
 }
 
+/** The sample topic family a subject uses (shared by every subject of that kind). */
+export function topicFamily(subject: Subject): TopicFamily {
+  return familyFor(subject);
+}
+
+export type { TopicFamily };
+
+/** A URL-safe slug, shared with the syllabus ids so a subtopic's slug never drifts. */
+export function topicSlug(value: string): string {
+  return slug(value);
+}
+
 function familyFor(subject: Subject): TopicFamily {
   const name = subject.name.toLowerCase();
   if (name.includes("math")) return "maths";

@@ -13,31 +13,46 @@ import "./pro.css";
 
 export const metadata: Metadata = {
   title: "PapaCambridge Pro",
-  description: "Pro is a one-time payment for a fixed period, with a visible end date and no automatic renewal.",
+  description: "Pro is a one-time pass for your exam session, with a visible last day of access and no automatic renewal.",
 };
 
-/** The confirmed rules only (docs/PRODUCT.md §2): one-time payment, fixed period, visible end, no renewal. */
+/** The confirmed rules only (docs/PRODUCT.md §2): an exam-session pass, one payment, a set last day, no renewal. */
 const STEPS = [
-  { Icon: CalendarCheck, title: "Choose a duration", text: "Pro is sold for a fixed length of time. The durations shown here are samples." },
-  { Icon: CreditCard, title: "Pay once", text: "One payment for the whole period. No subscription and no recurring charge." },
-  { Icon: Check, title: "See your end date", text: "Your end date and the time left stay in view, so the end never takes you by surprise." },
-  { Icon: RefreshCw, title: "Extend only if you choose", text: "When the period ends, Pro stops. Extend or buy again yourself, if and when you want to." },
+  {
+    Icon: CalendarCheck,
+    title: "Choose your exam session",
+    text: "Each session has its own last day of access. The sessions and dates shown here are samples.",
+  },
+  { Icon: CreditCard, title: "Pay once", text: "One payment for the session. No subscription and no recurring charge." },
+  {
+    Icon: Check,
+    title: "Study until the session's date",
+    text: "Access lasts until that date, the last day included, whenever you buy. The days left stay in view.",
+  },
+  {
+    Icon: RefreshCw,
+    title: "Choose another session only if you want",
+    text: "When the pass ends you're back on Free. Nothing renews, and nothing you have is removed.",
+  },
 ] as const;
 
 const CONFIRMED = [
-  "One-time payment for a fixed period",
-  "Your end date is always visible",
-  "Nothing renews or charges you automatically",
-  "Extend or buy again only when you choose",
+  "A one-time payment for an exam-session pass",
+  "Access until the session's set date, whenever you buy it",
+  "Your last day of access is always visible",
+  "Nothing renews, extends or charges you automatically",
+  "When it ends you're back on Free: your history, subjects, free resources and purchases stay",
+  "Pro includes solving videos, notes and crash courses, AI study tools and topical past-paper questions",
 ] as const;
 
 const OPEN = [
-  "Durations, prices and currency (the durations here are samples)",
-  "What Pro includes and which boards it covers",
-  "Whether courses and study packs are part of Pro",
-  "When access starts, and how an extension adds time",
+  "Which sessions are sold, their dates, prices and currency (the sessions here are samples)",
+  "Which boards and qualifications each session covers",
+  "Which written notes and crash courses Pro includes, and whether it includes any separately sold course",
+  "When access starts, and the time zone of the last day",
+  "Buying while a pass still runs: overlaps, upgrades, stacking and early repurchase",
   "Refund rules",
-  "What the study assistant does, who answers, and how it keeps students safe",
+  "What the AI study tools do, their limits, and how they keep students safe",
 ] as const;
 
 export default function ProPage() {
@@ -51,15 +66,15 @@ export default function ProPage() {
           </div>
           <p className="eyebrow pro-hero__eyebrow">PapaCambridge Pro</p>
           <h1 id="pro-heading" className="pro-hero__title">
-            Pro for a fixed period. <span className="pro-accent">Never a subscription.</span>
+            Pro for your exam session. <span className="pro-accent">Never a subscription.</span>
           </h1>
           <p className="pro-hero__sub">
-            Pay once, see your end date the whole time, and extend only if you choose.
+            Pay once, study until your session&rsquo;s date, and choose another session only if you want to.
           </p>
 
           <section id="plans" className="pro-hero__plans" aria-labelledby="plans-heading">
             <h2 id="plans-heading" className="sr-only">
-              Choose an access duration
+              Choose your exam session
             </h2>
             <ProPlans />
           </section>
@@ -69,10 +84,11 @@ export default function ProPage() {
       <div className="wrap">
         <section className="pro-sec" aria-labelledby="benefits-heading">
           <h2 id="benefits-heading" className="pro-sec__title">
-            What Pro could include
+            What Pro includes
           </h2>
           <p className="pro-sec__sub">
-            Proposals for review, shown on sample screens. Which features Pro includes is not decided.
+            Four benefits, each beside what stays free, on sample screens. They are planned for later phases and not
+            available yet.
           </p>
           <BenefitExplorer />
         </section>
@@ -82,7 +98,8 @@ export default function ProPage() {
             Free and Pro, side by side
           </h2>
           <p className="pro-sec__sub">
-            Every Pro rule below is a proposal. Nothing in this prototype is locked, and no access is checked.
+            Decided rules, proposals and open questions are marked as such. Nothing in this prototype is locked, and no
+            access is checked.
           </p>
           <ComparisonLegend />
           <FeatureComparison />
@@ -131,7 +148,7 @@ export default function ProPage() {
           </div>
           <p className="pro-terms__more">
             <Link className="link-arrow" href={routes.proAccess()}>
-              See how access, expiry and extending look
+              See how active, ending and expired passes look
               <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
             </Link>
           </p>
@@ -147,11 +164,11 @@ export default function ProPage() {
 
       <section className="pro-close" aria-labelledby="close-heading">
         <div className="wrap pro-close__in">
-          <h2 id="close-heading">Choose a duration when you&rsquo;re ready.</h2>
-          <p>Reviewing a duration shows a summary only. Nothing is charged in this prototype.</p>
+          <h2 id="close-heading">Choose your exam session when you&rsquo;re ready.</h2>
+          <p>Reviewing a session shows a summary only. Nothing is charged in this prototype.</p>
           <div className="ph__ctas ph__ctas--center">
             <a className="btn btn--primary" href="#plans">
-              Choose a duration
+              Choose your exam session
             </a>
             <Link className="btn btn--outline" href={routes.boards()}>
               Browse exam boards
@@ -162,8 +179,8 @@ export default function ProPage() {
 
       <div className="wrap pro-foot">
         <PrototypeNote>
-          Prototype: only the confirmed Pro rules are stated as facts. Durations are samples, prices are not set, and
-          every Pro inclusion is a proposal. Access states are demonstrations, not real access.
+          Prototype: only the confirmed Pro rules are stated as facts. Sessions and dates are samples, prices are not set,
+          and the four benefits are planned, not available. Access states are demonstrations, not real access.
         </PrototypeNote>
       </div>
     </div>

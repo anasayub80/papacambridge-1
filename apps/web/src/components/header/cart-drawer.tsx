@@ -2,6 +2,7 @@
 
 import { CartLine } from "@/components/cart/cart-line";
 import { OrderTotals } from "@/components/cart/order-totals";
+import { needsReselection } from "@/lib/cart-lines";
 import { useCart } from "@/context/cart-provider";
 import { CART_RULES } from "@/data/commerce";
 import { useDemoOwned } from "@/lib/demo-state";
@@ -20,6 +21,7 @@ export function CartDrawer() {
   const owned = useDemoOwned();
   const changed = lastChange ? items.find((item) => item.id === lastChange.id) : undefined;
   const blocked = CART_RULES.ownedItems === "block-checkout" && items.some((item) => owned.includes(item.id));
+  const stale = items.some((item) => needsReselection(item));
 
   return (
     <ModalDialog
@@ -73,7 +75,11 @@ export function CartDrawer() {
         {items.length > 0 ? (
           <div className="cdrawer__foot">
             <OrderTotals items={items} />
-            {blocked ? (
+            {stale ? (
+              <p className="cartp__blocked" role="note">
+                Choose an exam session for the Pro line to continue.
+              </p>
+            ) : blocked ? (
               <p className="cartp__blocked" role="note">
                 Remove the item the demo account already owns to continue (prototype scenario).
               </p>

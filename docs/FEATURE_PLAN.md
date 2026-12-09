@@ -4,7 +4,7 @@ Status: **plan for owner review, 9 Dec 2026. Nothing here is approved for build.
 
 Purpose: one place that (1) records what the two reference products actually do, from a hands-on walkthrough, and (2) turns that into a PapaCambridge feature list, tiering, specs, data needs and phased roadmap — including the owner's additions: a **free MCQ solver** (QuickMark-style) and **Pro** with **past-paper solving videos**, **notes and crash-course videos**, and **AI**.
 
-Boundaries: Save My Exams (SME) and QuickMark are functional/UX references only. Do not copy their content, copy text, names (e.g. "Smart Mark"), visual design, code, prices or subscription model. PapaCambridge keeps its own brand, the Tickring-based design system (UI_GUIDELINES), and its fixed-duration, never-renewing Pro (PRODUCT).
+Boundaries: Save My Exams (SME) and QuickMark are functional/UX references only. Do not copy their content, copy text, names (e.g. "Smart Mark"), visual design, code, prices or subscription model. PapaCambridge keeps its own brand, the Tickring-based design system (UI_GUIDELINES), and its exam-session, never-renewing Pro (PRODUCT).
 
 ---
 
@@ -22,7 +22,7 @@ Boundaries: Save My Exams (SME) and QuickMark are functional/UX references only.
 
 **Recommended direction (proposed)**
 - **Free:** past papers + mark schemes + reader (split view, annotate), MCQ solver, revision notes (read online), topic questions with self-marking and mark schemes, flashcards, saved items, basic progress.
-- **Pro (fixed duration, one-time purchase):** past-paper solving videos, notes videos and crash courses, AI (marking, explain, hints, guided practice), plus proposed extras: mock exams with AI marking, custom tests, strengths & weaknesses analytics, downloads, study planner (tier open).
+- **Pro (exam-session pass, one-time purchase; Phase 1B.2):** four core benefits: past-paper solving videos, notes and crash courses, AI study tools (marking, explain, hints, guided practice) and interactive topical past-paper questions; plus proposed extras: mock exams with AI marking, custom tests, strengths & weaknesses analytics, downloads, study planner (tier open).
 
 ---
 
@@ -106,21 +106,23 @@ Walkthrough 9 Dec 2026 as a guest, desktop.
 
 ### 4.1 Free vs Pro (owner direction 9 Dec 2026 + proposals)
 
-| Capability | Anonymous | Free account | Pro (fixed period) | Basis |
+| Capability | Anonymous | Free account | Pro (exam-session pass) | Basis |
 |---|---|---|---|---|
 | Past papers, mark schemes, reports, thresholds, syllabuses; reader with split view and annotation | Yes (rights permitting) | + saved annotations, recorded scores | Same | Existing direction (PRODUCT) |
 | **MCQ solver** (paper + practice modes, review, retry) | Yes, progress on device | + history, paper progress, topical MCQs, mistakes deck | + AI explanations if not free (open) | **Owner: free** |
 | Revision notes (read online) | Yes | + completion tracking | + PDF download (proposed) | Proposed (SEO, mirrors SME) |
-| Topic questions (MCQ instant check, written with self-mark, mark scheme, worked answer) | Yes (limited?) | Yes + saved | + AI marking, hints, stepped breakdown | Proposed |
+| Topical past papers (questions by topic, opened in their source paper) | Yes | Same | Same | **Owner: free** (1B.2) |
+| **Interactive topical questions** (one at a time, mark scheme, worked answer) | Preview (open) | Preview (open) | **Yes** + AI marking, hints, stepped breakdown | **Owner: Pro** (1B.2); previews open |
 | Flashcards | Preview | Yes + pile states | Same | Proposed |
 | **Past-paper solving videos** | 1 sample per subject (proposed) | Same | **All** | **Owner: Pro** |
 | **Notes videos and crash courses** | Previews | Previews | **All** (crash-course inclusion open) | **Owner: Pro** |
 | **AI** (explain, hints, marking, guided practice) | No | No (maybe a small trial, open) | **Yes**, with caps and safeguards | **Owner: Pro** |
 | Mock exams (exam mode + review) | No | Self-mark only (proposed) | + AI marking, predicted grade (only if defensible) | Proposed |
 | Custom tests, strengths & weaknesses, study planner | No | Planner basic? | Yes | Open |
-| Courses sold separately, study packs | As today (1A.4/1A.5) | | Inclusion/discount open | Open (PRODUCT) |
+| Study packs (topical packs included) | As today (1A.4) | | **Not included**, sold separately | **Owner** (1B.2) |
+| Courses sold separately | As today (1A.5) | | Inclusion/discount open | Open (PRODUCT) |
 
-Pro remains one-time, fixed-duration, never auto-renewing, with visible expiry (1A.6). No trials that convert into charges.
+Pro is a one-time exam-session pass that never auto-renews: each configured package (e.g. June 2027 session) ends on its own date, included, whatever the purchase day, with visible package name and expiry (1B.2; replaced the 1A.6 durations). No trials that convert into charges. Overlap, upgrade, early repurchase, stacking and refunds are open.
 
 ### 4.2 Feature catalogue and parity mapping
 
@@ -192,17 +194,17 @@ Order of delivery by value and risk:
 ### 4.5 Learner shell and navigation (Phase 1B)
 - Left rail (collapsible; bottom bar or drawer on phones). As built in 1B.1: Home, My subjects, Study planner, My progress, My Library (products, courses, saved, recent), PapaCambridge Pro, Settings; study tools live in each subject workspace (UI_GUIDELINES).
 - Inside a subject: Overview, Revision notes, Topic questions, MCQ practice, Past papers, Mock exams, Flashcards, Videos (Pro), Progress. Board context kept in the URL as today.
-- Resource pages use a three-pane layout (rail, topic tree, content) that collapses to one pane with a topic sheet on phones; the AI assistant docks right on wide screens.
+- Resource pages use a three-pane layout (rail, topic tree, content) that collapses to one pane with a topic sheet on phones; the AI assistant docks right on wide screens. Built in 1B.2 as the topic workspace (`/learn/subjects/…/topics/[topic]?view=&sub=`): collapsible topic and subtopic list beside the content, a Topics drawer and Notes / Video / Questions on phones, with the topic, subtopic and view kept in the URL so switching keeps the place. Resources there are sample or planned states only.
 
 ### 4.6 Content and data model (Phase 2+, high level)
-Board; Qualification; Subject; Syllabus (version, codes, first/last exam); Topic tree; Document (QP, MS, ER, GT, insert); Paper (component, variant, session, tier, duration, max marks); Question (source paper or original, type, marks, difficulty, topic tags, assets, version); Mark-scheme points / MCQ key; Note (version, author, reviewer); Flashcard deck/card; Video (paper/question/topic/lesson, chapters, captions); Course/Section/Lesson; Attempt + Response (content version, timing); Progress (note read, card pile); Study plan + tasks; Entitlement (Pro window, purchases); AI interaction (minimal, retention-limited).
+Board; Qualification; Subject; Syllabus (version, codes, first/last exam); Topic tree (stable topic and subtopic ids shared by every resource, progress and AI context; sample trees and the board-version hook exist since 1B.2, BLUEPRINT); Document (QP, MS, ER, GT, insert); Paper (component, variant, session, tier, duration, max marks); Question (source paper or original, type, marks, difficulty, topic tags, assets, version); Mark-scheme points / MCQ key; Note (version, author, reviewer); Flashcard deck/card; Video (paper/question/topic/lesson, chapters, captions); Course/Section/Lesson; Attempt + Response (content version, timing); Progress (note read, card pile); Study plan + tasks; Entitlement (Pro session package and pass, purchases); AI interaction (minimal, retention-limited).
 Admin (Phase 1C): content import, MCQ crop and key verification, topic tagging, note editor with review workflow, video upload and chapter tagging, versioned publish, rights ledger per document.
 
 ### 4.7 Phasing (superseded 9 Dec 2026)
 The owner's 1B.1 brief replaced this section's proposed steps with the sequence in DEVELOPMENT_PLAN (1B.1–1B.11, then 1C admin including content production and review). Mapping from the old proposal: 1A.8 MCQ solver → 1B.3 (inside the portal, guests and signed-in students); old 1B.1 → 1B.1; old 1B.2 → 1B.2 and 1B.9; old 1B.3 videos → 1B.6; old 1B.4 AI mocks → 1B.7; old 1B.5 flashcards, custom tests, mocks → 1B.4 and 1B.8; old 1B.6 planner → 1B.9. Engineering (2–7) is unchanged, with the MCQ engine (server marking, attempts) in the paper slice.
 
 ### 4.8 Decisions needed from the owner
-1. Confirm the Free/Pro table in §4.1 (notes, topic questions, flashcards free? mocks, custom tests, strengths & weaknesses, planner, downloads Pro?).
+1. Confirm the rest of the Free/Pro table in §4.1 (written notes, flashcards free? previews of interactive topical questions? mocks, custom tests, strengths & weaknesses, planner, downloads Pro?).
 2. MCQ solver launch scope: boards/subjects (suggest CAIE IGCSE, O Level, AS/A Level sciences, economics, accounting first), default mode, whether written explanations are free, and whether leaderboards/ranked are ever wanted.
 3. Content production: who writes notes, topic questions, mark-scheme points, flashcards and MCQ explanations; review process; "examiner-written" may only be claimed if true.
 4. Videos: who records solving videos and crash courses, coverage priority, free previews, whether crash courses are inside Pro.

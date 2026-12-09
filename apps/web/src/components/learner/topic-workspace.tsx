@@ -1,0 +1,374 @@
+"use client";
+
+import { benefitPhase, getBenefit, toolBadges, type ToolBadge } from "@/data/learner-access";
+import { resolveSubject, sampleSubtopicsDone, subjectLabel, type LearnerSubject } from "@/data/learner";
+import type { SyllabusSubtopic, SyllabusTopic, SyllabusVersion } from "@/data/syllabus";
+import {
+  adjacentTopics,
+  findSubtopic,
+  findTopic,
+  TOPIC_VIEWS,
+  topicResources,
+  type AiTopicContext,
+  type SubjectResources,
+  type TopicResource,
+  type TopicView,
+} from "@/data/topic-resources";
+import { routes } from "@/lib/routes";
+import { ModalDialog } from "@papacambridge/ui";
+import { ArrowLeft, ArrowRight, ChevronDown, CirclePlay, ListChecks, ListTree, NotebookText, X, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { useLearner } from "./learner-context";
+import { Meter, SampleFootnote } from "./parts";
+import { progressText, useTopicProgress } from "./topic-overview";
+
+const VIEW_LABELS: Readonly<Record<TopicView, { label: string; Icon: LucideIcon; heading: string }>> = {
+  notes: { label: "Notes", Icon: NotebookText, heading: "Notes and flashcards" },
+  video: { label: "Video", Icon: CirclePlay, heading: "Videos" },
+  questions: { label: "Questions", Icon: ListChecks, heading: "Questions" },
+};
+
+const isView = (value: string | null): value is TopicView => TOPIC_VIEWS.includes(value as TopicView);
+
+export interface TopicWorkspaceProps {
+  readonly subjectKey: string;
+  readonly syllabus: SyllabusVersion;
+  readonly topicSlug: string;
+  /** What this subject has today, worked out on the server. */
+  readonly have: SubjectResources;
+}
+
+type Href = (topic: SyllabusTopic, params?: { view?: TopicView; sub?: string | null }) => string;
+
+/** The topic and subtopic list: each topic opens and closes its subtopics; links keep the view. */
+function TopicNav({
+  syllabus,
+  current,
+  sub,
+  view,
+  href,
+  idPrefix,
+  onNavigate,
+}: {
+  syllabus: SyllabusVersion;
+  current: SyllabusTopic;
+  sub: SyllabusSubtopic | null;
+  view: TopicView;
+  href: Href;
+  idPrefix: string;
+  onNavigate?: () => void;
+}) {
+  const [toggled, setToggled] = useState<Readonly<Record<string, boolean>>>({});
+  const isOpen = (topic: SyllabusTopic) => toggled[topic.id] ?? topic.id === current.id;
+  return (
+    <ol className="ltnav">
+      {syllabus.topics.map((topic) => {
+        const open = isOpen(topic);
+        const here = topic.id === current.id;
+        const listId = `${idPrefix}-${topic.slug}`;
+        return (
+          <li key={topic.id} className="ltnav__item" data-current={here ? "" : undefined}>
+            <div className="ltnav__row">
+              <Link
+                className="ltnav__topic"
+                href={href(topic, { view })}
+                aria-current={here && !sub ? "page" : undefined}
+                onClick={onNavigate}
+              >
+                <span className="ltnav__n pc-tabular" aria-hidden="true">
+                  {topic.order}
+                </span>
+                {topic.name}
+              </Link>
+              <button
+                type="button"
+                className="ltnav__toggle"
+                aria-expanded={open}
+                aria-controls={listId}
+                aria-label={`${topic.name} subtopics`}
+                onClick={() => setToggled((prev) => ({ ...prev, [topic.id]: !open }))}
+              >
+                <ChevronDown width={16} height={16} strokeWidth={2} aria-hidden="true" />
+              </button>
+            </div>
+            <ul id={listId} className="ltnav__subs" hidden={!open}>
+              {topic.subtopics.map((subtopic) => (
+                <li key={subtopic.id}>
+                  <Link
+                    className="ltnav__sub"
+                    href={href(topic, { view, sub: subtopic.slug })}
+                    aria-current={here && sub?.id === subtopic.id ? "page" : undefined}
+                    onClick={onNavigate}
+                  >
+                    {subtopic.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function badgesFor(resource: TopicResource, access: ReturnType<typeof useLearner>["accessState"]): ToolBadge[] {
+  const badges = toolBadges(resource.feature, access);
+  if (resource.status.state === "planned" && !badges.some((badge) => badge.kind === "planned")) {
+    badges.unshift({ kind: "planned", label: `Planned · ${resource.status.phase}` });
+  }
+  return badges;
+}
+
+function ResourceRow({ resource, access }: { resource: TopicResource; access: ReturnType<typeof useLearner>["accessState"] }) {
+  const { status } = resource;
+  return (
+    <li className="ltres" data-state={status.state}>
+      <div className="ltres__text">
+        <p className="ltres__label">{resource.label}</p>
+        <p className="ltres__desc">{status.state === "none" ? status.reason : resource.description}</p>
+        <p className="lws__badges">
+          {badgesFor(resource, access).map((badge) => (
+            <span key={badge.label} className="tag" data-kind={badge.kind}>
+              {badge.label}
+            </span>
+          ))}
+        </p>
+      </div>
+      {status.state === "available" ? (
+        <Link className="btn btn--neutral btn--sm ltres__go" href={status.href}>
+          Open<span className="sr-only"> {resource.label.toLowerCase()}</span>
+          <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
+        </Link>
+      ) : status.state === "planned" && status.related ? (
+        <Link className="lws__related ltres__related" href={status.related.href}>
+          {status.related.label}
+        </Link>
+      ) : null}
+    </li>
+  );
+}
+
+/**
+ * The topic workspace (Phase 1B.2): one topic of the subject's syllabus tree with its notes, videos
+ * and questions in one place. Desktop: the learner sidebar, a collapsible topic and subtopic list,
+ * and the content. Phones: one pane with a Topics drawer and Notes / Video / Questions. The topic,
+ * subtopic and view live in the URL, so switching resources keeps the student's place. Built
+ * resources open their existing pages; planned ones say which phase; nothing is locked.
+ */
+export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have }: TopicWorkspaceProps) {
+  const { accessState } = useLearner();
+  const params = useSearchParams();
+  const [drawer, setDrawer] = useState(false);
+  const subject: LearnerSubject | null = resolveSubject(subjectKey);
+  const topic = findTopic(syllabus, topicSlug);
+  const progressOf = useTopicProgress(subject);
+  if (!subject || !topic) return null;
+
+  const viewParam = params.get("view");
+  const view: TopicView = isView(viewParam) ? viewParam : "notes";
+  const subParam = params.get("sub");
+  const sub = findSubtopic(topic, subParam);
+  const href: Href = (target, next = {}) =>
+    routes.learnTopic(subject.board, subject.qualification.slug, subject.subject.slug, target.slug, {
+      view: next.view && next.view !== "notes" ? next.view : null,
+      sub: next.sub ?? null,
+    });
+  const resources = topicResources(have, topic, sub).filter((resource) => resource.view === view);
+  const progress = progressOf(topic);
+  const doneSubs = sampleSubtopicsDone(progress, topic.subtopics.length);
+  const { previous, next } = adjacentTopics(syllabus, topic);
+  const ai = getBenefit("ai-study-tools");
+  const context: AiTopicContext = {
+    ref: { subjectKey, syllabusVersion: syllabus.id, topicId: topic.id, subtopicId: sub?.id ?? null },
+    subject: subjectLabel(subject.subject),
+    board: subject.boardCode,
+    qualification: subject.qualification.name,
+    syllabus: syllabus.label,
+    topic: topic.name,
+    subtopic: sub?.name ?? null,
+  };
+  const where = [context.topic, context.subtopic].filter(Boolean).join(" › ");
+
+  return (
+    <div className="lpage ltw" data-topic-id={topic.id} data-subtopic-id={sub?.id ?? undefined} data-view={view}>
+      <nav aria-label="Breadcrumb" className="lcrumbs">
+        <ol>
+          <li>
+            <Link href={routes.learnSubjects()}>My subjects</Link>
+          </li>
+          <li>
+            <Link href={routes.learnSubject(subject.board, subject.qualification.slug, subject.subject.slug)}>
+              {subjectLabel(subject.subject)}
+            </Link>
+          </li>
+          <li aria-current="page">{topic.name}</li>
+        </ol>
+      </nav>
+
+      <div className="ltw__grid">
+        <aside className="ltw__side" aria-labelledby="ltw-topics">
+          <p className="ltw__side-h" id="ltw-topics">
+            Topics
+          </p>
+          <TopicNav syllabus={syllabus} current={topic} sub={sub} view={view} href={href} idPrefix="ltn" />
+        </aside>
+
+        <div className="ltw__main">
+          <header className="ltw__head">
+            <p className="lhead__eyebrow">
+              Topic {topic.order} of {syllabus.topics.length} · {subjectLabel(subject.subject)}
+            </p>
+            <h1 className="lhead__title" tabIndex={-1}>
+              {topic.name}
+            </h1>
+            {sub ? <p className="ltw__subname">{sub.name}</p> : null}
+            {subParam && !sub ? (
+              <p className="ltw__notice" role="status">
+                That subtopic isn&rsquo;t in {topic.name}, so the whole topic is shown.
+              </p>
+            ) : null}
+            <div className="ltw__meta">
+              <button type="button" className="btn btn--neutral btn--sm ltw__drawer-btn" aria-haspopup="dialog" onClick={() => setDrawer(true)}>
+                <ListTree width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                Topics
+              </button>
+              {progress !== null ? (
+                <span className="ltw__progress">
+                  <Meter value={progress} label={`${Math.round(progress * 100)}% of ${topic.name} (sample)`} />
+                  {progressText(progress, topic)}
+                  <span className="tag tag--amber">Sample</span>
+                </span>
+              ) : (
+                <span className="ltw__progress">{topic.subtopics.length} subtopics</span>
+              )}
+            </div>
+          </header>
+
+          <nav className="ltw__views" aria-label="Study view">
+            <ul>
+              {TOPIC_VIEWS.map((id) => {
+                const { label, Icon } = VIEW_LABELS[id];
+                return (
+                  <li key={id}>
+                    <Link className="ltw__view" href={href(topic, { view: id, sub: sub?.slug })} aria-current={id === view ? "page" : undefined}>
+                      <Icon width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
+                      {label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <nav className="ltw__subs" aria-label={`${topic.name} subtopics`}>
+            <ul>
+              <li>
+                <Link className="ltw__chip" href={href(topic, { view })} aria-current={!sub ? "page" : undefined}>
+                  Whole topic
+                </Link>
+              </li>
+              {topic.subtopics.map((subtopic, index) => (
+                <li key={subtopic.id}>
+                  <Link
+                    className="ltw__chip"
+                    href={href(topic, { view, sub: subtopic.slug })}
+                    aria-current={sub?.id === subtopic.id ? "page" : undefined}
+                    data-done={progress !== null && index < doneSubs ? "" : undefined}
+                  >
+                    {subtopic.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <section className="lsec ltw__panel" aria-labelledby="ltw-view-h">
+            <div className="lsec__head">
+              <h2 className="lsec__title" id="ltw-view-h">
+                {VIEW_LABELS[view].heading}
+                <span className="sr-only">: {where}</span>
+              </h2>
+            </div>
+            <ul className="ltres-list">
+              {resources.map((resource) => (
+                <ResourceRow key={resource.kind} resource={resource} access={accessState} />
+              ))}
+            </ul>
+          </section>
+
+          <section className="lsec ltw__ctx" aria-labelledby="ltw-ctx-h">
+            <div className="lsec__head">
+              <h2 className="lsec__title" id="ltw-ctx-h">
+                Where you are
+              </h2>
+            </div>
+            <dl className="lfacts">
+              <div>
+                <dt>Subject</dt>
+                <dd>
+                  {context.board} · {context.qualification} · {context.subject}
+                </dd>
+              </div>
+              <div>
+                <dt>Topic</dt>
+                <dd>{where}</dd>
+              </div>
+              <div>
+                <dt>Topic list</dt>
+                <dd>{syllabus.official ? syllabus.label : `${syllabus.label} · not official`}</dd>
+              </div>
+            </dl>
+            <p className="lsec__lede">
+              Notes, videos, questions, progress and the AI study tools share this place, so switching between them keeps
+              it. {ai.title} ({accessState === "active" || accessState === "expiring" ? "included with Pro" : "Pro"}, planned
+              for {benefitPhase(ai)}) would start from here; nothing is sent anywhere in this prototype.
+            </p>
+          </section>
+
+          <nav className="ltw__pager" aria-label="Other topics">
+            {previous ? (
+              <Link className="ltw__pg" href={href(previous, { view })}>
+                <ArrowLeft width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                <span>
+                  <small>Previous topic</small>
+                  {previous.name}
+                </span>
+              </Link>
+            ) : (
+              <span />
+            )}
+            {next ? (
+              <Link className="ltw__pg ltw__pg--next" href={href(next, { view })}>
+                <span>
+                  <small>Next topic</small>
+                  {next.name}
+                </span>
+                <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
+              </Link>
+            ) : null}
+          </nav>
+
+          <SampleFootnote>
+            Prototype: a sample topic list, not an official syllabus. Progress is sample data, planned resources have no
+            content yet, and Free and Pro labels change with the sample Pro state; nothing is locked or unlocked.
+          </SampleFootnote>
+        </div>
+      </div>
+
+      <ModalDialog open={drawer} onOpenChange={setDrawer} title="Topics" hideHeader placement="drawer-left" className="ldr">
+        <div className="ldr__body ltw__drawer">
+          <div className="ltw__drawer-head">
+            <p className="ltw__side-h">Topics · {subjectLabel(subject.subject)}</p>
+            <button type="button" className="ltb__btn" aria-label="Close topics" onClick={() => setDrawer(false)}>
+              <X width={20} height={20} strokeWidth={1.9} aria-hidden="true" />
+            </button>
+          </div>
+          <TopicNav syllabus={syllabus} current={topic} sub={sub} view={view} href={href} idPrefix="ltd" onNavigate={() => setDrawer(false)} />
+        </div>
+      </ModalDialog>
+    </div>
+  );
+}

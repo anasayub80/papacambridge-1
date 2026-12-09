@@ -1,7 +1,7 @@
 "use client";
 
 import { contextLabel, learnerSubjectHref, resolveSubject, SAMPLE_SUBJECT_PROGRESS, subjectLabel, type LearnerSubject } from "@/data/learner";
-import { plural } from "@/data/pro";
+import { plural } from "@/data/pro-sessions";
 import { updateProfile } from "@/lib/learner-state";
 import { routes } from "@/lib/routes";
 import { ArrowRight, X } from "lucide-react";

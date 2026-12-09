@@ -6,7 +6,8 @@ import { routes } from "@/lib/routes";
 import { ArrowRight, Check, ChevronRight, GraduationCap } from "lucide-react";
 import Link from "next/link";
 import { CourseShowcase } from "./course-showcase";
-import { PRO_BENEFITS, ProVisual } from "./pro-visual";
+import { PRO_BENEFITS } from "@/data/learner-access";
+import { ProVisual } from "./pro-visual";
 
 /** In-page anchors, in page order. */
 const SECTIONS = [
@@ -75,19 +76,23 @@ export function ProBand() {
         <div className="split">
           <div className="split__copy reveal">
             <p className="eyebrow">PapaCambridge Pro</p>
-            <h2 id="pro-heading">Pro for a fixed period. No automatic renewal.</h2>
+            <h2 id="pro-heading">Pro for your exam session. No automatic renewal.</h2>
             <p>
-              A one-time pass, not a subscription: it ends on the date shown and never renews by itself. Which study
-              tools and boards Pro covers is still being decided.
+              A one-time payment for an exam-session pass, not a subscription. Access lasts until your session&rsquo;s date and never renews by itself.
+              Pro brings four study benefits, planned for later phases and not available yet:
             </p>
             <ul className="checks">
-              {PRO_BENEFITS.map((point) => (
-                <li key={point}>
+              {PRO_BENEFITS.map((benefit) => (
+                <li key={benefit.id}>
                   <Check width={20} height={20} strokeWidth={2.4} aria-hidden="true" />
-                  <span>{point}</span>
+                  <span>{benefit.title}</span>
                 </li>
               ))}
             </ul>
+            <p className="sample-note">
+              Past papers, the reader, topical past papers and the MCQ solver stay free. Sessions, prices and board
+              coverage are not decided.
+            </p>
             <div className="ph__ctas">
               <Link className="btn btn--primary" href={routes.pro()}>
                 Explore PapaCambridge Pro

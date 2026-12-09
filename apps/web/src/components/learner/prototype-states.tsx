@@ -1,6 +1,6 @@
 "use client";
 
-import { ACCESS_STATE_LABELS, type AccessStateId } from "@/data/pro";
+import { ACCESS_STATE_LABELS, type AccessStateId } from "@/data/pro-sessions";
 import {
   learnerFixturesStore,
   learnerProfilesStore,

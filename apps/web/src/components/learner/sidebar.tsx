@@ -1,7 +1,8 @@
 "use client";
 
 import { contextLabel } from "@/data/learner";
-import { describeAccess, formatDay, plural } from "@/data/pro";
+import { describeAccess, plural } from "@/data/pro-sessions";
+import { formatShortDay } from "@/lib/calendar-date";
 import { BrandMark } from "@papacambridge/ui";
 import { ChevronsUpDown, Gem } from "lucide-react";
 import Link from "next/link";
@@ -16,8 +17,10 @@ export function proSummary(session: ReturnType<typeof useMaybeLearner>): string 
   const { access, accessState } = session;
   if (!access || accessState === "free") return "Free account";
   const info = describeAccess(access);
-  if (info.state === "expired") return `Pro ended ${formatDay(access.end)}`;
-  return `Pro · ${plural(info.daysLeft, "day")} left`;
+  if (!info.lastDay) return "Free account";
+  if (info.state === "expired") return `Pro ended ${formatShortDay(info.lastDay)}`;
+  if (info.state === "expiring") return `Pro ends ${formatShortDay(info.lastDay)} · ${plural(info.daysLeft, "day")} left`;
+  return `Pro until ${formatShortDay(info.lastDay)}`;
 }
 
 /**

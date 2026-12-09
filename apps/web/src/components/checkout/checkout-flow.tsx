@@ -5,9 +5,17 @@ import { OrderTotals, SampleAmountsNote } from "@/components/cart/order-totals";
 import { ErrorSummary, focusSoon, TextField, type FormErrorItem } from "@/components/forms/fields";
 import { useCart } from "@/context/cart-provider";
 import { CART_RULES, demoEmailError, formatSampleAmount, SAMPLE_CURRENCY } from "@/data/commerce";
-import { getDuration, isDurationId, SAMPLE_TODAY } from "@/data/pro";
-import { itemKind, type PrototypeCartItem } from "@/lib/cart-model";
-import { demoOrderReference, hasCourseItem, hasPrintedItems, sampleSubtotal } from "@/lib/cart-lines";
+import { SAMPLE_TODAY } from "@/data/pro-sessions";
+import { formatDay } from "@/lib/calendar-date";
+import { type PrototypeCartItem } from "@/lib/cart-model";
+import {
+  demoOrderReference,
+  hasCourseItem,
+  hasPrintedItems,
+  needsReselection,
+  proLineState,
+  sampleSubtotal,
+} from "@/lib/cart-lines";
 import {
   demoAccountStore,
   demoOrderStore,
@@ -146,8 +154,9 @@ export function CheckoutFlow() {
   const printed = hasPrintedItems(items);
   const total = sampleSubtotal(items);
   const totalText = formatSampleAmount(total);
-  const pro = items.find((item) => itemKind(item) === "pro");
-  const proLabel = pro && isDurationId(pro.duration) ? getDuration(pro.duration).label : null;
+  // Checked again here, not only in the cart: a Pro line must name a package on sale today.
+  const stale = items.some((item) => needsReselection(item));
+  const proPackage = items.map((item) => proLineState(item)).find((state) => state?.status === "ok")?.pkg ?? null;
   const values: Record<FieldId, string> = {
     "co-name": draft.name ?? account?.name ?? "",
     "co-email": draft.email ?? account?.email ?? "",
@@ -160,10 +169,12 @@ export function CheckoutFlow() {
   const errors = submitted ? validate(values, printed) : [];
   const errorFor = (id: FieldId) => errors.find((error) => error.id === id)?.message ?? null;
   const busy = phase === "processing";
-  const cannotPay = !signedIn || blocked || outcome === "unavailable";
+  const cannotPay = !signedIn || blocked || stale || outcome === "unavailable";
   const reason = !signedIn
     ? "Sign in or use the demo account first (step 1)."
-    : blocked
+    : stale
+      ? "Choose an exam session for the Pro line in your cart first."
+      : blocked
       ? "Remove the item the demo account already owns (prototype scenario)."
       : outcome === "unavailable"
         ? "Payment is unavailable in this demo state. Choose another demo outcome to continue."
@@ -462,10 +473,10 @@ export function CheckoutFlow() {
                 <b>One-time payment of {totalText}</b> (sample amount in {SAMPLE_CURRENCY}). Nothing is charged in this
                 demo.
               </li>
-              {proLabel ? (
+              {proPackage ? (
                 <li>
-                  <b>Pro for {proLabel}</b> from when payment is confirmed (proposed). It ends on its end date and{" "}
-                  <b>never renews automatically</b>.
+                  <b>Pro, {proPackage.name}</b>: access until <b>{formatDay(proPackage.accessUntil)}</b>, that day included,
+                  whenever you buy it. It starts when payment is confirmed (proposed) and <b>never renews automatically</b>.
                 </li>
               ) : null}
               {hasCourseItem(items) ? <li>Courses: how long course access lasts is not decided.</li> : null}

@@ -274,7 +274,7 @@ describe("help centre", () => {
     expect(question).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(question);
     expect(question).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText(/never renews and never charges you again/)).toBeVisible();
+    expect(screen.getByText(/exam-session pass\. It lasts until that session's date and never renews/)).toBeVisible();
   });
 });
 

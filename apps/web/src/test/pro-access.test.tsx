@@ -1,18 +1,8 @@
 import ProPage from "@/app/pro/page";
 import ProAccessPage from "@/app/prototype/pro-access/page";
 import { AppProviders } from "@/components/providers";
-import {
-  addMonths,
-  COMPARISON,
-  describeAccess,
-  proHref,
-  proposedNewEnd,
-  PRO_DURATIONS,
-  PRO_FAQ,
-  returnLabel,
-  safeReturnPath,
-  SAMPLE_ACCESS,
-} from "@/data/pro";
+import { COMPARISON, PRO_FAQ, proHref, returnLabel, safeReturnPath } from "@/data/pro";
+import { FEATURE_RULES } from "@/data/learner-access";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -26,8 +16,8 @@ vi.mock("next/navigation", () => ({
   usePathname: () => window.location.pathname,
 }));
 
-/** Money in any form. Sample durations ("3 months") are allowed now, but always labelled. */
-const MONEY_LIKE = /[$£€₹]|\b(USD|GBP|EUR|PKR|INR)\b|\/\s*(mo|month|year)\b|\bper (month|year)\b/i;
+/** Money in any form, and any per-period price. Sample sessions are allowed, always labelled. */
+const MONEY_LIKE = /[$£€₹]|\b(USD|GBP|EUR|PKR|INR|XTS)\b|\/\s*(mo|month|year)\b|\bper (month|year)\b/i;
 const PAPER = "/boards/caie/igcse/mathematics-0580/past-papers/2025-mj-42";
 
 const renderPage = (ui: ReactNode) => render(<AppProviders>{ui}</AppProviders>);
@@ -36,46 +26,21 @@ beforeEach(() => {
   window.history.replaceState(null, "", "/pro");
 });
 
-describe("Pro fixtures and rules", () => {
-  it("has sample durations with no price, and promotes none", () => {
-    expect(PRO_DURATIONS.map((d) => d.id)).toEqual(["1m", "3m", "12m"]);
-    for (const duration of PRO_DURATIONS) expect(duration.price).toBeNull();
-    expect(new Set(PRO_DURATIONS.map((d) => d.months)).size).toBe(PRO_DURATIONS.length);
-  });
-
-  it("counts calendar months and clamps to the month's end", () => {
-    expect(addMonths("2026-01-31", 1)).toBe("2026-02-28");
-    expect(addMonths("2028-01-31", 1)).toBe("2028-02-29");
-    expect(addMonths("2026-11-13", 1)).toBe("2026-12-13");
-    expect(addMonths("2026-09-01", 12)).toBe("2027-09-01");
-  });
-
-  it("describes the sample passes from the fixed today, never the device clock", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2031-05-05T12:00:00Z"));
-    try {
-      expect(describeAccess(SAMPLE_ACCESS.free)).toMatchObject({ state: "free" });
-      expect(describeAccess(SAMPLE_ACCESS.active)).toMatchObject({ state: "active", daysLeft: 267 });
-      expect(describeAccess(SAMPLE_ACCESS.expiring)).toMatchObject({ state: "expiring", daysLeft: 5 });
-      expect(describeAccess(SAMPLE_ACCESS.expired)).toMatchObject({ state: "expired", daysLeft: 0, daysSinceEnd: 37 });
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it("proposes extensions after the current end, and a new period after it has ended", () => {
-    expect(proposedNewEnd(SAMPLE_ACCESS.expiring, "1m")).toEqual({ start: "2026-12-13", end: "2027-01-13" });
-    expect(proposedNewEnd(SAMPLE_ACCESS.expired, "3m")).toEqual({ start: "2026-12-08", end: "2027-03-08" });
-    expect(proposedNewEnd(null, "12m")).toEqual({ start: "2026-12-08", end: "2027-12-08" });
-  });
-
-  it("adds no restriction to anything open today", () => {
-    const openToday = ["papers", "topical", "resources", "reader", "split-view", "annotations", "course-previews"];
+describe("Pro presentation rules", () => {
+  it("adds no restriction to anything open today, and keeps the MCQ solver free", () => {
+    const openToday = ["past-papers", "reader", "annotations", "topical-papers", "revision-notes", "course-previews"];
     const rows = COMPARISON.flatMap((group) => group.rows);
     for (const row of rows) {
-      expect(row.free.status, row.id).not.toBe("excluded");
+      // Only an owner-confirmed Pro feature that isn't built yet may be "Not included" in Free.
+      if (row.free.status === "excluded") {
+        expect(FEATURE_RULES[row.id].tier, row.id).toBe("pro");
+        if (row.id !== "crash-courses") expect(FEATURE_RULES[row.id].built, row.id).not.toBe(true);
+      }
       if (openToday.includes(row.id)) expect(row.free.status, row.id).toBe("available");
     }
+    const mcq = rows.find((row) => row.id === "mcq-solver")!;
+    expect(mcq.free.status).toBe("included");
+    expect(mcq.free.note).toBe("Planned · 1B.3");
   });
 
   it("only returns to this site's study pages", () => {
@@ -86,6 +51,10 @@ describe("Pro fixtures and rules", () => {
     }
     expect(returnLabel(PAPER)).toBe("Back to your paper");
     expect(returnLabel("/products")).toBe("Back to study packs");
+    expect(returnLabel("/cart")).toBe("Back to your cart");
+    expect(returnLabel("/prototype/pro-access")).toBe("Back to access states");
+    expect(returnLabel("/learn/subjects/caie/igcse/mathematics-0580/topics/algebra")).toBe("Back to your topic");
+    expect(proHref(null, "plans", "pro-2027-06")).toBe("/pro?session=pro-2027-06#plans");
     expect(proHref(PAPER, "plans")).toBe(`/pro?from=${encodeURIComponent(PAPER)}#plans`);
     expect(proHref("//evil.example")).toBe("/pro");
   });
@@ -99,58 +68,100 @@ describe("Pro fixtures and rules", () => {
 });
 
 describe("Pro page", () => {
-  it("states the confirmed rules, labels every duration a sample and shows no price", () => {
+  it("states the confirmed rules, labels every session a sample and shows no price", () => {
     renderPage(<ProPage />);
     expect(
-      screen.getByRole("heading", { level: 1, name: "Pro for a fixed period. Never a subscription." }),
+      screen.getByRole("heading", { level: 1, name: "Pro for your exam session. Never a subscription." }),
     ).toBeInTheDocument();
-    const group = screen.getByRole("radiogroup", { name: "Pro access duration" });
+    const group = screen.getByRole("radiogroup", { name: "Pro exam session" });
     const options = within(group).getAllByRole("radio");
-    expect(options).toHaveLength(3);
+    // Only the sessions on sale on the sample "today" (8 Dec 2026) can be chosen.
+    expect(options.map((option) => option.textContent)).toEqual(["June 2027 session selected", "Choose November 2027 session"]);
     expect(options[0]).toHaveAttribute("aria-checked", "true");
-    expect(within(group).getAllByText("Sample")).toHaveLength(3);
-    expect(within(group).getAllByText("Price not set")).toHaveLength(3);
+    expect(within(group).getAllByText("Sample")).toHaveLength(2);
+    expect(within(group).getAllByText("Price not set")).toHaveLength(2);
+    expect(within(group).getByText("30 June 2027", { selector: ".pdur__until b" })).toBeInTheDocument();
+    expect(within(group).getByText("31 December 2027", { selector: ".pdur__until b" })).toBeInTheDocument();
+    expect(within(group).getAllByText("One-time payment · no automatic renewal")).toHaveLength(2);
     expect(document.body.textContent).not.toMatch(MONEY_LIKE);
     expect(document.body.textContent).not.toMatch(/\b(\d+%|testimonial|students? (love|trust)|limited time|offer ends|countdown)\b/i);
+    expect(document.body.textContent).not.toMatch(/\b(1|3|12) months?\b|Choose a duration|See Pro durations|Change duration/);
   });
 
-  it("keeps the chosen duration in the URL and restores it", async () => {
+  it("lists sessions that can't be bought with the reason, never as disabled choices", () => {
+    renderPage(<ProPage />);
+    const others = screen.getByRole("region", { name: "Other sessions" });
+    expect(within(others).getByText(/November 2026 session/)).toBeInTheDocument();
+    expect(within(others).getByText(/Sales ended on 15 November 2026/)).toBeInTheDocument();
+    expect(within(others).getByText(/June 2028 session/)).toBeInTheDocument();
+    expect(within(others).getByText(/On sale from 1 July 2027/)).toBeInTheDocument();
+    expect(within(others).queryByRole("radio")).toBeNull();
+    // An ended session's access is over: it isn't offered at all.
+    expect(within(others).queryByText(/June 2026 session/)).toBeNull();
+  });
+
+  it("keeps the chosen session in the URL and restores it", async () => {
     const { unmount } = renderPage(<ProPage />);
-    fireEvent.click(screen.getByRole("radio", { name: "Choose 3 months" }));
-    expect(screen.getByRole("radio", { name: "3 months selected" })).toHaveAttribute("aria-checked", "true");
-    await waitFor(() => expect(window.location.search).toBe("?duration=3m"));
+    fireEvent.click(screen.getByRole("radio", { name: "Choose November 2027 session" }));
+    expect(screen.getByRole("radio", { name: "November 2027 session selected" })).toHaveAttribute("aria-checked", "true");
+    await waitFor(() => expect(window.location.search).toBe("?session=pro-2027-11"));
     unmount();
 
+    window.history.replaceState(null, "", "/pro?session=pro-2027-11");
+    renderPage(<ProPage />);
+    expect(screen.getByRole("radio", { name: "November 2027 session selected" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("button", { name: /Review November 2027 session/ })).toBeInTheDocument();
+  });
+
+  it("says when a linked session is no longer on sale or unknown, and selects nothing from it", () => {
+    window.history.replaceState(null, "", "/pro?session=pro-2026-11");
+    const { unmount } = renderPage(<ProPage />);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "The November 2026 session is no longer on sale. Sales ended on 15 November 2026. Choose another session below.",
+    );
+    expect(screen.getByRole("radio", { name: "June 2027 session selected" })).toBeInTheDocument();
+    unmount();
+
+    window.history.replaceState(null, "", "/pro?session=pro-forever");
+    renderPage(<ProPage />);
+    expect(screen.getByRole("status")).toHaveTextContent("That Pro session isn’t available. Choose a session below.");
+  });
+
+  it("never turns an old duration link into a session", () => {
     window.history.replaceState(null, "", "/pro?duration=12m");
     renderPage(<ProPage />);
-    expect(screen.getByRole("radio", { name: "12 months selected" })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByRole("button", { name: /Review 12 months of Pro/ })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Pro is now sold by exam session, not by length. Your earlier choice hasn’t been carried over: choose a session below.",
+    );
+    // The default selection is shown, but nothing was derived from "12m".
+    expect(screen.getByRole("radio", { name: "June 2027 session selected" })).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/12 months/);
   });
 
-  it("ignores an unknown duration in the URL", () => {
-    window.history.replaceState(null, "", "/pro?duration=forever");
+  it("reviews a session in a labelled prototype summary that collects nothing and only adds to the demo cart", async () => {
     renderPage(<ProPage />);
-    expect(screen.getByRole("radio", { name: "1 month selected" })).toHaveAttribute("aria-checked", "true");
-  });
-
-  it("reviews access in a labelled prototype summary that collects nothing and only adds to the demo cart", async () => {
-    renderPage(<ProPage />);
-    fireEvent.click(screen.getByRole("button", { name: /Review 1 month of Pro/ }));
-    const dialog = await screen.findByRole("dialog", { name: "Review your Pro access" });
+    fireEvent.click(screen.getByRole("button", { name: /Review June 2027 session/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Review your Pro session" });
     expect(within(dialog).getByText("Prototype summary · no payment is taken")).toBeInTheDocument();
+    expect(within(dialog).getByText("June 2027 session")).toBeInTheDocument();
+    expect(within(dialog).getByText("30 June 2027")).toBeInTheDocument();
+    expect(within(dialog).getByText("That day included · the same date whenever you buy it")).toBeInTheDocument();
+    expect(within(dialog).getByText("205 days if bought on 8 December 2026")).toBeInTheDocument();
+    expect(within(dialog).getByText("One-time payment")).toBeInTheDocument();
+    expect(within(dialog).getByText("Never automatic")).toBeInTheDocument();
     const add = within(dialog).getByRole("button", { name: "Add to cart" });
     expect(add).toHaveAccessibleDescription(/nothing\s+is charged and no access is granted/);
-    expect(within(dialog).getByText("Never automatic")).toBeInTheDocument();
     expect(dialog.querySelector("form, input, textarea, select")).toBeNull();
     expect(dialog.textContent).not.toMatch(/success|thank you|receipt|order (number|placed)|payment (complete|received)/i);
     expect(dialog.textContent).not.toMatch(MONEY_LIKE);
+    expect(within(dialog).getByRole("button", { name: "Change session" })).toBeInTheDocument();
 
     fireEvent.click(add);
-    expect(within(dialog).getByRole("status")).toHaveTextContent("1 month of Pro is in your cart.");
+    expect(within(dialog).getByRole("status")).toHaveTextContent("The June 2027 session pass is in your cart.");
     expect(within(dialog).getByRole("link", { name: "Go to demo checkout" })).toHaveAttribute("href", "/checkout");
-    expect(JSON.parse(window.sessionStorage.getItem("pc_cart_v1") ?? "[]")).toEqual([
-      expect.objectContaining({ id: "pro", kind: "pro", duration: "1m" }),
-    ]);
+    const cart = JSON.parse(window.sessionStorage.getItem("pc_cart_v1") ?? "[]");
+    expect(cart).toEqual([expect.objectContaining({ id: "pro", kind: "pro", sessionPackage: "pro-2027-06", href: "/pro?session=pro-2027-06#plans" })]);
+    expect(cart[0]).not.toHaveProperty("duration");
     window.sessionStorage.clear();
   });
 
@@ -172,7 +183,10 @@ describe("Pro page", () => {
     expect(within(table).getByRole("columnheader", { name: /Pro/ })).toBeInTheDocument();
     const rows = COMPARISON.flatMap((group) => group.rows);
     for (const row of rows) expect(within(table).getByRole("rowheader", { name: row.label })).toBeInTheDocument();
-    expect(screen.getByRole("list", { name: "What the marks mean" })).toHaveTextContent(/Proposed/);
+    const legend = screen.getByRole("list", { name: "What the marks mean" });
+    for (const word of ["Available now", "Included", "Not included", "Sold separately", "Proposed", "Not decided"]) {
+      expect(legend).toHaveTextContent(word);
+    }
   });
 
   it("opens and closes FAQ answers, one at a time or all together", () => {
@@ -187,56 +201,117 @@ describe("Pro page", () => {
     expect(first).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("explains a proposed feature from the benefit explorer, without locking anything", async () => {
+  it("shows the four core benefits, each beside what stays free, without claiming they exist", async () => {
     renderPage(<ProPage />);
     const tabs = screen.getByRole("tablist", { name: "Pro benefits" });
-    fireEvent.click(within(tabs).getByRole("tab", { name: "Study tools" }));
-    expect(within(tabs).getByRole("tab", { name: "Study tools" })).toHaveAttribute("aria-selected", "true");
-    fireEvent.click(screen.getAllByRole("button", { name: /What.s proposed/ })[0]!);
-    const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText(/Nothing is locked in this prototype/)).toBeInTheDocument();
+    expect(within(tabs).getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Solving videos",
+      "Notes and crash courses",
+      "AI study tools",
+      "Topical questions",
+    ]);
+    fireEvent.click(within(tabs).getByRole("tab", { name: "Topical questions" }));
+    const panel = screen.getByRole("tabpanel");
+    expect(within(panel).getByRole("heading", { name: "Topical past-paper questions" })).toBeInTheDocument();
+    expect(within(panel).getByText("Planned · 1B.4")).toBeInTheDocument();
+    expect(within(panel).getByRole("heading", { name: "Topical past papers" })).toBeInTheDocument();
+    expect(within(panel).getByText("Stays free")).toBeInTheDocument();
+
+    fireEvent.click(within(tabs).getByRole("tab", { name: "AI study tools" }));
+    expect(within(screen.getByRole("tabpanel")).getByRole("heading", { name: "MCQ solver" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /What it includes/ }));
+    const dialog = await screen.findByRole("dialog", { name: "AI study tools" });
+    expect(within(dialog).getByText("PapaCambridge Pro benefit")).toBeInTheDocument();
+    expect(within(dialog).getByText(/Planned features aren.t available yet. Nothing is locked in this prototype/)).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: /Choose your exam session/ })).toBeInTheDocument();
+  });
+
+  it("offers Choose your exam session at the end of the page", () => {
+    renderPage(<ProPage />);
+    expect(screen.getByRole("link", { name: "Choose your exam session" })).toHaveAttribute("href", "#plans");
   });
 });
 
 describe("Pro access states (prototype)", () => {
   beforeEach(() => window.history.replaceState(null, "", "/prototype/pro-access"));
 
-  it("switches between free, active, ending soon and ended, kept in the URL", async () => {
+  it("switches between Free, active, ending soon and expired, kept in the URL", async () => {
     renderPage(<ProAccessPage />);
     const states = screen.getByRole("radiogroup", { name: "Sample access state" });
-    expect(screen.getByRole("heading", { level: 2, name: "Pro is active until 1 September 2027" })).toBeInTheDocument();
-    expect(screen.getAllByText(/does not renew automatically/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { level: 2, name: "Pro is active until 30 June 2027" })).toBeInTheDocument();
+    expect(screen.getByText("June 2027 session pass, bought 20 November 2026.")).toBeInTheDocument();
+    expect(screen.getAllByText(/doesn't renew automatically/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Choose another session" })).toBeInTheDocument();
 
     fireEvent.click(within(states).getByRole("radio", { name: "Ending soon" }));
-    expect(screen.getByRole("heading", { level: 2, name: "Your Pro access ends in 5 days" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Your November 2026 session pass ends on 14 December 2026" })).toBeInTheDocument();
+    expect(screen.getByText("7 days left, that day included.")).toBeInTheDocument();
     await waitFor(() => expect(window.location.search).toBe("?state=expiring"));
 
     fireEvent.click(within(states).getByRole("radio", { name: "Expired" }));
-    expect(screen.getByRole("heading", { level: 2, name: "Your Pro access ended on 1 November 2026" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Buy Pro again" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Your June 2026 session pass ended on 30 June 2026" })).toBeInTheDocument();
+    expect(screen.getByText(/You're back on Free/)).toBeInTheDocument();
+    expect(screen.getByText(/Your subjects, study history, free resources and purchases all stay/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Choose your exam session" })).toBeInTheDocument();
 
     fireEvent.click(within(states).getByRole("radio", { name: "Free" }));
     expect(screen.getByRole("heading", { level: 2, name: "You're using PapaCambridge free" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "See Pro durations" })).toHaveAttribute("href", expect.stringMatching(/^\/pro/));
+    expect(screen.getByRole("link", { name: "Choose your exam session" })).toHaveAttribute("href", expect.stringMatching(/^\/pro/));
   });
 
-  it("extends a running pass after its end date, with payment disabled", async () => {
+  it("chooses another session without extending the running pass, and holds the purchase", async () => {
     window.history.replaceState(null, "", "/prototype/pro-access?state=expiring");
     renderPage(<ProAccessPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Extend access" }));
-    const dialog = await screen.findByRole("dialog", { name: "Extend your Pro access" });
-    const options = within(dialog).getByRole("radiogroup", { name: "Extension duration" });
-    expect(within(options).getByRole("radio", { name: /1 month.*Would end 13 January 2027 · proposed rule/ })).toBeInTheDocument();
-    expect(within(dialog).getByRole("button", { name: "Continue to payment" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Choose another session" }));
+    const dialog = await screen.findByRole("dialog", { name: "Choose another session" });
+    expect(within(dialog).getByText(/it never extends this pass/)).toBeInTheDocument();
+    const options = within(dialog).getByRole("radiogroup", { name: "Exam session" });
+    expect(within(options).getAllByRole("radio").map((radio) => radio.querySelector("b")?.textContent)).toEqual([
+      "June 2027 session",
+      "November 2027 session",
+    ]);
+    fireEvent.click(within(options).getByRole("radio", { name: /November 2027 session/ }));
+    // The later session ends on its own configured date: nothing is added to the current pass.
+    expect(within(dialog).getByText("31 December 2027")).toBeInTheDocument();
+    expect(within(dialog).getByText("Nothing is added to it: each pass ends on its own date.")).toBeInTheDocument();
+    const closed = within(dialog).getByRole("region", { name: "Not on sale" });
+    expect(within(closed).getByText("November 2026 session · your pass")).toBeInTheDocument();
+    const add = within(dialog).getByRole("button", { name: "Add to cart" });
+    expect(add).toBeDisabled();
+    expect(add).toHaveAccessibleDescription(/overlaps, early repurchase and stacking are open questions/);
     expect(dialog.querySelector("input, textarea, select")).toBeNull();
   });
 
-  it("shows proposed Pro tools as locked for a free pass and explains them", async () => {
+  it("lets an expired pass choose a new session for the demo cart", async () => {
+    window.history.replaceState(null, "", "/prototype/pro-access?state=expired");
+    renderPage(<ProAccessPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Choose your exam session" }));
+    const dialog = await screen.findByRole("dialog", { name: "Choose your exam session" });
+    expect(within(dialog).getByText(/you’re on Free/)).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Add to cart" })).toBeEnabled();
+    window.sessionStorage.clear();
+  });
+
+  it("labels the four Pro benefits for a free pass and explains them", async () => {
     window.history.replaceState(null, "", "/prototype/pro-access?state=free");
     renderPage(<ProAccessPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Study assistant, proposed for Pro: about this tool" }));
+    const tools = screen.getByRole("complementary", { name: "Study tools with this pass" });
+    for (const name of ["Past-paper solving videos", "Notes and crash courses", "AI study tools", "Topical past-paper questions"]) {
+      expect(within(tools).getByRole("button", { name: new RegExp(`^${name}, Pro`) })).toBeInTheDocument();
+    }
+    expect(within(tools).getByRole("button", { name: "MCQ solver, free: about this tool" })).toBeInTheDocument();
+    fireEvent.click(within(tools).getByRole("button", { name: /^AI study tools, Pro/ }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("button", { name: "Back to access states" })).toBeInTheDocument();
     expect(within(dialog).getByText(/no access is checked/)).toBeInTheDocument();
+  });
+
+  it("links to the session scenarios the Pro page and cart handle", () => {
+    renderPage(<ProAccessPage />);
+    expect(screen.getByRole("link", { name: /A session that is no longer on sale/ })).toHaveAttribute(
+      "href",
+      "/pro?session=pro-2026-11&from=%2Fprototype%2Fpro-access#plans",
+    );
+    expect(screen.getByRole("link", { name: /A link from before sessions/ })).toHaveAttribute("href", expect.stringContaining("duration=3m"));
   });
 });

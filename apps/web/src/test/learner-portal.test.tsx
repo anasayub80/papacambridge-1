@@ -9,7 +9,7 @@ import { AppProviders } from "@/components/providers";
 import { SiteChrome, SiteMain } from "@/components/site-chrome";
 import { BOARD_STORAGE_KEY } from "@/data/boards";
 import { getCourse } from "@/data/courses";
-import { OWNERSHIP_RULES, TOOL_RULES, toolBadges } from "@/data/learner-access";
+import { FEATURE_RULES, OWNERSHIP_RULES, TOOL_RULES, toolBadges } from "@/data/learner-access";
 import {
   learnerSubjectHref,
   relativeDay,
@@ -230,11 +230,24 @@ describe("free and Pro presentation", () => {
     expect(toolBadges("past-papers", "free").map((b) => b.label)).toEqual(["Free"]);
     expect(toolBadges("mcq-solver", "active").map((b) => b.label)).toEqual(["Planned · 1B.3", "Free"]);
     expect(toolBadges("mock-exams", "free").map((b) => b.label)).toContain("Free or Pro not decided");
-    expect(OWNERSHIP_RULES).toEqual({ proIncludesPurchases: false, expiryKeepsPurchases: true, expiryKeepsHistory: true, autoRenew: false });
-    // Owner direction (9 Dec 2026) is recorded as such; everything else stays proposed or undecided.
-    for (const id of ["mcq-solver", "solving-videos", "revision-videos", "crash-courses", "study-assistant"] as const) {
-      expect(TOOL_RULES[id].basis).toBe("owner");
+    expect(toolBadges("study-packs", "active").map((b) => b.label)).toContain("Sold separately");
+    expect(OWNERSHIP_RULES).toEqual({
+      proIncludesPacks: false,
+      proIncludesCourses: "undecided",
+      expiryKeepsPurchases: true,
+      expiryKeepsHistory: true,
+      expiryKeepsFreeResources: true,
+      autoRenew: false,
+    });
+    // Owner direction (9 Dec 2026, Phase 1B.2) is recorded as such; everything else stays proposed or undecided.
+    for (const id of ["mcq-solver", "solving-videos", "revision-videos", "crash-courses", "study-assistant", "topic-questions"] as const) {
+      expect(TOOL_RULES[id].basis, id).toBe("owner");
     }
+    for (const id of ["topical-papers", "study-packs"] as const) expect(FEATURE_RULES[id].basis, id).toBe("owner");
+    expect(TOOL_RULES["mcq-solver"].tier).toBe("free");
+    expect(FEATURE_RULES["topical-papers"].tier).toBe("free");
+    expect(TOOL_RULES["topic-questions"].tier).toBe("pro");
+    expect(FEATURE_RULES["study-packs"].tier).toBe("separate");
   });
 
   it("parses stored profiles and fixtures defensively", () => {
@@ -377,15 +390,17 @@ describe("learner Home", () => {
 
     setFixtures({ access: "expiring" });
     const expiring = renderPortal(<HomeDashboard />);
-    expect((await screen.findByText(/Your Pro access ends in/)).closest(".lnotice")?.textContent).toMatch(/won.t renew automatically/);
+    const ending = (await screen.findByText("Your November 2026 session pass ends on 14 December 2026")).closest(".lnotice")!;
+    expect(ending.textContent).toMatch(/7 days left, that day included\)\. It won.t renew automatically/);
+    expect(within(ending as HTMLElement).getByRole("link", { name: "See other sessions" })).toHaveAttribute("href", "/learn/pro");
     expiring.unmount();
 
     setFixtures({ access: "expired" });
     renderPortal(<HomeDashboard />);
-    const notice = (await screen.findByText(/Your Pro access ended on/)).closest(".lnotice")!;
-    expect(notice.textContent).toMatch(/Nothing was charged/);
-    expect(notice.textContent).toMatch(/your purchases and your study history are all still here/);
-    expect(within(notice as HTMLElement).getByRole("link", { name: "Buy Pro again" })).toHaveAttribute("href", "/learn/pro");
+    const notice = (await screen.findByText("Your June 2026 session pass ended on 30 June 2026.")).closest(".lnotice")!;
+    expect(notice.textContent).toMatch(/You.re on Free again and nothing was charged/);
+    expect(notice.textContent).toMatch(/Your subjects, study history, free resources and purchases are all still here/);
+    expect(within(notice as HTMLElement).getByRole("link", { name: "Choose your exam session" })).toHaveAttribute("href", "/learn/pro");
     expect(document.body.textContent).not.toMatch(MONEY);
   });
 
@@ -397,13 +412,18 @@ describe("learner Home", () => {
     for (const owned of SAMPLE_OWNED) expect(screen.getAllByText(owned.title).length).toBeGreaterThan(0);
   });
 
-  it("explains on the Pro page that Pro is fixed-period and excludes separately sold products", async () => {
+  it("explains on the Pro page that Pro is an exam-session pass and excludes separately sold products", async () => {
     signIn();
     renderPortal(<LearnerProPage />, "/learn/pro");
     expect(await screen.findByRole("heading", { level: 1, name: "PapaCambridge Pro" })).toBeInTheDocument();
-    expect(document.body.textContent).toMatch(/never renews/i);
+    expect(document.body.textContent).toMatch(/A one-time pass for your exam session\. It lasts until that session's date and never renews/);
     expect(document.body.textContent).toMatch(/doesn.t give you separately sold packs or courses/);
-    expect(screen.getByRole("link", { name: /See Pro durations/ })).toHaveAttribute("href", "/pro?from=%2Flearn%2Fpro#plans");
+    expect(document.body.textContent).toMatch(/Pro doesn.t include study packs, including topical study packs/);
+    const covers = screen.getByRole("region", { name: "What Pro includes" });
+    for (const title of ["Past-paper solving videos", "Notes and crash courses", "AI study tools", "Topical past-paper questions"]) {
+      expect(covers).toHaveTextContent(title);
+    }
+    expect(screen.getByRole("link", { name: "Choose your exam session" })).toHaveAttribute("href", "/pro?from=%2Flearn%2Fpro#plans");
     expect(screen.getByRole("link", { name: "Keep studying" })).toHaveAttribute("href", "/learn");
     expect(document.body.textContent).not.toMatch(MONEY);
   });

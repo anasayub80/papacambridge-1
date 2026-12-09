@@ -2,7 +2,7 @@ import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/
 import { AddToCart } from "@/components/products/add-to-cart";
 import { getBoardTerms } from "@/data/curriculum";
 import { hasPastPapers } from "@/data/past-papers";
-import { proHref } from "@/data/pro";
+import { proHref } from "@/lib/pro-links";
 import { getProduct, getProductType, relatedProducts } from "@/data/products";
 import { routes } from "@/lib/routes";
 import { subjectLabel } from "@/lib/subject-page";
@@ -43,10 +43,11 @@ export default async function ProductPage({ params }: Props) {
     { label: "Delivery", value: "Not decided" },
     {
       label: "With Pro",
+      // Owner direction: study packs (topical packs included) are sold separately, not part of Pro.
       // Links to the comparison, which says the same; Back returns to this pack.
       value: (
-        <Link href={proHref(routes.product(product.slug), "compare")} aria-label="Not decided: see how Free and Pro compare">
-          Not decided
+        <Link href={proHref(routes.product(product.slug), "compare")} aria-label="Not included: see how Free and Pro compare">
+          Not included
         </Link>
       ),
     },

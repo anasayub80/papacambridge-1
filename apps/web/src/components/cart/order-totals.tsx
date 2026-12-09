@@ -1,6 +1,6 @@
 import { formatSampleAmount, SAMPLE_CURRENCY, spokenSampleAmount } from "@/data/commerce";
 import { lineQuantity, type PrototypeCartItem } from "@/lib/cart-model";
-import { hasProItem, sampleSubtotal } from "@/lib/cart-lines";
+import { hasProItem, needsReselection, sampleSubtotal } from "@/lib/cart-lines";
 
 function Amount({ minor }: { minor: number }) {
   return (
@@ -19,6 +19,7 @@ function Amount({ minor }: { minor: number }) {
 export function OrderTotals({ items, emphasis = "Total" }: { items: readonly PrototypeCartItem[]; emphasis?: string }) {
   const subtotal = sampleSubtotal(items);
   const copies = items.reduce((sum, item) => sum + lineQuantity(item), 0);
+  const unpriced = items.filter((item) => needsReselection(item)).length;
   return (
     <dl className="otot">
       <div>
@@ -31,6 +32,12 @@ export function OrderTotals({ items, emphasis = "Total" }: { items: readonly Pro
           <Amount minor={subtotal} />
         </dd>
       </div>
+      {unpriced > 0 ? (
+        <div>
+          <dt>Not in the total</dt>
+          <dd>{unpriced === 1 ? "1 Pro line: choose a session" : `${unpriced} lines: choose a session`}</dd>
+        </div>
+      ) : null}
       <div>
         <dt>Taxes and discounts</dt>
         <dd>Not decided</dd>
@@ -57,7 +64,7 @@ export function SampleAmountsNote({ items }: { items: readonly PrototypeCartItem
       </p>
       <p>
         {hasProItem(items)
-          ? "Every item is a one-time payment. Pro access ends on its end date and never renews automatically."
+          ? "Every item is a one-time payment. Pro access ends on its session's date and never renews automatically."
           : "Every item is a one-time payment. Nothing renews automatically."}
       </p>
     </div>

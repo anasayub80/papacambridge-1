@@ -6,7 +6,7 @@ import { BOARD_SLUGS, EXAM_BOARDS, type BoardSlug } from "@/data/boards";
 import { getQualifications } from "@/data/curriculum";
 import { contextLabel, resolveSubject } from "@/data/learner";
 import { updateProfile } from "@/lib/learner-state";
-import { plural } from "@/data/pro";
+import { plural } from "@/data/pro-sessions";
 import { ModalDialog, useRadioGroup } from "@papacambridge/ui";
 import { useState } from "react";
 import { useLearnerUi, useMaybeLearner } from "./learner-context";

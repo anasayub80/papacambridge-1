@@ -94,7 +94,7 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
     expect(within(courses).getByRole("link", { name: "View all courses" })).toHaveAttribute("href", "/courses");
     expect(within(courses).getAllByRole("list")).toHaveLength(1);
     expect(
-      screen.getByRole("heading", { name: /Pro for a fixed period\. No automatic renewal/i }),
+      screen.getByRole("heading", { name: /Pro for your exam session\. No automatic renewal/i }),
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Start with your exam board/i })).toBeInTheDocument();
 

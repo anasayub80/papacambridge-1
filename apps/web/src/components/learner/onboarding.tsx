@@ -4,7 +4,7 @@ import { rememberStudyContext, useBoard, useRecentQualification } from "@/contex
 import { getBoardBySlug, isBoardSlug, type BoardSlug } from "@/data/boards";
 import { getBoardTerms, getQualification, getQualifications } from "@/data/curriculum";
 import { contextLabel, resolveSubject, subjectLabel, type SubjectKey } from "@/data/learner";
-import { plural } from "@/data/pro";
+import { plural } from "@/data/pro-sessions";
 import { isSignedIn, useDemoAccount } from "@/lib/demo-state";
 import { learnerProfilesStore, parseProfiles, profileFor, saveProfile } from "@/lib/learner-state";
 import { safeNextPath } from "@/lib/next-path";

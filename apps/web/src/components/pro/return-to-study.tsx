@@ -1,6 +1,6 @@
 "use client";
 
-import { returnLabel, safeReturnPath } from "@/data/pro";
+import { returnLabel, safeReturnPath } from "@/lib/pro-links";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";

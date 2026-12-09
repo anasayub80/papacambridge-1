@@ -2,9 +2,9 @@
 
 import { AccessStatus } from "@/components/pro/access-status";
 import { useTheme } from "@/context/theme-provider";
-import { TOOL_RULES, type LearnerToolId } from "@/data/learner-access";
+import { benefitPhase, OWNERSHIP_RULES, PRO_BENEFITS } from "@/data/learner-access";
 import { contextLabel, SAMPLE_OWNED, SAMPLE_RECENT, subjectLabel } from "@/data/learner";
-import { describeAccess, proHref } from "@/data/pro";
+import { proHref } from "@/lib/pro-links";
 import { routes } from "@/lib/routes";
 import { useWishlist } from "@/lib/wishlist";
 import { ThemeSwitch } from "@papacambridge/ui";
@@ -16,7 +16,7 @@ import { useMySubjects } from "./home-dashboard";
 import { useLearner, useLearnerUi } from "./learner-context";
 import { ActivityRow, EmptyNote, PageHead, PlannedTag, SampleFootnote, Section, SubjectContext } from "./parts";
 
-const ExtendDialog = dynamic(() => import("@/components/pro/extend-dialog").then((module) => module.ExtendDialog), { ssr: false });
+const SessionDialog = dynamic(() => import("@/components/pro/session-dialog").then((module) => module.SessionDialog), { ssr: false });
 
 /* ---------- My Library ---------- */
 
@@ -144,63 +144,55 @@ export function LibraryPage() {
 
 /* ---------- PapaCambridge Pro ---------- */
 
-const PRO_TOOLS: readonly { id: LearnerToolId; label: string }[] = [
-  { id: "solving-videos", label: "Past-paper solving videos" },
-  { id: "revision-videos", label: "Revision and notes videos" },
-  { id: "crash-courses", label: "Crash courses" },
-  { id: "study-assistant", label: "AI study help: explanations, hints and marking" },
-];
-
-/** Pro inside the portal: the sample pass, what Pro covers, what stays when it ends, and manual renewal. */
+/** Pro inside the portal: the sample pass, the four benefits, what stays when it ends, and choosing a session. */
 export function LearnerProPage() {
   const { access, accessState } = useLearner();
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(false);
-  const info = describeAccess(access);
 
   return (
     <div className="lpage">
       <PageHead
         title="PapaCambridge Pro"
-        lede="One-time access for a fixed period. It never renews: when it ends you choose whether to buy it again."
+        lede="A one-time pass for your exam session. It lasts until that session's date and never renews: when it ends you choose whether to get another."
       />
       <div className="lsplit lsplit--pro">
         <AccessStatus
           access={access}
           plansHref={proHref(routes.learnPro(), "plans")}
           studyHref={routes.learn()}
-          onExtend={() => {
+          onChooseSession={() => {
             setShown(true);
             setOpen(true);
           }}
         />
         <div className="lstack">
-          <Section id="pro-covers" title="What Pro covers">
+          <Section id="pro-covers" title="What Pro includes">
             <ul className="lchecks">
-              {PRO_TOOLS.map((tool) => {
-                const rule = TOOL_RULES[tool.id];
+              {PRO_BENEFITS.map((benefit) => {
+                const phase = benefitPhase(benefit);
                 return (
-                  <li key={tool.id}>
+                  <li key={benefit.id}>
                     <Check width={16} height={16} strokeWidth={2} aria-hidden="true" />
                     <span>
-                      {tool.label}
-                      {rule.built === true ? null : <PlannedTag phase={rule.built.phase} />}
-                      {rule.note ? <span className="lchecks__note">{rule.note}</span> : null}
+                      {benefit.title}
+                      {phase ? <PlannedTag phase={phase} /> : null}
+                      <span className="lchecks__note">{benefit.summary}</span>
                     </span>
                   </li>
                 );
               })}
             </ul>
             <p className="lsec__lede">
-              Owner direction, 9 Dec 2026. Durations, prices, board coverage and other inclusions are not decided.{" "}
-              <Link href={proHref(routes.learnPro(), "compare")}>Compare Free and Pro</Link>
+              Owner direction. Board coverage, which written notes and crash courses are included, and AI limits are not
+              decided. <Link href={proHref(routes.learnPro(), "compare")}>Compare Free and Pro</Link>
             </p>
           </Section>
           <Section id="pro-stays" title="Always yours, with or without Pro">
             <ul className="lchecks">
               <li>
                 <Check width={16} height={16} strokeWidth={2} aria-hidden="true" />
-                <span>Free resources: past papers, the reader and, when it arrives, the MCQ solver</span>
+                <span>Free resources: past papers, the reader, topical past papers and, when it arrives, the MCQ solver</span>
               </li>
               <li>
                 <Check width={16} height={16} strokeWidth={2} aria-hidden="true" />
@@ -211,15 +203,19 @@ export function LearnerProPage() {
                 <span>Your subjects and study history: Pro ending deletes nothing</span>
               </li>
             </ul>
-            <p className="lsec__lede">Buying Pro doesn&rsquo;t give you separately sold packs or courses.</p>
+            <p className="lsec__lede">
+              {OWNERSHIP_RULES.proIncludesPacks ? "" : "Pro doesn’t include study packs, including topical study packs. "}
+              Whether it includes any separately sold course is not decided. Buying Pro doesn&rsquo;t give you separately
+              sold packs or courses.
+            </p>
           </Section>
         </div>
       </div>
       {shown && access ? (
-        <ExtendDialog key={accessState} open={open} onOpenChange={setOpen} access={access} mode={info.state === "expired" ? "again" : "extend"} />
+        <SessionDialog key={accessState} open={open} onOpenChange={setOpen} access={access} closeLabel="Back to Pro" />
       ) : null}
       <SampleFootnote>
-        Prototype: the Pro state is a sample from a fixed date (8 Dec 2026). No payment, renewal or entitlement exists; locks and
+        Prototype: the Pro pass is a sample from a fixed date (8 Dec 2026). No payment, renewal or entitlement exists; locks and
         labels are display only.
       </SampleFootnote>
     </div>

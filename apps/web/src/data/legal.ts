@@ -79,8 +79,8 @@ export const LEGAL_DOCS: readonly LegalDoc[] = [
       {
         heading: "Purchases and PapaCambridge Pro",
         body: [
-          "PapaCambridge Pro is a one-time purchase for a fixed period. It does not renew automatically and there is no recurring billing.",
-          "Prices, currencies, taxes, what Pro includes and how long course access lasts are not decided.",
+          "PapaCambridge Pro is a one-time purchase of an exam-session pass. Access lasts until the date set for that session, whenever it is bought. It does not renew automatically and there is no recurring billing.",
+          "Which sessions are sold, prices, currencies, taxes, board coverage and how long course access lasts are not decided.",
         ],
         pending: true,
       },
@@ -145,7 +145,7 @@ export const LEGAL_DOCS: readonly LegalDoc[] = [
         heading: "PapaCambridge Pro",
         body: [
           "Pro never renews automatically, so there is never an unexpected renewal charge to refund.",
-          "Refund and extension rules for Pro are not decided.",
+          "Refund rules for Pro, and what happens if a session is bought while another pass is still running, are not decided.",
         ],
         pending: true,
       },

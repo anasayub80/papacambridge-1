@@ -3,9 +3,20 @@ import { PRINTED_SAMPLE } from "@/components/cart/cart-scenarios";
 import { CheckoutFlow, DEMO_PROCESSING_MS } from "@/components/checkout/checkout-flow";
 import { DemoConfirmation } from "@/components/checkout/demo-confirmation";
 import { AppProviders } from "@/components/providers";
-import { CART_RULES, demoEmailError, formatSampleAmount, isDemoEmail, SAMPLE_AMOUNTS, SAMPLE_CURRENCY } from "@/data/commerce";
+import { CART_RULES, demoEmailError, formatSampleAmount, isDemoEmail, PRO_SAMPLE_AMOUNTS, SAMPLE_AMOUNTS, SAMPLE_CURRENCY } from "@/data/commerce";
+import { getPackage, PRO_PACKAGES } from "@/data/pro-sessions";
 import { getProduct } from "@/data/products";
-import { demoOrderReference, sampleSubtotal } from "@/lib/cart-lines";
+import {
+  accessText,
+  demoOrderReference,
+  editHref,
+  lineSampleAmount,
+  needsReselection,
+  proCartLine,
+  proLineState,
+  reselectReason,
+  sampleSubtotal,
+} from "@/lib/cart-lines";
 import { CART_STORAGE_KEY, mergeItem, parseCart, type PrototypeCartItem } from "@/lib/cart-model";
 import { DEMO_ACCOUNT_KEY, DEMO_ORDER_KEY, DEMO_OWNED_KEY, SAMPLE_STUDENT } from "@/lib/demo-state";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -33,7 +44,10 @@ const PACK: PrototypeCartItem = {
   href: "/products/caie-igcse-mathematics-0580-topical-papers",
 };
 const COURSE: PrototypeCartItem = { id: "course-a", kind: "course", title: "Course A", boardCode: "CAIE", category: "Course" };
-const PRO_1M: PrototypeCartItem = { id: "pro", kind: "pro", title: "PapaCambridge Pro", boardCode: "", category: "Pro access", duration: "1m" };
+const PRO_JUNE_2027 = proCartLine(getPackage("pro-2027-06")!);
+const PRO_NOV_2027 = proCartLine(getPackage("pro-2027-11")!);
+/** A Pro line saved before Phase 1B.2, when Pro was chosen by length. */
+const LEGACY_PRO: PrototypeCartItem = { id: "pro", kind: "pro", title: "PapaCambridge Pro", boardCode: "", category: "Pro access", duration: "3m" };
 
 /** Real currencies or symbols must never appear: amounts are samples in the ISO test currency. */
 const REAL_MONEY = /[$£€₹¥]|\b(USD|GBP|EUR|PKR|INR|AED)\b/;
@@ -66,10 +80,10 @@ describe("cart rules", () => {
     expect(items).toHaveLength(1);
     expect(items[0]!.detail).toBe("Paper 2");
 
-    [items] = mergeItem(items, PRO_1M);
-    [items, change] = mergeItem(items, { ...PRO_1M, duration: "12m" });
+    [items] = mergeItem(items, PRO_JUNE_2027);
+    [items, change] = mergeItem(items, PRO_NOV_2027);
     expect(change).toBe("updated");
-    expect(items.filter((item) => item.kind === "pro")).toEqual([expect.objectContaining({ duration: "12m" })]);
+    expect(items.filter((item) => item.kind === "pro")).toEqual([expect.objectContaining({ sessionPackage: "pro-2027-11" })]);
 
     for (let copy = 0; copy < CART_RULES.maxPrintedQuantity + 2; copy++) [items] = mergeItem(items, PRINTED_SAMPLE);
     expect(items.find((item) => item.id === PRINTED_SAMPLE.id)!.quantity).toBe(CART_RULES.maxPrintedQuantity);
@@ -85,12 +99,52 @@ describe("cart rules", () => {
     ).toEqual([good]);
   });
 
-  it("prices only in the ISO test currency, with flat sample amounts", () => {
+  it("prices only in the ISO test currency, with one flat sample amount per session package", () => {
     expect(SAMPLE_CURRENCY).toBe("XTS");
     expect(formatSampleAmount(1000)).toBe("XTS 10.00");
-    expect(sampleSubtotal([PACK, COURSE, { ...PRO_1M, duration: "3m" }, { ...PRINTED_SAMPLE, quantity: 2 }])).toBe(
-      SAMPLE_AMOUNTS.pack + SAMPLE_AMOUNTS.course + 3 * SAMPLE_AMOUNTS.proPerMonth + 2 * SAMPLE_AMOUNTS.printedCopy,
+    // Every package has its own amount; none is per month or depends on how much access is left.
+    for (const pkg of PRO_PACKAGES) expect(PRO_SAMPLE_AMOUNTS[pkg.id], pkg.id).toEqual(expect.any(Number));
+    expect(Object.keys(SAMPLE_AMOUNTS)).not.toContain("proPerMonth");
+    expect(sampleSubtotal([PACK, COURSE, PRO_JUNE_2027, { ...PRINTED_SAMPLE, quantity: 2 }])).toBe(
+      SAMPLE_AMOUNTS.pack + SAMPLE_AMOUNTS.course + PRO_SAMPLE_AMOUNTS["pro-2027-06"]! + 2 * SAMPLE_AMOUNTS.printedCopy,
     );
+    // The same package costs the same whichever day it is bought.
+    expect(lineSampleAmount(PRO_JUNE_2027, "2026-12-08")).toBe(lineSampleAmount(PRO_JUNE_2027, "2027-05-30"));
+  });
+
+  it("names the session on a Pro line, never a length", () => {
+    expect(PRO_JUNE_2027).toMatchObject({ title: "PapaCambridge Pro, June 2027 session", sessionPackage: "pro-2027-06" });
+    expect(PRO_JUNE_2027).not.toHaveProperty("duration");
+    expect(accessText(PRO_JUNE_2027)).toBe(
+      "June 2027 session · access until 30 June 2027, last day included · one-time payment · never renews automatically",
+    );
+    expect(editHref(PRO_JUNE_2027)).toBe("/pro?session=pro-2027-06&from=%2Fcart#plans");
+  });
+
+  it("asks for a new session for stale Pro lines, converts none and leaves other lines alone", () => {
+    expect(proLineState(PRO_JUNE_2027)).toMatchObject({ status: "ok" });
+    expect(proLineState(LEGACY_PRO)).toEqual({ status: "legacy-duration" });
+    expect(proLineState({ ...PRO_JUNE_2027, sessionPackage: "pro-forever" })).toEqual({ status: "unknown-package" });
+    const closed = proCartLine(getPackage("pro-2026-11")!);
+    expect(proLineState(closed)).toMatchObject({ status: "not-on-sale" });
+    expect(proLineState(PACK)).toBeNull();
+
+    for (const stale of [LEGACY_PRO, closed]) {
+      expect(needsReselection(stale)).toBe(true);
+      expect(lineSampleAmount(stale)).toBeNull();
+      expect(sampleSubtotal([PACK, stale])).toBe(SAMPLE_AMOUNTS.pack);
+    }
+    expect(reselectReason(LEGACY_PRO)).toMatch(/Pro is now sold by exam session: choose a session to continue/);
+    expect(reselectReason(closed)).toBe(
+      "The November 2026 session is no longer on sale. Sales ended on 15 November 2026. Choose another session to continue.",
+    );
+    expect(accessText(LEGACY_PRO)).toBe("Session not chosen · choose an exam session to continue");
+    expect(needsReselection(PACK)).toBe(false);
+
+    // A saved duration line survives storage as it is: never rewritten as a session.
+    const parsed = parseCart(JSON.stringify([PACK, LEGACY_PRO]));
+    expect(parsed).toEqual([PACK, LEGACY_PRO]);
+    expect(parsed[1]).not.toHaveProperty("sessionPackage");
   });
 
   it("makes a stable, clearly fake order reference", () => {
@@ -113,17 +167,34 @@ describe("cart rules", () => {
 
 describe("cart page", () => {
   it("shows each line's kind, access and sample amount, and a quantity only for printed copies", async () => {
-    seed([PACK, { ...PRO_1M, duration: "3m" }, { ...PRINTED_SAMPLE, quantity: 2 }]);
+    seed([PACK, PRO_JUNE_2027, { ...PRINTED_SAMPLE, quantity: 2 }]);
     renderUi(<CartContents />);
     const lines = await screen.findAllByRole("listitem");
     const pro = lines.find((line) => line.textContent?.includes("Pro access"))!;
-    expect(pro).toHaveTextContent("3 months of Pro · one-time payment · never renews automatically");
+    expect(pro).toHaveTextContent("June 2027 session · access until 30 June 2027, last day included · one-time payment · never renews automatically");
     expect(within(pro).getByText("Sample amount")).toBeInTheDocument();
-    expect(within(pro).getByRole("link", { name: /Change duration/ })).toBeInTheDocument();
+    expect(within(pro).getByRole("link", { name: /Change session/ })).toBeInTheDocument();
+    expect(pro.textContent).not.toMatch(/\bmonths?\b|duration/i);
 
     const steppers = screen.getAllByRole("button", { name: /Increase quantity|Decrease quantity|More copies|Fewer copies/i });
     expect(steppers.length).toBe(2);
     expect(document.body.textContent).not.toMatch(REAL_MONEY);
+  });
+
+  it("keeps a stale Pro line until a session is chosen, and blocks checkout without touching other lines", async () => {
+    seed([PACK, LEGACY_PRO]);
+    renderUi(<CartContents />);
+    const lines = await screen.findAllByRole("listitem");
+    const pro = lines.find((line) => line.textContent?.includes("Pro access"))!;
+    expect(pro).toHaveTextContent("Pro is now sold by exam session: choose a session to continue.");
+    expect(within(pro).getByText("No amount")).toBeInTheDocument();
+    expect(within(pro).getByRole("link", { name: /Choose session/ })).toHaveAttribute("href", "/pro?from=%2Fcart#plans");
+    const proceed = screen.getByRole("button", { name: "Proceed to checkout" });
+    expect(proceed).toBeDisabled();
+    expect(proceed).toHaveAccessibleDescription(/Choose an exam session for the Pro line to continue/);
+    expect(lines.some((line) => line.textContent?.includes(PACK.title))).toBe(true);
+    expect(JSON.parse(window.sessionStorage.getItem(CART_STORAGE_KEY) ?? "[]")).toEqual([PACK, LEGACY_PRO]);
+    window.sessionStorage.clear();
   });
 
   it("blocks checkout while the demo account already owns an item", async () => {
@@ -157,6 +228,26 @@ describe("demo checkout", () => {
     expect(await screen.findByRole("button", { name: "Sign out of demo" })).toBeInTheDocument();
     expect(screen.getByLabelText("Email for the receipt")).toHaveValue(SAMPLE_STUDENT.email);
     expect(screen.getByRole("button", { name: /Place demo order/ })).toBeEnabled();
+  });
+
+  it("will not place an order with a stale Pro line", async () => {
+    seed([PACK, proCartLine(getPackage("pro-2026-11")!)]);
+    window.sessionStorage.setItem(DEMO_ACCOUNT_KEY, JSON.stringify(SAMPLE_STUDENT));
+    renderUi(<CheckoutFlow />);
+    const place = await screen.findByRole("button", { name: /Place demo order/ });
+    expect(place).toBeDisabled();
+    expect(place).toHaveAccessibleDescription("Choose an exam session for the Pro line in your cart first.");
+    window.sessionStorage.clear();
+  });
+
+  it("states the session's own end date at checkout, whenever it is bought", async () => {
+    seed([PRO_JUNE_2027]);
+    renderUi(<CheckoutFlow />);
+    const terms = (await screen.findByText("Pro, June 2027 session")).closest("li")!;
+    expect(terms).toHaveTextContent(
+      "Pro, June 2027 session: access until 30 June 2027, that day included, whenever you buy it. It starts when payment is confirmed (proposed) and never renews automatically.",
+    );
+    window.sessionStorage.clear();
   });
 
   it("asks for a delivery address only when a printed copy is in the cart, and validates it", async () => {

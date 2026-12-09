@@ -35,7 +35,7 @@ const PARTS = [
   {
     Icon: Sparkles,
     title: "PapaCambridge Pro",
-    body: "Extra study tools for a fixed period, bought once, with no automatic renewal.",
+    body: "Extra study tools for your exam session, bought once, with no automatic renewal.",
     href: routes.pro(),
     link: "About Pro",
   },
@@ -79,7 +79,7 @@ export default function AboutPage() {
         </h2>
         <ul className="about__list">
           <li>Browsing never needs an account. Choose your exam board once and PapaCambridge keeps it as you move around.</li>
-          <li>Pro is a one-time purchase for a fixed period. It never renews or charges you on its own.</li>
+          <li>Pro is a one-time purchase of an exam-session pass. It never renews or charges you on its own.</li>
           <li>We ask for as little personal information as a feature needs.</li>
         </ul>
       </section>

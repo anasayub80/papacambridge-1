@@ -1,0 +1,185 @@
+import { routes } from "@/lib/routes";
+import type { BoardSlug } from "./boards";
+import { FEATURE_RULES, type FeatureKey } from "./learner-access";
+import type { SubtopicId, SyllabusSubtopic, SyllabusTopic, SyllabusVersion, TopicId } from "./syllabus";
+
+/*
+ * Topic resources (Phase 1B.2): what each resource kind opens for one topic of the shared syllabus
+ * tree (`syllabus.ts`). Pure and small, so client components can use it: no curriculum, paper or
+ * course fixtures are imported here. Labels follow FEATURE_RULES; nothing grants or blocks access.
+ */
+
+export function findTopic(version: SyllabusVersion, slugOrId: string): SyllabusTopic | null {
+  return version.topics.find((topic) => topic.slug === slugOrId || topic.id === slugOrId) ?? null;
+}
+
+export function findSubtopic(topic: SyllabusTopic, slugOrId: string | null | undefined): SyllabusSubtopic | null {
+  if (!slugOrId) return null;
+  return topic.subtopics.find((sub) => sub.slug === slugOrId || sub.id === slugOrId) ?? null;
+}
+
+/** Previous and next topic in syllabus order. */
+export function adjacentTopics(version: SyllabusVersion, topic: SyllabusTopic) {
+  const index = version.topics.findIndex((entry) => entry.id === topic.id);
+  return { previous: version.topics[index - 1] ?? null, next: version.topics[index + 1] ?? null };
+}
+
+/* ---------- Where the student is: one reference every resource, progress and AI context share ---------- */
+
+export interface TopicRef {
+  readonly subjectKey: string;
+  readonly syllabusVersion: string;
+  readonly topicId: TopicId;
+  readonly subtopicId: SubtopicId | null;
+}
+
+/**
+ * What the AI study tools would be told about where the student is (Phase 1B.7). Names and ids
+ * only: no answers, no personal data. Nothing is sent anywhere in the prototype.
+ */
+export interface AiTopicContext {
+  readonly ref: TopicRef;
+  readonly subject: string;
+  readonly board: string;
+  readonly qualification: string;
+  readonly syllabus: string;
+  readonly topic: string;
+  readonly subtopic: string | null;
+}
+
+export type TopicView = "notes" | "video" | "questions";
+export const TOPIC_VIEWS: readonly TopicView[] = ["notes", "video", "questions"];
+
+export type TopicResourceKind =
+  | "notes"
+  | "flashcards"
+  | "topic-video"
+  | "crash-course-lessons"
+  | "topical-papers"
+  | "topical-questions"
+  | "mark-schemes"
+  | "worked-answers"
+  | "mcq-practice";
+
+export interface TopicResourceDef {
+  readonly kind: TopicResourceKind;
+  readonly view: TopicView;
+  readonly label: string;
+  readonly description: string;
+  /** The feature whose Free/Pro rule (FEATURE_RULES) labels it. */
+  readonly feature: FeatureKey;
+  /** When the topic-level resource comes later than the feature itself (crash courses exist, lessons by topic don't). */
+  readonly topicPhase?: string;
+}
+
+/** Every resource a topic can have, in display order within each view. */
+export const TOPIC_RESOURCES: readonly TopicResourceDef[] = [
+  { kind: "notes", view: "notes", label: "Revision notes", description: "The written notes for this topic.", feature: "revision-notes" },
+  { kind: "flashcards", view: "notes", label: "Flashcards", description: "Key terms and facts from the notes.", feature: "flashcards" },
+  { kind: "topic-video", view: "video", label: "Topic video", description: "A short video beside the notes.", feature: "revision-videos" },
+  {
+    kind: "crash-course-lessons",
+    view: "video",
+    label: "Crash-course lessons",
+    description: "The crash-course lessons that cover this topic.",
+    feature: "crash-courses",
+    topicPhase: "1B.6",
+  },
+  {
+    kind: "topical-papers",
+    view: "questions",
+    label: "Topical past papers",
+    description: "Past-paper questions on this topic, opened in the paper they come from.",
+    feature: "topical-papers",
+  },
+  {
+    kind: "topical-questions",
+    view: "questions",
+    label: "Interactive topical questions",
+    description: "Answer past-paper questions on this topic one at a time.",
+    feature: "topic-questions",
+  },
+  { kind: "mark-schemes", view: "questions", label: "Mark schemes", description: "Each question's mark scheme, beside your answer.", feature: "topic-questions" },
+  { kind: "worked-answers", view: "questions", label: "Worked answers", description: "Each question worked through step by step.", feature: "topic-questions" },
+  {
+    kind: "mcq-practice",
+    view: "questions",
+    label: "MCQ topical practice",
+    description: "Multiple-choice questions on this topic, marked as you go.",
+    feature: "mcq-solver",
+  },
+];
+
+export type ResourceStatus =
+  | { readonly state: "available"; readonly href: string }
+  | { readonly state: "planned"; readonly phase: string; readonly related?: { readonly label: string; readonly href: string } }
+  | { readonly state: "none"; readonly reason: string };
+
+export interface TopicResource extends TopicResourceDef {
+  readonly status: ResourceStatus;
+}
+
+/** What a subject has today, worked out once on the server from the fixtures. */
+export interface SubjectResources {
+  readonly board: BoardSlug;
+  readonly qualification: string;
+  readonly subject: string;
+  readonly notes: boolean;
+  readonly topicalPapers: boolean;
+  /** Its sample papers include a multiple-choice paper (MCQ practice only makes sense then). */
+  readonly mcq: boolean;
+  readonly crashCourse: { readonly href: string; readonly title: string } | null;
+}
+
+function planned(def: TopicResourceDef): string | null {
+  const built = FEATURE_RULES[def.feature].built;
+  return def.topicPhase ?? (built === true ? null : built.phase);
+}
+
+/**
+ * The resources of one topic (and subtopic), each with what it opens today: an existing page, the
+ * phase it is planned for (with something related that exists), or why this subject has none.
+ */
+export function topicResources(have: SubjectResources, topic: SyllabusTopic, subtopic: SyllabusSubtopic | null): TopicResource[] {
+  const { board, qualification, subject } = have;
+  return TOPIC_RESOURCES.map((def): TopicResource => {
+    const phase = planned(def);
+    let status: ResourceStatus;
+    switch (def.kind) {
+      case "notes":
+        status = have.notes
+          ? { state: "available", href: routes.note(board, qualification, subject, topic.slug) }
+          : { state: "none", reason: "No revision notes for this subject in the prototype." };
+        break;
+      case "topical-papers":
+        status = have.topicalPapers
+          ? { state: "available", href: routes.topic(board, qualification, subject, topic.slug, { sub: subtopic?.name }) }
+          : { state: "none", reason: "No sample topical papers for this subject yet." };
+        break;
+      case "crash-course-lessons":
+        status = have.crashCourse
+          ? { state: "planned", phase: phase ?? "1B.6", related: { label: `Open ${have.crashCourse.title}`, href: have.crashCourse.href } }
+          : { state: "none", reason: "No crash course for this subject yet." };
+        break;
+      case "topical-questions":
+      case "mark-schemes":
+      case "worked-answers":
+        status = {
+          state: "planned",
+          phase: phase ?? "1B.4",
+          ...(have.topicalPapers && def.kind === "topical-questions"
+            ? { related: { label: "Topical past papers (free, available now)", href: routes.topic(board, qualification, subject, topic.slug) } }
+            : {}),
+        };
+        break;
+      case "mcq-practice":
+        status = have.mcq
+          ? { state: "planned", phase: phase ?? "1B.3" }
+          : { state: "none", reason: "This subject's sample papers have no multiple-choice paper." };
+        break;
+      default:
+        status = phase ? { state: "planned", phase } : { state: "none", reason: "Not available for this topic." };
+    }
+    return { ...def, status };
+  });
+}

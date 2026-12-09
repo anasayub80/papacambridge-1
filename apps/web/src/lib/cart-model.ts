@@ -11,7 +11,7 @@ export type CartItemKind = "product" | "course" | "pro";
 
 /**
  * One line of the prototype cart (Phase 1A.4, unified in 1A.7): a study pack with its chosen
- * options, a course, or a fixed period of Pro. Lines carry what the cart, the drawer and the demo
+ * options, a course, or a Pro exam-session pass. Lines carry what the cart, the drawer and the demo
  * checkout display, never a price: sample amounts come from `data/commerce.ts` when shown.
  */
 export interface PrototypeCartItem {
@@ -25,7 +25,7 @@ export interface PrototypeCartItem {
   readonly board?: string;
   /** "Topical Past Papers", "Past-Paper Solving Course", "Pro access". */
   readonly category: string;
-  /** The page the item came from; Pro keeps the chosen duration in it. */
+  /** The page the item came from; Pro keeps the chosen session package in it. */
   readonly href?: string;
   /** The chosen options as text, e.g. "Paper 2, Paper 4". */
   readonly detail?: string;
@@ -35,7 +35,12 @@ export interface PrototypeCartItem {
   readonly options?: readonly string[];
   /** What the options are called: "Papers", "Components". */
   readonly optionsLabel?: string;
-  /** Pro: the chosen duration id ("1m", "3m", "12m"). */
+  /** Pro: the chosen session package id ("pro-2027-06"). Its dates come from the package. */
+  readonly sessionPackage?: string;
+  /**
+   * Pro lines saved before Phase 1B.2 kept a duration ("1m", "3m", "12m"). Still read, so such a
+   * line can ask for a session to be chosen; never converted into a package and never written.
+   */
   readonly duration?: string;
   /** Cover: subject code and name; course strip art. */
   readonly code?: string;
@@ -69,6 +74,7 @@ function isItem(value: unknown): value is PrototypeCartItem {
     optionalString(item.context) &&
     optionalString(item.optionsLabel, 40) &&
     optionalString(item.duration, 8) &&
+    optionalString(item.sessionPackage, 40) &&
     optionalString(item.code, 20) &&
     optionalString(item.subject, 120) &&
     optionalString(item.art, 20) &&

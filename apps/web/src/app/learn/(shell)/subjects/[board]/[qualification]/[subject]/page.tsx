@@ -5,6 +5,7 @@ import { getBoardTerms, getQualification, getQualifications, getSubject, getSubj
 import type { LearnerToolId } from "@/data/learner-access";
 import { subjectKey, subjectLabel } from "@/data/learner";
 import { hasPastPapers } from "@/data/past-papers";
+import { syllabusFor } from "@/data/syllabus";
 import { hasRevisionNotes, hasTopicalPapers } from "@/data/topics";
 import { routes } from "@/lib/routes";
 import type { Metadata } from "next";
@@ -33,8 +34,9 @@ export async function generateMetadata({ params }: PageProps<"/learn/subjects/[b
 }
 
 /**
- * Subject workspace foundation (Phase 1B.1). The server works out what each tool can open for this
- * subject from the existing fixtures; the client adds the sample Pro labels.
+ * Subject workspace (Phase 1B.1, topics in 1B.2). The server works out what each tool can open for
+ * this subject from the existing fixtures and passes the subject's topic tree; the client adds the
+ * sample progress and Pro labels.
  */
 export default async function LearnerSubjectPage({ params }: PageProps<"/learn/subjects/[board]/[qualification]/[subject]">) {
   const { board: boardParam, qualification: qualParam, subject: subjectParam } = await params;
@@ -67,6 +69,7 @@ export default async function LearnerSubjectPage({ params }: PageProps<"/learn/s
       codeTerm={getBoardTerms(board).codeTerm ?? "Code"}
       publicHref={routes.subject(board, qualification, subject.slug)}
       tools={tools}
+      syllabus={syllabusFor(subject, subjectKey(board, qualification, subject.slug))}
     />
   );
 }

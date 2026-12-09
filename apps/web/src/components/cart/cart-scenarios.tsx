@@ -2,6 +2,8 @@
 
 import { useCart } from "@/context/cart-provider";
 import { CART_RULES } from "@/data/commerce";
+import { getPackage } from "@/data/pro-sessions";
+import { proCartLine } from "@/lib/cart-lines";
 import { itemKind, type PrototypeCartItem } from "@/lib/cart-model";
 import { demoOwnedStore, useDemoOwned } from "@/lib/demo-state";
 import { routes } from "@/lib/routes";
@@ -24,10 +26,26 @@ export const PRINTED_SAMPLE: PrototypeCartItem = {
   quantity: 1,
 };
 
+/** A Pro line as saved before Phase 1B.2, when Pro was chosen by length: it must be chosen again. */
+export const LEGACY_PRO_LINE: PrototypeCartItem = {
+  id: "pro",
+  kind: "pro",
+  title: "PapaCambridge Pro",
+  boardCode: "",
+  category: "Pro access",
+  context: "Board coverage not decided",
+  duration: "3m",
+  href: "/pro?duration=3m#plans",
+};
+
+/** The sample session whose sales have ended (sample "today" 8 Dec 2026). */
+const CLOSED_SESSION = getPackage("pro-2026-11");
+
 /**
  * Prototype scenarios for reviewers, collapsed at the foot of the cart: states the cart and demo
  * checkout must handle but that the sample catalog cannot produce by itself (a printed copy with a
- * quantity, an item the demo account already owns, a duplicate add). Visible in every build, like
+ * quantity, an item the demo account already owns, a duplicate add, a Pro line saved with a
+ * duration or for a session no longer on sale). Visible in every build, like
  * the rest of this prototype, and labelled; it only changes this tab.
  */
 export function CartScenarios() {
@@ -58,6 +76,30 @@ export function CartScenarios() {
           >
             Add a printed copy
           </button>
+          <button
+            type="button"
+            className="btn btn--neutral btn--sm"
+            onClick={() => {
+              addItem(LEGACY_PRO_LINE, { open: false });
+              setStatus(
+                "Added a Pro line saved before Pro was sold by exam session. It has no amount, asks you to choose a session and blocks checkout; your other lines are kept.",
+              );
+            }}
+          >
+            Add an old Pro duration line
+          </button>
+          {CLOSED_SESSION ? (
+            <button
+              type="button"
+              className="btn btn--neutral btn--sm"
+              onClick={() => {
+                addItem(proCartLine(CLOSED_SESSION), { open: false });
+                setStatus(`Added the ${CLOSED_SESSION.name}, which is no longer on sale. Checkout is blocked until you choose another session.`);
+              }}
+            >
+              Add a session no longer on sale
+            </button>
+          ) : null}
           <button
             type="button"
             className="btn btn--neutral btn--sm"

@@ -30,7 +30,7 @@ function useWhere(): { section: string; detail: string | null } {
   const pathname = usePathname() ?? "";
   const id = activeNavId(pathname);
   const item = LEARNER_NAV_ITEMS.find((entry) => entry.id === id);
-  const subjectPath = pathname.match(/^\/learn\/subjects\/([^/]+\/[^/]+\/[^/]+)\/?$/);
+  const subjectPath = pathname.match(/^\/learn\/subjects\/([^/]+\/[^/]+\/[^/]+)(?:\/topics\/[^/]+)?\/?$/);
   const subject = subjectPath ? resolveSubject(subjectPath[1]!) : null;
   return { section: item?.label ?? "Learner area", detail: subject ? subjectLabel(subject.subject) : null };
 }

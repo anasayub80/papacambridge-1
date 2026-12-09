@@ -2,7 +2,8 @@
 
 import { CartLine } from "@/components/cart/cart-line";
 import { OrderTotals } from "@/components/cart/order-totals";
-import { formatDay } from "@/data/pro";
+import { formatDay } from "@/lib/calendar-date";
+import { proLineState } from "@/lib/cart-lines";
 import { itemKind } from "@/lib/cart-model";
 import { useDemoOrder } from "@/lib/demo-state";
 import { routes } from "@/lib/routes";
@@ -47,6 +48,8 @@ export function DemoConfirmation() {
 
   const courses = order.items.filter((item) => itemKind(item) === "course");
   const hasPro = order.items.some((item) => itemKind(item) === "pro");
+  const proState = order.items.map((item) => proLineState(item, order.date)).find((state) => state?.status === "ok" || state?.status === "not-on-sale");
+  const proPackage = proState && "pkg" in proState ? proState.pkg : null;
   const hasPacks = order.items.some((item) => itemKind(item) === "product");
 
   return (
@@ -127,7 +130,12 @@ export function DemoConfirmation() {
                 <CircleCheck width={22} height={22} strokeWidth={1.8} aria-hidden="true" />
                 <div>
                   <p className="ocf__step-h">PapaCambridge Pro</p>
-                  <p>Pro isn&rsquo;t switched on. See how active, ending and expired access would look.</p>
+                  <p>
+                    {proPackage
+                      ? `${proPackage.name}: access would run until ${formatDay(proPackage.accessUntil)}, that day included, and never renew. `
+                      : ""}
+                    Pro isn&rsquo;t switched on. See how active, ending and expired access would look.
+                  </p>
                   <Link className="link-arrow" href={routes.proAccess()}>
                     Pro access states (prototype)
                     <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />

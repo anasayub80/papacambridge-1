@@ -138,9 +138,10 @@ describe("product page", () => {
       Price: "Not set",
       Format: "To be confirmed",
       Delivery: "Not decided",
-      "With Pro": "Not decided",
+      // Owner direction (Phase 1B.2): study packs, topical packs included, are sold separately.
+      "With Pro": "Not included",
     });
-    expect(screen.getByRole("link", { name: /Not decided: see how Free and Pro compare/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Not included: see how Free and Pro compare/ })).toHaveAttribute(
       "href",
       `/pro?from=${encodeURIComponent(`/products/${MATHS}`)}#compare`,
     );
@@ -270,17 +271,18 @@ describe("cart", () => {
 });
 
 describe("Pro", () => {
-  it("Pro states the confirmed rules, sets no price, labels its durations as samples and cannot be bought", () => {
+  it("Pro states the confirmed rules, sets no price, labels its sessions as samples and cannot be bought", () => {
     renderWithProviders(<ProPage />);
     expect(
-      screen.getByRole("heading", { level: 1, name: "Pro for a fixed period. Never a subscription." }),
+      screen.getByRole("heading", { level: 1, name: "Pro for your exam session. Never a subscription." }),
     ).toBeInTheDocument();
     expect(screen.getAllByText("One-time payment · no automatic renewal").length).toBeGreaterThan(0);
     expect(screen.getByText("Not decided yet")).toBeInTheDocument();
-    // Phase 1A.6: sample durations are shown (each tagged "Sample"); prices and currency never are.
-    const durations = screen.getByRole("radiogroup", { name: "Pro access duration" });
-    expect(within(durations).getAllByText("Sample")).toHaveLength(within(durations).getAllByRole("radio").length);
-    expect(screen.queryByRole("button", { name: /buy|pay|checkout/i })).toBeNull();
+    // Phase 1B.2: sample exam sessions are shown (each tagged "Sample"); prices and currency never are.
+    const sessions = screen.getByRole("radiogroup", { name: "Pro exam session" });
+    expect(within(sessions).getAllByText("Sample")).toHaveLength(within(sessions).getAllByRole("radio").length);
+    // No purchase control (the FAQ question "Can I buy another session?" is an answer toggle).
+    expect(screen.queryByRole("button", { name: /^(buy|pay)\b|checkout/i })).toBeNull();
     const text = document.body.textContent ?? "";
     expect(text).not.toMatch(/[$£€₹]|\b(USD|GBP|EUR|PKR)\b|\/\s*(mo|month|year)\b/i);
   });

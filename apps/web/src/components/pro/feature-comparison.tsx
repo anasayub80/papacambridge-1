@@ -1,5 +1,5 @@
 import { CELL_LABELS, COMPARISON, type CellStatus, type CompareCell, type CompareGroup } from "@/data/pro";
-import { Check, CircleHelp, Minus } from "lucide-react";
+import { Check, CircleCheck, CircleHelp, Minus, Tag } from "lucide-react";
 
 /** "Proposed": a check in a dashed circle (adapted from the reference's plan cards). */
 function ProposedMark() {
@@ -15,6 +15,8 @@ function ProposedMark() {
 export function CellMark({ status }: { status: CellStatus }) {
   if (status === "proposed") return <ProposedMark />;
   if (status === "available") return <Check className="cmark cmark--available" width={20} height={20} strokeWidth={2.4} aria-hidden="true" />;
+  if (status === "included") return <CircleCheck className="cmark cmark--included" width={20} height={20} strokeWidth={1.9} aria-hidden="true" />;
+  if (status === "separate") return <Tag className="cmark cmark--separate" width={20} height={20} strokeWidth={1.8} aria-hidden="true" />;
   if (status === "undecided") return <CircleHelp className="cmark cmark--undecided" width={20} height={20} strokeWidth={1.8} aria-hidden="true" />;
   return <Minus className="cmark cmark--excluded" width={20} height={20} strokeWidth={2} aria-hidden="true" />;
 }
@@ -38,9 +40,12 @@ function Cell({ plan, cell }: { plan: string; cell: CompareCell }) {
 }
 
 export function ComparisonLegend() {
-  const items: CellStatus[] = ["available", "proposed", "undecided"];
-  const meaning: Record<string, string> = {
-    available: "open to everyone in this prototype",
+  const items: CellStatus[] = ["available", "included", "excluded", "separate", "proposed", "undecided"];
+  const meaning: Record<CellStatus, string> = {
+    available: "open today in this prototype",
+    included: "part of it, decided (Pro benefits are still being built)",
+    excluded: "not part of it",
+    separate: "bought on its own, outside Free and Pro",
     proposed: "a suggestion, not decided",
     undecided: "open question",
   };
@@ -67,7 +72,7 @@ export function FeatureComparison({ groups = COMPARISON }: { groups?: readonly C
   return (
     <div className="cmp">
       <table className="cmp__table" role="table">
-        <caption className="sr-only">Free and Pro compared. Proposed access rules, not decided.</caption>
+        <caption className="sr-only">Free and Pro compared. Planned features say when they are planned; open questions say so.</caption>
         <thead role="rowgroup">
           <tr role="row">
             <th role="columnheader" scope="col">
@@ -79,7 +84,7 @@ export function FeatureComparison({ groups = COMPARISON }: { groups?: readonly C
             </th>
             <th role="columnheader" scope="col" data-plan="pro">
               Pro
-              <small>Proposed, for a fixed period</small>
+              <small>One-time exam-session pass</small>
             </th>
           </tr>
         </thead>

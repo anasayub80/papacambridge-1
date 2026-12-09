@@ -1,72 +1,74 @@
 import {
   ACCESS_STATE_LABELS,
+  daysLeftText,
   describeAccess,
-  formatDay,
-  getDuration,
   plural,
   type AccessStateId,
-  type SampleAccess,
-} from "@/data/pro";
+  type SessionPass,
+} from "@/data/pro-sessions";
+import { formatDay } from "@/lib/calendar-date";
 import { routes } from "@/lib/routes";
 import { CalendarClock, Info } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 export interface AccessStatusProps {
-  access: SampleAccess | null;
-  /** Opens the extension (running pass) or repurchase (ended pass) prototype. */
-  onExtend?: () => void;
+  access: SessionPass | null;
+  /** Opens the choose-another-session prototype (for any pass, running or ended). */
+  onChooseSession?: () => void;
   today?: string;
-  /** Where "See Pro durations" goes for a free account (the learner portal adds its return path). */
+  /** Where "Choose your exam session" goes for a free account (the learner portal adds its return path). */
   plansHref?: string;
   /** Where "Keep studying" goes (the learner portal sends it to the student's Home). */
   studyHref?: string;
 }
 
 /**
- * A student's Pro status as a card: free, active, ending soon or ended. Shows the duration, the
- * dates, the time left and that nothing renews. Display only: the state comes from sample data and
- * never allows or blocks anything.
+ * A student's Pro status as a card: Free, active, ending soon or ended (back on Free). Shows the
+ * session pass, its last day (included), the access left and that nothing renews. Display only:
+ * the state comes from sample data and never allows or blocks anything.
  */
-export function AccessStatus({ access, onExtend, today, plansHref, studyHref }: AccessStatusProps) {
+export function AccessStatus({ access, onChooseSession, today, plansHref, studyHref }: AccessStatusProps) {
   const info = describeAccess(access, today);
   const state: AccessStateId = info.state;
-  const duration = access ? getDuration(access.duration) : null;
+  const pkg = info.pkg;
+  const lastDay = info.lastDay;
 
   let title: string;
   let lede: string;
   let notice: string;
-  if (!access || !duration) {
+  if (!pkg || !lastDay || !info.start) {
     title = "You're using PapaCambridge free";
-    lede = "Past papers, the reader and course previews are open to everyone in this prototype. Pro is optional.";
-    notice = "Pro would be a one-time payment for a fixed period. Nothing starts or charges you unless you choose it.";
+    lede = "Past papers, the reader, topical past papers and course previews are open to everyone in this prototype. Pro is optional.";
+    notice = "Pro is a one-time payment for an exam-session pass. Nothing starts or charges you unless you choose it.";
   } else if (state === "expired") {
-    title = `Your Pro access ended on ${formatDay(access.end)}`;
-    lede = `It ran for ${duration.label}, from ${formatDay(access.start)}.`;
-    notice = "It ended on its own and nothing was charged. Free features stay open; buy Pro again only if you want to.";
+    title = `Your ${pkg.name} pass ended on ${formatDay(lastDay)}`;
+    lede = `You're back on Free. It ran from ${formatDay(info.start)} to ${formatDay(lastDay)}, that day included.`;
+    notice =
+      "It ended on its own and nothing was charged. Your subjects, study history, free resources and purchases all stay. Choose another session only if you want to.";
   } else if (state === "expiring") {
-    title = `Your Pro access ends in ${plural(info.daysLeft, "day")}`;
-    lede = `Access until ${formatDay(access.end)}.`;
-    notice = `Pro does not renew automatically. Extend before ${formatDay(access.end)} to keep it, or let it end.`;
+    title = `Your ${pkg.name} pass ends on ${formatDay(lastDay)}`;
+    lede = info.daysLeft === 1 ? "Today is the last day of access." : `${plural(info.daysLeft, "day")} left, that day included.`;
+    notice = `It doesn't renew automatically. After ${formatDay(lastDay)} you're back on Free unless you choose another session.`;
   } else {
-    title = `Pro is active until ${formatDay(access.end)}`;
-    lede = `${duration.label} of access, started ${formatDay(access.start)}.`;
-    notice = `Pro does not renew automatically. It ends on ${formatDay(access.end)} unless you extend it.`;
+    title = `Pro is active until ${formatDay(lastDay)}`;
+    lede = `${pkg.name} pass, bought ${formatDay(info.start)}.`;
+    notice = `It doesn't renew automatically and ends on ${formatDay(lastDay)}, that day included, whenever it was bought.`;
   }
 
   return (
     <section className="acard" data-state={state} aria-labelledby="acard-title">
       <div className="acard__top">
-        <span className="acard__state">{ACCESS_STATE_LABELS[state]}</span>
+        <span className="acard__state">{state === "expired" ? "Expired · back on Free" : ACCESS_STATE_LABELS[state]}</span>
         <span className="acard__tags">
-          {access ? <span className="tag tag--navy">Pro access</span> : null}
+          {pkg ? <span className="tag tag--navy">Exam-session pass</span> : null}
           <span className="tag tag--amber">Sample</span>
         </span>
       </div>
       <h2 id="acard-title">{title}</h2>
       <p className="acard__lede">{lede}</p>
 
-      {access && duration ? (
+      {pkg && lastDay ? (
         <>
           <div
             className="acard__meter"
@@ -75,22 +77,24 @@ export function AccessStatus({ access, onExtend, today, plansHref, studyHref }: 
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(info.elapsed * 100)}
-            aria-valuetext={state === "expired" ? "Ended" : `${plural(info.daysLeft, "day")} left of ${plural(info.total, "day")}`}
+            aria-valuetext={state === "expired" ? "Ended" : `${daysLeftText(info.daysLeft)} of ${plural(info.total, "day")}`}
           >
             <i style={{ width: `${Math.round(info.elapsed * 100)}%` }} />
           </div>
           <dl className="acard__facts">
             <div>
-              <dt>Duration</dt>
-              <dd>{duration.label}</dd>
+              <dt>Pass</dt>
+              <dd>{pkg.name}</dd>
             </div>
             <div>
-              <dt>{state === "expired" ? "Ended" : "Ends"}</dt>
-              <dd>{formatDay(access.end)}</dd>
+              <dt>{state === "expired" ? "Ended" : "Access until"}</dt>
+              <dd>{formatDay(lastDay)}</dd>
             </div>
             <div>
-              <dt>{state === "expired" ? "Since then" : "Time left"}</dt>
-              <dd>{state === "expired" ? `${plural(info.daysSinceEnd, "day")}` : plural(info.daysLeft, "day")}</dd>
+              <dt>{state === "expired" ? "Since then" : "Access left"}</dt>
+              <dd>
+                {state === "expired" ? plural(info.daysSinceEnd, "day") : info.daysLeft === 1 ? "Last day" : plural(info.daysLeft, "day")}
+              </dd>
             </div>
           </dl>
         </>
@@ -106,18 +110,18 @@ export function AccessStatus({ access, onExtend, today, plansHref, studyHref }: 
       </p>
 
       <div className="acard__actions">
-        {!access ? (
+        {!pkg ? (
           <Link href={plansHref ?? `${routes.pro()}#plans`} className="btn btn--primary btn--md">
-            See Pro durations
+            Choose your exam session
           </Link>
         ) : (
           <button
             type="button"
             className={`btn btn--md ${state === "active" ? "btn--outline" : "btn--primary"}`}
             aria-haspopup="dialog"
-            onClick={onExtend}
+            onClick={onChooseSession}
           >
-            {state === "expired" ? "Buy Pro again" : "Extend access"}
+            {state === "expired" ? "Choose your exam session" : "Choose another session"}
           </button>
         )}
         <Link href={studyHref ?? routes.boards()} className="btn btn--neutral btn--md">
@@ -129,15 +133,20 @@ export function AccessStatus({ access, onExtend, today, plansHref, studyHref }: 
 }
 
 /** The one-line status a header or menu could show (sample, not built into the header). */
-export function AccessLine({ access, today }: { access: SampleAccess | null; today?: string }) {
+export function AccessLine({ access, today }: { access: SessionPass | null; today?: string }) {
   const info = describeAccess(access, today);
   let text: ReactNode;
-  if (!access) text = <b>Free</b>;
-  else if (info.state === "expired") text = <><b>Pro ended</b> on {formatDay(access.end)}</>;
+  if (!info.pkg || !info.lastDay) text = <b>Free</b>;
+  else if (info.state === "expired")
+    text = (
+      <>
+        <b>Free</b> · {info.pkg.name} pass ended {formatDay(info.lastDay)}
+      </>
+    );
   else
     text = (
       <>
-        <b>Pro</b> · {plural(info.daysLeft, "day")} left · ends {formatDay(access.end)} · doesn&rsquo;t renew
+        <b>Pro</b> · {info.pkg.name} · {daysLeftText(info.daysLeft)} · until {formatDay(info.lastDay)} · doesn&rsquo;t renew
       </>
     );
   return (

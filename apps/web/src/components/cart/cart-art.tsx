@@ -1,6 +1,6 @@
 import { ThemeArt, type ArtName } from "@/components/home/theme-art";
 import { itemKind, type PrototypeCartItem } from "@/lib/cart-model";
-import { getDuration, isDurationId } from "@/data/pro";
+import { getPackage } from "@/data/pro-sessions";
 
 const STRIPS: Readonly<Record<string, ArtName>> = {
   math: "courseMaths",
@@ -8,7 +8,7 @@ const STRIPS: Readonly<Record<string, ArtName>> = {
   biology: "courseBiology",
 };
 
-type ArtSource = Pick<PrototypeCartItem, "kind" | "code" | "subject" | "art" | "category" | "duration" | "title"> & {
+type ArtSource = Pick<PrototypeCartItem, "kind" | "code" | "subject" | "art" | "category" | "sessionPackage" | "title"> & {
   format?: PrototypeCartItem["format"];
 };
 
@@ -20,7 +20,8 @@ type ArtSource = Pick<PrototypeCartItem, "kind" | "code" | "subject" | "art" | "
 export function CartArt({ item, size = "md" }: { item: ArtSource; size?: "sm" | "md" }) {
   const kind = itemKind(item as PrototypeCartItem);
   if (kind === "pro") {
-    const label = isDurationId(item.duration) ? getDuration(item.duration).label : null;
+    // The session's short name ("June 2027"); nothing for a line saved with a duration.
+    const label = getPackage(item.sessionPackage)?.shortName ?? null;
     return (
       <span className={`cart-art cart-art--pro cart-art--${size}`} aria-hidden="true">
         <span className="cart-art__pro">Pro</span>

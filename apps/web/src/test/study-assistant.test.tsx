@@ -277,7 +277,7 @@ describe("study assistant in the reader", () => {
     const panel = await openPanel();
     fireEvent.click(within(panel).getByRole("button", { name: "About the study assistant" }));
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByRole("link", { name: /See Pro access/ })).toHaveAttribute(
+    expect(within(dialog).getByRole("link", { name: /See Pro sessions/ })).toHaveAttribute(
       "href",
       `/pro?from=${encodeURIComponent(PAPER)}#plans`,
     );

@@ -3,8 +3,8 @@
  * checkout and the demo confirmation. EVERYTHING HERE IS SYNTHETIC and reversible.
  *
  * Not decided (docs/PRODUCT.md §4): every price and currency, taxes, discounts, how pack options
- * affect a price, course access length, Pro durations and prices, refunds, physical products and
- * their fulfilment. Product, course and Pro pages keep saying "Price not set"; only the cart and
+ * affect a price, course access length, Pro session packages and their prices, refunds, physical
+ * products and their fulfilment. Product, course and Pro pages keep saying "Price not set"; only the cart and
  * the demo checkout show these sample amounts, so the order summary can be reviewed. They are in
  * XTS, the ISO 4217 code reserved for testing, so no amount reads as a real price in a real
  * currency. There is no tax, discount or conversion logic, and nothing is ever charged.
@@ -14,13 +14,26 @@
 export const SAMPLE_CURRENCY = "XTS";
 
 /** Flat sample amounts in minor units. Every pack and every course shows the same amount on purpose,
- *  so no amount reads as a decided price; Pro scales with its length (no implied discount). */
+ *  so no amount reads as a decided price. */
 export const SAMPLE_AMOUNTS = {
   pack: 1000,
   printedCopy: 1000,
   course: 2500,
-  proPerMonth: 500,
 } as const;
+
+/**
+ * Sample amount per Pro session package (by package id), in minor units. Pro is never priced by
+ * the month or by how long is left. Every package shows the same amount on purpose, so no package
+ * reads as cheaper, dearer or discounted; a package without an entry has no amount and can't be
+ * ordered in the demo. A real configured price would come from the package (`price`), not here.
+ */
+export const PRO_SAMPLE_AMOUNTS: Readonly<Record<string, number>> = {
+  "pro-2026-06": 1500,
+  "pro-2026-11": 1500,
+  "pro-2027-06": 1500,
+  "pro-2027-11": 1500,
+  "pro-2028-06": 1500,
+};
 
 /**
  * Cart rules for prototype states, not business decisions. Each is a reversible default the owner
@@ -31,7 +44,7 @@ export const CART_RULES = {
   digitalQuantity: 1,
   /** Printed copies (only from the cart's prototype scenario) may have a quantity, up to this. */
   maxPrintedQuantity: 5,
-  /** One Pro line at a time: choosing another duration replaces it. */
+  /** One Pro line at a time: choosing another session package replaces it. */
   singleProLine: true,
   /** Items the demo account "already owns" stay in the cart with a notice and block the demo order. */
   ownedItems: "block-checkout" as "block-checkout" | "warn-only",

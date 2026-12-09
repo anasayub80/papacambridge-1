@@ -1,181 +1,36 @@
 /*
- * PapaCambridge Pro prototype fixtures (Phase 1A.6). Everything here is a SAMPLE for design review.
+ * PapaCambridge Pro presentation (Phase 1A.6, revised in 1B.2): the Free and Pro comparison, the
+ * feature explanations, the questions and the return-to-study helpers. The packages, dates and
+ * access states live in `pro-sessions.ts`; which feature is Free or Pro lives in
+ * `learner-access.ts`, so this page, the learner portal and the homepage always say the same thing.
  *
- * Confirmed (docs/PRODUCT.md §2): Pro is a one-time payment for a fixed period, the end date is
- * visible, nothing renews automatically, and students extend or buy again themselves.
- * Not decided: the durations, every price and currency, what Pro includes, board coverage, when
- * access starts, how an extension adds time, refunds, and the study assistant. The values below
- * only make the interface reviewable; none of them is a commercial or entitlement decision, and
- * nothing in the app reads them to allow or block anything.
+ * Confirmed (PRODUCT §2): Pro is a one-time exam-session pass with a visible last day, no automatic
+ * renewal, and the four core benefits in PRO_BENEFITS; the MCQ solver, public past papers and the
+ * PDF workspace stay free. Nothing here grants, checks or blocks anything.
  */
 
 import { routes } from "@/lib/routes";
+import {
+  FEATURE_RULES,
+  getBenefit,
+  PRO_BENEFITS,
+  type FeatureKey,
+  type ProBenefitId,
+  type ToolRule,
+} from "./learner-access";
 
-/* ---------- Durations (sample) ---------- */
+/* ---------- Free and Pro comparison (derived from FEATURE_RULES) ---------- */
 
-export type DurationId = "1m" | "3m" | "12m";
-
-export interface ProDuration {
-  readonly id: DurationId;
-  readonly months: number;
-  /** "3 months". */
-  readonly label: string;
-  /** "Termly access". */
-  readonly eyebrow: string;
-  readonly summary: string;
-  /** Always null: no price or currency is decided. A real price would come from the server. */
-  readonly price: null;
-}
-
-/** Sample durations for the interface: monthly, a term-length one and annual (owner brief 1A.6). */
-export const PRO_DURATIONS: readonly ProDuration[] = [
-  {
-    id: "1m",
-    months: 1,
-    label: "1 month",
-    eyebrow: "Monthly access",
-    summary: "Pro for one month from the day your access starts.",
-    price: null,
-  },
-  {
-    id: "3m",
-    months: 3,
-    label: "3 months",
-    eyebrow: "Termly access",
-    summary: "Pro for three months from the day your access starts.",
-    price: null,
-  },
-  {
-    id: "12m",
-    months: 12,
-    label: "12 months",
-    eyebrow: "Annual access",
-    summary: "Pro for twelve months from the day your access starts.",
-    price: null,
-  },
-];
-
-/** The first duration is selected by default: no option is promoted over another. */
-export const DEFAULT_DURATION: DurationId = PRO_DURATIONS[0]!.id;
-
-export function isDurationId(value: unknown): value is DurationId {
-  return PRO_DURATIONS.some((duration) => duration.id === value);
-}
-
-export function getDuration(id: DurationId): ProDuration {
-  return PRO_DURATIONS.find((duration) => duration.id === id) ?? PRO_DURATIONS[0]!;
-}
-
-/* ---------- Dates (deterministic) ---------- */
-
-/** The prototype's "today". Sample dates never depend on the device clock, so every screen and
- *  screenshot shows the same days. Real expiry would come from the server's clock (BLUEPRINT). */
-export const SAMPLE_TODAY = "2026-12-08";
-
-const DAY_MS = 86_400_000;
-const toUtc = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
-const toIso = (time: number) => new Date(time).toISOString().slice(0, 10);
-
-/** Calendar months later, clamped to the month's last day (31 Jan + 1 month = 28 Feb). */
-export function addMonths(iso: string, months: number): string {
-  const [year, month, day] = iso.split("-").map(Number) as [number, number, number];
-  const target = new Date(Date.UTC(year, month - 1 + months, 1));
-  const last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
-  target.setUTCDate(Math.min(day, last));
-  return toIso(target.getTime());
-}
-
-export function daysBetween(from: string, to: string): number {
-  return Math.round((toUtc(to) - toUtc(from)) / DAY_MS);
-}
-
-const DAY_FORMAT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-
-/** "8 December 2026": fixed locale and time zone, so server and browser always agree. */
-export function formatDay(iso: string): string {
-  return DAY_FORMAT.format(new Date(toUtc(iso)));
-}
-
-export function plural(count: number, one: string, many = `${one}s`): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
-/* ---------- Access states (sample) ---------- */
-
-export type AccessStateId = "free" | "active" | "expiring" | "expired";
-
-export interface SampleAccess {
-  readonly duration: DurationId;
-  /** First day of access. */
-  readonly start: string;
-  /** Access ends at the start of this day. */
-  readonly end: string;
-}
-
-/** Proposed, not decided: how many days before the end the "ends soon" notice appears. */
-export const EXPIRY_NOTICE_DAYS = 7;
-
-/** Deterministic sample passes, relative to SAMPLE_TODAY. */
-export const SAMPLE_ACCESS: Readonly<Record<AccessStateId, SampleAccess | null>> = {
-  free: null,
-  active: { duration: "12m", start: "2026-09-01", end: addMonths("2026-09-01", 12) },
-  expiring: { duration: "1m", start: "2026-11-13", end: addMonths("2026-11-13", 1) },
-  expired: { duration: "3m", start: "2026-08-01", end: addMonths("2026-08-01", 3) },
-};
-
-export const ACCESS_STATE_LABELS: Readonly<Record<AccessStateId, string>> = {
-  free: "Free",
-  active: "Active Pro",
-  expiring: "Ending soon",
-  expired: "Expired",
-};
-
-/** What a sample pass looks like on a given day. Display only: it grants and blocks nothing. */
-export function describeAccess(access: SampleAccess | null, today = SAMPLE_TODAY) {
-  if (!access) return { state: "free" as const, daysLeft: 0, daysSinceEnd: 0, elapsed: 0, total: 0 };
-  const total = daysBetween(access.start, access.end);
-  const daysLeft = Math.max(0, daysBetween(today, access.end));
-  const elapsed = Math.min(1, Math.max(0, daysBetween(access.start, today) / total));
-  const state: AccessStateId = daysLeft === 0 ? "expired" : daysLeft <= EXPIRY_NOTICE_DAYS ? "expiring" : "active";
-  return { state, daysLeft, daysSinceEnd: Math.max(0, daysBetween(access.end, today)), elapsed, total };
-}
-
-/**
- * Proposed, not decided: an extension bought before the end date adds its time after the current
- * end; buying again after the end starts a new period today. Labelled "proposed" wherever shown.
- */
-export function proposedNewEnd(access: SampleAccess | null, duration: DurationId, today = SAMPLE_TODAY): { start: string; end: string } {
-  const months = getDuration(duration).months;
-  const running = access && daysBetween(today, access.end) > 0;
-  const start = running ? access.end : today;
-  return { start, end: addMonths(start, months) };
-}
-
-/* ---------- Free and Pro comparison (proposed rules) ---------- */
-
-export type CellStatus = "available" | "proposed" | "undecided" | "excluded";
+export type CellStatus = "available" | "included" | "excluded" | "proposed" | "undecided" | "separate";
 
 export interface CompareCell {
   readonly status: CellStatus;
-  /** Short qualifier under the status, e.g. "Kept in this tab". */
+  /** Short qualifier under the status, e.g. "Planned · 1B.6". */
   readonly note?: string;
 }
 
-export type FeatureId =
-  | "papers"
-  | "topical"
-  | "resources"
-  | "reader"
-  | "split-view"
-  | "annotations"
-  | "study-tools"
-  | "assistant"
-  | "course-previews"
-  | "courses"
-  | "packs";
-
 export interface CompareRow {
-  readonly id: FeatureId;
+  readonly id: FeatureKey;
   readonly label: string;
   readonly free: CompareCell;
   readonly pro: CompareCell;
@@ -188,66 +43,112 @@ export interface CompareGroup {
 
 export const CELL_LABELS: Readonly<Record<CellStatus, string>> = {
   available: "Available now",
+  included: "Included",
+  excluded: "Not included",
   proposed: "Proposed",
   undecided: "Not decided",
-  excluded: "Not included",
+  separate: "Sold separately",
 };
 
-const now: CompareCell = { status: "available" };
-const proposed: CompareCell = { status: "proposed" };
-const open: CompareCell = { status: "undecided" };
+function plannedNote(rule: ToolRule): string | undefined {
+  return rule.built === true ? undefined : `Planned · ${rule.built.phase}`;
+}
 
 /**
- * The comparison's rows, by group. "Available now" states what this prototype lets everyone use
- * today; "Proposed" is a suggestion for the owner's decision; "Not decided" is open. Change a cell
- * here and the table, the phone layout and the feature dialogs follow.
+ * A feature's Free and Pro cells, from its rule. Anything open today stays "Available now" for
+ * everyone; an owner-confirmed Pro feature is "Not included" in Free and "Included" in Pro with its
+ * planned phase; proposals and open questions say so.
+ */
+export function compareCells(id: FeatureKey): { free: CompareCell; pro: CompareCell } {
+  const rule = FEATURE_RULES[id];
+  const planned = plannedNote(rule);
+  const built = rule.built === true;
+  switch (rule.tier) {
+    case "free": {
+      const free: CompareCell = built
+        ? { status: "available", ...(id === "annotations" ? { note: "Kept in this tab" } : {}) }
+        : { status: rule.basis === "owner" ? "included" : "proposed", note: planned };
+      const pro: CompareCell =
+        id === "annotations"
+          ? { status: "undecided", note: "Saving to an account" }
+          : built
+            ? { status: "available" }
+            : { status: "included", note: planned };
+      return { free, pro };
+    }
+    case "pro":
+      return {
+        free: { status: "excluded", ...(id === "crash-courses" ? { note: "Course previews stay open" } : {}) },
+        pro: { status: "included", note: planned ?? rule.note },
+      };
+    case "undecided":
+      return built
+        ? { free: { status: "available", note: "Free and Pro split not decided" }, pro: { status: "included" } }
+        : { free: { status: "undecided", note: planned }, pro: { status: "undecided", note: planned } };
+    case "separate":
+      return {
+        free: { status: "separate" },
+        pro: rule.basis === "owner" ? { status: "excluded", note: "Sold separately" } : { status: "undecided", note: "Inclusion not decided" },
+      };
+  }
+}
+
+const row = (id: FeatureKey, label: string): CompareRow => ({ id, label, ...compareCells(id) });
+
+/**
+ * The comparison's rows, by group. Change a rule in FEATURE_RULES and the table, its phone layout,
+ * the feature dialogs and the learner workspaces follow.
  */
 export const COMPARISON: readonly CompareGroup[] = [
   {
-    title: "Past papers",
+    title: "Pro benefits",
     rows: [
-      { id: "papers", label: "Yearly past papers, mark schemes and reports", free: now, pro: proposed },
-      { id: "topical", label: "Topical past papers", free: now, pro: proposed },
+      row("solving-videos", "Past-paper solving videos"),
+      row("revision-videos", "Topic videos beside the revision notes"),
+      row("crash-courses", "Crash courses"),
+      row("study-assistant", "AI study tools: explanations, hints and answer checking"),
+      row("topic-questions", "Interactive topical past-paper questions, with mark schemes and worked answers"),
     ],
   },
   {
-    title: "Study resources",
-    rows: [{ id: "resources", label: "Revision notes, syllabuses and timetables", free: now, pro: proposed }],
-  },
-  {
-    title: "Paper workspace",
+    title: "Free for everyone",
     rows: [
-      { id: "reader", label: "Reader with find, zoom and full screen", free: now, pro: proposed },
-      { id: "split-view", label: "Split view: paper beside its mark scheme", free: now, pro: proposed },
-      {
-        id: "annotations",
-        label: "Pen, highlighter and notes on papers",
-        free: { status: "available", note: "Kept in this tab" },
-        pro: { status: "undecided", note: "Saving to an account" },
-      },
+      row("past-papers", "Yearly past papers, mark schemes and reports"),
+      row("reader", "Reader with split view, find, zoom and full screen"),
+      row("annotations", "Pen, highlighter and notes on papers"),
+      row("mcq-solver", "MCQ solver for full multiple-choice papers"),
+      row("topical-papers", "Topical past papers: browse papers by topic"),
+      row("revision-notes", "Written revision notes"),
     ],
   },
   {
-    title: "Study tools",
+    title: "Other study tools",
     rows: [
-      { id: "study-tools", label: "Flashcards and practice questions", free: open, pro: proposed },
-      { id: "assistant", label: "Study assistant beside the paper", free: open, pro: { status: "proposed", note: "Prototype only" } },
+      row("flashcards", "Flashcards"),
+      row("mock-exams", "Mock exams and custom tests"),
+      row("strengths", "Strengths, weaknesses and progress"),
+      row("study-planner", "Study planner"),
     ],
   },
   {
-    title: "Courses and study packs",
+    title: "Bought separately",
     rows: [
-      { id: "course-previews", label: "Course previews", free: now, pro: proposed },
-      { id: "courses", label: "Full course lessons", free: open, pro: open },
-      { id: "packs", label: "Study packs", free: { status: "undecided", note: "Sold separately" }, pro: open },
+      row("course-previews", "Course previews"),
+      row("full-courses", "Full video courses"),
+      row("study-packs", "Study packs, including topical past-paper packs"),
     ],
   },
 ];
 
-/* ---------- Features (benefit explorer and the feature dialog) ---------- */
+/** The comparison row for a feature, so a dialog states the same rule as the table. */
+export function featureRule(id: FeatureKey): CompareRow | null {
+  for (const group of COMPARISON) for (const entry of group.rows) if (entry.id === id) return entry;
+  return null;
+}
 
-export interface ProFeature {
-  readonly id: FeatureId;
+/* ---------- What a benefit or feature is (benefit explorer and the information dialog) ---------- */
+
+export interface FeatureDetail {
   readonly title: string;
   readonly body: string;
   /** Where to try the sample, when the prototype has one. */
@@ -255,53 +156,59 @@ export interface ProFeature {
 }
 
 const SAMPLE_PAPER = ["caie", "igcse", "mathematics-0580", "2025-mj-42"] as const;
+const SAMPLE_SUBJECT = ["caie", "igcse", "mathematics-0580"] as const;
 
-export const PRO_FEATURES: Readonly<Partial<Record<FeatureId, ProFeature>>> = {
-  papers: {
-    id: "papers",
-    title: "Find the paper you need",
-    body: "Filter a subject's past papers by year, session and paper, or paste a paper code to open it directly.",
-    sample: { href: routes.pastPapers("caie", "igcse", "mathematics-0580"), label: "Try the paper finder" },
-  },
-  "split-view": {
-    id: "split-view",
-    title: "Paper beside its mark scheme",
-    body: "Read a question paper and its mark scheme side by side, each at its own page and zoom.",
+/** Free features shown beside the Pro benefits, so it is clear what stays free. */
+export const FREE_DETAILS: Readonly<Partial<Record<FeatureKey, FeatureDetail>>> = {
+  "past-papers": {
+    title: "Past papers and the reader",
+    body: "Yearly question papers and mark schemes in the reader, side by side in split view, with notes on the page.",
     sample: { href: routes.paper(...SAMPLE_PAPER, { view: "split" }), label: "Open a sample in split view" },
   },
-  assistant: {
-    id: "assistant",
-    title: "Ask about the paper you're reading",
-    body: "A study assistant beside the paper, aware of the subject and paper you have open. Only a design prototype exists: replies are written in advance and nothing you type is sent anywhere.",
-    sample: { href: routes.paper(...SAMPLE_PAPER), label: "See the prototype in the reader" },
+  "revision-notes": {
+    title: "Written revision notes",
+    body: "Topic-by-topic notes. The sample notes open today stay open; which written notes become Pro is not decided.",
+    sample: { href: routes.notes(...SAMPLE_SUBJECT), label: "Open sample notes" },
   },
-  "study-tools": {
-    id: "study-tools",
-    title: "Flashcards and practice",
-    body: "Study tools such as flashcards and practice questions are being considered. Which tools exist, and who can use them, is not decided.",
+  "mcq-solver": {
+    title: "MCQ solver",
+    body: "Answer full multiple-choice papers online and get marked, as a guest or signed in. Free, and planned for Phase 1B.3.",
   },
-  "course-previews": {
-    id: "course-previews",
-    title: "Past-paper solving courses",
-    body: "Video courses that work through past papers question by question. Free previews are open in this prototype.",
-    sample: { href: routes.courses(), label: "Browse sample courses" },
-  },
-  resources: {
-    id: "resources",
-    title: "Notes and syllabuses by topic",
-    body: "Revision notes, syllabus outlines and timetables organised by board, qualification and subject.",
-    sample: { href: routes.notes("caie", "igcse", "mathematics-0580"), label: "Open sample notes" },
+  "topical-papers": {
+    title: "Topical past papers",
+    body: "Browse past-paper questions grouped by topic and open the paper they come from. Free today and staying free.",
+    sample: { href: routes.topical(...SAMPLE_SUBJECT), label: "Browse sample topics" },
   },
 };
 
-export function getFeature(id: FeatureId): ProFeature | null {
-  return PRO_FEATURES[id] ?? null;
+/** Where each Pro benefit's prototype sample lives, when one exists. */
+const BENEFIT_SAMPLES: Readonly<Partial<Record<ProBenefitId, { href: string; label: string }>>> = {
+  "notes-and-crash-courses": { href: routes.courses({ category: "crash-courses" }), label: "Browse sample crash courses" },
+  "ai-study-tools": { href: routes.paper(...SAMPLE_PAPER), label: "See the assistant prototype in the reader" },
+};
+
+/** What the information dialog shows: a benefit (all its tools) or one feature. */
+export type InfoTarget = { readonly benefit: ProBenefitId } | { readonly feature: FeatureKey };
+
+export interface InfoContent extends FeatureDetail {
+  /** "PapaCambridge Pro benefit" or "Free for everyone". */
+  readonly kind: "pro" | "free";
+  readonly rows: readonly CompareRow[];
+  /** What is still open, in words. */
+  readonly open?: string;
 }
 
-/** The comparison row for a feature, so a dialog states the same proposed rule as the table. */
-export function featureRule(id: FeatureId): CompareRow | null {
-  for (const group of COMPARISON) for (const row of group.rows) if (row.id === id) return row;
-  return null;
+export function infoContent(target: InfoTarget): InfoContent | null {
+  if ("benefit" in target) {
+    const benefit = getBenefit(target.benefit);
+    const rows = benefit.tools.map((id) => featureRule(id)).filter((entry): entry is CompareRow => entry !== null);
+    const sample = BENEFIT_SAMPLES[benefit.id];
+    return { kind: "pro", title: benefit.title, body: benefit.summary, rows, ...(sample ? { sample } : {}), ...(benefit.open ? { open: benefit.open } : {}) };
+  }
+  const detail = FREE_DETAILS[target.feature];
+  const entry = featureRule(target.feature);
+  if (!detail || !entry) return null;
+  return { kind: "free", ...detail, rows: [entry] };
 }
 
 /* ---------- Questions ---------- */
@@ -311,12 +218,12 @@ export const PRO_FAQ: ReadonlyArray<{ id: string; q: string; a: string }> = [
   {
     id: "renew",
     q: "Does Pro renew automatically?",
-    a: "No. Pro is a one-time payment for a fixed period. Nothing renews or charges you again by itself.",
+    a: "No. Pro is a one-time payment for an exam-session pass. It ends on the date shown for that session and never renews or charges you again by itself.",
   },
   {
     id: "end",
-    q: "How do I know when my access ends?",
-    a: "Your end date and the time left are shown while you have Pro, so you can decide in good time whether to extend.",
+    q: "When does my Pro access end?",
+    a: "On the date set for the session you choose, such as 30 June 2027 in these samples, and that last day is included. Buying earlier or later doesn't change it: nothing is counted in months from the day you pay.",
   },
   {
     id: "start",
@@ -324,29 +231,34 @@ export const PRO_FAQ: ReadonlyArray<{ id: string; q: string; a: string }> = [
     a: "The proposal is that it starts when your payment is confirmed. This is not decided yet.",
   },
   {
-    id: "extend",
-    q: "Can I extend Pro?",
-    a: "Yes, but only when you choose to: extend before your end date, or buy again after it. How extra time is added is not decided yet.",
+    id: "another",
+    q: "Can I buy another session?",
+    a: "Yes, only when you choose to. A later session gives access until that session's own date; it never adds time to the pass you have. Whether you can buy one while a pass is still running, and how overlaps, upgrades and refunds work, is not decided.",
   },
   {
-    id: "price",
-    q: "How much does Pro cost?",
-    a: "Not decided yet. The durations on this page are samples, and no price or currency is set.",
+    id: "after",
+    q: "What happens when my pass ends?",
+    a: "Pro features are no longer included and you're back on Free. Your subjects, study history, free resources and anything you bought separately all stay.",
   },
   {
     id: "include",
     q: "What does Pro include?",
-    a: "Not decided yet. The comparison on this page shows proposals for review, not commitments, and board coverage is still open.",
+    a: "Four core benefits: past-paper solving videos, notes and crash courses, AI study tools and topical past-paper questions. They are being built in later phases, so none is available yet. Board coverage, which written notes and crash courses are included, and AI limits are not decided.",
   },
   {
     id: "free",
-    q: "Do I need Pro to use past papers?",
-    a: "No. In this prototype, past papers, the reader, split view and annotations are open to everyone. Which features stay free is not decided.",
+    q: "Do I need Pro for past papers or the MCQ solver?",
+    a: "No. Yearly past papers, the reader and the MCQ solver are free, for guests too. The topical past papers you can browse today stay free; the interactive topical questions are Pro.",
+  },
+  {
+    id: "price",
+    q: "How much does Pro cost?",
+    a: "Not decided yet. The sessions on this page are samples, and no price or currency is set.",
   },
   {
     id: "assistant",
     q: "Is the study assistant real AI?",
-    a: "No. The assistant in the reader is a design prototype with replies written in advance. Nothing you type is sent anywhere. Whether it will use AI, people or both, and how it keeps students safe, is not decided.",
+    a: "No. The assistant in the reader is a design prototype with replies written in advance. Nothing you type is sent anywhere. AI study tools come later, only with reviewed safeguards for students.",
   },
   {
     id: "refund",
@@ -355,35 +267,11 @@ export const PRO_FAQ: ReadonlyArray<{ id: string; q: string; a: string }> = [
   },
 ];
 
-/* ---------- Returning to study ---------- */
+/* ---------- The /pro page's URL ---------- */
 
-/**
- * A `from` path for "Back to your paper", only if it is one of this site's study pages: never
- * another origin, a protocol-relative URL or anything outside the known study routes.
- */
-export function safeReturnPath(value: string | null | undefined): string | null {
-  if (!value || value.length > 600) return null;
-  if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null;
-  if (!/^\/(boards|courses|products|learn|prototype\/course-player)(\/|\?|$)/.test(value)) return null;
-  if (/^\/learn\/welcome(\/|\?|$)/.test(value)) return null;
-  try {
-    const url = new URL(value, "https://papacambridge.invalid");
-    return url.origin === "https://papacambridge.invalid" ? `${url.pathname}${url.search}` : null;
-  } catch {
-    return null;
-  }
-}
+// The link helpers live in `lib/pro-links.ts` so the cart (loaded on every page) doesn't carry
+// the comparison and FAQ copy; they are re-exported here for the Pro page modules.
+export { LEGACY_DURATION_PARAM, proHref, returnLabel, safeReturnPath, SESSION_PARAM } from "@/lib/pro-links";
 
-export function returnLabel(path: string): string {
-  if (/\/past-papers\/[^/?]+/.test(path)) return "Back to your paper";
-  if (path.startsWith("/prototype/course-player/") || path.startsWith("/courses/")) return "Back to your course";
-  if (path.startsWith("/products")) return "Back to study packs";
-  if (path === "/learn" || path.startsWith("/learn?")) return "Back to your dashboard";
-  if (path.startsWith("/learn/")) return "Back to your learner area";
-  return "Back to where you were";
-}
-
-export function proHref(from?: string | null, hash?: string): string {
-  const safe = safeReturnPath(from);
-  return `${routes.pro()}${safe ? `?from=${encodeURIComponent(safe)}` : ""}${hash ? `#${hash}` : ""}`;
-}
+/** The benefits in display order, re-exported for the page modules. */
+export { PRO_BENEFITS };
