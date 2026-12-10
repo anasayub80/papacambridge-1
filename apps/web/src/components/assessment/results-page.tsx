@@ -8,11 +8,14 @@ import { withAutoMarks, type ExamAttempt, type RetryWhich } from "@/lib/assessme
 import { assessmentHomeHref, assessmentListHref, attemptHref } from "@/lib/assessment/links";
 import {
   autoMarksFrom,
+  lostMarks,
   previousAttempt,
   provisionalText,
-  recommendations,
+  rankedTopics,
+  RECOMMENDATIONS_SHOWN,
   summarise,
   type AttemptSummary,
+  type Recommendation,
   type ReviewFilter,
   type RowState,
 } from "@/lib/assessment/results";
@@ -37,6 +40,14 @@ import type { ResultsContext } from "./context";
 
 const when = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+/** "Motion", "Motion and Forces", "Motion, Forces and Energy". */
+const names = (items: readonly string[]) => (items.length < 2 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
+
+/** Why a topic is listed, from this attempt's results only. */
+function whyText(rec: Recommendation): string {
+  const parts = [rec.answeredLost ? `${plural(rec.answeredLost, "answer")} lost marks` : "", rec.blank ? `${rec.blank} left blank` : ""].filter(Boolean);
+  return `${rec.lost} of ${plural(rec.available, "mark")} not earned across ${plural(rec.questions, "question")} in this attempt${parts.length ? `: ${parts.join(" and ")}` : ""}.`;
+}
 
 const KIND_TEXT: Readonly<Record<QuestionKind, string>> = {
   mcq: "Multiple choice",
@@ -143,11 +154,13 @@ function Results({ attempt, ctx, owner }: { attempt: ExamAttempt; ctx: ResultsCo
 
   const summary = useMemo(() => summarise(attempt, cutoff), [attempt, cutoff]);
   const comparison = useMemo(() => previousAttempt(all, attempt, cutoff), [all, attempt, cutoff]);
-  const suggestions = useMemo(() => recommendations(summary, ctx.topics), [summary, ctx.topics]);
+  const ranked = useMemo(() => rankedTopics(summary, ctx.topics), [summary, ctx.topics]);
+  const [allTopics, setAllTopics] = useState(false);
+  const suggestions = allTopics ? ranked : ranked.slice(0, RECOMMENDATIONS_SHOWN);
+  const more = ranked.slice(RECOMMENDATIONS_SHOWN);
 
-  const lost = summary.rows.filter((row) => row.lost !== null && row.lost > 0);
-  // The lost-marks retry is for questions answered but not given full marks; the unanswered have their own.
-  const missed = lost.filter((row) => row.progress !== "unanswered");
+  // "Lost marks" means answered but not given full marks, everywhere (`lostMarks`); blanks are "Not answered".
+  const lost = summary.rows.filter((row) => lostMarks(row));
   const unanswered = summary.rows.filter((row) => row.state === "unanswered");
   const review = (params: { q?: number; filter?: ReviewFilter } = {}) => attemptHref(attempt, params) ?? ctx.mocksHref;
   const stored = attempt.assessment.type === "mock" ? null : findTestDefinition(owner, attempt.assessment.id);
@@ -344,13 +357,11 @@ function Results({ attempt, ctx, owner }: { attempt: ExamAttempt; ctx: ResultsCo
             </h2>
           </div>
           {suggestions.length ? (
-            <ul className="xres-recs">
+            <ul className="xres-recs" id="xres-recs">
               {suggestions.map((rec) => (
                 <li key={rec.topicId} className="xres-rec">
                   <p className="xres-rec__title">{rec.name}</p>
-                  <p className="xres-rec__why">
-                    {rec.lost} of {plural(rec.available, "mark")} not earned across {plural(rec.questions, "question")} in this attempt.
-                  </p>
+                  <p className="xres-rec__why">{whyText(rec)}</p>
                   {rec.links.length ? (
                     <div className="xres-rec__links">
                       {rec.links.map((link) => (
@@ -366,16 +377,24 @@ function Results({ attempt, ctx, owner }: { attempt: ExamAttempt; ctx: ResultsCo
               ))}
             </ul>
           ) : (
-            <p className="lsec__lede">{summary.pending.questions ? "Suggestions follow the marks: mark your written answers to see where marks were lost." : "No marks were lost in this attempt."}</p>
+            <p className="lsec__lede">{summary.pending.questions ? "Suggestions follow the marks: mark your written answers to see where marks were lost." : "Every mark was earned in this attempt."}</p>
           )}
+          {more.length ? (
+            <p className="xres-recs__more">
+              {allTopics ? `Showing all ${ranked.length} topics with marks not earned.` : `${plural(more.length, "more topic")} with marks not earned: ${names(more.map((rec) => rec.name))}.`}{" "}
+              <button type="button" className="mq-textbtn" aria-expanded={allTopics} aria-controls="xres-recs" onClick={() => setAllTopics(!allTopics)}>
+                {allTopics ? "Show fewer" : more.length === 1 ? "Show it" : "Show them"}
+              </button>
+            </p>
+          ) : null}
           <div className="ph__ctas xres-actions">
-            {missed.length ? (
-              <button type="button" className="btn btn--md btn--primary" disabled={starting} onClick={() => retry("lost", missed.map((row) => row.id))}>
-                Retry the {plural(missed.length, "question")} you lost marks on
+            {lost.length ? (
+              <button type="button" className="btn btn--md btn--primary" disabled={starting} onClick={() => retry("lost", lost.map((row) => row.id))}>
+                Retry the {plural(lost.length, "question")} you lost marks on
               </button>
             ) : null}
             {unanswered.length ? (
-              <button type="button" className={`btn btn--md ${missed.length ? "btn--neutral" : "btn--primary"}`} disabled={starting} onClick={() => retry("unanswered", unanswered.map((row) => row.id))}>
+              <button type="button" className={`btn btn--md ${lost.length ? "btn--neutral" : "btn--primary"}`} disabled={starting} onClick={() => retry("unanswered", unanswered.map((row) => row.id))}>
                 Answer the {unanswered.length} you left
               </button>
             ) : null}

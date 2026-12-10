@@ -197,6 +197,7 @@
   .xres-rec__title { color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; }
   .xres-rec__why { margin-top: 2px; color: var(--muted); font-size: 14px; line-height: 20px; }
   .xres-rec__links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .xres-recs__more { margin-top: 12px; color: var(--muted); font-size: 14px; line-height: 22px; }
   .xres-actions { margin-top: 20px; }
   .xres-more { margin-top: 20px; }
   .xres-more ul { display: grid; gap: 6px; margin-top: 6px; font-size: 15px; line-height: 22px; }

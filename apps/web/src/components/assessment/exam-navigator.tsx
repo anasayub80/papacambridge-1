@@ -1,7 +1,7 @@
 "use client";
 
 import type { QuestionProgress } from "@/lib/assessment/attempt";
-import { REVIEW_FILTERS, type ResultRow, type ReviewFilter } from "@/lib/assessment/results";
+import { lostMarks, REVIEW_FILTERS, type ResultRow, type ReviewFilter } from "@/lib/assessment/results";
 import { useRadioGroup } from "@papacambridge/ui";
 import { Check, ChevronLeft, ChevronRight, ClipboardCheck, Flag, SkipForward, X } from "lucide-react";
 import { memo, useMemo, useState } from "react";
@@ -69,7 +69,7 @@ function matchesReview(filter: ReviewFilter, item: NavItem): boolean {
     case "flagged":
       return item.flagged;
     case "lost":
-      return row.lost !== null && row.lost > 0;
+      return lostMarks(row);
     case "awaiting":
       return row.state === "awaiting";
   }
@@ -184,7 +184,7 @@ function NavigatorBase({ items, current, review, reviewFilter, onReviewFilter, o
               <ClipboardCheck width={16} height={16} strokeWidth={2} aria-hidden="true" />
               Next to mark
             </button>
-            <button type="button" className="btn btn--sm btn--neutral" onClick={() => jump((item) => Boolean(item.row && item.row.lost !== null && item.row.lost > 0))} disabled={!counts.review.lost}>
+            <button type="button" className="btn btn--sm btn--neutral" onClick={() => jump((item) => Boolean(item.row && lostMarks(item.row)))} disabled={!counts.review.lost}>
               <SkipForward width={16} height={16} strokeWidth={2} aria-hidden="true" />
               Next lost marks
             </button>

@@ -35,7 +35,7 @@ import {
   type ExamLayout,
 } from "@/lib/assessment/attempt";
 import { assessmentHomeHref, resultsHref as resultsHrefFor } from "@/lib/assessment/links";
-import { autoMarksFrom, inFilter, isReviewFilter, provisionalText, summarise, type ReviewFilter } from "@/lib/assessment/results";
+import { autoMarksFrom, inFilter, isReviewFilter, lostMarks, provisionalText, summarise, type ReviewFilter } from "@/lib/assessment/results";
 import { examSaveText, examStore } from "@/lib/assessment/store";
 import { formatClock, spokenDuration } from "@/lib/mcq/attempt";
 import { safeReturnPath } from "@/lib/pro-links";
@@ -498,7 +498,7 @@ export function ExamWorkspace({ attempt, content, settings, subjectLabel, review
     if (!assist || !rows) return null;
     const row = rows[index]!;
     const feedbackParts = question.parts.filter((part) => part.response !== "choice" && hasFeedbackSamples(question.id, part.id));
-    const explain = row.progress !== "unanswered" && row.lost !== null && row.lost > 0;
+    const explain = lostMarks(row);
     return (
       <>
         {explain || row.progress === "unanswered" ? (
@@ -864,7 +864,7 @@ export function ExamWorkspace({ attempt, content, settings, subjectLabel, review
         <main ref={mainRef} className="mqw-main exw-main" aria-labelledby={titleId} data-layout={layout}>
           {reviewing && rows && layout === "paper" && reviewFilter !== "all" ? (
             <p className="xfilter-note" role="status">
-              Showing {shownIndexes.length} of {total}: {reviewFilter === "awaiting" ? "awaiting your marking" : reviewFilter === "lost" ? "questions with lost marks" : reviewFilter === "partial" ? "partly answered" : reviewFilter}.{" "}
+              Showing {shownIndexes.length} of {total}: {reviewFilter === "awaiting" ? "awaiting your marking" : reviewFilter === "lost" ? "answers that lost marks" : reviewFilter === "partial" ? "partly answered" : reviewFilter}.{" "}
               <button type="button" className="mq-textbtn" onClick={() => setReviewFilter("all")}>
                 Show all
               </button>

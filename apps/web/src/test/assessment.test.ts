@@ -30,11 +30,17 @@ import {
   assessmentState,
   autoMarksFrom,
   inFilter,
+  lostMarks,
   progressEvidence,
   provisionalText,
+  rankedTopics,
+  RECOMMENDATIONS_SHOWN,
   recommendations,
   resultRecords,
   summarise,
+  type AttemptSummary,
+  type ResultRow,
+  type TopicLinks,
 } from "@/lib/assessment/results";
 import { EXAM_ATTEMPTS_KEY, examStore, parseExamAttempts } from "@/lib/assessment/store";
 import { findTestDefinition, startRetry, testRecords } from "@/lib/assessment/test-store";
@@ -300,6 +306,94 @@ describe("marking and results", () => {
     expect(recs[0]!.links.map((l) => l.kind)).toEqual(["note", "practice"]);
     expect(recs.slice(1).every((r) => r.links.length === 0)).toBe(true);
     expect(recs.every((r) => r.lost > 0)).toBe(true);
+  });
+
+  it('"Lost marks" has one meaning everywhere: answered without full marks; blank questions are never in it', async () => {
+    let { attempt } = await markedMixed();
+    const awaiting = summarise(attempt, T0).rows.filter((r) => r.state === "awaiting");
+    attempt = withSelfMark(attempt, awaiting[0]!.id, { awarded: {}, score: 0 }, T0 + 20 * MIN);
+    const summary = summarise(attempt, T0 + 21 * MIN);
+    const lost = summary.rows.filter((r) => inFilter(r, "lost"));
+    const blank = summary.rows.filter((r) => inFilter(r, "unanswered"));
+    // The filter, "Next lost marks" and the retry all use lostMarks, so they can't disagree.
+    expect(summary.rows.filter((r) => lostMarks(r))).toEqual(lost);
+    // The wrong MCQ and the written answer marked 0: both answered.
+    expect(lost.map((r) => r.state).sort()).toEqual(["incorrect", "self-marked"]);
+    expect(lost.every((r) => r.progress !== "unanswered")).toBe(true);
+    // Blanks lose marks too, but they are "Unanswered", never "Lost marks": the two never overlap...
+    expect(blank.length).toBeGreaterThan(0);
+    expect(blank.every((r) => (r.lost ?? 0) > 0 && !lostMarks(r))).toBe(true);
+    // ...and together cover every question that didn't earn full marks, once each.
+    expect(lost.length + blank.length).toBe(summary.rows.filter((r) => (r.lost ?? 0) > 0).length);
+    // A written answer still awaiting the student's marking is in neither.
+    expect(summary.rows.filter((r) => r.state === "awaiting").some((r) => lostMarks(r) || inFilter(r, "unanswered"))).toBe(false);
+  });
+
+  describe("where to go next", () => {
+    const LINKS: Record<string, TopicLinks> = Object.fromEntries(
+      // Keyed in syllabus order, as topicLinksFor builds it.
+      ["motion", "forces", "energy", "thermal-physics", "waves", "electricity"].map((slug) => [
+        `physics.${slug}`,
+        { name: slug, note: `/note/${slug}`, cards: null, practice: null, mcq: null, video: null },
+      ]),
+    );
+    const row = (id: string, topic: string, answered: boolean, max: number, score: number): ResultRow => ({
+      id,
+      index: 0,
+      kind: "mcq",
+      marking: "auto",
+      topicId: `physics.${topic}`,
+      subtopicId: `physics.${topic}.a`,
+      max,
+      score,
+      state: !answered ? "unanswered" : score === max ? "correct" : "incorrect",
+      source: answered ? "mcq-key" : null,
+      progress: answered ? "answered" : "unanswered",
+      flagged: false,
+      lost: max - score,
+      chosen: null,
+      correct: null,
+    });
+    /** A summary with only what ranking reads: the rows and their topics, in row order. */
+    const summaryOf = (rows: readonly ResultRow[]) => {
+      const topics = new Map<string, { earned: number; available: number; questions: number; attempted: number }>();
+      for (const r of rows) {
+        const t = topics.get(r.topicId) ?? { earned: 0, available: 0, questions: 0, attempted: 0 };
+        topics.set(r.topicId, { earned: t.earned + (r.score ?? 0), available: t.available + r.max, questions: t.questions + 1, attempted: t.attempted + (r.progress === "unanswered" ? 0 : 1) });
+      }
+      return { rows, topics: [...topics].map(([topicId, t]) => ({ topicId, ...t, pending: 0, sources: [] })) } as unknown as AttemptSummary;
+    };
+    // The reviewed case: wrong answers in Motion and Forces, blanks in Energy, Electricity and Thermal
+    // physics (2 marks), a correct Waves answer; rows deliberately not in syllabus order.
+    const ROWS = [
+      row("q7", "thermal-physics", false, 2, 0),
+      row("q5", "electricity", false, 1, 0),
+      row("q3", "energy", false, 1, 0),
+      row("q2", "forces", true, 1, 0),
+      row("q1", "motion", true, 1, 0),
+      row("q4", "waves", true, 1, 1),
+    ];
+
+    it("puts the most marks first, then topics with a wrong answer before blank-only ones, then syllabus order", () => {
+      const ranked = rankedTopics(summaryOf(ROWS), LINKS);
+      expect(ranked.map((r) => r.topicId)).toEqual(["physics.thermal-physics", "physics.motion", "physics.forces", "physics.energy", "physics.electricity"]);
+      expect(ranked.find((r) => r.topicId === "physics.motion")).toMatchObject({ lost: 1, answeredLost: 1, blank: 0 });
+      expect(ranked.find((r) => r.topicId === "physics.thermal-physics")).toMatchObject({ lost: 2, answeredLost: 0, blank: 1 });
+      // The shown three include the topics the student got wrong; the rest stay reachable, in order.
+      expect(RECOMMENDATIONS_SHOWN).toBe(3);
+      expect(recommendations(summaryOf(ROWS), LINKS)).toEqual(ranked.slice(0, 3));
+      expect(recommendations(summaryOf(ROWS), LINKS).map((r) => r.topicId)).toEqual(expect.arrayContaining(["physics.motion", "physics.forces"]));
+    });
+
+    it("is stable: the same results in any row order rank the same, and unknown topics come last on a tie", () => {
+      const forward = rankedTopics(summaryOf(ROWS), LINKS).map((r) => r.topicId);
+      expect(rankedTopics(summaryOf([...ROWS].reverse()), LINKS).map((r) => r.topicId)).toEqual(forward);
+      const withUnknown = rankedTopics(summaryOf([...ROWS, row("q9", "not-in-syllabus", true, 1, 0)]), LINKS).map((r) => r.topicId);
+      expect(withUnknown.slice(1, 4)).toEqual(["physics.motion", "physics.forces", "physics.not-in-syllabus"]);
+      // Only topics with marks not earned, built from this attempt's results and existing links only.
+      expect(forward).not.toContain("physics.waves");
+      expect(rankedTopics(summaryOf(ROWS), {}).every((r) => r.links.length === 0)).toBe(true);
+    });
   });
 
   it("states: not attempted, in progress, awaiting self-marking, fully marked", async () => {

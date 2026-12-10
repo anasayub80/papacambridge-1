@@ -178,6 +178,17 @@ export const REVIEW_FILTERS: readonly { readonly id: ReviewFilter; readonly labe
   { id: "awaiting", label: "Awaiting self-marking" },
 ];
 
+/**
+ * "Lost marks", the one meaning used everywhere (the results' jump link, the review filter, "Next
+ * lost marks" and the lost-marks retry): a question the student answered, fully or in part, that
+ * didn't earn full marks. A blank question is "Unanswered" / "Not answered", never "Lost marks", so
+ * the two never overlap and each matches its own retry ("Retry the N questions you lost marks on",
+ * "Answer the N you left"). Questions awaiting the key or the student's marking are in neither.
+ */
+export function lostMarks(row: Pick<ResultRow, "progress" | "lost">): boolean {
+  return row.progress !== "unanswered" && row.lost !== null && row.lost > 0;
+}
+
 export function inFilter(row: ResultRow, filter: ReviewFilter): boolean {
   switch (filter) {
     case "all":
@@ -191,7 +202,7 @@ export function inFilter(row: ResultRow, filter: ReviewFilter): boolean {
     case "flagged":
       return row.flagged;
     case "lost":
-      return row.lost !== null && row.lost > 0;
+      return lostMarks(row);
     case "awaiting":
       return row.state === "awaiting";
   }
@@ -277,6 +288,7 @@ export function progressEvidence(records: readonly AssessmentResultRecord[]): As
 
 /* ---------- Recommendations ---------- */
 
+/** A topic's name and the study resources that exist for it. Keyed in syllabus order (`topicLinksFor`). */
 export interface TopicLinks {
   readonly name: string;
   readonly note: string | null;
@@ -289,21 +301,44 @@ export interface TopicLinks {
 export interface Recommendation {
   readonly topicId: string;
   readonly name: string;
+  /** Marks not earned in this topic, among the questions whose marks are known. */
   readonly lost: number;
   readonly available: number;
   readonly questions: number;
+  /** Questions answered that lost marks (`lostMarks`), and questions left blank. */
+  readonly answeredLost: number;
+  readonly blank: number;
   readonly links: readonly { readonly kind: "note" | "cards" | "practice" | "mcq" | "video"; readonly label: string; readonly href: string }[];
 }
 
+/** How many topics "Where to go next" lists before "Show N more". */
+export const RECOMMENDATIONS_SHOWN = 3;
+
 /**
- * Up to three topics where marks were lost (largest loss first), each with only the resources that
- * exist for it. It reports what happened in this attempt; it does not call a topic a weakness.
+ * Every topic with marks not earned in this attempt, each with only the resources that exist for it.
+ * Order: most marks not earned first; on a tie, a topic where an answer lost marks comes before one
+ * whose marks were lost only to blank questions (a wrong answer says more than a skipped one); then
+ * syllabus order (the order `links` is keyed in), and topics without links last by id. It reports what
+ * happened in this attempt only; it never calls a topic a weakness.
  */
-export function recommendations(summary: AttemptSummary, links: Readonly<Record<string, TopicLinks>>): Recommendation[] {
+export function rankedTopics(summary: AttemptSummary, links: Readonly<Record<string, TopicLinks>>): Recommendation[] {
+  const order = new Map(Object.keys(links).map((id, index) => [id, index]));
+  const position = (id: string) => order.get(id) ?? Number.MAX_SAFE_INTEGER;
+  const answeredLost = new Map<string, number>();
+  const blank = new Map<string, number>();
+  for (const row of summary.rows) {
+    if (lostMarks(row)) answeredLost.set(row.topicId, (answeredLost.get(row.topicId) ?? 0) + 1);
+    else if (row.progress === "unanswered") blank.set(row.topicId, (blank.get(row.topicId) ?? 0) + 1);
+  }
   return summary.topics
     .filter((topic) => topic.available > topic.earned)
-    .sort((a, b) => b.available - b.earned - (a.available - a.earned) || a.topicId.localeCompare(b.topicId))
-    .slice(0, 3)
+    .sort(
+      (a, b) =>
+        b.available - b.earned - (a.available - a.earned) ||
+        Number((answeredLost.get(b.topicId) ?? 0) > 0) - Number((answeredLost.get(a.topicId) ?? 0) > 0) ||
+        position(a.topicId) - position(b.topicId) ||
+        a.topicId.localeCompare(b.topicId),
+    )
     .map((topic) => {
       const resource = links[topic.topicId];
       const list: Recommendation["links"][number][] = [];
@@ -312,8 +347,22 @@ export function recommendations(summary: AttemptSummary, links: Readonly<Record<
       if (resource?.mcq) list.push({ kind: "mcq", label: `${resource.name} multiple-choice practice`, href: resource.mcq });
       if (resource?.cards) list.push({ kind: "cards", label: `${resource.name} flashcards`, href: resource.cards });
       if (resource?.video) list.push({ kind: "video", label: `Watch the ${resource.name} topic video`, href: resource.video });
-      return { topicId: topic.topicId, name: resource?.name ?? topic.topicId, lost: topic.available - topic.earned, available: topic.available, questions: topic.questions, links: list };
+      return {
+        topicId: topic.topicId,
+        name: resource?.name ?? topic.topicId,
+        lost: topic.available - topic.earned,
+        available: topic.available,
+        questions: topic.questions,
+        answeredLost: answeredLost.get(topic.topicId) ?? 0,
+        blank: blank.get(topic.topicId) ?? 0,
+        links: list,
+      };
     });
+}
+
+/** The first `RECOMMENDATIONS_SHOWN` of `rankedTopics`. */
+export function recommendations(summary: AttemptSummary, links: Readonly<Record<string, TopicLinks>>): Recommendation[] {
+  return rankedTopics(summary, links).slice(0, RECOMMENDATIONS_SHOWN);
 }
 
 /* ---------- Where a student stands on one assessment ---------- */
