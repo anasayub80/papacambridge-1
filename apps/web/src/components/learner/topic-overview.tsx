@@ -27,8 +27,8 @@ function topicHref(subject: LearnerSubject, topic: SyllabusTopic, params: { view
 }
 
 /**
- * "Continue studying" for this subject: the topic the sample student is part-way through, or the
- * first topic for anyone else (no real progress exists).
+ * "Continue studying" for this subject, as one line (1B.11D): the topic the sample student is
+ * part-way through, or the first unfinished topic (the first topic for anyone without activity).
  */
 export function ContinueTopic({ subject, syllabus }: { subject: LearnerSubject; syllabus: SyllabusVersion }) {
   const progressOf = useTopicProgress(subject);
@@ -42,30 +42,27 @@ export function ContinueTopic({ subject, syllabus }: { subject: LearnerSubject; 
   const started = progress !== null && progress > 0;
   const next = started ? topic.subtopics[sampleSubtopicsDone(progress, topic.subtopics.length)] : topic.subtopics[0];
   return (
-    <Section id="subject-continue" title="Continue studying" sample={progress !== null}>
-      <div className="lresume">
-        <p className="lresume__top">
-          <BookOpenText className="lresume__icon" width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
-          <span className="lresume__kind">
+    <section className="lnext" aria-label="Continue studying">
+      <BookOpenText className="lnext__icon" width={20} height={20} strokeWidth={1.9} aria-hidden="true" />
+      <div className="lnext__body">
+        <p className="lnext__title">
+          <span className="sr-only">{started ? "Continue " : "Start with "}</span>
+          {topic.name}
+          {progress !== null ? <span className="tag tag--amber">Sample</span> : null}
+        </p>
+        <p className="lnext__meta">
+          <span>
             Topic {topic.order} of {syllabus.topics.length}
           </span>
+          <span>{started && next ? `Next: ${next.name}` : progressText(progress, topic)}</span>
         </p>
-        <p className="lresume__title">{topic.name}</p>
-        <p className="lresume__progress">
-          {progress !== null ? <Meter value={progress} label={`${Math.round(progress * 100)}% of ${topic.name} (sample)`} /> : null}
-          <span>
-            {started && next ? `Next: ${next.name}` : progressText(progress, topic)}
-          </span>
-        </p>
-        <Link
-          className="btn btn--primary btn--sm lresume__go"
-          href={topicHref(subject, topic, next && started ? { view: "notes", sub: next.slug } : { view: "notes" })}
-        >
-          {started ? "Continue" : "Start this topic"}
-          <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
-        </Link>
+        {progress !== null ? <Meter value={progress} label={`${Math.round(progress * 100)}% of ${topic.name} (sample)`} /> : null}
       </div>
-    </Section>
+      <Link className="btn btn--primary btn--sm lnext__go" href={topicHref(subject, topic, next && started ? { view: "notes", sub: next.slug } : { view: "notes" })}>
+        {started ? "Continue" : "Start this topic"}
+        <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
+      </Link>
+    </section>
   );
 }
 

@@ -182,6 +182,16 @@ export function toolBadges(id: FeatureKey, access: AccessStateId): ToolBadge[] {
 }
 
 /**
+ * The labels a student sees (owner decision, 10 Dec 2026, 1B.11 Q5): only those that change what
+ * they can open today: Planned, Pro or Included with Pro, Sold separately. Free tools carry no tag,
+ * and a tier that is proposed or not decided is never shown to students as a price.
+ * `toolBadges` keeps the full record for owner-facing pages and tests.
+ */
+export function studentBadges(badges: readonly ToolBadge[]): ToolBadge[] {
+  return badges.filter((badge) => badge.kind !== "free" && badge.kind !== "undecided");
+}
+
+/**
  * Pro and separately bought items are independent: Pro does not include study packs, and Pro ending
  * does not remove packs, courses, free resources or any learning history (owner direction).
  * Whether Pro includes any individually sold course is open (1B.2 brief).

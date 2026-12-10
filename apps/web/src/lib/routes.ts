@@ -99,6 +99,10 @@ export const routes = {
   learn: () => "/learn",
   learnWelcome: (next?: string | null) => withParams("/learn/welcome", { next }),
   learnSubjects: () => "/learn/subjects",
+  /** Learner hubs (1B.11B): the student's subjects with their past papers, MCQ practice, and courses and resources. */
+  learnPapers: () => "/learn/papers",
+  learnMcq: () => "/learn/mcq",
+  learnResources: () => "/learn/resources",
   learnSubject: (board: BoardSlug, qualification: string, subject: string) => `/learn/subjects/${board}/${qualification}/${subject}`,
   /**
    * A topic in the learner's subject workspace; `view` is notes, video or questions, `sub` a

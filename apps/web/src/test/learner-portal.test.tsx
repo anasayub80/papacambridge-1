@@ -3,14 +3,17 @@ import { AUTH_PENDING_MS } from "@/lib/demo-auth";
 import { LearnerProPage } from "@/components/learner/account-pages";
 import { HomeDashboard } from "@/components/learner/home-dashboard";
 import { LearnerShell } from "@/components/learner/learner-shell";
-import { activeNavId, LEARNER_NAV_ITEMS, SUBJECT_TOOL_GROUPS } from "@/components/learner/nav-config";
+import { McqHub, PapersHub, ResourcesHub } from "@/components/learner/hubs";
+import { orderResume, type ResumeItem } from "@/components/learner/home-resume";
+import { activeNavId, BOTTOM_BAR_ITEMS, LEARNER_NAV_ITEMS, learnerCrumbs, MORE_ITEMS, SUBJECT_DESTINATIONS } from "@/components/learner/nav-config";
 import { Onboarding } from "@/components/learner/onboarding";
 import { MyLibrary } from "@/components/my-library/my-library";
 import { AppProviders } from "@/components/providers";
 import { SiteChrome, SiteMain } from "@/components/site-chrome";
 import { BOARD_STORAGE_KEY } from "@/data/boards";
 import { getCourse } from "@/data/courses";
-import { FEATURE_RULES, OWNERSHIP_RULES, TOOL_RULES, toolBadges } from "@/data/learner-access";
+import { getSubjects } from "@/data/curriculum";
+import { FEATURE_RULES, OWNERSHIP_RULES, studentBadges, TOOL_RULES, toolBadges } from "@/data/learner-access";
 import {
   learnerSubjectHref,
   relativeDay,
@@ -47,6 +50,16 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
+}));
+
+// Today's plan reads the progress catalog over the network; Home's own tests stub it.
+vi.mock("@/components/progress/home-progress", () => ({
+  HomeProgress: () => (
+    <section aria-labelledby="stub-plan">
+      <h2 id="stub-plan">Today’s plan</h2>
+    </section>
+  ),
+  SubjectProgressLine: () => null,
 }));
 
 const SRC = resolve(import.meta.dirname, "..");
@@ -156,22 +169,100 @@ describe("learner sample data", () => {
 /* ---------- Navigation, paths and the sidebar preference ---------- */
 
 describe("learner navigation", () => {
-  it("maps every portal path to one sidebar item and keeps planned items labelled", () => {
+  it("maps every portal path to one item and shows each destination once on phones", () => {
     expect(activeNavId("/learn")).toBe("home");
     expect(activeNavId("/learn/subjects/caie/igcse/mathematics-0580")).toBe("subjects");
+    expect(activeNavId("/learn/papers")).toBe("papers");
+    expect(activeNavId("/learn/mcq")).toBe("mcq");
+    expect(activeNavId("/learn/resources")).toBe("resources");
     expect(activeNavId("/learn/library")).toBe("library");
+    expect(activeNavId("/learn/settings/orders/so-1048/receipt")).toBe("settings");
     expect(activeNavId("/learn/pro")).toBe("pro");
     expect(activeNavId("/boards")).toBeNull();
     for (const item of LEARNER_NAV_ITEMS) expect(item.href.startsWith("/learn")).toBe(true);
     expect(LEARNER_NAV_ITEMS.filter((item) => item.planned).map((item) => item.id)).toEqual([]);
-    expect(LEARNER_NAV_ITEMS.filter((item) => item.bottomBar).map((item) => item.id)).toEqual(["home", "subjects", "library"]);
-    // Study tools live in the subject workspace, never as top-level navigation.
-    const tools = SUBJECT_TOOL_GROUPS.flatMap((group) => group.tools.map((tool) => tool.id));
+    // The approved structure (1B.11A): Study, Plan and track, Personal.
+    expect(LEARNER_NAV_ITEMS.map((item) => item.label)).toEqual([
+      "Home",
+      "My subjects",
+      "Past papers",
+      "MCQ practice",
+      "Courses and resources",
+      "Study planner",
+      "My progress",
+      "My Library",
+      "PapaCambridge Pro",
+      "Settings",
+    ]);
+    // Phones: at most four destinations and More; the More sheet holds the rest, nothing twice.
+    expect(BOTTOM_BAR_ITEMS.map((item) => item.id)).toEqual(["home", "subjects", "papers", "mcq"]);
+    const phone = [...BOTTOM_BAR_ITEMS, ...MORE_ITEMS].map((item) => item.id);
+    expect(new Set(phone).size).toBe(LEARNER_NAV_ITEMS.length);
+    expect(phone).toHaveLength(LEARNER_NAV_ITEMS.length);
+    // Individual study tools live on the subject page, never as top-level navigation: eight
+    // destinations, each grouping tools that keep their own rules, every subject tool exactly once.
+    expect(SUBJECT_DESTINATIONS.map((d) => d.label)).toEqual([
+      "Revision notes",
+      "Topical questions",
+      "Past papers",
+      "MCQ practice",
+      "Flashcards",
+      "Mock exams and tests",
+      "Videos and courses",
+      "Progress",
+    ]);
+    const tools = SUBJECT_DESTINATIONS.flatMap((d) => d.tools);
     for (const id of tools) expect(TOOL_RULES[id]).toBeDefined();
-    for (const id of ["past-papers", "mcq-solver", "revision-notes", "flashcards", "mock-exams", "solving-videos"] as const) {
-      expect(tools).toContain(id);
-      expect(LEARNER_NAV_ITEMS.some((item) => (item.id as string) === id)).toBe(false);
-    }
+    expect(new Set(tools).size).toBe(tools.length);
+    // The study assistant lives in the topic page and the planner in the sidebar.
+    expect([...tools].sort()).toEqual(
+      ["revision-notes", "flashcards", "revision-videos", "crash-courses", "past-papers", "mcq-solver", "topic-questions", "mock-exams", "solving-videos", "strengths", "mistakes", "custom-tests", "progress"].sort(),
+    );
+    for (const id of ["revision-notes", "flashcards", "mock-exams", "solving-videos"]) expect(LEARNER_NAV_ITEMS.some((item) => (item.id as string) === id)).toBe(false);
+  });
+
+  it("builds one linked trail for the top bar, with the subject's switcher", () => {
+    const names = {
+      subject: (key: string) => (key === "caie/igcse/physics-0625" ? "Physics 0625" : null),
+      topic: (_key: string, topic: string) => (topic === "motion" ? "Motion" : null),
+      settings: (path: string) => (path.endsWith("/receipt") ? "Receipt" : null),
+    };
+    expect(learnerCrumbs("/learn", names)).toEqual([{ label: "Home" }]);
+    expect(learnerCrumbs("/learn/planner?week=2026-12-07", names)).toEqual([{ label: "Study planner" }]);
+    expect(learnerCrumbs("/learn/subjects/caie/igcse/physics-0625", names)).toEqual([
+      { label: "My subjects", href: "/learn/subjects" },
+      { label: "Physics 0625", subjectKey: "caie/igcse/physics-0625" },
+    ]);
+    expect(learnerCrumbs("/learn/subjects/caie/igcse/physics-0625/topics/motion", names)).toEqual([
+      { label: "My subjects", href: "/learn/subjects" },
+      { label: "Physics 0625", subjectKey: "caie/igcse/physics-0625", href: "/learn/subjects/caie/igcse/physics-0625" },
+      { label: "Motion" },
+    ]);
+    expect(learnerCrumbs("/learn/subjects/caie/igcse/physics-0625/mocks/set-a", names).map((c) => c.label)).toEqual(["My subjects", "Physics 0625", "Mock exams", "Mock exam"]);
+    expect(learnerCrumbs("/learn/settings/orders/so-1048/receipt", names)).toEqual([{ label: "Settings", href: "/learn/settings" }, { label: "Receipt" }]);
+  });
+
+  it("puts the board once in the shell, links the trail and opens More on phones", async () => {
+    signIn();
+    renderPortal(<p>Page</p>, "/learn/subjects/caie/igcse/physics-0625");
+    // Study context: only the sidebar switch (the top bar no longer repeats it).
+    expect(await screen.findAllByRole("button", { name: /^Exam board and qualification/ })).toHaveLength(1);
+    const trail = screen.getByRole("navigation", { name: "Breadcrumb" });
+    expect(within(trail).getByRole("link", { name: "My subjects" })).toHaveAttribute("href", "/learn/subjects");
+    expect(within(trail).getByText("Physics 0625")).toHaveAttribute("aria-current", "page");
+    // My subjects is open inside a subject and lists the student's subjects.
+    const sidebar = screen.getByRole("complementary", { name: "Sidebar" });
+    expect(within(sidebar).getByRole("button", { name: "Hide your subjects" })).toHaveAttribute("aria-expanded", "true");
+    expect(within(sidebar).getByRole("link", { name: "Physics 0625" })).toHaveAttribute("aria-current", "location");
+    // Pro shows its pass once, as a second line.
+    expect(within(sidebar).getByRole("link", { name: /PapaCambridge Pro/ }).textContent).toMatch(/Free account|Sample pass/);
+    // Phones: More opens a sheet with the study context and the rest of the destinations.
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    const sheet = await screen.findByRole("dialog", { name: "More" });
+    expect(within(sheet).getByText("CAIE · IGCSE")).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "Change exam board and qualification" })).toBeInTheDocument();
+    const more = within(sheet).getByRole("navigation", { name: "More destinations" });
+    expect(within(more).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(MORE_ITEMS.map((item) => item.href));
   });
 
   it("hides the public header and footer on the portal and lets the shell own <main>", () => {
@@ -234,6 +325,20 @@ describe("free and Pro presentation", () => {
     expect(toolBadges("mcq-solver", "active").map((b) => b.label)).toEqual(["Free"]);
     expect(toolBadges("mock-exams", "free").map((b) => b.label)).toContain("Free or Pro not decided");
     expect(toolBadges("study-packs", "active").map((b) => b.label)).toContain("Sold separately");
+    // Students see only labels that change what they can open (owner, 10 Dec 2026): no "Free",
+    // no "proposed", no "not decided"; Pro and planned labels stay.
+    const shown = (id: Parameters<typeof toolBadges>[0], state: Parameters<typeof toolBadges>[1]) => studentBadges(toolBadges(id, state)).map((b) => b.label);
+    expect(shown("past-papers", "free")).toEqual([]);
+    expect(shown("flashcards", "free")).toEqual([]);
+    expect(shown("mock-exams", "active")).toEqual([]);
+    expect(shown("solving-videos", "free")).toEqual(["Pro"]);
+    expect(shown("solving-videos", "active")).toEqual(["Included with Pro"]);
+    expect(shown("study-packs", "free")).toEqual(["Sold separately"]);
+    for (const [id] of Object.entries(FEATURE_RULES)) {
+      for (const state of ["free", "active", "expiring", "expired"] as const) {
+        for (const label of shown(id as Parameters<typeof toolBadges>[0], state)) expect(label, id).not.toMatch(/Free|proposed|not decided/);
+      }
+    }
     expect(OWNERSHIP_RULES).toEqual({
       proIncludesPacks: false,
       proIncludesCourses: "undecided",
@@ -353,45 +458,77 @@ describe("portal entry", () => {
 /* ---------- Home, Pro states and My Library ---------- */
 
 describe("learner Home", () => {
-  it("shows a returning student's study context, labelled sample activity and planned items honestly", async () => {
+  it("shows three sections at most: one resume list, the subjects and today's plan", async () => {
     signIn();
     renderPortal(<HomeDashboard />);
     expect(await screen.findByRole("heading", { level: 1, name: "Welcome back, Sample" })).toBeInTheDocument();
+    const main = screen.getByRole("main");
+    expect(within(main).getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Continue studying", "My subjects", "Today’s plan"]);
+    // One resume list: the main card, then a few rows; sample items are labelled.
     const cont = screen.getByRole("region", { name: "Continue studying" });
-    expect(within(cont).getByText("Sample")).toBeInTheDocument();
-    expect(within(cont).getByRole("link", { name: /Resume/ })).toHaveAttribute("href", SAMPLE_CONTINUE[0]!.href);
-    // The MCQ solver is built (1B.3): the sample MCQ session opens the paper's start page.
+    expect(within(cont).getByRole("link", { name: new RegExp(`^Resume ${SAMPLE_CONTINUE[0]!.title.replace(/[()]/g, "\\$&")}`) })).toHaveAttribute("href", SAMPLE_CONTINUE[0]!.href);
     expect(within(cont).getByRole("link", { name: /Paper 2 \(Multiple Choice/ })).toHaveAttribute("href", "/mcq/caie/igcse/biology-0610/2025-mj-22");
+    expect(within(cont).getAllByText("Sample")).toHaveLength(SAMPLE_CONTINUE.length);
+    expect(within(cont).getByRole("link", { name: "Study history" })).toHaveAttribute("href", "/learn/library?section=history");
+    // The board the student is browsing is in the sidebar; resume lines don't repeat it.
+    expect(cont.textContent).not.toMatch(/CAIE · IGCSE/);
+    // Subject tiles: one link each, plus Add or manage.
     const subjects = screen.getByRole("region", { name: "My subjects" });
-    expect(within(subjects).getAllByRole("link", { name: /Open workspace/ })).toHaveLength(3);
-    // Recent activity doesn't repeat what "Continue studying" shows.
-    const recent = screen.getByRole("region", { name: "Recently opened" });
-    for (const item of SAMPLE_CONTINUE) expect(within(recent).queryByText(item.title)).toBeNull();
-    // Free account: quiet Pro discovery, no notice, no money.
-    expect(screen.getByRole("region", { name: "PapaCambridge Pro" }).textContent).toMatch(/never renews automatically/);
+    const tiles = within(subjects).getAllByRole("link").filter((link) => link.getAttribute("href")!.startsWith("/learn/subjects/"));
+    expect(tiles).toHaveLength(SAMPLE_STUDENT_SUBJECTS.length);
+    expect(within(subjects).getByRole("link", { name: "Add or manage" })).toHaveAttribute("href", "/learn/subjects");
+    // What moved to its own page is not repeated here.
+    for (const gone of ["Recently opened", "Study tools", "From your library", "PapaCambridge Pro", "Topics to focus on", "Unfinished multiple-choice"]) {
+      expect(screen.queryByRole("region", { name: gone })).toBeNull();
+    }
+    expect(within(main).queryByText(/Cambridge International \(CAIE\)/)).toBeNull();
     expect(document.querySelector(".lnotice")).toBeNull();
     expect(document.body.textContent).not.toMatch(MONEY);
   });
 
-  it("gives a brand-new student set-up steps instead of empty sample widgets", async () => {
-    signIn(NEW_STUDENT);
-    setProfiles([{ email: NEW_STUDENT.email, onboarding: "skipped", board: null, qualification: null, subjects: [] }]);
-    renderPortal(<HomeDashboard />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Welcome, New" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Set up your study space" })).toBeInTheDocument();
-    expect(screen.queryByText("Sample")).toBeNull();
-    expect(screen.queryByRole("region", { name: "Continue studying" })).toBeNull();
-    expect(screen.queryByRole("region", { name: "Recently opened" })).toBeNull();
+  it("puts a running exam timer first, then work waiting for the student, then the newest", () => {
+    const base = { kind: "mcq" as const, label: "MCQ practice", title: "t", subjectKey: "caie/igcse/physics-0625", detail: "", progress: null };
+    const items: ResumeItem[] = [
+      { ...base, id: "old", href: "/a", updatedAt: 1, urgency: 0 },
+      { ...base, id: "sample", href: "/s", updatedAt: 99, urgency: 2, sample: true },
+      { ...base, id: "new", href: "/b", updatedAt: 5, urgency: 0 },
+      { ...base, id: "mark", href: "/c", updatedAt: 2, urgency: 1 },
+      { ...base, id: "timer", href: "/d", updatedAt: 0, urgency: 2 },
+      { ...base, id: "dupe", href: "/b#q2", updatedAt: 4, urgency: 0 },
+    ];
+    expect(orderResume(items).map((item) => item.id)).toEqual(["timer", "mark", "new", "old", "sample"]);
   });
 
-  it("renders the four Pro states from fixed sample dates without implying renewal or data loss", async () => {
+  it("lets a new student choose a board, then a first subject, without empty sections", async () => {
+    signIn(NEW_STUDENT);
+    setProfiles([{ email: NEW_STUDENT.email, onboarding: "skipped", board: null, qualification: null, subjects: [] }]);
+    const first = renderPortal(<HomeDashboard />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Welcome, New" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Choose your exam board" })).toBeInTheDocument();
+    expect(screen.queryByText("Sample")).toBeNull();
+    for (const gone of ["Continue studying", "My subjects", "Today’s plan"]) expect(screen.queryByRole("region", { name: gone })).toBeNull();
+    first.unmount();
+
+    setProfiles([{ email: NEW_STUDENT.email, onboarding: "skipped", board: "caie", qualification: "igcse", subjects: [] }]);
+    renderPortal(<HomeDashboard />);
+    const choose = await screen.findByRole("region", { name: "Choose your first subject" });
+    const subject = getSubjects("caie", "igcse")[0]!;
+    fireEvent.click(within(choose).getByRole("button", { name: new RegExp(`Add ${subject.name} to My subjects`) }));
+    const mine = await screen.findByRole("region", { name: "My subjects" });
+    expect(within(mine).getByRole("link", { name: new RegExp(subject.name) })).toHaveAttribute("href", `/learn/subjects/caie/igcse/${subject.slug}`);
+    expect(screen.getByRole("region", { name: "Today’s plan" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Continue studying" })).toBeNull();
+  });
+
+  it("shows a Pro notice only when the pass is ending or has ended, with fixed sample dates and no renewal", async () => {
     signIn();
     setFixtures({ access: "active" });
     const active = renderPortal(<HomeDashboard />);
-    const panel = await screen.findByRole("region", { name: "PapaCambridge Pro" });
-    expect(panel.textContent).toMatch(/Pro · active/);
-    expect(panel.textContent).toMatch(/Never automatic/);
-    expect(within(panel).getByRole("link", { name: "Manage Pro access" })).toHaveAttribute("href", "/learn/pro");
+    await screen.findByRole("heading", { level: 1, name: "Welcome back, Sample" });
+    expect(document.querySelector(".lnotice")).toBeNull();
+    const pro = within(screen.getByRole("complementary", { name: "Sidebar" })).getByRole("link", { name: /PapaCambridge Pro/ });
+    expect(pro).toHaveAttribute("href", "/learn/pro");
+    expect(pro).toHaveAccessibleName(/^PapaCambridge Pro, Sample pass · until/);
     active.unmount();
 
     setFixtures({ access: "expiring" });
@@ -407,6 +544,30 @@ describe("learner Home", () => {
     expect(notice.textContent).toMatch(/You.re on Free again and nothing was charged/);
     expect(notice.textContent).toMatch(/Your subjects, study history, free resources and purchases are all still here/);
     expect(within(notice as HTMLElement).getByRole("link", { name: "Choose your exam session" })).toHaveAttribute("href", "/learn/pro");
+    expect(document.body.textContent).not.toMatch(MONEY);
+  });
+
+  it("lists the student's subjects in the Past papers, MCQ and resources hubs, other boards apart", async () => {
+    signIn();
+    setProfiles([{ ...SAMPLE_PROFILE, subjects: [...SAMPLE_PROFILE.subjects, "edexcel/gcse/chemistry-1ch0"] }]);
+    const papers = renderPortal(<PapersHub paperQualifications={["caie/igcse"]} />, "/learn/papers");
+    const current = await screen.findByRole("region", { name: "CAIE · IGCSE" });
+    expect(within(current).getByRole("link", { name: /Physics 0625/ })).toHaveAttribute("href", "/boards/caie/igcse/physics-0625/past-papers");
+    const others = screen.getByRole("region", { name: "Other boards" });
+    expect(within(others).getByText(/Chemistry/)).toBeInTheDocument();
+    expect(within(others).queryByRole("link")).toBeNull();
+    papers.unmount();
+
+    const mcq = renderPortal(<McqHub mcqSubjects={["caie/igcse/physics-0625"]} />, "/learn/mcq");
+    const mcqCurrent = await screen.findByRole("region", { name: "CAIE · IGCSE" });
+    expect(within(mcqCurrent).getByRole("link", { name: /Physics 0625/ })).toHaveAttribute("href", "/mcq/caie/igcse/physics-0625");
+    expect(within(mcqCurrent).getAllByText("No papers to solve online yet").length).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: /^Mistakes/ })).toHaveAttribute("href", "/learn/progress?view=mistakes");
+    mcq.unmount();
+
+    renderPortal(<ResourcesHub />, "/learn/resources");
+    expect(await screen.findByRole("link", { name: /Revision notes/ })).toHaveAttribute("href", "/boards/caie/revision-notes");
+    expect(screen.getByRole("link", { name: /What you bought/ })).toHaveAttribute("href", "/learn/library?section=products");
     expect(document.body.textContent).not.toMatch(MONEY);
   });
 

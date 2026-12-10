@@ -1,6 +1,6 @@
 "use client";
 
-import { toolBadges, type ToolBadge } from "@/data/learner-access";
+import { studentBadges, toolBadges, type ToolBadge } from "@/data/learner-access";
 import { resolveSubject, sampleSubtopicsDone, subjectLabel, type LearnerSubject } from "@/data/learner";
 import type { SyllabusSubtopic, SyllabusTopic, SyllabusVersion } from "@/data/syllabus";
 import {
@@ -21,7 +21,7 @@ import { useMcqOwner } from "@/lib/mcq/attempt-store";
 import { routes } from "@/lib/routes";
 import { useHydrated } from "@/lib/tab-store";
 import { ModalDialog } from "@papacambridge/ui";
-import { ArrowLeft, ArrowRight, ChevronDown, CirclePlay, ListChecks, ListTree, NotebookText, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, CirclePlay, Layers, ListChecks, ListTree, NotebookText, X, type LucideIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -139,7 +139,7 @@ function badgesFor(resource: TopicResource, access: ReturnType<typeof useLearner
   if (resource.status.state === "planned" && !badges.some((badge) => badge.kind === "planned")) {
     badges.unshift({ kind: "planned", label: `Planned · ${resource.status.phase}` });
   }
-  return badges;
+  return studentBadges(badges);
 }
 
 function ResourceRow({ resource, access }: { resource: TopicResource; access: ReturnType<typeof useLearner>["accessState"] }) {
@@ -275,19 +275,6 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
 
   return (
     <div className="lpage ltw" data-topic-id={topic.id} data-subtopic-id={sub?.id ?? undefined} data-view={view}>
-      <nav aria-label="Breadcrumb" className="lcrumbs">
-        <ol>
-          <li>
-            <Link href={routes.learnSubjects()}>My subjects</Link>
-          </li>
-          <li>
-            <Link href={routes.learnSubject(subject.board, subject.qualification.slug, subject.subject.slug)}>
-              {subjectLabel(subject.subject)}
-            </Link>
-          </li>
-          <li aria-current="page">{topic.name}</li>
-        </ol>
-      </nav>
 
       <div className="ltw__grid">
         <aside className="ltw__side" aria-labelledby="ltw-topics">
@@ -300,7 +287,7 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
         <div className="ltw__main">
           <header className="ltw__head">
             <p className="lhead__eyebrow">
-              Topic {topic.order} of {syllabus.topics.length} · {subjectLabel(subject.subject)}
+              Topic {topic.order} of {syllabus.topics.length}
             </p>
             <h1 className="lhead__title" tabIndex={-1}>
               {topic.name}
@@ -348,6 +335,15 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
                   </li>
                 );
               })}
+              {/* Flashcards open their own focused page; they sit in the same switch (1B.11D). */}
+              {deck ? (
+                <li>
+                  <Link className="ltw__view" href={flashcardsHref(sub?.slug ?? null)}>
+                    <Layers width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
+                    Flashcards
+                  </Link>
+                </li>
+              ) : null}
             </ul>
           </nav>
 

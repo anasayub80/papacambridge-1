@@ -1,15 +1,15 @@
 "use client";
 
-import { contextLabel } from "@/data/learner";
+import { contextLabel, learnerSubjectHref, resolveSubject, subjectLabel, type LearnerSubject } from "@/data/learner";
 import { describeAccess, plural } from "@/data/pro-sessions";
 import { formatShortDay } from "@/lib/calendar-date";
 import { BrandMark } from "@papacambridge/ui";
-import { ChevronsUpDown, Gem } from "lucide-react";
+import { ChevronDown, ChevronsUpDown, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { useLearnerUi, useMaybeLearner } from "./learner-context";
-import { activeNavId, LEARNER_NAV } from "./nav-config";
+import { activeNavId, LEARNER_NAV, subjectKeyIn, type LearnerNavItem } from "./nav-config";
 
 /** The one-line Pro context under "PapaCambridge Pro" and in the sidebar footer. */
 export function proSummary(session: ReturnType<typeof useMaybeLearner>): string {
@@ -23,9 +23,31 @@ export function proSummary(session: ReturnType<typeof useMaybeLearner>): string 
   return `Pro until ${formatShortDay(info.lastDay)}`;
 }
 
+/** The second line under "PapaCambridge Pro" in the sidebar: the pass and its last day (sample dates). */
+export function proLine(session: ReturnType<typeof useMaybeLearner>): string {
+  if (!session) return "";
+  const { access, accessState } = session;
+  if (!access || accessState === "free") return "Free account";
+  const info = describeAccess(access);
+  if (!info.lastDay) return "Free account";
+  if (info.state === "expired") return `Sample pass ended ${formatShortDay(info.lastDay)}`;
+  if (info.state === "expiring") return `Sample pass · ends ${formatShortDay(info.lastDay)}`;
+  return `Sample pass · until ${formatShortDay(info.lastDay)}`;
+}
+
+/** The student's subjects: the current board and qualification first, the rest apart. */
+export function splitSubjects(session: ReturnType<typeof useMaybeLearner>): { current: LearnerSubject[]; others: LearnerSubject[] } {
+  const profile = session?.profile;
+  const all = (profile?.subjects ?? []).map(resolveSubject).filter((s): s is LearnerSubject => s !== null);
+  const inContext = (s: LearnerSubject) => s.board === profile?.board && s.qualification.slug === profile?.qualification;
+  return { current: all.filter(inContext), others: all.filter((s) => !inContext(s)) };
+}
+
 /**
  * One highlight that slides to the active item (adapted from the reference dashboard's sidebar).
- * Items keep their own fill until it has measured, so nothing is lost without JavaScript.
+ * Items keep their own fill until it has measured, so nothing is lost without JavaScript. It slides
+ * only when the student moves to another page; on first paint, on resize and while a list opens it
+ * is placed without motion, so it never shows between two items.
  */
 function NavIndicator({ watch }: { watch: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -33,7 +55,7 @@ function NavIndicator({ watch }: { watch: string }) {
     const bar = ref.current;
     const nav = bar?.parentElement;
     if (!bar || !nav) return;
-    const place = () => {
+    const place = (animate: boolean) => {
       const item = nav.querySelector<HTMLElement>(".lsb__item[aria-current='page']");
       if (!item) {
         bar.style.opacity = "0";
@@ -41,21 +63,23 @@ function NavIndicator({ watch }: { watch: string }) {
       }
       const n = nav.getBoundingClientRect();
       const r = item.getBoundingClientRect();
+      if (!animate) bar.style.transition = "none";
       bar.style.transform = `translate(${r.left - n.left}px, ${r.top - n.top + nav.scrollTop}px)`;
       bar.style.width = `${r.width}px`;
       bar.style.height = `${r.height}px`;
       bar.style.opacity = "1";
+      if (!animate) {
+        void bar.offsetWidth;
+        bar.style.transition = "";
+      }
       if (!nav.hasAttribute("data-indicator")) requestAnimationFrame(() => nav.setAttribute("data-indicator", ""));
     };
-    place();
+    place(nav.hasAttribute("data-indicator"));
     if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(place);
+    const observer = new ResizeObserver(() => place(false));
     observer.observe(nav);
-    nav.addEventListener("transitionend", place);
-    return () => {
-      observer.disconnect();
-      nav.removeEventListener("transitionend", place);
-    };
+    for (const group of nav.querySelectorAll(".lsb__group")) observer.observe(group);
+    return () => observer.disconnect();
   }, [watch]);
   return <span className="lsb__indicator" aria-hidden="true" ref={ref} />;
 }
@@ -101,8 +125,8 @@ function RailTips({ root }: { root: RefObject<HTMLElement | null> }) {
   );
 }
 
-/** The board and qualification switch at the top of the sidebar and drawer. */
-export function ContextButton({ variant }: { variant: "sidebar" | "bar" }) {
+/** The board and qualification switch at the top of the sidebar and drawer: the one place it shows. */
+export function ContextButton() {
   const { setContextOpen, setDrawerOpen } = useLearnerUi();
   const session = useMaybeLearner();
   const profile = session?.profile;
@@ -111,47 +135,105 @@ export function ContextButton({ variant }: { variant: "sidebar" | "bar" }) {
   return (
     <button
       type="button"
-      className={variant === "sidebar" ? "lsb__context" : "ltb__context"}
+      className="lsb__context"
       aria-haspopup="dialog"
-      data-tip={variant === "sidebar" ? `Exam board and qualification: ${label || "loading"}` : undefined}
+      data-tip={`Exam board and qualification: ${label || "loading"}`}
       onClick={() => {
         setDrawerOpen(false);
         setContextOpen(true);
       }}
     >
       <span className="sr-only">Exam board and qualification: </span>
-      {variant === "sidebar" ? (
-        <>
-          <span className="lsb__context-text">
-            <span className="lsb__context-k" aria-hidden="true">
-              Studying
-            </span>
-            <span className="lsb__context-v">{label || <span className="lsb__skel" />}</span>
-          </span>
-          <span className="lsb__context-code" aria-hidden="true">
-            {short}
-          </span>
-          <ChevronsUpDown className="lsb__context-icon" width={16} height={16} strokeWidth={2} aria-hidden="true" />
-        </>
-      ) : (
-        <>
-          <span>{short}</span>
-          <ChevronsUpDown width={14} height={14} strokeWidth={2} aria-hidden="true" />
-        </>
-      )}
+      <span className="lsb__context-v">{label || <span className="lsb__skel" />}</span>
+      <span className="lsb__context-code" aria-hidden="true">
+        {short}
+      </span>
+      <ChevronsUpDown className="lsb__context-icon" width={16} height={16} strokeWidth={2} aria-hidden="true" />
     </button>
   );
 }
 
 /**
- * The learner sidebar: logo, study context, grouped navigation and the Pro line. Rendered as the
- * desktop sidebar (expanded or icon rail) and, unchanged, inside the tablet and phone drawer.
+ * "My subjects" with the student's subjects beneath it: closed by default, open while the student
+ * is inside one of them, so a subject is one click away without a huge list. Subjects from another
+ * board or qualification are listed apart, under their own label. The icon rail shows only the link.
+ */
+function SubjectsItem({ item, current, onNavigate }: { item: LearnerNavItem; current: boolean; onNavigate?: () => void }) {
+  const pathname = usePathname();
+  const session = useMaybeLearner();
+  const here = subjectKeyIn(pathname);
+  // Open inside a subject; the student's own toggle holds until they move to another subject.
+  const [toggle, setToggle] = useState<{ at: string | null; open: boolean } | null>(null);
+  const open = toggle && toggle.at === here ? toggle.open : here !== null;
+  const listId = useId();
+  const { current: mine, others } = splitSubjects(session);
+  const Icon = item.icon;
+  const row = (subject: LearnerSubject) => (
+    <li key={subject.key}>
+      <Link
+        href={learnerSubjectHref(subject.key)}
+        className="lsb__sub"
+        aria-current={here === subject.key ? "location" : undefined}
+        onClick={onNavigate}
+      >
+        {subjectLabel(subject.subject)}
+      </Link>
+    </li>
+  );
+  return (
+    <li className="lsb__branch" data-open={open ? "" : undefined}>
+      <div className="lsb__split">
+        <Link href={item.href} className="lsb__item" aria-current={current ? "page" : undefined} data-tip={item.label} onClick={onNavigate}>
+          <Icon className="lsb__icon" width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
+          <span className="lsb__text">
+            <span className="lsb__label">{item.label}</span>
+          </span>
+        </Link>
+        <button
+          type="button"
+          className="lsb__toggle"
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-label={open ? "Hide your subjects" : "Show your subjects"}
+          onClick={() => setToggle({ at: here, open: !open })}
+        >
+          <ChevronDown width={16} height={16} strokeWidth={2} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="lsb__subs" id={listId} inert={!open}>
+        <div className="lsb__subs-in">
+          <ul aria-label="Your subjects">
+            {mine.map(row)}
+            {others.length ? (
+              <li className="lsb__subs-k" aria-hidden="true">
+                Other boards
+              </li>
+            ) : null}
+            {others.map(row)}
+            <li>
+              <Link href={item.href} className="lsb__sub lsb__sub--add" onClick={onNavigate}>
+                <Plus width={14} height={14} strokeWidth={2} aria-hidden="true" />
+                Add or manage
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/**
+ * The learner sidebar: logo, study context and the grouped navigation (Pro shows its pass on a
+ * second line). Rendered as the desktop sidebar (expanded or icon rail) and, unchanged, inside the
+ * tablet drawer.
  */
 export function SidebarContent({ placement, onNavigate }: { placement: "side" | "drawer"; onNavigate?: () => void }) {
   const pathname = usePathname();
   const active = activeNavId(pathname);
   const session = useMaybeLearner();
   const root = useRef<HTMLDivElement>(null);
+  const subjectsOpen = subjectKeyIn(pathname) ?? "";
 
   return (
     <div className="lsb" ref={root} data-placement={placement}>
@@ -165,7 +247,7 @@ export function SidebarContent({ placement, onNavigate }: { placement: "side" | 
           </span>
         </Link>
       </div>
-      <ContextButton variant="sidebar" />
+      <ContextButton />
       <nav className="lsb__nav" aria-label="Learner navigation">
         {LEARNER_NAV.map((group) => (
           <div className="lsb__group" key={group.id}>
@@ -177,26 +259,25 @@ export function SidebarContent({ placement, onNavigate }: { placement: "side" | 
             <ul aria-labelledby={group.title ? `lsb-${placement}-${group.id}` : undefined}>
               {group.items.map((item) => {
                 const current = item.id === active;
+                if (item.id === "subjects") return <SubjectsItem key={item.id} item={item} current={current} onNavigate={onNavigate} />;
                 const Icon = item.icon;
+                const sub = item.id === "pro" ? proLine(session) : null;
                 return (
                   <li key={item.id}>
                     <Link
                       href={item.href}
                       className="lsb__item"
+                      data-two={item.id === "pro" ? "" : undefined}
+                      data-state={item.id === "pro" ? (session?.accessState ?? "free") : undefined}
                       aria-current={current ? "page" : undefined}
-                      data-tip={item.planned ? `${item.label} · planned` : item.label}
+                      data-tip={sub ? `${item.label} · ${sub}` : item.label}
                       onClick={onNavigate}
                     >
                       <Icon className="lsb__icon" width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
                       <span className="lsb__text">
                         <span className="lsb__label">{item.label}</span>
-                        {item.planned ? (
-                          <span className="lsb__badge" aria-hidden="true">
-                            Planned
-                          </span>
-                        ) : null}
+                        {item.id === "pro" ? <span className="lsb__line">{sub ? <><span className="sr-only">,</span> {sub}</> : <span className="lsb__skel" />}</span> : null}
                       </span>
-                      {item.planned ? <span className="sr-only">, planned for a later phase</span> : null}
                     </Link>
                   </li>
                 );
@@ -204,21 +285,8 @@ export function SidebarContent({ placement, onNavigate }: { placement: "side" | 
             </ul>
           </div>
         ))}
-        <NavIndicator watch={`${pathname}|${placement}`} />
+        <NavIndicator watch={`${pathname}|${placement}|${subjectsOpen}`} />
       </nav>
-      <div className="lsb__foot">
-        <Link
-          href="/learn/pro"
-          className="lsb__pro"
-          data-state={session?.accessState ?? "free"}
-          data-tip={proSummary(session) || "PapaCambridge Pro"}
-          onClick={onNavigate}
-        >
-          <Gem width={16} height={16} strokeWidth={1.9} aria-hidden="true" />
-          <span className="lsb__pro-text">{session ? proSummary(session) : <span className="lsb__skel" />}</span>
-          {session && session.accessState !== "free" ? <span className="lsb__pro-tag tag tag--amber">Sample</span> : null}
-        </Link>
-      </div>
       {placement === "side" ? <RailTips root={root} /> : null}
     </div>
   );

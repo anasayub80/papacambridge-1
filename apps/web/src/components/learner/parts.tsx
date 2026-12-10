@@ -9,7 +9,7 @@ import {
   type ActivityItem,
   type ActivityKind,
 } from "@/data/learner";
-import { daysLeftText, describeAccess, plural } from "@/data/pro-sessions";
+import { describeAccess, plural } from "@/data/pro-sessions";
 import { formatDay } from "@/lib/calendar-date";
 import type { SectionFixture } from "@/lib/learner-state";
 import { routes } from "@/lib/routes";
@@ -222,57 +222,6 @@ export function ProNotice() {
         {expired ? "Choose your exam session" : "See other sessions"}
       </Link>
     </p>
-  );
-}
-
-/** The dashboard's Pro panel: quiet for free students, the pass, its last day and what's left for a pass. */
-export function ProPanel() {
-  const { access, accessState } = useLearner();
-  const info = describeAccess(access);
-  if (!access || accessState === "free" || !info.pkg || !info.lastDay) {
-    return (
-      <Section id="home-pro" title="PapaCambridge Pro">
-        <div className="lpro">
-          <p className="lpro__state">Free account</p>
-          <p className="lpro__text">
-            Past papers, the reader, topical past papers and the MCQ solver are free. Pro is a one-time
-            pass for your exam session: solving videos, notes and crash courses, AI study tools and topical questions,
-            until the session&rsquo;s last day. It never renews automatically.
-          </p>
-          <Link className="lpro__link" href={routes.learnPro()}>
-            See what Pro includes
-            <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
-          </Link>
-        </div>
-      </Section>
-    );
-  }
-  const expired = info.state === "expired";
-  return (
-    <Section id="home-pro" title="PapaCambridge Pro" sample>
-      <div className="lpro" data-state={info.state}>
-        <p className="lpro__state">{expired ? "Pro ended · back on Free" : info.state === "expiring" ? "Pro · ending soon" : "Pro · active"}</p>
-        <p className="lpro__big">{expired ? `Ended ${formatDay(info.lastDay)}` : `Until ${formatDay(info.lastDay)}`}</p>
-        {expired ? null : <Meter value={info.elapsed} label={`${daysLeftText(info.daysLeft)} of ${plural(info.total, "day")}`} />}
-        <dl className="lpro__facts">
-          <div>
-            <dt>Pass</dt>
-            <dd>{info.pkg.name}</dd>
-          </div>
-          <div>
-            <dt>{expired ? "Since it ended" : "Access left"}</dt>
-            <dd>{expired ? plural(info.daysSinceEnd, "day") : info.daysLeft === 1 ? "Last day" : plural(info.daysLeft, "day")}</dd>
-          </div>
-          <div>
-            <dt>Renewal</dt>
-            <dd>Never automatic</dd>
-          </div>
-        </dl>
-        <Link className={`btn btn--sm ${expired ? "btn--primary" : "btn--neutral"}`} href={routes.learnPro()}>
-          {expired ? "Choose your exam session" : "Manage Pro access"}
-        </Link>
-      </div>
-    </Section>
   );
 }
 

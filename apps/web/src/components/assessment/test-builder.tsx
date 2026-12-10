@@ -148,17 +148,6 @@ export function TestBuilderPage(props: TestBuilderProps) {
 
   return (
     <div className="lpage">
-      <nav aria-label="Breadcrumb" className="lcrumbs">
-        <ol>
-          <li>
-            <Link href="/learn/subjects">My subjects</Link>
-          </li>
-          <li>
-            <Link href={props.subjectHref}>{props.subjectLabel}</Link>
-          </li>
-          <li aria-current="page">Custom tests</li>
-        </ol>
-      </nav>
       <PageHead
         title={`${props.subjectName} custom tests`}
         eyebrow={props.eyebrow}

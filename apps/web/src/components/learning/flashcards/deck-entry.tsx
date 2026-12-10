@@ -1,6 +1,6 @@
 "use client";
 
-import { toolBadges } from "@/data/learner-access";
+import { studentBadges, toolBadges } from "@/data/learner-access";
 import type { AccessStateId } from "@/data/pro-sessions";
 import type { DeckSummary } from "@/data/learning/summary";
 import { deckCounts, isFinished } from "@/lib/learning/flashcards";
@@ -34,7 +34,7 @@ export function DeckEntry({
   const total = subtopic ? (deck.bySubtopic[subtopic.id] ?? 0) : deck.cards;
   const inProgress = hydrated && record?.run && !isFinished(record.run) && record.run.index > 0 && (record.run.subtopicId ?? null) === (subtopic?.id ?? null);
   const counts = deckCounts(deck.cardIds, hydrated ? record?.ratings : undefined);
-  const badges = toolBadges("flashcards", access);
+  const badges = studentBadges(toolBadges("flashcards", access));
 
   if (!total) {
     return (

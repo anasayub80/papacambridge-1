@@ -1,190 +1,142 @@
 "use client";
 
-import { TOOL_RULES, toolBadges, type LearnerToolId } from "@/data/learner-access";
+import { studentBadges, toolBadges, type FeatureKey } from "@/data/learner-access";
 import { contextLabel, resolveSubject, subjectLabel } from "@/data/learner";
 import type { SyllabusVersion } from "@/data/syllabus";
 import { updateProfile } from "@/lib/learner-state";
-import { routes } from "@/lib/routes";
-import { ArrowRight, Check, Plus } from "lucide-react";
+import { Menu, MenuItem } from "@papacambridge/ui/menu";
+import { ArrowRight, Ellipsis, Plus } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useLearner } from "./learner-context";
-import { SUBJECT_TOOL_GROUPS } from "./nav-config";
+import { SUBJECT_DESTINATIONS, type SubjectDestination, type SubjectDestinationId } from "./nav-config";
 import { PageHead, SampleFootnote } from "./parts";
 import { ContinueTopic, TopicOverview } from "./topic-overview";
 
-/** What a tool can open for this subject today, worked out on the server from the fixtures. */
-export interface ToolLink {
-  /** The existing page for this subject, when the tool is built and the subject has it. */
+/** Where one destination opens for this subject, worked out on the server from the fixtures. */
+export interface DestinationLink {
+  /** The page it opens; absent when this subject has nothing for it yet. */
   readonly href?: string;
-  /** For a planned tool: something related that exists today. */
-  readonly related?: { readonly label: string; readonly href: string };
-  /** Built, but this subject has nothing for it (e.g. no crash course yet). */
-  readonly none?: string;
+  /** Replaces the description when something else opens (e.g. the free topical past papers). */
+  readonly detail?: string;
+  /** The access rule behind the tag: the tool itself, or the alternative that opens instead. */
+  readonly feature: FeatureKey;
 }
 
 export interface SubjectWorkspaceProps {
   readonly subjectKey: string;
-  readonly codeTerm: string;
   readonly publicHref: string;
-  readonly tools: Readonly<Partial<Record<LearnerToolId, ToolLink>>>;
+  readonly links: Readonly<Record<SubjectDestinationId, DestinationLink>>;
   /** The subject's topic tree (the shared sample list until a board version is approved). */
   readonly syllabus: SyllabusVersion;
 }
 
+function Destination({ destination, link }: { destination: SubjectDestination; link: DestinationLink }) {
+  const { accessState } = useLearner();
+  const Icon = destination.icon;
+  const tags = link.href ? studentBadges(toolBadges(link.feature, accessState)) : [];
+  const body = (
+    <>
+      <Icon className="ldest__icon" width={20} height={20} strokeWidth={1.8} aria-hidden="true" />
+      <span className="ldest__text">
+        <span className="ldest__title">
+          {destination.label}
+          {tags.map((tag) => (
+            <span key={tag.label} className="tag" data-kind={tag.kind}>
+              {tag.label}
+            </span>
+          ))}
+        </span>
+        <span className="ldest__sub">{link.href ? (link.detail ?? destination.description) : "Nothing for this subject yet"}</span>
+      </span>
+    </>
+  );
+  return (
+    <li>
+      {link.href ? (
+        <Link className="ldest" href={link.href}>
+          {body}
+          <ArrowRight className="ldest__go" width={16} height={16} strokeWidth={2} aria-hidden="true" />
+        </Link>
+      ) : (
+        <div className="ldest ldest--off">{body}</div>
+      )}
+    </li>
+  );
+}
+
 /**
- * Subject workspace (Phase 1B.1, extended in 1B.2): the subject's facts, Continue studying, its
- * topics with sample progress (each opens the topic workspace), and the study tools grouped as
- * Study, Practice and Improve from one configuration, with their Free and Pro labels. Built tools
- * open their existing pages; planned tools say so and offer what exists today.
+ * Subject page (Phase 1B.1, topics in 1B.2, simplified in 1B.11D): the subject, where the student
+ * left off, then eight study destinations before the topic list. Each destination groups tools that
+ * keep their own pages and access rules (`SUBJECT_DESTINATIONS`); free tools carry no tag and
+ * undecided tiers are not shown to students (owner decision, 10 Dec 2026).
  */
-export function SubjectWorkspace({ subjectKey, codeTerm, publicHref, tools, syllabus }: SubjectWorkspaceProps) {
-  const { profile, accessState } = useLearner();
+export function SubjectWorkspace({ subjectKey, publicHref, links, syllabus }: SubjectWorkspaceProps) {
+  const { profile } = useLearner();
+  const router = useRouter();
   const [announce, setAnnounce] = useState("");
   const subject = resolveSubject(subjectKey);
   if (!subject || !profile) return null;
   const mine = profile.subjects.includes(subjectKey);
+  const label = subjectLabel(subject.subject);
+  // The board shows in the sidebar; name it here only when this subject is from another one.
+  const here = profile.board === subject.board && profile.qualification === subject.qualification.slug;
+  const identity = [subject.subject.code, here ? null : contextLabel(subject.board, subject.qualification.slug), subject.subject.tiers].filter(Boolean).join(" · ");
+
+  const setMine = (next: boolean) => {
+    updateProfile(profile, {
+      subjects: next ? [...profile.subjects.filter((k) => k !== subjectKey), subjectKey] : profile.subjects.filter((k) => k !== subjectKey),
+    });
+    setAnnounce(next ? `Added ${label} to My subjects.` : `Removed ${label} from My subjects.`);
+  };
 
   return (
     <div className="lpage">
-      <nav aria-label="Breadcrumb" className="lcrumbs">
-        <ol>
-          <li>
-            <Link href={routes.learnSubjects()}>My subjects</Link>
-          </li>
-          <li aria-current="page">{subjectLabel(subject.subject)}</li>
-        </ol>
-      </nav>
       <PageHead
         title={subject.subject.name}
-        eyebrow={contextLabel(subject.board, subject.qualification.slug)}
+        lede={identity || undefined}
         actions={
           <>
-            <button
-              type="button"
-              className={`btn btn--md ${mine ? "btn--neutral" : "btn--primary"}`}
-              aria-pressed={mine}
-              onClick={() => {
-                updateProfile(profile, {
-                  subjects: mine ? profile.subjects.filter((k) => k !== subjectKey) : [...profile.subjects, subjectKey],
-                });
-                setAnnounce(mine ? `Removed ${subjectLabel(subject.subject)} from My subjects.` : `Added ${subjectLabel(subject.subject)} to My subjects.`);
-              }}
+            {mine ? null : (
+              <button type="button" className="btn btn--primary btn--md" onClick={() => setMine(true)}>
+                <Plus width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                Add to My subjects
+              </button>
+            )}
+            <Menu
+              trigger={
+                <button type="button" className="btn btn--neutral btn--md ldest-more" aria-label={`More options for ${label}`}>
+                  <Ellipsis width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                </button>
+              }
             >
-              {mine ? <Check width={18} height={18} strokeWidth={2} aria-hidden="true" /> : <Plus width={18} height={18} strokeWidth={2} aria-hidden="true" />}
-              {mine ? "In My subjects" : "Add to My subjects"}
-            </button>
-            <Link className="btn btn--neutral btn--md" href={publicHref}>
-              Public subject page
-            </Link>
+              {mine ? <MenuItem onClick={() => setMine(false)}>Remove from My subjects</MenuItem> : null}
+              <MenuItem onClick={() => router.push(publicHref)}>Public subject page</MenuItem>
+            </Menu>
           </>
         }
       >
-        <dl className="lfacts">
-          <div>
-            <dt>Board</dt>
-            <dd>{subject.boardCode}</dd>
-          </div>
-          <div>
-            <dt>Qualification</dt>
-            <dd>{subject.qualification.name}</dd>
-          </div>
-          {subject.subject.code ? (
-            <div>
-              <dt>{codeTerm}</dt>
-              <dd>{subject.subject.code}</dd>
-            </div>
-          ) : null}
-          {subject.subject.tiers ? (
-            <div>
-              <dt>Tiers</dt>
-              <dd>{subject.subject.tiers}</dd>
-            </div>
-          ) : null}
-          <div>
-            <dt>Topics</dt>
-            <dd>{syllabus.topics.length} · sample list</dd>
-          </div>
-        </dl>
         <p className="sr-only" role="status">
           {announce}
         </p>
       </PageHead>
 
-      <div className="lsplit lsplit--subject">
-        <ContinueTopic subject={subject} syllabus={syllabus} />
-        <TopicOverview subject={subject} syllabus={syllabus} />
-      </div>
+      <ContinueTopic subject={subject} syllabus={syllabus} />
 
-      <div className="lws">
-        {SUBJECT_TOOL_GROUPS.map((group) => (
-          <section className="lws__group" key={group.id} aria-labelledby={`ws-${group.id}`}>
-            <div className="lws__head">
-              <h2 className="lsec__title" id={`ws-${group.id}`}>
-                {group.label}
-              </h2>
-              <p className="lws__desc">{group.description}</p>
-            </div>
-            <ul className="lws__list">
-              {group.tools.map((tool) => {
-                const link = tools[tool.id] ?? {};
-                const rule = TOOL_RULES[tool.id];
-                const built = rule.built === true;
-                const Icon = tool.icon;
-                const badges = toolBadges(tool.id, accessState);
-                const body = (
-                  <>
-                    <Icon className="lws__icon" width={20} height={20} strokeWidth={1.8} aria-hidden="true" />
-                    <span className="lws__text">
-                      <span className="lws__label">{tool.label}</span>
-                      <span className="lws__sub">{link.none ?? tool.description}</span>
-                      <span className="lws__badges">
-                        {badges.map((badge) => (
-                          <span key={badge.label} className="tag" data-kind={badge.kind}>
-                            {badge.label}
-                          </span>
-                        ))}
-                        {rule.note ? <span className="lws__note">{rule.note}</span> : null}
-                      </span>
-                    </span>
-                  </>
-                );
-                return (
-                  <li key={tool.id} className="lws__item" data-built={built && link.href ? "" : undefined}>
-                    {built && link.href ? (
-                      <Link className="lws__row" href={link.href}>
-                        {body}
-                        <ArrowRight className="lws__go" width={18} height={18} strokeWidth={2} aria-hidden="true" />
-                      </Link>
-                    ) : (
-                      <div className="lws__row lws__row--static">
-                        {body}
-                        {link.related ? (
-                          <Link className="lws__related" href={link.related.href}>
-                            {link.related.label}
-                          </Link>
-                        ) : null}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-      </div>
-      <p className="lnote-line">
-        Each planned tool arrives in the phase shown and has no button until then. Open a topic to see its notes, videos
-        and questions in one place.
-      </p>
-      <p className="lnote-line lnote-line--tight">
-        In My Library for this subject: <Link href={routes.learnLibrary("saved", { subject: subjectKey })}>what you saved</Link> and{" "}
-        <Link href={routes.learnLibrary("history", { subject: subjectKey })}>your study history</Link>.
-      </p>
-      <SampleFootnote>
-        Prototype: which tools are free or Pro follows owner direction where it exists and is marked &ldquo;proposed&rdquo; or
-        &ldquo;not decided&rdquo; otherwise. Labels change with the sample Pro state; nothing is locked or unlocked.
-      </SampleFootnote>
+      <section className="lsec ldests-sec" aria-labelledby="subject-study">
+        <h2 className="sr-only" id="subject-study">
+          Study {label}
+        </h2>
+        <ul className="ldests">
+          {SUBJECT_DESTINATIONS.map((destination) => (
+            <Destination key={destination.id} destination={destination} link={links[destination.id]} />
+          ))}
+        </ul>
+      </section>
+
+      <TopicOverview subject={subject} syllabus={syllabus} />
+      <SampleFootnote />
     </div>
   );
 }

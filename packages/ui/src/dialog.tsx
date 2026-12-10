@@ -14,8 +14,9 @@ export interface ModalDialogProps {
   description?: string;
   hideHeader?: boolean;
   /** "sheet" is the full-screen phone menu that slides in from the right; "drawer-left" is the
-   *  learner portal's navigation drawer on tablets and phones. */
-  placement?: "center" | "drawer-right" | "drawer-left" | "sheet";
+   *  learner portal's navigation drawer on tablets; "bottom-sheet" rises from the bottom edge
+   *  (the learner portal's More menu on phones). */
+  placement?: "center" | "drawer-right" | "drawer-left" | "sheet" | "bottom-sheet";
   className?: string;
   /** Where focus goes on open (default: the first focusable element) and on close (default: the
    *  control that opened it). Passed to Base UI's Dialog.Popup. */
@@ -68,6 +69,8 @@ export function ModalDialog({
               "inset-y-0 left-0 w-[min(320px,86vw)] border-r border-line bg-bg shadow-[var(--float-shadow)] data-[starting-style]:-translate-x-full data-[ending-style]:-translate-x-full",
             placement === "sheet" &&
               "inset-0 bg-bg data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full",
+            placement === "bottom-sheet" &&
+              "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[24px] border-t border-line-2 bg-card shadow-[var(--float-shadow)] data-[starting-style]:translate-y-full data-[ending-style]:translate-y-full",
             className,
           )}
         >

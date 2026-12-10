@@ -2,7 +2,7 @@
 
 import { ProNotice } from "@/components/learner/parts";
 import { FilterSelect } from "@/components/papers/filter-select";
-import { toolBadges } from "@/data/learner-access";
+import { studentBadges, toolBadges } from "@/data/learner-access";
 import { DIFFICULTY_LABELS, QUESTION_KIND_LABELS, type QuestionKind } from "@/data/learning/model";
 import { FEATURE_LABELS, type QuestionFeature, type QuestionSummary } from "@/data/learning/summary";
 import type { AccessStateId } from "@/data/pro-sessions";
@@ -88,7 +88,7 @@ export function QuestionList({ questions, topicId, topicName, subtopics, sub, ac
     .map((value) => ({ value: String(value), label: `${DIFFICULTY_LABELS[value]} (sample rating)` }));
 
   const startParams = (extra: Record<string, string | null> = {}) => ({ ...filterParams(filters), sub: sub?.slug ?? null, from: here, ...extra });
-  const badges = toolBadges("topic-questions", access);
+  const badges = studentBadges(toolBadges("topic-questions", access));
 
   return (
     <div className="ltq">

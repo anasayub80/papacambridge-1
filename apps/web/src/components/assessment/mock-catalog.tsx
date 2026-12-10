@@ -61,7 +61,7 @@ function unique<T>(values: readonly T[]): T[] {
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-export function MockCatalog({ subjectName, subjectLabel, eyebrow, subjectHref, codeText, mocks, alternatives, testsHref }: MockCatalogProps) {
+export function MockCatalog({ subjectName, eyebrow, codeText, mocks, alternatives, testsHref }: MockCatalogProps) {
   const hydrated = useHydrated();
   const { owner } = useStudyOwner();
   const attempts = useOwnerExamAttempts(owner);
@@ -104,17 +104,6 @@ export function MockCatalog({ subjectName, subjectLabel, eyebrow, subjectHref, c
 
   return (
     <div className="lpage">
-      <nav aria-label="Breadcrumb" className="lcrumbs">
-        <ol>
-          <li>
-            <Link href="/learn/subjects">My subjects</Link>
-          </li>
-          <li>
-            <Link href={subjectHref}>{subjectLabel}</Link>
-          </li>
-          <li aria-current="page">Mock exams</li>
-        </ol>
-      </nav>
       <PageHead
         title={`${subjectName} mock exams`}
         eyebrow={eyebrow}

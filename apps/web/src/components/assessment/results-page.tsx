@@ -5,7 +5,7 @@ import { ContentSkeleton } from "@/components/learner/session-gate";
 import { ASSESSMENT_TYPE_LABELS } from "@/data/assessment/model";
 import type { QuestionKind } from "@/data/learning/model";
 import { withAutoMarks, type ExamAttempt, type RetryWhich } from "@/lib/assessment/attempt";
-import { assessmentHomeHref, assessmentListHref, attemptHref } from "@/lib/assessment/links";
+import { assessmentHomeHref, attemptHref } from "@/lib/assessment/links";
 import {
   autoMarksFrom,
   lostMarks,
@@ -166,7 +166,6 @@ function Results({ attempt, ctx, owner }: { attempt: ExamAttempt; ctx: ResultsCo
   const stored = attempt.assessment.type === "mock" ? null : findTestDefinition(owner, attempt.assessment.id);
   const calculator = ctx.mocks.find((mock) => mock.id === attempt.assessment.id)?.calculator ?? stored?.calculator ?? false;
   const home = assessmentHomeHref(attempt) ?? ctx.mocksHref;
-  const list = assessmentListHref(attempt) ?? ctx.mocksHref;
 
   const retry = (which: RetryWhich, ids: readonly string[]) => {
     if (starting) return;
@@ -190,20 +189,6 @@ function Results({ attempt, ctx, owner }: { attempt: ExamAttempt; ctx: ResultsCo
 
   return (
     <div className="lpage">
-      <nav aria-label="Breadcrumb" className="lcrumbs">
-        <ol>
-          <li>
-            <Link href="/learn/subjects">My subjects</Link>
-          </li>
-          <li>
-            <Link href={ctx.subjectHref}>{ctx.subjectLabel}</Link>
-          </li>
-          <li>
-            <Link href={list}>{attempt.assessment.type === "mock" ? "Mock exams" : "Custom tests"}</Link>
-          </li>
-          <li aria-current="page">Results</li>
-        </ol>
-      </nav>
       <PageHead title={attempt.assessment.title} eyebrow={`${typeLabel} results · ${ctx.subjectLabel}`} />
 
       <div className="lstack xres">

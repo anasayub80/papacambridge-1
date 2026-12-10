@@ -362,22 +362,30 @@ describe("syllabus topics", () => {
 describe("subject workspace", () => {
   beforeEach(() => window.sessionStorage.setItem(DEMO_ACCOUNT_KEY, JSON.stringify(SAMPLE_STUDENT)));
 
-  it("shows the subject's facts, Continue studying and its topics with sample progress", async () => {
+  it("leads with Continue and eight study destinations, then the topics with sample progress", async () => {
     renderPortal(await subjectPage(MATHS), "/learn/subjects/caie/igcse/mathematics-0580");
     const subject = getSubject("caie", "igcse", "mathematics-0580")!;
     expect(await screen.findByRole("heading", { level: 1, name: subject.name })).toBeInTheDocument();
     expect(subjectLabel(subject)).toContain(subject.name);
-    const facts = Object.fromEntries(
-      Array.from(document.querySelectorAll(".lhead .lfacts > div")).map((row) => [row.querySelector("dt")!.textContent, row.querySelector("dd")!.textContent]),
-    );
-    expect(facts).toMatchObject({ Board: "CAIE", Qualification: "IGCSE", Topics: "10 · sample list" });
-    expect(Object.values(facts)).toContain("0580");
+    // The code identifies the subject; the board is in the sidebar, so the page doesn't repeat it.
+    const head = document.querySelector(".lhead")!;
+    expect(head.textContent).toContain("0580");
+    expect(head.textContent).not.toMatch(/CAIE · IGCSE/);
 
     const resume = screen.getByRole("region", { name: "Continue studying" });
     expect(within(resume).getByText("Sample")).toBeInTheDocument();
-    expect(within(resume).getByText("Geometry")).toBeInTheDocument();
+    expect(within(resume).getByText(/Geometry/)).toBeInTheDocument();
     expect(within(resume).getByText("Next: Circle theorems")).toBeInTheDocument();
     expect(within(resume).getByRole("link", { name: "Continue" })).toHaveAttribute("href", `${TOPIC_BASE}/geometry?view=notes&sub=circle-theorems`);
+
+    const study = screen.getByRole("region", { name: /^Study Mathematics/ });
+    const tiles = within(study).getAllByRole("listitem");
+    expect(tiles).toHaveLength(8);
+    expect(within(study).getByRole("link", { name: /^Revision notes/ })).toHaveAttribute("href", `${TOPIC_BASE}/number?view=notes`);
+    expect(within(study).getByRole("link", { name: /^Progress/ })).toHaveAttribute("href", "/learn/subjects/caie/igcse/mathematics-0580/progress");
+    for (const tile of tiles) expect(tile.textContent, tile.textContent ?? "").not.toMatch(/Free|proposed|not decided/);
+    // Every tile either opens a page or says plainly that there is nothing yet.
+    for (const tile of tiles) expect(within(tile).queryByRole("link") !== null || /Nothing for this subject yet/.test(tile.textContent ?? "")).toBe(true);
 
     const topics = screen.getByRole("region", { name: "Topics" });
     expect(within(topics).getByText(/Sample topic list: broad topics for review, not CAIE’s official syllabus\. Progress is sample data\./)).toBeInTheDocument();
@@ -389,23 +397,22 @@ describe("subject workspace", () => {
     expect(links[9]).toHaveTextContent("StatisticsNot started · 3 subtopics");
     expect(sampleTopicProgress("caie/igcse/mathematics-0580", 5)).toBe(0.5);
 
-    for (const group of ["Study", "Practice", "Improve"]) expect(screen.getByRole("heading", { name: group })).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/arrive in Phase 1B\.2/);
+    expect(document.body.textContent).not.toMatch(/arrive in Phase 1B\.2|arrives in the phase shown/);
     expect(document.querySelector(".lpage")?.textContent).not.toMatch(MONEY);
   });
 
   it("adds and removes the subject from My subjects, and says so", async () => {
     renderPortal(await subjectPage(MATHS), "/learn/subjects/caie/igcse/mathematics-0580");
-    const toggle = await screen.findByRole("button", { name: "In My subjects" });
-    expect(toggle).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(toggle);
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.queryByRole("button", { name: "Add to My subjects" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^More options for Mathematics/ }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Remove from My subjects" }));
     const add = await screen.findByRole("button", { name: "Add to My subjects" });
-    expect(add).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByText(/Removed .* from My subjects\./)).toBeInTheDocument();
     const stored = JSON.parse(window.sessionStorage.getItem(LEARNER_PROFILES_KEY) ?? "[]");
     expect(stored[0].subjects).not.toContain("caie/igcse/mathematics-0580");
     fireEvent.click(add);
-    expect(await screen.findByRole("button", { name: "In My subjects" })).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Add to My subjects" })).toBeNull());
     expect(screen.getByText(/Added .* to My subjects\./)).toBeInTheDocument();
   });
 
@@ -478,11 +485,11 @@ describe("topic workspace", () => {
     const panel = await screen.findByRole("region", { name: /^Questions/ });
     const row = (scope: HTMLElement, label: string) => within(scope).getByText(label, { selector: ".ltres__label" }).closest("li")!;
     expect(within(row(panel, "Topical past papers")).getByRole("link", { name: /Open/ })).toHaveAttribute("href", expect.stringMatching(/^\/boards\/caie\/igcse\/physics-0625\/topical-papers\//));
-    expect(row(panel, "Topical past papers")).toHaveTextContent("Free");
+    // Free resources carry no tag for students (owner, 10 Dec 2026), and never a Pro one.
+    expect(row(panel, "Topical past papers")).not.toHaveTextContent(/\bPro\b|not decided|proposed/);
     expect(row(panel, "Interactive topical questions")).toHaveTextContent("No interactive questions for this topic in the prototype yet");
     expect(row(panel, "Interactive topical questions")).not.toHaveTextContent("Planned");
     expect(within(row(panel, "MCQ topical practice")).getByRole("link", { name: /Open/ })).toHaveAttribute("href", expect.stringMatching(/^\/mcq\/caie\/igcse\/physics-0625\/practice\?set=topic&topic=/));
-    expect(row(panel, "MCQ topical practice")).toHaveTextContent("Free");
     expect(row(panel, "MCQ topical practice")).not.toHaveTextContent(/\bPro\b/);
     unmount();
 
@@ -494,8 +501,8 @@ describe("topic workspace", () => {
     expect(await within(list).findByText(/\d+ questions · \d+ marks/)).toBeInTheDocument();
     expect(within(list).getByRole("link", { name: "Explore Pro" })).toHaveAttribute("href", expect.stringMatching(/^\/pro\?from=/));
     expect(within(list).queryByRole("link", { name: /^Practise/ })).toBeNull();
-    expect(row(list, "Topical past papers")).toHaveTextContent("Free");
-    expect(row(list, "MCQ topical practice")).toHaveTextContent("Free");
+    expect(row(list, "Topical past papers")).not.toHaveTextContent(/\bPro\b|not decided|proposed/);
+    expect(row(list, "MCQ topical practice")).not.toHaveTextContent(/\bPro\b|not decided|proposed/);
   });
 
   it("opens and closes subtopic lists, and offers the topic list as a drawer", async () => {

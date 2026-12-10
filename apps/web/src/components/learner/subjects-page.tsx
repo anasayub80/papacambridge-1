@@ -3,8 +3,7 @@
 import { contextLabel, learnerSubjectHref, resolveSubject, subjectLabel, type LearnerSubject } from "@/data/learner";
 import { plural } from "@/data/pro-sessions";
 import { updateProfile } from "@/lib/learner-state";
-import { routes } from "@/lib/routes";
-import { ArrowRight, X } from "lucide-react";
+import { X } from "lucide-react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useState } from "react";
@@ -29,10 +28,6 @@ function SubjectRow({ subject, onRemove }: { subject: LearnerSubject; onRemove: 
         </p>
         <SubjectProgressLine subjectKey={subject.key} className="lsrow__progress" />
       </div>
-      <Link className="btn btn--neutral btn--sm" href={learnerSubjectHref(subject.key)}>
-        Open
-        <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
-      </Link>
       <button type="button" className="lsrow__remove" aria-label={`Remove ${subjectLabel(subject.subject)} from my subjects`} onClick={onRemove}>
         <X width={18} height={18} strokeWidth={2} aria-hidden="true" />
       </button>
@@ -40,7 +35,7 @@ function SubjectRow({ subject, onRemove }: { subject: LearnerSubject; onRemove: 
   );
 }
 
-/** My subjects (Phase 1B.1): the list, with add and remove for the current board and qualification. */
+/** My subjects (Phase 1B.1, trimmed in 1B.11D): the list, with add and remove for the current board and qualification. */
 export function SubjectsPage() {
   const { profile } = useLearner();
   const { setContextOpen } = useLearnerUi();
@@ -60,13 +55,7 @@ export function SubjectsPage() {
     <div className="lpage">
       <PageHead
         title="My subjects"
-        lede="The subjects you study. Each one opens a workspace with its notes, papers and practice."
-        actions={
-          <button type="button" className="btn btn--neutral btn--md" aria-haspopup="dialog" onClick={() => setContextOpen(true)}>
-            {hasContext && profile.board && profile.qualification ? contextLabel(profile.board, profile.qualification) : "Choose exam board"}
-            <span className="sr-only"> (change exam board and qualification)</span>
-          </button>
-        }
+        lede="Open a subject to study it, or add and remove subjects."
       />
       <p className="sr-only" role="status" aria-live="polite">
         {announce}
@@ -135,10 +124,6 @@ export function SubjectsPage() {
           )}
         </Section>
       </div>
-      <p className="lnote-line">
-        Subject workspaces get topic lists and progress in Phase 1B.2. Public subject pages stay open to everyone:{" "}
-        <Link href={routes.boards()}>browse all boards</Link>.
-      </p>
       <SampleFootnote />
     </div>
   );

@@ -6,7 +6,6 @@ import type { VideoResource } from "@/data/video/model";
 import { questionsText } from "@/data/video/model";
 import { clockTime } from "@/lib/media-time";
 import { useStudyOwner } from "@/lib/owner";
-import { routes } from "@/lib/routes";
 import { videoAccess } from "@/lib/video/access";
 import { resumePoint, useVideoRecords, videoStatus, type VideoRecord } from "@/lib/video/progress";
 import { CircleCheck, CirclePlay } from "lucide-react";
@@ -73,7 +72,7 @@ function unique<T extends string | number>(values: readonly T[]): T[] {
   return [...new Set(values)];
 }
 
-export function SubjectVideos({ subjectName, subjectLabel, eyebrow, subjectHref, papers, topics, courses }: SubjectVideosProps) {
+export function SubjectVideos({ subjectName, eyebrow, papers, topics, courses }: SubjectVideosProps) {
   const records = useRecordMap();
   const [year, setYear] = useState<number | undefined>();
   const [session, setSession] = useState<string | undefined>();
@@ -97,17 +96,6 @@ export function SubjectVideos({ subjectName, subjectLabel, eyebrow, subjectHref,
 
   return (
     <div className="lpage">
-      <nav aria-label="Breadcrumb" className="lcrumbs">
-        <ol>
-          <li>
-            <Link href={routes.learnSubjects()}>My subjects</Link>
-          </li>
-          <li>
-            <Link href={subjectHref}>{subjectLabel}</Link>
-          </li>
-          <li aria-current="page">Videos</li>
-        </ol>
-      </nav>
       <PageHead
         title={`${subjectName} videos`}
         eyebrow={eyebrow}

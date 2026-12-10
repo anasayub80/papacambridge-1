@@ -50,7 +50,7 @@ const ANSWER_METHODS: readonly (readonly [string, string])[] = [
   ["Flags and the navigator", "Flag a question to come back to it. The navigator shows answered, partly answered, not answered and flagged questions, and jumps to the next one left."],
 ];
 
-export function ExamCover({ definition, subjectName, subjectLabel, eyebrow, code, subjectHref, mocksHref }: ExamCoverProps) {
+export function ExamCover({ definition, subjectName, eyebrow, code, mocksHref }: ExamCoverProps) {
   const hydrated = useHydrated();
   const { owner } = useStudyOwner();
   const attempts = useOwnerExamAttempts(owner);
@@ -91,20 +91,6 @@ export function ExamCover({ definition, subjectName, subjectLabel, eyebrow, code
 
   return (
     <div className="lpage">
-      <nav aria-label="Breadcrumb" className="lcrumbs">
-        <ol>
-          <li>
-            <Link href="/learn/subjects">My subjects</Link>
-          </li>
-          <li>
-            <Link href={subjectHref}>{subjectLabel}</Link>
-          </li>
-          <li>
-            <Link href={mocksHref}>Mock exams</Link>
-          </li>
-          <li aria-current="page">{definition.component?.name ?? definition.title}</li>
-        </ol>
-      </nav>
 
       <div className="xcover">
         <div className="xcover__sheet">
