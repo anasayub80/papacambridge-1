@@ -23,3 +23,8 @@ if (!window.matchMedia) {
     })),
   });
 }
+
+// jsdom has no layout, so it has no element scrolling: practice and the assistant scroll their panes.
+if (!Element.prototype.scrollTo) {
+  Element.prototype.scrollTo = function scrollTo() {};
+}

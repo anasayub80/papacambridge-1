@@ -27,7 +27,12 @@ import { ArrowLeft, ArrowRight, Columns2, Eraser, Flag, Highlighter, ListOrdered
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AssistantHost, AssistantLauncher, openAssistant } from "@/components/workspace/assistant/assistant-host";
+import { ACTIONS } from "@/lib/assistant/reply";
+import { GUIDED_QUESTION_IDS, hasFeedbackSamples } from "@/lib/assistant/sample-index";
 import { canPractise } from "./question-list";
+import type { AssistSession } from "@/components/workspace/assistant/assistant-session";
+import { practiceAssistantSession } from "./practice-assistant";
 import { PracticeQuestion } from "./practice-question";
 
 /*
@@ -295,6 +300,66 @@ function Workspace({
   const finished = session.status === "finished";
   const shown = layout === "focus" ? ids.slice(index, index + 1) : ids;
 
+  // The study assistant (1B.7) follows the question it was asked about, or the current one.
+  const [assistFor, setAssistFor] = useState<{ id: string; part: string | null } | null>(null);
+  const assistId = assistFor && byId.has(assistFor.id) ? assistFor.id : ids[index];
+  const assistSession = (id: string | undefined, part: string | null) => {
+    const q = id ? byId.get(id) : undefined;
+    const attempt = id ? session.attempts[id] : undefined;
+    if (!q || !attempt || !id) return null;
+    const position = ids.indexOf(id);
+    const subSlug = context.subtopics.find((entry) => entry.id === q.topic.subtopicId)?.slug ?? "";
+    const built = practiceAssistantSession({
+      subjectKey: context.subjectKey,
+      syllabusVersion: q.syllabusVersion,
+      topicName: context.topicName,
+      question: q,
+      number: position + 1,
+      attempt,
+      scheme: schemes.get(id) ?? null,
+      feedbackPart: part,
+      links: { note: context.notesHref[subSlug] ?? undefined, questions: context.questionsHref },
+    });
+    // The assistant's buttons act on this page (built here, not passed through the builder).
+    const controls: AssistSession["controls"] = attempt.reviewed
+      ? {
+          "open-scheme": {
+            label: "Compare with mark scheme",
+            run: () => {
+              const panel = document.getElementById(`pq-${position + 1}-ps`);
+              panel?.scrollIntoView({ block: "start" });
+              panel?.querySelector<HTMLElement>("h3, h4, [tabindex='-1']")?.focus({ preventScroll: true });
+            },
+          },
+          "try-again": {
+            label: "Try again",
+            run: () => {
+              mutate(id, (a) => retry(a));
+              setAssistFor({ id, part: null });
+            },
+          },
+        }
+      : {
+          "review-answer": {
+            label: q.marking === "auto" ? "Check answer" : "Review answer",
+            run: () => {
+              mutate(id, (a) => ({ ...a, reviewed: true, skipped: false }));
+              loadScheme(id);
+            },
+          },
+        };
+    return { ...built, controls };
+  };
+  const assistant = assistSession(assistId, assistFor && assistFor.id === assistId ? assistFor.part : null);
+  const askAbout = (id: string, action: "hint" | "guided" | "explain-mistake" | null, part: string | null = null) => {
+    setAssistFor({ id, part });
+    if (!part && action === null) return openAssistant();
+    const next = assistSession(id, part);
+    if (!next) return;
+    if (action) openAssistant(next.context.key, { action, text: ACTIONS[action].label });
+    else openAssistant();
+  };
+
   const questionProps = (id: string, position: number) => {
     const q = byId.get(id)!;
     const mapped = videoMap.get(id);
@@ -320,6 +385,15 @@ function Workspace({
           ? { video: mapped.video, chapterId: mapped.chapterId, href: videoTo, from: `${pathname}?session=${encodeURIComponent(session.id)}&q=${encodeURIComponent(id)}` }
           : null,
       hasNext: position < ids.length - 1,
+      assist: {
+        guided: GUIDED_QUESTION_IDS.includes(id),
+        feedbackParts: q.parts.filter((part) => hasFeedbackSamples(id, part.id)).map((part) => part.id),
+        onAsk: (action: "hint" | "guided" | "explain-mistake" | null) => askAbout(id, action),
+        onFeedback: (partId: string) => {
+          if (!schemes.has(id)) loadScheme(id);
+          askAbout(id, null, partId);
+        },
+      },
       onActivateInk: setActiveInk,
       onSetTool: (next: ToolSettings["tool"]) => setTool(next === "pen" || next === "eraser" || next === "highlighter" ? next : "none"),
       onAnswer: (partId: string, answer: { text?: string; choice?: string }) =>
@@ -412,6 +486,7 @@ function Workspace({
           </button>
         </div>
         <div className="lpw__theme">
+          <AssistantLauncher small label="Assistant" className="lpw__asst" />
           <ThemeToggle />
         </div>
       </header>
@@ -477,6 +552,7 @@ function Workspace({
           </div>
         </div>
       </div>
+      <AssistantHost session={assistant} />
     </div>
   );
 }

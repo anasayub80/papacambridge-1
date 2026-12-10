@@ -1,8 +1,13 @@
 import { AppProviders } from "@/components/providers";
 import { annotationStore } from "@/components/workspace/annotations/store";
 import { AssistantFallback, assistantMode, ASSISTANT_WIDTH } from "@/components/workspace/assistant/assistant-panel";
-import { PROMPTS, promptFor, sampleReply } from "@/components/workspace/assistant/assistant-samples";
-import { assistantStore, SLOW_REPLY_MS, type AssistantContext } from "@/components/workspace/assistant/assistant-store";
+import { assistantUi } from "@/components/workspace/assistant/assistant-session";
+import { assistantStore, SLOW_REPLY_MS, type Responder } from "@/components/workspace/assistant/assistant-store";
+import { studyContext } from "@/lib/assistant/context";
+import { respond } from "@/lib/assistant/samples/respond";
+import { suggestedActions } from "@/lib/assistant/suggest";
+import { DEMO_ACCOUNT_KEY, SAMPLE_STUDENT } from "@/lib/demo-state";
+import { LEARNER_FIXTURES_KEY } from "@/lib/learner-state";
 import { PaperWorkspace } from "@/components/workspace/paper-workspace";
 import { resetPageTone } from "@/components/workspace/page-tone";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -24,13 +29,23 @@ vi.mock("@/components/workspace/pdf-engine", () => ({
 }));
 
 const PAPER = "/boards/caie/igcse/mathematics-0580/past-papers/2025-mj-42";
-const CONTEXT: AssistantContext = {
-  key: "caie/igcse/mathematics-0580/2025-mj-42",
-  subject: "Mathematics 0580",
-  paper: "Paper 4 · Variant 2",
-  series: "May/June 2025",
-  doc: "Question paper",
-};
+const CONTEXT = studyContext({
+  kind: "paper",
+  mode: "reading",
+  title: "Mathematics 0580 · Paper 4 · Variant 2",
+  ref: { subjectKey: "caie/igcse/mathematics-0580", resource: { type: "paper", id: "2025-mj-42", version: null } },
+});
+const OFFERED = suggestedActions(CONTEXT);
+const MATERIAL = { kind: "paper" as const, subject: "Mathematics 0580", paper: "Paper 4 · Variant 2", mapped: [], solveHref: null };
+const reply = (request: Parameters<Responder>[0]) => respond(CONTEXT, MATERIAL, request, OFFERED);
+const answer: Responder = reply;
+const ask = (key: string, label: string) => assistantStore.send(key, { action: OFFERED.find((id) => label.includes(id.slice(6))) ?? "paper-approach", text: label }, answer);
+
+/** A signed-in synthetic student with a sample pass ("active", "expiring", "expired") or Free. */
+function signIn(access: "free" | "active" | "expiring" | "expired") {
+  window.sessionStorage.setItem(DEMO_ACCOUNT_KEY, JSON.stringify(SAMPLE_STUDENT));
+  window.sessionStorage.setItem(LEARNER_FIXTURES_KEY, JSON.stringify({ access }));
+}
 const realMatchMedia = window.matchMedia;
 
 function renderWorkspace() {
@@ -77,6 +92,8 @@ function emulatePhone() {
 beforeEach(() => {
   annotationStore.reset();
   assistantStore.resetAll();
+  assistantUi.reset();
+  window.sessionStorage.clear();
   resetPageTone();
   window.history.replaceState(null, "", PAPER);
 });
@@ -96,35 +113,45 @@ describe("assistant layout", () => {
     expect(assistantMode({ phone: false, bodyWidth: 768, indexWidth: 0, split: false })).toBe("overlay");
   });
 
-  it("keeps the panel width in step with the stylesheet, which uses tokens only", () => {
-    const css = readFileSync(
-      resolve(import.meta.dirname, "../app/boards/[board]/[qualification]/[subject]/past-papers/[item]/workspace.css"),
-      "utf8",
-    );
-    expect(css).toContain(`--asst-w: ${ASSISTANT_WIDTH}px;`);
-    const section = css.slice(css.indexOf("Study assistant (prototype"), css.indexOf("---------- Responsive"));
-    expect(section.length).toBeGreaterThan(100);
-    expect(section).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+  it("keeps the panel width in step with the stylesheets, which use tokens only", () => {
+    const reader = readFileSync(resolve(import.meta.dirname, "../app/boards/[board]/[qualification]/[subject]/past-papers/[item]/workspace.css"), "utf8");
+    const shared = readFileSync(resolve(import.meta.dirname, "../app/assistant.css"), "utf8");
+    expect(reader).toContain(`--asst-w: ${ASSISTANT_WIDTH}px;`);
+    expect(shared).toContain(`--asst-w: ${ASSISTANT_WIDTH}px;`);
+    expect(shared.length).toBeGreaterThan(1000);
+    expect(shared).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(shared).not.toMatch(/rgba?\(|hsla?\(/i);
   });
 });
 
-describe("assistant store and samples", () => {
-  it("keeps one conversation per paper and clears only the one reset", () => {
-    assistantStore.send(CONTEXT.key, "How should I approach this paper?", "approach", CONTEXT, sampleReply);
-    assistantStore.send("other/paper", "Hello", null, { ...CONTEXT, key: "other/paper" }, sampleReply);
+describe("assistant store", () => {
+  it("keeps one conversation per context and clears only the one reset", () => {
+    assistantStore.bindOwner("guest");
+    ask(CONTEXT.key, "How should I approach this paper?");
+    ask("other", "How should I approach this paper?");
     expect(assistantStore.get(CONTEXT.key).messages.map((m) => m.role)).toEqual(["student", "sample"]);
     assistantStore.reset(CONTEXT.key);
     expect(assistantStore.get(CONTEXT.key).messages).toHaveLength(0);
-    expect(assistantStore.get("other/paper").messages).toHaveLength(2);
+    expect(assistantStore.get("other").messages).toHaveLength(2);
+  });
+
+  it("drops every conversation, draft and feedback when the account changes or signs out", () => {
+    assistantStore.bindOwner("acct:one");
+    ask(CONTEXT.key, "How should I approach this paper?");
+    assistantStore.setDraft(CONTEXT.key, "half-typed");
+    assistantStore.bindOwner("acct:one");
+    expect(assistantStore.get(CONTEXT.key).messages).toHaveLength(2);
+    assistantStore.bindOwner("guest");
+    expect(assistantStore.get(CONTEXT.key)).toMatchObject({ messages: [], draft: "" });
   });
 
   it("ignores empty messages and does not send twice while a reply is pending", () => {
     vi.useFakeTimers();
-    assistantStore.send(CONTEXT.key, "   ", null, CONTEXT, sampleReply);
+    assistantStore.send(CONTEXT.key, { action: null, text: "   " }, answer);
     expect(assistantStore.get(CONTEXT.key).messages).toHaveLength(0);
-    assistantStore.setMode("slow");
-    assistantStore.send(CONTEXT.key, "First", null, CONTEXT, sampleReply);
-    assistantStore.send(CONTEXT.key, "Second", null, CONTEXT, sampleReply);
+    assistantStore.setPreview("slow");
+    assistantStore.send(CONTEXT.key, { action: null, text: "First" }, answer);
+    assistantStore.send(CONTEXT.key, { action: null, text: "Second" }, answer);
     expect(assistantStore.get(CONTEXT.key)).toMatchObject({ pending: { kind: "loading" } });
     expect(assistantStore.get(CONTEXT.key).messages).toHaveLength(1);
     vi.advanceTimersByTime(SLOW_REPLY_MS);
@@ -132,26 +159,42 @@ describe("assistant store and samples", () => {
     expect(assistantStore.get(CONTEXT.key).messages).toHaveLength(2);
   });
 
-  it("answers again on retry after a simulated failure", () => {
-    assistantStore.setMode("fail");
-    assistantStore.send(CONTEXT.key, "What does the mark scheme look for?", "marks", CONTEXT, sampleReply);
-    expect(assistantStore.get(CONTEXT.key)).toMatchObject({ pending: { kind: "error" } });
-    expect(assistantStore.get(CONTEXT.key).messages).toHaveLength(1);
-    assistantStore.retry(CONTEXT.key, "marks", CONTEXT, sampleReply);
-    expect(assistantStore.get(CONTEXT.key).pending).toBeNull();
-    expect(assistantStore.get(CONTEXT.key).messages.at(-1)?.text).toMatch(/mark scheme/);
+  it("stops a reply that is still coming: it never lands, and it can be asked again", () => {
+    vi.useFakeTimers();
+    assistantStore.setPreview("slow");
+    assistantStore.send(CONTEXT.key, { action: "paper-plan", text: "Make a revision plan from this paper" }, answer);
+    assistantStore.stop(CONTEXT.key);
+    vi.advanceTimersByTime(SLOW_REPLY_MS * 2);
+    const stopped = assistantStore.get(CONTEXT.key);
+    expect(stopped.pending).toBeNull();
+    expect(stopped.messages.map((m) => m.role)).toEqual(["student", "notice"]);
+    expect(stopped.messages[1]).toMatchObject({ tone: "cancelled" });
+    assistantStore.setPreview("normal");
+    assistantStore.retry(CONTEXT.key, answer);
+    expect(assistantStore.get(CONTEXT.key).messages.map((m) => m.role)).toEqual(["student", "sample"]);
   });
 
-  it("says plainly that free text cannot be answered, and only matches the suggested questions", () => {
-    expect(promptFor("  how should I approach THIS paper? ")).toBe("approach");
-    expect(promptFor("Check my answer")).toBeNull();
-    expect(sampleReply(CONTEXT, null).text).toMatch(/can.t read or answer your question/);
-    for (const prompt of PROMPTS) {
-      const reply = sampleReply(CONTEXT, prompt.id);
-      expect(reply.text.length).toBeGreaterThan(10);
+  it("answers again on retry after a simulated failure", () => {
+    assistantStore.setPreview("fail");
+    assistantStore.send(CONTEXT.key, { action: "paper-marks", text: "What does the mark scheme look for?" }, answer);
+    expect(assistantStore.get(CONTEXT.key)).toMatchObject({ pending: { kind: "error" } });
+    expect(assistantStore.get(CONTEXT.key).messages).toHaveLength(1);
+    assistantStore.retry(CONTEXT.key, answer);
+    expect(assistantStore.get(CONTEXT.key).pending).toBeNull();
+    expect(assistantStore.get(CONTEXT.key).messages.at(-1)).toMatchObject({ role: "sample", reply: { sampleId: "paper/marks" } });
+  });
+
+  it("says plainly that typed questions can't be answered, unless they match a suggestion", () => {
+    expect(reply({ action: null, text: "Check my answer to 3(b)" })).toMatchObject({ kind: "unsupported", suggestions: OFFERED });
+    expect(reply({ action: null, text: "  how should I approach THIS paper " })).toMatchObject({ kind: "reply", reply: { sampleId: "paper/approach" } });
+    for (const id of ["paper-approach", "paper-marks", "paper-plan"] as const) {
+      const result = reply({ action: id, text: id });
+      expect(result.kind).toBe("reply");
       // General study advice: never a mark, grade or answer to a real question.
-      expect(`${reply.text} ${(reply.steps ?? []).join(" ")}`).not.toMatch(/\b(grade [A-U9]|you scored|the answer is|\d+ marks? out of)\b/i);
+      expect(JSON.stringify(result)).not.toMatch(/\b(grade [A-U9]|you scored|the answer is|\d+ marks? out of)\b/i);
     }
+    // Not mapped: says so, never guesses the paper's topics.
+    expect(reply({ action: "paper-topics", text: "What topics?" })).toMatchObject({ kind: "no-context" });
   });
 
   it("shows a retry when the conversation's code fails to load", () => {
@@ -173,7 +216,34 @@ describe("study assistant in the reader", () => {
     expect(window.location.search).toBe("");
   });
 
+  it("shows guests what it is and one way on, without a working composer", async () => {
+    renderWorkspace();
+    fireEvent.click(headerButton());
+    const panel = await screen.findByRole("complementary", { name: "Study assistant" });
+    expect(await within(panel).findByText("The study assistant is part of Pro")).toBeInTheDocument();
+    expect(within(panel).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", expect.stringContaining("/sign-in"));
+    expect(within(panel).getByRole("link", { name: "Explore Pro" })).toHaveAttribute("href", `/pro?from=${encodeURIComponent(PAPER)}`);
+    expect(within(panel).getByRole("textbox", { name: "Message to the study assistant" })).toBeDisabled();
+    expect(within(panel).queryByRole("button", { name: "How should I approach this paper?" })).toBeNull();
+  });
+
+  it("tells a student whose pass ended, and a Free student, without offering replies", async () => {
+    signIn("expired");
+    const { unmount } = renderWorkspace();
+    fireEvent.click(headerButton());
+    let panel = await screen.findByRole("complementary", { name: "Study assistant" });
+    expect(await within(panel).findByText("Your sample Pro pass has ended")).toBeInTheDocument();
+    unmount();
+    signIn("free");
+    renderWorkspace();
+    fireEvent.click(headerButton());
+    panel = await screen.findByRole("complementary", { name: "Study assistant" });
+    expect(await within(panel).findByText("The study assistant is part of Pro")).toBeInTheDocument();
+    expect(within(panel).queryByRole("link", { name: "Sign in" })).toBeNull();
+  });
+
   it("opens beside the paper with its context, keeps the panes mounted and focuses the composer", async () => {
+    signIn("active");
     const { container } = renderWorkspace();
     const pane = screen.getByRole("region", { name: "Question paper" });
     const panel = await openPanel();
@@ -181,23 +251,26 @@ describe("study assistant in the reader", () => {
     expect(headerButton()).toHaveAttribute("aria-expanded", "true");
     expect(headerButton()).toHaveAttribute("aria-controls", panel.id);
     expect(within(panel).getByText("Prototype")).toBeInTheDocument();
-    expect(panel).toHaveTextContent("Mathematics 0580 · Paper 4 · Variant 2 · May/June 2025");
-    expect(panel).toHaveTextContent("Reading the question paper");
+    expect(panel).toHaveTextContent("Past paper");
+    expect(panel).toHaveTextContent("Mathematics 0580");
+    expect(panel).toHaveTextContent("reading the question paper");
+    expect(panel).toHaveTextContent("The assistant doesn't read the PDF");
     await waitFor(() => expect(composer()).toHaveFocus());
-    // The document was not remounted: same pane element, and the page is not covered.
     expect(screen.getByRole("region", { name: "Question paper" })).toBe(pane);
     expect(container.querySelector(".ws")).toHaveAttribute("data-assistant", "dock");
   });
 
-  it("answers suggested questions with labelled sample replies and sends typed messages with Enter", async () => {
+  it("answers suggested actions with labelled sample replies and explains what it can't answer", async () => {
+    signIn("active");
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     renderWorkspace();
     const panel = await openPanel();
     fireEvent.click(within(panel).getByRole("button", { name: "How should I approach this paper?" }));
     const log = within(panel).getByRole("log", { name: "Conversation" });
     expect(log).toHaveTextContent("You: How should I approach this paper?");
-    expect(within(log).getByText("Sample reply")).toBeInTheDocument();
+    expect(await within(log).findByText("Sample reply")).toBeInTheDocument();
     expect(within(log).getByText("Written in advance, not AI")).toBeInTheDocument();
+    expect(log).toHaveTextContent("General study advice written in advance");
 
     const box = await waitFor(() => composer());
     fireEvent.change(box, { target: { value: "Line one" } });
@@ -206,11 +279,12 @@ describe("study assistant in the reader", () => {
     fireEvent.keyDown(box, { key: "Enter" });
     expect(log).toHaveTextContent("You: Line one");
     expect(box).toHaveValue("");
-    expect(within(log).getAllByText("Sample reply")).toHaveLength(2);
+    expect(await within(log).findByText(/can't read typed questions yet/)).toBeInTheDocument();
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("keeps the send button inert while empty, and starts a new conversation", async () => {
+    signIn("active");
     renderWorkspace();
     const panel = await openPanel();
     const send = within(panel).getByRole("button", { name: "Send message" });
@@ -219,37 +293,41 @@ describe("study assistant in the reader", () => {
     expect(within(panel).getByRole("log", { hidden: true })).not.toBeVisible();
     expect(within(panel).getByRole("button", { name: "New conversation" })).toHaveAttribute("aria-disabled", "true");
 
-    fireEvent.click(within(panel).getByRole("button", { name: "See a sample conversation" }));
-    expect(within(panel).getAllByText("Sample reply")).toHaveLength(2);
+    fireEvent.click(within(panel).getByRole("button", { name: "Make a revision plan from this paper" }));
+    expect(await within(panel).findByText("Sample reply")).toBeInTheDocument();
     fireEvent.click(within(panel).getByRole("button", { name: "New conversation" }));
     expect(within(panel).getByText("Ask about this paper")).toBeInTheDocument();
     expect(within(panel).queryByText("Sample reply")).toBeNull();
   });
 
-  it("shows loading and error states with a retry (dev-only preview states)", async () => {
+  it("shows loading with Stop, and an error with Retry (dev-only preview states)", async () => {
+    signIn("active");
     renderWorkspace();
     const panel = await openPanel();
-    act(() => assistantStore.setMode("slow"));
+    act(() => assistantStore.setPreview("slow"));
     fireEvent.click(within(panel).getByRole("button", { name: "Make a revision plan from this paper" }));
-    expect(within(panel).getByRole("status")).toHaveTextContent("Preparing a sample reply…");
+    expect(within(panel).getByText("Preparing a sample reply…")).toBeInTheDocument();
     expect(within(panel).getByRole("button", { name: "Send message" })).toHaveAttribute("aria-disabled", "true");
-    await waitFor(() => expect(within(panel).queryByRole("status")).toBeNull(), { timeout: SLOW_REPLY_MS + 1000 });
+    fireEvent.click(within(panel).getByRole("button", { name: "Stop" }));
+    expect(within(panel).getByText(/Stopped\. Nothing was sent anywhere/)).toBeInTheDocument();
 
-    act(() => assistantStore.setMode("fail"));
+    act(() => assistantStore.setPreview("fail"));
     fireEvent.change(composer(), { target: { value: "What does the mark scheme look for?" } });
     fireEvent.click(within(panel).getByRole("button", { name: "Send message" }));
     const alert = within(panel).getByRole("alert");
-    expect(alert).toHaveTextContent("Your message is kept");
+    expect(alert).toHaveTextContent("Your question is kept");
     fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
     expect(within(panel).queryByRole("alert")).toBeNull();
-    expect(within(panel).getAllByText("Sample reply")).toHaveLength(2);
+    expect(await within(panel).findByText("Sample reply")).toBeInTheDocument();
     expect(within(panel).getByRole("button", { name: /Preview states \(dev only\)/ })).toBeInTheDocument();
   });
 
   it("closes with Escape or the close button, returns focus to its button and keeps the conversation", async () => {
+    signIn("active");
     renderWorkspace();
     let panel = await openPanel();
     fireEvent.click(within(panel).getByRole("button", { name: "What does the mark scheme look for?" }));
+    await within(panel).findByText("Sample reply");
     fireEvent.keyDown(composer(), { key: "Escape" });
     expect(screen.queryByRole("complementary", { name: "Study assistant" })).toBeNull();
     expect(headerButton()).toHaveFocus();
@@ -263,26 +341,23 @@ describe("study assistant in the reader", () => {
   });
 
   it("leaves Ctrl/Cmd+F to the paper's find while the panel is beside it", async () => {
+    signIn("active");
     renderWorkspace();
     await openPanel();
-    // The reader takes the shortcut (its find opens once the document has loaded; see
-    // reader-keyboard.test.tsx) and the panel stays open.
     const notPrevented = fireEvent.keyDown(composer(), { key: "f", ctrlKey: true });
     expect(notPrevented).toBe(false);
     expect(screen.getByRole("complementary", { name: "Study assistant" })).toBeInTheDocument();
   });
 
-  it("explains the proposed Pro rule and links back to this paper", async () => {
+  it("explains the Pro rule from the More menu and links back to this paper", async () => {
+    signIn("active");
     renderWorkspace();
     const panel = await openPanel();
-    fireEvent.click(within(panel).getByRole("button", { name: "About the study assistant" }));
+    fireEvent.click(within(panel).getByRole("button", { name: "More assistant options" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "About the study assistant" }));
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByRole("link", { name: /See Pro sessions/ })).toHaveAttribute(
-      "href",
-      `/pro?from=${encodeURIComponent(PAPER)}#plans`,
-    );
-    expect(within(dialog).queryByRole("link", { name: /Try/ })).toBeNull();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Back to the paper" }));
+    expect(within(dialog).getByRole("link", { name: /See Pro sessions/ })).toHaveAttribute("href", `/pro?from=${encodeURIComponent(PAPER)}#plans`);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Back to studying" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(screen.getByRole("complementary", { name: "Study assistant" })).toBeInTheDocument();
   });
@@ -297,9 +372,7 @@ describe("study assistant in the reader", () => {
     const back = await within(dialog).findByRole("button", { name: "Back to paper" });
     await waitFor(() => expect(back).toHaveFocus());
     expect(within(dialog).queryByRole("button", { name: "Close study assistant" })).toBeNull();
-    // The page's own find is left alone while the paper is covered.
     expect(fireEvent.keyDown(window, { key: "f", ctrlKey: true })).toBe(true);
-    // The paper stays mounted underneath.
     expect(screen.getByRole("region", { name: "Question paper", hidden: true })).toBeInTheDocument();
     fireEvent.click(back);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

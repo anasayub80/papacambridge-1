@@ -137,7 +137,7 @@ Pro is a one-time exam-session pass that never auto-renews: each configured pack
 | 6 | Past papers + reader + split view + annotate | SME (weak) | **1A.3 built** | Add record score, completion, "Solve online" (MCQ), "Watch solution" (Pro) |
 | 7 | **Past-paper solving videos** | — (SME has topic videos only) | Video player (1A.5) | New, Pro (§4.3 B) |
 | 8 | **Notes and crash-course videos** | SME note videos | Courses + player (1A.5) | New surfaces, Pro (§4.3 C) |
-| 9 | **AI** study assistant, marking, hints | SME AI tools | Assistant panel mock (1A.6) | Pro (§4.3 D) |
+| 9 | **AI** study assistant, marking, hints | SME AI tools | Assistant panel mock (1A.6); contextual assistant, graded hints and sample answer feedback across notes, questions, MCQs, reader and videos, no AI (1B.7 prototype, approved 10 Dec 2026) | Pro (§4.3 D) |
 | 10 | Flashcards | SME flashcards | 1B.4 prototype (approved, on `main`) | New |
 | 11 | Mock exams (exam mode) | SME mocks | Not built | Later |
 | 12 | Custom test builder | SME target test | Not built | Later |

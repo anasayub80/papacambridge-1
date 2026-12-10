@@ -73,7 +73,7 @@ export const FEATURE_RULES: Readonly<Record<FeatureKey, ToolRule>> = {
   mistakes: { tier: "free", basis: "proposed", built: true },
   "custom-tests": { tier: "undecided", basis: "undecided", built: { phase: "1B.8" } },
   progress: { tier: "free", basis: "proposed", built: { phase: "1B.9" } },
-  "study-assistant": { tier: "pro", basis: "owner", built: { phase: "1B.7" }, note: "Prototype in the reader; no AI yet" },
+  "study-assistant": { tier: "pro", basis: "owner", built: true, note: "Prototype with sample replies; no AI yet" },
   "study-planner": { tier: "undecided", basis: "undecided", built: { phase: "1B.9" } },
   reader: { tier: "free", basis: "owner", built: true },
   annotations: { tier: "free", basis: "owner", built: true, note: "Kept in this tab; saving to an account is not decided" },
@@ -123,7 +123,7 @@ export const PRO_BENEFITS: readonly ProBenefit[] = [
     title: "AI study tools",
     summary: "Explanations, hints and answer checking beside what you're studying.",
     tools: ["study-assistant"],
-    open: "There is no AI yet: it needs reviewed safeguards, limits and a provider first.",
+    open: "The prototype answers with sample replies written in advance. Real AI needs reviewed safeguards, limits and a provider first.",
   },
   {
     id: "topical-questions",

@@ -11,12 +11,17 @@ import {
 } from "@/data/past-papers";
 import { subjectKey } from "@/data/learner";
 import { syllabusFor } from "@/data/syllabus";
+import { noteFor } from "@/data/learning/registry";
+import { mcqPaperFor } from "@/data/mcq/catalog";
+import { loadPaperContent } from "@/data/mcq/loaders";
 import { videosForPaper } from "@/data/video/catalog";
+import type { MappedQuestion } from "@/lib/assistant/samples/respond";
 import { topicSlugOf } from "@/lib/video/links";
 import { routes } from "@/lib/routes";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import "@/app/video.css";
+import "@/app/assistant.css";
 import "./workspace.css";
 
 type Props = PageProps<"/boards/[board]/[qualification]/[subject]/past-papers/[item]">;
@@ -76,6 +81,30 @@ export default async function PaperReaderPage({ params, searchParams }: Props) {
     if (topic) videoTopics[topic.id] = { name: topic.name, href: routes.learnTopic(found.board.slug, found.qualification.slug, found.subject.slug, topicSlugOf(topic.id)) };
   }
 
+  // The study assistant's question map (1B.7): prepared multiple-choice papers only, by topic tag.
+  const mcq = found.item.type === "paper" ? mcqPaperFor(found.subject, i) : null;
+  const mapped: MappedQuestion[] = [];
+  if (mcq) {
+    const content = await loadPaperContent(mcq.id);
+    const topics = syllabusFor(found.subject, key).topics;
+    const solveHref = routes.mcqPaper(found.board.slug, found.qualification.slug, found.subject.slug, mcq.paperSlug);
+    for (const question of content.questions) {
+      const topic = topics.find((entry) => entry.id === question.topic.topicId);
+      const sub = topic?.subtopics.find((entry) => entry.id === question.topic.subtopicId);
+      if (!topic) continue;
+      const section = noteFor(key, topic.id)?.sections.find((entry) => entry.subtopicId === question.topic.subtopicId);
+      const topicHref = routes.learnTopic(found.board.slug, found.qualification.slug, found.subject.slug, topicSlugOf(topic.id));
+      mapped.push({
+        number: question.number,
+        topic: topic.name,
+        subtopic: sub?.name ?? topic.name,
+        noteHref: noteFor(key, topic.id) ? `${topicHref}${section ? `#n-${section.id}` : ""}` : null,
+        solveHref,
+        video: videos.some((video) => video.question?.number === question.number || video.chapters.some((chapter) => chapter.question?.number === question.number)),
+      });
+    }
+  }
+
   return (
     <PaperWorkspace
       board={found.board.slug}
@@ -89,6 +118,7 @@ export default async function PaperReaderPage({ params, searchParams }: Props) {
       videos={videos}
       initialWatch={first(query.watch) ?? null}
       videoTopics={videoTopics}
+      mappedQuestions={mapped}
     />
   );
 }

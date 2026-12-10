@@ -3,7 +3,7 @@
 import { ModalDialog } from "@papacambridge/ui";
 import { ArrowLeft, RotateCcw, X } from "lucide-react";
 import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import type { AssistantContext } from "./assistant-store";
+import type { AssistSession } from "./assistant-session";
 
 /*
  * The study assistant's frame in the reader (Phase 1A.6C). Never opens by itself. Three modes:
@@ -49,17 +49,19 @@ interface ShellProps {
   variant: "panel" | "sheet";
   onClose: () => void;
   titleId: string;
+  /** The sheet's back button ("Back to paper"). */
+  backLabel?: string;
 }
 
 /** What shows while the conversation's code loads, or if it fails to. */
-export function AssistantFallback({ variant, onClose, titleId, error, onRetry }: ShellProps & { error?: boolean; onRetry?: () => void }) {
+export function AssistantFallback({ variant, onClose, titleId, backLabel = "Back to paper", error, onRetry }: ShellProps & { error?: boolean; onRetry?: () => void }) {
   return (
     <>
       <header className="asst__head">
         {variant === "sheet" ? (
           <button type="button" className="asst__back" data-asst-start onClick={onClose}>
             <ArrowLeft width={20} height={20} strokeWidth={2} aria-hidden="true" />
-            <span>Back to paper</span>
+            <span>{backLabel}</span>
           </button>
         ) : null}
         <div className="asst__title">
@@ -68,7 +70,7 @@ export function AssistantFallback({ variant, onClose, titleId, error, onRetry }:
         </div>
         {variant === "panel" ? (
           <div className="asst__actions">
-            <button type="button" className="ws-ibtn" data-asst-start aria-label="Close study assistant" title="Close" onClick={onClose}>
+            <button type="button" className="asst__ibtn" data-asst-start aria-label="Close study assistant" title="Close" onClick={onClose}>
               <X width={18} height={18} strokeWidth={2} aria-hidden="true" />
             </button>
           </div>
@@ -108,16 +110,21 @@ class LoadBoundary extends Component<{ fallback: (retry: () => void) => ReactNod
   }
 }
 
-function Conversation({ context, variant, onClose, titleId }: ShellProps & { context: AssistantContext }) {
+export function Conversation({
+  session,
+  variant,
+  onClose,
+  titleId,
+  wide,
+  onToggleWide,
+}: Omit<ShellProps, "backLabel"> & { session: AssistSession; wide?: boolean; onToggleWide?: () => void }) {
   // A failed chunk stays failed inside one lazy(): Retry makes a fresh one.
   const [Body, setBody] = useState(lazyBody);
+  const shell = { variant, onClose, titleId, backLabel: session.backLabel };
   return (
-    <LoadBoundary
-      onRetry={() => setBody(lazyBody)}
-      fallback={(retry) => <AssistantFallback variant={variant} onClose={onClose} titleId={titleId} error onRetry={retry} />}
-    >
-      <Suspense fallback={<AssistantFallback variant={variant} onClose={onClose} titleId={titleId} />}>
-        <Body context={context} variant={variant} onClose={onClose} titleId={titleId} />
+    <LoadBoundary onRetry={() => setBody(lazyBody)} fallback={(retry) => <AssistantFallback {...shell} error onRetry={retry} />}>
+      <Suspense fallback={<AssistantFallback {...shell} />}>
+        <Body session={session} variant={variant} onClose={onClose} titleId={titleId} wide={wide} onToggleWide={onToggleWide} />
       </Suspense>
     </LoadBoundary>
   );
@@ -127,16 +134,16 @@ export interface AssistantPanelProps {
   id: string;
   open: boolean;
   mode: AssistantMode;
-  context: AssistantContext;
+  session: AssistSession;
   /** Closes the panel; the workspace returns focus to the button that opened it. */
   onClose: () => void;
   /** The series index lies over the document (narrow screens): the panel is covered and inert. */
   covered: boolean;
 }
 
-export function AssistantPanel({ id, open, mode, context, onClose, covered }: AssistantPanelProps) {
+export function AssistantPanel({ id, open, mode, session, onClose, covered }: AssistantPanelProps) {
   const titleId = `${id}-title`;
-  if (mode === "sheet") return <AssistantSheet id={id} open={open} context={context} onClose={onClose} titleId={titleId} />;
+  if (mode === "sheet") return <AssistantSheet id={id} open={open} session={session} onClose={onClose} titleId={titleId} />;
   if (!open) return null;
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -152,7 +159,7 @@ export function AssistantPanel({ id, open, mode, context, onClose, covered }: As
 
   return (
     <aside id={id} className="asst" data-mode={mode} aria-labelledby={titleId} inert={covered} onKeyDown={onKeyDown}>
-      <Conversation context={context} variant="panel" onClose={onClose} titleId={titleId} />
+      <Conversation session={session} variant="panel" onClose={onClose} titleId={titleId} />
     </aside>
   );
 }
@@ -162,7 +169,7 @@ export function AssistantPanel({ id, open, mode, context, onClose, covered }: As
  * the same page and scroll position. The composer stays above the on-screen keyboard (Android
  * resizes the page itself; iOS is followed through the visual viewport).
  */
-function AssistantSheet({ id, open, context, onClose, titleId }: Omit<ShellProps, "variant"> & { id: string; open: boolean; context: AssistantContext }) {
+export function AssistantSheet({ id, open, session, onClose, titleId }: Omit<ShellProps, "variant" | "backLabel"> & { id: string; open: boolean; session: AssistSession }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const keyboard = useKeyboardInset(open);
 
@@ -182,14 +189,14 @@ function AssistantSheet({ id, open, context, onClose, titleId }: Omit<ShellProps
       initialFocus={() => rootRef.current?.querySelector<HTMLElement>("[data-asst-start]") ?? true}
     >
       <div ref={rootRef} id={id} className="asst asst--sheet" data-mode="sheet">
-        <Conversation context={context} variant="sheet" onClose={onClose} titleId={titleId} />
+        <Conversation session={session} variant="sheet" onClose={onClose} titleId={titleId} />
       </div>
     </ModalDialog>
   );
 }
 
 /** How much of the layout viewport the on-screen keyboard covers (0 where the page resizes). */
-function useKeyboardInset(active: boolean): number {
+export function useKeyboardInset(active: boolean): number {
   const [inset, setInset] = useState(0);
   useEffect(() => {
     const viewport = window.visualViewport;

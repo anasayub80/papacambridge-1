@@ -361,6 +361,8 @@ describe("MCQ workspace", () => {
     const first = await screen.findByRole("article", { name: /Question 1/ });
     expect(screen.queryByRole("button", { name: "Check answer" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Flash Reveal/ })).toBeNull();
+    // No study assistant during an exam (1B.7): no launcher, hints or explanations.
+    expect(screen.queryByRole("button", { name: /^Assistant$|Get a hint|Explain my mistake/ })).toBeNull();
     fireEvent.click(within(first).getByRole("radio", { name: new RegExp(`^${rightOption(questions[0]!)}:`) }));
     await waitFor(() => expect(screen.getByLabelText("1 of 3 answered")).toBeInTheDocument());
     expect(keySpy.calls).toBe(0);
@@ -382,9 +384,15 @@ describe("MCQ workspace", () => {
     const first = await screen.findByRole("article", { name: /Question 1/ });
     await waitFor(() => expect(keySpy.calls).toBeGreaterThan(0));
     expect(within(first).getByRole("button", { name: /Flash Reveal/ })).toBeInTheDocument();
+    // The study assistant (1B.7): a hint before the answer shows, an explanation after; never opens by itself.
+    expect(within(first).getByRole("button", { name: "Get a hint" })).toBeInTheDocument();
+    expect(within(first).queryByRole("button", { name: /Explain (my mistake|this answer)/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Assistant" })).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(within(first).getByRole("radio", { name: new RegExp(`^${rightOption(questions[0]!)}:`) }));
     fireEvent.click(within(first).getByRole("button", { name: "Check answer" }));
     expect(await within(first).findByText(/Correct/)).toBeInTheDocument();
+    expect(within(first).queryByRole("button", { name: "Get a hint" })).toBeNull();
+    expect(within(first).getByRole("button", { name: "Explain this answer" })).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/\b(Upgrade|Go Pro|Sign up|Register)\b/);
   });
 

@@ -78,7 +78,11 @@ import {
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useEffectEvent, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { AssistantHost, AssistantLauncher, openAssistant } from "@/components/workspace/assistant/assistant-host";
+import { assistantUi, useAssistantUi } from "@/components/workspace/assistant/assistant-session";
+import { ACTIONS } from "@/lib/assistant/reply";
+import { mcqAssistantSession } from "./solver-assistant";
 import { Calculator } from "./calculator";
 import { ShortcutsDialog, SubmitDialog, TimeUpDialog, type SubmitSummary } from "./dialogs";
 import { AnswerSheet, Navigator, questionState } from "./panels";
@@ -662,7 +666,11 @@ function Solver({ ctx, attempt, initialQuestion, from, owner }: { ctx: SolverCon
   const openPanel = useCallback(
     (which: McqPanel) => {
       if (which === "document" && phone) setDocSheet(true);
-      else if (wide) setMcqPrefs({ panel: which });
+      else if (wide) {
+        // One right-hand column: a side panel replaces the study assistant.
+        assistantUi.close();
+        setMcqPrefs({ panel: which });
+      }
       else setSideDrawer(which);
     },
     [phone, wide, setDocSheet, setSideDrawer],
@@ -864,6 +872,58 @@ function Solver({ ctx, attempt, initialQuestion, from, owner }: { ctx: SolverCon
   const subtitle = [modeLabel(attempt.mode), meta ? `${meta.subjectName} ${meta.code}` : `${sourceLabel(attempt.source)} · ${ctx.subjectLabel}`].join(" · ");
 
   const linksById = useMemo(() => new Map((questions ?? []).map((question) => [question.id, linksFor(question)])), [questions, linksFor]);
+
+  /* ---------- Study assistant (1B.7) ---------- */
+
+  // Never during an exam in progress: no session, so no launcher, entry points or panel.
+  const examLive = attempt.mode === "exam" && !review;
+  const assistUi = useAssistantUi();
+  const [assistQ, setAssistQ] = useState<string | null>(null);
+  const assistSessionFor = (questionId: string | null) => {
+    if (examLive || !questions || !questionId) return null;
+    const index = questions.findIndex((entry) => entry.id === questionId);
+    const question = questions[index];
+    if (!question) return null;
+    const links = linksById.get(question.id)!;
+    const check = attempt.checked[question.id];
+    const chosen = attempt.answers[question.id] ?? null;
+    const answerShown = review || attempt.revealed.includes(question.id) || Boolean(practice && check?.lastCorrect && chosen === check.last);
+    const built = mcqAssistantSession({
+      subjectKey: ctx.subjectKey,
+      question,
+      number: index + 1,
+      setLabel: identifier,
+      resourceId: attempt.paperId ?? attempt.id,
+      answerShown,
+      key: keysAllowed ? (keys?.get(question.id) ?? null) : null,
+      chosen,
+      topicTitle: links.topicName ?? "this topic",
+      links: { note: links.notesHref ?? undefined, questions: links.practiseHref ?? undefined, flashcards: links.flashcardsHref ?? undefined },
+      video: links.video ? { title: links.video.video.title, href: links.video.href } : null,
+    });
+    if (!practice || answerShown) return built;
+    // "Go to Flash Reveal": focus moves to the question's button; the student decides, the assistant never reveals.
+    const findReveal = () => {
+      go(index, { focus: false });
+      requestAnimationFrame(() => document.querySelector<HTMLElement>(`#q-${index + 1} .mq-reveal`)?.focus());
+    };
+    return { ...built, controls: { "reveal-answer": { label: "Go to Flash Reveal (no mark)", run: findReveal } } };
+  };
+  const assistant = assistSessionFor(assistQ && attempt.questionIds.includes(assistQ) ? assistQ : currentId);
+  const canAssist = !examLive && Boolean(questions);
+  // The assistant and a side panel share the right-hand side: one at a time.
+  const assistShown = canAssist && assistUi.open;
+  // Cards are memoised, so they get one stable handler that reads the latest builder.
+  const assistFor = useRef(assistSessionFor);
+  useLayoutEffect(() => {
+    assistFor.current = assistSessionFor;
+  });
+  const onAssist = useCallback((questionId: string, action: "hint" | "explain-mistake") => {
+    setAssistQ(questionId);
+    // The assistant takes the right-hand side: a side panel steps aside while it is open.
+    const next = assistFor.current(questionId);
+    if (next) openAssistant(next.context.key, { action, text: ACTIONS[action].label });
+  }, []);
   // Props shared by every card; each card's own slice of the attempt is compared in QuestionCard.
   const shared = {
     total,
@@ -888,6 +948,7 @@ function Solver({ ctx, attempt, initialQuestion, from, owner }: { ctx: SolverCon
     onNote,
     onRough: toggleRough,
     onShowInPaper,
+    onAssist: examLive ? null : onAssist,
   };
   const card = (question: McqQuestion, index: number, withStimulus: boolean) => (
     <QuestionCard
@@ -1229,15 +1290,21 @@ function Solver({ ctx, attempt, initialQuestion, from, owner }: { ctx: SolverCon
               <button
                 type="button"
                 className="ws-ibtn ws-ibtn--line"
-                aria-pressed={Boolean(panel)}
+                aria-pressed={Boolean(panel) && !assistShown}
                 aria-label={panel ? "Hide the side panel" : "Show the side panel"}
                 title={panel ? "Hide side panel" : "Show side panel"}
-                onClick={() => setMcqPrefs({ panel: prefs.panel ? null : "sheet" })}
+                onClick={() => {
+                  if (assistShown) {
+                    assistantUi.close();
+                    setMcqPrefs({ panel: prefs.panel ?? "sheet" });
+                  } else setMcqPrefs({ panel: prefs.panel ? null : "sheet" });
+                }}
               >
                 {panel ? <PanelRightClose width={18} height={18} strokeWidth={2} aria-hidden="true" /> : <PanelRightOpen width={18} height={18} strokeWidth={2} aria-hidden="true" />}
               </button>
             </>
           ) : null}
+          {canAssist ? <AssistantLauncher small label="Assistant" className="mqw-asst" /> : null}
           {moreMenu}
           {review ? (
             <Link href={resultsHref} className="btn btn--sm btn--primary mqw-submit">
@@ -1297,7 +1364,7 @@ function Solver({ ctx, attempt, initialQuestion, from, owner }: { ctx: SolverCon
           {body}
           <p className="mqw-foot">{saveStatusText(saveStatus)} · Original sample questions, not a real paper</p>
         </main>
-        {wide && panel ? (
+        {wide && panel && !assistShown ? (
           <aside className="mqw-side" style={{ width: expanded ? undefined : prefs.panelWidth }} aria-label="Side panel">
             <div
               className="mqw-resize"
@@ -1396,6 +1463,7 @@ function Solver({ ctx, attempt, initialQuestion, from, owner }: { ctx: SolverCon
         onRetry={() => void submit("time")}
       />
       <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+      <AssistantHost session={assistant} />
 
       <div className="sr-only" aria-live="polite">
         {announcement.assertive ? "" : <span key={announcement.n}>{announcement.text}</span>}

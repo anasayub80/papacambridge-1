@@ -4,6 +4,7 @@ import "../content.css";
 import "./learn.css";
 import "./learning.css";
 import "../video.css";
+import "../assistant.css";
 
 export const metadata: Metadata = {
   title: { default: "My learning", template: "%s · My learning · PapaCambridge" },

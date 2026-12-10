@@ -56,6 +56,9 @@ import {
   type Ref,
 } from "react";
 import { useCourseProgress } from "./progress-store";
+import { AssistantHost, AssistantLauncher } from "@/components/workspace/assistant/assistant-host";
+import { assistantUi, useAssistantUi } from "@/components/workspace/assistant/assistant-session";
+import { chapterAt, videoSession } from "@/components/workspace/assistant/video-session";
 
 /** The player loads only when a lesson is played: the page itself ships no player code. */
 const loadPlayer = () => import("@/components/video/video-player");
@@ -291,7 +294,10 @@ export function CoursePlayer({
   const doneCount = entries.filter((entry) => done.has(entry.lesson.id)).length;
   const isDone = done.has(lesson.id);
   const mounted = armed?.id === lesson.id;
-  const sideShown = isWide && sideOpen;
+  // One right-hand column: the course content steps aside while the study assistant is open (1B.7E).
+  const assistUi = useAssistantUi();
+  const assistOpen = assistUi.open && Boolean(videos[lesson.id]);
+  const sideShown = isWide && sideOpen && !assistOpen;
   const activeTab: TabId = tab === "content" && sideShown ? "overview" : tab;
   const notes = progress.notes[lesson.id] ?? [];
   const savedAt = progress.positions[lesson.id] ?? 0;
@@ -377,6 +383,28 @@ export function CoursePlayer({
   })();
 
   const links = lessonLinks(course, lesson, has, lessonVideo);
+
+  // The study assistant (1B.7E): lessons with a mapped video, about the chapter playing. It is a
+  // Pro tool: buying this course doesn't include it (the assistant shows that, not this page).
+  const topicSlug = lessonVideo?.topic ? topicSlugOf(lessonVideo.topic.topicId) : null;
+  const assistant = lessonVideo
+    ? videoSession({
+        kind: "course-lesson",
+        video: lessonVideo,
+        title: lesson.title,
+        detail: `${course.title} · lesson ${current.number}`,
+        chapter: chapterAt(lessonVideo, clip ? (mounted ? time : resumeAt) : 0),
+        links: topicSlug
+          ? {
+              note: routes.learnTopic(course.board.slug, course.qualification.slug, course.subject.slug, topicSlug, { view: "notes" }),
+              questions: lessonVideo.related.questions?.length ? routes.learnPractice(course.board.slug, course.qualification.slug, course.subject.slug, topicSlug, { from: routes.coursePlayer(course.slug, lesson.id) }) : undefined,
+            }
+          : {},
+        questionHref: (id) => (topicSlug ? routes.learnPractice(course.board.slug, course.qualification.slug, course.subject.slug, topicSlug, { q: id, from: routes.coursePlayer(course.slug, lesson.id) }) : null),
+        lesson: { course: course.slug, lesson: lesson.id },
+        backLabel: "Back to the lesson",
+      })
+    : null;
   const { board, qualification, subject } = course;
   const noteAt = clip ? (mounted ? time : resumeAt) : null;
 
@@ -398,7 +426,7 @@ export function CoursePlayer({
   );
 
   return (
-    <div className="cpl" data-side={sideOpen ? "open" : "closed"}>
+    <div className="cpl" data-side={sideOpen && !assistOpen ? "open" : "closed"}>
       <header className="cpl-head">
         <Link className="cpl-back" href={routes.course(course.slug)}>
           <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
@@ -434,17 +462,23 @@ export function CoursePlayer({
         <button
           type="button"
           className="cpl-hbtn cpl-side-toggle"
-          aria-expanded={sideOpen}
+          aria-expanded={sideOpen && !assistOpen}
           aria-controls="cpl-side"
-          onClick={() => setSideOpen((was) => !was)}
+          onClick={() => {
+            if (assistOpen) {
+              assistantUi.close();
+              setSideOpen(true);
+            } else setSideOpen((was) => !was);
+          }}
         >
-          {sideOpen ? (
+          {sideOpen && !assistOpen ? (
             <PanelRightClose width={18} height={18} strokeWidth={2} aria-hidden="true" />
           ) : (
             <PanelRightOpen width={18} height={18} strokeWidth={2} aria-hidden="true" />
           )}
           <span>Course content</span>
         </button>
+        {assistant ? <AssistantLauncher small label="Assistant" className="cpl-asst" /> : null}
         <Menu
           trigger={
             <button type="button" className="cpl-ibtn" aria-label="More options">
@@ -602,7 +636,7 @@ export function CoursePlayer({
           />
         </div>
 
-        <aside className="cpl-side" id="cpl-side" aria-labelledby="cpl-side-h" hidden={!sideOpen}>
+        <aside className="cpl-side" id="cpl-side" aria-labelledby="cpl-side-h" hidden={!sideOpen || assistOpen}>
           <div className="cpl-side__head">
             <h2 id="cpl-side-h" className="cpl-side__h">
               Course content
@@ -641,6 +675,7 @@ export function CoursePlayer({
           </button>
         </div>
       </ModalDialog>
+      <AssistantHost session={assistant} />
     </div>
   );
 }

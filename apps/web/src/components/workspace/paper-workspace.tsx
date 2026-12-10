@@ -66,7 +66,10 @@ import type { ToolSettings } from "./annotations/annotation-layer";
 import { AnnotationToolbar } from "./annotations/annotation-toolbar";
 import { annotationStore, useAnnotations } from "./annotations/store";
 import { ASSISTANT_WIDTH, AssistantPanel, assistantMode, loadAssistantBody, type AssistantMode } from "./assistant/assistant-panel";
-import type { AssistantContext } from "./assistant/assistant-store";
+import type { AssistSession } from "./assistant/assistant-session";
+import { studyContext } from "@/lib/assistant/context";
+import { suggestedActions } from "@/lib/assistant/suggest";
+import type { MappedQuestion } from "@/lib/assistant/samples/respond";
 import { setPageTone, usePageTone, type PageTone } from "./page-tone";
 import { PaperIndex } from "./paper-index";
 import { clampSplit, SplitDivider } from "./split-divider";
@@ -95,6 +98,8 @@ export interface PaperWorkspaceProps {
   initialWatch?: string | null;
   /** Names and learner links of the videos' topics. */
   videoTopics?: Readonly<Record<string, { readonly name: string; readonly href: string }>>;
+  /** The paper's questions mapped to topics, for the study assistant (prepared MCQ papers only, 1B.7). */
+  mappedQuestions?: readonly MappedQuestion[];
 }
 
 const THEME_OPTIONS: ReadonlyArray<{ value: ThemePreference; label: string }> = [
@@ -129,6 +134,7 @@ function useMediaQuery(query: string): boolean {
 const noopSubscribe = () => () => {};
 const NO_VIDEOS: readonly VideoResource[] = [];
 const NO_TOPICS: Readonly<Record<string, { readonly name: string; readonly href: string }>> = {};
+const NO_MAPPED: readonly MappedQuestion[] = [];
 
 /** Wide screens: the reader's last open/closed choice for the index, kept across papers in this
  *  visit (memory only; a reload starts open). Narrow screens always start with it closed. */
@@ -198,6 +204,7 @@ function Workspace({
   videos = NO_VIDEOS,
   initialWatch = null,
   videoTopics = NO_TOPICS,
+  mappedQuestions = NO_MAPPED,
   collection,
   item,
 }: PaperWorkspaceProps & { collection: PastPaperCollection; item: PastPaperItem }) {
@@ -241,6 +248,7 @@ function Workspace({
   const assistantTriggerRef = useRef<HTMLButtonElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const [assistQuestion, setAssistQuestion] = useState<string | null>(null);
   const [dockFits, setDockFits] = useState(true);
   // Solution videos (1B.6): the assistant's place, one panel at a time; closed unless a link asks.
   const solutionId = useId();
@@ -456,12 +464,54 @@ function Workspace({
       ? routes.mcqPaper(board, qualificationSlug, subjectSlug, item.paper.slug)
       : null;
 
-  const assistantContext: AssistantContext = {
-    key: `${board}/${qualificationSlug}/${subjectSlug}/${itemSlug}`,
-    subject: `${subject.name}${code}`,
-    paper: item.type === "paper" ? paperHeading(collection, item.paper) : rules.docs[item.doc.kind].label,
-    series: seriesLabel(item.group),
-    doc: activeDoc.label,
+  const paperName = item.type === "paper" ? paperHeading(collection, item.paper) : rules.docs[item.doc.kind].label;
+  const assistantContext = studyContext({
+    kind: "paper",
+    mode: "reading",
+    title: `${subject.name}${code} · ${paperName}`,
+    detail: `${seriesLabel(item.group)} · reading the ${activeDoc.label.toLowerCase()}`,
+    limitation: mappedQuestions.length
+      ? "The assistant doesn't read the PDF. It can say which topic each question covers and where to practise it."
+      : "The assistant doesn't read the PDF, and this paper's questions aren't mapped to topics. It can give general study advice.",
+    ref: {
+      subjectKey: `${board}/${qualificationSlug}/${subjectSlug}`,
+      resource: { type: "paper", id: itemSlug, version: null },
+      document: activeDoc.kind,
+    },
+  });
+  const assistantSession: AssistSession = {
+    context: assistantContext,
+    material: { kind: "paper", subject: `${subject.name}${code}`, paper: paperName, mapped: mappedQuestions, solveHref },
+    offered: [...suggestedActions(assistantContext), ...(mappedQuestions.length ? (["paper-question"] as const) : []), ...(videos.length ? (["paper-watch"] as const) : [])],
+    backLabel: "Back to paper",
+    subject: "this paper",
+    ...(mappedQuestions.length
+      ? {
+          picker: {
+            param: "question" as const,
+            label: "Question",
+            options: mappedQuestions.map((entry) => ({ value: String(entry.number), label: `Question ${entry.number}` })),
+            value: assistQuestion,
+            onChange: setAssistQuestion,
+          },
+        }
+      : {}),
+    ...(videos.length
+      ? {
+          controls: {
+            "open-solution": {
+              label: "Watch the solution",
+              run: () => {
+                setAssistantOpen(false);
+                setSolutionPick(pickFromWatch(videos, assistQuestion ? `q${assistQuestion}` : null));
+                setSolutionFocus(true);
+                setSolutionUsed(true);
+                setSolutionOpen(true);
+              },
+            },
+          },
+        }
+      : {}),
   };
 
   // Offer only documents that exist (plus a missing one opened from a link, so the switch shows it).
@@ -796,7 +846,7 @@ function Workspace({
           id={assistantId}
           open={assistantOpen}
           mode={assistantLayout}
-          context={assistantContext}
+          session={assistantSession}
           onClose={closeAssistant}
           covered={overlay}
         />

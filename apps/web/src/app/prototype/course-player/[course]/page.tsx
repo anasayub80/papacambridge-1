@@ -7,6 +7,7 @@ import type { VideoResource } from "@/data/video/model";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import "@/app/video.css";
+import "@/app/assistant.css";
 import "./player.css";
 
 type Props = PageProps<"/prototype/course-player/[course]">;

@@ -9,7 +9,7 @@ import { noteRecords, useOwnedRecords } from "@/lib/learning/records";
 import { toggleSavedLearning, useSavedIds } from "@/lib/learning/saved";
 import { useMcqOwner } from "@/lib/mcq/attempt-store";
 import { useHydrated } from "@/lib/tab-store";
-import { Bookmark, BookmarkCheck, Check, CircleCheck, CirclePlay, CornerDownRight, Layers, ListChecks, Search, X } from "lucide-react";
+import { Bookmark, BookmarkCheck, Check, CircleCheck, CirclePlay, CornerDownRight, Layers, ListChecks, MessagesSquare, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -54,6 +54,8 @@ export interface NoteReaderProps {
   readonly cardsBySubtopic: Readonly<Record<string, number>>;
   /** For saving the note to My Library. */
   readonly saveContext: { readonly boardCode: string; readonly context: string };
+  /** The study assistant (1B.7): opens it about one section. Absent where the page has no assistant. */
+  readonly onAsk?: (sectionId: string) => void;
 }
 
 interface SearchHit {
@@ -103,7 +105,7 @@ function jumpTo(id: string) {
   document.getElementById(`${anchor}-h`)?.focus({ preventScroll: true });
 }
 
-export function NoteReader({ note, topicNumber, topicName, subtopics, sub, links, cardsBySubtopic, saveContext }: NoteReaderProps) {
+export function NoteReader({ note, topicNumber, topicName, subtopics, sub, links, cardsBySubtopic, saveContext, onAsk }: NoteReaderProps) {
   const { owner } = useMcqOwner();
   const hydrated = useHydrated();
   const prefs = useStudyPrefs();
@@ -404,6 +406,12 @@ export function NoteReader({ note, topicNumber, topicName, subtopics, sub, links
                         <CirclePlay width={16} height={16} strokeWidth={2} aria-hidden="true" />
                         Watch this part<span className="sr-only">: {section.title}</span>
                       </Link>
+                    ) : null}
+                    {onAsk ? (
+                      <button type="button" className="lnr__go" onClick={() => onAsk(section.id)}>
+                        <MessagesSquare width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                        Ask about this section<span className="sr-only">: {section.title}</span>
+                      </button>
                     ) : null}
                   </div>
                 );

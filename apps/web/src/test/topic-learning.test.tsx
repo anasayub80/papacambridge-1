@@ -340,8 +340,13 @@ describe("topical practice screen", () => {
     const field = await screen.findByRole("textbox", { name: "Your answer to question 1" });
     fireEvent.change(field, { target: { value: "Far apart, moving randomly at high speed" } });
     fireEvent.blur(field);
+    // The study assistant (1B.7): hints before review, never marks.
+    expect(screen.getByRole("button", { name: "Step-by-step hints" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Explain my mistake" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Review answer" }));
     const scheme = await screen.findByRole("tabpanel", { name: "Mark scheme" });
+    expect(within(scheme).getByRole("button", { name: "Explain my mistake" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Step-by-step hints" })).toBeNull();
     // The answer stays as written, read-only, beside the scheme.
     expect(screen.getByRole("textbox", { name: "Your answer to question 1" })).toHaveValue("Far apart, moving randomly at high speed");
     expect(screen.getByRole("textbox", { name: "Your answer to question 1" })).toHaveAttribute("readonly");
@@ -367,8 +372,13 @@ describe("topical practice screen", () => {
     expect(screen.queryByRole("button", { name: /Watch solution/ })).toBeNull();
     fireEvent.change(field, { target: { value: "15 000 J" } });
     fireEvent.blur(field);
+    // The study assistant (1B.7): hints before review, never marks.
+    expect(screen.getByRole("button", { name: "Step-by-step hints" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Explain my mistake" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Review answer" }));
     const scheme = await screen.findByRole("tabpanel", { name: "Mark scheme" });
+    expect(within(scheme).getByRole("button", { name: "Explain my mistake" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Step-by-step hints" })).toBeNull();
     expect(await within(scheme).findByRole("button", { name: /^Watch solution/ })).toBeInTheDocument();
     expect(document.querySelector("video")).toBeNull();
   });

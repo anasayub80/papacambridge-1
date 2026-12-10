@@ -195,7 +195,7 @@
   .mqll { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-2); font-size: 14px; line-height: 20px; }
   .mqll__link { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--accent-text); }
   .mqll__link:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .mqll__planned { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 32px; color: var(--muted); }
+  button.mqll__link { font-weight: 500; cursor: pointer; }
 
   /* ---------- Rough work ---------- */
   .mqrw { margin-top: 10px; }

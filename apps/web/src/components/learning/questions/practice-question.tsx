@@ -7,7 +7,7 @@ import type { ToolSettings } from "@/components/workspace/annotations/annotation
 import { annotationStore, useAnnotations } from "@/components/workspace/annotations/store";
 import { DIFFICULTY_LABELS, QUESTION_KIND_LABELS, type QuestionPart, type QuestionScheme, type QuestionStimulus, type TopicQuestion } from "@/data/learning/model";
 import type { PartAnswer, QuestionAttempt } from "@/lib/learning/records";
-import { Bookmark, BookmarkCheck, Eraser, ExternalLink, Flag, Lightbulb, NotebookText, PenLine, Redo2, SkipForward, Trash2, Undo2 } from "lucide-react";
+import { Bookmark, BookmarkCheck, Eraser, ExternalLink, Flag, Lightbulb, MessagesSquare, NotebookText, PenLine, Redo2, SkipForward, Trash2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { ContentBlocks } from "../content/blocks";
@@ -23,7 +23,17 @@ import { MarkPanel } from "./mark-panel";
 
 export const inkKey = (session: string, question: string, part: string) => `topicq/${session}/${question}/${part}`;
 
-export const PLANNED_HELP = ["Step-by-step help", "Ask about this question", "AI marking", "Improve my answer"] as const;
+/** The study assistant's entry points for this question (1B.7); absent where the page has none. */
+export interface QuestionAssist {
+  /** Prewritten guided steps exist for this question. */
+  readonly guided: boolean;
+  /** Written parts with sample answer feedback (ids). */
+  readonly feedbackParts: readonly string[];
+  /** Opens the assistant about this question, optionally running one action. */
+  readonly onAsk: (action: "hint" | "guided" | "explain-mistake" | null) => void;
+  /** Opens answer feedback for one written part. */
+  readonly onFeedback: (partId: string) => void;
+}
 
 export interface PracticeQuestionProps {
   readonly sessionId: string;
@@ -40,6 +50,7 @@ export interface PracticeQuestionProps {
   /** The question's solution video (1B.6), offered once the answer has been reviewed. */
   readonly watch?: QuestionWatch | null;
   readonly hasNext: boolean;
+  readonly assist?: QuestionAssist | null;
   readonly onActivateInk: (key: string) => void;
   readonly onSetTool: (tool: ToolSettings["tool"]) => void;
   readonly onAnswer: (partId: string, answer: PartAnswer) => void;
@@ -137,6 +148,56 @@ function PartView({
       ) : (
         <AnswerField part={part} value={answer?.text ?? ""} readOnly={reviewed} label={`Your answer to ${label.toLowerCase()}`} onCommit={(text) => props.onAnswer(part.id, { text })} />
       )}
+    </div>
+  );
+}
+
+/** The study assistant's entry points: hints and guided steps while answering; mistakes and feedback after review. */
+function AssistRow({ assist, question, reviewed }: { assist: QuestionAssist; question: TopicQuestion; reviewed: boolean }) {
+  const parts = question.parts.filter((part) => assist.feedbackParts.includes(part.id));
+  return (
+    <div className="lpq__assist">
+      <p className="lpq__assist-h">
+        Study assistant <span className="tag tag--amber">Prototype</span>
+      </p>
+      <div className="lpq__help-row">
+        {!reviewed ? (
+          <>
+            <button type="button" className="mq-textbtn" onClick={() => assist.onAsk("hint")}>
+              <MessagesSquare width={16} height={16} strokeWidth={2} aria-hidden="true" />
+              Step-by-step hints
+            </button>
+            {assist.guided ? (
+              <button type="button" className="mq-textbtn" onClick={() => assist.onAsk("guided")}>
+                <MessagesSquare width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                Work through it with me
+              </button>
+            ) : null}
+            <button type="button" className="mq-textbtn" onClick={() => assist.onAsk(null)}>
+              <MessagesSquare width={16} height={16} strokeWidth={2} aria-hidden="true" />
+              Ask about this question
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" className="mq-textbtn" onClick={() => assist.onAsk("explain-mistake")}>
+              <MessagesSquare width={16} height={16} strokeWidth={2} aria-hidden="true" />
+              Explain my mistake
+            </button>
+            {parts.map((part) => (
+              <button key={part.id} type="button" className="mq-textbtn" onClick={() => assist.onFeedback(part.id)}>
+                <MessagesSquare width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                {parts.length > 1 || question.parts.length > 1 ? `Get feedback on part ${part.label}` : "Get feedback on my answer"}
+              </button>
+            ))}
+          </>
+        )}
+      </div>
+      <p className="lpq__planned-note">
+        {reviewed && parts.length
+          ? "Pro · sample feedback written in advance, not AI. It never changes the marks you give yourself."
+          : "Pro · sample replies written in advance, not AI. Nothing is sent anywhere."}
+      </p>
     </div>
   );
 }
@@ -316,14 +377,7 @@ export function PracticeQuestion(props: PracticeQuestionProps) {
                 {scheme ? (scheme.hint ? <ContentBlocks blocks={[{ t: "p", c: scheme.hint }]} /> : <p>No hint is written for this question yet.</p>) : <p>Loading the hint…</p>}
               </div>
             ) : null}
-            <p className="lpq__planned">
-              {PLANNED_HELP.map((label) => (
-                <span key={label} className="tag ltag-planned" aria-disabled="true">
-                  {label}
-                </span>
-              ))}
-              <span className="lpq__planned-note">AI study tools · Pro · planned for 1B.7. Nothing is sent anywhere in this prototype.</span>
-            </p>
+            {props.assist && !showScheme ? <AssistRow assist={props.assist} question={question} reviewed={reviewed} /> : null}
           </div>
 
           <p className="lpq__src">
@@ -356,6 +410,7 @@ export function PracticeQuestion(props: PracticeQuestionProps) {
                 />
               </div>
             ) : null}
+            {props.assist ? <AssistRow assist={props.assist} question={question} reviewed /> : null}
             <MarkPanel
               question={question}
               scheme={scheme}

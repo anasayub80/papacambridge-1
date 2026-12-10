@@ -1,6 +1,6 @@
 "use client";
 
-import { benefitPhase, getBenefit, toolBadges, type ToolBadge } from "@/data/learner-access";
+import { toolBadges, type ToolBadge } from "@/data/learner-access";
 import { resolveSubject, sampleSubtopicsDone, subjectLabel, type LearnerSubject } from "@/data/learner";
 import type { SyllabusSubtopic, SyllabusTopic, SyllabusVersion } from "@/data/syllabus";
 import {
@@ -26,7 +26,9 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { AssistantHost, AssistantLauncher, openAssistant } from "@/components/workspace/assistant/assistant-host";
 import { useLearner } from "./learner-context";
+import { topicAssistantSession, type TopicAssistantInput } from "./topic-assistant";
 import { Meter, SampleFootnote } from "./parts";
 import { progressText, useTopicProgress } from "./topic-overview";
 
@@ -131,7 +133,9 @@ function TopicNav({
 }
 
 function badgesFor(resource: TopicResource, access: ReturnType<typeof useLearner>["accessState"]): ToolBadge[] {
-  const badges = toolBadges(resource.feature, access);
+  // Whether Pro includes any crash course is not decided (OWNERSHIP_RULES): say so, not "Included with Pro".
+  const badges =
+    resource.kind === "crash-course-lessons" ? [{ kind: "undecided" as const, label: "Pro or course access: not decided" }] : toolBadges(resource.feature, access);
   if (resource.status.state === "planned" && !badges.some((badge) => badge.kind === "planned")) {
     badges.unshift({ kind: "planned", label: `Planned · ${resource.status.phase}` });
   }
@@ -178,6 +182,8 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
   const { accessState } = useLearner();
   const params = useSearchParams();
   const [drawer, setDrawer] = useState(false);
+  // The note section the study assistant was asked about (1B.7); null: the whole note.
+  const [focus, setFocus] = useState<string | null>(null);
   const subject: LearnerSubject | null = resolveSubject(subjectKey);
   const topic = findTopic(syllabus, topicSlug);
   const progressOf = useTopicProgress(subject);
@@ -230,7 +236,32 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
     return other ? [{ topic: other, why: entry.why }] : [];
   });
   const { previous, next } = adjacentTopics(syllabus, topic);
-  const ai = getBenefit("ai-study-tools");
+  const assistantInput: TopicAssistantInput = {
+    subjectKey,
+    syllabusVersion: syllabus.id,
+    subjectLabel: subjectLabel(subject.subject),
+    topic: { id: topic.id, name: topic.name },
+    subtopicId: sub?.id ?? null,
+    view,
+    note,
+    video,
+    focus: view === "notes" ? focus : null,
+    onUnfocus: () => setFocus(null),
+    chapter: startChapter,
+    links: {
+      note: note ? href(topic, { view: "notes" }) : undefined,
+      flashcards: deck ? flashcardsHref(null) : undefined,
+      questions: learning.questions.length ? href(topic, { view: "questions" }) : undefined,
+      videos: video ? videoView() : undefined,
+    },
+    questionHref: (id) => routes.learnPractice(subject.board, subject.qualification.slug, subject.subject.slug, topic.slug, { q: id }),
+  };
+  const assistant = topicAssistantSession(assistantInput);
+  const askSection = (sectionId: string) => {
+    setFocus(sectionId);
+    const key = topicAssistantSession({ ...assistantInput, focus: sectionId })?.context.key;
+    openAssistant(key, { action: "explain-section", text: "Explain this section" });
+  };
   const context: AiTopicContext = {
     ref: { subjectKey, syllabusVersion: syllabus.id, topicId: topic.id, subtopicId: sub?.id ?? null },
     subject: subjectLabel(subject.subject),
@@ -285,6 +316,7 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
                 <ListTree width={16} height={16} strokeWidth={2} aria-hidden="true" />
                 Topics
               </button>
+              {assistant ? <AssistantLauncher small /> : null}
               {note ? (
                 <span className="ltw__progress">
                   <Meter value={progress ?? 0} label={`${readIds.size} of ${note.sections.length} note sections read`} />
@@ -380,6 +412,7 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
                 }}
                 cardsBySubtopic={deck?.bySubtopic ?? {}}
                 saveContext={{ boardCode: subject.boardCode, context: `${subject.qualification.name} · ${subjectLabel(subject.subject)}` }}
+                onAsk={askSection}
               />
               <div className="lnr__next">
                 <h3 className="lnr__next-h">Keep going with {topic.name}</h3>
@@ -495,9 +528,9 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
               </div>
             </dl>
             <p className="lsec__lede">
-              Notes, videos, questions, progress and the AI study tools share this place, so switching between them keeps
-              it. {ai.title} ({accessState === "active" || accessState === "expiring" ? "included with Pro" : "Pro"}, planned
-              for {benefitPhase(ai)}) would start from here; nothing is sent anywhere in this prototype.
+              Notes, videos, questions, progress and the study assistant share this place, so switching between them keeps
+              it. The study assistant (Pro, with sample replies rather than AI) starts from the note or video you have
+              open; nothing is sent anywhere in this prototype.
             </p>
           </section>
 
@@ -531,6 +564,8 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
           </SampleFootnote>
         </div>
       </div>
+
+      <AssistantHost session={assistant} />
 
       <ModalDialog open={drawer} onOpenChange={setDrawer} title="Topics" hideHeader placement="drawer-left" className="ldr">
         <div className="ldr__body ltw__drawer">

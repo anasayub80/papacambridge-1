@@ -87,6 +87,8 @@ export interface QuestionCardProps {
   readonly onNote: (questionId: string, text: string) => void;
   readonly onRough: (questionId: string) => void;
   readonly onShowInPaper: (question: McqQuestion) => void;
+  /** The study assistant (1B.7), absent during an exam: a hint before the answer shows, an explanation after. */
+  readonly onAssist?: ((questionId: string, action: "hint" | "explain-mistake") => void) | null;
 }
 
 export const inkKeyFor = (base: string, questionId: string) => `${base}/${questionId}`;
@@ -215,6 +217,12 @@ function QuestionCardBase(props: QuestionCardProps) {
             </button>
           ) : null}
           {practice && !revealed && !(checkedNow && check?.lastCorrect) ? <FlashReveal label={label} disabled={locked} onReveal={() => props.onReveal(qid)} /> : null}
+          {practice && props.onAssist && !answerShown ? (
+            <button type="button" className="mq-textbtn" onClick={() => props.onAssist!(qid, "hint")}>
+              <MessageSquare width={16} height={16} strokeWidth={2} aria-hidden="true" />
+              Get a hint
+            </button>
+          ) : null}
           {selected && canPick ? (
             <button type="button" className="mq-textbtn" onClick={() => props.onClear(qid)}>
               Clear answer
@@ -234,6 +242,7 @@ function QuestionCardBase(props: QuestionCardProps) {
           review={review}
           answerShown={answerShown}
           links={props.links}
+          onExplain={props.onAssist && keyInfo ? () => props.onAssist!(qid, "explain-mistake") : null}
         />
       ) : null}
 
@@ -456,7 +465,9 @@ function Feedback({
   review,
   answerShown,
   links,
+  onExplain,
 }: {
+  onExplain: (() => void) | null;
   attempt: McqAttempt;
   question: McqQuestion;
   outcome: QuestionOutcome | null;
@@ -513,13 +524,41 @@ function Feedback({
           </div>
         </details>
       ) : null}
-      <LearningLinks links={links} review={review} number={question.number} answerShown={answerShown} />
+      <LearningLinks
+        links={links}
+        review={review}
+        number={question.number}
+        answerShown={answerShown}
+        explain={answerShown && onExplain ? { label: selected && selected !== correct ? "Explain my mistake" : "Explain this answer", run: onExplain } : null}
+      />
     </section>
   );
 }
 
-function LearningLinks({ links, review, number, answerShown }: { links: QuestionLinks; review: boolean; number: number; answerShown: boolean }) {
+function LearningLinks({
+  links,
+  review,
+  number,
+  answerShown,
+  explain,
+}: {
+  links: QuestionLinks;
+  review: boolean;
+  number: number;
+  answerShown: boolean;
+  explain: { label: string; run: () => void } | null;
+}) {
   const items: ReactNode[] = [];
+  // The study assistant (Pro, sample replies): from the student's choice and the written explanation.
+  if (explain)
+    items.push(
+      <li key="assistant">
+        <button type="button" className="mqll__link" onClick={explain.run}>
+          <MessageSquare width={16} height={16} strokeWidth={2} aria-hidden="true" />
+          {explain.label}
+        </button>
+      </li>,
+    );
   // The solution video is Pro and shows the answer, so it appears only once the answer is shown:
   // after a correct check or Flash Reveal in practice, or in review. Never during an exam.
   if (answerShown && links.video)
@@ -564,14 +603,6 @@ function LearningLinks({ links, review, number, answerShown }: { links: Question
         </Link>
       </li>,
     );
-  if (review) {
-    items.push(
-      <li key="assistant" className="mqll__planned">
-        <MessageSquare width={16} height={16} strokeWidth={2} aria-hidden="true" />
-        Ask the study assistant <span className="tag">Planned · 1B.7</span>
-      </li>,
-    );
-  }
   if (!items.length) return null;
   return <ul className="mqll" aria-label="Keep learning">{items}</ul>;
 }
