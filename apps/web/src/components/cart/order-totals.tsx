@@ -2,7 +2,7 @@ import { formatSampleAmount, SAMPLE_CURRENCY, spokenSampleAmount } from "@/data/
 import { lineQuantity, type PrototypeCartItem } from "@/lib/cart-model";
 import { hasProItem, needsReselection, sampleSubtotal } from "@/lib/cart-lines";
 
-function Amount({ minor }: { minor: number }) {
+export function Amount({ minor }: { minor: number }) {
   return (
     <>
       <span aria-hidden="true">{formatSampleAmount(minor)}</span>

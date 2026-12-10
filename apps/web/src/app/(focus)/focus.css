@@ -116,6 +116,7 @@
   .ocf__steps > li > svg { flex: none; margin-top: 2px; color: var(--accent-text); }
   .ocf__steps > li > div { display: grid; gap: 6px; justify-items: start; }
   .ocf__steps p { font-size: 15px; line-height: 23px; color: var(--text-2); }
+  .ocf__links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
   .ocf__step-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; color: var(--text) !important; }
   .ocf__more { margin-top: 32px; }
   .ocf__more-h { font-size: 20px; line-height: 28px; font-weight: 600; }

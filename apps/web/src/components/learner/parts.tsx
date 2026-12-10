@@ -235,7 +235,7 @@ export function ProPanel() {
         <div className="lpro">
           <p className="lpro__state">Free account</p>
           <p className="lpro__text">
-            Past papers, the reader and topical past papers are free, and the MCQ solver will be too. Pro is a one-time
+            Past papers, the reader, topical past papers and the MCQ solver are free. Pro is a one-time
             pass for your exam session: solving videos, notes and crash courses, AI study tools and topical questions,
             until the session&rsquo;s last day. It never renews automatically.
           </p>

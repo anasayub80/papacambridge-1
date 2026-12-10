@@ -39,7 +39,7 @@ export function AccessStatus({ access, onChooseSession, today, plansHref, studyH
   let notice: string;
   if (!pkg || !lastDay || !info.start) {
     title = "You're using PapaCambridge free";
-    lede = "Past papers, the reader, topical past papers and course previews are open to everyone in this prototype. Pro is optional.";
+    lede = "Past papers, the reader, topical past papers, the MCQ solver and course previews are open to everyone in this prototype. Pro is optional.";
     notice = "Pro is a one-time payment for an exam-session pass. Nothing starts or charges you unless you choose it.";
   } else if (state === "expired") {
     title = `Your ${pkg.name} pass ended on ${formatDay(lastDay)}`;

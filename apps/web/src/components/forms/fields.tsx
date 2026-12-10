@@ -141,12 +141,12 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
 
 /** A password field with a Show / Hide toggle (a real button, announced by its pressed state). */
 export const PasswordField = forwardRef<HTMLInputElement, TextFieldProps>(function PasswordField(
-  { id, label, hint, error, optional, fieldClassName, className = "", ...input },
+  { id, label, hint, error, optional, fieldClassName, className = "", describedByExtra, ...input },
   ref,
 ) {
   const [visible, setVisible] = useState(false);
   return (
-    <FieldShell id={id} label={label} hint={hint} error={error} optional={optional} className={fieldClassName}>
+    <FieldShell id={id} label={label} hint={hint} error={error} optional={optional} className={fieldClassName} describedByExtra={describedByExtra}>
       {(describedBy) => (
         <span className="ff__pw">
           <input

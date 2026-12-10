@@ -82,8 +82,8 @@ export function CartLine({ item, variant = "page", owned = false, onRemove, onSa
         {owned ? (
           <p className="cline__flag">
             {CART_RULES.ownedItems === "block-checkout"
-              ? "Already in the demo account’s library (prototype scenario). Remove it to place the demo order."
-              : "Already in the demo account’s library (prototype scenario)."}
+              ? "Already in the demo account’s library (a sample purchase or test scenario). Remove it to place the demo order."
+              : "Already in the demo account’s library (a sample purchase or test scenario)."}
           </p>
         ) : null}
 

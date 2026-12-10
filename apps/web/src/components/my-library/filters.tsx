@@ -23,7 +23,7 @@ interface FacetSelectProps {
   readonly onChange: (value: string | undefined) => void;
 }
 
-function FacetSelect(props: FacetSelectProps) {
+export function FacetSelect(props: FacetSelectProps) {
   const current = props.options.find((option) => option.value === props.value);
   return (
     <Suspense

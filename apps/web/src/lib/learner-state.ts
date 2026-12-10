@@ -6,7 +6,9 @@ import { resolveSubject, SAMPLE_STUDENT_CONTEXT, SAMPLE_STUDENT_SUBJECTS, type S
 import { SAMPLE_PASSES, type AccessStateId, type SessionPass } from "@/data/pro-sessions";
 import { useCallback, useSyncExternalStore } from "react";
 import { isSignedIn, SAMPLE_STUDENT, useDemoAccount, type DemoAccount } from "./demo-state";
+import { learnerFixturesStore, parseFixtures, type ActivityFixture, type SectionFixture } from "./learner-fixtures";
 import { RAIL_ATTRIBUTE, SIDEBAR_KEY } from "./learner-paths";
+import { demoIdentitiesStore, parseIdentities, resolveOwner, SAMPLE_OWNER } from "./owner";
 import { createTabStore, useHydrated, useTabStore } from "./tab-store";
 
 /*
@@ -92,45 +94,22 @@ export function updateProfile(profile: LearnerProfile, change: Partial<Omit<Lear
 
 /* ---------- Prototype fixtures (dev-only controls) ---------- */
 
-export type ActivityFixture = "sample" | "none";
-export type SectionFixture = "ready" | "loading" | "error";
-/** Progress views (1B.9): the student's own records, or generated sample progress shown instead. */
-export type ProgressFixture = "records" | "sample" | "early";
-
-export interface LearnerFixtures {
-  readonly access?: AccessStateId;
-  readonly activity?: ActivityFixture;
-  readonly sections?: SectionFixture;
-  readonly progress?: ProgressFixture;
-}
-
-export const LEARNER_FIXTURES_KEY = "pc_learner_fixtures_v1";
-const ACCESS_IDS: readonly AccessStateId[] = ["free", "active", "expiring", "expired"];
-
-export function parseFixtures(raw: string): LearnerFixtures {
-  if (!raw) return {};
-  try {
-    const value = JSON.parse(raw) as Record<string, unknown> | null;
-    if (!value || typeof value !== "object") return {};
-    return {
-      ...(ACCESS_IDS.includes(value.access as AccessStateId) ? { access: value.access as AccessStateId } : {}),
-      ...(value.activity === "sample" || value.activity === "none" ? { activity: value.activity } : {}),
-      ...(value.sections === "ready" || value.sections === "loading" || value.sections === "error" ? { sections: value.sections } : {}),
-      ...(value.progress === "sample" || value.progress === "early" ? { progress: value.progress } : {}),
-    };
-  } catch {
-    return {};
-  }
-}
-
-export const learnerFixturesStore = createTabStore<LearnerFixtures>(LEARNER_FIXTURES_KEY, parseFixtures, (value) =>
-  Object.keys(value).length ? JSON.stringify(value) : null,
-);
+export {
+  LEARNER_FIXTURES_KEY,
+  learnerFixturesStore,
+  parseFixtures,
+  type ActivityFixture,
+  type LearnerFixtures,
+  type ProgressFixture,
+  type SectionFixture,
+} from "./learner-fixtures";
 
 /* ---------- The session the portal renders ---------- */
 
 export interface LearnerSession {
   readonly account: DemoAccount;
+  /** The account's stable owner id (1B.10): the same after a display name or demo email change. */
+  readonly owner: string;
   /** Null until onboarding is finished or skipped. */
   readonly profile: LearnerProfile | null;
   readonly accessState: AccessStateId;
@@ -155,14 +134,18 @@ export function useLearnerSession(): LearnerSessionState {
   const account = useDemoAccount();
   const profiles = useTabStore(learnerProfilesStore, parseProfiles);
   const fixtures = useTabStore(learnerFixturesStore, parseFixtures);
+  const identities = useTabStore(demoIdentitiesStore, parseIdentities);
   if (!hydrated) return { status: "loading" };
   if (!account || !isSignedIn(account)) return { status: "signed-out" };
-  const sample = account.email.toLowerCase() === SAMPLE_STUDENT.email;
+  // The sample student is an owner, not an address: a demo email change keeps its sample data.
+  const owner = resolveOwner(account.email, identities);
+  const sample = owner === SAMPLE_OWNER;
   const accessState = fixtures.access ?? "free";
   return {
     status: "ready",
     session: {
       account,
+      owner,
       profile: profileFor(account.email, profiles),
       accessState,
       access: SAMPLE_PASSES[accessState],

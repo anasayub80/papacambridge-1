@@ -5,7 +5,7 @@ import { OrderTotals } from "@/components/cart/order-totals";
 import { needsReselection } from "@/lib/cart-lines";
 import { useCart } from "@/context/cart-provider";
 import { CART_RULES } from "@/data/commerce";
-import { useDemoOwned } from "@/lib/demo-state";
+import { useOwnedIds } from "@/lib/account/owned-items";
 import { routes } from "@/lib/routes";
 import { EmptyState, ModalDialog } from "@papacambridge/ui";
 import { Check, ShoppingBag } from "lucide-react";
@@ -18,7 +18,7 @@ import Link from "next/link";
  */
 export function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, lastChange } = useCart();
-  const owned = useDemoOwned();
+  const owned = useOwnedIds();
   const changed = lastChange ? items.find((item) => item.id === lastChange.id) : undefined;
   const blocked = CART_RULES.ownedItems === "block-checkout" && items.some((item) => owned.includes(item.id));
   const stale = items.some((item) => needsReselection(item));

@@ -314,7 +314,11 @@ describe("demo confirmation", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Demo order complete" })).toBeInTheDocument();
     expect(screen.getByText("Demo order · not a real purchase")).toBeInTheDocument();
     expect(screen.getByText(ref)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Open your library" })).toBeDisabled();
+    // 1B.10: the learner area exists, but a demo order is never added to My Library or the order history.
+    expect(screen.getByRole("link", { name: "Open My Library" })).toHaveAttribute("href", "/learn/library");
+    expect(screen.getByRole("link", { name: "Orders and receipts" })).toHaveAttribute("href", "/learn/settings/orders");
+    expect(document.body.textContent).toMatch(/A demo order isn.t added to My Library or to your order history, and it has no receipt/);
+    expect(document.body.textContent).not.toMatch(/not built yet|later phase/i);
     expect(document.body.textContent).not.toMatch(/thank you for your (order|purchase)|payment (received|complete)|receipt (sent|emailed)/i);
   });
 });

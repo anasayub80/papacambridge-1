@@ -159,7 +159,7 @@ function ContinueStudying() {
                 <p className="lact__title lact__title--static">{item.title}</p>
                 <p className="lact__detail">
                   <PlannedTag phase={item.planned.phase} />
-                  <span>The MCQ solver isn&rsquo;t built yet, so this session can&rsquo;t resume.</span>
+                  <span>This isn&rsquo;t available yet, so the session can&rsquo;t resume.</span>
                 </p>
                 <Link className="lact__alt" href={item.planned.fallbackHref}>
                   {item.planned.fallbackLabel}

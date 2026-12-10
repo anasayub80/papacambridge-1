@@ -24,6 +24,8 @@ export interface SessionDialogProps {
   today?: string;
   /** What the close button says, e.g. "Back to access". */
   closeLabel?: string;
+  /** The session chosen when it opens (1B.10: a session's own Choose button); else the first on sale. */
+  initialId?: string | null;
 }
 
 /** Why buying is held while a pass runs: overlaps and early repurchase are open questions. */
@@ -36,7 +38,7 @@ export const RUNNING_PASS_REASON =
  * extends or changes the current pass. An ended pass can go on to the demo cart; a running one
  * stops before the cart, with the reason.
  */
-export function SessionDialog({ open, onOpenChange, access, today = SAMPLE_TODAY, closeLabel = "Back to access" }: SessionDialogProps) {
+export function SessionDialog({ open, onOpenChange, access, today = SAMPLE_TODAY, closeLabel = "Back to access", initialId = null }: SessionDialogProps) {
   const info = describeAccess(access, today);
   const running = hasProAccess(info.state);
   const onSale = purchasablePackages(today).filter((pkg) => pkg.id !== access.packageId);
@@ -46,7 +48,7 @@ export function SessionDialog({ open, onOpenChange, access, today = SAMPLE_TODAY
     return pkg.id === access.packageId || availability !== "access-ended";
   });
   const current = PRO_PACKAGES.find((pkg) => pkg.id === access.packageId && packageAvailability(pkg, today) === "on-sale");
-  const [chosenId, setChosenId] = useState<string | null>(onSale[0]?.id ?? null);
+  const [chosenId, setChosenId] = useState<string | null>(onSale.find((pkg) => pkg.id === initialId)?.id ?? onSale[0]?.id ?? null);
   const chosen = onSale.find((pkg) => pkg.id === chosenId) ?? onSale[0] ?? null;
 
   return (

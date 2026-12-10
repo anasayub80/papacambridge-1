@@ -167,7 +167,17 @@ export const routes = {
   learnLibrary: (section?: "overview" | "products" | "courses" | "saved" | "history" | null, params: Record<string, string | null | undefined> = {}) =>
     withParams("/learn/library", { section: section && section !== "overview" ? section : null, ...params }),
   learnPro: () => "/learn/pro",
-  learnSettings: () => "/learn/settings",
+  /**
+   * Settings and account (1B.10): the overview, or one section (account = personal details,
+   * security, study, appearance, orders, privacy). The 1B.1 anchors (#set-study, #set-appearance,
+   * #set-account) still land on their section.
+   */
+  learnSettings: (section?: "account" | "security" | "study" | "appearance" | "orders" | "privacy" | null) =>
+    section ? `/learn/settings/${section}` : "/learn/settings",
+  /** Order history (1B.10C) with its filters (q, type, year, status) and one order's page and receipt. */
+  learnOrders: (params: Record<string, string | null | undefined> = {}) => withParams("/learn/settings/orders", params),
+  learnOrder: (order: string) => `/learn/settings/orders/${order}`,
+  learnReceipt: (order: string) => `/learn/settings/orders/${order}/receipt`,
   /** Free MCQ solver (Phase 1B.3): discovery, browse, start, workspace and results. */
   mcq: (params: Record<string, string | null | undefined> = {}) => withParams("/mcq", params),
   mcqSubject: (board: BoardSlug, qualification: string, subject: string, params: Record<string, string | null | undefined> = {}) =>

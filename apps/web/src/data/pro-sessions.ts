@@ -274,6 +274,23 @@ export const SAMPLE_PASSES: Readonly<Record<AccessStateId, SessionPass | null>> 
   expired: { packageId: "pro-2026-06", purchasedOn: "2026-02-10" as IsoDate },
 };
 
+/**
+ * Earlier sample passes for each state (1B.10E), newest first: what "Previous passes" lists. They
+ * never overlap the current pass (overlaps are not decided), and a Free student has none.
+ */
+export const SAMPLE_PASS_HISTORY: Readonly<Record<AccessStateId, readonly SessionPass[]>> = {
+  free: [],
+  active: [SAMPLE_PASSES.expired!],
+  expiring: [SAMPLE_PASSES.expired!],
+  expired: [],
+};
+
+/** Every sample pass a state has: the current one (if any), then earlier ones. */
+export function samplePassesFor(state: AccessStateId): readonly SessionPass[] {
+  const current = SAMPLE_PASSES[state];
+  return current ? [current, ...SAMPLE_PASS_HISTORY[state]] : SAMPLE_PASS_HISTORY[state];
+}
+
 export const ACCESS_STATE_LABELS: Readonly<Record<AccessStateId, string>> = {
   free: "Free",
   active: "Active Pro",

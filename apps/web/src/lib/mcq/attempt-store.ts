@@ -140,6 +140,17 @@ export const mcqAttemptStore = {
     if (moving) commit(current.map((a) => (a.owner === GUEST ? { ...a, owner } : a)));
     return moving;
   },
+  /** Removes every attempt of one demo account (Settings › Privacy and data's reset), written at once. */
+  removeOwner(owner: string): number {
+    if (owner === GUEST) return 0;
+    const current = load().attempts;
+    const removing = current.filter((a) => a.owner === owner).length;
+    if (removing) {
+      commit(current.filter((a) => a.owner !== owner));
+      mcqAttemptStore.flush();
+    }
+    return removing;
+  },
   /** Writes pending changes now (page hidden or leaving). */
   flush() {
     if (timer) {

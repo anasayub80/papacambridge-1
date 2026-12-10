@@ -26,6 +26,11 @@ export const DEMO_TWO_STEP_EMAIL = "two-step@example.com";
 /** The only reset and verification link tokens the demo accepts; any other shows the expired state. */
 export const DEMO_RESET_TOKEN = "demo";
 export const DEMO_VERIFY_TOKEN = "demo";
+/** Account settings (1B.10): this code shows the expired-code state; nothing really expires here. */
+export const DEMO_EXPIRED_CODE = "000000";
+/** Account settings (1B.10): this current password shows the wrong-password state. Never stored. */
+export const DEMO_WRONG_PASSWORD = "wrong-password";
+
 /** Seconds before "Send a new code" is offered again (prototype default; not decided). */
 export const RESEND_SECONDS = 60;
 

@@ -17,6 +17,7 @@ import { AccountMenu } from "./account-menu";
 import { ContextDialog } from "./context-dialog";
 import { LearnerProvider, useLearnerUi } from "./learner-context";
 import { activeNavId, LEARNER_NAV_ITEMS } from "./nav-config";
+import { ACCOUNT_SECTIONS, activeAccountSection } from "@/components/account/account-nav";
 import { SessionGate } from "./session-gate";
 import { ContextButton, SidebarContent } from "./sidebar";
 
@@ -32,7 +33,10 @@ function useWhere(): { section: string; detail: string | null } {
   const item = LEARNER_NAV_ITEMS.find((entry) => entry.id === id);
   const subjectPath = pathname.match(/^\/learn\/subjects\/([^/]+\/[^/]+\/[^/]+)(?:\/topics\/[^/]+)?\/?$/);
   const subject = subjectPath ? resolveSubject(subjectPath[1]!) : null;
-  return { section: item?.label ?? "Learner area", detail: subject ? subjectLabel(subject.subject) : null };
+  // Settings sections (1B.10) name themselves after "Settings"; Pro is its own sidebar entry.
+  const account = id === "settings" ? activeAccountSection(pathname) : null;
+  const accountLabel = account && account !== "overview" ? (ACCOUNT_SECTIONS.find((section) => section.id === account)?.label ?? null) : null;
+  return { section: item?.label ?? "Learner area", detail: subject ? subjectLabel(subject.subject) : accountLabel };
 }
 
 function typing(target: EventTarget | null): boolean {

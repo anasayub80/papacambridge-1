@@ -87,6 +87,46 @@ export function readCourseProgress(courseSlug: string, owner: string): CoursePro
   return typeof window === "undefined" ? EMPTY_PROGRESS : read(progressKey(courseSlug, owner));
 }
 
+/** The session keys holding one demo account's course progress (never a guest's or another account's). */
+function ownerKeys(owner: string): string[] {
+  if (owner === GUEST || typeof window === "undefined") return [];
+  const suffix = `@${owner}`;
+  const keys: string[] = [];
+  try {
+    for (let index = 0; index < window.sessionStorage.length; index += 1) {
+      const key = window.sessionStorage.key(index);
+      if (key && key.startsWith(PROGRESS_PREFIX) && key.endsWith(suffix)) keys.push(key);
+    }
+  } catch {
+    // Storage unavailable: only this page's memory holds progress.
+  }
+  for (const key of cache.keys()) if (key.endsWith(suffix) && !keys.includes(key)) keys.push(key);
+  return keys;
+}
+
+/** How many courses have progress or notes for this demo account in this tab. */
+export function countCourseProgress(owner: string): number {
+  return ownerKeys(owner).filter((key) => {
+    const value = read(key);
+    return value.completed.length > 0 || value.last !== null || Object.keys(value.positions).length > 0 || Object.keys(value.notes).length > 0;
+  }).length;
+}
+
+/** Removes this demo account's course progress and lesson notes (Settings › Privacy and data's reset). */
+export function clearCourseProgress(owner: string): number {
+  const keys = ownerKeys(owner);
+  for (const key of keys) {
+    try {
+      window.sessionStorage.removeItem(key);
+    } catch {
+      // Storage unavailable: dropping the cached copy below is enough.
+    }
+    cache.delete(key);
+  }
+  if (keys.length) window.dispatchEvent(new Event(EVENT));
+  return keys.length;
+}
+
 export function subscribeCourseProgress(callback: () => void) {
   return subscribe(callback);
 }

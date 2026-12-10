@@ -22,8 +22,8 @@ import {
   isSignedIn,
   SAMPLE_STUDENT,
   useDemoAccount,
-  useDemoOwned,
 } from "@/lib/demo-state";
+import { useOwnedIds } from "@/lib/account/owned-items";
 import { routes } from "@/lib/routes";
 import { useHydrated } from "@/lib/tab-store";
 import { EmptyState } from "@papacambridge/ui";
@@ -100,7 +100,7 @@ function OrderSummary({ items, owned, scope }: { items: readonly PrototypeCartIt
 export function CheckoutFlow() {
   const { items, clearCart } = useCart();
   const account = useDemoAccount();
-  const ownedList = useDemoOwned();
+  const ownedList = useOwnedIds();
   const hydrated = useHydrated();
   const router = useRouter();
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
@@ -266,7 +266,7 @@ export function CheckoutFlow() {
                 <p>
                   {account && !account.verified
                     ? `Your demo account (${account.email}) isn’t verified yet. Verify it to continue.`
-                    : "Sign in or create an account to continue. Purchases would go to your account’s library (planned, not built yet). Browsing never needs an account."}
+                    : "Sign in or create an account to continue. A demo order adds nothing to your account’s library or orders, which show sample purchases only. Browsing never needs an account."}
                 </p>
                 <div className="cko__signin-actions">
                   {account && !account.verified ? (

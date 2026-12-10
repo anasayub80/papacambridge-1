@@ -1,8 +1,8 @@
-import { SettingsPage } from "@/components/learner/account-pages";
+import { SettingsOverview } from "@/components/account/overview";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default function LearnerSettingsPage() {
-  return <SettingsPage />;
+  return <SettingsOverview />;
 }

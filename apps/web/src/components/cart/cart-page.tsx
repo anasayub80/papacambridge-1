@@ -5,7 +5,7 @@ import { CART_RULES } from "@/data/commerce";
 import { itemKind, type PrototypeCartItem } from "@/lib/cart-model";
 import { needsReselection, sampleSubtotal } from "@/lib/cart-lines";
 import { formatSampleAmount } from "@/data/commerce";
-import { useDemoOwned } from "@/lib/demo-state";
+import { useOwnedIds } from "@/lib/account/owned-items";
 import { routes } from "@/lib/routes";
 import { useHydrated } from "@/lib/tab-store";
 import { toggleSaved, useWishlist } from "@/lib/wishlist";
@@ -49,7 +49,7 @@ function toSaved(item: PrototypeCartItem) {
  */
 export function CartContents() {
   const { items, removeItem, clearCart, setQuantity } = useCart();
-  const owned = useDemoOwned();
+  const owned = useOwnedIds();
   const saved = useWishlist();
   const hydrated = useHydrated();
   const [notice, setNotice] = useState("");

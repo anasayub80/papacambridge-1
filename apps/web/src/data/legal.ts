@@ -57,6 +57,7 @@ export const PREVIEW_STORAGE: readonly StorageEntry[] = [
   { key: "pc_flashcards_v1", purpose: "Flashcard rounds and your Know it / Still learning ratings", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_study_prefs", purpose: "Study choices: marking note sections read as you scroll, and the question view", where: "Local storage", lasts: UNTIL_CLEARED },
   { key: "pc_demo_account_v1", purpose: "The demo account's name and example email", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
+  { key: "pc_demo_identities_v1", purpose: "The display name and example email each demo account uses after a change in Settings, so its study records stay with it", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_demo_owned_v1", purpose: "The cart's “already owned” test scenario", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_demo_order_v1", purpose: "The last demo order, for its confirmation page", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_learner_profiles_v1", purpose: "Exam board, qualification and subjects chosen in the learner area", where: "Session storage", lasts: UNTIL_TAB_CLOSES },

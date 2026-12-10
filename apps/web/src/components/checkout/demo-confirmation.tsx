@@ -15,7 +15,8 @@ import Link from "next/link";
 /**
  * The demo order confirmation (Phase 1A.7B). Clearly a demonstration: no payment was taken, no
  * order exists, no email was sent and no access was granted. It shows a synthetic reference, the
- * sample items, next steps per item type and where the library will be (a later phase).
+ * sample items and next steps per item type. It is never added to My Library or to the order
+ * history (Phase 1B.10), which show sample purchases only.
  */
 export function DemoConfirmation() {
   const order = useDemoOrder();
@@ -97,19 +98,21 @@ export function DemoConfirmation() {
             <li className="ocf__lib">
               <Library width={22} height={22} strokeWidth={1.8} aria-hidden="true" />
               <div>
-                <p className="ocf__step-h">
-                  Your library <span className="tag">Later phase</span>
-                </p>
+                <p className="ocf__step-h">Your library and orders</p>
                 <p>
-                  Purchases will appear in your library after sign-in. The library is part of the learner area, which is not
-                  built yet, so there is nothing to open here.
+                  A demo order isn&rsquo;t added to My Library or to your order history, and it has no receipt. The learner
+                  area&rsquo;s library and orders show sample purchases only.
                 </p>
-                <button type="button" className="btn btn--neutral btn--sm" disabled aria-describedby="ocf-lib-why">
-                  Open your library
-                </button>
-                <p className="sample-note" id="ocf-lib-why">
-                  Not available yet: the learner area comes in a later phase.
-                </p>
+                <div className="ocf__links">
+                  <Link className="link-arrow" href={routes.learnLibrary()}>
+                    Open My Library
+                    <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                  </Link>
+                  <Link className="link-arrow" href={routes.learnOrders()}>
+                    Orders and receipts
+                    <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             </li>
             {courses.map((course) => (

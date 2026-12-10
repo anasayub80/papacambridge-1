@@ -3,6 +3,7 @@
 import { demoAccountStore, SAMPLE_STUDENT, type DemoAccount } from "@/lib/demo-state";
 import { codeProblem, DEMO_CODE, DEMO_NEW_STUDENT_EMAIL, DEMO_RECOVERY_CODE, initials, nameFromEmail } from "@/lib/demo-auth";
 import { nextLabel } from "@/lib/next-path";
+import { savedDisplayName } from "@/lib/owner";
 import { routes } from "@/lib/routes";
 import { AlertCircle, ChevronRight, KeyRound, LockKeyhole, Smartphone } from "lucide-react";
 import Link from "next/link";
@@ -26,7 +27,11 @@ export function useFinishSignIn(next: string | null) {
   return (account: { email: string; name?: string | null }, destination?: string) => {
     const email = account.email.trim().toLowerCase();
     demoAccountStore.write({
-      name: account.name?.trim().slice(0, 60) || (email === SAMPLE_STUDENT.email ? SAMPLE_STUDENT.name : nameFromEmail(email)),
+      // A display name chosen in Settings (1B.10) comes back with the address it was saved for.
+      name:
+        savedDisplayName(email) ||
+        account.name?.trim().slice(0, 60) ||
+        (email === SAMPLE_STUDENT.email ? SAMPLE_STUDENT.name : nameFromEmail(email)),
       email,
       verified: true,
     });
