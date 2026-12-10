@@ -949,6 +949,7 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .pp-act:hover { border-color: var(--accent-line); background: var(--accent-tint); color: var(--accent-deep-text); }
 .pp-act svg { color: var(--accent-text); }
 .pp-act__short { display: none; }
+.pp-act__pro { margin-left: 2px; padding: 0 7px; border-radius: 100px; background: var(--accent-tint); color: var(--accent-soft-ink); font-size: 12px; line-height: 18px; font-weight: 600; }
 .pp-act.is-off { border-style: dashed; background: transparent; color: var(--disabled-text); cursor: not-allowed; }
 .pp-act.is-off:hover { border-color: var(--line); background: transparent; color: var(--disabled-text); }
 .pp-act.is-off > span:not(.sr-only) { text-decoration: line-through; text-decoration-thickness: 1px; }
@@ -1537,6 +1538,10 @@ button.cdp__cover:focus-visible { outline: 2px solid var(--focus); outline-offse
 .vp__rate:hover, .vp__rate[data-popup-open] { background: var(--vp-hover); }
 .vp__seek, .vp__vol { height: 24px; margin: 0; background: transparent; cursor: pointer; appearance: none; -webkit-appearance: none; }
 .vp__seek { width: 100%; }
+/* Chapter marks (1B.6): gaps in the track at each chapter start, behind the thumb. */
+.vp__seekbox { position: relative; display: grid; }
+.vp__tick { position: absolute; top: 10px; width: 3px; height: 4px; margin-left: -1px; background: var(--vp-frame); pointer-events: none; }
+.vp__chap { overflow: hidden; min-width: 0; margin-right: 8px; font-size: 13px; line-height: 20px; color: var(--vp-ink-2); white-space: nowrap; text-overflow: ellipsis; }
 .vp__vol { flex: none; width: 72px; }
 .vp__seek::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--vp-fill) var(--p), var(--vp-buffer) var(--p) var(--b), var(--vp-track) var(--b)); }
 .vp__seek::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--vp-fill) var(--p), var(--vp-buffer) var(--p) var(--b), var(--vp-track) var(--b)); }
@@ -1547,6 +1552,7 @@ button.cdp__cover:focus-visible { outline: 2px solid var(--focus); outline-offse
 @container (max-width: 520px) {
   .vp__vol { display: none; }
   .vp__time { margin: 0 4px; font-size: 12px; }
+  .vp__chap { display: none; }
   .vp__cc { bottom: 76px; }
   .vp__big { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
   /* A small frame has no room beside the captions: once started, the bar's Play is enough. */

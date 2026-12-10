@@ -7,7 +7,9 @@ import { OWNED_COURSES } from "@/data/library-fixtures";
 import { deckRecords, noteRecords, practiceRecords, useOwnedRecords } from "@/lib/learning/records";
 import { useOwnerAttempts } from "@/lib/mcq/attempt-store";
 import { useStudyOwner } from "@/lib/owner";
+import { useVideoRecords } from "@/lib/video/progress";
 import { useAllSaved } from "@/lib/wishlist";
+import { useVideoViewer } from "@/components/video-learning/use-video-viewer";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { newestFirst, type LibraryEntry } from "@/lib/library/model";
 import {
@@ -21,6 +23,7 @@ import {
   practiceEntry,
   sampleHistory,
   savedEntries,
+  videoEntry,
   type CourseView,
   type LibraryContext,
   type ProductView,
@@ -93,6 +96,8 @@ export function useLibrary(catalog: LibraryCatalog, from: string): LibraryData {
   const notes = useOwnedRecords(noteRecords, owner);
   const sessions = useOwnedRecords(practiceRecords, owner);
   const decks = useOwnedRecords(deckRecords, owner);
+  const videos = useVideoRecords(owner);
+  const viewer = useVideoViewer();
   const slugs = useMemo(() => catalog.courses.map((course) => course.slug), [catalog]);
   const progressOf = useAllCourseProgress(slugs, owner);
 
@@ -129,6 +134,8 @@ export function useLibrary(catalog: LibraryCatalog, from: string): LibraryData {
         ...notes.map((record) => noteEntry(ctx, record)),
         ...sessions.map((session) => practiceEntry(ctx, session)),
         ...decks.map((record) => deckEntry(ctx, record)),
+        // A video watched in the course player is listed as the course lesson, not twice.
+        ...videos.filter((record) => record.surface !== "course").map((record) => videoEntry(ctx, record, viewer)),
         ...lessons,
       ];
       // This tab's progress in a course replaces the sample lesson for it (never two different places).
@@ -136,7 +143,7 @@ export function useLibrary(catalog: LibraryCatalog, from: string): LibraryData {
       const sample = sampleHistory(ctx).filter((entry) => !opened.has(lessonCourse(entry)));
       return newestFirst([...real, ...sample], (entry) => entry.activityAt);
     }, []);
-  }, [ctx, catalog, progressOf, attempts, notes, sessions, decks, retries.history]);
+  }, [ctx, catalog, progressOf, attempts, notes, sessions, decks, videos, viewer, retries.history]);
 
   return { ctx, products, courses, saved: savedSource, history, storageOk, now, retry };
 }

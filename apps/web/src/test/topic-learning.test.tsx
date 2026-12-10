@@ -354,6 +354,25 @@ describe("topical practice screen", () => {
     expect(within(scheme).getByText(/Your own marking, not an examiner/)).toBeInTheDocument();
   });
 
+  it("offers a mapped question's solution video with the mark scheme, only after review (1B.6)", async () => {
+    window.sessionStorage.setItem(LEARNER_FIXTURES_KEY, JSON.stringify({ access: "active" }));
+    const page = await practicePage("thermal-physics");
+    const first = renderStudy(page, `${THERMAL}/practice`);
+    await waitFor(() => expect(nav.replace).toHaveBeenCalled());
+    const url = new URL(nav.replace.mock.calls.at(-1)![0] as string, "http://x");
+    first.unmount();
+    renderStudy(page, `${THERMAL}/practice`, url.search);
+    fireEvent.click(await screen.findByRole("button", { name: "Skip for now" }));
+    const field = await screen.findByRole("textbox", { name: "Your answer to question 2 (a)" });
+    expect(screen.queryByRole("button", { name: /Watch solution/ })).toBeNull();
+    fireEvent.change(field, { target: { value: "15 000 J" } });
+    fireEvent.blur(field);
+    fireEvent.click(screen.getByRole("button", { name: "Review answer" }));
+    const scheme = await screen.findByRole("tabpanel", { name: "Mark scheme" });
+    expect(await within(scheme).findByRole("button", { name: /^Watch solution/ })).toBeInTheDocument();
+    expect(document.querySelector("video")).toBeNull();
+  });
+
   it("says when a set is no longer in this tab", async () => {
     window.sessionStorage.setItem(LEARNER_FIXTURES_KEY, JSON.stringify({ access: "active" }));
     renderStudy(await practicePage("thermal-physics"), `${THERMAL}/practice`, "session=gone");

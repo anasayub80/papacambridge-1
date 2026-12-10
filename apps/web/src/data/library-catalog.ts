@@ -7,6 +7,8 @@ import { allMcqPapers } from "./mcq/catalog";
 import { MCQ_SUBJECTS } from "./mcq/registry";
 import { getProducts } from "./products";
 import { syllabusFor } from "./syllabus";
+import { VIDEOS } from "./video/catalog";
+import type { VideoResource } from "./video/model";
 
 /*
  * What My Library needs from the catalogs (Phase 1B.5), built on the server and passed to the page
@@ -51,7 +53,14 @@ export interface LibraryCatalog {
   readonly learning: LearningContentIndex;
   /** Multiple-choice paper ids (`board/qualification/subject/paper`). */
   readonly mcqPapers: readonly string[];
+  /** Videos by id (Phase 1B.6): what a video record needs to be listed (no media, no transcript). */
+  readonly videos: Readonly<Record<string, CatalogVideo>>;
 }
+
+export type CatalogVideo = Pick<VideoResource, "id" | "version" | "kind" | "title" | "subjectKey" | "availability" | "access" | "durationSec"> & {
+  readonly topicId: string | null;
+  readonly chapters: number;
+};
 
 let cached: LibraryCatalog | null = null;
 
@@ -95,6 +104,23 @@ export function buildLibraryCatalog(): LibraryCatalog {
     topics,
     learning: learningContentIndex(),
     mcqPapers: allMcqPapers().map((paper) => paper.id),
+    videos: Object.fromEntries(
+      VIDEOS.map((video) => [
+        video.id,
+        {
+          id: video.id,
+          version: video.version,
+          kind: video.kind,
+          title: video.title,
+          subjectKey: video.subjectKey,
+          availability: video.availability,
+          access: video.access,
+          durationSec: video.durationSec,
+          topicId: video.topic?.topicId ?? null,
+          chapters: video.chapters.length,
+        },
+      ]),
+    ),
   };
   return cached;
 }

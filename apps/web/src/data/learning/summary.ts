@@ -94,4 +94,6 @@ export interface TopicLearningData {
   readonly note: import("./model").RevisionNote | null;
   readonly deck: DeckSummary | null;
   readonly questions: readonly QuestionSummary[];
+  /** The topic's revision video (Phase 1B.6): metadata only; the player loads on Play. */
+  readonly video?: import("../video/model").VideoResource | null;
 }

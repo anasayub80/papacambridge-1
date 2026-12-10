@@ -6,6 +6,7 @@ import { subjectKey } from "@/data/learner";
 import { mcqPapersForSubject } from "@/data/mcq/catalog";
 import { mcqSubjectRule } from "@/data/mcq/registry";
 import { mcqTopicNames } from "@/data/mcq/topics";
+import { mcqVideosForSubject } from "@/data/video/catalog";
 import { routes } from "@/lib/routes";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -40,6 +41,7 @@ export default async function McqResultsPage({ params, searchParams }: Props) {
     subjectLabel,
     topicNames: mcqTopicNames(subject),
     paperSlugs: Object.fromEntries(papers.map((paper) => [paper.id, paper.paperSlug])),
+    videos: mcqVideosForSubject(key),
   };
 
   return (

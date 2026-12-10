@@ -1,6 +1,8 @@
 "use client";
 
-import type { VideoPlayerHandle } from "@/components/video/video-player";
+import { useVideoViewer } from "@/components/video-learning/use-video-viewer";
+import { Transcript } from "@/components/video/transcript";
+import type { VideoPlayerHandle, VideoPlayerProps } from "@/components/video/video-player";
 import {
   formatDuration,
   LESSON_TYPES,
@@ -13,7 +15,12 @@ import {
 import { clockTime, spokenTime } from "@/lib/media-time";
 import { routes } from "@/lib/routes";
 import { replaceSearchParams } from "@/lib/url-state";
-import { parseVtt, type Cue } from "@/lib/vtt";
+import { useStudyOwner } from "@/lib/owner";
+import { videoAccess } from "@/lib/video/access";
+import { topicSlugOf } from "@/lib/video/links";
+import { addWatched, isPlaybackStep, isWatched, useVideoRecords } from "@/lib/video/progress";
+import { useVideoTracker } from "@/lib/video/tracker";
+import type { VideoResource } from "@/data/video/model";
 import { ModalDialog } from "@papacambridge/ui";
 // Subpath import: the menu code ships with this route only.
 import { Menu, MenuItem, MenuLinkItem } from "@papacambridge/ui/menu";
@@ -46,6 +53,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
   type ReactNode,
+  type Ref,
 } from "react";
 import { useCourseProgress } from "./progress-store";
 
@@ -69,11 +77,13 @@ const ICONS: Record<Lesson["type"], LucideIcon> = {
 };
 
 /**
- * Prototype only: lessons have no media of their own (locked lessons never carry any), so this
- * workspace plays the three synthetic sample clips in turn. Production lessons would stream from
- * short-lived signed links that the server issues after checking the learner's access.
+ * Prototype only: most lessons have no media of their own (locked lessons never carry any), so this
+ * workspace plays the three synthetic sample clips in turn. A lesson mapped to a video resource
+ * (1B.6) plays that resource's clip, chapters and real length instead. Production lessons would
+ * stream from short-lived signed links that the server issues after checking the learner's access.
  */
 const ROTATION: readonly SampleClipId[] = ["command-words", "show-working", "course-demo"];
+const NO_VIDEOS: Readonly<Record<string, VideoResource>> = {};
 
 interface Entry {
   readonly lesson: Lesson;
@@ -84,16 +94,57 @@ interface Entry {
   readonly clip: SampleClipId | null;
 }
 
-function buildEntries(course: Course): Entry[] {
+function buildEntries(course: Course, videos: Readonly<Record<string, VideoResource>>): Entry[] {
   const entries: Entry[] = [];
   let playable = 0;
   course.sections.forEach((section, sectionIndex) => {
     for (const lesson of section.lessons) {
-      const clip = LESSON_TYPES[lesson.type].playable ? (lesson.preview ?? ROTATION[playable++ % ROTATION.length]!) : null;
+      // A lesson mapped to a video resource (1B.6) plays that resource's clip with its chapters.
+      const mapped = videos[lesson.id];
+      const clip = !LESSON_TYPES[lesson.type].playable ? null : mapped ? mapped.media : (lesson.preview ?? ROTATION[playable++ % ROTATION.length]!);
       entries.push({ lesson, section, sectionIndex, number: entries.length + 1, clip });
     }
   });
   return entries;
+}
+
+type Range = readonly [number, number];
+interface Coverage {
+  id: string;
+  ranges: Range[];
+  last: { time: number; at: number } | null;
+}
+
+/** Adds what played since the last progress event (an event handler's work, never render's). */
+function advanceCoverage(cover: Coverage, at: number, playing: boolean): void {
+  const now = performance.now();
+  if (playing && cover.last && isPlaybackStep(at - cover.last.time, (now - cover.last.at) / 1000)) {
+    cover.ranges = addWatched(cover.ranges, cover.last.time, at);
+  }
+  cover.last = playing ? { time: at, at: now } : null;
+}
+
+/** A mapped lesson's player: also records the viewing in the shared video progress (1B.6). */
+function TrackedPlayer({ video, owner, source, href, ...props }: VideoPlayerProps & { video: VideoResource; owner: string; source: "purchase" | "pro-included" | "pro"; href: string; ref?: Ref<VideoPlayerHandle> }) {
+  const tracker = useVideoTracker({ video, owner, source, surface: "course", href });
+  return (
+    <VideoPlayer
+      {...props}
+      chapters={video.chapters.map((chapter) => ({ start: chapter.start, title: chapter.title }))}
+      onProgress={(time, duration) => {
+        tracker.onProgress(time, duration);
+        props.onProgress?.(time, duration);
+      }}
+      onPlayingChange={(playing) => {
+        tracker.onPlayingChange(playing);
+        props.onPlayingChange?.(playing);
+      }}
+      onEnded={() => {
+        tracker.onEnded();
+        props.onEnded?.();
+      }}
+    />
+  );
 }
 
 export interface SubjectAvailability {
@@ -130,9 +181,35 @@ interface LinkItem {
   readonly kicker: string;
 }
 
-function lessonLinks(course: Course, lesson: Lesson, has: SubjectAvailability): LinkItem[] {
+function lessonLinks(course: Course, lesson: Lesson, has: SubjectAvailability, video: VideoResource | null = null): LinkItem[] {
   const { board, qualification, subject } = course;
   const links: LinkItem[] = [];
+  // A mapped lesson (1B.6) links to the study resources its video belongs to; flashcards and
+  // practice come back here ("Back to your course").
+  if (video) {
+    const from = routes.coursePlayer(course.slug, lesson.id);
+    const topic = video.topic ? topicSlugOf(video.topic.topicId) : null;
+    if (video.paper) {
+      links.push({
+        href: routes.paper(board.slug, qualification.slug, subject.slug, video.paper.item, { watch: "1" }),
+        label: "The paper with its solution videos",
+        kicker: "Open in the reader",
+      });
+    }
+    if (topic) {
+      links.push({
+        href: routes.learnTopic(board.slug, qualification.slug, subject.slug, topic),
+        label: "Notes, topic video and questions",
+        kicker: "Topic workspace",
+      });
+      if (video.related.deck) {
+        links.push({ href: routes.learnFlashcards(board.slug, qualification.slug, subject.slug, topic, { from }), label: "Flashcards for this topic", kicker: "Flashcards" });
+      }
+      if (video.related.questions?.length) {
+        links.push({ href: routes.learnPractice(board.slug, qualification.slug, subject.slug, topic, { from }), label: "Practise questions on this topic", kicker: "Topical questions · Pro" });
+      }
+    }
+  }
   if (lesson.paper) {
     links.push({
       href: routes.paper(board.slug, qualification.slug, subject.slug, lesson.paper.item, lesson.paper.doc ? { doc: lesson.paper.doc } : {}),
@@ -168,12 +245,18 @@ export function CoursePlayer({
   course,
   initialLessonId,
   has,
+  videos = NO_VIDEOS,
 }: {
   course: Course;
   initialLessonId: string | null;
   has: SubjectAvailability;
+  /** Lessons mapped to a video resource (1B.6), by lesson id: their clip, chapters and real length. */
+  videos?: Readonly<Record<string, VideoResource>>;
 }) {
-  const entries = useMemo(() => buildEntries(course), [course]);
+  const entries = useMemo(() => buildEntries(course, videos), [course, videos]);
+  const { owner } = useStudyOwner();
+  const viewer = useVideoViewer();
+  const videoRecords = useVideoRecords(owner);
   const byId = useMemo(() => new Map(entries.map((entry) => [entry.lesson.id, entry])), [entries]);
 
   const { progress, setCompleted, setLast, setPosition, addNote, removeNote, reset } = useCourseProgress(course.slug);
@@ -192,6 +275,9 @@ export function CoursePlayer({
   const playing = useRef(false);
   const saved = useRef({ id: "", at: -10 });
   const latestTime = useRef(0);
+  // What has actually played of the current lesson (1B.6): completion needs WATCHED_SHARE of it,
+  // so seeking to the end never completes a lesson. A mapped lesson starts from its video record.
+  const coverage = useRef<Coverage>({ id: "", ranges: [], last: null });
 
   // Which lesson: the link's, else where the learner left off in this tab, else the first.
   const currentId =
@@ -258,19 +344,39 @@ export function CoursePlayer({
     }
   };
 
+  const lessonVideo = videos[lesson.id] ?? null;
   const onProgress = (at: number, duration: number) => {
     setTime(at);
     latestTime.current = at;
     if (Math.abs(at - saved.current.at) >= 3 || saved.current.id !== lesson.id) savePosition(lesson.id, at);
-    if (Number.isFinite(duration) && duration > 0 && at / duration >= 0.9 && !isDone) setCompleted(lesson.id, true);
+    const c = coverage.current;
+    if (c.id !== lesson.id) {
+      const record = lessonVideo ? videoRecords.find((item) => item.id === lessonVideo.id && item.version === lessonVideo.version) : undefined;
+      coverage.current = { id: lesson.id, ranges: record ? [...record.watched] : [], last: null };
+    }
+    const cover = coverage.current;
+    advanceCoverage(cover, at, playing.current);
+    if (!isDone && Number.isFinite(duration) && duration > 0 && isWatched(cover.ranges, 0, duration)) setCompleted(lesson.id, true);
   };
 
+  const onPlayingChange = (value: boolean) => {
+    playing.current = value;
+    if (coverage.current.id === lesson.id) coverage.current.last = null;
+    if (!value) savePosition(lesson.id, latestTime.current);
+  };
+
+  // The end starts the next visit from the beginning; it doesn't complete the lesson by itself.
   const onEnded = () => {
-    setCompleted(lesson.id, true);
     savePosition(lesson.id, 0);
   };
+  const lessonHref = routes.coursePlayer(course.slug, lesson.id);
+  const lessonSource = (() => {
+    if (!lessonVideo) return "purchase" as const;
+    const access = videoAccess({ ...lessonVideo, access: lessonVideo.access.filter((route) => route.kind === "course" && route.course === course.slug) }, viewer);
+    return access.status === "open" ? access.source : ("purchase" as const);
+  })();
 
-  const links = lessonLinks(course, lesson, has);
+  const links = lessonLinks(course, lesson, has, lessonVideo);
   const { board, qualification, subject } = course;
   const noteAt = clip ? (mounted ? time : resumeAt) : null;
 
@@ -363,22 +469,39 @@ export function CoursePlayer({
             <div className="cpl-frame">
               {clip ? (
                 mounted ? (
-                  <VideoPlayer
-                    key={lesson.id}
-                    ref={player}
-                    clip={clip}
-                    title={lesson.title}
-                    playOnLoad
-                    focusOnMount
-                    startAt={armed.startAt}
-                    onProgress={onProgress}
-                    onEnded={onEnded}
-                    onPlayingChange={(value) => {
-                      playing.current = value;
-                      if (!value) savePosition(lesson.id, latestTime.current);
-                    }}
-                    endOverlay={<EndOverlay course={course} next={next} onNext={(play) => next && selectLesson(next.lesson.id, { play })} />}
-                  />
+                  lessonVideo ? (
+                    <TrackedPlayer
+                      key={lesson.id}
+                      ref={player}
+                      video={lessonVideo}
+                      owner={owner}
+                      source={lessonSource}
+                      href={lessonHref}
+                      clip={clip}
+                      title={lesson.title}
+                      playOnLoad
+                      focusOnMount
+                      startAt={armed.startAt}
+                      onProgress={onProgress}
+                      onEnded={onEnded}
+                      onPlayingChange={onPlayingChange}
+                      endOverlay={<EndOverlay course={course} next={next} onNext={(play) => next && selectLesson(next.lesson.id, { play })} />}
+                    />
+                  ) : (
+                    <VideoPlayer
+                      key={lesson.id}
+                      ref={player}
+                      clip={clip}
+                      title={lesson.title}
+                      playOnLoad
+                      focusOnMount
+                      startAt={armed.startAt}
+                      onProgress={onProgress}
+                      onEnded={onEnded}
+                      onPlayingChange={onPlayingChange}
+                      endOverlay={<EndOverlay course={course} next={next} onNext={(play) => next && selectLesson(next.lesson.id, { play })} />}
+                    />
+                  )
                 ) : (
                   <button
                     type="button"
@@ -457,7 +580,7 @@ export function CoursePlayer({
             panels={{
               content: list("tab"),
               overview: (
-                <Overview course={course} entry={current} totalLessons={entries.length} clipTitle={clip?.title ?? null} />
+                <Overview course={course} entry={current} totalLessons={entries.length} clipTitle={clip?.title ?? null} video={lessonVideo} />
               ),
               notes: (
                 <Notes
@@ -772,11 +895,14 @@ function Overview({
   entry,
   totalLessons,
   clipTitle,
+  video,
 }: {
   course: Course;
   entry: Entry;
   totalLessons: number;
   clipTitle: string | null;
+  /** The lesson's video resource (1B.6): its real length and chapters replace the sample values. */
+  video: VideoResource | null;
 }) {
   const { lesson } = entry;
   const { board, qualification, subject } = course;
@@ -792,7 +918,18 @@ function Overview({
             <dt>Type</dt>
             <dd>{LESSON_TYPES[lesson.type].label}</dd>
           </div>
-          {lesson.durationSec ? (
+          {video ? (
+            <>
+              <div>
+                <dt>Length</dt>
+                <dd className="pc-tabular">{clockTime(video.durationSec)}</dd>
+              </div>
+              <div>
+                <dt>Chapters</dt>
+                <dd className="pc-tabular">{video.chapters.length}</dd>
+              </div>
+            </>
+          ) : lesson.durationSec ? (
             <div>
               <dt>Length</dt>
               <dd className="pc-tabular">{formatDuration(lesson.durationSec)} (sample value)</dd>
@@ -805,7 +942,12 @@ function Overview({
             </dd>
           </div>
         </dl>
-        {clipTitle ? (
+        {video ? (
+          <p className="sample-note">
+            The video is a synthetic sample (&ldquo;{video.title}&rdquo;) with real chapter times for its clip. Watching it here
+            also counts in your topic and library.
+          </p>
+        ) : clipTitle ? (
           <p className="sample-note">
             The video is a synthetic sample clip (&ldquo;{clipTitle}&rdquo;) shared by several lessons in this prototype.
           </p>
@@ -964,64 +1106,3 @@ function ResourceLinks({ items }: { items: readonly LinkItem[] }) {
   );
 }
 
-/** The clip's captions as a transcript: the current line is highlighted, and a line plays from there. */
-function Transcript({ src, time, onSeek }: { src: string; time: number; onSeek: (at: number) => void }) {
-  const [loaded, setLoaded] = useState<{ src: string; cues: readonly Cue[] | "error" } | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let cancelled = false;
-    fetch(src)
-      .then((response) => (response.ok ? response.text() : Promise.reject(new Error(String(response.status)))))
-      .then((text) => {
-        if (!cancelled) setLoaded({ src, cues: parseVtt(text) });
-      })
-      .catch(() => {
-        if (!cancelled) setLoaded({ src, cues: "error" });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [src, attempt]);
-  const cues = loaded?.src === src ? loaded.cues : null;
-  if (cues === null) {
-    return (
-      <p className="cpl-empty" role="status">
-        Loading the transcript…
-      </p>
-    );
-  }
-  if (cues === "error") {
-    return (
-      <div className="cpl-empty" role="alert">
-        <p>The transcript couldn&rsquo;t load.</p>
-        <button type="button" className="btn btn--sm btn--neutral" onClick={() => setAttempt((n) => n + 1)}>
-          Try again
-        </button>
-      </div>
-    );
-  }
-  return (
-    <div className="cpl-tr">
-      <p className="sample-note">Synthetic captions for a sample clip: they describe planned narration, not a real lesson.</p>
-      <ol className="cpl-tr__list">
-        {cues.map((cue) => {
-          const isNow = time >= cue.start && time < cue.end;
-          return (
-            <li key={`${cue.start}-${cue.text}`}>
-              <button
-                type="button"
-                className="cpl-cue"
-                aria-current={isNow ? "true" : undefined}
-                aria-label={`${clockTime(cue.start)} ${cue.text}`}
-                onClick={() => onSeek(cue.start)}
-              >
-                <span className="cpl-cue__at pc-tabular">{clockTime(cue.start)}</span>
-                <span className="cpl-cue__t">{cue.text}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  );
-}

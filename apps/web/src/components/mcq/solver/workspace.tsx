@@ -83,6 +83,8 @@ import { Calculator } from "./calculator";
 import { ShortcutsDialog, SubmitDialog, TimeUpDialog, type SubmitSummary } from "./dialogs";
 import { AnswerSheet, Navigator, questionState } from "./panels";
 import { SwipeDeck, type SwipeDeckHandle } from "./swipe-deck";
+import { questionVideos, type VideoResource } from "@/data/video/model";
+import { videoHref } from "@/lib/video/links";
 import { inkKeyFor, QuestionCard, type QuestionLinks } from "./question-card";
 import { SHEET_WIDTH } from "./question-sheet";
 import { useFullscreen, useMedia } from "./use-solver-env";
@@ -112,6 +114,8 @@ export interface SolverContext {
   readonly notes: boolean;
   /** Topic ids with a sample flashcard deck (Phase 1B.4). */
   readonly cardTopics?: readonly string[];
+  /** The subject's videos that explain multiple-choice questions (1B.6), mapped by question id. */
+  readonly videos?: readonly VideoResource[];
 }
 
 interface Props {
@@ -753,18 +757,30 @@ function Solver({ ctx, attempt, initialQuestion, from, owner }: { ctx: SolverCon
     else announce("Every question has an answer");
   }, [attempt, go, announce]);
 
+  const videoMap = useMemo(() => questionVideos(ctx.videos ?? []), [ctx.videos]);
   const linksFor = useCallback(
     (question: McqQuestion): QuestionLinks => {
       const topicId = question.topic.topicId;
       const slug = topicId.split(".").slice(1).join(".");
+      const mapped = videoMap.get(question.id);
+      const videoTo = mapped ? videoHref(mapped.video, mapped.chapterId) : null;
       return {
         topicName: ctx.topicNames[topicId] ?? null,
         notesHref: ctx.notes && slug ? routes.note(ctx.board, ctx.qualification, ctx.subject, slug) : null,
         practiseHref: routes.mcqPractice(ctx.board, ctx.qualification, ctx.subject, { set: "topic", topic: topicId }),
         flashcardsHref: slug && ctx.cardTopics?.includes(topicId) ? routes.learnFlashcards(ctx.board, ctx.qualification, ctx.subject, slug) : null,
+        video:
+          mapped && videoTo
+            ? {
+                video: mapped.video,
+                chapterId: mapped.chapterId,
+                href: videoTo,
+                from: routes.mcqSolve(ctx.board, ctx.qualification, ctx.subject, attempt.id, { q: attempt.questionIds.indexOf(question.id) + 1 }),
+              }
+            : null,
       };
     },
-    [ctx],
+    [ctx, videoMap, attempt.id, attempt.questionIds],
   );
 
   /* ---------- Keyboard shortcuts ---------- */

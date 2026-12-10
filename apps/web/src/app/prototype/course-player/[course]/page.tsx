@@ -2,8 +2,11 @@ import { CoursePlayer } from "@/components/course-player/course-player";
 import { courseLessons, getCourse, getCourses } from "@/data/courses";
 import { hasPastPapers } from "@/data/past-papers";
 import { hasRevisionNotes, hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
+import { videoForLesson } from "@/data/video/catalog";
+import type { VideoResource } from "@/data/video/model";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import "@/app/video.css";
 import "./player.css";
 
 type Props = PageProps<"/prototype/course-player/[course]">;
@@ -43,6 +46,12 @@ export default async function CoursePlayerPage({ params, searchParams }: Props) 
   const requested = Array.isArray(lesson) ? lesson[0] : lesson;
   const initialLessonId = courseLessons(course).some((item) => item.id === requested) ? requested! : null;
   const { subject } = course;
+  // Lessons mapped to a video resource (1B.6): plain metadata; the player loads on Play.
+  const videos: Record<string, VideoResource> = {};
+  for (const item of courseLessons(course)) {
+    const video = videoForLesson(course.slug, item.id);
+    if (video) videos[item.id] = video;
+  }
   return (
     <CoursePlayer
       course={course}
@@ -53,6 +62,7 @@ export default async function CoursePlayerPage({ params, searchParams }: Props) 
         notes: hasRevisionNotes(subject),
         syllabus: hasSyllabusPage(subject),
       }}
+      videos={videos}
     />
   );
 }

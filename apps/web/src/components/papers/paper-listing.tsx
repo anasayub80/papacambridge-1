@@ -23,7 +23,7 @@ import { rememberListing } from "@/lib/paper-return";
 import { routes } from "@/lib/routes";
 import { replaceSearchParams } from "@/lib/url-state";
 import { EmptyState, ErrorState, Skeleton } from "@papacambridge/ui";
-import { Columns2, ListChecks, Search, SlidersHorizontal, X } from "lucide-react";
+import { CirclePlay, Columns2, ListChecks, Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
@@ -38,7 +38,11 @@ export interface PaperListingProps {
   qualificationSlug: string;
   qualificationName: string;
   subjectSlug: string;
+  /** Paper slugs with a solution video (1B.6): their rows add "Video solution · Pro". */
+  videoPapers?: readonly string[];
 }
+
+const NO_VIDEOS: readonly string[] = [];
 
 function clean(filters: PaperFilters): PaperFilters {
   return Object.fromEntries(
@@ -46,7 +50,7 @@ function clean(filters: PaperFilters): PaperFilters {
   ) as PaperFilters;
 }
 
-export function PaperListing({ board, qualificationSlug, qualificationName, subjectSlug }: PaperListingProps) {
+export function PaperListing({ board, qualificationSlug, qualificationName, subjectSlug, videoPapers = NO_VIDEOS }: PaperListingProps) {
   const collection = useMemo(
     () => getPastPapersFor(board, qualificationSlug, subjectSlug),
     [board, qualificationSlug, subjectSlug],
@@ -58,6 +62,7 @@ export function PaperListing({ board, qualificationSlug, qualificationName, subj
       board={board}
       qualificationSlug={qualificationSlug}
       qualificationName={qualificationName}
+      videoPapers={videoPapers}
     />
   );
 }
@@ -67,11 +72,13 @@ function ListingBody({
   board,
   qualificationSlug,
   qualificationName,
+  videoPapers,
 }: {
   collection: PastPaperCollection;
   board: BoardSlug;
   qualificationSlug: string;
   qualificationName: string;
+  videoPapers: readonly string[];
 }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -111,6 +118,9 @@ function ListingBody({
       ...(doc && doc !== "qp" ? { doc } : {}),
       ...(split ? { view: "split" as const } : {}),
     });
+  // Opens the reader with its solution panel (the student's own request, so it may open).
+  const videoHref = (paper: PastPaper) =>
+    videoPapers.includes(paper.slug) ? routes.paper(board, qualificationSlug, subject.slug, paper.slug, { watch: "1" }) : null;
 
   // Enter opens the paper when the search names exactly one (e.g. a pasted identifier).
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -318,6 +328,7 @@ function ListingBody({
               qualificationName={qualificationName}
               seriesHref={(slug) => routes.paper(board, qualificationSlug, subject.slug, slug)}
               paperHref={paperHref}
+              videoHref={videoHref}
             />
           ))}
           {groups.length > shown.length ? (
@@ -366,12 +377,14 @@ function SeriesSection({
   qualificationName,
   seriesHref,
   paperHref,
+  videoHref,
 }: {
   group: SeriesGroup;
   collection: PastPaperCollection;
   qualificationName: string;
   seriesHref: (slug: string) => string;
   paperHref: (paper: PastPaper, doc?: DocKind, split?: boolean) => string;
+  videoHref: (paper: PastPaper) => string | null;
 }) {
   const headingId = useId();
   const docs = group.docs.filter((doc) => doc.available);
@@ -396,7 +409,7 @@ function SeriesSection({
       </div>
       <ul className="pp-rows">
         {group.papers.map((paper) => (
-          <PaperRow key={paper.slug} paper={paper} collection={collection} paperHref={paperHref} />
+          <PaperRow key={paper.slug} paper={paper} collection={collection} paperHref={paperHref} videoHref={videoHref(paper)} />
         ))}
       </ul>
     </section>
@@ -407,10 +420,12 @@ function PaperRow({
   paper,
   collection,
   paperHref,
+  videoHref,
 }: {
   paper: PastPaper;
   collection: PastPaperCollection;
   paperHref: (paper: PastPaper, doc?: DocKind, split?: boolean) => string;
+  videoHref: string | null;
 }) {
   const titleId = useId();
   const detail = paperDetail(paper);
@@ -474,6 +489,16 @@ function PaperRow({
             <ListChecks width={16} height={16} strokeWidth={2} aria-hidden="true" />
             <span>Solve</span>
             <span className="pp-act__long-only"> online</span>
+          </Link>
+        ) : null}
+        {videoHref ? (
+          <Link href={videoHref} className="pp-act pp-act--video">
+            <CirclePlay width={16} height={16} strokeWidth={2} aria-hidden="true" />
+            <span>Video</span>
+            <span className="pp-act__long-only"> solution</span>
+            <span className="pp-act__pro">
+              <span className="sr-only">, </span>Pro
+            </span>
           </Link>
         ) : null}
       </div>

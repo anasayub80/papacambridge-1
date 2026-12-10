@@ -1,6 +1,7 @@
 "use client";
 
-import { Options, RoughWork } from "@/components/mcq/solver/question-card";
+import { Options, RoughWork, type QuestionWatch } from "@/components/mcq/solver/question-card";
+import { WatchButton } from "@/components/video-learning/watch-button";
 import { QuestionSheet } from "@/components/mcq/solver/question-sheet";
 import type { ToolSettings } from "@/components/workspace/annotations/annotation-layer";
 import { annotationStore, useAnnotations } from "@/components/workspace/annotations/store";
@@ -36,6 +37,8 @@ export interface PracticeQuestionProps {
   readonly saved: boolean;
   readonly sourceHref: string | null;
   readonly reviseHref: string | null;
+  /** The question's solution video (1B.6), offered once the answer has been reviewed. */
+  readonly watch?: QuestionWatch | null;
   readonly hasNext: boolean;
   readonly onActivateInk: (key: string) => void;
   readonly onSetTool: (tool: ToolSettings["tool"]) => void;
@@ -339,6 +342,20 @@ export function PracticeQuestion(props: PracticeQuestionProps) {
 
         {showScheme ? (
           <div className="lpq__scheme" id={`${headingId}-ps`} role="tabpanel" aria-labelledby={`${headingId}-ts`}>
+            {props.watch ? (
+              // With the worked solution, which is what shows after review at every width (the
+              // answer panel is a hidden tab below 1000px).
+              <div className="lpq__watch">
+                <WatchButton
+                  video={props.watch.video}
+                  chapterId={props.watch.chapterId}
+                  surface="question"
+                  href={props.watch.href}
+                  from={props.watch.from}
+                  returnLabel={`Back to question ${props.number}`}
+                />
+              </div>
+            ) : null}
             <MarkPanel
               question={question}
               scheme={scheme}

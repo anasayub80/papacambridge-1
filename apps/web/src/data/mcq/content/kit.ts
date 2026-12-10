@@ -270,15 +270,6 @@ export function assemblePaper(recipe: PaperRecipe): AssembledPaper {
         questionId: id,
         correct: LETTERS[draft.correct]!,
         explanation: draft.explanation,
-        video: {
-          courseId: null,
-          videoId: `${recipe.paperId}~video`,
-          paperId: recipe.paperId,
-          questionId: id,
-          chapter: `Question ${number}`,
-          // A placeholder chapter start: 75 seconds per question in a solving video (not a real video).
-          startSeconds: (number - 1) * 75,
-        },
       });
     }
   }

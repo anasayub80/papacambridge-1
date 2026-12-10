@@ -3,6 +3,8 @@
 import type { ToolSettings } from "@/components/workspace/annotations/annotation-layer";
 import { annotationStore } from "@/components/workspace/annotations/store";
 import type { McqKey, McqQuestion, McqStimulus } from "@/data/mcq/model";
+import type { VideoResource } from "@/data/video/model";
+import { WatchButton } from "@/components/video-learning/watch-button";
 import type { McqAttempt, QuestionOutcome } from "@/lib/mcq/attempt";
 import { MAX_NOTE } from "@/lib/mcq/attempt";
 import { useRadioGroup } from "@papacambridge/ui";
@@ -21,7 +23,6 @@ import {
   NotebookPen,
   PenLine,
   Eraser,
-  PlayCircle,
   RotateCcw,
   Strikethrough,
   Trash2,
@@ -38,6 +39,17 @@ export interface QuestionLinks {
   readonly practiseHref: string | null;
   /** The topic's flashcards (Phase 1B.4), where it has a sample deck. */
   readonly flashcardsHref?: string | null;
+  /** The question's solution video (1B.6), mapped by its id; shown once the answer is. */
+  readonly video?: QuestionWatch | null;
+}
+
+export interface QuestionWatch {
+  readonly video: VideoResource;
+  readonly chapterId: string | null;
+  /** Where the video opens in its own workspace. */
+  readonly href: string;
+  /** This question, for the dialog's sign-in and Pro links. */
+  readonly from: string;
 }
 
 export interface QuestionCardProps {
@@ -220,6 +232,7 @@ function QuestionCardBase(props: QuestionCardProps) {
           correct={correct}
           keyInfo={keyInfo}
           review={review}
+          answerShown={answerShown}
           links={props.links}
         />
       ) : null}
@@ -441,6 +454,7 @@ function Feedback({
   correct,
   keyInfo,
   review,
+  answerShown,
   links,
 }: {
   attempt: McqAttempt;
@@ -450,6 +464,7 @@ function Feedback({
   correct: string | null;
   keyInfo: McqKey | null;
   review: boolean;
+  answerShown: boolean;
   links: QuestionLinks;
 }) {
   const qid = question.id;
@@ -498,13 +513,29 @@ function Feedback({
           </div>
         </details>
       ) : null}
-      <LearningLinks links={links} review={review} />
+      <LearningLinks links={links} review={review} number={question.number} answerShown={answerShown} />
     </section>
   );
 }
 
-function LearningLinks({ links, review }: { links: QuestionLinks; review: boolean }) {
+function LearningLinks({ links, review, number, answerShown }: { links: QuestionLinks; review: boolean; number: number; answerShown: boolean }) {
   const items: ReactNode[] = [];
+  // The solution video is Pro and shows the answer, so it appears only once the answer is shown:
+  // after a correct check or Flash Reveal in practice, or in review. Never during an exam.
+  if (answerShown && links.video)
+    items.push(
+      <li key="video">
+        <WatchButton
+          video={links.video.video}
+          chapterId={links.video.chapterId}
+          surface="question"
+          href={links.video.href}
+          from={links.video.from}
+          returnLabel={`Back to question ${number}`}
+          className="mqll__watch"
+        />
+      </li>,
+    );
   if (links.notesHref)
     items.push(
       <li key="notes">
@@ -535,10 +566,6 @@ function LearningLinks({ links, review }: { links: QuestionLinks; review: boolea
     );
   if (review) {
     items.push(
-      <li key="video" className="mqll__planned">
-        <PlayCircle width={16} height={16} strokeWidth={2} aria-hidden="true" />
-        Solution video <span className="tag tag--navy">Pro</span> <span className="tag">Planned · 1B.6</span>
-      </li>,
       <li key="assistant" className="mqll__planned">
         <MessageSquare width={16} height={16} strokeWidth={2} aria-hidden="true" />
         Ask the study assistant <span className="tag">Planned · 1B.7</span>

@@ -5,6 +5,7 @@ import { subjectLabel } from "@/data/learner";
 import { topicQuestionSet } from "@/data/learning/registry";
 import { summariseQuestion } from "@/data/learning/summary";
 import { splitPaperId } from "@/data/mcq/registry";
+import { topicalVideosForSubject } from "@/data/video/catalog";
 import { routes } from "@/lib/routes";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
@@ -57,6 +58,9 @@ export default async function TopicPracticePage({ params }: Props) {
     questionsHref: workspace("questions"),
     notesHref: Object.fromEntries(found.topic.subtopics.map((entry) => [entry.slug, workspace("notes", entry.slug)])),
     paperHref,
+    videos: topicalVideosForSubject(found.key).filter((video) =>
+      [video.question?.topicQuestionId, ...video.chapters.map((chapter) => chapter.question?.topicQuestionId)].some((id) => id && set.questions.some((q) => q.id === id)),
+    ),
   };
   return (
     <Suspense fallback={<ContentSkeleton label="Opening your questions" />}>

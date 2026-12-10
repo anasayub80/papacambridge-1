@@ -9,7 +9,7 @@ import { noteRecords, useOwnedRecords } from "@/lib/learning/records";
 import { toggleSavedLearning, useSavedIds } from "@/lib/learning/saved";
 import { useMcqOwner } from "@/lib/mcq/attempt-store";
 import { useHydrated } from "@/lib/tab-store";
-import { Bookmark, BookmarkCheck, Check, CircleCheck, CornerDownRight, Layers, ListChecks, Search, X } from "lucide-react";
+import { Bookmark, BookmarkCheck, Check, CircleCheck, CirclePlay, CornerDownRight, Layers, ListChecks, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -39,6 +39,8 @@ export interface NoteReaderLinks {
   readonly questions: (subSlug: string | null) => string;
   /** Flashcards for the topic or one subtopic id; null when the topic has no deck. */
   readonly flashcards: ((subtopicId: string | null) => string) | null;
+  /** The topic video at the chapter for a section (Phase 1B.6); null where no chapter covers it. */
+  readonly watch?: (sectionId: string) => string | null;
 }
 
 export interface NoteReaderProps {
@@ -105,6 +107,7 @@ export function NoteReader({ note, topicNumber, topicName, subtopics, sub, links
   const { owner } = useMcqOwner();
   const hydrated = useHydrated();
   const prefs = useStudyPrefs();
+  const watchHref = (sectionId: string) => links.watch?.(sectionId) ?? null;
   const records = useOwnedRecords(noteRecords, owner);
   const record = records.find((item) => item.id === note.id) ?? null;
   const savedNotes = useSavedIds(owner, "note");
@@ -394,6 +397,12 @@ export function NoteReader({ note, topicNumber, topicName, subtopics, sub, links
                       <Link className="lnr__go" href={links.flashcards(section.subtopicId)}>
                         <Layers width={16} height={16} strokeWidth={2} aria-hidden="true" />
                         {cards} flashcard{cards === 1 ? "" : "s"}
+                      </Link>
+                    ) : null}
+                    {watchHref(section.id) ? (
+                      <Link className="lnr__go" href={watchHref(section.id)!}>
+                        <CirclePlay width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                        Watch this part<span className="sr-only">: {section.title}</span>
                       </Link>
                     ) : null}
                   </div>

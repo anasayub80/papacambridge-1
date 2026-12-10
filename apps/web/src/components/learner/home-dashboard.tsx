@@ -36,6 +36,7 @@ import {
   NotebookText,
   Plus,
 } from "lucide-react";
+import { ContinueWatching } from "@/components/video-learning/continue-watching";
 import Link from "next/link";
 import { useLearner, useLearnerUi } from "./learner-context";
 import {
@@ -502,7 +503,7 @@ function NewStudentStart() {
  * set-up steps instead of empty widgets; a returning student sees sample activity, labelled.
  */
 export function HomeDashboard() {
-  const { activity, profile } = useLearner();
+  const { activity, profile, accessState } = useLearner();
   const { current, others } = useMySubjects();
   const sample = activity === "sample";
   const brandNew = !sample && current.length === 0 && others.length === 0;
@@ -526,6 +527,7 @@ export function HomeDashboard() {
           <div className="lhome__main">
             <UnfinishedMcq />
             <UnfinishedLearning />
+            <ContinueWatching accessState={accessState} />
             {sample ? <ContinueStudying /> : <FirstSession />}
             <MySubjects />
             {sample ? <RecentActivity /> : null}

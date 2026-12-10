@@ -7,6 +7,7 @@ import { deckFor, noteFor, topicQuestionSet } from "@/data/learning/registry";
 import { summariseDeck, summariseQuestion, type TopicLearningData } from "@/data/learning/summary";
 import { subjectResources, syllabusFor } from "@/data/syllabus";
 import { findTopic } from "@/data/topic-resources";
+import { videoForTopic } from "@/data/video/catalog";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -65,6 +66,7 @@ export default async function LearnerTopicPage({ params }: Props) {
     note: noteFor(found.key, found.topic.id),
     deck: deck ? summariseDeck(deck) : null,
     questions: set.questions.map((question) => summariseQuestion(question, set.stimuli)),
+    video: videoForTopic(found.key, found.topic.id),
   };
   return (
     <Suspense fallback={<ContentSkeleton label="Loading the topic" />}>

@@ -174,6 +174,7 @@ Pro is a one-time exam-session pass that never auto-renews: each configured pack
 - **Notes videos:** a short topic video at the top of each revision note and in "Question help → related"; locked with a clear Pro label and preview where allowed.
 - **Crash courses:** use the existing course system (catalogue, detail, curriculum, player, progress) as a "Crash course" category per subject; lessons link to notes, topic questions and MCQ sets. Whether Pro includes all crash courses or they are also sold separately is open.
 - Cross-link graph: note ↔ video ↔ topic questions ↔ flashcards ↔ MCQ topical set.
+- **1B.6 prototype (10 Dec 2026, approved and on `main`; STATUS):** B and C as surfaces of the existing reader, MCQ, topic workspace and course player (no separate library or player): listing "Video solution · Pro" links, a reader solution panel with chapters per question, "Watch solution" in MCQ and topical review and the MCQ results list, a topic Video view beside its note, crash-course lessons that reuse the same video records, Home "Continue watching", My Library video history and `/learn/subjects/…/videos`. 8 synthetic videos on 3 local sample clips. Open: presenters, coverage, free previews (none in the prototype), whether Pro includes crash courses (the `pro-included` seam stays unused).
 
 #### D. AI (Pro)
 Order of delivery by value and risk:

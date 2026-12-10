@@ -169,6 +169,7 @@
   .lpq[data-tab="answer"] .lpq__scheme, .lpq[data-tab="scheme"] .lpq__answer { display: none; }
   .lpq__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
   .lpq__answer, .lpq__scheme { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .lpq__watch { display: flex; }
   .lpq:not([data-tab]) .lpq__answer { max-width: 760px; }
   .lpq__stim { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; border-bottom: 1px dashed var(--line); }
   .lpq__part { display: flex; flex-direction: column; gap: 10px; }

@@ -443,7 +443,7 @@ describe("lesson player prototype", () => {
     expect(screen.getByRole("heading", { level: 1, name: lessons[0]!.title })).toBeInTheDocument();
   });
 
-  it("marks lessons complete (by hand, or near the end of the video) and keeps progress in this tab", async () => {
+  it("marks lessons complete (by hand, or once most of the video has played) and keeps progress in this tab", async () => {
     mockMedia();
     await renderPlayer(SOLVING, "l2");
     const total = courseLessons(getCourse(SOLVING)!).length;
@@ -456,13 +456,21 @@ describe("lesson player prototype", () => {
     const sidebar = screen.getByRole("complementary", { name: "Course content" });
     expect(within(sidebar).getByRole("checkbox", { name: "Lesson 2 complete" })).toBeChecked();
 
-    // Watching past 90% completes a video lesson by itself.
+    // Seeking to the end doesn't complete a lesson; playing most of it (WATCHED_SHARE) does.
     fireEvent.click(within(sidebar).getByRole("button", { name: /^1\. / }));
     fireEvent.click(screen.getByRole("button", { name: /^Play lesson/ }));
     const video = (await screen.findByRole("group", { name: /^Video player:/ })).querySelector("video")!;
     withDuration(video, 24);
-    video.currentTime = 22;
+    video.currentTime = 23.5;
     fireEvent.timeUpdate(video);
+    fireEvent.ended(video);
+    expect(stored(SOLVING).completed).toEqual(["l2"]);
+    video.currentTime = 0;
+    fireEvent.play(video);
+    for (let at = 0; at <= 22; at += 0.5) {
+      video.currentTime = at;
+      fireEvent.timeUpdate(video);
+    }
     expect(stored(SOLVING).completed).toEqual(["l2", "l1"]);
     expect(stored(SOLVING).last).toBe("l1");
   });

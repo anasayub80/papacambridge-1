@@ -9,6 +9,7 @@ import { annotationStore, useAnnotations } from "@/components/workspace/annotati
 import type { QuestionScheme, QuestionStimulus, TopicQuestion } from "@/data/learning/model";
 import type { QuestionSummary } from "@/data/learning/summary";
 import { PRO_BENEFITS } from "@/data/learner-access";
+import { questionVideos, type VideoResource } from "@/data/video/model";
 import { applyFilters, parseFilters } from "@/lib/learning/filters";
 import { questionScore } from "@/lib/learning/marking";
 import { createSession, retry, saveSession, sessionProgress, updateAttempt, withSessionParam } from "@/lib/learning/practice";
@@ -20,6 +21,7 @@ import { useMcqOwner } from "@/lib/mcq/attempt-store";
 import { toggleSavedQuestion } from "@/lib/mcq/saved";
 import { proHref, returnLabel, safeReturnPath } from "@/lib/pro-links";
 import { useHydrated } from "@/lib/tab-store";
+import { videoHref } from "@/lib/video/links";
 import { useRadioGroup } from "@papacambridge/ui";
 import { ArrowLeft, ArrowRight, Columns2, Eraser, Flag, Highlighter, ListOrdered, Lock, MousePointer2, PenLine, Redo2, Square, Undo2 } from "lucide-react";
 import Link from "next/link";
@@ -51,6 +53,8 @@ export interface PracticeContext {
   readonly notesHref: Readonly<Record<string, string>>;
   /** Sample paper links by question id (where the question is filed). */
   readonly paperHref: Readonly<Record<string, string>>;
+  /** The subject's videos that explain topical questions (1B.6), mapped by question id. */
+  readonly videos?: readonly VideoResource[];
 }
 
 export interface PracticeWorkspaceProps {
@@ -199,6 +203,8 @@ function Workspace({
   saved: ReadonlySet<string>;
 }) {
   const { owner } = useMcqOwner();
+  const pathname = usePathname() ?? "";
+  const videoMap = useMemo(() => questionVideos(context.videos ?? []), [context.videos]);
   const [tool, setTool] = useState<Tool>("none");
   const [activeInk, setActiveInk] = useState<string | null>(null);
   const [navOpen, setNavOpen] = useState(true);
@@ -291,6 +297,8 @@ function Workspace({
 
   const questionProps = (id: string, position: number) => {
     const q = byId.get(id)!;
+    const mapped = videoMap.get(id);
+    const videoTo = mapped ? videoHref(mapped.video, mapped.chapterId) : null;
     const attempt = session.attempts[id]!;
     const stimulus = q.stimulusId ? (stimuli.find((s) => s.id === q.stimulusId) ?? null) : null;
     const subSlug = context.subtopics.find((entry) => entry.id === q.topic.subtopicId)?.slug ?? "";
@@ -306,6 +314,11 @@ function Workspace({
       saved: saved.has(id),
       sourceHref: context.paperHref[id] ?? null,
       reviseHref: context.notesHref[subSlug] ?? null,
+      // The score never changes: the video opens over the set, which keeps every answer.
+      watch:
+        mapped && videoTo
+          ? { video: mapped.video, chapterId: mapped.chapterId, href: videoTo, from: `${pathname}?session=${encodeURIComponent(session.id)}&q=${encodeURIComponent(id)}` }
+          : null,
       hasNext: position < ids.length - 1,
       onActivateInk: setActiveInk,
       onSetTool: (next: ToolSettings["tool"]) => setTool(next === "pen" || next === "eraser" || next === "highlighter" ? next : "none"),

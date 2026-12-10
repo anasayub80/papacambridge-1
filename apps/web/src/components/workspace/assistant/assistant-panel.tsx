@@ -22,20 +22,23 @@ export const ASSISTANT_WIDTH = 380;
 export const MIN_DOC_SINGLE = 520;
 export const MIN_DOC_SPLIT = 812;
 
-/** Dock only when the document keeps enough width; otherwise lay the panel over it. */
+/** Dock only when the document keeps enough width; otherwise lay the panel over it. Also used by
+ *  the solution panel (1B.6), which shares the assistant's place at its own width. */
 export function assistantMode({
   phone,
   bodyWidth,
   indexWidth,
   split,
+  width = ASSISTANT_WIDTH,
 }: {
   phone: boolean;
   bodyWidth: number;
   indexWidth: number;
   split: boolean;
+  width?: number;
 }): AssistantMode {
   if (phone) return "sheet";
-  const room = bodyWidth - indexWidth - ASSISTANT_WIDTH;
+  const room = bodyWidth - indexWidth - width;
   return room >= (split ? MIN_DOC_SPLIT : MIN_DOC_SINGLE) ? "dock" : "overlay";
 }
 

@@ -9,6 +9,7 @@ import { hasMcqContent } from "@/data/mcq/registry";
 import { hasPastPapers } from "@/data/past-papers";
 import { syllabusFor } from "@/data/syllabus";
 import { hasRevisionNotes, hasTopicalPapers } from "@/data/topics";
+import { videosForSubject } from "@/data/video/catalog";
 import { routes } from "@/lib/routes";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -58,6 +59,11 @@ export default async function LearnerSubjectPage({ params }: PageProps<"/learn/s
   const deckTopic = learning.find((entry) => entry.has.deck)?.topic;
   const questionTopic = learning.find((entry) => entry.has.written)?.topic;
   const topicHref = (slug: string, view?: string) => routes.learnTopic(board, qualification, subject.slug, slug, { view });
+  // Videos (1B.6) open where they belong; the subject's video index lists them.
+  const videos = videosForSubject(key);
+  const paperVideos = videos.some((video) => video.kind === "paper-solution" || video.kind === "question-explanation");
+  const topicVideo = videos.find((video) => video.kind === "topic-revision" && video.topic);
+  const videoTopic = topicVideo ? syllabus.topics.find((topic) => topic.id === topicVideo.topic!.topicId) : undefined;
   const tools: Partial<Record<LearnerToolId, ToolLink>> = {
     "revision-notes": hasRevisionNotes(subject)
       ? { href: routes.notes(board, qualification, subject.slug) }
@@ -79,7 +85,13 @@ export default async function LearnerSubjectPage({ params }: PageProps<"/learn/s
       ? { href: routes.mcqSubject(board, qualification, subject.slug) }
       : { none: "No multiple-choice papers prepared for this subject yet" },
     mistakes: mcq ? { href: routes.mcqMistakes({ subject: key }) } : { none: "Comes with the MCQ solver, which this subject doesn't have yet" },
-    "solving-videos": solving ? { related: { label: "Past-Paper Solving course (available now)", href: routes.course(solving.slug) } } : {},
+    "solving-videos": paperVideos
+      ? { href: routes.learnVideos(board, qualification, subject.slug) }
+      : {
+          none: "No solution videos for this subject in the prototype yet",
+          ...(solving ? { related: { label: "Past-Paper Solving course (available now)", href: routes.course(solving.slug) } } : {}),
+        },
+    "revision-videos": videoTopic ? { href: topicHref(videoTopic.slug, "video") } : { none: "No topic videos for this subject in the prototype yet" },
   };
 
   return (

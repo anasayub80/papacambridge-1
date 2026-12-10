@@ -164,27 +164,14 @@ export interface McqPaperContent {
   readonly stimuli: readonly McqStimulus[];
 }
 
-/* ---------- Keys, explanations and planned learning links (marking adapter only) ---------- */
-
-/**
- * A question-to-video reference, ready for Phase 1B.6: a Pro student who got a question wrong
- * jumps to its chapter in the paper's solving video. No video exists in the prototype.
- */
-export interface VideoRef {
-  readonly courseId: string | null;
-  readonly videoId: string;
-  readonly paperId: string;
-  readonly questionId: string;
-  readonly chapter: string;
-  readonly startSeconds: number;
-}
+/* ---------- Keys and explanations (marking adapter only) ---------- */
+/* Solution videos map to questions by these ids in `data/video/catalog.ts` (Phase 1B.6). */
 
 export interface McqKey {
   readonly questionId: string;
   readonly correct: string;
   /** A reviewed written explanation (synthetic in the prototype, written for this synthetic question). */
   readonly explanation: readonly Block[];
-  readonly video: VideoRef;
 }
 
 /* ---------- Paper metadata ---------- */

@@ -119,6 +119,14 @@
   .mqr-topic[data-small] .mqr-bar__fill { background: var(--control-line); }
   .mqr-topic__go { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--text); }
   .mqr-topic__go:hover { background: var(--gray-50); }
+  .mqr-videos { display: grid; margin-top: 16px; }
+  .mqr-video { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 60px; padding: 8px 4px; border-bottom: 1px solid var(--line-2); }
+  .mqr-video:first-child { border-top: 1px solid var(--line-2); }
+  .mqr-video__q { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 15px; line-height: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .mqr-video__q svg { color: var(--muted); }
+  .mqr-video[data-outcome="correct"] .mqr-video__q svg { color: var(--green); }
+  .mqr-video[data-outcome="incorrect"] .mqr-video__q svg { color: var(--danger); }
+  .mqr-video__outcome { font-size: 14px; line-height: 20px; font-weight: 400; color: var(--muted); }
   .mqr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; margin-top: 16px; }
   .mqr-q { display: flex; align-items: center; justify-content: center; gap: 4px; height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-2); }
   .mqr-q:hover { border-color: var(--control-line); }

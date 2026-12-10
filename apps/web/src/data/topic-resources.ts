@@ -83,7 +83,6 @@ export const TOPIC_RESOURCES: readonly TopicResourceDef[] = [
     label: "Crash-course lessons",
     description: "The crash-course lessons that cover this topic.",
     feature: "crash-courses",
-    topicPhase: "1B.6",
   },
   {
     kind: "topical-papers",
@@ -113,7 +112,7 @@ export const TOPIC_RESOURCES: readonly TopicResourceDef[] = [
 export type ResourceStatus =
   | { readonly state: "available"; readonly href: string }
   | { readonly state: "planned"; readonly phase: string; readonly related?: { readonly label: string; readonly href: string } }
-  | { readonly state: "none"; readonly reason: string };
+  | { readonly state: "none"; readonly reason: string; readonly related?: { readonly label: string; readonly href: string } };
 
 export interface TopicResource extends TopicResourceDef {
   readonly status: ResourceStatus;
@@ -138,6 +137,10 @@ export interface SubjectResources {
 export interface TopicHas {
   readonly flashcards: string | null;
   readonly questions: string | null;
+  /** The topic's video in the workspace's Video view (Phase 1B.6). */
+  readonly video?: string | null;
+  /** The crash-course lesson that covers the topic, in the course player. */
+  readonly lesson?: { readonly label: string; readonly href: string } | null;
 }
 
 const NOTHING: TopicHas = { flashcards: null, questions: null };
@@ -172,10 +175,23 @@ export function topicResources(
           ? { state: "available", href: routes.topic(board, qualification, subject, topic.slug, { sub: subtopic?.name }) }
           : { state: "none", reason: "No sample topical papers for this subject yet." };
         break;
+      case "topic-video":
+        status = topicHas.video
+          ? { state: "available", href: topicHas.video }
+          : phase
+            ? { state: "planned", phase }
+            : { state: "none", reason: "No topic video for this topic in the prototype yet." };
+        break;
       case "crash-course-lessons":
-        status = have.crashCourse
-          ? { state: "planned", phase: phase ?? "1B.6", related: { label: `Open ${have.crashCourse.title}`, href: have.crashCourse.href } }
-          : { state: "none", reason: "No crash course for this subject yet." };
+        status = topicHas.lesson
+          ? { state: "available", href: topicHas.lesson.href }
+          : have.crashCourse
+            ? {
+                state: "none",
+                reason: "No crash-course lesson is mapped to this topic in the prototype yet.",
+                related: { label: `Open ${have.crashCourse.title}`, href: have.crashCourse.href },
+              }
+            : { state: "none", reason: "No crash course for this subject yet." };
         break;
       case "flashcards":
         status = topicHas.flashcards

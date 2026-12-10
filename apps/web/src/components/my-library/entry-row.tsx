@@ -28,6 +28,7 @@ export const TYPE_ICONS: Readonly<Record<LibraryType, LucideIcon>> = {
   flashcards: Layers,
   lesson: CirclePlay,
   paper: FileText,
+  video: CirclePlay,
 };
 
 /** "Yesterday" → "yesterday" inside a sentence; dates ("4 Dec") stay as they are. */

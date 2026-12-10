@@ -6,6 +6,7 @@ import { deckFor } from "@/data/learning/registry";
 import { mcqPapersForSubject } from "@/data/mcq/catalog";
 import { mcqSubjectRule } from "@/data/mcq/registry";
 import { mcqTopicNames } from "@/data/mcq/topics";
+import { mcqVideosForSubject } from "@/data/video/catalog";
 import { hasRevisionNotes } from "@/data/topics";
 import { safeReturnPath } from "@/lib/pro-links";
 import type { Metadata, Viewport } from "next";
@@ -60,6 +61,7 @@ export default async function McqSolvePage({ params, searchParams }: Props) {
     topicNames: mcqTopicNames(subject),
     notes: hasRevisionNotes(subject),
     cardTopics: Object.keys(mcqTopicNames(subject)).filter((topicId) => deckFor(key, topicId) !== null),
+    videos: mcqVideosForSubject(key),
   };
 
   return (

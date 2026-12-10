@@ -9,8 +9,14 @@ import {
   seriesLabel,
   type DocKind,
 } from "@/data/past-papers";
+import { subjectKey } from "@/data/learner";
+import { syllabusFor } from "@/data/syllabus";
+import { videosForPaper } from "@/data/video/catalog";
+import { topicSlugOf } from "@/lib/video/links";
+import { routes } from "@/lib/routes";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import "@/app/video.css";
 import "./workspace.css";
 
 type Props = PageProps<"/boards/[board]/[qualification]/[subject]/past-papers/[item]">;
@@ -60,6 +66,15 @@ export default async function PaperReaderPage({ params, searchParams }: Props) {
   const query = await searchParams;
   const found = resolve(b, q, s, i);
   if (!found) notFound();
+  // Solution videos for this paper (1B.6): metadata only; the player and media load on Play.
+  const key = subjectKey(found.board.slug, found.qualification.slug, found.subject.slug);
+  const videos = found.item.type === "paper" ? videosForPaper(key, i) : [];
+  const syllabus = videos.length ? syllabusFor(found.subject, key) : null;
+  const videoTopics: Record<string, { name: string; href: string }> = {};
+  for (const video of videos) {
+    const topic = video.topic ? syllabus?.topics.find((entry) => entry.id === video.topic!.topicId) : undefined;
+    if (topic) videoTopics[topic.id] = { name: topic.name, href: routes.learnTopic(found.board.slug, found.qualification.slug, found.subject.slug, topicSlugOf(topic.id)) };
+  }
 
   return (
     <PaperWorkspace
@@ -71,6 +86,9 @@ export default async function PaperReaderPage({ params, searchParams }: Props) {
       initialDoc={docParam(query.doc)}
       initialView={first(query.view) === "split" ? "split" : "single"}
       initialSide={docParam(query.side)}
+      videos={videos}
+      initialWatch={first(query.watch) ?? null}
+      videoTopics={videoTopics}
     />
   );
 }

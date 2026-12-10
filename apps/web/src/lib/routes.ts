@@ -22,13 +22,16 @@ export const routes = {
     subject: string,
     params: Record<string, string | null | undefined> = {},
   ) => withParams(`/boards/${board}/${qualification}/${subject}/past-papers`, params),
-  /** Reading workspace for a paper (`2025-mj-42`) or a series document (`2025-mj-gt`). */
+  /**
+   * Reading workspace for a paper (`2025-mj-42`) or a series document (`2025-mj-gt`). `watch`
+   * opens the paper's solution panel (1B.6): "1" from the start, "q3" at question 3.
+   */
   paper: (
     board: BoardSlug,
     qualification: string,
     subject: string,
     item: string,
-    params: { doc?: string; view?: "split"; side?: string } = {},
+    params: { doc?: string; view?: "split"; side?: string; watch?: string } = {},
   ) => withParams(`/boards/${board}/${qualification}/${subject}/past-papers/${item}`, params),
   /** Topic index for topical past papers. */
   topical: (board: BoardSlug, qualification: string, subject: string) =>
@@ -97,14 +100,20 @@ export const routes = {
   learnWelcome: (next?: string | null) => withParams("/learn/welcome", { next }),
   learnSubjects: () => "/learn/subjects",
   learnSubject: (board: BoardSlug, qualification: string, subject: string) => `/learn/subjects/${board}/${qualification}/${subject}`,
-  /** A topic in the learner's subject workspace; `view` is notes, video or questions, `sub` a subtopic slug. */
+  /**
+   * A topic in the learner's subject workspace; `view` is notes, video or questions, `sub` a
+   * subtopic slug, `chapter` a chapter of the topic video (1B.6).
+   */
   learnTopic: (
     board: BoardSlug,
     qualification: string,
     subject: string,
     topic: string,
-    params: { view?: string | null; sub?: string | null } = {},
+    params: { view?: string | null; sub?: string | null; chapter?: string | null } = {},
   ) => withParams(`/learn/subjects/${board}/${qualification}/${subject}/topics/${topic}`, params),
+  /** A subject's videos (1B.6): solved papers, topic videos and crash courses; `params` holds the filters. */
+  learnVideos: (board: BoardSlug, qualification: string, subject: string, params: Record<string, string | null | undefined> = {}) =>
+    withParams(`/learn/subjects/${board}/${qualification}/${subject}/videos`, params),
   /** Pro topical question practice (Phase 1B.4): full window; filters, `session` to resume, `q` a question id. */
   learnPractice: (
     board: BoardSlug,
@@ -119,7 +128,7 @@ export const routes = {
     qualification: string,
     subject: string,
     topic: string,
-    params: { sub?: string | null; only?: "learning" | null } = {},
+    params: { sub?: string | null; only?: "learning" | null; from?: string | null } = {},
   ) => withParams(`/learn/subjects/${board}/${qualification}/${subject}/topics/${topic}/flashcards`, params),
   learnPlanner: () => "/learn/planner",
   learnProgress: () => "/learn/progress",

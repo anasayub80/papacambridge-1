@@ -14,6 +14,9 @@ import { clockTime } from "@/lib/media-time";
 import { proHref } from "@/lib/pro-links";
 import { routes } from "@/lib/routes";
 import { isSitePath } from "@/lib/tab-store";
+import { VIDEO_KIND_LABELS } from "@/data/video/model";
+import { videoAccess, type VideoViewer } from "@/lib/video/access";
+import { resumePoint, watchedShare, type VideoRecord } from "@/lib/video/progress";
 import type { SavedItem } from "@/lib/wishlist";
 import type { EntryAccess, EntryAction, LibraryEntry, LibraryType } from "./model";
 
@@ -452,6 +455,55 @@ export function lessonEntry(ctx: LibraryContext, course: CatalogCourse, progress
     action: courseAction(course.slug, view),
     done: view.state === "completed",
     search: searchText(course.title, course.categoryLabel, subjectText(course.subjectKey), "course lesson video"),
+  });
+}
+
+/**
+ * One watched video (Phase 1B.6): one entry per video, whichever surface it was watched on, opening
+ * where it was last watched. Course-player viewings are listed as the course lesson instead.
+ */
+export function videoEntry(ctx: LibraryContext, record: VideoRecord, viewer: VideoViewer | null): LibraryEntry {
+  const video = ctx.catalog.videos[record.id];
+  const access = video ? videoAccess(video, viewer) : null;
+  const entryAccess: EntryAccess =
+    !video || !access || access.status === "unavailable"
+      ? UNAVAILABLE
+      : access.status === "open"
+        ? { source: access.source === "purchase" ? "purchase" : "pro", status: "open", label: access.label }
+        : access.status === "locked"
+          ? { source: access.pro ? "pro" : "separate", status: "pro-locked", label: access.label }
+          : proAccess(ctx.accessState);
+  const outdated = video && video.version !== record.version;
+  const share = watchedShare(record);
+  const resume = resumePoint(record);
+  const question = record.surface === "question" || record.surface === "paper";
+  const text = record.complete
+    ? "Watched"
+    : [
+        `${record.chapters.length} of ${video?.chapters ?? record.chapters.length} chapters watched`,
+        resume > 0 ? `stopped at ${clockTime(resume)}` : null,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+  const kind = VIDEO_KIND_LABELS[record.kind];
+  return base({
+    key: `video:${record.id}`,
+    type: "video",
+    title: record.title,
+    kindLabel: kind,
+    subjectKey: record.subjectKey,
+    topicId: video?.topicId ?? null,
+    version: record.version,
+    access: entryAccess,
+    activityAt: record.updatedAt,
+    progress: { value: share, text: `${text}${outdated ? " · updated since" : ""}` },
+    action:
+      video && entryAccess.status !== "unavailable"
+        ? safeAction(record.complete ? "Watch again" : question ? "Resume explanation" : "Continue watching", record.href)
+        : null,
+    secondary: entryAccess.status === "pro-locked" && access?.status === "locked" && access.pro ? safeAction("Explore Pro", proHref(ctx.from)) : null,
+    done: record.complete,
+    search: searchText(record.title, kind, subjectText(record.subjectKey), topicOf(ctx.catalog, record.subjectKey, video?.topicId ?? null)?.name, "video"),
   });
 }
 

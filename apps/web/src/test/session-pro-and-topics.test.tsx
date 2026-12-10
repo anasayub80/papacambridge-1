@@ -323,7 +323,8 @@ describe("syllabus topics", () => {
     expect(resources.notes).toEqual({ state: "available", href: "/boards/caie/igcse/mathematics-0580/revision-notes/geometry" });
     expect(resources["topical-papers"]).toMatchObject({ state: "available" });
     expect((resources["topical-papers"] as { href: string }).href).toMatch(/^\/boards\/caie\/igcse\/mathematics-0580\/topical-papers\/geometry\?sub=Angles$/);
-    expect(resources["topic-video"]).toEqual({ state: "planned", phase: "1B.6" });
+    // Built in 1B.6 for a few sample topics; Maths has none.
+    expect(resources["topic-video"]).toEqual({ state: "none", reason: "No topic video for this topic in the prototype yet." });
     // Built in 1B.4 for the sample topics; Maths has none, so these say so instead of "planned".
     expect(resources["topical-questions"]).toMatchObject({ state: "none", reason: expect.stringMatching(/Topical past papers are free/) });
     expect(resources["mark-schemes"]).toMatchObject({ state: "none" });
@@ -451,11 +452,11 @@ describe("topic workspace", () => {
     expect(within(pager).getByRole("link", { name: /Previous topic\s*Coordinate geometry/ })).toHaveAttribute("href", `${TOPIC_BASE}/coordinate-geometry?view=video`);
     expect(within(pager).getByRole("link", { name: /Next topic\s*Mensuration/ })).toHaveAttribute("href", `${TOPIC_BASE}/mensuration?view=video`);
 
-    // The video view's resources: planned, labelled Pro, nothing claimed as available.
+    // The video view's resources: this sample topic has no video, labelled Pro, nothing claimed as available.
     const panel = screen.getByRole("region", { name: /^Videos/ });
     const rows = within(panel).getAllByRole("listitem");
     expect(rows.map((row) => row.querySelector(".ltres__label")?.textContent)).toEqual(["Topic video", "Crash-course lessons"]);
-    expect(rows[0]).toHaveTextContent("Planned · 1B.6");
+    expect(rows[0]).toHaveTextContent("No topic video for this topic in the prototype yet.");
     expect(rows[0]).toHaveTextContent("Pro");
     expect(within(rows[0]!).queryByRole("link")).toBeNull();
 

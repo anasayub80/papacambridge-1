@@ -28,6 +28,8 @@ import { courseState, ownedCourses, ownedProducts, savedEntries, sampleHistory, 
 import { GUEST, ownerForEmail } from "@/lib/owner";
 import { routes } from "@/lib/routes";
 import { WISHLIST_STORAGE_KEY, type SavedItem } from "@/lib/wishlist";
+import { getVideo } from "@/data/video/catalog";
+import { videoRecords } from "@/lib/video/progress";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -482,6 +484,21 @@ describe("My Library page", () => {
     expect(within(region).getByText(/Past papers you read aren.t listed/)).toBeInTheDocument();
     // Paper reading and pack-page visits aren't recorded, so no sample of them is shown either.
     expect(within(region).queryByText("Paper 4 (Extended), May/June 2025")).toBeNull();
+  });
+
+  it("lists watched videos in History with their own type chip (1B.6)", async () => {
+    signIn();
+    const video = getVideo("vid:caie/igcse/physics-0625:2025-mj-22")!;
+    const href = "/boards/caie/igcse/physics-0625/past-papers/2025-mj-22?watch=q3";
+    videoRecords.update(SAMPLE_OWNER, video.id, () => ({
+      owner: SAMPLE_OWNER, id: video.id, updatedAt: Date.now() - 60_000, version: video.version, subjectKey: video.subjectKey, kind: video.kind, title: video.title,
+      position: 14, duration: 30, watched: [[12, 20]], chapters: ["q3"], chapter: "q3", complete: false, source: "pro", surface: "question", href,
+    }));
+    renderLibrary("section=history&type=video");
+    const region = await screen.findByRole("region", { name: "History" });
+    expect(await within(region).findByRole("radio", { name: /^Videos/ })).toHaveAttribute("aria-checked", "true");
+    expect(within(region).getByRole("link", { name: /Resume explanation/ })).toHaveAttribute("href", href);
+    expect(within(region).getByText("1 of 5 chapters watched · stopped at 0:14")).toBeInTheDocument();
   });
 
   it("says when storage is blocked instead of failing", async () => {

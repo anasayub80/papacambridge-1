@@ -12,6 +12,9 @@ import { CircleCheck, CircleDashed, CircleX, Eye } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
+import { WatchButton } from "@/components/video-learning/watch-button";
+import { questionVideos, type VideoResource } from "@/data/video/model";
+import { videoHref } from "@/lib/video/links";
 import { Facts } from "./start-panel";
 
 export interface ResultsContext {
@@ -23,6 +26,8 @@ export interface ResultsContext {
   readonly topicNames: Readonly<Record<string, string>>;
   /** Paper id → its page slug, for "try the whole paper again". */
   readonly paperSlugs: Readonly<Record<string, string>>;
+  /** The subject's videos that explain multiple-choice questions (1B.6). */
+  readonly videos?: readonly VideoResource[];
 }
 
 const OUTCOME_TEXT: Record<Outcome, string> = {
@@ -125,6 +130,17 @@ function ResultsBody({ ctx, attempt, owner, signedIn }: { ctx: ResultsContext; a
   const unanswered = numbered.filter((q) => q.outcome.outcome === "unanswered");
   const retried = numbered.filter((q) => q.outcome.retried).length;
   const paperSlug = attempt.paperId ? ctx.paperSlugs[attempt.paperId] : undefined;
+  const resultsHref = routes.mcqResults(ctx.board, ctx.qualification, ctx.subject, attempt.id);
+  // Solution videos for this attempt's questions (1B.6), the ones to learn from first.
+  const videoMap = questionVideos(ctx.videos ?? []);
+  const RANK: Record<Outcome, number> = { incorrect: 0, revealed: 0, unanswered: 1, correct: 2 };
+  const watchable = numbered
+    .flatMap((q) => {
+      const mapped = videoMap.get(q.id);
+      const href = mapped ? videoHref(mapped.video, mapped.chapterId) : null;
+      return mapped && href ? [{ ...q, mapped, href }] : [];
+    })
+    .sort((a, b) => RANK[a.outcome.outcome] - RANK[b.outcome.outcome] || a.number - b.number);
 
   const topics = useMemo(
     () =>
@@ -147,7 +163,7 @@ function ResultsBody({ ctx, attempt, owner, signedIn }: { ctx: ResultsContext; a
       questionIds: ids,
       mode: "practice",
     });
-    router.push(routes.mcqSolve(ctx.board, ctx.qualification, ctx.subject, next.id, { from: routes.mcqResults(ctx.board, ctx.qualification, ctx.subject, attempt.id) }));
+    router.push(routes.mcqSolve(ctx.board, ctx.qualification, ctx.subject, next.id, { from: resultsHref }));
   };
 
   return (
@@ -248,6 +264,35 @@ function ResultsBody({ ctx, attempt, owner, signedIn }: { ctx: ResultsContext; a
           ))}
         </ul>
       </section>
+
+      {watchable.length ? (
+        <section className="pg__block mqr-block" aria-labelledby="mqr-videos-heading">
+          <h2 id="mqr-videos-heading" className="pg-h2">
+            Solution videos
+          </h2>
+          <p className="pg-sub">Questions you missed come first. Written explanations stay free in review.</p>
+          <ul className="mqr-videos">
+            {watchable.map((q) => (
+              <li key={q.id} className="mqr-video" data-outcome={q.outcome.outcome}>
+                <span className="mqr-video__q">
+                  <OutcomeIcon outcome={q.outcome.outcome} />
+                  Question {q.number}
+                  <span className="mqr-video__outcome">{OUTCOME_TEXT[q.outcome.outcome]}</span>
+                </span>
+                <WatchButton
+                  video={q.mapped.video}
+                  chapterId={q.mapped.chapterId}
+                  surface="question"
+                  href={q.href}
+                  from={resultsHref}
+                  label="Watch solution"
+                  returnLabel="Back to your results"
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="pg__block mqr-block" aria-labelledby="mqr-next-heading">
         <h2 id="mqr-next-heading" className="pg-h2">

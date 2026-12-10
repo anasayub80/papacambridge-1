@@ -2,7 +2,9 @@ import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/
 import { PaperListing } from "@/components/papers/paper-listing";
 import { getBoardBySlug, isBoardSlug } from "@/data/boards";
 import { getBoardTerms, getQualification, getSubject } from "@/data/curriculum";
+import { subjectKey } from "@/data/learner";
 import { getPastPapers, pluralDocLabel } from "@/data/past-papers";
+import { papersWithVideos } from "@/data/video/catalog";
 import { routes } from "@/lib/routes";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
@@ -69,6 +71,7 @@ export default async function PastPapersPage({ params, searchParams }: Props) {
         qualificationSlug={qualification.slug}
         qualificationName={qualification.name}
         subjectSlug={subject.slug}
+        videoPapers={[...papersWithVideos(subjectKey(board.slug, qualification.slug, subject.slug))]}
       />
 
       <Link href={routes.subject(board.slug, qualification.slug, subject.slug)} className="pg__back">

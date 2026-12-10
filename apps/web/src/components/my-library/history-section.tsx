@@ -10,12 +10,12 @@ import { failureText, NoMatch, resultText, useShowMore } from "./list-parts";
 import type { SectionProps } from "./my-library";
 import { useUrlFilters } from "./use-filters";
 
-const HISTORY_ORDER: readonly LibraryType[] = ["mcq", "note", "topical", "flashcards", "lesson", "paper", "product"];
+const HISTORY_ORDER: readonly LibraryType[] = ["mcq", "note", "topical", "flashcards", "lesson", "video", "paper", "product"];
 const statusOf = (entry: LibraryEntry) => (entry.done ? "finished" : "unfinished");
 
 /**
  * History: what the student studied in this tab (MCQ attempts, notes, topical question sets,
- * flashcard rounds and course lessons), newest first and grouped by day, each with Resume or Review.
+ * flashcard rounds, course lessons and videos), newest first and grouped by day, each with Resume or Review.
  * The sample student also sees the labelled sample activity. Nothing is invented for other accounts,
  * and opening a past paper is not recorded (the reader keeps no history).
  */

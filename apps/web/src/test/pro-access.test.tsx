@@ -34,8 +34,8 @@ describe("Pro presentation rules", () => {
       // Only an owner-confirmed Pro feature that isn't built yet may be "Not included" in Free.
       if (row.free.status === "excluded") {
         expect(FEATURE_RULES[row.id].tier, row.id).toBe("pro");
-        // Crash courses are sold separately; interactive topical questions are built as a Pro prototype in 1B.4.
-        if (row.id !== "crash-courses" && row.id !== "topic-questions") expect(FEATURE_RULES[row.id].built, row.id).not.toBe(true);
+        // Crash courses are sold separately; interactive topical questions (1B.4) and videos (1B.6) are built as Pro prototypes.
+        if (!["crash-courses", "topic-questions", "solving-videos", "revision-videos"].includes(row.id)) expect(FEATURE_RULES[row.id].built, row.id).not.toBe(true);
       }
       if (openToday.includes(row.id)) expect(row.free.status, row.id).toBe("available");
     }

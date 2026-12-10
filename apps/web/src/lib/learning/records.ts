@@ -25,7 +25,7 @@ const isObject = (value: unknown): value is Record<string, unknown> => !!value &
 const stringList = (value: unknown, max: number, itemMax = 200): value is string[] =>
   Array.isArray(value) && value.length <= max && value.every((item) => short(item, itemMax));
 
-interface Owned {
+export interface Owned {
   readonly owner: string;
   readonly id: string;
   readonly updatedAt: number;
@@ -40,7 +40,8 @@ export interface RecordStore<T extends Owned> {
   remove(owner: string, id: string): void;
 }
 
-function createRecordStore<T extends Owned>(key: string, isValid: (value: unknown) => value is T, max: number): RecordStore<T> {
+/** A tab-only list of owned records (exported for the Phase 1B.6 video progress store). */
+export function createRecordStore<T extends Owned>(key: string, isValid: (value: unknown) => value is T, max: number): RecordStore<T> {
   const parse = (raw: string): T[] => {
     if (!raw) return [];
     try {

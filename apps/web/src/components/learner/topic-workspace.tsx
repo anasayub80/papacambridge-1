@@ -34,6 +34,9 @@ import { progressText, useTopicProgress } from "./topic-overview";
 const NoteReader = dynamic(() => import("@/components/learning/notes/note-reader").then((module) => module.NoteReader));
 const DeckEntry = dynamic(() => import("@/components/learning/flashcards/deck-entry").then((module) => module.DeckEntry));
 const QuestionList = dynamic(() => import("@/components/learning/questions/question-list").then((module) => module.QuestionList));
+// Only topics with a video load these (Phase 1B.6); the player itself loads on Play.
+const TopicVideoView = dynamic(() => import("@/components/video-learning/topic-video").then((module) => module.TopicVideoView));
+const TopicVideoStrip = dynamic(() => import("@/components/video-learning/topic-video").then((module) => module.TopicVideoStrip));
 
 const VIEW_LABELS: Readonly<Record<TopicView, { label: string; Icon: LucideIcon; heading: string }>> = {
   notes: { label: "Notes", Icon: NotebookText, heading: "Notes and flashcards" },
@@ -155,7 +158,7 @@ function ResourceRow({ resource, access }: { resource: TopicResource; access: Re
           Open<span className="sr-only"> {resource.label.toLowerCase()}</span>
           <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
         </Link>
-      ) : status.state === "planned" && status.related ? (
+      ) : (status.state === "planned" || status.state === "none") && status.related ? (
         <Link className="lws__related ltres__related" href={status.related.href}>
           {status.related.label}
         </Link>
@@ -195,9 +198,20 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
   const { note, deck } = learning;
   const flashcardsHref = (subSlug: string | null, only: "learning" | null = null) =>
     routes.learnFlashcards(subject.board, subject.qualification.slug, subject.subject.slug, topic.slug, { sub: subSlug, only });
+  const video = learning.video ?? null;
+  const lesson = video?.lessons[0] ?? null;
+  const videoView = (chapter: string | null = null) =>
+    routes.learnTopic(subject.board, subject.qualification.slug, subject.subject.slug, topic.slug, { view: "video", sub: sub?.slug ?? null, chapter });
+  // A subtopic opens the video at its first chapter; `?chapter=` names one directly.
+  const chapterParam = params.get("chapter");
+  const startChapter =
+    video?.chapters.find((chapter) => chapter.id === chapterParam)?.id ??
+    (sub ? (video?.chapters.find((chapter) => chapter.topic?.subtopicId === sub.id)?.id ?? null) : null);
   const topicHas = {
     flashcards: deck ? flashcardsHref(sub?.slug ?? null) : null,
     questions: learning.questions.length ? href(topic, { view: "questions", sub: sub?.slug }) : null,
+    video: video ? videoView() : null,
+    lesson: lesson ? { label: `Lesson ${lesson.number}: ${lesson.lessonTitle}`, href: routes.coursePlayer(lesson.course, lesson.lesson) } : null,
   };
   const allResources = topicResources(have, topic, sub, topicHas);
   const resources = allResources.filter((resource) => resource.view === view);
@@ -335,6 +349,7 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
                   <span className="sr-only">: {where}</span>
                 </h2>
               </div>
+              {video ? <TopicVideoStrip video={video} href={videoView()} /> : null}
               {deck ? (
                 <DeckEntry
                   deck={deck}
@@ -356,6 +371,12 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
                   flashcards: deck
                     ? (subtopicId) => flashcardsHref(topic.subtopics.find((entry) => entry.id === subtopicId)?.slug ?? null)
                     : null,
+                  watch: video
+                    ? (sectionId) => {
+                        const chapter = video.chapters.find((entry) => entry.noteSection === sectionId);
+                        return chapter ? videoView(chapter.id) : null;
+                      }
+                    : undefined,
                 }}
                 cardsBySubtopic={deck?.bySubtopic ?? {}}
                 saveContext={{ boardCode: subject.boardCode, context: `${subject.qualification.name} · ${subjectLabel(subject.subject)}` }}
@@ -383,6 +404,31 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
                   </>
                 ) : null}
               </div>
+            </section>
+          ) : view === "video" && video ? (
+            <section className="lsec ltw__panel" aria-labelledby="ltw-view-h">
+              <div className="lsec__head">
+                <h2 className="lsec__title" id="ltw-view-h">
+                  Topic video
+                  <span className="sr-only">: {where}</span>
+                </h2>
+              </div>
+              <TopicVideoView
+                key={video.id}
+                video={video}
+                note={note}
+                chapterId={startChapter}
+                href={videoView(startChapter)}
+                notesHref={href(topic, { view: "notes", sub: sub?.slug })}
+              />
+              <h3 className="lnr__next-h ltq__also">Also for {topic.name}</h3>
+              <ul className="ltres-list">
+                {allResources
+                  .filter((resource) => resource.kind === "crash-course-lessons" || resource.kind === "topical-questions")
+                  .map((resource) => (
+                    <ResourceRow key={resource.kind} resource={resource} access={accessState} />
+                  ))}
+              </ul>
             </section>
           ) : view === "questions" && learning.questions.length ? (
             <section className="lsec ltw__panel" aria-labelledby="ltw-view-h">

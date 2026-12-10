@@ -52,7 +52,22 @@ export interface VideoPlayerProps {
   /** Take focus on mount if focus fell to the page, for a player shown in place of the control that
    *  started it (a poster's Play, "Play next"). */
   focusOnMount?: boolean;
+  /** Chapters (Phase 1B.6): marked on the seek bar, and the current one named beside the time. */
+  chapters?: readonly PlayerChapter[];
   ref?: Ref<VideoPlayerHandle>;
+}
+
+export interface PlayerChapter {
+  readonly start: number;
+  readonly title: string;
+}
+
+/** The chapter at a time: the last one that has started (chapters are sorted by start). */
+function chapterAt(chapters: readonly PlayerChapter[] | undefined, time: number): PlayerChapter | null {
+  if (!chapters) return null;
+  let found: PlayerChapter | null = null;
+  for (const chapter of chapters) if (time >= chapter.start) found = chapter;
+  return found;
 }
 
 export const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
@@ -115,6 +130,7 @@ export function VideoPlayer({
   onPlayingChange,
   endOverlay,
   focusOnMount = false,
+  chapters,
   ref,
 }: VideoPlayerProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -335,6 +351,7 @@ export function VideoPlayer({
   const percent = Math.min(100, (time / total) * 100);
   const bufferedPercent = Math.min(100, (buffered / total) * 100);
   const showBigPlay = !playing && !waiting && !failed && !ended;
+  const chapter = chapterAt(chapters, time);
 
   return (
     <div
@@ -486,18 +503,25 @@ export function VideoPlayer({
       ) : null}
 
       <div className="vp__bar">
-        <input
-          type="range"
-          className="vp__seek"
-          aria-label="Seek"
-          min={0}
-          max={total}
-          step={0.1}
-          value={Math.min(time, total)}
-          aria-valuetext={`${spokenTime(time)} of ${spokenTime(total)}`}
-          style={{ ["--p" as string]: `${percent}%`, ["--b" as string]: `${bufferedPercent}%` }}
-          onChange={(event) => seek(Number(event.target.value))}
-        />
+        <div className="vp__seekbox">
+          <input
+            type="range"
+            className="vp__seek"
+            aria-label="Seek"
+            min={0}
+            max={total}
+            step={0.1}
+            value={Math.min(time, total)}
+            aria-valuetext={`${spokenTime(time)} of ${spokenTime(total)}${chapter ? `, ${chapter.title}` : ""}`}
+            style={{ ["--p" as string]: `${percent}%`, ["--b" as string]: `${bufferedPercent}%` }}
+            onChange={(event) => seek(Number(event.target.value))}
+          />
+          {chapters?.map((item) =>
+            item.start > 0 && item.start < total ? (
+              <span key={item.start} className="vp__tick" style={{ left: `${(item.start / total) * 100}%` }} aria-hidden="true" />
+            ) : null,
+          )}
+        </div>
         <div className="vp__row">
           <button type="button" className="vp__btn" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>
             {playing ? (
@@ -536,6 +560,11 @@ export function VideoPlayer({
           <span className="vp__time pc-tabular" aria-hidden="true">
             {clockTime(time)} / {clockTime(total)}
           </span>
+          {chapter ? (
+            <span className="vp__chap" aria-hidden="true">
+              {chapter.title}
+            </span>
+          ) : null}
           <span className="vp__fill" />
           <Select
             className="vp__rate"

@@ -54,6 +54,11 @@ export function deckFor(subjectKey: string, topicId: string): FlashcardDeck | nu
   return CONTENT[subjectKey]?.decks.find((deck) => deck.topicId === topicId) ?? null;
 }
 
+/** A written question by its stable id ("tq:physics.motion:03"), for reference checks. */
+export function writtenQuestionFor(subjectKey: string, questionId: string): TopicQuestion | null {
+  return CONTENT[subjectKey]?.questions.find((question) => question.id === questionId) ?? null;
+}
+
 /** Topic ids of a subject with a written note (for indexes and links). */
 export function topicsWithNotes(subjectKey: string): readonly string[] {
   return CONTENT[subjectKey]?.notes.map((note) => note.topicId) ?? [];

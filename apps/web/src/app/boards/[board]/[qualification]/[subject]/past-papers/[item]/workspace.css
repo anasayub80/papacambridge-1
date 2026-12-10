@@ -849,8 +849,8 @@
   /* ---------- Responsive ---------- */
   /* The header's other buttons keep their words to 1061px; the assistant's goes first. */
   @media (max-width: 1279px) {
-    .ws-head__actions .ws-asst-btn { padding: 0; }
-    .ws-head__actions .ws-asst-btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .ws-head__actions :is(.ws-asst-btn, .ws-sol-btn) { padding: 0; }
+    .ws-head__actions :is(.ws-asst-btn, .ws-sol-btn) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
   @media (max-width: 1060px) {
     .ws-index {
@@ -905,8 +905,8 @@
   }
   /* Small phones: the document switch and Split view keep their room; the assistant shows its icon. */
   @media (max-width: 420px) {
-    .ws-dock:has(.ws-switch) .ws-asst-btn { flex: none; width: 48px; padding: 0; }
-    .ws-dock:has(.ws-switch) .ws-asst-btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .ws-dock:has(.ws-switch) :is(.ws-asst-btn, .ws-sol-btn) { flex: none; width: 48px; padding: 0; }
+    .ws-dock:has(.ws-switch) :is(.ws-asst-btn, .ws-sol-btn) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
 
   @media (prefers-reduced-motion: reduce) {

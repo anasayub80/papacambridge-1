@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useTheme } from "@/context/theme-provider";
 import type { BoardSlug } from "@/data/boards";
 import {
@@ -14,6 +15,7 @@ import {
   type PastPaperItem,
 } from "@/data/past-papers";
 import { isSupportedPaper } from "@/data/mcq/registry";
+import type { VideoResource } from "@/data/video/model";
 import { rememberedListing } from "@/lib/paper-return";
 import { routes } from "@/lib/routes";
 import { replaceSearchParams } from "@/lib/url-state";
@@ -32,6 +34,7 @@ import {
 import { Select } from "@papacambridge/ui/select";
 import {
   ArrowLeft,
+  CirclePlay,
   Columns2,
   Download,
   FileText,
@@ -56,16 +59,23 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type CSSProperties,
   type MouseEvent,
 } from "react";
 import type { ToolSettings } from "./annotations/annotation-layer";
 import { AnnotationToolbar } from "./annotations/annotation-toolbar";
 import { annotationStore, useAnnotations } from "./annotations/store";
-import { AssistantPanel, assistantMode, loadAssistantBody, type AssistantMode } from "./assistant/assistant-panel";
+import { ASSISTANT_WIDTH, AssistantPanel, assistantMode, loadAssistantBody, type AssistantMode } from "./assistant/assistant-panel";
 import type { AssistantContext } from "./assistant/assistant-store";
 import { setPageTone, usePageTone, type PageTone } from "./page-tone";
 import { PaperIndex } from "./paper-index";
 import { clampSplit, SplitDivider } from "./split-divider";
+import { pickFromWatch, SOLUTION_WIDE, SOLUTION_WIDTH, type SolutionPick } from "./solution/pick";
+
+// The solution panel and its study panel load when the panel first opens (or the button is
+// hovered or focused), so a paper without videos, or one whose videos aren't opened, carries neither.
+const loadSolutionPanel = () => import("./solution/solution-panel");
+const SolutionPanel = dynamic(() => loadSolutionPanel().then((module) => module.SolutionPanel), { ssr: false });
 import { ViewerPane, type PaneRequest, type WorkspaceDoc } from "./viewer-pane";
 
 export type WorkspaceView = "single" | "split";
@@ -79,6 +89,12 @@ export interface PaperWorkspaceProps {
   initialDoc: DocKind | null;
   initialView: WorkspaceView;
   initialSide: DocKind | null;
+  /** The paper's solution videos (1B.6), resolved on the server; none: no Solution button. */
+  videos?: readonly VideoResource[];
+  /** `?watch=` from a link: opens the solution panel there ("1", "q3"). */
+  initialWatch?: string | null;
+  /** Names and learner links of the videos' topics. */
+  videoTopics?: Readonly<Record<string, { readonly name: string; readonly href: string }>>;
 }
 
 const THEME_OPTIONS: ReadonlyArray<{ value: ThemePreference; label: string }> = [
@@ -111,6 +127,8 @@ function useMediaQuery(query: string): boolean {
 }
 
 const noopSubscribe = () => () => {};
+const NO_VIDEOS: readonly VideoResource[] = [];
+const NO_TOPICS: Readonly<Record<string, { readonly name: string; readonly href: string }>> = {};
 
 /** Wide screens: the reader's last open/closed choice for the index, kept across papers in this
  *  visit (memory only; a reload starts open). Narrow screens always start with it closed. */
@@ -177,6 +195,9 @@ function Workspace({
   initialDoc,
   initialView,
   initialSide,
+  videos = NO_VIDEOS,
+  initialWatch = null,
+  videoTopics = NO_TOPICS,
   collection,
   item,
 }: PaperWorkspaceProps & { collection: PastPaperCollection; item: PastPaperItem }) {
@@ -221,6 +242,17 @@ function Workspace({
   const bodyRef = useRef<HTMLDivElement>(null);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [dockFits, setDockFits] = useState(true);
+  // Solution videos (1B.6): the assistant's place, one panel at a time; closed unless a link asks.
+  const solutionId = useId();
+  const solutionTriggerRef = useRef<HTMLButtonElement>(null);
+  const [watch, setWatch] = useState<string | null>(videos.length ? initialWatch : null);
+  const [solutionOpen, setSolutionOpen] = useState(() => Boolean(videos.length && initialWatch));
+  const [solutionPick, setSolutionPick] = useState<SolutionPick | null>(() => pickFromWatch(videos, initialWatch));
+  const [solutionWide, setSolutionWide] = useState(false);
+  const [solutionFocus, setSolutionFocus] = useState(false);
+  const [solutionUsed, setSolutionUsed] = useState(() => Boolean(videos.length && initialWatch));
+  const [solutionFits, setSolutionFits] = useState(true);
+  const [solutionWideFits, setSolutionWideFits] = useState(true);
   const canFullscreen = useSyncExternalStore(
     noopSubscribe,
     () => Boolean(document.fullscreenEnabled),
@@ -229,7 +261,9 @@ function Workspace({
 
   const split = view === "split";
   const assistantLayout: AssistantMode = phone ? "sheet" : dockFits ? "dock" : "overlay";
-  const assistantSheet = assistantOpen && assistantLayout === "sheet";
+  const solutionLayout: AssistantMode = phone ? "sheet" : (solutionWide ? solutionWideFits : solutionFits) ? "dock" : "overlay";
+  const assistantSheet = (assistantOpen && assistantLayout === "sheet") || (solutionOpen && solutionLayout === "sheet");
+  const auxLayout = assistantOpen ? assistantLayout : solutionOpen && videos.length ? solutionLayout : null;
   const activeIndex: 0 | 1 = split ? activePane : 0;
   const activeKind = activeIndex === 1 ? secondary : primary;
   const activeDoc = docs.find((doc) => doc.kind === activeKind) ?? docs[0]!;
@@ -242,8 +276,9 @@ function Workspace({
       doc: primary === docs[0]!.kind ? null : primary,
       view: split ? "split" : null,
       side: split && secondary !== initialPanes(docs, primary, null).secondary ? secondary : null,
+      watch,
     });
-  }, [primary, secondary, split, docs]);
+  }, [primary, secondary, split, docs, watch]);
 
   // Back returns to the filtered listing the paper was opened from, when there is one.
   const listingPath = routes.pastPapers(board, qualificationSlug, subjectSlug);
@@ -321,7 +356,10 @@ function Workspace({
     if (!element || typeof ResizeObserver !== "function") return;
     const check = () => {
       const index = wide ? (element.querySelector<HTMLElement>(":scope > .ws-index")?.offsetWidth ?? 0) : 0;
-      setDockFits(assistantMode({ phone: false, bodyWidth: element.clientWidth, indexWidth: index, split }) === "dock");
+      const fits = (width: number) => assistantMode({ phone: false, bodyWidth: element.clientWidth, indexWidth: index, split, width }) === "dock";
+      setDockFits(fits(ASSISTANT_WIDTH));
+      setSolutionFits(fits(SOLUTION_WIDTH));
+      setSolutionWideFits(fits(SOLUTION_WIDE));
     };
     check();
     const observer = new ResizeObserver(check);
@@ -335,6 +373,25 @@ function Workspace({
     // returns it itself.
     if (!phone) assistantTriggerRef.current?.focus();
   }, [phone]);
+
+  const closeSolution = useCallback(() => {
+    setSolutionOpen(false);
+    setSolutionFocus(false);
+    // Closed: a refresh no longer reopens it.
+    setWatch(null);
+    if (!phone) solutionTriggerRef.current?.focus();
+  }, [phone]);
+  const toggleSolution = () => {
+    if (solutionOpen) {
+      closeSolution();
+      return;
+    }
+    setAssistantOpen(false);
+    setSolutionPick((was) => was ?? pickFromWatch(videos, null));
+    setSolutionFocus(true);
+    setSolutionUsed(true);
+    setSolutionOpen(true);
+  };
 
   const toggleFullscreen = useCallback(() => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
@@ -423,7 +480,14 @@ function Workspace({
       aria-controls={assistantOpen ? assistantId : undefined}
       onPointerEnter={() => void loadAssistantBody()}
       onFocus={() => void loadAssistantBody()}
-      onClick={() => setAssistantOpen((open) => !open)}
+      onClick={() => {
+        // One panel at a time: the assistant takes the solution panel's place.
+        if (!assistantOpen && solutionOpen) {
+          setSolutionOpen(false);
+          setWatch(null);
+        }
+        setAssistantOpen((open) => !open);
+      }}
     >
       <MessagesSquare width={18} height={18} strokeWidth={2} aria-hidden="true" />
       <span>
@@ -431,6 +495,25 @@ function Workspace({
       </span>
     </button>
   );
+
+  const solutionButton = (placement: "header" | "dock") =>
+    videos.length ? (
+      <button
+        ref={placement === "header" ? solutionTriggerRef : undefined}
+        type="button"
+        className={`ws-hbtn ws-hbtn--${placement} ws-sol-btn`}
+        aria-expanded={solutionOpen}
+        aria-controls={solutionOpen ? solutionId : undefined}
+        onPointerEnter={() => void loadSolutionPanel()}
+        onFocus={() => void loadSolutionPanel()}
+        onClick={toggleSolution}
+      >
+        <CirclePlay width={18} height={18} strokeWidth={2} aria-hidden="true" />
+        <span>
+          Solution<span className="sr-only"> videos</span>
+        </span>
+      </button>
+    ) : null;
 
   const splitButton = (placement: "header" | "dock") =>
     canSplit ? (
@@ -488,7 +571,8 @@ function Workspace({
       data-annotate={annotate ? "" : undefined}
       data-fullscreen={fullscreen ? "" : undefined}
       data-pages={darkPages ? "dark" : "light"}
-      data-assistant={assistantOpen && !phone ? assistantLayout : undefined}
+      data-assistant={auxLayout && !phone ? auxLayout : undefined}
+      style={solutionOpen && !assistantOpen && videos.length ? ({ ["--asst-w" as string]: `${solutionWide ? SOLUTION_WIDE : SOLUTION_WIDTH}px` } as CSSProperties) : undefined}
       onKeyDown={(event) => {
         if (overlay && event.key === "Escape" && !event.defaultPrevented) {
           event.preventDefault();
@@ -542,6 +626,7 @@ function Workspace({
             <PenLine width={18} height={18} strokeWidth={2} aria-hidden="true" />
             <span>Annotate</span>
           </button>
+          {solutionButton("header")}
           {assistantButton("header")}
           {canFullscreen ? (
             <button
@@ -701,6 +786,7 @@ function Workspace({
           <div className="ws-dock">
             {docSwitch("dock")}
             {splitButton("dock")}
+            {solutionButton("dock")}
             {assistantButton("dock")}
           </div>
         </div>
@@ -714,6 +800,25 @@ function Workspace({
           onClose={closeAssistant}
           covered={overlay}
         />
+        {videos.length && solutionPick && solutionUsed ? (
+          <SolutionPanel
+            id={solutionId}
+            open={solutionOpen}
+            mode={solutionLayout}
+            expanded={solutionWide}
+            onToggleExpand={() => setSolutionWide((was) => !was)}
+            onClose={closeSolution}
+            covered={overlay}
+            videos={videos}
+            pick={solutionPick}
+            onPick={setSolutionPick}
+            paperLabel={item.type === "paper" ? `${paperHeading(collection, item.paper)} · ${seriesLabel(item.group)}` : seriesLabel(item.group)}
+            topics={videoTopics}
+            from={routes.paper(board, qualificationSlug, subjectSlug, itemSlug, { watch: "1" })}
+            solveHref={solveHref}
+            focusOnOpen={solutionFocus}
+          />
+        ) : null}
       </div>
     </div>
   );

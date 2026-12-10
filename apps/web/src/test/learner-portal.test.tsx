@@ -226,7 +226,7 @@ describe("learner navigation", () => {
 
 describe("free and Pro presentation", () => {
   it("labels Pro tools by access state, keeps purchases separate and never auto-renews", () => {
-    expect(toolBadges("solving-videos", "free").map((b) => b.label)).toEqual(["Planned · 1B.6", "Pro"]);
+    expect(toolBadges("solving-videos", "free").map((b) => b.label)).toEqual(["Pro"]);
     expect(toolBadges("solving-videos", "active").map((b) => b.label)).toContain("Included with Pro");
     expect(toolBadges("solving-videos", "expiring").map((b) => b.label)).toContain("Included with Pro");
     expect(toolBadges("solving-videos", "expired").map((b) => b.label)).toContain("Pro");
