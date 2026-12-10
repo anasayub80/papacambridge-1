@@ -1,19 +1,22 @@
 "use client";
 
-import { contextLabel, learnerSubjectHref, resolveSubject, SAMPLE_SUBJECT_PROGRESS, subjectLabel, type LearnerSubject } from "@/data/learner";
+import { contextLabel, learnerSubjectHref, resolveSubject, subjectLabel, type LearnerSubject } from "@/data/learner";
 import { plural } from "@/data/pro-sessions";
 import { updateProfile } from "@/lib/learner-state";
 import { routes } from "@/lib/routes";
 import { ArrowRight, X } from "lucide-react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useMySubjects } from "./home-dashboard";
 import { useLearner, useLearnerUi } from "./learner-context";
-import { EmptyNote, Meter, PageHead, SampleFootnote, Section } from "./parts";
+import { EmptyNote, PageHead, SampleFootnote, Section } from "./parts";
 import { SubjectPicker } from "./subject-picker";
 
-function SubjectRow({ subject, sample, onRemove }: { subject: LearnerSubject; sample: boolean; onRemove: () => void }) {
-  const progress = sample ? SAMPLE_SUBJECT_PROGRESS[subject.key] : undefined;
+// The same counts as the subject's progress page (1B.9), loaded after the list.
+const SubjectProgressLine = dynamic(() => import("@/components/progress/home-progress").then((module) => module.SubjectProgressLine), { ssr: false, loading: () => null });
+
+function SubjectRow({ subject, onRemove }: { subject: LearnerSubject; onRemove: () => void }) {
   return (
     <li className="lsrow">
       <div className="lsrow__body">
@@ -24,14 +27,7 @@ function SubjectRow({ subject, sample, onRemove }: { subject: LearnerSubject; sa
           {contextLabel(subject.board, subject.qualification.slug)}
           {subject.subject.tiers ? ` · ${subject.subject.tiers}` : ""}
         </p>
-        {progress ? (
-          <p className="lsrow__progress">
-            <Meter value={progress.done / progress.total} label={`${progress.done} of ${progress.total} topics (sample)`} />
-            <span>
-              {progress.done} of {progress.total} topics · sample
-            </span>
-          </p>
-        ) : null}
+        <SubjectProgressLine subjectKey={subject.key} className="lsrow__progress" />
       </div>
       <Link className="btn btn--neutral btn--sm" href={learnerSubjectHref(subject.key)}>
         Open
@@ -46,7 +42,7 @@ function SubjectRow({ subject, sample, onRemove }: { subject: LearnerSubject; sa
 
 /** My subjects (Phase 1B.1): the list, with add and remove for the current board and qualification. */
 export function SubjectsPage() {
-  const { profile, activity } = useLearner();
+  const { profile } = useLearner();
   const { setContextOpen } = useLearnerUi();
   const { current, others } = useMySubjects();
   const [announce, setAnnounce] = useState("");
@@ -82,7 +78,7 @@ export function SubjectsPage() {
               {current.length ? (
                 <ul className="lsrows">
                   {current.map((subject) => (
-                    <SubjectRow key={subject.key} subject={subject} sample={activity === "sample"} onRemove={() => toggle(subject.key, false, subjectLabel(subject.subject))} />
+                    <SubjectRow key={subject.key} subject={subject} onRemove={() => toggle(subject.key, false, subjectLabel(subject.subject))} />
                   ))}
                 </ul>
               ) : (
@@ -95,7 +91,7 @@ export function SubjectsPage() {
                   <p className="lsrows__k">Other boards and qualifications</p>
                   <ul className="lsrows">
                     {others.map((subject) => (
-                      <SubjectRow key={subject.key} subject={subject} sample={activity === "sample"} onRemove={() => toggle(subject.key, false, subjectLabel(subject.subject))} />
+                      <SubjectRow key={subject.key} subject={subject} onRemove={() => toggle(subject.key, false, subjectLabel(subject.subject))} />
                     ))}
                   </ul>
                 </>

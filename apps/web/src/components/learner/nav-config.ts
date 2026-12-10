@@ -65,8 +65,8 @@ export const LEARNER_NAV: readonly LearnerNavGroup[] = [
     id: "plan",
     title: "Plan and track",
     items: [
-      { id: "planner", label: "Study planner", short: "Planner", href: routes.learnPlanner(), icon: CalendarDays, sub: "Weekly study plan", planned: "1B.9" },
-      { id: "progress", label: "My progress", short: "Progress", href: routes.learnProgress(), icon: ChartLine, sub: "Strengths and weaknesses", planned: "1B.9" },
+      { id: "planner", label: "Study planner", short: "Planner", href: routes.learnPlanner(), icon: CalendarDays, sub: "Weekly study plan" },
+      { id: "progress", label: "My progress", short: "Progress", href: routes.learnProgress(), icon: ChartLine, sub: "Strengths and weaknesses" },
     ],
   },
   {

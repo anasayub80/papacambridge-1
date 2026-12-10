@@ -8,7 +8,6 @@ import {
   resolveSubject,
   SAMPLE_CONTINUE,
   SAMPLE_RECENT,
-  SAMPLE_SUBJECT_PROGRESS,
   subjectLabel,
   type LearnerSubject,
 } from "@/data/learner";
@@ -28,6 +27,8 @@ import { useSavedQuestions } from "@/lib/mcq/saved";
 import {
   ArrowRight,
   BookMarked,
+  CalendarDays,
+  ChartLine,
   CircleCheck,
   Clapperboard,
   ClipboardList,
@@ -54,6 +55,20 @@ import {
   SubjectContext,
   useSectionState,
 } from "./parts";
+
+// Today's plan, topics to focus on, mistakes and recent results (1B.9F) load after the rest of Home.
+const HomeProgress = dynamic(() => import("@/components/progress/home-progress").then((module) => module.HomeProgress), {
+  ssr: false,
+  loading: () => (
+    <Section id="home-plan-loading" title="Your plan and progress" state="loading" rows={2}>
+      {null}
+    </Section>
+  ),
+});
+const SubjectProgressLine = dynamic(() => import("@/components/progress/home-progress").then((module) => module.SubjectProgressLine), {
+  ssr: false,
+  loading: () => <span className="lsubj__progress lsubj__progress--none">&nbsp;</span>,
+});
 
 function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] || "there";
@@ -237,8 +252,7 @@ function FirstSession() {
   );
 }
 
-function SubjectTile({ subject, sample }: { subject: LearnerSubject; sample: boolean }) {
-  const progress = sample ? SAMPLE_SUBJECT_PROGRESS[subject.key] : undefined;
+function SubjectTile({ subject }: { subject: LearnerSubject }) {
   const code = subject.subject.code;
   return (
     <li>
@@ -248,16 +262,8 @@ function SubjectTile({ subject, sample }: { subject: LearnerSubject; sample: boo
           {code ? <span className="lsubj__code">{code}</span> : null}
         </span>
         <span className="lsubj__ctx">{contextLabel(subject.board, subject.qualification.slug)}</span>
-        {progress ? (
-          <span className="lsubj__progress">
-            <Meter value={progress.done / progress.total} label={`${progress.done} of ${progress.total} topics (sample)`} />
-            <span>
-              {progress.done} of {progress.total} topics · sample
-            </span>
-          </span>
-        ) : (
-          <span className="lsubj__progress lsubj__progress--none">No activity yet</span>
-        )}
+        {/* The same counts as the subject's progress page (1B.9). */}
+        <SubjectProgressLine subjectKey={subject.key} className="lsubj__progress" />
         <span className="lsubj__go">
           Open workspace
           <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
@@ -268,7 +274,7 @@ function SubjectTile({ subject, sample }: { subject: LearnerSubject; sample: boo
 }
 
 function MySubjects() {
-  const { activity, profile } = useLearner();
+  const { profile } = useLearner();
   const { setContextOpen } = useLearnerUi();
   const { current, others } = useMySubjects();
   const context = profile?.board && profile.qualification ? contextLabel(profile.board, profile.qualification) : null;
@@ -286,7 +292,7 @@ function MySubjects() {
       {current.length ? (
         <ul className="lsubjs">
           {current.map((subject) => (
-            <SubjectTile key={subject.key} subject={subject} sample={activity === "sample"} />
+            <SubjectTile key={subject.key} subject={subject} />
           ))}
         </ul>
       ) : (
@@ -364,6 +370,8 @@ function QuickAccess() {
     { label: "Notes, flashcards and questions", sub: "Study a topic in your subjects", href: routes.learnSubjects(), Icon: Layers },
     { label: "Mock exams and tests", sub: "Sample papers and custom tests in your subjects", href: routes.learnSubjects(), Icon: ClipboardList },
     { label: "Courses", sub: "Solving and crash courses", href: routes.courses(board ? { board } : {}), Icon: Clapperboard },
+    { label: "My progress", sub: "Strengths, weaknesses and mistakes", href: routes.learnProgress(), Icon: ChartLine },
+    { label: "Study planner", sub: "A weekly plan from your exam dates", href: routes.learnPlanner(), Icon: CalendarDays },
   ];
   return (
     <Section id="home-tools" title="Study tools">
@@ -381,10 +389,6 @@ function QuickAccess() {
           </li>
         ))}
       </ul>
-      <p className="ltools__next">
-        <span className="ltools__next-k">Coming next</span> Strengths and weaknesses, progress and the study planner
-        (1B.9). Not built yet.
-      </p>
     </Section>
   );
 }
@@ -459,7 +463,7 @@ function NewStudentStart() {
       <h2 className="lstart__title" id="home-start">
         Set up your study space
       </h2>
-      <p className="lstart__lede">Three steps, and you can change any of them later. Nothing here is filled in for you.</p>
+      <p className="lstart__lede">Four steps, and you can change any of them later. Nothing here is filled in for you.</p>
       <ol className="lstart__steps">
         <li data-done={hasContext ? "" : undefined}>
           <span className="lstart__n" aria-hidden="true">
@@ -501,6 +505,16 @@ function NewStudentStart() {
             Browse past papers
           </Link>
         </li>
+        <li>
+          <span className="lstart__n" aria-hidden="true">
+            4
+          </span>
+          <span className="lstart__body">
+            <b>Your first study goal</b>
+            <span>Add an exam date and the time you have each week; the study planner suggests what to do each day.</span>
+          </span>
+          <span className="lstart__wait">After step 2</span>
+        </li>
       </ol>
       <p className="lstart__foot">No activity, purchases or saved items yet: they&rsquo;ll show up here as you study.</p>
     </section>
@@ -534,11 +548,13 @@ export function HomeDashboard() {
       ) : (
         <div className="lhome__grid">
           <div className="lhome__main">
+            <HomeProgress part="plan" />
             <UnfinishedMcq />
             <UnfinishedExams />
             <UnfinishedLearning />
             <ContinueWatching accessState={accessState} />
             {sample ? <ContinueStudying /> : <FirstSession />}
+            <HomeProgress part="insights" />
             <MySubjects />
             {sample ? <RecentActivity /> : null}
           </div>

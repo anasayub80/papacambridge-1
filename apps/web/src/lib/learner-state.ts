@@ -94,11 +94,14 @@ export function updateProfile(profile: LearnerProfile, change: Partial<Omit<Lear
 
 export type ActivityFixture = "sample" | "none";
 export type SectionFixture = "ready" | "loading" | "error";
+/** Progress views (1B.9): the student's own records, or generated sample progress shown instead. */
+export type ProgressFixture = "records" | "sample" | "early";
 
 export interface LearnerFixtures {
   readonly access?: AccessStateId;
   readonly activity?: ActivityFixture;
   readonly sections?: SectionFixture;
+  readonly progress?: ProgressFixture;
 }
 
 export const LEARNER_FIXTURES_KEY = "pc_learner_fixtures_v1";
@@ -113,6 +116,7 @@ export function parseFixtures(raw: string): LearnerFixtures {
       ...(ACCESS_IDS.includes(value.access as AccessStateId) ? { access: value.access as AccessStateId } : {}),
       ...(value.activity === "sample" || value.activity === "none" ? { activity: value.activity } : {}),
       ...(value.sections === "ready" || value.sections === "loading" || value.sections === "error" ? { sections: value.sections } : {}),
+      ...(value.progress === "sample" || value.progress === "early" ? { progress: value.progress } : {}),
     };
   } catch {
     return {};

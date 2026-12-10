@@ -85,7 +85,10 @@ export default async function LearnerSubjectPage({ params }: PageProps<"/learn/s
     "mcq-solver": mcq
       ? { href: routes.mcqSubject(board, qualification, subject.slug) }
       : { none: "No multiple-choice papers prepared for this subject yet" },
-    mistakes: mcq ? { href: routes.mcqMistakes({ subject: key }) } : { none: "Comes with the MCQ solver, which this subject doesn't have yet" },
+    // The Mistakes Center (1B.9) collects mistakes from every question type, so every subject has one.
+    mistakes: { href: routes.learnSubjectProgress(board, qualification, subject.slug, { view: "mistakes" }) },
+    strengths: { href: routes.learnSubjectProgress(board, qualification, subject.slug, { view: "topics" }) },
+    progress: { href: routes.learnSubjectProgress(board, qualification, subject.slug) },
     "solving-videos": paperVideos
       ? { href: routes.learnVideos(board, qualification, subject.slug) }
       : {

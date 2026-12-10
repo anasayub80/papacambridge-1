@@ -1,7 +1,8 @@
 "use client";
 
 import { SelectField } from "@/components/forms/fields";
-import { EmptyNote, PageHead, PlannedTag, SampleFootnote } from "@/components/learner/parts";
+import { EmptyNote, PageHead, SampleFootnote } from "@/components/learner/parts";
+import { ByProgress, parsePick } from "@/components/progress/by-progress";
 import { ContentSkeleton } from "@/components/learner/session-gate";
 import { DIFFICULTY_LABELS, QUESTION_KIND_LABELS, type QuestionKind } from "@/data/learning/model";
 import { isExpired, progressCounts, remainingMs } from "@/lib/assessment/attempt";
@@ -84,6 +85,8 @@ export function TestBuilderPage(props: TestBuilderProps) {
   const tests = useOwnerTests(owner);
   const like = params.get("like");
   const topicParam = params.get("topic");
+  // "By your progress" (1B.9D): a link may open it with an option chosen (e.g. from the Mistakes Center).
+  const pick = parsePick(params.get("pick"));
 
   let builder: ReactNode;
   if (!bank.length) {
@@ -137,6 +140,8 @@ export function TestBuilderPage(props: TestBuilderProps) {
         initial={initial}
         initialOpen={topic ? [topic.id] : []}
         notice={notice}
+        pick={pick}
+        pickTopic={pick ? topicParam : null}
       />
     );
   }
@@ -201,9 +206,11 @@ interface BuilderProps {
   readonly initial: BuilderConfig;
   readonly initialOpen: readonly string[];
   readonly notice: ReactNode;
+  readonly pick: ReturnType<typeof parsePick>;
+  readonly pickTopic: string | null;
 }
 
-function Builder({ props, bank, owner, initial, initialOpen, notice }: BuilderProps) {
+function Builder({ props, bank, owner, initial, initialOpen, notice, pick, pickTopic }: BuilderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const id = useId();
@@ -397,20 +404,17 @@ function Builder({ props, bank, owner, initial, initialOpen, notice }: BuilderPr
             ) : (
               <p className="tb-none">No topics match “{query.trim()}”.</p>
             )}
-            <fieldset className="tb-planned" disabled>
-              <legend className="tb-planned__title">
-                By your progress <PlannedTag phase="1B.9" />
-              </legend>
-              <p className="tb-hint">Choosing weaker, improving or stronger topics needs your progress records, which come with My Progress. Nothing here is guessed.</p>
-              <div className="tb-options">
-                {["Weaker topics", "Improving topics", "Stronger topics", "Not enough evidence yet"].map((label) => (
-                  <label key={label} className="tb-check tb-check--off">
-                    <input type="checkbox" checked={false} readOnly />
-                    <span className="tb-check__name">{label}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            <ByProgress
+              subjectKey={props.subjectKey}
+              topics={props.topics}
+              hasQuestions={has}
+              preset={pick}
+              topicFilter={pickTopic}
+              onUse={(subtopics, count) => {
+                update({ subtopics: order.filter((sub) => subtopics.includes(sub)), ...(count ? { length: { by: "questions", count } } : {}) });
+                setOpen(new Set(props.topics.filter((topic) => topic.subtopics.some((sub) => subtopics.includes(sub.id))).map((topic) => topic.id)));
+              }}
+            />
           </fieldset>
 
           {/* Step 2 */}
@@ -509,7 +513,7 @@ function Builder({ props, bank, owner, initial, initialOpen, notice }: BuilderPr
                   label="Questions"
                   value={String(config.length.count)}
                   onValueChange={(value) => update({ length: { by: "questions", count: Number(value) } })}
-                  options={QUESTION_COUNTS.map((n) => ({ value: String(n), label: `${n} questions` }))}
+                  options={[...new Set<number>([...QUESTION_COUNTS, config.length.by === "questions" ? config.length.count : 10])].sort((a, b) => a - b).map((n) => ({ value: String(n), label: `${n} questions` }))}
                 />
               ) : (
                 <SelectField

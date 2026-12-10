@@ -152,8 +152,13 @@ export const routes = {
   /** The custom test builder and the student's tests (1B.8); `topic` preselects a topic, `like` copies a test's settings. */
   learnTests: (board: BoardSlug, qualification: string, subject: string, params: { topic?: string | null; like?: string | null } = {}) =>
     withParams(`/learn/subjects/${board}/${qualification}/${subject}/tests`, params),
-  learnPlanner: () => "/learn/planner",
-  learnProgress: () => "/learn/progress",
+  /** The study planner (1B.9): the week holding `week` (a Monday), `day` selected; `step` while setting up. */
+  learnPlanner: (params: { week?: string | null; day?: string | null; step?: string | null } = {}) => withParams("/learn/planner", params),
+  /** My Progress (1B.9): `view` is overview (default), topics or mistakes; `params` its filters. */
+  learnProgress: (params: Record<string, string | null | undefined> = {}) => withParams("/learn/progress", params),
+  /** One subject's progress (1B.9), with the same views and filters. */
+  learnSubjectProgress: (board: BoardSlug, qualification: string, subject: string, params: Record<string, string | null | undefined> = {}) =>
+    withParams(`/learn/subjects/${board}/${qualification}/${subject}/progress`, params),
   /**
    * My Library (1B.5): `section` is products, courses, saved or history (the overview without one),
    * `params` its filters (q, type, board, qual, subject, topic, access, when, status). Older

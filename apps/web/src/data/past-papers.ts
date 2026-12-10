@@ -421,6 +421,12 @@ function sessionsFor(plan: QualificationPlan, subject: Subject): ExamSession[] {
   );
 }
 
+/** The exam sessions a subject is sat in ("May/June" and its month), from the board's sample paper plan (Phase 1B.9 planner). Never dates. */
+export function examSessionLabels(subject: Subject): [string, number][] {
+  const plan = PLANS[`${subject.boardSlug}/${subject.qualificationSlug}`];
+  return plan ? sessionsFor(plan, subject).map((session) => [session.label, session.month]) : [];
+}
+
 function buildCollection(subject: Subject): PastPaperCollection | null {
   if (!subject.resources.includes("yearly-papers")) return null;
   const plan = PLANS[`${subject.boardSlug}/${subject.qualificationSlug}`];

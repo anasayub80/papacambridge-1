@@ -13,6 +13,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import "@/app/mcq/mcq.css";
 import "@/app/learn/assessment.css";
+import "@/app/learn/progress.css";
 
 type Props = PageProps<"/learn/subjects/[board]/[qualification]/[subject]/tests">;
 

@@ -163,7 +163,7 @@ describe("learner navigation", () => {
     expect(activeNavId("/learn/pro")).toBe("pro");
     expect(activeNavId("/boards")).toBeNull();
     for (const item of LEARNER_NAV_ITEMS) expect(item.href.startsWith("/learn")).toBe(true);
-    expect(LEARNER_NAV_ITEMS.filter((item) => item.planned).map((item) => item.id)).toEqual(["planner", "progress"]);
+    expect(LEARNER_NAV_ITEMS.filter((item) => item.planned).map((item) => item.id)).toEqual([]);
     expect(LEARNER_NAV_ITEMS.filter((item) => item.bottomBar).map((item) => item.id)).toEqual(["home", "subjects", "library"]);
     // Study tools live in the subject workspace, never as top-level navigation.
     const tools = SUBJECT_TOOL_GROUPS.flatMap((group) => group.tools.map((tool) => tool.id));

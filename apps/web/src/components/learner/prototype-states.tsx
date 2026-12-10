@@ -4,10 +4,13 @@ import { ACCESS_STATE_LABELS, type AccessStateId } from "@/data/pro-sessions";
 import {
   learnerFixturesStore,
   learnerProfilesStore,
+  parseFixtures,
   type ActivityFixture,
   type LearnerFixtures,
+  type ProgressFixture,
   type SectionFixture,
 } from "@/lib/learner-state";
+import { useTabStore } from "@/lib/tab-store";
 import { demoAccountStore, type DemoAccount } from "@/lib/demo-state";
 import { routes } from "@/lib/routes";
 import { useRadioGroup } from "@papacambridge/ui";
@@ -21,6 +24,9 @@ const ACTIVITY: readonly ActivityFixture[] = ["sample", "none"];
 const SECTIONS: readonly SectionFixture[] = ["ready", "loading", "error"];
 const ACTIVITY_LABELS: Record<ActivityFixture, string> = { sample: "Returning (sample activity)", none: "New (no activity)" };
 const SECTION_LABELS: Record<SectionFixture, string> = { ready: "Loaded", loading: "Loading", error: "Failed" };
+// Progress views (1B.9): the tab's own records, or generated sample progress shown in their place.
+const PROGRESS: readonly ProgressFixture[] = ["records", "sample", "early"];
+const PROGRESS_LABELS: Record<ProgressFixture, string> = { records: "Your records", sample: "Sample progress", early: "Early (little practice)" };
 const NEW_STUDENT: DemoAccount = { name: "New Student", email: "new.student@example.com", verified: true };
 
 function Choice<T extends string>({ label, values, value, labels, onChange }: { label: string; values: readonly T[]; value: T; labels: Record<T, string>; onChange: (next: T) => void }) {
@@ -50,6 +56,7 @@ export function PrototypeStates() {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const button = useRef<HTMLButtonElement>(null);
+  const fixtures = useTabStore(learnerFixturesStore, parseFixtures);
 
   useEffect(() => {
     if (!open) return;
@@ -81,6 +88,7 @@ export function PrototypeStates() {
           <Choice label="Pro access (sample)" values={ACCESS} value={session.accessState} labels={ACCESS_STATE_LABELS} onChange={(access) => set({ access })} />
           <Choice label="Student" values={ACTIVITY} value={session.activity} labels={ACTIVITY_LABELS} onChange={(activity) => set({ activity })} />
           <Choice label="Dashboard sections" values={SECTIONS} value={session.sections} labels={SECTION_LABELS} onChange={(sections) => set({ sections })} />
+          <Choice label="Progress" values={PROGRESS} value={fixtures.progress ?? "records"} labels={PROGRESS_LABELS} onChange={(progress) => set({ progress: progress === "records" ? undefined : progress })} />
           <div className="lproto__actions">
             <button
               type="button"

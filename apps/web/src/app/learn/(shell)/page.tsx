@@ -1,4 +1,5 @@
 import { HomeDashboard } from "@/components/learner/home-dashboard";
+import "../progress.css";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Home" };
