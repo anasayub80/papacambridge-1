@@ -66,7 +66,8 @@ export interface PracticeQuestionProps {
   readonly onNext: () => void;
 }
 
-function DrawTools({ docKey, settings, onSetTool, readOnly }: { docKey: string; settings: ToolSettings; onSetTool: (tool: ToolSettings["tool"]) => void; readOnly: boolean }) {
+/** The drawing tools under a drawing part (shared with the 1B.8 exam workspace). */
+export function DrawTools({ docKey, settings, onSetTool, readOnly }: { docKey: string; settings: ToolSettings; onSetTool: (tool: ToolSettings["tool"]) => void; readOnly: boolean }) {
   const ink = useAnnotations(docKey);
   if (readOnly) return null;
   return (

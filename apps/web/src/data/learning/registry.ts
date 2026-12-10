@@ -2,13 +2,11 @@ import type { Subject } from "../curriculum";
 import { subjectKey as keyOf } from "../learner";
 import { mcqPapersForSubject } from "../mcq/catalog";
 import { loadQuestionSet, topicQuestionIds } from "../mcq/loaders";
-import type { McqPaperMeta, McqQuestion } from "../mcq/model";
 import { BIOLOGY_DECKS } from "./biology/cards";
 import { BIOLOGY_NOTES } from "./biology/notes";
 import { BIOLOGY_QUESTIONS, BIOLOGY_STIMULI } from "./biology/questions";
+import { fromMcq } from "./from-mcq";
 import {
-  LEARNING_CONTENT_VERSION,
-  SYNTHETIC,
   type ContentBlock,
   type FlashcardDeck,
   type QuestionStimulus,
@@ -18,7 +16,6 @@ import {
 import { PHYSICS_DECKS } from "./physics/cards";
 import { PHYSICS_NOTES } from "./physics/notes";
 import { PHYSICS_QUESTIONS, PHYSICS_STIMULI } from "./physics/questions";
-import { paperName } from "./question-kit";
 import { blocksText } from "./text";
 
 /*
@@ -59,6 +56,12 @@ export function writtenQuestionFor(subjectKey: string, questionId: string): Topi
   return CONTENT[subjectKey]?.questions.find((question) => question.id === questionId) ?? null;
 }
 
+/** Every written question of a subject with its shared material (mock exams and custom tests, 1B.8). */
+export function writtenQuestionsFor(subjectKey: string): TopicQuestionSet {
+  const content = CONTENT[subjectKey];
+  return { questions: content?.questions ?? [], stimuli: content?.stimuli ?? [] };
+}
+
 /** Topic ids of a subject with a written note (for indexes and links). */
 export function topicsWithNotes(subjectKey: string): readonly string[] {
   return CONTENT[subjectKey]?.notes.map((note) => note.topicId) ?? [];
@@ -93,39 +96,6 @@ export interface TopicQuestionSet {
 
 /** How many multiple-choice questions from the 1B.3 bank a topic set includes. */
 export const MCQ_PER_TOPIC = 6;
-
-function fromMcq(question: McqQuestion, meta: McqPaperMeta, syllabusVersion: string): TopicQuestion {
-  return {
-    id: question.id,
-    version: LEARNING_CONTENT_VERSION,
-    subjectKey: meta.subjectKey,
-    syllabusVersion,
-    topicId: question.topic.topicId,
-    topic: question.topic,
-    kind: "mcq",
-    paper: { paper: meta.paper, name: paperName(meta.paper) },
-    year: meta.year,
-    session: { id: meta.sessionId, label: meta.sessionLabel },
-    source: { kind: "mcq-bank", paperId: meta.id, identifier: meta.identifier, number: question.number },
-    difficulty: null,
-    calculator: meta.calculator,
-    intro: [],
-    parts: [
-      {
-        id: "q",
-        label: "",
-        stem: question.stem as readonly ContentBlock[],
-        marks: question.marks,
-        response: "choice",
-        options: question.options,
-        optionLayout: question.optionLayout,
-        ...(question.optionHead ? { optionHead: question.optionHead } : {}),
-      },
-    ],
-    marking: "auto",
-    editorial: SYNTHETIC,
-  };
-}
 
 /**
  * A topic's questions: the written sample questions (self-marked against a mark scheme), then up to

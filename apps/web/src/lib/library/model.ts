@@ -36,7 +36,7 @@ export function isLibrarySection(value: unknown): value is LibrarySection {
 /* ---------- Entries ---------- */
 
 /** What an entry is, for icons, labels and the type filter. */
-export type LibraryType = "product" | "course" | "note" | "mcq" | "topical" | "flashcards" | "lesson" | "paper" | "video";
+export type LibraryType = "product" | "course" | "note" | "mcq" | "topical" | "flashcards" | "lesson" | "paper" | "video" | "exam";
 
 export const TYPE_LABELS: Readonly<Record<LibraryType, string>> = {
   product: "Study packs",
@@ -48,6 +48,7 @@ export const TYPE_LABELS: Readonly<Record<LibraryType, string>> = {
   lesson: "Course lessons",
   paper: "Past papers",
   video: "Videos",
+  exam: "Mock exams and tests",
 };
 
 /**

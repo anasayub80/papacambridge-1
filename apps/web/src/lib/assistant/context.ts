@@ -45,7 +45,12 @@ export interface StudyContextRef {
   readonly topicId: string | null;
   readonly subtopicId: string | null;
   /** The resource that is open, with its content version. */
-  readonly resource: { readonly type: "note" | "paper" | "mcq-paper" | "question-set" | "video" | "course"; readonly id: string; readonly version: string | null } | null;
+  readonly resource: {
+    /** "assessment": a submitted mock exam or custom test under review (1B.8), by its definition id. */
+    readonly type: "note" | "paper" | "mcq-paper" | "question-set" | "assessment" | "video" | "course";
+    readonly id: string;
+    readonly version: string | null;
+  } | null;
   /** MCQ id ("…/2025-mj-22#3") or topical question id ("tq:physics.motion:02"). */
   readonly questionId: string | null;
   /** One part of a written question ("a", "b-i"). */

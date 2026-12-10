@@ -4,7 +4,8 @@ import { coursesForSubject } from "@/data/course-list";
 import { getBoardTerms, getQualification, getQualifications, getSubject, getSubjects } from "@/data/curriculum";
 import type { LearnerToolId } from "@/data/learner-access";
 import { subjectKey, subjectLabel } from "@/data/learner";
-import { topicLearningSummary } from "@/data/learning/registry";
+import { hasMocks } from "@/data/assessment/mocks";
+import { topicLearningSummary, writtenQuestionsFor } from "@/data/learning/registry";
 import { hasMcqContent } from "@/data/mcq/registry";
 import { hasPastPapers } from "@/data/past-papers";
 import { syllabusFor } from "@/data/syllabus";
@@ -92,6 +93,14 @@ export default async function LearnerSubjectPage({ params }: PageProps<"/learn/s
           ...(solving ? { related: { label: "Past-Paper Solving course (available now)", href: routes.course(solving.slug) } } : {}),
         },
     "revision-videos": videoTopic ? { href: topicHref(videoTopic.slug, "video") } : { none: "No topic videos for this subject in the prototype yet" },
+    // Mock exams and custom tests (1B.8): sample mocks exist for two subjects; a custom test needs sample questions.
+    "mock-exams": hasMocks(key)
+      ? { href: routes.learnMocks(board, qualification, subject.slug) }
+      : { none: "No sample mock papers for this subject yet", ...(mcq ? { related: { label: "MCQ papers in exam mode (available now)", href: routes.mcqSubject(board, qualification, subject.slug) } } : {}) },
+    "custom-tests":
+      mcq || writtenQuestionsFor(key).questions.length
+        ? { href: routes.learnTests(board, qualification, subject.slug) }
+        : { none: "No sample questions to build a test from for this subject yet" },
   };
 
   return (

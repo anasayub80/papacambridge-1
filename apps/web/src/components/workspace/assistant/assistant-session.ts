@@ -26,6 +26,8 @@ export interface AssistPicker {
 
 /** Answer feedback (1B.7D): the written part, its scheme, and the student's answer as written. */
 export interface AssistMarking {
+  /** Where the answer was written; topic practice when absent. */
+  readonly assessment?: "topic-practice" | "mock-exam";
   readonly subjectKey: string;
   readonly question: { readonly id: string; readonly version: string; readonly number: number; readonly label: string };
   readonly part: Pick<QuestionPart, "id" | "label" | "marks" | "response">;

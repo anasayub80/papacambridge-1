@@ -15,6 +15,8 @@ export interface TabStore<T> {
   update(change: (current: T) => T | null): void;
   subscribe(callback: () => void): () => void;
   readRaw(): string;
+  /** True once the browser refused storage: the value then lives in memory for this page only. */
+  isBlocked(): boolean;
 }
 
 export function createTabStore<T>(key: string, parse: (raw: string) => T, serialise: (value: T) => string | null): TabStore<T> {
@@ -49,6 +51,7 @@ export function createTabStore<T>(key: string, parse: (raw: string) => T, serial
   const store: TabStore<T> = {
     key,
     readRaw,
+    isBlocked: () => blocked,
     read: () => parse(readRaw()),
     write(value) {
       writeRaw(value === null ? "" : (serialise(value) ?? ""));

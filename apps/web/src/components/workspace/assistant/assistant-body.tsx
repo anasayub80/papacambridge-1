@@ -188,7 +188,7 @@ export default function AssistantBody({ session, variant, onClose, titleId, wide
     import("@/lib/assistant/marking/adapter")
       .then((module) =>
         module.sampleMarkingAdapter.mark({
-          assessment: "topic-practice",
+          assessment: setup.assessment ?? "topic-practice",
           subjectKey: setup.subjectKey,
           question: { id: setup.question.id, version: setup.question.version },
           scheme: setup.schemeRequest,
@@ -206,7 +206,10 @@ export default function AssistantBody({ session, variant, onClose, titleId, wide
       .finally(() => setMarking(false));
   };
 
-  const earlierFeedback: readonly AnswerFeedback[] = session.marking ? assistantStore.feedbackFor(session.marking.question.id, session.marking.part.id) : [];
+  // Earlier feedback on this part from the same kind of attempt (an exam review never shows practice feedback).
+  const earlierFeedback: readonly AnswerFeedback[] = session.marking
+    ? assistantStore.feedbackFor(session.marking.question.id, session.marking.part.id).filter((entry) => entry.ref.assessment === (session.marking?.assessment ?? "topic-practice"))
+    : [];
   const lastIndex = messages.length - 1;
   const lastMessage = messages[lastIndex];
 

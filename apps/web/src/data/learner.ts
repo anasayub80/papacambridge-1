@@ -73,7 +73,7 @@ export const LEARNER_TODAY = SAMPLE_TODAY;
 
 /* ---------- Sample activity ---------- */
 
-export type ActivityKind = "paper" | "note" | "mcq" | "lesson" | "topical" | "pack" | "flashcards";
+export type ActivityKind = "paper" | "note" | "mcq" | "lesson" | "topical" | "pack" | "flashcards" | "exam";
 
 export const ACTIVITY_LABELS: Readonly<Record<ActivityKind, string>> = {
   paper: "Past paper",
@@ -83,6 +83,7 @@ export const ACTIVITY_LABELS: Readonly<Record<ActivityKind, string>> = {
   topical: "Topical questions",
   pack: "Study pack",
   flashcards: "Flashcards",
+  exam: "Mock exam or test",
 };
 
 export interface ActivityItem {

@@ -4,18 +4,7 @@ import { contextLabel, resolveSubject, subjectLabel } from "@/data/learner";
 import type { LibraryCatalog } from "@/data/library-catalog";
 import { whenText, type LibraryEntry, type LibraryType } from "@/lib/library/model";
 import { subtopicName, topicOf } from "@/lib/library/sources";
-import {
-  BookMarked,
-  CirclePlay,
-  Clapperboard,
-  FileText,
-  Layers,
-  ListChecks,
-  NotebookText,
-  Package,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { BookMarked, CirclePlay, Clapperboard, ClipboardList, FileText, Layers, ListChecks, NotebookText, Package, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Meter } from "@/components/learner/parts";
 
@@ -29,6 +18,7 @@ export const TYPE_ICONS: Readonly<Record<LibraryType, LucideIcon>> = {
   lesson: CirclePlay,
   paper: FileText,
   video: CirclePlay,
+  exam: ClipboardList,
 };
 
 /** "Yesterday" → "yesterday" inside a sentence; dates ("4 Dec") stay as they are. */

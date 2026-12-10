@@ -139,8 +139,8 @@ Pro is a one-time exam-session pass that never auto-renews: each configured pack
 | 8 | **Notes and crash-course videos** | SME note videos | Courses + player (1A.5) | New surfaces, Pro (§4.3 C) |
 | 9 | **AI** study assistant, marking, hints | SME AI tools | Assistant panel mock (1A.6); contextual assistant, graded hints and sample answer feedback across notes, questions, MCQs, reader and videos, no AI (1B.7 prototype, approved 10 Dec 2026) | Pro (§4.3 D) |
 | 10 | Flashcards | SME flashcards | 1B.4 prototype (approved, on `main`) | New |
-| 11 | Mock exams (exam mode) | SME mocks | Not built | Later |
-| 12 | Custom test builder | SME target test | Not built | Later |
+| 11 | Mock exams (exam mode) | SME mocks | 1B.8 prototype: synthetic sample mocks for Physics 0625 and Biology 0610 (approved, on `main`) | Real mocks, tiers and grade thresholds open |
+| 12 | Custom test builder | SME target test | 1B.8 prototype from existing sample questions (approved, on `main`) | Progress-based topics in 1B.9; PDF open |
 | 13 | Strengths & weaknesses | SME | Not built | Later (needs attempt data) |
 | 14 | Study planner | SME | Not built | Later |
 | 15 | Saved items, in-subject search | SME, QuickMark | Global search (1A.1) | 1B |
@@ -191,6 +191,7 @@ Order of delivery by value and risk:
 - **Flashcards:** decks per topic, flip, Know / Still learning, undo, shuffle, keyboard, link to source note; simple spaced repetition later.
 - **Mock exams:** exam-faithful cover page, timer, paginated questions, save and resume, submit → review (self-mark; AI marking Pro).
 - **Custom tests:** topics (filter by weak/strong), question types, difficulty, length, timer; online or PDF (download rules per rights).
+- **1B.8 prototype, beyond the reference:** marks reported by source (MCQ key, own marks, labelled estimates that never count) and unmarked answers never counted as wrong; a resit compared only with the same version; untimed retries of lost or unanswered questions; the builder shows live counts per choice and says plainly when fewer questions match, keeps shared-stimulus questions together, and reopens a saved test with the same questions (Take again) or its settings (Build similar). Not built: weak/strong filters (1B.9), PDF.
 - **Strengths & weaknesses:** per-topic score from attempts (MCQ, topic questions, mocks) with a minimum-answers threshold; drives custom tests and the planner.
 - **Study planner:** subjects → exam session → weekly hours → daily tasks across notes, questions, MCQ, flashcards; check off; re-plan when behind.
 

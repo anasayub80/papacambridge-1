@@ -12,7 +12,8 @@ import { SAMPLE_ANSWERS, sampleAnswersFor } from "./samples";
  */
 
 export interface MarkingRequest {
-  readonly assessment: "topic-practice";
+  /** Topic practice (1B.7) or a submitted mock exam or custom test (1B.8): the same marker. */
+  readonly assessment: "topic-practice" | "mock-exam";
   readonly subjectKey: string;
   readonly question: { readonly id: string; readonly version: string };
   readonly scheme: QuestionScheme;

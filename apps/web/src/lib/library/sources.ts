@@ -7,6 +7,9 @@ import type { AccessStateId } from "@/data/pro-sessions";
 import type { CourseProgress } from "@/components/course-player/progress-store";
 import { deckActivity, noteActivity, practiceActivity } from "@/lib/learning/activity";
 import type { DeckRecord, NoteRecord, PracticeSession } from "@/lib/learning/records";
+import { isExpired, progressCounts, type ExamAttempt } from "@/lib/assessment/attempt";
+import { attemptHref as examHref, resultsHref as examResultsHref } from "@/lib/assessment/links";
+import { summarise } from "@/lib/assessment/results";
 import { answeredCount, modeLabel, sourceLabel, type McqAttempt } from "@/lib/mcq/attempt";
 import { resultsHref, solveHref, subjectParts } from "@/lib/mcq/links";
 import { scoreText } from "@/lib/mcq/progress";
@@ -382,6 +385,43 @@ export function attemptEntry(ctx: LibraryContext, attempt: McqAttempt): LibraryE
   });
 }
 
+const EXAM_KINDS = { mock: "Mock exam", custom: "Custom test", retry: "Practice retry" } as const;
+
+/** A mock exam, custom test or practice retry attempt (Phase 1B.8). Free or Pro is not decided. */
+export function examEntry(ctx: LibraryContext, attempt: ExamAttempt, now: number): LibraryEntry {
+  const submitted = attempt.status === "submitted";
+  const kind = EXAM_KINDS[attempt.assessment.type];
+  let progress: LibraryEntry["progress"];
+  let action: EntryAction | null;
+  if (submitted) {
+    const summary = summarise(attempt, now);
+    progress = summary.complete
+      ? { value: summary.max ? summary.awarded / summary.max : null, text: `Marked · ${summary.awarded}/${summary.max}` }
+      : { value: null, text: `Submitted · ${summary.pending.questions} awaiting your marking` };
+    const href = examResultsHref(attempt);
+    action = href ? safeAction(summary.complete ? "View results" : "Mark and review", href) : null;
+  } else {
+    const counts = progressCounts(attempt);
+    progress = { value: counts.total ? counts.answered / counts.total : null, text: `${counts.answered} of ${counts.total} answered` };
+    const href = examHref(attempt);
+    action = href ? safeAction(isExpired(attempt, now) ? "Open and submit" : "Resume", href) : null;
+  }
+  return base({
+    key: `exam-attempt:${attempt.id}`,
+    type: "exam",
+    title: attempt.assessment.title,
+    kindLabel: attempt.timer.limitMs === null ? `${kind} · untimed` : kind,
+    subjectKey: attempt.subjectKey,
+    version: attempt.assessment.version,
+    access: NOTES_OPEN,
+    activityAt: attempt.submittedAt ?? attempt.updatedAt,
+    progress,
+    action,
+    done: submitted,
+    search: searchText(attempt.assessment.title, kind, subjectText(attempt.subjectKey), "mock exam test"),
+  });
+}
+
 function learningEntry(
   ctx: LibraryContext,
   type: LibraryType,
@@ -515,6 +555,7 @@ const SAMPLE_TYPES: Readonly<Record<ActivityKind, LibraryType>> = {
   topical: "topical",
   pack: "product",
   flashcards: "flashcards",
+  exam: "exam",
 };
 
 /** Opening labels for the sample activity: the reader keeps no page position, so papers just open. */
@@ -526,6 +567,7 @@ const SAMPLE_OPEN: Readonly<Record<ActivityKind, string>> = {
   topical: "Open topic",
   pack: "View pack",
   flashcards: "Open deck",
+  exam: "Open",
 };
 
 const SAMPLE_KINDS: Readonly<Record<ActivityKind, string>> = {
@@ -536,6 +578,7 @@ const SAMPLE_KINDS: Readonly<Record<ActivityKind, string>> = {
   topical: "Topical past papers",
   pack: "Study pack",
   flashcards: "Flashcards",
+  exam: "Mock exam or test",
 };
 
 /** The course a lesson entry opens (from its player link), or null. */

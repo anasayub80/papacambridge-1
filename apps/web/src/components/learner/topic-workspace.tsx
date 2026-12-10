@@ -483,7 +483,7 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
               <h3 className="lnr__next-h ltq__also">Also for {topic.name}</h3>
               <ul className="ltres-list">
                 {resources
-                  .filter((resource) => resource.kind === "topical-papers" || resource.kind === "mcq-practice")
+                  .filter((resource) => resource.kind === "topical-papers" || resource.kind === "mcq-practice" || resource.kind === "custom-test")
                   .map((resource) => (
                     <ResourceRow key={resource.kind} resource={resource} access={accessState} />
                   ))}

@@ -24,6 +24,9 @@ export function MarkPanel({
   onRetry,
   onNext,
   hasNext,
+  onChangeMarks,
+  note,
+  savedText,
 }: {
   question: TopicQuestion;
   scheme: QuestionScheme;
@@ -31,9 +34,16 @@ export function MarkPanel({
   number: number;
   onAward: (partId: string, pointIds: string[]) => void;
   onSave: (score: number) => void;
-  onRetry: () => void;
+  /** Null hides "Try again" (an exam review never changes the submitted answer in place). */
+  onRetry: (() => void) | null;
   onNext: () => void;
   hasNext: boolean;
+  /** Reopens saved self-marks for changes (exam review); absent where marks are final. */
+  onChangeMarks?: () => void;
+  /** Replaces the closing note (an exam review names its own source). */
+  note?: string;
+  /** Replaces the "marked" line (an unanswered exam question scores 0 without being marked). */
+  savedText?: string;
 }) {
   const auto = question.marking === "auto";
   const live = questionScore(question, scheme, attempt.awarded, attempt.answers);
@@ -153,10 +163,15 @@ export function MarkPanel({
         ) : null}
         {marked ? (
           <p className="lms__saved" role="status">
-            {auto ? `Marked: ${attempt.score} of ${attempt.max}.` : `You gave yourself ${attempt.score} of ${attempt.max}. Your own marking, not an examiner's.`}
+            {savedText ?? (auto ? `Marked: ${attempt.score} of ${attempt.max}.` : `You gave yourself ${attempt.score} of ${attempt.max}. Your own marking, not an examiner's.`)}
           </p>
         ) : null}
-        {marked ? (
+        {marked && !auto && onChangeMarks ? (
+          <button type="button" className="btn btn--neutral btn--sm" onClick={onChangeMarks}>
+            Change my marks
+          </button>
+        ) : null}
+        {marked && onRetry ? (
           <button type="button" className="btn btn--neutral btn--sm" onClick={onRetry}>
             <RotateCcw width={16} height={16} strokeWidth={2} aria-hidden="true" />
             Try again
@@ -198,7 +213,7 @@ export function MarkPanel({
           </ul>
         </details>
       ) : null}
-      <p className="lms__note">Sample mark scheme written for this synthetic question, not an examiner&rsquo;s scheme.</p>
+      <p className="lms__note">{note ?? "Sample mark scheme written for this synthetic question, not an examiner’s scheme."}</p>
     </section>
   );
 }

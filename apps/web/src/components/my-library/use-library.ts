@@ -5,6 +5,7 @@ import { readCourseProgress, subscribeCourseProgress, type CourseProgress } from
 import type { LibraryCatalog } from "@/data/library-catalog";
 import { OWNED_COURSES } from "@/data/library-fixtures";
 import { deckRecords, noteRecords, practiceRecords, useOwnedRecords } from "@/lib/learning/records";
+import { useOwnerExamAttempts } from "@/lib/assessment/store";
 import { useOwnerAttempts } from "@/lib/mcq/attempt-store";
 import { useStudyOwner } from "@/lib/owner";
 import { useVideoRecords } from "@/lib/video/progress";
@@ -14,6 +15,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { newestFirst, type LibraryEntry } from "@/lib/library/model";
 import {
   attemptEntry,
+  examEntry,
   deckEntry,
   lessonCourse,
   lessonEntry,
@@ -93,6 +95,7 @@ export function useLibrary(catalog: LibraryCatalog, from: string): LibraryData {
 
   const saved = useAllSaved();
   const attempts = useOwnerAttempts(owner);
+  const exams = useOwnerExamAttempts(owner);
   const notes = useOwnedRecords(noteRecords, owner);
   const sessions = useOwnedRecords(practiceRecords, owner);
   const decks = useOwnedRecords(deckRecords, owner);
@@ -131,6 +134,7 @@ export function useLibrary(catalog: LibraryCatalog, from: string): LibraryData {
       });
       const real = [
         ...attempts.map((item) => attemptEntry(ctx, item)),
+        ...exams.map((item) => examEntry(ctx, item, now)),
         ...notes.map((record) => noteEntry(ctx, record)),
         ...sessions.map((session) => practiceEntry(ctx, session)),
         ...decks.map((record) => deckEntry(ctx, record)),
@@ -143,7 +147,7 @@ export function useLibrary(catalog: LibraryCatalog, from: string): LibraryData {
       const sample = sampleHistory(ctx).filter((entry) => !opened.has(lessonCourse(entry)));
       return newestFirst([...real, ...sample], (entry) => entry.activityAt);
     }, []);
-  }, [ctx, catalog, progressOf, attempts, notes, sessions, decks, videos, viewer, retries.history]);
+  }, [ctx, catalog, progressOf, attempts, exams, now, notes, sessions, decks, videos, viewer, retries.history]);
 
   return { ctx, products, courses, saved: savedSource, history, storageOk, now, retry };
 }

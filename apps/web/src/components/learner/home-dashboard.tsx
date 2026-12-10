@@ -30,6 +30,7 @@ import {
   BookMarked,
   CircleCheck,
   Clapperboard,
+  ClipboardList,
   FileText,
   Layers,
   ListChecks,
@@ -37,6 +38,7 @@ import {
   Plus,
 } from "lucide-react";
 import { ContinueWatching } from "@/components/video-learning/continue-watching";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useLearner, useLearnerUi } from "./learner-context";
 import {
@@ -187,6 +189,12 @@ function UnfinishedMcq() {
     </Section>
   );
 }
+
+/**
+ * Mock exams and tests waiting for the student (Phase 1B.8). Loaded on its own, after the page: it
+ * reads this tab's records only, and pages that share this module's hooks don't carry it.
+ */
+const UnfinishedExams = dynamic(() => import("./home-exams").then((module) => module.UnfinishedExams), { ssr: false });
 
 /** Real unfinished topic learning in this tab (Phase 1B.4): notes, question sets and flashcard rounds. */
 function UnfinishedLearning() {
@@ -354,6 +362,7 @@ function QuickAccess() {
     { label: "Topical questions", sub: "Past-paper questions by topic", href: board ? routes.boardTopical(board) : routes.boards(), Icon: BookMarked },
     { label: "Multiple-choice practice", sub: "Solve papers online and get marked", href: routes.mcq(), Icon: ListChecks },
     { label: "Notes, flashcards and questions", sub: "Study a topic in your subjects", href: routes.learnSubjects(), Icon: Layers },
+    { label: "Mock exams and tests", sub: "Sample papers and custom tests in your subjects", href: routes.learnSubjects(), Icon: ClipboardList },
     { label: "Courses", sub: "Solving and crash courses", href: routes.courses(board ? { board } : {}), Icon: Clapperboard },
   ];
   return (
@@ -373,8 +382,8 @@ function QuickAccess() {
         ))}
       </ul>
       <p className="ltools__next">
-        <span className="ltools__next-k">Coming next</span> Mock exams and custom tests (1B.8). Not built yet, so
-        there are no buttons for them.
+        <span className="ltools__next-k">Coming next</span> Strengths and weaknesses, progress and the study planner
+        (1B.9). Not built yet.
       </p>
     </Section>
   );
@@ -526,6 +535,7 @@ export function HomeDashboard() {
         <div className="lhome__grid">
           <div className="lhome__main">
             <UnfinishedMcq />
+            <UnfinishedExams />
             <UnfinishedLearning />
             <ContinueWatching accessState={accessState} />
             {sample ? <ContinueStudying /> : <FirstSession />}

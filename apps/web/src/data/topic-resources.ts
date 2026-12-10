@@ -59,7 +59,8 @@ export type TopicResourceKind =
   | "topical-questions"
   | "mark-schemes"
   | "worked-answers"
-  | "mcq-practice";
+  | "mcq-practice"
+  | "custom-test";
 
 export interface TopicResourceDef {
   readonly kind: TopicResourceKind;
@@ -106,6 +107,13 @@ export const TOPIC_RESOURCES: readonly TopicResourceDef[] = [
     label: "MCQ topical practice",
     description: "Multiple-choice questions on this topic, marked as you go.",
     feature: "mcq-solver",
+  },
+  {
+    kind: "custom-test",
+    view: "questions",
+    label: "Custom test",
+    description: "A timed or untimed test on this topic, built from its sample questions.",
+    feature: "custom-tests",
   },
 ];
 
@@ -225,6 +233,13 @@ export function topicResources(
         status = have.mcq
           ? { state: "available", href: routes.mcqPractice(board, qualification, subject, { set: "topic", topic: topic.id, sub: subtopic?.id ?? null }) }
           : { state: "none", reason: "No multiple-choice papers are prepared for this subject yet." };
+        break;
+      case "custom-test":
+        // The builder's bank is the written sample questions and the prepared multiple-choice questions.
+        status =
+          have.mcq || topicHas.questions
+            ? { state: "available", href: routes.learnTests(board, qualification, subject, { topic: topic.id }) }
+            : { state: "none", reason: "No sample questions to build a test from for this subject yet." };
         break;
       default:
         status = phase ? { state: "planned", phase } : { state: "none", reason: "Not available for this topic." };

@@ -10,7 +10,7 @@ import { failureText, NoMatch, resultText, useShowMore } from "./list-parts";
 import type { SectionProps } from "./my-library";
 import { useUrlFilters } from "./use-filters";
 
-const HISTORY_ORDER: readonly LibraryType[] = ["mcq", "note", "topical", "flashcards", "lesson", "video", "paper", "product"];
+const HISTORY_ORDER: readonly LibraryType[] = ["exam", "mcq", "note", "topical", "flashcards", "lesson", "video", "paper", "product"];
 const statusOf = (entry: LibraryEntry) => (entry.done ? "finished" : "unfinished");
 
 /**

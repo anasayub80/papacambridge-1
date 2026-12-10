@@ -50,6 +50,8 @@ export const PREVIEW_STORAGE: readonly StorageEntry[] = [
   { key: "pc_mcq_prefs", purpose: "The multiple-choice workspace's view, zoom and panel choices", where: "Local storage", lasts: UNTIL_CLEARED },
   { key: "pc_note_progress_v1", purpose: "Revision note sections you've read, notes marked complete and where you stopped", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_topic_practice_v1", purpose: "Topical question sets: answers, marks you gave yourself, flags, rough notes and position", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
+  { key: "pc_exam_attempts_v1", purpose: "Mock exam and custom test attempts: answers, flags, rough notes, the timer, and the key's and your own marks", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
+  { key: "pc_custom_tests_v1", purpose: "Custom tests you built and practice retries: the questions chosen and the settings", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_video_progress_v1", purpose: "Where you stopped in each video, the parts you've watched and which videos you finished", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_flashcards_v1", purpose: "Flashcard rounds and your Know it / Still learning ratings", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_study_prefs", purpose: "Study choices: marking note sections read as you scroll, and the question view", where: "Local storage", lasts: UNTIL_CLEARED },

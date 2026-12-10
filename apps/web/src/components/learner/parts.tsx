@@ -13,20 +13,7 @@ import { daysLeftText, describeAccess, plural } from "@/data/pro-sessions";
 import { formatDay } from "@/lib/calendar-date";
 import type { SectionFixture } from "@/lib/learner-state";
 import { routes } from "@/lib/routes";
-import {
-  AlertCircle,
-  ArrowRight,
-  BookMarked,
-  CalendarClock,
-  CirclePlay,
-  FileText,
-  FlaskConical,
-  Layers,
-  ListChecks,
-  NotebookText,
-  Package,
-  type LucideIcon,
-} from "lucide-react";
+import { AlertCircle, ArrowRight, BookMarked, CalendarClock, CirclePlay, ClipboardList, FileText, FlaskConical, Layers, ListChecks, NotebookText, Package, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useLearner } from "./learner-context";
@@ -39,6 +26,7 @@ export const ACTIVITY_ICONS: Readonly<Record<ActivityKind, LucideIcon>> = {
   topical: BookMarked,
   pack: Package,
   flashcards: Layers,
+  exam: ClipboardList,
 };
 
 /* ---------- Page header ---------- */

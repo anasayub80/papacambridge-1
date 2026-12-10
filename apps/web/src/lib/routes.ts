@@ -130,6 +130,28 @@ export const routes = {
     topic: string,
     params: { sub?: string | null; only?: "learning" | null; from?: string | null } = {},
   ) => withParams(`/learn/subjects/${board}/${qualification}/${subject}/topics/${topic}/flashcards`, params),
+  /** A subject's sample mock exams (1B.8); `params` holds the filters (set, paper, type, status). */
+  learnMocks: (board: BoardSlug, qualification: string, subject: string, params: Record<string, string | null | undefined> = {}) =>
+    withParams(`/learn/subjects/${board}/${qualification}/${subject}/mocks`, params),
+  /** A mock's cover page: nothing starts until the student starts it. */
+  learnMock: (board: BoardSlug, qualification: string, subject: string, mock: string, params: { from?: string | null } = {}) =>
+    withParams(`/learn/subjects/${board}/${qualification}/${subject}/mocks/${mock}`, params),
+  /**
+   * The full-window assessment workspace for one attempt (mock, custom test or retry): the exam while
+   * it is in progress, the review once submitted. `q` is the 1-based question, `filter` a review filter.
+   */
+  learnAssessment: (
+    board: BoardSlug,
+    qualification: string,
+    subject: string,
+    attempt: string,
+    params: { q?: number | null; filter?: string | null } = {},
+  ) => withParams(`/learn/subjects/${board}/${qualification}/${subject}/assessment`, { attempt, q: params.q ? String(params.q) : null, filter: params.filter }),
+  learnAssessmentResults: (board: BoardSlug, qualification: string, subject: string, attempt: string) =>
+    withParams(`/learn/subjects/${board}/${qualification}/${subject}/results`, { attempt }),
+  /** The custom test builder and the student's tests (1B.8); `topic` preselects a topic, `like` copies a test's settings. */
+  learnTests: (board: BoardSlug, qualification: string, subject: string, params: { topic?: string | null; like?: string | null } = {}) =>
+    withParams(`/learn/subjects/${board}/${qualification}/${subject}/tests`, params),
   learnPlanner: () => "/learn/planner",
   learnProgress: () => "/learn/progress",
   /**
