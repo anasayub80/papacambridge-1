@@ -22,6 +22,14 @@
   .mqm-frac__n { padding: 0 3px 1px; border-bottom: 1px solid currentColor; }
   .mqm-frac__d { padding: 1px 3px 0; }
   .mqm-sqrt__in { padding: 0 2px; border-top: 1px solid currentColor; }
+  .mqm-sqrt__ix { margin-right: -.35em; }
+  /* Accents sit over the whole run (a vector arrow over AB, a recurring dot over one digit). */
+  .mqm-acc { position: relative; display: inline-block; padding-top: .35em; line-height: 1.1; }
+  .mqm-acc::before { position: absolute; top: 0; left: 0; right: 0; line-height: .5; font-size: .75em; font-style: normal; text-align: center; }
+  .mqm-acc--vector::before { content: "→" / ""; }
+  .mqm-acc--dot::before { content: "˙" / ""; font-size: 1em; }
+  .mqm-acc--bar { padding-top: 0; border-top: 1px solid currentColor; }
+  .mqm-stack { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; line-height: 1.15; }
   .mqm sup, .mqc-math sup, .mqo sup { font-size: .7em; line-height: 0; vertical-align: .45em; }
   .mqm sub, .mqc-math sub, .mqo sub { font-size: .7em; line-height: 0; vertical-align: -.25em; }
 

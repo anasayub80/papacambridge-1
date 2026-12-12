@@ -14,7 +14,9 @@ function mathText(nodes: readonly MathNode[]): string {
       if ("sup" in node) return `^${mathText(node.sup)}`;
       if ("sub" in node) return mathText(node.sub);
       if ("frac" in node) return `${mathText(node.frac[0])}/${mathText(node.frac[1])}`;
-      return `√${mathText(node.sqrt)}`;
+      if ("sqrt" in node) return `${node.index ? mathText(node.index) : ""}√${mathText(node.sqrt)}`;
+      if ("over" in node) return mathText(node.over);
+      return `(${node.stack.map(mathText).join(", ")})`;
     })
     .join("");
 }

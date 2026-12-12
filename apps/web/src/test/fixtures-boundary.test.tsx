@@ -72,11 +72,22 @@ describe("fixture guard (PC_FIXTURES)", () => {
   });
 
   it("guards reviewer controls with PC_FIXTURES, not NODE_ENV (the admin prototype keeps its own guard)", () => {
+    // The content review gate (real-content integration) is not a reviewer control: it is the server's
+    // hard stop that keeps imported content out of every production build, tested in content-review.test.ts.
     const offenders = sourceFiles(SRC)
-      .filter((file) => !file.endsWith("lib/admin-paths.ts"))
+      .filter((file) => !file.endsWith("lib/admin-paths.ts") && !file.endsWith("lib/content/review.ts"))
       .filter((file) => /process\.env\.NODE_ENV/.test(readFileSync(file, "utf8")))
       .map((file) => relative(SRC, file));
     expect(offenders).toEqual([]);
+  });
+
+  it("keeps the imported-content readers out of browser code", () => {
+    // lib/content reads the private content folder on the server; no client component may import it.
+    const clientImporters = sourceFiles(SRC)
+      .filter((file) => /^\s*["']use client["']/.test(readFileSync(file, "utf8")))
+      .filter((file) => /from\s+"(@\/lib\/content\/(?!model")[^"]+|[^"]*\/content-review\/[^"]+)"/.test(readFileSync(file, "utf8")))
+      .map((file) => relative(SRC, file));
+    expect(clientImporters).toEqual([]);
   });
 
   it("loads reviewer and sample-reply modules only behind the literal guard", () => {

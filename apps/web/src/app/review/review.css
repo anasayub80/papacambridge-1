@@ -1,0 +1,59 @@
+/* ==========================================================================
+   Imported content in local review mode (real-content integration): the subject overview and the
+   paper, note and solved-answer readers under /review. Tokens only; built on the page (.pg), note
+   (.ndoc, .lnote) and row (.rows) patterns.
+   ========================================================================== */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .rv-notice { margin-top: 20px; }
+  /* The link from a subject page (public or learner) to its imported content. */
+  .rv-entry { margin-top: 48px; }
+  .rv-h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .rv-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+  .rv-meta .sample-note { margin-left: 4px; }
+
+  /* Source, rights and problems */
+  .rv-src { border: 1px solid var(--line-2); border-radius: 16px; background: var(--card); }
+  .rv-src > summary { display: flex; align-items: center; min-height: 52px; padding: 12px 20px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .rv-src__n { margin-left: 4px; font-weight: 500; color: var(--muted); }
+  .rv-src__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; padding: 4px 20px 16px; }
+  .rv-src__facts dt { font-size: 13px; line-height: 18px; color: var(--muted); }
+  .rv-src__facts dd { margin-top: 2px; font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
+  .rv-src__h { padding: 0 20px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .rv-src > .rv-list { padding: 8px 20px 18px 40px; }
+
+  .rv-list { display: grid; gap: 6px; padding-left: 20px; list-style: disc; font-size: 15px; line-height: 24px; color: var(--text-2); }
+
+  /* Overview groups */
+  .rv-group + .rv-group { margin-top: 48px; }
+  .rv-group > h2 { margin-bottom: 16px; }
+
+  /* Paper view switch */
+  .rv-views { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Questions */
+  .rv-qs { display: grid; gap: 40px; }
+  .rv-q { scroll-margin-top: 24px; }
+  .rv-q__h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 19px; line-height: 28px; font-weight: 600; }
+  .rv-q__marks { font-size: 14px; font-weight: 500; color: var(--muted); }
+  .rv-q__meta { margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--muted); }
+  .rv-crops { display: grid; gap: 4px; margin-top: 12px; }
+  .rv-crop { display: block; width: 100%; height: auto; border: 1px solid var(--line-2); border-radius: 10px; background: var(--pdf-paper); }
+  /* Pages follow the theme, as in the paper reader. */
+  [data-theme="dark"] .rv-crop { filter: invert(.88) hue-rotate(180deg); }
+  .rv-ms { margin-top: 20px; }
+  .rv-ms__h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--green); }
+  .rv-q__notes { margin-top: 12px; font-size: 14px; }
+  .rv-q__notes > summary { display: inline-flex; align-items: center; min-height: 36px; font-weight: 500; color: var(--text-2); cursor: pointer; }
+  .rv-q__notes .rv-list { margin-top: 4px; font-size: 14px; line-height: 22px; }
+
+  /* Solved answers */
+  .rv-part { scroll-margin-top: 24px; }
+  .rv-h3 { margin: 18px 0 8px; font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .rv-answer { font-size: 16px; line-height: 26px; }
+  .rv-guide + .rv-guide { margin-top: 12px; }
+  .rv-guide__h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 4px; font-size: 16px; font-weight: 600; }
+  .rv-toc-sub { margin-top: 10px; }
+}

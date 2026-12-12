@@ -77,6 +77,18 @@ export const routes = {
     subject: string,
     category: ResourceCategoryId,
   ) => `/preview/boards/${board}/${qualification}/${subject}/${category}`,
+  /**
+   * Imported content in local review mode (real-content integration, `PC_CONTENT_REVIEW=1 pnpm dev`):
+   * the subject's overview, or one item (a paper, a note or a set of solved answers). For a paper,
+   * `view` shows the questions ("questions"), the mark schemes ("schemes") or both (the default).
+   */
+  contentReview: (
+    board: BoardSlug,
+    qualification: string,
+    subject: string,
+    item?: string,
+    params: { view?: "questions" | "schemes" | null } = {},
+  ) => withParams(item ? `/review/${board}/${qualification}/${subject}/${item}` : `/review/${board}/${qualification}/${subject}`, params),
   /** Sample product catalog; `params` holds the filters (type, board, qualification, subject, q). */
   products: (params: Record<string, string | null | undefined> = {}) => withParams("/products", params),
   product: (slug: string) => `/products/${slug}`,

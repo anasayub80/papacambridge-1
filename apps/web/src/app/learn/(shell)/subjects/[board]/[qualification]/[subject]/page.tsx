@@ -1,3 +1,4 @@
+import { ContentReviewLink } from "@/components/content-review/review-link";
 import type { SubjectDestinationId } from "@/components/learner/nav-config";
 import { SubjectWorkspace, type DestinationLink } from "@/components/learner/subject-workspace";
 import { BOARD_SLUGS, isBoardSlug } from "@/data/boards";
@@ -89,5 +90,11 @@ export default async function LearnerSubjectPage({ params }: PageProps<"/learn/s
     progress: { href: routes.learnSubjectProgress(board, qualification, subject.slug), feature: "progress" },
   };
 
-  return <SubjectWorkspace subjectKey={key} publicHref={routes.subject(board, qualification, subject.slug)} links={links} syllabus={syllabus} />;
+  return (
+    <>
+      <SubjectWorkspace subjectKey={key} publicHref={routes.subject(board, qualification, subject.slug)} links={links} syllabus={syllabus} />
+      {/* Local review mode only: renders nothing in a normal or public build. */}
+      <ContentReviewLink board={board} qualification={qualification} subject={subject.slug} />
+    </>
+  );
 }

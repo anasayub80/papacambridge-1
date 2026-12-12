@@ -1,3 +1,4 @@
+import { ContentReviewLink } from "@/components/content-review/review-link";
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
 import { ResourceCategoryList, getSubjectCategories } from "@/components/discovery/resource-categories";
 import { BOARD_SLUGS, getBoardBySlug, isBoardSlug } from "@/data/boards";
@@ -117,6 +118,9 @@ export default async function SubjectPage({
           </ul>
         </section>
       ) : null}
+
+      {/* Local review mode only: renders nothing in a normal or public build. */}
+      <ContentReviewLink board={board.slug} qualification={qualification.slug} subject={subject.slug} />
 
       <Link
         href={routes.qualification(board.slug, qualification.slug)}

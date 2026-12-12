@@ -47,12 +47,39 @@ function MathPart({ node }: { node: MathNode }): ReactNode {
         </span>
       </span>
     );
-  return (
-    <span className="mqm-sqrt">
-      <span aria-hidden="true">√</span>
-      <span className="mqm-sqrt__in">
-        <MathRun nodes={node.sqrt} />
+  if ("sqrt" in node)
+    return (
+      <span className="mqm-sqrt">
+        {node.index && (
+          <>
+            <sup className="mqm-sqrt__ix" aria-hidden="true">
+              <MathRun nodes={node.index} />
+            </sup>
+            <span className="sr-only">{node.index.length === 1 && node.index[0] === "3" ? "cube root of " : "root of "}</span>
+          </>
+        )}
+        <span aria-hidden="true">√</span>
+        <span className="mqm-sqrt__in">
+          <MathRun nodes={node.sqrt} />
+        </span>
       </span>
+    );
+  if ("over" in node)
+    return (
+      <span className={`mqm-acc mqm-acc--${node.accent}`}>
+        {node.accent === "vector" && <span className="sr-only">vector </span>}
+        <MathRun nodes={node.over} />
+        {node.accent === "dot" && <span className="sr-only"> recurring</span>}
+      </span>
+    );
+  return (
+    <span className="mqm-stack">
+      {node.stack.map((row, index) => (
+        <span key={index} className="mqm-stack__row">
+          <MathRun nodes={row} />
+          {index < node.stack.length - 1 && <span className="sr-only">, </span>}
+        </span>
+      ))}
     </span>
   );
 }
@@ -158,7 +185,9 @@ export function inlineText(content: readonly Inline[] | undefined): string {
         if ("sup" in node) return `^${math(node.sup)}`;
         if ("sub" in node) return math(node.sub);
         if ("frac" in node) return `${math(node.frac[0])} over ${math(node.frac[1])}`;
-        return `root ${math(node.sqrt)}`;
+        if ("sqrt" in node) return node.index ? `root ${math(node.index)} of ${math(node.sqrt)}` : `root ${math(node.sqrt)}`;
+        if ("over" in node) return node.accent === "vector" ? `vector ${math(node.over)}` : math(node.over);
+        return `(${node.stack.map(math).join(", ")})`;
       })
       .join("");
   return content

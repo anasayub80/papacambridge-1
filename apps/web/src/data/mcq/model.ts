@@ -18,14 +18,22 @@
 
 /* ---------- Mathematical expressions ---------- */
 
-/** A tiny math tree: runs of text, italic variables, superscripts, subscripts, fractions, roots. */
+/**
+ * A tiny math tree: runs of text, italic variables, superscripts, subscripts, fractions, roots
+ * (with an optional index, e.g. a cube root), accents over a run (a vector arrow, a recurring-decimal
+ * dot, a bar) and stacked rows without a fraction line (a column vector inside its brackets).
+ */
 export type MathNode =
   | string
   | { readonly v: string }
   | { readonly sup: readonly MathNode[] }
   | { readonly sub: readonly MathNode[] }
   | { readonly frac: readonly [readonly MathNode[], readonly MathNode[]] }
-  | { readonly sqrt: readonly MathNode[] };
+  | { readonly sqrt: readonly MathNode[]; readonly index?: readonly MathNode[] }
+  | { readonly over: readonly MathNode[]; readonly accent: MathAccent }
+  | { readonly stack: readonly (readonly MathNode[])[] };
+
+export type MathAccent = "vector" | "dot" | "bar";
 
 /* ---------- Inline content and blocks ---------- */
 

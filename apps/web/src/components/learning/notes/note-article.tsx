@@ -21,7 +21,8 @@ export function noteMinutes(sections: readonly NoteSection[]): number {
 }
 
 export interface NoteArticleProps {
-  readonly note: RevisionNote;
+  /** A written note; its editorial record is the page's to show (sample and imported notes differ). */
+  readonly note: Omit<RevisionNote, "editorial">;
   /** The topic's number in the topic list ("3" → sections 3.1, 3.2). */
   readonly number: number;
   /** Sections to show (a subtopic's), in note order; all of them by default. */

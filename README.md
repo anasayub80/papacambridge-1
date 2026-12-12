@@ -49,6 +49,10 @@ pnpm typecheck     # generate Next.js types (next typegen), then strict tsc acro
 pnpm test          # run Vitest + Testing Library suite
 pnpm build         # run production Next.js build verification
 pnpm check:fixtures-bundle  # after a default build: fail if reviewer controls shipped
+pnpm --filter @papacambridge/web content:inventory  # hash and check the owner's files in papacambridge-content/ into content/manifest.json
+pnpm --filter @papacambridge/web content:import     # convert them into content/build/ (both folders gitignored)
+pnpm --filter @papacambridge/web dev:review         # local review of imported content (PC_CONTENT_REVIEW=1) at http://localhost:3002
+pnpm --filter @papacambridge/web check:content-bundle  # after a build: fail if imported content shipped
 ```
 
 The admin prototype (`/admin`, Phase 1C.1) runs in `pnpm dev` only; a default production build leaves it out and `/admin` returns 404. For local QA of a production bundle that includes it (never deploy this build):

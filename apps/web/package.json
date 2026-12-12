@@ -11,7 +11,11 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "check:fixtures-bundle": "node scripts/check-fixtures-bundle.mjs"
+    "check:fixtures-bundle": "node scripts/check-fixtures-bundle.mjs",
+    "check:content-bundle": "node scripts/check-content-bundle.mjs",
+    "content:inventory": "node scripts/content/inventory.mjs",
+    "content:import": "node scripts/content/import.mjs",
+    "dev:review": "PC_CONTENT_REVIEW=1 next dev --port 3002"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "5.3.1",
