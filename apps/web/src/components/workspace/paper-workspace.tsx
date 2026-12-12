@@ -15,6 +15,7 @@ import {
   type PastPaperItem,
 } from "@/data/past-papers";
 import { isSupportedPaper } from "@/data/mcq/registry";
+import { hasInteractivePaper } from "@/data/papers/interactive/catalog";
 import type { VideoResource } from "@/data/video/model";
 import { rememberedListing } from "@/lib/paper-return";
 import { routes } from "@/lib/routes";
@@ -45,6 +46,7 @@ import {
   MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
+  PencilLine,
   PenLine,
   Rows2,
 } from "lucide-react";
@@ -464,6 +466,11 @@ function Workspace({
     isSupportedPaper(`${board}/${qualificationSlug}/${subjectSlug}`, { paper: item.paper.paper, year: item.paper.year, variant: item.paper.variant ?? null })
       ? routes.mcqPaper(board, qualificationSlug, subjectSlug, item.paper.slug)
       : null;
+  // A retyped written paper can be answered online, part by part (option B prototype).
+  const answerHref =
+    item.type === "paper" && hasInteractivePaper(`${board}/${qualificationSlug}/${subjectSlug}`, item.paper.slug)
+      ? routes.paperAnswer(board, qualificationSlug, subjectSlug, item.paper.slug)
+      : null;
 
   const paperName = item.type === "paper" ? paperHeading(collection, item.paper) : rules.docs[item.doc.kind].label;
   const assistantContext = studyContext({
@@ -672,6 +679,12 @@ function Workspace({
         </div>
         <div className="ws-head__switch">{docSwitch("header")}</div>
         <div className="ws-head__actions">
+          {answerHref ? (
+            <Link href={answerHref} className="ws-hbtn ws-hbtn--answer" title="Answer this paper online, part by part">
+              <PencilLine width={18} height={18} strokeWidth={2} aria-hidden="true" />
+              <span className="ws-head__long">Answer this paper</span>
+            </Link>
+          ) : null}
           {splitButton("header")}
           <button type="button" className="ws-hbtn" aria-pressed={annotate} onClick={() => setAnnotate((on) => !on)}>
             <PenLine width={18} height={18} strokeWidth={2} aria-hidden="true" />
@@ -705,6 +718,12 @@ function Workspace({
               <MenuLinkItem href={solveHref}>
                 <ListChecks width={18} height={18} strokeWidth={2} aria-hidden="true" />
                 <span>Solve this paper online</span>
+              </MenuLinkItem>
+            ) : null}
+            {answerHref ? (
+              <MenuLinkItem href={answerHref}>
+                <PencilLine width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                <span>Answer this paper online</span>
               </MenuLinkItem>
             ) : null}
             {activeDoc.available ? (

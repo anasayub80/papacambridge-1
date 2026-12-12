@@ -270,6 +270,7 @@ const SITTING_WORDS: Readonly<Record<string, [string, string]>> = {
   custom: ["custom test", "custom tests"],
   retry: ["practice retry", "practice retries"],
   topical: ["topical set", "topical sets"],
+  paper: ["past paper", "past papers"],
 };
 
 function sittingsText(sittings: Scope["sittings"]): string | null {

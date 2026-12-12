@@ -6,6 +6,7 @@ import { useOwnerTests } from "@/lib/assessment/test-store";
 import { deckRecords, noteRecords, practiceRecords, useOwnedRecords } from "@/lib/learning/records";
 import { learnerFixturesStore, parseFixtures } from "@/lib/learner-state";
 import { useOwnerAttempts } from "@/lib/mcq/attempt-store";
+import { usePaperAttempts } from "@/lib/papers/store";
 import { useStudyOwner } from "@/lib/owner";
 import { useHydrated, useTabStore } from "@/lib/tab-store";
 import { useVideoRecords } from "@/lib/video/progress";
@@ -139,6 +140,7 @@ export function useProgress(subjects: readonly string[]): ProgressData {
   const exams = useOwnerExamAttempts(owner);
   const tests = useOwnerTests(owner);
   const videos = useVideoRecords(owner);
+  const papers = usePaperAttempts(owner);
   const [now] = useState(() => Date.now());
   const courseSlugs = useMemo(
     () => (catalog ? Object.values(catalog.subjects).flatMap((subject) => subject.courses?.map((course) => course.slug) ?? []) : []),
@@ -159,6 +161,7 @@ export function useProgress(subjects: readonly string[]): ProgressData {
         topical,
         exams,
         tests,
+        papers,
         notes,
         decks,
         videos,
@@ -168,7 +171,7 @@ export function useProgress(subjects: readonly string[]): ProgressData {
       catalog,
       now,
     );
-  }, [catalog, scenario, module, owner, subjectsKey, now, mcq, topical, exams, tests, notes, decks, videos, lessonVersion]);
+  }, [catalog, scenario, module, owner, subjectsKey, now, mcq, topical, exams, tests, papers, notes, decks, videos, lessonVersion]);
 
   if (catalogState.status === "error") return catalogState;
   if (!hydrated || !catalog || (scenario && !module)) return { status: "loading" };

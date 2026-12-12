@@ -3,7 +3,9 @@
  *
  * Coordinates are PDF points on the unscaled page (origin top left), so marks stay aligned at
  * any zoom or pane size. Each document has its own undo and redo history. Persistence is
- * temporary and local: `sessionStorage`, one key per document, cleared when the tab closes.
+ * temporary and local: `sessionStorage`, one key per document, cleared when the tab closes. The
+ * one exception is drawing on an interactive past paper (keys starting `paper/`), kept in
+ * `localStorage` so the attempt resumes after the browser closes, like its answers.
  * Nothing is sent to a server in this prototype.
  */
 import { useSyncExternalStore } from "react";
@@ -98,11 +100,36 @@ export function sanitiseAnnotations(raw: unknown): Annotation[] {
   return result;
 }
 
-function storage(): Storage | null {
+/** Documents whose drawings stay on this device (interactive past paper attempts). */
+export const DEVICE_KEY_PREFIX = "paper/";
+
+function storage(key: string): Storage | null {
   try {
-    return typeof window === "undefined" ? null : window.sessionStorage;
+    if (typeof window === "undefined") return null;
+    return key.startsWith(DEVICE_KEY_PREFIX) ? window.localStorage : window.sessionStorage;
   } catch {
     return null;
+  }
+}
+
+/** Removes the stored drawings of documents whose key starts with `prefix` (a discarded attempt). */
+export function forgetDeviceAnnotations(prefix: string) {
+  if (!prefix.startsWith(DEVICE_KEY_PREFIX)) return;
+  for (const [key, entry] of [...entries]) {
+    if (!key.startsWith(prefix)) continue;
+    if (entry.timer) clearTimeout(entry.timer);
+    entries.delete(key);
+  }
+  try {
+    const store = window.localStorage;
+    const doomed: string[] = [];
+    for (let i = 0; i < store.length; i++) {
+      const name = store.key(i);
+      if (name?.startsWith(STORAGE_PREFIX + prefix)) doomed.push(name);
+    }
+    doomed.forEach((name) => store.removeItem(name));
+  } catch {
+    // Storage unavailable: nothing was kept.
   }
 }
 
@@ -116,7 +143,7 @@ function entryFor(key: string): Entry {
     let items: Annotation[] = [];
     let status: SaveStatus = "empty";
     try {
-      const stored = storage()?.getItem(STORAGE_PREFIX + key);
+      const stored = storage(key)?.getItem(STORAGE_PREFIX + key);
       if (stored) {
         items = sanitiseAnnotations((JSON.parse(stored) as { items?: unknown }).items);
         status = items.length ? "saved" : "empty";
@@ -138,7 +165,7 @@ function emit(key: string, entry: Entry) {
 
 function save(key: string, entry: Entry) {
   try {
-    const store = storage();
+    const store = storage(key);
     if (!store) throw new Error("Storage unavailable");
     if (entry.items.length === 0) store.removeItem(STORAGE_PREFIX + key);
     else store.setItem(STORAGE_PREFIX + key, JSON.stringify({ v: 1, items: entry.items }));

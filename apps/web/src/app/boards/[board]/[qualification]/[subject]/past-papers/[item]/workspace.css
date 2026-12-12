@@ -623,8 +623,8 @@
   /* ---------- Responsive ---------- */
   /* The header's other buttons keep their words to 1061px; the assistant's goes first. */
   @media (max-width: 1279px) {
-    .ws-head__actions :is(.ws-asst-btn, .ws-sol-btn) { padding: 0; }
-    .ws-head__actions :is(.ws-asst-btn, .ws-sol-btn) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .ws-head__actions :is(.ws-asst-btn, .ws-sol-btn, .ws-hbtn--answer) { padding: 0; }
+    .ws-head__actions :is(.ws-asst-btn, .ws-sol-btn, .ws-hbtn--answer) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
   @media (max-width: 1060px) {
     .ws-index {

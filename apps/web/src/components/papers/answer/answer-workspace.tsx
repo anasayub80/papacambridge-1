@@ -1,0 +1,493 @@
+"use client";
+
+import { useMedia } from "@/components/mcq/solver/use-solver-env";
+import type { ToolSettings } from "@/components/workspace/annotations/annotation-layer";
+import { annotationStore } from "@/components/workspace/annotations/store";
+import { loadPaperScheme } from "@/data/papers/interactive/catalog";
+import type { InteractivePaper, PaperScheme } from "@/data/papers/interactive/model";
+import type { PartAnswer } from "@/lib/learning/records";
+import { useStudyOwner } from "@/lib/owner";
+import {
+  attemptTotals,
+  awardPoints,
+  checkPart,
+  createPaperAttempt,
+  finishAttempt,
+  hasWork,
+  newPaperAttemptId,
+  reopenPartMarks,
+  savePartMarks,
+  setAnswer,
+  setInked,
+  type PaperAttempt,
+} from "@/lib/papers/attempt";
+import { paperAttemptsStore, putPaperAttempt, startPaperAttempt, usePaperAttempts } from "@/lib/papers/store";
+import { useHydrated } from "@/lib/tab-store";
+import { ModalDialog, Skeleton } from "@papacambridge/ui";
+import { Menu, MenuItem, MenuLabel, MenuLinkItem, MenuSeparator } from "@papacambridge/ui/menu";
+import { ArrowLeft, FileText, Flag, History, ListOrdered, MoreHorizontal, RotateCcw } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { PaperQuestionView, partDomId, partHeadingId, type PaperActions, type SchemeState } from "./paper-question";
+import { PartNavigator } from "./part-navigator";
+
+/*
+ * Answering a retyped past paper online (option B prototype). The full-window workspace shares the
+ * reader's and the mock workspace's header and navigator patterns: Back, the paper's name, the
+ * student's running total, the original PDF one click away, More options and the theme. The paper
+ * itself is a printed-page layout from 721px (question numbers in the margin, marks on the right)
+ * and one plain column on phones, with an answer box under every part either way.
+ *
+ * Attempts are kept on this device (`lib/papers/store.ts`) and resume after the browser closes.
+ * Until the student first answers, the page holds an unsaved draft, so a visit alone stores nothing.
+ */
+
+export interface AnswerContext {
+  readonly subjectLabel: string;
+  /** "May/June 2025 · Paper 42". */
+  readonly paperLabel: string;
+  readonly readerHref: string;
+  readonly backHref: string;
+  readonly backLabel: string;
+  /** Where "See My progress" goes. */
+  readonly progressHref: string;
+}
+
+const dateText = (ms: number) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+function useReducedMotion() {
+  return useMedia("(prefers-reduced-motion: reduce)");
+}
+
+export function PaperAnswerWorkspace({
+  paper,
+  ctx,
+  attemptParam,
+  partParam,
+}: {
+  paper: InteractivePaper;
+  ctx: AnswerContext;
+  attemptParam: string | null;
+  partParam: string | null;
+}) {
+  const hydrated = useHydrated();
+  const { owner } = useStudyOwner();
+  const router = useRouter();
+  const wide = useMedia("(min-width: 1061px)");
+  const phone = useMedia("(max-width: 720px)");
+  const reduced = useReducedMotion();
+  const titleId = useId();
+  const all = usePaperAttempts(owner);
+  const mine = useMemo(() => all.filter((attempt) => attempt.paper.id === paper.id), [all, paper.id]);
+  const [seed] = useState(() => ({ id: newPaperAttemptId(), at: Date.now() }));
+  const draft = useMemo(() => createPaperAttempt(paper, owner, seed.at, seed.id), [paper, owner, seed]);
+  const [viewId, setViewId] = useState<string | null>(attemptParam);
+  const viewed = viewId ? (mine.find((attempt) => attempt.id === viewId) ?? null) : null;
+  const open = mine.find((attempt) => attempt.status === "open") ?? null;
+  const attempt: PaperAttempt = viewed ?? open ?? draft;
+  const stored = attempt !== draft;
+  const earlier = mine.filter((entry) => entry.status === "finished" && entry.id !== attempt.id);
+
+  const [schemeResult, setSchemeResult] = useState<SchemeState | null>(null);
+  const [schemeWanted, setSchemeWanted] = useState(false);
+  const [tool, setTool] = useState<ToolSettings["tool"]>(null);
+  const [navOpen, setNavOpen] = useState(false);
+  const [finishOpen, setFinishOpen] = useState(false);
+  const [restartOpen, setRestartOpen] = useState(false);
+  const [resumeDismissed, setResumeDismissed] = useState(Boolean(partParam));
+  const mainRef = useRef<HTMLElement>(null);
+  const settings: ToolSettings = { tool, color: "blue", width: 1 };
+  const totals = attemptTotals(attempt);
+  const lastPart = attempt.parts[attempt.parts.length - 1]?.id ?? "";
+
+  /* ---------- Saving ---------- */
+
+  const commit = useCallback(
+    (change: (current: PaperAttempt) => PaperAttempt) => {
+      const current = paperAttemptsStore.read().find((entry) => entry.id === attempt.id) ?? attempt;
+      const next = change(current);
+      if (next !== current) putPaperAttempt(next);
+    },
+    [attempt],
+  );
+
+  // The mark scheme loads on the first Check, or at once when a resumed attempt has checked parts.
+  const schemeNeeded = schemeWanted || attempt.checked.length > 0;
+  useEffect(() => {
+    if (!schemeNeeded || schemeResult) return;
+    let live = true;
+    loadPaperScheme(paper.id).then(
+      (loaded: PaperScheme | null) => live && setSchemeResult(loaded ? { status: "ready", scheme: loaded } : { status: "error" }),
+      () => live && setSchemeResult({ status: "error" }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [schemeNeeded, schemeResult, paper.id]);
+  const scheme: SchemeState = schemeResult ?? { status: schemeNeeded ? "loading" : "idle" };
+  const loadScheme = () => {
+    setSchemeWanted(true);
+    setSchemeResult(null);
+  };
+
+  /* ---------- Moving around ---------- */
+
+  const scrollToPart = (partId: string, smooth: boolean) => {
+    // Let a closing drawer give focus back first, then move to the part.
+    requestAnimationFrame(() => {
+      document.getElementById(partDomId(partId))?.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+      document.getElementById(partHeadingId(partId))?.focus({ preventScroll: true });
+    });
+  };
+  const goTo = (partId: string) => {
+    setNavOpen(false);
+    scrollToPart(partId, !reduced);
+  };
+
+  // A link to a part (from My progress or the mistakes list) opens there.
+  const jumped = useRef(false);
+  const linked = hydrated && partParam && attempt.parts.some((part) => part.id === partParam) ? partParam : null;
+  useEffect(() => {
+    if (!linked || jumped.current) return;
+    jumped.current = true;
+    scrollToPart(linked, false);
+  }, [linked]);
+
+  const actions: PaperActions = {
+    answer: (key: string, answer: PartAnswer) => commit((current) => setAnswer(current, key, answer, Date.now())),
+    check: (partId) => {
+      if (scheme.status === "error") setSchemeResult(null);
+      setSchemeWanted(true);
+      commit((current) => checkPart(current, partId, Date.now()));
+    },
+    award: (partId, ids) => commit((current) => awardPoints(current, partId, ids, Date.now())),
+    save: (partId, score) => commit((current) => savePartMarks(current, partId, score, Date.now())),
+    reopen: (partId) => commit((current) => reopenPartMarks(current, partId, Date.now())),
+    ink: (questionId, has) => commit((current) => setInked(current, questionId, has, Date.now())),
+    loadScheme,
+    next: (partId) => {
+      const index = attempt.parts.findIndex((part) => part.id === partId);
+      const next = attempt.parts[index + 1];
+      if (next) goTo(next.id);
+    },
+    setTool,
+  };
+
+  // Pending drawing strokes are written when the page is hidden or closed.
+  useEffect(() => {
+    const flush = () => annotationStore.flush();
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", flush);
+    };
+  }, []);
+
+  /* ---------- Attempts ---------- */
+
+  const openAttempt = (id: string | null) => {
+    setViewId(id);
+    router.replace(window.location.pathname + (id ? `?attempt=${encodeURIComponent(id)}` : ""), { scroll: false });
+    mainRef.current?.scrollTo({ top: 0 });
+  };
+
+  const restart = () => {
+    setRestartOpen(false);
+    setTool(null);
+    startPaperAttempt(paper, owner);
+    setResumeDismissed(true);
+    openAttempt(null);
+    requestAnimationFrame(() => document.getElementById(titleId)?.focus());
+  };
+
+  const finish = () => {
+    setFinishOpen(false);
+    setTool(null);
+    commit((current) => finishAttempt(current, Date.now()));
+    requestAnimationFrame(() => document.getElementById(`${titleId}-done`)?.focus());
+  };
+
+  const saveBlocked = hydrated && paperAttemptsStore.isBlocked();
+  const saveText = saveBlocked
+    ? "Not saved: this browser blocks storage, so your answers last only while this page is open"
+    : stored
+      ? "Saved on this device"
+      : "Nothing saved yet: your answers save on this device as you type";
+  const lastRef = attempt.last ? attempt.parts.find((part) => part.id === attempt.last) : null;
+  const showResume = hydrated && !resumeDismissed && attempt.status === "open" && stored && hasWork(attempt) && lastRef;
+
+  /* ---------- Pieces ---------- */
+
+  const totalLabel = `Your marks so far: ${totals.earned} of ${totals.total}. ${totals.marked} of ${totals.parts} parts marked.`;
+  const navigator = (
+    <PartNavigator paper={paper} attempt={attempt} totals={totals} onGo={goTo} />
+  );
+
+  const moreMenu = (
+    <Menu
+      trigger={
+        <button type="button" className="ws-hbtn pa-more" aria-label="More options" title="More options">
+          <MoreHorizontal width={18} height={18} strokeWidth={2} aria-hidden="true" />
+        </button>
+      }
+    >
+      {phone ? (
+        <MenuLinkItem href={ctx.readerHref}>
+          <FileText width={18} height={18} strokeWidth={2} aria-hidden="true" />
+          <span>Open the original PDF</span>
+        </MenuLinkItem>
+      ) : null}
+      {attempt.status === "open" && hasWork(attempt) ? (
+        <MenuItem onClick={() => setFinishOpen(true)}>
+          <Flag width={18} height={18} strokeWidth={2} aria-hidden="true" />
+          Finish this attempt
+        </MenuItem>
+      ) : null}
+      <MenuItem onClick={() => (hasWork(attempt) || attempt.status === "finished" ? setRestartOpen(true) : restart())}>
+        <RotateCcw width={18} height={18} strokeWidth={2} aria-hidden="true" />
+        Start again
+      </MenuItem>
+      {earlier.length || (viewed && open && viewed.id !== open.id) ? <MenuSeparator /> : null}
+      {viewed && open && viewed.id !== open.id ? (
+        <MenuItem onClick={() => openAttempt(null)}>
+          <History width={18} height={18} strokeWidth={2} aria-hidden="true" />
+          Back to your current attempt
+        </MenuItem>
+      ) : null}
+      {earlier.length ? <MenuLabel>Earlier attempts</MenuLabel> : null}
+      {earlier.slice(0, 5).map((entry) => {
+        const t = attemptTotals(entry);
+        return (
+          <MenuItem key={entry.id} onClick={() => openAttempt(entry.id)}>
+            <History width={18} height={18} strokeWidth={2} aria-hidden="true" />
+            {dateText(entry.finishedAt ?? entry.updatedAt)} · {t.earned} of {t.total}
+          </MenuItem>
+        );
+      })}
+      <MenuSeparator />
+      <MenuLabel>{saveText}</MenuLabel>
+    </Menu>
+  );
+
+  if (!hydrated) {
+    return (
+      <div className="ws pa" aria-busy="true">
+        <header className="ws-head">
+          <Link href={ctx.backHref} className="ws-back" aria-label={`Back to ${ctx.backLabel}`}>
+            <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
+            <span className="ws-back__text">Back</span>
+          </Link>
+          <div className="ws-head__title">
+            <h1>{paper.title}</h1>
+            <p>{ctx.subjectLabel} · Synthetic sample</p>
+          </div>
+        </header>
+        <div className="pa-loading" role="status">
+          <span className="sr-only">Loading your answers…</span>
+          <Skeleton className="pa-loading__line" />
+          <Skeleton className="pa-loading__page" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="ws pa" data-wide={wide ? "" : undefined} data-drawing={tool ? "" : undefined}>
+      <header className="ws-head pa-head">
+        <Link href={ctx.backHref} className="ws-back" aria-label={`Back to ${ctx.backLabel}`}>
+          <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
+          <span className="ws-back__text">Back</span>
+        </Link>
+        {!wide ? (
+          <button type="button" className="ws-ibtn ws-ibtn--line" aria-label="Parts of the paper" title="Parts" onClick={() => setNavOpen(true)}>
+            <ListOrdered width={18} height={18} strokeWidth={2} aria-hidden="true" />
+          </button>
+        ) : null}
+        <div className="ws-head__title">
+          <h1 id={titleId} tabIndex={-1}>
+            {paper.title}
+            <span className="sr-only">, </span>
+            <span className="ws-head__tag">{attempt.status === "finished" ? "Finished" : "Answer online"}</span>
+          </h1>
+          <p>
+            {ctx.subjectLabel} · {ctx.paperLabel} · Synthetic sample
+          </p>
+        </div>
+        <p className="pa-total pc-tabular" aria-label={totalLabel} title={totalLabel}>
+          <span aria-hidden="true">
+            <b>{totals.earned}</b>
+            <span className="pa-total__of">/{totals.total}</span>
+            <span className="pa-total__k"> marks</span>
+          </span>
+        </p>
+        <div className="ws-head__actions">
+          {!phone ? (
+            <a className="ws-hbtn pa-pdf" href={ctx.readerHref} target="_blank" rel="noopener">
+              <FileText width={18} height={18} strokeWidth={2} aria-hidden="true" />
+              <span className="pa-pdf__text">Original PDF</span>
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          ) : null}
+          {moreMenu}
+        </div>
+      </header>
+
+      <div className="ws-body pa-body">
+        {wide ? (
+          <nav className="pa-nav" aria-label="Parts of the paper">
+            {navigator}
+          </nav>
+        ) : null}
+        <main ref={mainRef} className="pa-main" aria-labelledby={titleId}>
+          <div className="pa-col">
+            {showResume && lastRef ? (
+              <div className="pa-banner" role="status">
+                <p>Welcome back. Your answers are saved on this device.</p>
+                <div className="pa-banner__acts">
+                  <button
+                    type="button"
+                    className="btn btn--primary btn--sm"
+                    onClick={() => {
+                      setResumeDismissed(true);
+                      goTo(lastRef.id);
+                    }}
+                  >
+                    Resume at {lastRef.name}
+                  </button>
+                  <button type="button" className="btn btn--neutral btn--sm" onClick={() => setResumeDismissed(true)}>
+                    Stay at the top
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
+            {attempt.status === "finished" ? (
+              <section className="pa-done" aria-labelledby={`${titleId}-done`}>
+                <h2 id={`${titleId}-done`} tabIndex={-1}>
+                  Finished on {dateText(attempt.finishedAt ?? attempt.updatedAt)}
+                </h2>
+                <p>
+                  {totals.marked
+                    ? `Your marks: ${totals.earned} of ${totals.markedMax} in the ${totals.marked} part${totals.marked === 1 ? "" : "s"} you marked (${totals.total} marks in the paper). Your own marking, not an examiner's.`
+                    : "You haven't marked any parts of this attempt yet."}
+                  {totals.marked < totals.parts ? " Your answers are locked; you can still check and mark the parts below." : ""}
+                </p>
+                <div className="pa-done__acts">
+                  <button type="button" className="btn btn--primary btn--sm" onClick={() => setRestartOpen(true)}>
+                    <RotateCcw width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                    Start again
+                  </button>
+                  {open && open.id !== attempt.id ? (
+                    <button type="button" className="btn btn--neutral btn--sm" onClick={() => openAttempt(null)}>
+                      Back to your current attempt
+                    </button>
+                  ) : null}
+                  <Link className="btn btn--neutral btn--sm" href={ctx.progressHref}>
+                    See My progress
+                  </Link>
+                </div>
+              </section>
+            ) : null}
+
+            <section className="pa-cover" aria-label="About this paper">
+              <p className="pa-cover__kicker">
+                {ctx.subjectLabel} · {ctx.paperLabel}
+              </p>
+              <p className="pa-cover__facts">
+                <span>{paper.totalMarks} marks</span>
+                <span>{paper.timeNote}, untimed here</span>
+                <span>{paper.calculatorNote}</span>
+              </p>
+              <ul className="pa-cover__list">
+                {paper.instructions.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+                <li>
+                  Check a part to see its mark scheme, then tick the points your answer earns. Checking locks that part&rsquo;s answer, so your marks
+                  match what you wrote. You mark your own answers; there is no automatic or AI marking.
+                </li>
+              </ul>
+              <p className="pa-cover__note">
+                A synthetic sample paper written by PapaCambridge and retyped for answering online. It has not been proofread yet.
+              </p>
+            </section>
+
+            <div className="pa-paper">
+              {paper.questions.map((question) => (
+                <PaperQuestionView key={question.id} question={question} attempt={attempt} scheme={scheme} settings={settings} actions={actions} lastPartId={lastPart} />
+              ))}
+            </div>
+
+            {attempt.status === "open" ? (
+              <section className="pa-end" aria-labelledby={`${titleId}-end`}>
+                <h2 id={`${titleId}-end`}>End of the paper</h2>
+                <p>
+                  {totals.answered} of {totals.parts} parts answered · {totals.marked} marked · your marks so far: {totals.earned} of {totals.total}.
+                </p>
+                <div className="pa-end__acts">
+                  {hasWork(attempt) ? (
+                    <button type="button" className="btn btn--primary btn--md" onClick={() => setFinishOpen(true)}>
+                      Finish this attempt
+                    </button>
+                  ) : null}
+                  {hasWork(attempt) ? (
+                    <button type="button" className="btn btn--neutral btn--md" onClick={() => setRestartOpen(true)}>
+                      Start again
+                    </button>
+                  ) : null}
+                </div>
+              </section>
+            ) : null}
+            <p className="pa-foot">{saveText}.</p>
+          </div>
+        </main>
+      </div>
+
+      <ModalDialog open={navOpen && !wide} onOpenChange={setNavOpen} title="Parts of the paper" placement="drawer-left" className="pa-drawer">
+        <div className="pa-drawer__body">{navigator}</div>
+      </ModalDialog>
+
+      <ModalDialog
+        open={finishOpen}
+        onOpenChange={setFinishOpen}
+        title="Finish this attempt?"
+        description="Your answers lock as they are. You can still check and mark parts afterwards, and start again whenever you like."
+      >
+        <div className="mq-dlg">
+          <p className="mqsum__note">
+            {totals.answered} of {totals.parts} parts answered, {totals.marked} marked: {totals.earned} of {totals.total} marks so far (your own marking).
+            {totals.parts - totals.answered ? ` ${totals.parts - totals.answered} part${totals.parts - totals.answered === 1 ? "" : "s"} not answered will show as unanswered in My progress.` : ""}
+          </p>
+          <div className="mq-dlg__acts">
+            <button type="button" className="btn btn--md btn--neutral" onClick={() => setFinishOpen(false)}>
+              Keep answering
+            </button>
+            <button type="button" className="btn btn--md btn--primary" onClick={finish}>
+              Finish attempt
+            </button>
+          </div>
+        </div>
+      </ModalDialog>
+
+      <ModalDialog
+        open={restartOpen}
+        onOpenChange={setRestartOpen}
+        title="Start this paper again?"
+        description="A new, empty attempt opens. This attempt is kept with its answers and marks, and stays in My progress."
+      >
+        <div className="mq-dlg">
+          <div className="mq-dlg__acts">
+            <button type="button" className="btn btn--md btn--neutral" onClick={() => setRestartOpen(false)}>
+              Cancel
+            </button>
+            <button type="button" className="btn btn--md btn--primary" onClick={restart}>
+              Start again
+            </button>
+          </div>
+        </div>
+      </ModalDialog>
+    </div>
+  );
+}

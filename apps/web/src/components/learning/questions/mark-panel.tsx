@@ -27,11 +27,14 @@ export function MarkPanel({
   onChangeMarks,
   note,
   savedText,
+  nextLabel = "Next question",
 }: {
-  question: TopicQuestion;
+  /** The question (or, for an interactive paper, one part of it) being marked. */
+  question: Pick<TopicQuestion, "id" | "marking" | "parts">;
   scheme: QuestionScheme;
   attempt: QuestionAttempt;
-  number: number;
+  /** Names the scheme for screen readers: 3, or "1(a)" for one part of a paper. */
+  number: number | string;
   onAward: (partId: string, pointIds: string[]) => void;
   onSave: (score: number) => void;
   /** Null hides "Try again" (an exam review never changes the submitted answer in place). */
@@ -44,6 +47,8 @@ export function MarkPanel({
   note?: string;
   /** Replaces the "marked" line (an unanswered exam question scores 0 without being marked). */
   savedText?: string;
+  /** The Next button's text ("Next part" in an interactive paper). */
+  nextLabel?: string;
 }) {
   const auto = question.marking === "auto";
   const live = questionScore(question, scheme, attempt.awarded, attempt.answers);
@@ -179,7 +184,7 @@ export function MarkPanel({
         ) : null}
         {hasNext ? (
           <button type="button" className={`btn btn--sm ${marked ? "btn--primary" : "btn--neutral"}`} onClick={onNext}>
-            Next question
+            {nextLabel}
           </button>
         ) : null}
       </div>

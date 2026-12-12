@@ -22,6 +22,12 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 /** "Question 12" with its paper, or a written question's opening words. */
 export function questionLabel(catalog: ProgressCatalog, answer: Pick<AnswerRecord, "questionId" | "kind" | "max">): { title: string; detail: string } {
   if (answer.questionId.startsWith("sample:")) return { title: "Sample question", detail: answer.kind === "mcq" ? "Multiple choice" : `Written · ${plural(answer.max, "mark")}` };
+  if (answer.questionId.startsWith("paper:")) {
+    // "paper:<paper id>#5a" → "Question 5(a)" (interactive past papers, option B prototype).
+    const match = /#(\d+)([a-z]*)$/.exec(answer.questionId);
+    const title = match ? `Question ${match[1]}${match[2] ? `(${match[2]})` : ""}` : "Past paper question";
+    return { title, detail: `Past paper answered online · ${plural(answer.max, "mark")}` };
+  }
   if (answer.kind === "mcq" && answer.questionId.includes("#")) {
     const [paper, number] = answer.questionId.split("#");
     return { title: `Question ${number}`, detail: `Multiple choice · ${catalog.papers[paper ?? ""] ?? "sample question"}` };
@@ -171,7 +177,7 @@ export function MistakesCenter({
   return (
     <Section id="prg-mistakes" title="Mistakes">
       <p className="lsec__lede">
-        Every question you got wrong or revealed, from MCQ papers, topical questions, mock exams, custom tests and retries. A
+        Every question you got wrong or revealed, from MCQ papers, topical questions, mock exams, custom tests, past papers answered online and retries. A
         question moves to <b>Improved</b> after {MISTAKE_CLEAR_STREAK} later full-mark answers in a row; a wrong answer in between
         starts the count again. Unanswered questions are listed apart and never counted as mistakes; answers waiting for your
         marking count once you mark them.

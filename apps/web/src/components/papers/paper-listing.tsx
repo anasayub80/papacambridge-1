@@ -19,11 +19,12 @@ import {
   type SeriesGroup,
 } from "@/data/past-papers";
 import { isSupportedPaper } from "@/data/mcq/registry";
+import { hasInteractivePaper } from "@/data/papers/interactive/catalog";
 import { rememberListing } from "@/lib/paper-return";
 import { routes } from "@/lib/routes";
 import { replaceSearchParams } from "@/lib/url-state";
 import { EmptyState, ErrorState, Skeleton } from "@papacambridge/ui";
-import { CirclePlay, Columns2, ListChecks, Search, SlidersHorizontal, X } from "lucide-react";
+import { CirclePlay, Columns2, ListChecks, PencilLine, Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
@@ -449,6 +450,10 @@ function PaperRow({
     /multiple choice/i.test(paper.title ?? "") && isSupportedPaper(key, { paper: paper.paper, year: paper.year, variant: paper.variant ?? null })
       ? routes.mcqPaper(subject.boardSlug, subject.qualificationSlug, subject.slug, paper.slug, { from: solveFrom ?? null })
       : null;
+  // Retyped written papers can be answered online (option B prototype).
+  const answerHref = hasInteractivePaper(key, paper.slug)
+    ? routes.paperAnswer(subject.boardSlug, subject.qualificationSlug, subject.slug, paper.slug, { from: solveFrom ?? null })
+    : null;
 
   return (
     <li className="pp-row">
@@ -499,6 +504,13 @@ function PaperRow({
             <ListChecks width={16} height={16} strokeWidth={2} aria-hidden="true" />
             <span>Solve</span>
             <span className="pp-act__long-only"> online</span>
+          </Link>
+        ) : null}
+        {answerHref ? (
+          <Link href={answerHref} className="pp-act pp-act--solve">
+            <PencilLine width={16} height={16} strokeWidth={2} aria-hidden="true" />
+            <span>Answer</span>
+            <span className="pp-act__long-only"> this paper</span>
           </Link>
         ) : null}
         {videoHref ? (

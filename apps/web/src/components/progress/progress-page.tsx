@@ -146,7 +146,7 @@ export function ProgressPage({ lockedSubject = null, head }: { lockedSubject?: s
           <li>These rules are prototype defaults and may change.</li>
         </ul>
       </details>
-      <SampleFootnote>Prototype: progress is worked out from the records in this browser tab and is gone when the tab closes. Nothing is sent anywhere.</SampleFootnote>
+      <SampleFootnote>Prototype: progress is worked out from the records in this browser tab, which are gone when the tab closes, and from past papers answered online, which stay in this browser on this device. Nothing is sent anywhere.</SampleFootnote>
     </div>
   );
 }

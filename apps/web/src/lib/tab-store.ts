@@ -19,16 +19,23 @@ export interface TabStore<T> {
   isBlocked(): boolean;
 }
 
-export function createTabStore<T>(key: string, parse: (raw: string) => T, serialise: (value: T) => string | null): TabStore<T> {
+export function createTabStore<T>(
+  key: string,
+  parse: (raw: string) => T,
+  serialise: (value: T) => string | null,
+  /** "local" keeps the value on this device after the browser closes (see `createDeviceStore`). */
+  area: "session" | "local" = "session",
+): TabStore<T> {
   const event = `pc:store:${key}`;
   let memoryRaw = "";
   let blocked = false;
+  const storage = () => (area === "local" ? window.localStorage : window.sessionStorage);
 
   function readRaw(): string {
     if (typeof window === "undefined") return "";
     if (blocked) return memoryRaw;
     try {
-      return window.sessionStorage.getItem(key) ?? "";
+      return storage().getItem(key) ?? "";
     } catch {
       blocked = true;
       return memoryRaw;
@@ -39,8 +46,8 @@ export function createTabStore<T>(key: string, parse: (raw: string) => T, serial
     memoryRaw = value;
     if (!blocked) {
       try {
-        if (value) window.sessionStorage.setItem(key, value);
-        else window.sessionStorage.removeItem(key);
+        if (value) storage().setItem(key, value);
+        else storage().removeItem(key);
       } catch {
         blocked = true;
       }
@@ -60,11 +67,26 @@ export function createTabStore<T>(key: string, parse: (raw: string) => T, serial
       store.write(change(parse(readRaw())));
     },
     subscribe(callback) {
+      // Device storage is shared by every tab: another tab's change arrives as a "storage" event.
+      const other = (e: StorageEvent) => (e.key === key || e.key === null) && callback();
       window.addEventListener(event, callback);
-      return () => window.removeEventListener(event, callback);
+      if (area === "local") window.addEventListener("storage", other);
+      return () => {
+        window.removeEventListener(event, callback);
+        if (area === "local") window.removeEventListener("storage", other);
+      };
     },
   };
   return store;
+}
+
+/**
+ * Like `createTabStore`, but kept on this device (`localStorage`): it survives closing the browser
+ * and is shared by every tab. Only for records the student expects to resume later on the same
+ * device (interactive past papers); nothing is sent anywhere.
+ */
+export function createDeviceStore<T>(key: string, parse: (raw: string) => T, serialise: (value: T) => string | null): TabStore<T> {
+  return createTabStore(key, parse, serialise, "local");
 }
 
 const serverSnapshot = () => "";

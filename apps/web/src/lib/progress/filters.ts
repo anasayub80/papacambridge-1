@@ -9,7 +9,7 @@ import type { MistakeState } from "./mistakes";
 
 export type ProgressView = "overview" | "topics" | "mistakes";
 export type RangeKey = "7d" | "30d" | "90d" | "all";
-export type TypeKey = "mcq" | "topical" | "mock" | "custom" | "retry";
+export type TypeKey = "mcq" | "topical" | "mock" | "custom" | "retry" | "paper";
 export type SourceKey = "key" | "self";
 export type TopicFilter = Category | "improving";
 export type TopicSort = "weakest" | "strongest" | "recent" | "syllabus";
@@ -44,6 +44,7 @@ export const TYPES: readonly { readonly value: TypeKey; readonly label: string; 
   { value: "mock", label: "Mock exams", origins: ["mock"] },
   { value: "custom", label: "Custom tests", origins: ["custom"] },
   { value: "retry", label: "Practice retries", origins: ["retry"] },
+  { value: "paper", label: "Past papers answered online", origins: ["paper"] },
 ];
 export const SOURCES: readonly { readonly value: SourceKey; readonly label: string; readonly source: MarkingSource }[] = [
   { value: "key", label: "Answer key", source: "mcq-key" },

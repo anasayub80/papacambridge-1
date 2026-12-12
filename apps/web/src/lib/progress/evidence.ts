@@ -6,6 +6,8 @@ import { progressEvidence, resultRecords } from "@/lib/assessment/results";
 import type { StoredTest } from "@/lib/assessment/test-store";
 import { attempted, type DeckRecord, type NoteRecord, type PracticeSession } from "@/lib/learning/records";
 import type { McqAttempt } from "@/lib/mcq/attempt";
+import { partState, type PaperAttempt } from "@/lib/papers/attempt";
+import { routes } from "@/lib/routes";
 import { resultsHref } from "@/lib/mcq/links";
 import type { VideoRecord } from "@/lib/video/progress";
 import { mcqSubtopic, syllabusOf, type ProgressCatalog } from "./catalog";
@@ -31,7 +33,7 @@ import { mcqSubtopic, syllabusOf, type ProgressCatalog } from "./catalog";
  */
 
 export type MarkingSource = "mcq-key" | "self";
-export type EvidenceOrigin = "mcq-practice" | "mcq-exam" | "topical" | "mock" | "custom" | "retry";
+export type EvidenceOrigin = "mcq-practice" | "mcq-exam" | "topical" | "mock" | "custom" | "retry" | "paper";
 export type AnswerState = "marked" | "pending" | "unanswered";
 
 export const ORIGIN_LABELS: Readonly<Record<EvidenceOrigin, string>> = {
@@ -41,6 +43,7 @@ export const ORIGIN_LABELS: Readonly<Record<EvidenceOrigin, string>> = {
   mock: "Mock exam",
   custom: "Custom test",
   retry: "Practice retry",
+  paper: "Past paper",
 };
 
 export const SOURCE_LABELS: Readonly<Record<MarkingSource, string>> = {
@@ -193,6 +196,57 @@ export function examAnswers(attempts: readonly ExamAttempt[], tests: readonly St
   return out;
 }
 
+/* ---------- Interactive past papers (option B prototype) ---------- */
+
+/** "caie/igcse/mathematics-0580/2025-mj-42" + "1a" → "paper:caie/igcse/mathematics-0580/2025-mj-42#1a". */
+export const paperQuestionId = (paperId: string, partId: string) => `paper:${paperId}#${partId}`;
+
+function answerHref(attempt: PaperAttempt, part: string | null): string | null {
+  const [board, qualification, subject] = attempt.subjectKey.split("/");
+  if (!board || !qualification || !subject) return null;
+  return routes.paperAnswer(board as Parameters<typeof routes.paperAnswer>[0], qualification, subject, attempt.paper.item, { attempt: attempt.id, part });
+}
+
+/**
+ * One answer per part, as mocks give one per question, because a paper's parts can test different
+ * topics. A part counts once the student saves their marks for it (open or finished attempt, as
+ * topical answers do). Checked parts awaiting marks are pending; so are answered parts of a finished
+ * attempt that were never checked. Unanswered parts count only once the attempt is finished.
+ */
+export function paperAnswers(attempts: readonly PaperAttempt[]): AnswerRecord[] {
+  const out: AnswerRecord[] = [];
+  for (const attempt of attempts) {
+    const finished = attempt.status === "finished";
+    for (const part of attempt.parts) {
+      const state = partState(attempt, part);
+      const mark = attempt.marks[part.id];
+      const base = {
+        owner: attempt.owner,
+        subjectKey: attempt.subjectKey,
+        syllabusVersion: attempt.paper.syllabusVersion,
+        topicId: part.topicId,
+        subtopicId: part.subtopicId,
+        questionId: paperQuestionId(attempt.paper.id, part.id),
+        contentVersion: attempt.paper.version,
+        kind: part.kind,
+        attemptId: attempt.id,
+        origin: "paper" as const,
+        max: part.marks,
+        revealed: false,
+        href: answerHref(attempt, part.id),
+      };
+      if (state === "marked" && mark?.score != null) {
+        out.push({ ...base, at: mark.markedAt ?? attempt.updatedAt, state: "marked", source: "self", marks: Math.min(mark.score, part.marks) });
+      } else if (state === "checked" || (finished && state === "answered")) {
+        out.push({ ...base, at: attempt.finishedAt ?? attempt.updatedAt, state: "pending", source: null, marks: null });
+      } else if (finished && state === "unanswered") {
+        out.push({ ...base, at: attempt.finishedAt ?? attempt.updatedAt, state: "unanswered", source: null, marks: null });
+      }
+    }
+  }
+  return out;
+}
+
 /* ---------- Learning activity (not assessed) ---------- */
 
 export type ActivityKind = "note" | "flashcards" | "video" | "lesson";
@@ -302,6 +356,8 @@ export interface EvidenceInput {
   readonly topical: readonly PracticeSession[];
   readonly exams: readonly ExamAttempt[];
   readonly tests: readonly StoredTest[];
+  /** Interactive past paper attempts (device storage). */
+  readonly papers?: readonly PaperAttempt[];
   readonly notes: readonly NoteRecord[];
   readonly decks: readonly DeckRecord[];
   readonly videos: readonly VideoRecord[];
@@ -339,9 +395,13 @@ export function collectEvidence(input: EvidenceInput, catalog: ProgressCatalog, 
   const mine = <T extends { owner: string }>(list: readonly T[]) => list.filter((item) => item.owner === input.owner);
   const mcq = mine(input.mcq);
   const exams = mine(input.exams);
-  const answers = [...mcqAnswers(mcq, catalog), ...topicalAnswers(mine(input.topical), catalog), ...examAnswers(exams, mine(input.tests), catalog, now)].sort(
-    (a, b) => a.at - b.at,
-  );
+  const papers = mine(input.papers ?? []);
+  const answers = [
+    ...mcqAnswers(mcq, catalog),
+    ...topicalAnswers(mine(input.topical), catalog),
+    ...examAnswers(exams, mine(input.tests), catalog, now),
+    ...paperAnswers(papers),
+  ].sort((a, b) => a.at - b.at);
   const activity = [
     ...noteActivity(mine(input.notes)),
     ...deckActivity(mine(input.decks)),
@@ -372,6 +432,18 @@ export function collectEvidence(input: EvidenceInput, catalog: ProgressCatalog, 
         paper: a.assessment.type === "mock",
         ref: a.assessment.id,
         href: attemptHref(a),
+      })),
+    ...papers
+      .filter((a) => a.status === "finished")
+      .map((a) => ({
+        id: a.id,
+        subjectKey: a.subjectKey,
+        origin: "paper" as EvidenceOrigin,
+        title: a.paper.title,
+        at: a.finishedAt ?? a.updatedAt,
+        paper: true,
+        ref: a.paper.id,
+        href: answerHref(a, null),
       })),
   ].sort((a, b) => b.at - a.at);
   return { answers, activity, sittings };

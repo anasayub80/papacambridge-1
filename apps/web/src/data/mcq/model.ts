@@ -36,12 +36,20 @@ export interface GraphSeries {
   readonly points: readonly (readonly [number, number])[];
   /** "line" joins points with straight segments; "smooth" draws a curve through them. */
   readonly style?: "line" | "smooth";
+  /** Printed beside the series' last point ("y = x − 1"); figures with several series name each. */
+  readonly label?: string;
+  /** Where the label starts, in axis units, when the last point would put it across another line. */
+  readonly labelAt?: readonly [number, number];
 }
 
 export interface GraphAxis {
   readonly label: string;
   readonly max: number;
   readonly step: number;
+  /** Lowest value (default 0). Below 0, the axis crosses the other at 0, as on squared paper. */
+  readonly min?: number;
+  /** Numbers every `labelStep` (default every grid line). */
+  readonly labelStep?: number;
 }
 
 /** Figures are drawn from data in the theme's text colour, never inverted, so meaning never changes. */
@@ -53,6 +61,27 @@ export type FigureSpec =
       readonly series: readonly GraphSeries[];
       /** Small sketches (answer options) hide numbers and grid. */
       readonly sketch?: boolean;
+      /** Taller plot area for axes with many units (viewBox height; default 230). */
+      readonly tall?: boolean;
+    }
+  | {
+      /** A right-angled triangle: the right angle at the second vertex, base then height. */
+      readonly kind: "right-triangle";
+      /** Vertex letters: bottom left, the right angle (bottom right), top right. */
+      readonly vertices: readonly [string, string, string];
+      readonly base: string;
+      readonly height: string;
+      /** A marked angle at the first vertex ("x°"). */
+      readonly angle?: string;
+    }
+  | {
+      /** A two-stage probability tree; a branch whose `p` is null is printed as a numbered blank. */
+      readonly kind: "tree";
+      readonly first: readonly TreeBranch[];
+      /** The second stage after each first branch, in order. */
+      readonly second: readonly (readonly TreeBranch[])[];
+      /** Stage headings ("First counter", "Second counter"). */
+      readonly stages?: readonly [string, string];
     }
   | {
       readonly kind: "circuit";
@@ -80,6 +109,14 @@ export type FigureSpec =
       readonly width: number;
       readonly height: number;
     };
+
+export interface TreeBranch {
+  readonly outcome: string;
+  /** The probability as printed ("4/10"); null for a blank the student fills in. */
+  readonly p: string | null;
+  /** The blank's label ("(i)") when `p` is null. */
+  readonly blank?: string;
+}
 
 export type CellPart = "nucleus" | "cytoplasm" | "membrane" | "wall" | "chloroplast" | "vacuole" | "mitochondrion";
 

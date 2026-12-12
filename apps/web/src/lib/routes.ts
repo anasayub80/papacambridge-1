@@ -33,6 +33,17 @@ export const routes = {
     item: string,
     params: { doc?: string; view?: "split"; side?: string; watch?: string } = {},
   ) => withParams(`/boards/${board}/${qualification}/${subject}/past-papers/${item}`, params),
+  /**
+   * Answering a retyped paper online (option B prototype): `attempt` opens an earlier attempt,
+   * `part` the part to show ("5a"), `from` the same-site page Back returns to.
+   */
+  paperAnswer: (
+    board: BoardSlug,
+    qualification: string,
+    subject: string,
+    item: string,
+    params: { attempt?: string | null; part?: string | null; from?: string | null } = {},
+  ) => withParams(`/boards/${board}/${qualification}/${subject}/past-papers/${item}/answer`, params),
   /** Topic index for topical past papers. */
   topical: (board: BoardSlug, qualification: string, subject: string) =>
     `/boards/${board}/${qualification}/${subject}/topical-papers`,

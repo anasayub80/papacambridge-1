@@ -40,6 +40,8 @@ function MathPart({ node }: { node: MathNode }): ReactNode {
         <span className="mqm-frac__n">
           <MathRun nodes={node.frac[0]} />
         </span>
+        {/* Read aloud as "3 over 4": a stacked fraction has no spoken form of its own. */}
+        <span className="sr-only"> over </span>
         <span className="mqm-frac__d">
           <MathRun nodes={node.frac[1]} />
         </span>

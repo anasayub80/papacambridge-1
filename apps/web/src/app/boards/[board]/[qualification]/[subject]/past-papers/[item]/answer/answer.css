@@ -1,0 +1,231 @@
+/* ==========================================================================
+   Answering a retyped past paper online (option B prototype, `.pa-*`). Loaded only on the
+   answer route, after the reader shell (`workspace.css`), the MCQ sheet (`solver.css`) and the
+   1B.4 answer and mark-scheme styles (`learning.css`). Colours come from theme tokens only.
+   ========================================================================== */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ---------- Header ---------- */
+  .pa-total {
+    display: inline-flex;
+    flex: none;
+    align-items: baseline;
+    gap: 2px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: var(--gray-50);
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 22px;
+    white-space: nowrap;
+  }
+  .pa-total b { color: var(--text); font-size: 16px; font-weight: 700; }
+  .pa-total__of { font-weight: 600; }
+
+  /* ---------- Body: navigator and the paper ---------- */
+  .pa-body { background: var(--gray-50); }
+  .pa-nav {
+    flex: none;
+    width: 280px;
+    overflow-y: auto;
+    padding: 20px 16px 32px;
+    border-right: 1px solid var(--line-2);
+    background: var(--bg);
+  }
+  .pa-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-top: 16px;
+  }
+  .pa-col { max-width: 880px; margin: 0 auto; padding: 24px 24px 96px; }
+
+  /* ---------- Navigator ---------- */
+  .pa-navi__sum { padding: 14px 16px; border: 1px solid var(--line-2); border-radius: var(--radius-lg); background: var(--card); }
+  .pa-navi__marks { color: var(--text-2); font-size: 14px; line-height: 22px; }
+  .pa-navi__marks b { color: var(--text); font-size: 22px; font-weight: 700; }
+  .pa-navi__sub { margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .pa-navi__bar { position: relative; height: 6px; margin-top: 10px; overflow: hidden; border-radius: 999px; background: var(--line-2); }
+  .pa-navi__bar span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; transition: width var(--motion-normal, .2s) var(--ease, ease); }
+  .pa-navi__bar span:first-child { background: var(--accent-tint-2); }
+  .pa-navi__bar span:last-child { background: var(--accent); }
+  .pa-navi__list { display: grid; gap: 8px; margin-top: 18px; list-style: none; padding: 0; }
+  .pa-navi__q { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: start; gap: 8px; }
+  .pa-navi__num { color: var(--text-2); font-size: 14px; font-weight: 700; line-height: 38px; text-align: right; font-variant-numeric: tabular-nums; }
+  .pa-navi__parts { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; }
+  .pa-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 64px;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .2s, border-color .2s;
+  }
+  .pa-tile:hover { background: var(--gray-50); }
+  .pa-tile[data-state="unanswered"] { border-style: dashed; color: var(--text-2); }
+  .pa-tile[data-state="answered"] { border-color: var(--border-strong); }
+  .pa-tile[data-state="checked"] { border-color: var(--accent-line); background: var(--accent-tint); color: var(--accent-deep-text); }
+  /* Marked: green only for full marks, so a part marked down never reads as right. */
+  .pa-tile[data-state="marked"] { border-color: var(--border-strong); background: var(--gray-100); color: var(--text); }
+  .pa-tile[data-state="marked"][data-full] { border-color: var(--green-line); background: var(--green-tint); color: var(--green); }
+  .pa-tile__score { font-size: 13px; font-weight: 700; }
+  .pa-navi__key { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 18px; color: var(--muted); font-size: 12px; line-height: 18px; }
+  .pa-navi__key span { display: inline-flex; align-items: center; gap: 4px; }
+  .pa-drawer__body { padding: 0 16px 24px; }
+
+  /* ---------- Cover, banners and the end of the paper ---------- */
+  .pa-cover, .pa-end, .pa-done, .pa-banner {
+    margin-bottom: 16px;
+    padding: 18px 22px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+  }
+  .pa-cover__kicker { color: var(--muted); font-size: 13px; line-height: 20px; font-weight: 600; }
+  .pa-cover__facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pa-cover__facts span { padding: 3px 10px; border-radius: 999px; background: var(--gray-50); color: var(--text-2); font-size: 13px; line-height: 20px; font-weight: 500; }
+  .pa-cover__list { display: grid; gap: 4px; margin: 12px 0 0; padding-left: 20px; list-style: disc; color: var(--text); font-size: 15px; line-height: 24px; }
+  .pa-cover__note { margin-top: 12px; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .pa-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-color: var(--accent-line); background: var(--accent-tint); }
+  .pa-banner p { color: var(--accent-deep-text); font-size: 15px; line-height: 22px; font-weight: 500; }
+  .pa-banner__acts, .pa-done__acts, .pa-end__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pa-done { border-color: var(--green-line); background: var(--green-tint); }
+  .pa-done h2, .pa-end h2 { font-size: 18px; line-height: 26px; font-weight: 700; }
+  .pa-done h2:focus { outline: none; }
+  .pa-done p, .pa-end p { margin: 6px 0 14px; color: var(--text-2); font-size: 15px; line-height: 24px; }
+  .pa-end { margin: 16px 0 0; }
+  .pa-foot { margin-top: 16px; color: var(--muted); font-size: 13px; line-height: 20px; text-align: center; }
+
+  /* ---------- The paper: a printed page from 721px ---------- */
+  .pa-paper {
+    padding: 8px 48px 8px 20px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+  }
+  .pa-q { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 8px; padding: 28px 0; }
+  .pa-q + .pa-q { border-top: 1px solid var(--line-2); }
+  .pa-q__num { color: var(--text); font-size: 20px; line-height: 28px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .pa-q__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pa-q__body { display: grid; gap: 20px; min-width: 0; }
+  .pa-q__intro { display: grid; gap: 12px; padding-left: 44px; font-size: 17px; line-height: 28px; }
+  .pa-q__intro .lc-table, .pa-q__intro table { max-width: 420px; }
+
+  .pa-part { display: grid; gap: 14px; scroll-margin-top: 16px; }
+  .pa-part__head { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: start; column-gap: 8px; }
+  .pa-part__label { color: var(--text); font-size: 17px; line-height: 28px; font-weight: 600; }
+  .pa-part__label:focus { outline: none; }
+  .pa-part__label:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 4px; }
+  .pa-part__stem { min-width: 0; font-size: 17px; line-height: 28px; }
+  .pa-part__stem > * + * { margin-top: 8px; }
+  /* Short inline expressions ("x² − 2x − 3 = 0") stay on one line rather than leaving "0." alone. */
+  .pa :is(.pa-part__stem, .pa-q__intro) .mqm { white-space: nowrap; }
+  .pa-part__marks { padding-left: 12px; color: var(--text-2); font-size: 15px; line-height: 28px; font-weight: 600; }
+  .pa-part__body { display: grid; gap: 14px; min-width: 0; padding-left: 44px; }
+
+  .pa-fields { display: grid; gap: 14px; }
+  .pa-fields[data-count="2"], .pa-fields[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pa-field { min-width: 0; }
+  .pa-field__cap { margin-bottom: 6px; color: var(--text-2); font-size: 14px; line-height: 20px; font-weight: 600; }
+  .pa-field__opt { color: var(--muted); font-weight: 500; }
+  .pa-field .lpa__input { flex: 0 1 260px; }
+  .pa-field--working .lpa__text { min-height: 96px; background-color: var(--card); }
+  .pa-field--choice .mqo__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 360px; }
+  .pa-field--choice .mqo__strike { display: none; }
+  /* The answer field's typing tools (powers, subscripts, symbols) stay put, so nothing moves when a
+     box loses focus (a click on Check must land). They sit beside one-line boxes and are quieter
+     until the box is in use. */
+  .pa .lpa__tools { opacity: .72; transition: opacity .2s; }
+  .pa .lpa:is(:focus-within, :hover) .lpa__tools { opacity: 1; }
+  .pa .lpa__tool { min-height: 34px; font-size: 13px; }
+  .pa-field[data-response="numeric"] .lpa { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .pa-field[data-response="numeric"] .lpa__line { flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .pa-field[data-response="numeric"] .lpa__input { min-width: 96px; }
+  .pa .lpa__label, .pa .lpa__prefix, .pa .lpa__unit { flex: none; white-space: nowrap; }
+  .pa-field[data-response="numeric"] .lpa__tools:has(.lpa__symbols) { flex-basis: 100%; }
+
+  .pa-part__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+  .pa-state { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; line-height: 20px; font-weight: 600; }
+  .pa-state[data-state="answered"] { color: var(--text-2); }
+  .pa-state[data-state="checked"] { color: var(--accent-text); }
+  .pa-state[data-state="marked"] { color: var(--green); }
+  .pa-part__note { margin-top: -6px; color: var(--muted); font-size: 13px; line-height: 20px; text-align: right; }
+  .pa-scheme { border-radius: var(--radius-md); scroll-margin-top: 16px; }
+  .pa-scheme:focus { outline: none; }
+  .pa-scheme:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+  .pa-scheme .lms { margin: 0; }
+  /* Mark points carry inline maths: keep each point one run of text, with Accept notes below it. */
+  .pa-scheme .lms__point-text { display: block; }
+  .pa-scheme .lms__alt { display: block; margin-top: 2px; }
+  .pa-scheme__state { padding: 12px 14px; border: 1px solid var(--line-2); border-radius: var(--radius-md); background: var(--gray-50); color: var(--text-2); font-size: 14px; line-height: 22px; }
+
+  /* A figure to draw on: the 1B.3 sheet, scaled to the column. */
+  .pa-draw { display: grid; gap: 8px; }
+  .pa-draw .mq-sheet { border: 1px solid var(--line-2); border-radius: var(--radius-md); background: var(--card); }
+  .pa[data-drawing] .pa-draw .mq-sheet { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-tint); }
+  .pa-draw__hint { color: var(--muted); font-size: 13px; line-height: 20px; }
+  .pa-draw .lpd__hint { display: none; }
+
+  .pa-loading { display: grid; gap: 16px; width: 100%; max-width: 880px; margin: 0 auto; padding: 24px; }
+  .pa-loading__line { width: 40%; height: 24px; border-radius: 8px; }
+  .pa-loading__page { height: 60vh; border-radius: var(--radius-lg); }
+
+  .pa-pdf__text { display: inline; }
+
+  @media (max-width: 1240px) {
+    .pa-pdf__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .pa-pdf { width: 40px; padding: 0; }
+  }
+
+  /* Tablet: the page fills the width; the navigator is a drawer. */
+  @media (max-width: 1060px) {
+    .pa-col { padding: 20px 20px 96px; }
+    .pa-paper { padding: 4px 32px 4px 12px; }
+  }
+
+  /* Phones: one plain column, question numbers as headings, no page frame. */
+  @media (max-width: 720px) {
+    .pa-total__k { display: none; }
+    .pa-total { padding: 6px 12px; }
+    .pa-head .ws-back { width: 44px; padding: 0; justify-content: center; }
+    .pa-head .ws-back__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .pa-head .ws-head__title p { display: none; }
+    .pa-body { background: var(--card); }
+    .pa-col { padding: 16px 16px 80px; }
+    .pa-cover, .pa-end, .pa-done, .pa-banner { padding: 16px; border-radius: var(--radius-md); }
+    .pa-cover__list { font-size: 15px; line-height: 23px; }
+    .pa-banner p { flex: 1 1 100%; }
+    .pa-paper { padding: 0; border: 0; border-radius: 0; background: transparent; }
+    .pa-q { display: block; padding: 24px 0; }
+    .pa-q__num { display: block; margin-bottom: 12px; font-size: 18px; line-height: 26px; text-align: left; }
+    .pa-q__word { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+    .pa-q[data-single] .pa-q__num { margin-bottom: 4px; }
+    .pa-q__intro { padding-left: 0; font-size: 16px; line-height: 26px; }
+    .pa-part__head { grid-template-columns: 30px minmax(0, 1fr) auto; column-gap: 6px; }
+    .pa-q[data-single] .pa-part__head { grid-template-columns: 0 minmax(0, 1fr) auto; column-gap: 0; }
+    .pa-part__label, .pa-part__stem { font-size: 16px; line-height: 26px; }
+    .pa-part__marks { padding-left: 8px; line-height: 26px; }
+    .pa-part__body { padding-left: 0; }
+    .pa-part__note { text-align: left; }
+    .pa-field .lpa__input { flex: 1 1 160px; }
+  }
+
+  @media (max-width: 400px) {
+    .pa-fields[data-count="2"], .pa-fields[data-count="4"] { grid-template-columns: minmax(0, 1fr); }
+    .pa-head .ws-head__tag { display: none; }
+  }
+}

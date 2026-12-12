@@ -42,6 +42,10 @@
   .mqf-ground { stroke: currentColor; stroke-width: 1.2; stroke-dasharray: 4 3; }
   .mqf-head { fill: currentColor; }
   .mqf--sketch { max-width: 180px; margin: 0 auto; }
+  .mqf-series { font-style: italic; }
+  /* Labels that may sit on a line or the grid get a ring of the page colour behind them. */
+  .mqf-halo { paint-order: stroke; stroke: var(--mqf-halo, var(--card)); stroke-width: 3px; stroke-linejoin: round; }
+  .mqf-blank { fill: var(--card); stroke: currentColor; stroke-width: 1; stroke-dasharray: 3 2; }
 
   /* ---------- Topic learning blocks (Phase 1B.4): notes, questions, schemes, flashcards ---------- */
   .lc-blocks { display: flex; flex-direction: column; gap: 14px; min-width: 0; font-size: 16px; line-height: 26px; color: var(--text); overflow-wrap: break-word; }

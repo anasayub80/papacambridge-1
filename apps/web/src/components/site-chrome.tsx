@@ -5,12 +5,12 @@ import { isLearnerPath, isLearnerShellPath } from "@/lib/learner-paths";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-/** The paper reader (`…/past-papers/<item>`), the lesson-player prototype and the MCQ workspace are full-window
- *  workspaces with their own headers. */
+/** The paper reader (`…/past-papers/<item>`), answering a paper online (`…/<item>/answer`), the lesson-player
+ *  prototype and the MCQ workspace are full-window workspaces with their own headers. */
 export function isWorkspacePath(pathname: string | null): boolean {
   const path = pathname ?? "";
   return (
-    /^\/boards\/[^/]+\/[^/]+\/[^/]+\/past-papers\/[^/]+\/?$/.test(path) ||
+    /^\/boards\/[^/]+\/[^/]+\/[^/]+\/past-papers\/[^/]+(\/answer)?\/?$/.test(path) ||
     /^\/prototype\/course-player\/[^/]+\/?$/.test(path) ||
     /^\/mcq\/[^/]+\/[^/]+\/[^/]+\/solve\/?$/.test(path)
   );
