@@ -75,6 +75,23 @@ describe("past paper listing", () => {
     expect(within(docs).getByRole("link", { name: /Grade thresholds/ })).toHaveTextContent("All Mathematics papers");
   });
 
+  it("opens the question paper from anywhere on a row, with no extra Tab stop (owner, 12 Dec 2026)", () => {
+    renderListing("year=2025&session=mj&paper=4");
+    const rows = [...document.querySelectorAll<HTMLElement>("li.pp-row")];
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      const open = row.querySelector("a.pp-row__open");
+      const qp = within(row).getByRole("link", { name: /Question paper/ });
+      expect(open).toHaveAttribute("href", qp.getAttribute("href"));
+      // Keyboard and screen readers use the Question paper action, so the row link is pointer-only.
+      expect(open).toHaveAttribute("tabindex", "-1");
+      expect(open).toHaveAttribute("aria-hidden", "true");
+    }
+    // Opening from the row remembers the filtered listing, as the actions do.
+    fireEvent.click(rows[0]!.querySelector("a.pp-row__open")!);
+    expect(rememberedListing(LISTING)).toBe(`${LISTING}?year=2025&session=mj&paper=4`);
+  });
+
   it("remembers the filtered listing for the reader's Back control", () => {
     renderListing("year=2025&session=mj&paper=4");
     fireEvent.click(screen.getAllByRole("link", { name: /Question paper/ })[0]!);

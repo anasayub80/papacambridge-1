@@ -404,14 +404,19 @@
   .lfoot > svg { flex: none; margin-top: 2px; }
 
   /* ---------- Home ---------- */
+  /* Spacing (owner request, 12 Dec 2026): the first screen is the greeting and Continue studying
+     alone; a larger gap (--lhome-lead, scaled to the screen height, never a full-screen spacer)
+     separates it from the later sections, which share one gap (--lhome-gap). */
+  .lhome { --lhome-lead: clamp(64px, 10svh, 96px); --lhome-gap: 48px; }
   .lhome__head { margin-bottom: 28px; }
   /* Three sections at most (1B.11C): one column on narrow content (Continue, plan, subjects); from
-     880px of content a side column holds the plan. Empty sections render nothing. */
-  .lhome__grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "cont" "subj"; gap: 36px; align-items: start; }
+     880px of content Continue spans the width and the plan sits beside My subjects below it.
+     Empty sections render nothing. */
+  .lhome__grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "cont" "subj"; gap: var(--lhome-gap); align-items: start; }
   .lhome__grid[data-subjects] { grid-template-areas: "cont" "plan" "subj"; }
   .lhome__grid[data-subjects]:has(> .lhome__cont:empty) { grid-template-areas: "subj" "plan"; }
   .lhome__grid:not([data-subjects]):has(> .lhome__cont:empty) { grid-template-areas: "subj"; }
-  .lhome__cont { grid-area: cont; min-width: 0; }
+  .lhome__cont { grid-area: cont; min-width: 0; margin-bottom: calc(var(--lhome-lead) - var(--lhome-gap)); }
   .lhome__subj { grid-area: subj; min-width: 0; }
   .lhome__plan { grid-area: plan; min-width: 0; }
   .lhome__cont:empty { display: none; }
@@ -782,8 +787,8 @@
 
   /* ---------- Content-width layouts (container queries on the content area) ---------- */
   @container lc (min-width: 880px) {
-    .lhome__grid[data-subjects] { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); grid-template-rows: auto 1fr; grid-template-areas: "cont plan" "subj plan"; gap: 36px 48px; }
-    .lhome__grid[data-subjects]:has(> .lhome__cont:empty) { grid-template-rows: auto; grid-template-areas: "subj plan"; }
+    .lhome__grid[data-subjects] { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); grid-template-areas: "cont cont" "subj plan"; gap: var(--lhome-gap) 48px; }
+    .lhome__grid[data-subjects]:has(> .lhome__cont:empty) { grid-template-areas: "subj plan"; }
     .lsplit { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
     .lsplit--pro { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); }
     /* Subject page: a narrower Continue studying column that stays in view beside the topic list. */
@@ -928,6 +933,7 @@
     .lproto__toggle { justify-content: center; width: 40px; padding: 0; }
     .lproto__toggle > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .lhead { margin-bottom: 24px; }
+    .lhome { --lhome-lead: clamp(56px, 9svh, 80px); --lhome-gap: 40px; }
     .lhead__title { font-size: 26px; line-height: 34px; letter-spacing: -.4px; }
     .lhead__actions { width: 100%; }
     .lhead--inline .lhead__actions { width: auto; }

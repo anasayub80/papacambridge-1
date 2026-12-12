@@ -1,8 +1,44 @@
 import { PACK_ICONS } from "@/components/products/pack-icons";
 import { BRAND_MANIFEST } from "@papacambridge/theme";
-import type { StoreProduct } from "@/lib/commerce/store-product";
 
-export type CoverSource = Pick<StoreProduct, "type" | "typeTitle" | "boardCode" | "qualification" | "subject">;
+/** What a cover prints: a catalog pack (`StoreProduct`) has all of it; so do cart lines and saved packs. */
+export interface CoverSource {
+  /** The pack type ("topical-papers"): the cover colour and the category icon. */
+  readonly type: string;
+  readonly typeTitle: string;
+  readonly boardCode: string;
+  readonly qualification: { readonly name: string };
+  readonly subject: { readonly name: string; readonly code?: string };
+}
+
+const COVER_TYPES = Object.keys(PACK_ICONS);
+
+/**
+ * The cover of a cart line or a saved pack, from what the line keeps: its product's slug ends with
+ * the pack type and its context starts with the level ("IGCSE · Mathematics 0580"). Null when any of
+ * it is missing (a course, Pro, or an unknown line), so the line keeps its plain tile.
+ */
+export function lineCover(line: {
+  readonly id?: string;
+  readonly productId?: string;
+  readonly category: string;
+  readonly boardCode?: string;
+  readonly context?: string;
+  readonly subject?: string;
+  readonly code?: string;
+}): CoverSource | null {
+  const slug = line.productId ?? line.id?.split("~")[0] ?? "";
+  const type = COVER_TYPES.find((id) => slug.endsWith(`-${id}`));
+  const level = line.context?.split(" · ")[0];
+  if (!type || !level || !line.subject || !line.boardCode) return null;
+  return {
+    type,
+    typeTitle: line.category,
+    boardCode: line.boardCode,
+    qualification: { name: level },
+    subject: { name: line.subject, ...(line.code ? { code: line.code } : {}) },
+  };
+}
 
 /** The brand's pixel motif (Design Assets pack, `illustrations/brand-pixel-motif.svg`), drawn in the cover's ink. */
 function PixelMotif() {
@@ -30,6 +66,10 @@ function PixelMotif() {
  * Decorative (`aria-hidden`): the card or page names the product, and pages that need an image
  * description give it on their own element. `label` replaces the category line (the gallery's
  * "Paper 2" covers).
+ *
+ * Shown full size against the page (owner, 12 Dec 2026): no stage, box or border around it. Its
+ * styles and every place's size are in `app/covers.css`, loaded on every page; the type scales with
+ * the cover's width, so it stays sharp and readable however large it is drawn.
  */
 export function ProductCover({
   product,

@@ -6,10 +6,13 @@ import { CartDrawer } from "@/components/header/cart-drawer";
 import { PRODUCTS_PER_PAGE, StoreCatalog } from "@/components/store/catalog";
 import { AppProviders } from "@/components/providers";
 import { CART_STORAGE_KEY, parseCart, useCart } from "@/context/cart-provider";
-import { getProduct, getProducts, PRODUCT_TYPES, productBoards } from "@/data/products";
+import { FIXTURE_ONLY_PACKS } from "@/data/product-configuration-fixtures";
+import { getProduct, getProducts, PRODUCT_TYPES, productBoards, productConfiguration, toStoreProduct } from "@/data/products";
+import { isPurchasable } from "@/lib/commerce/configuration";
+import { configuredCartItem, simpleCartItem } from "@/lib/commerce/store-product";
 import { DEMO_OWNED_KEY } from "@/lib/demo-state";
 import { previewRedirect } from "@/lib/preview-redirects";
-import { closeSelect, openSelect, selectedOption } from "@/test/select-helpers";
+import { chooseOption, closeSelect, openSelect, selectedOption } from "@/test/select-helpers";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useEffect, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -30,8 +33,20 @@ vi.mock("next/navigation", () => ({
 }));
 
 const MATHS = "caie-igcse-mathematics-0580-topical-papers";
-/** No price, currency or Pro length may appear anywhere: none is decided. */
+const MATHS_PREDICTED = "caie-igcse-mathematics-0580-predicted-papers";
+const MATHS_NOTES = "caie-igcse-mathematics-0580-notes-and-books";
+/** No real price, currency or Pro length may appear anywhere: amounts are XTS test amounts. */
 const PRICE_LIKE = /[$£€₹]|\b(USD|GBP|EUR|PKR)\b|\/\s*(mo|month|year)\b|\b\d+\s*(day|week|month|year)s?\b/i;
+/** Real currencies only: pages with year ranges ("3 years") as options use this one. */
+const REAL_MONEY = /[$£€₹]|\b(USD|GBP|EUR|PKR)\b|\/\s*(mo|month|year)\b/i;
+
+/** The cart line for a pack's first orderable variation, or the pack itself when it has no options (fixtures). */
+function packLine(slug: string) {
+  const product = toStoreProduct(getProduct(slug)!);
+  if (product.purchase.kind === "simple") return simpleCartItem(product);
+  const config = productConfiguration(slug)!;
+  return configuredCartItem(product, config, config.variations.find(isPurchasable)!);
+}
 
 function renderWithProviders(ui: ReactNode) {
   return render(<AppProviders>{ui}</AppProviders>);
@@ -49,8 +64,8 @@ describe("product fixtures", () => {
     for (const p of products) {
       expect(p.slug).toBe(`${p.board}-${p.qualification.slug}-${p.subject.slug}-${p.type}`);
       expect([p.price, p.format, p.delivery]).toEqual([null, null, null]);
-      expect(p.subject.resources).toContain("study-packs");
-      expect(p.paperOptions.length === 0 || p.paperOptions.length > 1).toBe(true);
+      // Other boards' packs exist only as fixtures (PC_FIXTURES=1), to show their own options.
+      if (!FIXTURE_ONLY_PACKS.some((pack) => pack.board === p.board)) expect(p.subject.resources).toContain("study-packs");
     }
   });
 
@@ -58,7 +73,8 @@ describe("product fixtures", () => {
     const ib = getProducts().filter((p) => p.board === "ib");
     expect(ib.length).toBeGreaterThan(0);
     expect(new Set(ib.map((p) => p.type))).toEqual(new Set(["notes-and-books"]));
-    expect(productBoards()).toEqual(["caie", "ib"]);
+    // Fixture environment: one pack each for Edexcel, AQA and SQA shows their boards' terms.
+    expect(productBoards()).toEqual(["caie", "edexcel", "aqa", "ib", "sqa"]);
   });
 });
 
@@ -84,7 +100,13 @@ describe("product catalog", () => {
     const hrefs = cardHrefs();
     expect(hrefs.length).toBeGreaterThan(0);
     for (const href of hrefs) expect(href).toMatch(/^\/products\/caie-igcse-.+-topical-papers$/);
-    expect(screen.getAllByText("Price not set")).toHaveLength(hrefs.length);
+    // Every card has a price line: the confirmed starting price, or why it can't be bought yet.
+    const prices = Array.from(document.querySelectorAll(".sgrid .scard__price")).map((el) => el.textContent!);
+    expect(prices).toHaveLength(hrefs.length);
+    for (const price of prices) expect(price).toMatch(/^(From )?XTS \d+\.\d{2}$|^Not available yet$|^Price not available$/);
+    // Every sample pack has test options in the fixture environment (owner, 12 Dec 2026), and a
+    // topical pack's prices depend on its options.
+    expect(prices.every((price) => price.startsWith("From XTS "))).toBe(true);
     expect(document.body.textContent).not.toMatch(PRICE_LIKE);
   });
 
@@ -105,9 +127,9 @@ describe("product catalog", () => {
   });
 
   it("says when a board has no sample packs", () => {
-    renderCatalog("board=aqa");
-    expect(screen.getByText("No sample packs for AQA")).toBeInTheDocument();
-    expect(within(filters()).getByRole("radio", { name: /^AQA/ })).toBeChecked();
+    renderCatalog("board=ocr");
+    expect(screen.getByText("No sample packs for OCR")).toBeInTheDocument();
+    expect(within(filters()).getByRole("radio", { name: /^OCR/ })).toBeChecked();
   });
 
   it("writes changes to the URL, and a new board clears the level", async () => {
@@ -132,14 +154,20 @@ describe("product catalog", () => {
     await waitFor(() => expect(window.location.search).toBe(""));
   });
 
-  it("sorts by name, and offers no price sort while packs have no prices", () => {
+  it("sorts by name, and by price once packs have confirmed prices", () => {
     renderCatalog("board=ib&sort=name-desc");
     const titles = cardLinks().map((link) => link.textContent!);
     expect(titles.length).toBeGreaterThan(1);
     const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
     expect(titles).toEqual([...titles].sort((a, b) => collator.compare(b, a)));
     const listbox = openSelect(screen.getByRole("combobox", { name: "Sort by" }));
-    expect(within(listbox).getAllByRole("option").map((option) => option.textContent)).toEqual(["Recommended", "Name: A to Z", "Name: Z to A"]);
+    expect(within(listbox).getAllByRole("option").map((option) => option.textContent)).toEqual([
+      "Recommended",
+      "Name: A to Z",
+      "Name: Z to A",
+      "Price: low to high",
+      "Price: high to low",
+    ]);
     closeSelect(listbox);
   });
 
@@ -149,13 +177,14 @@ describe("product catalog", () => {
     expect(cardHrefs()).toHaveLength(PRODUCTS_PER_PAGE * 2);
   });
 
-  it("cards offer Choose options for packs with papers and Add to cart for the rest, never choosing for you", async () => {
+  it("cards offer Choose options for packs with options, Add to cart for the rest, never choosing for you", async () => {
     renderCatalog("code=0580");
     const topical = getProduct(MATHS)!;
     expect(screen.getByRole("link", { name: `Choose options for ${topical.title}` })).toHaveAttribute("href", `/products/${MATHS}#options`);
     const notes = getProducts().find((p) => p.subject.code === "0580" && p.type === "notes-and-books")!;
     fireEvent.click(screen.getByRole("button", { name: `Add to cart: ${notes.title}` }));
     await waitFor(() => expect(storedCart().map((line) => line.id)).toEqual([notes.slug]));
+    expect(storedCart()[0]).toMatchObject({ productId: notes.slug, price: { amount: 2600, currency: "XTS" } });
     expect(screen.getByRole("button", { name: `In cart: view your cart with ${notes.title}` })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: `Save ${notes.title}` }));
     expect(screen.getByRole("button", { name: `Save ${notes.title}` })).toHaveAttribute("aria-pressed", "true");
@@ -163,67 +192,189 @@ describe("product catalog", () => {
 });
 
 describe("product page", () => {
-  const page = (slug: string) => ProductPage({ params: Promise.resolve({ slug }) } as PageProps<"/products/[slug]">);
+  const page = (slug: string, edit?: string) =>
+    ProductPage({ params: Promise.resolve({ slug }), searchParams: Promise.resolve(edit ? { edit } : {}) } as PageProps<"/products/[slug]">);
   const product = () => getProduct(MATHS)!;
-  const options = () => within(screen.getByRole("group", { name: "Choose papers" })).getAllByRole("checkbox");
+  const group = (name: string) => screen.getByRole("group", { name });
+  const radio = (groupName: string, name: string | RegExp) => within(group(groupName)).getByRole("radio", { name });
+  const choose = (groupName: string, name: string | RegExp) => fireEvent.click(radio(groupName, name));
+  const amount = () => document.querySelector(".sbuy__amount")!.textContent;
 
-  it("shows no price, keeps what is not decided in one notice, and links the plans", async () => {
+  it("shows the confirmed starting price, the pack's own options and the plans link", async () => {
     renderWithProviders(await page(MATHS));
     expect(screen.getByRole("heading", { level: 1, name: "Mathematics 0580 Topical Past Papers" })).toBeInTheDocument();
     expect(screen.getByText("Sample product")).toBeInTheDocument();
-    expect(screen.getAllByText("Price not set").length).toBeGreaterThan(0);
-    expect(screen.getByText("Digital study pack. Price, file format and delivery are not decided yet.")).toBeInTheDocument();
+    // "From" only because the variations really differ in price; the lowest orderable one is 9.00.
+    expect(amount()).toBe("From XTS 9.00From 9.00 XTS, sample amount");
+    expect(screen.getByText("Choose years, paper and variant to see the exact price.")).toBeInTheDocument();
+    for (const name of ["Years", "Paper", "Variant"]) {
+      for (const box of within(group(name)).getAllByRole("radio")) expect(box).not.toBeChecked();
+    }
+    expect(productConfiguration(MATHS)!.delivery).toBeDefined();
+    expect(screen.getAllByText(productConfiguration(MATHS)!.delivery!).length).toBeGreaterThan(0);
     // Owner direction (Phase 1B.2): study packs, topical packs included, are sold separately.
     expect(screen.getByRole("link", { name: "Not included: compare the Student Plans" })).toHaveAttribute("href", "/pricing#compare");
-    expect(screen.queryByText(/^Not set$/)).toBeNull();
     expect(screen.getAllByText(/Demo checkout only: no payment is taken/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/synthetic test fixture/)).toBeInTheDocument();
     for (const link of screen.getAllByRole("link", { name: "Topical Past Papers" })) expect(link).toHaveAttribute("href", "/products?type=topical-papers");
-    expect(document.body.textContent).not.toMatch(PRICE_LIKE);
+    expect(document.body.textContent).not.toMatch(REAL_MONEY);
   });
 
-  it("starts with no papers chosen and adds only once one is", async () => {
+  it("adds only the exact variation once every option is chosen, and keeps each variation its own line", async () => {
     renderWithProviders(await page(MATHS));
-    expect(options()).toHaveLength(product().paperOptions.length);
-    for (const box of options()) expect(box).not.toBeChecked();
     fireEvent.click(screen.getByRole("button", { name: "Add to cart" }));
-    expect(screen.getByRole("alert")).toHaveTextContent("Choose at least one paper to add this pack.");
-    expect(options()[0]).toHaveFocus();
+    expect(screen.getByText("Choose years, paper, variant first.")).toBeInTheDocument();
+    expect(screen.getByText("Choose years.")).toBeInTheDocument();
+    expect(radio("Years", "3 years")).toHaveFocus();
     expect(storedCart()).toEqual([]);
 
-    fireEvent.click(options()[0]!);
-    fireEvent.click(options()[1]!);
+    choose("Years", "3 years");
+    choose("Paper", "Paper 2");
+    choose("Variant", "Variant 1");
+    expect(amount()).toBe("XTS 9.009.00 XTS, sample amount");
+    expect(within(screen.getByRole("region", { name: "Your selection" })).getByText("Latest 3 years")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Add to cart" }));
-    const labels = product().paperOptions.map((o) => o.label);
-    expect(storedCart()).toMatchObject([{ id: MATHS, href: `/products/${MATHS}`, boardCode: "CAIE", detail: labels.slice(0, 2).join(", ") }]);
+    expect(storedCart()).toEqual([
+      expect.objectContaining({
+        id: `${MATHS}~0580-top-y3-p2-v1`,
+        productId: MATHS,
+        variationId: "0580-top-y3-p2-v1",
+        configVersion: "fixture-2026-12-12",
+        selection: { years: ["y3"], paper: ["p2"], variant: ["v1"] },
+        detail: "Latest 3 years · Paper 2 · Variant 1",
+        price: { amount: 900, currency: "XTS" },
+        href: `/products/${MATHS}`,
+      }),
+    ]);
     expect(screen.getByRole("button", { name: "In your cart · View cart" })).toBeInTheDocument();
 
-    fireEvent.click(options()[2]!);
-    expect(screen.getByText(/Your changes aren’t in the cart yet/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Update cart" }));
-    expect(storedCart()).toHaveLength(1);
-    expect(storedCart()[0]!.detail).toBe(labels.slice(0, 3).join(", "));
+    // Another variant is another product variation: a second line, never a merge.
+    choose("Variant", "Variant 2");
+    fireEvent.click(screen.getByRole("button", { name: "Add to cart" }));
+    expect(storedCart().map((line) => line.variationId)).toEqual(["0580-top-y3-p2-v1", "0580-top-y3-p2-v2"]);
+    expect(screen.getByText(/In your cart: 2 versions of this pack\./)).toBeInTheDocument();
   });
 
-  it("shows the papers of a pack already in the cart", async () => {
-    const [first] = product().paperOptions;
-    window.sessionStorage.setItem(
-      CART_STORAGE_KEY,
-      JSON.stringify([{ id: MATHS, title: product().title, boardCode: "CAIE", category: "Topical Past Papers", options: [first!.value], detail: first!.label }]),
-    );
-    renderWithProviders(await page(MATHS));
-    await waitFor(() => expect(options()[0]).toBeChecked());
-    expect(screen.getByRole("button", { name: "In your cart · View cart" })).toBeInTheDocument();
+  it("rules out options the earlier choices don't offer, keeps compatible choices and says what was cleared", async () => {
+    renderWithProviders(await page(MATHS_PREDICTED));
+    choose("Exam session", "May/June 2027");
+    choose("Variant", "Variant 1");
+    choose("Package", /^Basic/);
+    expect(screen.getByText("Pre-order")).toBeInTheDocument();
+
+    choose("Exam session", "February/March 2027");
+    expect(screen.getByText("Variant 1 isn’t offered with February/March 2027, so Variant was cleared. Choose again.")).toBeInTheDocument();
+    expect(radio("Variant", "Variant 1")).not.toBeChecked();
+    expect(radio("Variant", "Variant 1")).toBeDisabled();
+    expect(radio("Variant", "Variant 2")).toBeEnabled();
+    expect(screen.getByText("Not offered with February/March 2027: Variant 1, Variant 3 and All variants.")).toBeInTheDocument();
+    expect(radio("Package", /^Basic/)).toBeChecked();
+    expect(storedCart()).toEqual([]);
   });
 
-  it("says when the pack is owned and offers no purchase", async () => {
-    window.sessionStorage.setItem(DEMO_OWNED_KEY, JSON.stringify([MATHS]));
-    renderWithProviders(await page(MATHS));
+  it("describes the chosen package as a version of this pack, never a Student Plan", async () => {
+    renderWithProviders(await page(MATHS_PREDICTED));
+    expect(screen.getByText("Versions of this pack only. They are not Student Plans.")).toBeInTheDocument();
+    choose("Exam session", "February/March 2027");
+    choose("Variant", "Variant 2");
+    choose("Package", /^Pro/);
+    const detail = screen.getByRole("region", { name: "Pro package" });
+    expect(within(detail).getByText("Worked answers to every question")).toBeInTheDocument();
+    expect(within(detail).getByText("For Mathematics 0580 Predicted Papers · Feb/Mar 2027 · Variant 2")).toBeInTheDocument();
+    expect(within(detail).getByText(/It is not a Student Plan/)).toBeInTheDocument();
+    expect(amount()).toBe("XTS 16.5016.50 XTS, sample amount");
+  });
+
+  it("never lets an unavailable, discontinued or unpriced variation be bought", async () => {
+    const view = renderWithProviders(await page(MATHS));
+    choose("Years", "10 years");
+    expect(radio("Paper", /^Paper 1/)).toBeDisabled();
+    expect(within(group("Paper")).getByText("No longer offered")).toBeInTheDocument();
+    choose("Paper", "All papers");
+    expect(radio("Variant", /^All variants/)).toBeDisabled();
+    expect(within(group("Variant")).getByText("Unavailable")).toBeInTheDocument();
+    view.unmount();
+
+    renderWithProviders(await page("caie-igcse-physics-0625-compiled-yearly"));
+    expect(amount()).toContain("Price not available");
+    choose("Years", "5 years");
+    // Long option names use the themed dropdown instead of tiles.
+    chooseOption(screen.getByRole("combobox", { name: "Paper" }), /^Paper 1/);
+    expect(amount()).toBe("Price not available");
+    expect(screen.getByText("This option has no confirmed price yet, so it can’t be bought.")).toBeInTheDocument();
+    const add = screen.getByRole("button", { name: "Add to cart" });
+    expect(add).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(add);
+    expect(screen.queryByRole("button", { name: /Buy now/ })).toBeNull();
+    expect(storedCart()).toEqual([]);
+  });
+
+  it("edits one cart line in place from the cart's Edit options", async () => {
+    const line = packLine(MATHS);
+    const notes = packLine(MATHS_NOTES);
+    window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify([line, notes]));
+    renderWithProviders(await page(MATHS, line.id));
+    expect(await screen.findByText("Editing a cart item.")).toBeInTheDocument();
+    const chosen = Object.values(line.selection ?? {}).flat();
+    expect(chosen.length).toBe(3);
+    await waitFor(() => expect(within(group("Variant")).getAllByRole("radio").filter((r) => (r as HTMLInputElement).checked)).toHaveLength(1));
+    const update = screen.getByRole("button", { name: "Update cart item" });
+    expect(update).toHaveAttribute("aria-disabled", "true");
+
+    choose("Variant", "Variant 3");
+    fireEvent.click(screen.getByRole("button", { name: "Update cart item" }));
+    expect(storedCart().map((item) => item.id)).toEqual([line.id.replace(/-v1$/, "-v3"), notes.id]);
+    expect(screen.getByText("Cart item updated. Your other cart items were not changed.")).toBeInTheDocument();
+  });
+
+  it("asks again for a pack saved before its options existed, and replaces that line once they are chosen", async () => {
+    const legacy = {
+      id: MATHS,
+      kind: "product" as const,
+      title: product().title,
+      boardCode: "CAIE",
+      category: "Topical Past Papers",
+      options: ["p1"],
+      optionsLabel: "Papers",
+      detail: "Paper 1",
+      href: `/products/${MATHS}`,
+    };
+    window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify([legacy]));
+    renderWithProviders(await page(MATHS, MATHS));
+    expect(await screen.findByText(/Was: Paper 1\./)).toBeInTheDocument();
+    for (const name of ["Years", "Paper", "Variant"]) {
+      for (const box of within(group(name)).getAllByRole("radio")) expect(box).not.toBeChecked();
+    }
+    choose("Years", "3 years");
+    choose("Paper", "Paper 1");
+    choose("Variant", "Variant 1");
+    fireEvent.click(screen.getByRole("button", { name: "Update cart item" }));
+    expect(storedCart()).toEqual([expect.objectContaining({ id: `${MATHS}~0580-top-y3-p1-v1`, variationId: "0580-top-y3-p1-v1" })]);
+  });
+
+  it("says what the demo account owns: a whole pack, an earlier version, or this exact option", async () => {
+    window.sessionStorage.setItem(DEMO_OWNED_KEY, JSON.stringify([MATHS_NOTES]));
+    let view = renderWithProviders(await page(MATHS_NOTES));
     expect(await screen.findByText("You already own this pack")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add to cart" })).toBeNull();
-    expect(screen.queryByRole("group", { name: "Choose papers" })).toBeNull();
+    view.unmount();
+
+    window.sessionStorage.setItem(DEMO_OWNED_KEY, JSON.stringify([MATHS]));
+    view = renderWithProviders(await page(MATHS));
+    expect(await screen.findByText(/You bought a version of this pack before its options were recorded/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add to cart" })).toBeInTheDocument();
+    view.unmount();
+
+    window.sessionStorage.setItem(DEMO_OWNED_KEY, JSON.stringify([`${MATHS}~0580-top-y3-p2-v1`]));
+    renderWithProviders(await page(MATHS));
+    choose("Years", "3 years");
+    choose("Paper", "Paper 2");
+    choose("Variant", "Variant 1");
+    expect(await screen.findByText("You already own this option")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add to cart" })).toBeNull();
   });
 
-  it("pairs packs for the same syllabus and adds nothing until asked", async () => {
+  it("pairs orderable packs for the same syllabus, configures each on its own and adds nothing until all are complete", async () => {
     renderWithProviders(await page(MATHS));
     const pairing = screen.getByRole("region", { name: "Complete your revision" });
     expect(within(pairing).getByRole("checkbox", { name: `Include this pack: ${product().title}` })).toBeChecked();
@@ -236,21 +387,81 @@ describe("product page", () => {
     expect(storedCart()).toEqual([]);
 
     const solved = getProduct("caie-igcse-mathematics-0580-solved-papers")!;
-    const notes = getProduct("caie-igcse-mathematics-0580-notes-and-books")!;
+    const notes = getProduct(MATHS_NOTES)!;
     fireEvent.click(within(pairing).getByRole("checkbox", { name: `Include this pack: ${product().title}` }));
     fireEvent.click(within(pairing).getByRole("checkbox", { name: `Add ${solved.title}` }));
     fireEvent.click(within(pairing).getByRole("checkbox", { name: `Add ${notes.title}` }));
     expect(within(pairing).getByText("2 packs selected")).toBeInTheDocument();
+    expect(within(pairing).getByText(/So far/)).toHaveTextContent("So far XTS 26.0026.00 XTS, sample amount · 1 pack still needs options");
     fireEvent.click(within(pairing).getByRole("button", { name: "Add 2 to cart" }));
-    expect(within(pairing).getByText("Choose papers for 1 pack before adding.")).toBeInTheDocument();
+    expect(within(pairing).getByText("Finish the options for 1 pack before adding. Nothing was added.")).toBeInTheDocument();
     expect(storedCart()).toEqual([]);
 
-    const solvedPapers = within(pairing).getByRole("group", { name: "Papers for Solved Past Papers" });
-    fireEvent.click(within(solvedPapers).getAllByRole("checkbox")[0]!);
+    const pick = (groupName: string, name: string | RegExp) =>
+      fireEvent.click(within(within(pairing).getByRole("group", { name: `Solved Past Papers: ${groupName}` })).getByRole("radio", { name }));
+    pick("Type", /^Yearly solved/);
+    pick("Years", "3 years");
+    pick("Paper", "Paper 1");
+    pick("Variant", "Variant 1");
+    pick("Package", /^Basic/);
+    expect(within(pairing).getByText(/^Total/)).toHaveTextContent("Total XTS 36.0036.00 XTS, sample amount");
     fireEvent.click(within(pairing).getByRole("button", { name: "Add 2 to cart" }));
-    expect(storedCart().map((line) => line.id).sort()).toEqual([notes.slug, solved.slug].sort());
-    expect(storedCart().find((line) => line.id === solved.slug)!.detail).toBe(solved.paperOptions[0]!.label);
+    expect(storedCart().map((line) => line.productId).sort()).toEqual([notes.slug, solved.slug].sort());
+    expect(storedCart().find((line) => line.productId === solved.slug)!.selection).toEqual({
+      type: ["yearly"],
+      years: ["y3"],
+      paper: ["p1"],
+      variant: ["v1"],
+      package: ["pkg-basic"],
+    });
     expect(within(pairing).getByText(/Added 2 packs to your cart\./)).toBeInTheDocument();
+  });
+
+  it("copies matching choices to a paired pack only when asked, and leaves the rest to the shopper", async () => {
+    renderWithProviders(await page(MATHS));
+    choose("Years", "3 years");
+    choose("Paper", "Paper 2");
+    choose("Variant", "Variant 1");
+    const pairing = screen.getByRole("region", { name: "Complete your revision" });
+    const solved = getProduct("caie-igcse-mathematics-0580-solved-papers")!;
+    fireEvent.click(within(pairing).getByRole("checkbox", { name: `Add ${solved.title}` }));
+    const years = within(pairing).getByRole("group", { name: "Solved Past Papers: Years" });
+    expect(within(years).getByRole("radio", { name: "3 years" })).not.toBeChecked();
+    fireEvent.click(within(pairing).getByRole("button", { name: "Use the same choices as this pack" }));
+    expect(within(years).getByRole("radio", { name: "3 years" })).toBeChecked();
+    expect(within(pairing).getByText("Used the same years, paper and variant. Still to choose: type and package.")).toBeInTheDocument();
+    expect(storedCart()).toEqual([]);
+  });
+
+  it("uses each board's own terms and options", async () => {
+    let view = renderWithProviders(await page("edexcel-gcse-mathematics-1ma1-predicted-papers"));
+    expect(screen.getByText("Exam series")).toBeInTheDocument();
+    expect(screen.getByText("May/June 2027")).toBeInTheDocument();
+    expect(group("Tier")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Variant" })).toBeNull();
+    view.unmount();
+
+    view = renderWithProviders(await page("sqa-national-5-mathematics-predicted-papers"));
+    expect(screen.getByText("Exam diet")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Variant" })).toBeNull();
+    view.unmount();
+
+    view = renderWithProviders(await page("edexcel-international-a-level-biology-ybi11-topical-papers"));
+    const units = group("Units");
+    expect(units).toHaveAccessibleDescription("Choose one or more units.");
+    fireEvent.click(within(units).getByRole("checkbox", { name: "Unit 1 · WBI11" }));
+    fireEvent.click(within(units).getByRole("checkbox", { name: "Unit 3 · WBI13" }));
+    choose("Years", "3 years");
+    expect(within(screen.getByRole("region", { name: "Your selection" })).getByText("Unit 1, Unit 3")).toBeInTheDocument();
+    view.unmount();
+
+    renderWithProviders(await page("caie-as-a-level-mathematics-9709-topical-papers"));
+    choose("Level", "AS Level");
+    const listbox = openSelect(screen.getByRole("combobox", { name: "Paper" }));
+    const disabled = (option: HTMLElement) => option.getAttribute("aria-disabled") === "true" || option.hasAttribute("data-disabled");
+    expect(disabled(within(listbox).getByRole("option", { name: /^Paper 3.*\(not offered\)$/ }))).toBe(true);
+    expect(disabled(within(listbox).getByRole("option", { name: /^Paper 1/ }))).toBe(false);
+    closeSelect(listbox);
   });
 
   it("lists related packs for the syllabus first and never repeats the pairing", async () => {
@@ -278,9 +489,7 @@ describe("cart", () => {
   function Seed({ count = 1 }: { count?: number }) {
     const { addItem } = useCart();
     useEffect(() => {
-      for (const product of getProducts().slice(0, count)) {
-        addItem({ id: product.slug, title: product.title, boardCode: product.boardCode, category: "Sample" });
-      }
+      for (const slug of [MATHS_PREDICTED, MATHS_NOTES].slice(0, count)) addItem(packLine(slug));
     }, [addItem, count]);
     return null;
   }
@@ -304,8 +513,8 @@ describe("cart", () => {
     expect(within(summary).getByRole("link", { name: "Proceed to checkout" })).toHaveAttribute("href", "/checkout");
     expect(document.body.textContent).not.toMatch(PRICE_LIKE);
 
-    const [first] = getProducts();
-    fireEvent.click(screen.getByRole("button", { name: `Remove ${first!.title} from cart` }));
+    const first = getProduct(MATHS_PREDICTED)!;
+    fireEvent.click(screen.getByRole("button", { name: `Remove ${first.title} from cart` }));
     await waitFor(() => expect(storedCart()).toHaveLength(1));
     fireEvent.click(screen.getByRole("button", { name: "Remove all" }));
     expect(await screen.findByText("Your cart is empty")).toBeInTheDocument();
@@ -319,9 +528,9 @@ describe("cart", () => {
         <CartPage />
       </>,
     );
-    const [first, second] = getProducts();
-    fireEvent.click(await screen.findByRole("button", { name: `Remove ${first!.title} from cart` }));
-    const next = screen.getByRole("button", { name: `Remove ${second!.title} from cart` });
+    const [first, second] = [getProduct(MATHS_PREDICTED)!, getProduct(MATHS_NOTES)!];
+    fireEvent.click(await screen.findByRole("button", { name: `Remove ${first.title} from cart` }));
+    const next = screen.getByRole("button", { name: `Remove ${second.title} from cart` });
     await waitFor(() => expect(next).toHaveFocus());
     fireEvent.click(next);
     await waitFor(() => expect(screen.getByRole("link", { name: "Browse study packs" })).toHaveFocus());
@@ -390,7 +599,7 @@ describe("placeholder URLs from before Phase 1A.4", () => {
     [["resources", "timetables"], "/boards/caie/timetables"],
     [["boards", "aqa", "syllabuses"], "/boards/aqa/syllabuses"],
     [["boards", "aqa", "notes"], "/boards/aqa/revision-notes"],
-    [["boards", "ocr", "past-papers"], "/boards/ocr"],
+    [["boards", "ocr", "past-papers"], "/boards/ocr/past-papers"],
     [["boards", "caie", "igcse", "mathematics-0580", "topical-papers"], "/boards/caie/igcse/mathematics-0580/topical-papers"],
     [["boards", "caie", "igcse", "mathematics-0580", "study-packs"], "/products?board=caie&q=0580"],
     [["support"], "/help"],

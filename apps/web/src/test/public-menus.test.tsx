@@ -29,13 +29,14 @@ function renderHeader(pathname: string) {
 const links = (menu: ReturnType<typeof navMenus>[number]) =>
   menu.groups.flatMap((group) => [...group.items, ...(group.more ? [group.more] : [])]);
 
-const NAV_LABELS = ["Past Papers", "Predicted Papers", "Courses", "Student Plans", "Other Resources"];
-const MENU_LABELS = ["Past Papers", "Predicted Papers", "Courses", "Other Resources"];
+// The owner shortened two header labels (12 Dec 2026): "Plans" (the Student Plans) and "Others".
+const NAV_LABELS = ["Past Papers", "Predicted Papers", "Courses", "Plans", "Others"];
+const MENU_LABELS = ["Past Papers", "Predicted Papers", "Courses", "Others"];
 
 describe("public menus (owner structure, 12 Dec 2026)", () => {
   it("has the owner's order: four menus and Student Plans as a plain link to the plans page", () => {
     expect(NAV_ORDER).toEqual(["papers", "predicted", "courses", "plans", "resources"]);
-    expect(STUDENT_PLANS_LINK).toEqual({ id: "plans", label: "Student Plans", href: "/pricing" });
+    expect(STUDENT_PLANS_LINK).toEqual({ id: "plans", label: "Plans", href: "/pricing" });
     const menus = navMenus("caie", "CAIE", "/boards/caie/igcse");
     expect(menus.map((menu) => menu.label)).toEqual(MENU_LABELS);
     const items = (id: string) => menus.find((menu) => menu.id === id)!.groups.flatMap((group) => group.items.map((item) => item.label));
@@ -119,7 +120,10 @@ describe("public menus (owner structure, 12 Dec 2026)", () => {
       "/boards/caie/igcse",
       "/boards/caie/igcse/physics-0625",
       "/boards/caie/igcse/physics-0625/past-papers/2025-mj-42",
+      "/boards/caie/past-papers",
+      "/boards/caie/igcse/past-papers",
       "/boards/caie/topical-papers",
+      "/boards/caie/igcse/topical-papers",
       "/boards/caie/igcse/physics-0625/topical-papers/motion",
       "/preview/yearly-solved-papers",
       "/preview/mock-papers",
@@ -131,6 +135,8 @@ describe("public menus (owner structure, 12 Dec 2026)", () => {
       "/boards/caie/syllabuses",
       "/boards/caie/timetables",
       "/boards/caie/resources",
+      "/boards/caie/igcse/revision-notes",
+      "/boards/caie/igcse/syllabuses",
       "/boards/caie/igcse/physics-0625/revision-notes",
       "/boards/caie/igcse/physics-0625/syllabus",
       "/mcq",
@@ -155,22 +161,22 @@ describe("public menus (owner structure, 12 Dec 2026)", () => {
     const items = [...primary.querySelectorAll(":scope > ul > li > :first-child")];
     expect(items.map((item) => item.textContent)).toEqual(NAV_LABELS);
     for (const label of MENU_LABELS) expect(within(primary).getByRole("button", { name: label })).toBeInTheDocument();
-    expect(within(primary).queryByRole("button", { name: /Exam Boards|Student Plans/ })).toBeNull();
+    expect(within(primary).queryByRole("button", { name: /Exam Boards|Plans/ })).toBeNull();
     expect(within(primary).queryByRole("link", { name: /PapaCambridge Pro/ })).toBeNull();
-    expect(within(primary).getByRole("button", { name: "Other Resources" })).toHaveAttribute("aria-current", "true");
+    expect(within(primary).getByRole("button", { name: "Others" })).toHaveAttribute("aria-current", "true");
     expect(within(primary).getByRole("button", { name: "Past Papers" })).not.toHaveAttribute("aria-current");
   });
 
   it("sends Student Plans straight to the plans page: no menu, no chevron, current on /pricing", () => {
     renderHeader("/pricing");
     const primary = screen.getByRole("navigation", { name: "Primary navigation" });
-    const plans = within(primary).getByRole("link", { name: "Student Plans" });
+    const plans = within(primary).getByRole("link", { name: "Plans" });
     expect(plans).toHaveAttribute("href", "/pricing");
     expect(plans).toHaveAttribute("aria-current", "page");
     expect(plans).not.toHaveAttribute("aria-expanded");
     expect(plans.querySelector("svg")).toBeNull();
     fireEvent.click(plans);
-    expect(screen.queryByRole("group", { name: "Student Plans" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Plans" })).toBeNull();
     // The header never shows plan prices: they live on the plans page.
     expect(document.querySelector("header")!.textContent).not.toMatch(/\$\d/);
   });
@@ -178,7 +184,7 @@ describe("public menus (owner structure, 12 Dec 2026)", () => {
   it("opens a full-width drawer right after its trigger, and Escape closes it and returns focus", () => {
     renderHeader("/");
     const primary = screen.getByRole("navigation", { name: "Primary navigation" });
-    const trigger = within(primary).getByRole("button", { name: "Other Resources" });
+    const trigger = within(primary).getByRole("button", { name: "Others" });
     trigger.focus();
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
@@ -187,7 +193,7 @@ describe("public menus (owner structure, 12 Dec 2026)", () => {
     expect(drawer).not.toHaveAttribute("inert");
     // Tab from the trigger reaches the drawer's links before the next header item.
     expect(trigger.nextElementSibling).toBe(drawer);
-    const panel = within(drawer).getByRole("group", { name: "Other Resources" });
+    const panel = within(drawer).getByRole("group", { name: "Others" });
     expect(within(panel).getByText("Study packs · bought separately")).toBeInTheDocument();
     expect(within(panel).getByRole("link", { name: /^Revision Notes/ })).toHaveAttribute("href", "/boards/caie/revision-notes");
     expect(within(panel).getByRole("link", { name: "All study packs" })).toHaveAttribute("href", "/products");
@@ -207,7 +213,7 @@ describe("public menus (owner structure, 12 Dec 2026)", () => {
     const papers = within(primary).getByRole("button", { name: "Past Papers" });
     fireEvent.click(papers);
     const panel = screen.getByRole("group", { name: "Past Papers" });
-    expect(within(panel).getByRole("link", { name: /^Yearly Past Papers/ })).toHaveAttribute("href", "/boards/caie");
+    expect(within(panel).getByRole("link", { name: /^Yearly Past Papers/ })).toHaveAttribute("href", "/boards/caie/past-papers");
     expect(within(panel).getByRole("link", { name: /^Topical Solved Past Papers/ })).toHaveAttribute("href", "/preview/topical-solved-papers");
     fireEvent.click(within(primary).getByRole("button", { name: "Courses" }));
     expect(document.querySelector("header")).toHaveClass("is-switching");
@@ -215,7 +221,7 @@ describe("public menus (owner structure, 12 Dec 2026)", () => {
     const courses = within(primary).getByRole("button", { name: "Courses" });
     expect(courses).toHaveAttribute("aria-expanded", "true");
     within(screen.getByRole("group", { name: "Courses" })).getByRole("link", { name: "All courses" }).focus();
-    act(() => within(primary).getByRole("link", { name: "Student Plans" }).focus());
+    act(() => within(primary).getByRole("link", { name: "Plans" }).focus());
     expect(courses).toHaveAttribute("aria-expanded", "false");
     expect(document.querySelector("header")).not.toHaveClass("is-switching");
   });
@@ -227,7 +233,7 @@ describe("public menus (owner structure, 12 Dec 2026)", () => {
     const nav = within(dialog).getByRole("navigation", { name: "Mobile primary navigation" });
     const rows = [...nav.children].filter((el) => el.matches("details, a")).map((el) => (el.matches("details") ? el.querySelector("summary")!.textContent : el.textContent));
     expect(rows).toEqual(NAV_LABELS);
-    expect(within(nav).getByRole("link", { name: "Student Plans" })).toHaveAttribute("href", "/pricing");
+    expect(within(nav).getByRole("link", { name: "Plans" })).toHaveAttribute("href", "/pricing");
     expect(within(dialog).getByRole("link", { name: /^Mocks \/ Practice Papers/ })).toHaveAttribute("href", "/preview/mock-papers");
     expect(within(dialog).getByRole("link", { name: /^Grade Thresholds/ })).toHaveAttribute("href", "/preview/grade-thresholds");
     expect(within(dialog).getByRole("link", { name: /^MCQ Practice/ })).toHaveAttribute("href", "/mcq");

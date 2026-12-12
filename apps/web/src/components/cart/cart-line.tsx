@@ -25,11 +25,12 @@ export interface CartLineProps {
 
 /**
  * One cart line, shared by the cart page, the drawer, the demo checkout and the demo confirmation:
- * artwork, kind, title, board context, chosen options, access and a sample amount. Actions only
- * where they make sense: Edit options for packs with options (Change session for Pro), quantity
+ * artwork, kind, title, board context, the chosen options group by group (a pack's variation
+ * summary), access and a sample amount. Actions only where they make sense: Edit options for packs
+ * with options, reopening the page with this line's choices (Change session for Pro), quantity
  * for printed copies only, Save for later for packs and courses, and Remove. A Pro line that can't
  * be ordered (saved with a duration, or its session is no longer on sale) says why, has no amount
- * and offers Choose session instead.
+ * and offers Choose session instead; so does a pack saved before its options changed (Edit options).
  */
 export function CartLine({ item, variant = "page", owned = false, onRemove, onSaveForLater, onQuantity, onNavigate, idScope }: CartLineProps) {
   const kind = itemKind(item);
@@ -57,7 +58,14 @@ export function CartLine({ item, variant = "page", owned = false, onRemove, onSa
         </p>
         {context ? <p className="cline__ctx">{context}</p> : null}
         <dl className="cline__facts">
-          {item.detail ? (
+          {item.summary?.length ? (
+            item.summary.map((line) => (
+              <div key={line.label}>
+                <dt>{line.label}</dt>
+                <dd>{line.value}</dd>
+              </div>
+            ))
+          ) : item.detail ? (
             <div>
               <dt>{item.optionsLabel ?? "Options"}</dt>
               <dd>{item.detail}</dd>
@@ -149,7 +157,7 @@ export function CartLine({ item, variant = "page", owned = false, onRemove, onSa
       {amount === null ? (
         <p className="cline__price cline__price--none">
           <span>No amount</span>
-          <small>Choose a session first</small>
+          <small>{kind === "pro" ? "Choose a session first" : reselect ? "Choose options first" : "Price not available"}</small>
         </p>
       ) : (
         <p className="cline__price">

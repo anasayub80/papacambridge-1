@@ -111,23 +111,8 @@
   .mlib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(264px, 100%), 1fr)); gap: 28px 20px; }
   .mlib-card { position: relative; display: flex; flex-direction: column; min-width: 0; }
   .mlib-cover { flex: none; }
-  /* Pack covers carry type only (no artwork), so they are shorter than course covers. */
-  .mlib-cover--pack { aspect-ratio: 2 / 1; }
+  /* Pack covers are the storefront's (`.mlib-pack`, sized in app/covers.css). */
   .mlib-card[data-off] .mlib-cover > * { opacity: .55; }
-  .mlib-cover__type {
-    position: absolute;
-    left: 20px;
-    bottom: 14px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--text-2);
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 600;
-  }
-  .mlib-cover__type svg { flex: none; color: var(--accent-text); }
-  .mlib-cover__sample { position: absolute; top: 14px; right: 14px; }
   .mlib-card__body { display: flex; flex: 1; flex-direction: column; gap: 4px; padding: 14px 4px 0; }
   .mlib-card__cat { color: var(--accent-text); font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: .02em; }
   .mlib-card__title { color: var(--text); font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -.2px; text-wrap: balance; transition: color .2s; }
@@ -185,7 +170,6 @@
     .mlib-row { grid-template-columns: auto minmax(0, 1fr); }
     .mlib-row:has(> .mlib-row__remove) { grid-template-columns: auto minmax(0, 1fr) auto; }
     .mlib-row__end { grid-column: 2; grid-row: 2; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 12px; }
-    .mlib-cover--pack { aspect-ratio: 5 / 2; }
     .mlib-sum__link { padding-block: 14px; }
   }
 

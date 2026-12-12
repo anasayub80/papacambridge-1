@@ -1,14 +1,15 @@
 "use client";
 
-import { CartArt } from "@/components/cart/cart-art";
+import { ProductCover } from "@/components/store/product-cover";
 import { useCart } from "@/context/cart-provider";
 import { itemKind } from "@/lib/cart-model";
 import { cartRecommendations } from "@/lib/commerce/recommend";
-import { needsOptions, optionsHref, productCartItem, type StoreProduct } from "@/lib/commerce/store-product";
+import { isOrderable, lineProductId, needsOptions, optionsHref, simpleCartItem, type StoreProduct } from "@/lib/commerce/store-product";
 import { routes } from "@/lib/routes";
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { purchasePriceText } from "./price";
 
 /** The drawer keeps checkout in front: two suggestions at most. */
 export const CART_SUGGESTION_LIMIT = 2;
@@ -16,8 +17,9 @@ export const CART_SUGGESTION_LIMIT = 2;
 /**
  * A small "Complete your revision" list under the cart drawer's checkout buttons: other packs for
  * the same syllabus as the packs in the cart (the shared recommendation utility), never ones in the
- * cart or already owned. Nothing is added until the customer chooses Add; a pack that needs papers
- * says Choose options, as the catalog cards do, and opens its page there. The catalog loads only
+ * cart or already owned, and only packs that can be ordered. Nothing is added until the customer
+ * chooses Add; a pack with options says Choose options, as the catalog cards do, and opens its page
+ * there (one option is never picked for the customer). The catalog loads only
  * when the drawer shows a pack, so it stays out of the site's main bundle. A pack added from here
  * stays listed as Added, so keyboard focus never drops.
  */
@@ -40,9 +42,9 @@ export function CartSuggestions({ owned, onNavigate }: { owned: readonly string[
 
   if (!hasPack || !catalog) return null;
 
-  const inCart = new Set(items.map((item) => item.id));
-  const seeds = items.map((item) => item.id).filter((id) => !addedHere.includes(id));
-  const picks = cartRecommendations(seeds, catalog, { exclude: owned, limit: CART_SUGGESTION_LIMIT });
+  const inCart = new Set(items.map((item) => lineProductId(item)));
+  const seeds = [...inCart].filter((id) => !addedHere.includes(id));
+  const picks = cartRecommendations(seeds, catalog, { exclude: owned, isAvailable: isOrderable, limit: CART_SUGGESTION_LIMIT });
   if (picks.length === 0) return null;
 
   return (
@@ -56,16 +58,7 @@ export function CartSuggestions({ owned, onNavigate }: { owned: readonly string[
           const added = addedHere.includes(product.slug) && inCart.has(product.slug);
           return (
             <li key={product.slug} className="csugg__row">
-              <CartArt
-                item={{
-                  kind: "product",
-                  title: product.title,
-                  subject: product.subject.name,
-                  category: product.typeTitle,
-                  ...(product.subject.code ? { code: product.subject.code } : {}),
-                }}
-                size="sm"
-              />
+              <ProductCover product={product} className="cart-cover cart-cover--sm" />
               <div className="csugg__main">
                 <p className="csugg__kind">{product.typeTitle}</p>
                 <p className="csugg__name">
@@ -74,7 +67,7 @@ export function CartSuggestions({ owned, onNavigate }: { owned: readonly string[
                   </Link>
                 </p>
                 <div className="csugg__foot">
-                  <span className="csugg__price">Price not set</span>
+                  <span className="csugg__price pc-tabular">{purchasePriceText(product.purchase)}</span>
                   {added ? (
                     <button type="button" className="btn btn--neutral btn--sm" aria-disabled="true" aria-label={`Added: ${product.title}`}>
                       <Check width={16} height={16} strokeWidth={2.2} aria-hidden="true" />
@@ -95,7 +88,7 @@ export function CartSuggestions({ owned, onNavigate }: { owned: readonly string[
                       className="btn btn--outline btn--sm"
                       aria-label={`Add to cart: ${product.title}`}
                       onClick={() => {
-                        addItem(productCartItem(product));
+                        addItem(simpleCartItem(product));
                         setAddedHere((list) => [...list, product.slug]);
                       }}
                     >

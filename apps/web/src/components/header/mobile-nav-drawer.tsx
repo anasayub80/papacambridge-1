@@ -1,6 +1,6 @@
 "use client";
 
-import { useBoard, useBoardHomeHref, useBoardPicker } from "@/context/board-provider";
+import { useBoard, useBoardPastPapersHref, useBoardPicker } from "@/context/board-provider";
 import { useCart } from "@/context/cart-provider";
 import { useTheme } from "@/context/theme-provider";
 import { BOARD_SLUGS, EXAM_BOARDS } from "@/data/boards";
@@ -27,7 +27,7 @@ export interface MobileNavDrawerProps {
  */
 export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavDrawerProps) {
   const { board, boardSlug, isBoardRoute } = useBoard();
-  const boardHomeHref = useBoardHomeHref();
+  const pastPapersHref = useBoardPastPapersHref();
   const { preference, setPreference } = useTheme();
   const { count, openCart } = useCart();
   const account = useDemoAccount();
@@ -43,7 +43,7 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
   });
 
   const close = () => onOpenChange(false);
-  const menus = navMenus(boardSlug, board.code, boardHomeHref);
+  const menus = navMenus(boardSlug, board.code, pastPapersHref);
 
   const plansCurrent = publicSection(pathname) === "plans";
 

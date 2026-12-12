@@ -2,14 +2,13 @@
 
 import { CourseCover, keepWordsWhole } from "@/components/courses/course-card";
 import { Meter } from "@/components/learner/parts";
-import { PACK_ICONS } from "@/components/products/pack-icons";
+import { ProductCover, type CoverSource } from "@/components/store/product-cover";
 import { getBoardBySlug, isBoardSlug } from "@/data/boards";
 import { getBoardTerms } from "@/data/curriculum";
 import { resolveSubject } from "@/data/learner";
 import { formatDay } from "@/lib/calendar-date";
 import { COURSE_STATE_LABELS, type CourseView, type ProductView } from "@/lib/library/sources";
 import { routes } from "@/lib/routes";
-import { Package } from "lucide-react";
 import Link from "next/link";
 import { AccessTag } from "./entry-row";
 
@@ -25,26 +24,22 @@ function metaLine(subjectKey: string, fallbackCode?: string | null): string {
 }
 
 /**
- * The pack cover: composed like the course covers (UI_GUIDELINES §5): the code and subject set in
- * type, and the pack type with its icon along the bottom. The design-asset pack has no study-pack
- * artwork, so nothing is drawn that isn't the product's own information. Decorative.
+ * The pack's own cover: the storefront's `ProductCover`, the same artwork as the catalog, at the
+ * card's full width (sizes in app/covers.css). A withdrawn pack whose subject is gone keeps its
+ * board, name and category. Decorative; the page and each card say the purchases are samples.
  */
 function PackCover({ view }: { view: ProductView }) {
-  const subject = resolveSubject(view.product.subjectKey);
-  const showCode = Boolean(subject && getBoardTerms(subject.board).codeTerm && subject.subject.code);
-  const Icon = (view.product.type && PACK_ICONS[view.product.type]) || Package;
-  const big = showCode ? subject!.subject.code! : (subject?.subject.name ?? view.product.title.split(" ")[0]);
-  return (
-    <div className="cc__cover mlib-cover mlib-cover--pack" aria-hidden="true">
-      <span className="cc__code">{big}</span>
-      {showCode ? <span className="cc__subject">{subject!.subject.name}</span> : subject ? <span className="cc__subject">{subject.boardCode}</span> : null}
-      <span className="mlib-cover__type">
-        <Icon width={18} height={18} strokeWidth={2} />
-        {view.product.category}
-      </span>
-      <span className="tag tag--amber mlib-cover__sample">Sample</span>
-    </div>
-  );
+  const { product } = view;
+  const subject = resolveSubject(product.subjectKey);
+  const [board] = product.subjectKey.split("/");
+  const cover: CoverSource = {
+    type: product.type ?? "",
+    typeTitle: product.category,
+    boardCode: subject?.boardCode ?? (isBoardSlug(board) ? getBoardBySlug(board).code : (board ?? "")),
+    qualification: { name: subject?.qualification.name ?? "" },
+    subject: { name: subject?.subject.name ?? product.title, ...(subject?.subject.code ? { code: subject.subject.code } : {}) },
+  };
+  return <ProductCover product={cover} className="mlib-pack" />;
 }
 
 /**

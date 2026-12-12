@@ -1,6 +1,8 @@
 "use client";
 
-import type { StoreProduct } from "@/lib/commerce/store-product";
+import type { OptionGroup, OptionValue } from "@/lib/commerce/configuration";
+import { choiceGroups } from "@/lib/commerce/selection";
+import type { ConfiguredProduct, StoreProduct } from "@/lib/commerce/store-product";
 import { ModalDialog, useRadioGroup } from "@papacambridge/ui";
 import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import { useState } from "react";
@@ -8,16 +10,44 @@ import { ProductCover } from "./product-cover";
 
 type View = "front" | "angle" | "papers";
 
-const VIEW_NAMES: Record<View, string> = { front: "Front cover", angle: "Cover and spine", papers: "Choose your papers" };
+/** The groups whose values are parts of the pack (papers, components, units), shown side by side. */
+const PART_ATTRIBUTES: readonly string[] = ["paper", "component", "unit", "module"];
+
+/** The parts drawn side by side: a view name ("Paper options") and one labelled cover per part. */
+export interface GalleryParts {
+  readonly name: string;
+  readonly items: readonly { readonly id: string; readonly label: string }[];
+}
 
 /**
- * The product page's gallery: the sample cover from the front, at an angle, and (for packs with
- * options) the papers on offer side by side. Thumbnails are a radiogroup (arrows move); the stage
- * opens a larger view with previous and next. Everything is sample artwork drawn from the pack's
- * own data; there are no preview pages yet, and the page says so.
+ * The configuration's parts when the pack has one; otherwise `sample` (the papers in the pack's
+ * sample contents, from the product page), so a pack without published options keeps this view.
  */
-export function ProductGallery({ product }: { product: StoreProduct }) {
-  const views: View[] = product.options.length > 0 ? ["front", "angle", "papers"] : ["front", "angle"];
+function partsOf(product: ConfiguredProduct, sample: GalleryParts | undefined): GalleryParts | null {
+  const config = product.configuration;
+  if (!config) return sample && sample.items.length > 1 ? { name: sample.name, items: sample.items.slice(0, 6) } : null;
+  const group: OptionGroup | undefined = choiceGroups(config).find((g) => PART_ATTRIBUTES.includes(g.attribute));
+  const values: OptionValue[] = group?.values.filter((value) => !value.covers?.length).slice(0, 6) ?? [];
+  return group && values.length > 1
+    ? { name: `${group.label} options`, items: values.map((value) => ({ id: value.id, label: value.short ?? value.label })) }
+    : null;
+}
+
+/**
+ * The product page's gallery: the sample cover from the front, at an angle, and (for packs whose
+ * configuration offers papers, components or units, or, with no configuration yet, whose sample
+ * contents list more than one paper) those parts side by side. Thumbnails are a
+ * radiogroup (arrows move); the stage opens a larger view with previous and next. Everything is
+ * sample artwork drawn from the pack's own data; there are no preview pages yet, and the page says so.
+ */
+export function ProductGallery({ product, sampleParts }: { product: ConfiguredProduct; sampleParts?: GalleryParts }) {
+  const parts = partsOf(product, sampleParts);
+  const views: View[] = parts ? ["front", "angle", "papers"] : ["front", "angle"];
+  const VIEW_NAMES: Record<View, string> = {
+    front: "Front cover",
+    angle: "Cover and spine",
+    papers: parts?.name ?? "",
+  };
   const [view, setView] = useState<View>("front");
   const [open, setOpen] = useState(false);
   const radio = useRadioGroup<View>({ values: views, value: view, onChange: setView });
@@ -29,17 +59,16 @@ export function ProductGallery({ product }: { product: StoreProduct }) {
     <div className="sgal">
       <div className="sgal__stage">
         <button type="button" className="sgal__zoom" onClick={() => setOpen(true)} aria-label={`Enlarge image: ${alt(view)}`}>
-          <GalleryView product={product} view={view} />
+          <GalleryView product={product} view={view} parts={parts?.items ?? []} />
           <span className="sgal__expand" aria-hidden="true">
             <Expand width={18} height={18} strokeWidth={2} />
           </span>
         </button>
-        <span className="sgal__tag">Sample artwork</span>
       </div>
       <div role="radiogroup" aria-label="Product images" className="sgal__thumbs">
         {views.map((v) => (
           <button key={v} type="button" {...radio(v)} onClick={() => setView(v)} className="sgal__thumb" aria-label={VIEW_NAMES[v]}>
-            <GalleryView product={product} view={v} thumb />
+            <GalleryView product={product} view={v} parts={parts?.items ?? []} thumb />
           </button>
         ))}
       </div>
@@ -48,7 +77,7 @@ export function ProductGallery({ product }: { product: StoreProduct }) {
       <ModalDialog open={open} onOpenChange={setOpen} title={product.title} description={`${VIEW_NAMES[view]} · ${index + 1} of ${views.length} · sample artwork`}>
         <div className="sgal__big">
           <div className="sgal__big-stage" role="img" aria-label={alt(view)}>
-            <GalleryView product={product} view={view} />
+            <GalleryView product={product} view={view} parts={parts?.items ?? []} />
           </div>
           <div className="sgal__big-nav">
             <button type="button" className="icon-btn" onClick={() => step(-1)} aria-label="Previous image">
@@ -67,7 +96,17 @@ export function ProductGallery({ product }: { product: StoreProduct }) {
   );
 }
 
-function GalleryView({ product, view, thumb = false }: { product: StoreProduct; view: View; thumb?: boolean }) {
+function GalleryView({
+  product,
+  view,
+  parts,
+  thumb = false,
+}: {
+  product: StoreProduct;
+  view: View;
+  parts: GalleryParts["items"];
+  thumb?: boolean;
+}) {
   if (view === "angle") {
     return (
       <span className={`sgv sgv--angle${thumb ? " sgv--thumb" : ""}`} aria-hidden="true">
@@ -79,11 +118,10 @@ function GalleryView({ product, view, thumb = false }: { product: StoreProduct; 
     );
   }
   if (view === "papers") {
-    const shown = product.options.slice(0, 6);
     return (
-      <span className={`sgv sgv--papers${thumb ? " sgv--thumb" : ""}`} data-n={shown.length} aria-hidden="true">
-        {shown.map((option) => (
-          <ProductCover key={option.value} product={product} label={option.label} />
+      <span className={`sgv sgv--papers${thumb ? " sgv--thumb" : ""}`} data-n={parts.length} aria-hidden="true">
+        {parts.map((part) => (
+          <ProductCover key={part.id} product={product} label={part.label} />
         ))}
       </span>
     );

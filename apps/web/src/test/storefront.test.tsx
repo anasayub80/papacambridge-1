@@ -3,7 +3,8 @@ import { AppProviders } from "@/components/providers";
 import { CART_SUGGESTION_LIMIT } from "@/components/store/cart-suggestions";
 import { ProductCover } from "@/components/store/product-cover";
 import { CART_STORAGE_KEY, parseCart, useCart } from "@/context/cart-provider";
-import { getStoreProducts, PRODUCT_TYPES } from "@/data/products";
+import { getStoreProducts, PRODUCT_TYPES, productBoards, productConfiguration } from "@/data/products";
+import { isPurchasable } from "@/lib/commerce/configuration";
 import {
   catalogFacets,
   catalogParams,
@@ -22,7 +23,7 @@ import {
   recommendationPool,
   sameSyllabus,
 } from "@/lib/commerce/recommend";
-import { isConfigured, needsOptions, optionsDetail, productCartItem, validChoice, type StoreProduct } from "@/lib/commerce/store-product";
+import { configuredCartItem, isOrderable, needsOptions, simpleCartItem, type StoreProduct } from "@/lib/commerce/store-product";
 import { DEMO_OWNED_KEY } from "@/lib/demo-state";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useEffect } from "react";
@@ -42,6 +43,11 @@ const MATHS_TOPICAL = bySlug("caie-igcse-mathematics-0580-topical-papers");
 const MATHS_NOTES = bySlug("caie-igcse-mathematics-0580-notes-and-books");
 const IB_NOTES = catalog.find((product) => product.board === "ib")!;
 const params = (search: string) => new URLSearchParams(search);
+/** The cart line for a pack's first orderable variation (fixture data). */
+const configuredLine = (product: StoreProduct) => {
+  const config = productConfiguration(product.slug)!;
+  return configuredCartItem(product, config, config.variations.find(isPurchasable)!);
+};
 
 describe("recommendations", () => {
   it("pair other categories for the same syllabus, in the editorial order, and never the product itself", () => {
@@ -121,9 +127,12 @@ describe("catalog query", () => {
       q: "maths",
       sort: "name-desc",
     });
-    expect(readCatalogQuery(params("type=bundle&board=nowhere&qualification=igcse&subject=alchemy&code=9999&sort=price-asc"), catalog)).toEqual({
+    expect(readCatalogQuery(params("type=bundle&board=nowhere&qualification=igcse&subject=alchemy&code=9999&sort=cheapest"), catalog)).toEqual({
       sort: "recommended",
     });
+    // Price sorts exist once a pack has a confirmed price (the fixtures have some).
+    expect(readCatalogQuery(params("sort=price-asc"), catalog)).toEqual({ sort: "price-asc" });
+    expect(readCatalogQuery(params("sort=price-asc"), catalog.map((p) => ({ ...p, price: null })))).toEqual({ sort: "recommended" });
     // A level without a board, or a level the board doesn't have, is dropped.
     expect(readCatalogQuery(params("qualification=igcse"), catalog)).toEqual({ sort: "recommended" });
     expect(readCatalogQuery(params("board=ib&qualification=igcse"), catalog)).toEqual({ board: "ib", sort: "recommended" });
@@ -166,14 +175,16 @@ describe("catalog query", () => {
     expect(facets.types.find((t) => t.value === "notes-and-books")!.count).toBe(
       catalog.filter((p) => p.board === "caie" && p.type === "notes-and-books").length,
     );
-    expect(facets.boards.map((b) => b.value)).toEqual(["caie", "ib"]);
+    // The fixture environment adds one pack each for Edexcel, AQA and SQA (other boards' options).
+    expect(facets.boards.map((b) => b.value)).toEqual(productBoards());
     expect(facets.boards.find((b) => b.value === "ib")!.count).toBe(0);
     expect(facets.qualifications.reduce((sum, q) => sum + q.count, 0)).toBe(filterCatalog(catalog, { type: "solved-papers", board: "caie", sort: "recommended" }).length);
     expect(catalogFacets(catalog, { sort: "recommended" }).qualifications).toEqual([]);
   });
 
   it("sorts by name both ways and by price only once prices exist, unpriced last", () => {
-    expect(catalogSorts(catalog).map((s) => s.value)).toEqual(["recommended", "name-asc", "name-desc"]);
+    expect(catalogSorts(catalog.map((p) => ({ ...p, price: null }))).map((s) => s.value)).toEqual(["recommended", "name-asc", "name-desc"]);
+    expect(catalogSorts(catalog).map((s) => s.value)).toEqual(["recommended", "name-asc", "name-desc", "price-asc", "price-desc"]);
     const items = [
       { title: "Beta", price: null },
       { title: "alpha", price: 1200 },
@@ -190,23 +201,39 @@ describe("catalog query", () => {
 });
 
 describe("store products", () => {
-  it("never carry a price, and need options exactly when the pack has papers", () => {
+  it("carry a price only from a confirmed variation, and need options exactly when there is a choice", () => {
     for (const product of catalog) {
-      expect(product.price).toBeNull();
-      expect(needsOptions(product)).toBe(product.options.length > 0);
+      const config = productConfiguration(product.slug);
+      if (!config) {
+        expect(product.purchase, product.slug).toEqual({ kind: "unavailable", price: { kind: "none" }, reason: "no-configuration" });
+        expect(product.price, product.slug).toBeNull();
+        expect(isOrderable(product), product.slug).toBe(false);
+        continue;
+      }
+      const prices = config.variations.filter(isPurchasable).map((v) => v.price!.amount);
+      expect(product.price, product.slug).toBe(prices.length ? Math.min(...prices) : null);
     }
+    expect(needsOptions(MATHS_TOPICAL)).toBe(true);
+    expect(MATHS_TOPICAL.purchase.price.kind).toBe("from");
     expect(needsOptions(MATHS_NOTES)).toBe(false);
+    expect(MATHS_NOTES.purchase).toMatchObject({ kind: "simple", price: { kind: "exact", money: { amount: 2600, currency: "XTS" } } });
+    // No confirmed price anywhere: listed, but it can't be bought or recommended for buying.
+    const unpriced = bySlug("caie-igcse-physics-0625-compiled-yearly");
+    expect(unpriced.purchase).toEqual({ kind: "unavailable", price: { kind: "none" }, reason: "no-price" });
+    expect(needsOptions(unpriced)).toBe(false);
+    expect(isOrderable(unpriced)).toBe(false);
   });
 
-  it("keep only real options and refuse a pack with papers but none chosen", () => {
-    const [a, b] = MATHS_TOPICAL.options;
-    expect(validChoice(MATHS_TOPICAL, ["nope", b!.value, a!.value, a!.value])).toEqual([a!.value, b!.value]);
-    expect(isConfigured(MATHS_TOPICAL, [])).toBe(false);
-    expect(isConfigured(MATHS_NOTES, [])).toBe(true);
-    expect(() => productCartItem(MATHS_TOPICAL, [])).toThrow();
-    expect(optionsDetail(MATHS_TOPICAL, MATHS_TOPICAL.options.map((o) => o.value))).toBe(`All ${MATHS_TOPICAL.options.length} papers`);
-    expect(productCartItem(MATHS_TOPICAL, [b!.value])).toMatchObject({ id: MATHS_TOPICAL.slug, kind: "product", detail: b!.label, options: [b!.value] });
-    expect(productCartItem(MATHS_NOTES)).not.toHaveProperty("options");
+  it("make cart lines only for a whole, purchasable variation", () => {
+    const line = configuredLine(MATHS_TOPICAL);
+    expect(line).toMatchObject({ kind: "product", productId: MATHS_TOPICAL.slug, configVersion: "fixture-2026-12-12", price: { currency: "XTS" } });
+    expect(line.id).toBe(`${MATHS_TOPICAL.slug}~${line.variationId}`);
+    expect(line.summary?.map((l) => l.label)).toEqual(["Years", "Paper", "Variant"]);
+    expect(() => simpleCartItem(MATHS_TOPICAL)).toThrow();
+    const config = productConfiguration(MATHS_TOPICAL.slug)!;
+    const discontinued = config.variations.find((v) => v.availability === "discontinued")!;
+    expect(() => configuredCartItem(MATHS_TOPICAL, config, discontinued)).toThrow();
+    expect(simpleCartItem(MATHS_NOTES)).toMatchObject({ id: MATHS_NOTES.slug, productId: MATHS_NOTES.slug, price: { amount: 2600, currency: "XTS" } });
   });
 
   it("covers differ by category, name the syllabus and are hidden from assistive tech", () => {
@@ -232,7 +259,7 @@ describe("cart drawer suggestions", () => {
   function Seed({ products }: { products: StoreProduct[] }) {
     const { addItem } = useCart();
     useEffect(() => {
-      for (const product of products) addItem(productCartItem(product, product.options.slice(0, 1).map((o) => o.value)));
+      for (const product of products) addItem(configuredLine(product));
     }, [addItem, products]);
     return null;
   }
@@ -259,7 +286,7 @@ describe("cart drawer suggestions", () => {
     const add = within(section).getByRole("button", { name: `Add to cart: ${MATHS_NOTES.title}` });
     add.focus();
     fireEvent.click(add);
-    await waitFor(() => expect(stored().map((line) => line.id)).toEqual([MATHS_TOPICAL.slug, MATHS_NOTES.slug]));
+    await waitFor(() => expect(stored().map((line) => line.id)).toEqual([configuredLine(MATHS_TOPICAL).id, MATHS_NOTES.slug]));
     const added = within(section).getByRole("button", { name: `Added: ${MATHS_NOTES.title}` });
     expect(added).toHaveAttribute("aria-disabled", "true");
     expect(added).toHaveFocus();

@@ -1,118 +1,117 @@
-import { PrototypeNote } from "@/components/discovery/page-intro";
+import { FeatureShowcase } from "@/components/pricing/feature-showcase";
+import { FreeResourcesCard } from "@/components/pricing/free-resources-card";
+import { PlanBenefits } from "@/components/pricing/plan-benefits";
 import { PlanCards } from "@/components/pricing/plan-cards";
 import { PlanCompare } from "@/components/pricing/plan-compare";
-import { PlanHighlights } from "@/components/pricing/plan-highlights";
+import { PricingFaq } from "@/components/pricing/pricing-faq";
 import {
-  PRICING_OPEN_QUESTIONS,
+  listNames,
+  planHref,
+  PRICING_COVERAGE,
   PRICING_TIERS,
   priceLabel,
-  pricingCurrency,
   sharedAccessDay,
+  startingPrice,
 } from "@/data/pricing";
-import { CalendarCheck, CircleHelp } from "lucide-react";
+import { ArrowRight, ChevronRight, ClipboardList, FileStack, NotebookText, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import "./pricing.css";
 
-/** "Basic, Pro and Premium", or the given parts joined the same way. */
-function list(parts: readonly string[]): string {
-  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : (parts[0] ?? "");
-}
-
 const ACCESS_DAY = sharedAccessDay();
+const FROM = startingPrice();
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: `${list(PRICING_TIERS.map((tier) => `${tier.name} ${priceLabel(tier.price)}`))}, each a one-time payment. Every plan includes all 7 subjects${
+  description: `${listNames(PRICING_TIERS.map((tier) => `${tier.name} ${priceLabel(tier.price)}`))}, each a one-time payment. Every plan includes all 7 subjects${
     ACCESS_DAY ? `, with full access until ${ACCESS_DAY}` : ""
   }.`,
 };
 
+/** One icon per plan in the closing list, for what that plan adds. */
+const PLAN_ICONS: readonly LucideIcon[] = [NotebookText, FileStack, ClipboardList];
+
 /*
- * The pricing page (owner, 12 Dec 2026): the reference pricing page's layout (centred headline, plans
- * bar, plan cards, benefit tabs, comparison table) with PapaCambridge's tokens. UI only: nothing can
- * be bought, and the existing /pro page, cart and checkout are unchanged. Every fact comes from
- * `data/pricing.ts`.
+ * The pricing page (owner brief, 12 Dec 2026), adapted from the reference pricing page in its order:
+ * centred headline and starting price, the featured introductory card (here: free resources, not a
+ * trial), the plans bar and cards, the feature showcase, the plan benefits, the comparison table, the
+ * questions band and the closing call to action. Every commercial fact comes from `data/pricing.ts`.
+ * UI only: nothing can be bought, and `/pro`, the cart and checkout are unchanged.
  */
 export default function PricingPage() {
-  const currency = pricingCurrency();
   return (
     <div className="prc">
       <section className="prc-hero" aria-labelledby="prc-heading">
         <div className="wrap">
-          <p className="eyebrow prc-hero__eyebrow">Pricing</p>
           <h1 id="prc-heading" className="prc-hero__title">
-            Every subject, <span className="prc-accent">one plan</span>
+            Get more out of <span className="prc-accent">every subject</span>
           </h1>
           <p className="prc-hero__sub">
-            {list(PRICING_TIERS.map((tier) => tier.name))} each include all 7 subjects
-            {ACCESS_DAY ? (
-              <>
-                , with full access until <span className="prc-nowrap">{ACCESS_DAY}</span>
-              </>
-            ) : null}
-            . Choose how much past-paper practice you want with them.
+            {FROM ? `Starting at ${FROM}. ` : null}
+            {PRICING_COVERAGE}.
           </p>
+          <FreeResourcesCard />
 
           <section className="prc-hero__plans" id="plans" aria-labelledby="prc-plans-heading">
             <h2 id="prc-plans-heading" className="sr-only">
-              Plans
+              Student Plans
             </h2>
-            <div className="prc-plans__bar">
-              <p className="prc-plans__note">
-                <span className="prc-live" aria-hidden="true" />
-                All 7 subjects included in every plan
-              </p>
-              {ACCESS_DAY ? (
-                <p className="prc-plans__note">
-                  <CalendarCheck width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
-                  Full access until {ACCESS_DAY}
-                </p>
-              ) : null}
-              {currency ? <p className="prc-plans__note prc-plans__region">Prices in {currency}</p> : null}
-            </div>
             <PlanCards />
-            <p className="prc-plans__foot">Nothing can be bought on this page yet. Taxes and checkout are not decided.</p>
           </section>
         </div>
       </section>
 
       <div className="wrap">
-        <section className="prc-sec" aria-labelledby="prc-adds-heading">
-          <h2 id="prc-adds-heading" className="prc-sec__title">
-            What each plan <span className="prc-accent">adds</span>
-          </h2>
-          <p className="prc-sec__sub">Each plan includes everything in the one before it.</p>
-          <PlanHighlights />
-        </section>
+        <FeatureShowcase />
+        <PlanBenefits />
 
-        <section className="prc-sec" id="compare" aria-labelledby="prc-compare-heading">
+        <section className="prc-compare" id="compare" aria-labelledby="prc-compare-heading">
           <h2 id="prc-compare-heading" className="prc-sec__title">
             Compare every plan
           </h2>
           <PlanCompare />
         </section>
-
-        <section className="prc-sec prc-open" aria-labelledby="prc-open-heading">
-          <h2 id="prc-open-heading" className="prc-open__title">
-            Not decided yet
-          </h2>
-          <ul>
-            {PRICING_OPEN_QUESTIONS.map((line) => (
-              <li key={line}>
-                <CircleHelp width={20} height={20} strokeWidth={1.8} aria-hidden="true" />
-                <span>{line}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
       </div>
 
-      <div className="wrap prc-foot">
-        <PrototypeNote>
-          Prototype: prices, the access date and what each plan includes are final; plan descriptions are drafts, and
-          no plan can be bought yet. Today&rsquo;s Pro pass and its rules are unchanged.
-        </PrototypeNote>
-      </div>
+      <PricingFaq />
+
+      <section className="band prc-cta" aria-labelledby="prc-cta-heading">
+        <div className="wrap">
+          <div className="runs__grid reveal">
+            <div className="runs__copy">
+              <h2 id="prc-cta-heading">Choose your Student Plan.</h2>
+              <p>Find the right preparation package for your upcoming examinations.</p>
+              <div className="ph__ctas">
+                <a className="btn btn--primary" href="#plans">
+                  See the plans
+                  <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                </a>
+                <a className="btn btn--outline" href="#compare">
+                  Compare every plan
+                </a>
+              </div>
+            </div>
+            <ul className="runs__list" aria-label="Student Plans">
+              {PRICING_TIERS.map((tier, index) => {
+                const Icon = PLAN_ICONS[index] ?? NotebookText;
+                return (
+                  <li key={tier.id}>
+                    <a className="runs__row" href={planHref(tier.id).replace(/^[^#]*/, "")}>
+                      <Icon className="runs__ic" width={22} height={22} strokeWidth={1.8} aria-hidden="true" />
+                      <span className="runs__txt">
+                        <b>
+                          {tier.name} <span className="prc-cta__price">{priceLabel(tier.price)}</span>
+                        </b>
+                        <small>{tier.description}</small>
+                      </span>
+                      <ChevronRight className="runs__go" width={20} height={20} strokeWidth={2} aria-hidden="true" />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

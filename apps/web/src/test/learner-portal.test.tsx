@@ -597,7 +597,10 @@ describe("learner Home", () => {
     mcq.unmount();
 
     renderPortal(<ResourcesHub />, "/learn/resources");
-    expect(await screen.findByRole("link", { name: /Revision notes/ })).toHaveAttribute("href", "/boards/caie/revision-notes");
+    // Free resources open the student's own level, as Past papers does.
+    expect(await screen.findByRole("link", { name: /Revision notes/ })).toHaveAttribute("href", "/boards/caie/igcse/revision-notes");
+    expect(screen.getByRole("link", { name: /Topical past papers/ })).toHaveAttribute("href", "/boards/caie/igcse/topical-papers");
+    expect(screen.getByRole("link", { name: /Syllabuses/ })).toHaveAttribute("href", "/boards/caie/igcse/syllabuses");
     expect(screen.getByRole("link", { name: /What you bought/ })).toHaveAttribute("href", "/learn/library?section=products");
     expect(document.body.textContent).not.toMatch(MONEY);
   });
@@ -681,5 +684,22 @@ describe("learner portal hygiene", () => {
       "app/learn/learn.css",
     ].map(read);
     for (const source of sources) expect(source).not.toMatch(/tickring|vonka|papafy|save my exams/i);
+  });
+
+  it("keeps Home's first screen to the greeting and Continue studying (spacing only, 12 Dec 2026)", () => {
+    const css = read("app/learn/learn.css");
+    // Wide content: Continue studying has the top row to itself; the plan sits beside My subjects below it.
+    expect(css).toContain('grid-template-areas: "cont cont" "subj plan";');
+    expect(css).not.toContain('"cont plan"');
+    // A larger gap after Continue studying than between the later sections, scaled to the screen
+    // height but capped (no full-screen spacer), and only when Continue studying is shown.
+    const spacing = Array.from(css.matchAll(/--lhome-lead: clamp\((\d+)px, \d+svh, (\d+)px\); --lhome-gap: (\d+)px;/g));
+    expect(spacing).toHaveLength(2); // wide screens and phones
+    for (const [, min, max, gap] of spacing) {
+      expect(Number(min)).toBeGreaterThan(Number(gap));
+      expect(Number(max)).toBeLessThanOrEqual(120);
+    }
+    expect(css).toContain(".lhome__cont { grid-area: cont; min-width: 0; margin-bottom: calc(var(--lhome-lead) - var(--lhome-gap)); }");
+    expect(css).toContain(".lhome__cont:empty { display: none; }");
   });
 });

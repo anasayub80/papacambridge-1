@@ -1,0 +1,53 @@
+/* ==========================================================================
+   Study-pack covers (`ProductCover`, `.pcov`; storefront 12 Dec 2026). The owner asked on 12 Dec
+   2026 for the covers full size against the page: no stage, box, border, radius or shadow around a
+   cover in either theme, only the book itself. The design below is unchanged; its type is set in
+   cqi (the cover's own width), so a cover stays sharp and readable at any size.
+   Loaded on every page (the cart drawer shows covers), into the `components` layer.
+   Where covers appear: catalog, category and related cards (`.scard`, full card width), the product
+   gallery, its lightbox and "Complete your revision" (`.sgal`, `.sgv`, `.spair`) are sized in
+   app/products/store.css; cart, checkout, wishlist, drawer and My Library sizes are below.
+   Tokens only (`--cover-*` in packages/theme); both themes.
+   ========================================================================== */
+
+/* ---------- The cover: a 3:4 printed cover composed in type, scaled by its own width ---------- */
+.pcov { --cv: var(--cover-compiled); --ci: var(--cover-ink); position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; container-type: inline-size; border-radius: 2% 4% 4% 2% / 1.5% 3% 3% 1.5%; box-shadow: 0 0 0 1px var(--cover-edge), 0 18px 30px -18px var(--cover-cast), 0 4px 10px -6px var(--cover-cast); text-align: left; transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+.pcov--predicted-papers { --cv: var(--cover-predicted); }
+.pcov--solved-papers { --cv: var(--cover-solved); }
+.pcov--topical-papers { --cv: var(--cover-topical); }
+.pcov--practice-papers { --cv: var(--cover-practice); }
+.pcov--compiled-yearly { --cv: var(--cover-compiled); }
+.pcov--notes-and-books { --cv: var(--cover-notes); --ci: var(--cover-ink-notes); }
+/* Inside the cover, cqi is the cover's width: the face carries the colour, the spine and the type. */
+.pcov__face { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 8cqi 8cqi 7cqi 12cqi; border-radius: inherit; background: var(--cv); color: var(--ci); box-shadow: inset 4.5cqi 0 0 var(--cover-spine); overflow: hidden; }
+.pcov__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4cqi; }
+.pcov__logo { width: 44cqi; height: auto; }
+.pcov__motif { width: 15cqi; height: 15cqi; flex: none; margin: -2cqi -2cqi 0 0; fill: currentColor; }
+.pcov__level { margin-top: auto; font-size: 5cqi; line-height: 1.3; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .9; }
+.pcov__subject { margin-top: 2.5cqi; font-size: 11.5cqi; line-height: 1.04; font-weight: 700; letter-spacing: -.02em; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pcov__subject[data-long="l"] { font-size: 9.5cqi; }
+.pcov__subject[data-long="xl"] { font-size: 8cqi; -webkit-line-clamp: 4; }
+.pcov__code { display: inline-flex; align-self: flex-start; margin-top: 5cqi; border: max(1px, .6cqi) solid currentColor; border-radius: 1.6cqi; font-size: 6cqi; line-height: 1; font-weight: 700; letter-spacing: .04em; overflow: hidden; }
+.pcov__code > span { padding: 2.2cqi 3cqi; }
+.pcov__code > span:first-child { background: var(--ci); color: var(--cv); }
+.pcov__foot { display: flex; align-items: center; gap: 2.5cqi; margin-top: 8cqi; padding-top: 4cqi; border-top: max(1px, .5cqi) solid currentColor; font-size: 5.2cqi; line-height: 1.2; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.pcov__foot svg { width: 6.5cqi; height: 6.5cqi; flex: none; }
+
+/* ---------- Cart, checkout, confirmation, wishlist and drawer lines (`CartArt`) ---------- */
+/* A pack's cover takes the line's picture column, as wide as a course tile there, so text lines up. */
+.cart-cover { flex: none; width: 132px; }
+.cart-cover--sm { width: 96px; }
+.csugg__row .cart-cover { width: 84px; }
+.cline--owned .cart-cover { opacity: .6; }
+.cko__aside .cline .cart-cover, .cko__mob .cline .cart-cover { grid-column: 1; grid-row: 1 / span 2; width: 80px; }
+@media (max-width: 720px) {
+  .cline .cart-cover { grid-column: 1; grid-row: 1 / span 2; width: 88px; }
+}
+
+/* ---------- My Library: owned packs at the card's full width, in narrower columns than courses ---------- */
+.mlib-grid.mlib-grid--packs { grid-template-columns: repeat(auto-fill, minmax(min(208px, 100%), 1fr)); }
+.mlib-card[data-off] .mlib-pack { opacity: .55; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pcov { transition: none; }
+}

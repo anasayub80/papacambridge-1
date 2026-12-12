@@ -1,6 +1,7 @@
 "use client";
 
 import { ActLabel } from "@/components/papers/act-label";
+import { RowOpen } from "@/components/papers/row-open";
 import { FilterSelect } from "@/components/papers/filter-select";
 import type { BoardSlug } from "@/data/boards";
 import {
@@ -260,6 +261,7 @@ function QuestionRow({
   const heading = paperHeading(collection, paper);
   return (
     <li className="pp-row">
+      <RowOpen href={paperHref(paper)} />
       <div className="pp-row__main">
         <p id={titleId} className="pp-row__title">
           Question {question.number}

@@ -62,6 +62,20 @@ export function spokenSampleAmount(minor: number): string {
   return `${(minor / 100).toFixed(2)} ${SAMPLE_CURRENCY}, sample amount`;
 }
 
+/**
+ * A pack variation's price (minor units of its currency): "XTS 11.50" for the test currency the
+ * fixtures use, "$12.50" style otherwise. The one formatter for product prices.
+ */
+export function formatMoney(money: { readonly amount: number; readonly currency: string }): string {
+  if (money.currency === SAMPLE_CURRENCY) return formatSampleAmount(money.amount);
+  return new Intl.NumberFormat("en-GB", { style: "currency", currency: money.currency, currencyDisplay: "narrowSymbol" }).format(money.amount / 100);
+}
+
+/** Spoken form of `formatMoney`: "11.50 XTS, test currency". */
+export function spokenMoney(money: { readonly amount: number; readonly currency: string }): string {
+  return money.currency === SAMPLE_CURRENCY ? spokenSampleAmount(money.amount) : formatMoney(money);
+}
+
 /** Example-only email domains (RFC 2606 / 6761): the demo forms accept nothing else. */
 const EXAMPLE_DOMAIN = /@(example\.(com|org|net)|[a-z0-9-]+\.(test|example))$/i;
 

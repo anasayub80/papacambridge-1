@@ -1,3 +1,4 @@
+import { pluralTerm } from "@/components/discovery/resource-browse";
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
 import { BOARD_SLUGS, getBoardBySlug, isBoardSlug } from "@/data/boards";
 import { courseBoards } from "@/data/course-list";
@@ -56,15 +57,15 @@ export default async function BoardResourcesPage({ params }: PageProps<"/boards/
   const board = getBoardBySlug(boardParam);
   const terms = getBoardTerms(board.slug);
   const subjects = getQualifications(board.slug).flatMap((q) => getSubjects(board.slug, q.slug));
-  const syllabusPlural = terms.syllabusTerm.endsWith("s") ? terms.syllabusTerm : `${terms.syllabusTerm}s`;
+  const syllabusPlural = pluralTerm(terms.syllabusTerm);
 
   const entries: LibraryEntry[] = [
     subjects.some(hasPastPapers)
       ? {
           id: "past-papers",
           label: "Yearly past papers",
-          description: "Question papers and mark schemes by year and series. Choose a subject first.",
-          href: routes.board(board.slug),
+          description: "Question papers and mark schemes by year and series.",
+          href: routes.boardPastPapers(board.slug),
           Icon: FileText,
         }
       : null,

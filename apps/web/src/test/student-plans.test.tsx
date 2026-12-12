@@ -43,7 +43,7 @@ describe("not available yet pages (header items with no page yet)", () => {
     renderWithProviders(<PrototypePlaceholder />);
     expect(screen.getByRole("heading", { level: 1, name: "Grade Thresholds" })).toBeInTheDocument();
     expect(screen.queryByText(/Included in/)).toBeNull();
-    expect(screen.getByRole("link", { name: "Find past papers" })).toHaveAttribute("href", "/boards/caie");
+    expect(screen.getByRole("link", { name: "Find past papers" })).toHaveAttribute("href", "/boards/caie/past-papers");
   });
 
   it("are never redirected away and cover exactly the five unbuilt items", () => {

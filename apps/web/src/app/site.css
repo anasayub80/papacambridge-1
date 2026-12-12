@@ -70,11 +70,11 @@
 .gh__nav { flex: 1 1 0; min-width: 0; height: 100%; }
 /* Only the nav's own list: the open panel sits inside it (after its trigger) and has lists of its own. */
 .gh__nav > ul { display: flex; justify-content: center; height: 100%; }
-.gh__link { display: flex; align-items: center; gap: 4px; height: 100%; padding: 0 14px; position: relative; font-size: 18px; line-height: 24px; white-space: nowrap; color: var(--text); cursor: pointer; transition: color .3s ease; }
+.gh__link { display: flex; align-items: center; gap: 4px; height: 100%; padding: 0 24px; position: relative; font-size: 20px; line-height: 24px; white-space: nowrap; color: var(--text); cursor: pointer; transition: color .3s ease; }
 .gh__link:hover { color: var(--accent-text); }
 .gh__link svg { margin-right: -4px; transition: transform .3s ease; }
 .gh__link.is-open svg { transform: rotate(-180deg); }
-.gh__link.is-current::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px; background: var(--accent); pointer-events: none; z-index: 1; }
+.gh__link.is-current::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: 0; height: 2px; background: var(--accent); pointer-events: none; z-index: 1; }
 .gh__link:focus-visible { outline-offset: -6px; border-radius: 10px; }
 /* The actions may shrink (only the board code truncates) so the bar can never widen the page. */
 .gh__actions { display: flex; align-items: center; gap: 12px; flex: 0 1 auto; min-width: 0; }
@@ -87,7 +87,7 @@
    rows and closes the same way; moving from one open menu to another swaps the links at full
    height (`.is-switching`). Its links start under the trigger (`padding-left` from the header)
    and use the trigger's side padding (`--gh-pad`), so the text lines up with the trigger's. */
-.gh { --gh-pad: 14px; }
+.gh { --gh-pad: 24px; }
 .gh__menu { position: absolute; left: 0; right: 0; top: 100%; display: grid; grid-template-rows: 0fr; background: var(--bg); transition: grid-template-rows .3s ease; }
 .gh__menu.is-open { grid-template-rows: 1fr; }
 .gh.is-switching .gh__menu { transition: none; }
@@ -970,6 +970,12 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .pp-row__meta { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--muted); }
 .pp-row__id { color: var(--text-2); }
 .pp-row__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+/* The whole row opens the question paper (`RowOpen`): a link over the row, under the actions; the gaps between actions open it too. */
+.pp-row { position: relative; }
+.pp-row__open { position: absolute; inset: 0; border-radius: inherit; }
+.pp-row__acts { position: relative; z-index: 1; pointer-events: none; }
+.pp-row__acts > * { pointer-events: auto; }
+.pp-row:has(> .pp-row__open:hover) .pp-row__title { color: var(--accent-text); }
 .pp-act { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 100px; border: 1px solid var(--line); background: var(--card); font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text); white-space: nowrap; transition: border-color .2s, background-color .2s, color .2s; }
 .pp-act:hover { border-color: var(--accent-line); background: var(--accent-tint); color: var(--accent-deep-text); }
 .pp-act svg { color: var(--accent-text); }
@@ -1319,23 +1325,26 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 @keyframes pc-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 .brand--sm .brand__plate { width: 32px; height: 32px; border-radius: 8px; }
 .brand.brand--sm { --logo-h: 32px; }
-/* The header carries five actions (board pill, search, theme, cart, Sign in), more than the
-   reference, and the owner's five menus (12 Dec 2026) are longer than the reference's links. Measured
-   with the longest board code ("Edexcel") and a classic 15px scrollbar, the menus need 1360px: links
-   are 18px from 1600px, 16px from 1440px and 15px from 1360px, and at 1359px and below the menu
-   button and sheet take over. Sign in stays in the bar down to 1181px. */
-@media (max-width: 1599px) {
-  .gh { --gh-pad: 12px; }
-  .gh__link { gap: 2px; padding: 0 12px; font-size: 16px; }
-  .gh__link svg { width: 18px; height: 18px; }
-  .gh__link.is-current::after { left: 12px; right: 12px; }
+/* Menu links use only the reference header's three steps: 20px text with 24px side padding,
+   18px with 18px, 16px with 12px, weight 400, a 20px chevron 4px from the text; the drawer's
+   links take the same side padding and drop to 18px with the 16px step. The header carries a wider
+   logo and five actions (board pill, search, theme, cart, Sign in), so each step starts at a wider
+   window than in the reference: 20px from 1536px, 18px from 1440px, 16px from 1360px. Measured
+   with the longest board code ("Edexcel") and a 15px classic scrollbar, the links keep at least
+   52px from the logo and the board pill signed out (20px would fit from 1518px, 18px from
+   1411px), and at least 32px signed in, where "My learning" is 37-41px wider than "Sign in".
+   At 1359px and below the menu button and sheet take over; Sign in stays in the bar down to
+   1181px. */
+@media (max-width: 1535px) {
+  .gh { --gh-pad: 18px; }
+  .gh__link { padding: 0 18px; font-size: 18px; }
+  .gh__link.is-current::after { left: 18px; right: 18px; }
 }
 @media (max-width: 1439px) {
-  .gh { --gh-pad: 10px; }
-  .gh__link { gap: 2px; padding: 0 10px; font-size: 15px; }
+  .gh { --gh-pad: 12px; }
+  .gh__link { padding: 0 12px; font-size: 16px; }
   .gh__menu-col a { font-size: 18px; }
-  .gh__link svg { width: 16px; height: 16px; }
-  .gh__link.is-current::after { left: 10px; right: 10px; }
+  .gh__link.is-current::after { left: 12px; right: 12px; }
 }
 @media (max-width: 1359px) {
   .gh__nav { display: none; }

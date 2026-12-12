@@ -1,6 +1,6 @@
 "use client";
 
-import { useBoard, useBoardHomeHref } from "@/context/board-provider";
+import { useBoard, useBoardPastPapersHref } from "@/context/board-provider";
 import { useTheme } from "@/context/theme-provider";
 import { EXAM_BOARDS } from "@/data/boards";
 import { PRICING_PATH, STUDENT_PLANS } from "@/data/pricing";
@@ -15,7 +15,7 @@ import Link from "next/link";
  */
 export function PublicFooter() {
   const { board, boardSlug } = useBoard();
-  const boardHomeHref = useBoardHomeHref();
+  const pastPapersHref = useBoardPastPapersHref();
   const { preference, setPreference } = useTheme();
 
   const cols = [
@@ -29,7 +29,7 @@ export function PublicFooter() {
     {
       h: "Resources",
       items: [
-        { label: `${board.code} past papers`, href: boardHomeHref },
+        { label: `${board.code} past papers`, href: pastPapersHref },
         { label: "Syllabuses", href: routes.boardSyllabuses(boardSlug) },
         { label: "Revision notes", href: routes.boardNotes(boardSlug) },
         { label: "Exam timetables", href: routes.timetables(boardSlug) },

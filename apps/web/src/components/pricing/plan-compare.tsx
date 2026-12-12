@@ -11,10 +11,11 @@ import {
 import { Check } from "lucide-react";
 
 /*
- * "Compare every plan" (adapted from the reference's comparison table): one row per feature, a
- * column per plan. A real table on wide screens; on phones each row becomes a card with the plans
- * side by side, so nothing scrolls sideways. Explicit roles keep the table semantics when CSS
- * changes the display. A note under it says once how every plan is paid.
+ * "Compare every plan" (adapted from the reference's comparison table: rounded frame, upper-case group
+ * rows, the featured plan's column tinted, ticks and dashes): one row per feature, a column per plan,
+ * the owner's groups. A real table on wide screens; on phones each row becomes a card with the plans
+ * side by side, so nothing scrolls sideways or is clipped. Explicit roles keep the table semantics
+ * when CSS changes the display. Notes under it say once how every plan is paid.
  */
 
 function Mark({ on, plan }: { on: boolean; plan: string }) {
@@ -42,7 +43,7 @@ export function PlanCompare({ tiers = PRICING_TIERS }: { tiers?: readonly Pricin
   const groups = groupedFeatures(() => true);
   return (
     <>
-      <div className="prc-cmp" data-count={tiers.length}>
+      <div className="prc-cmp reveal" data-count={tiers.length}>
         <table className="prc-cmp__table" role="table">
           <caption className="sr-only">
             {tiers.map((tier) => tier.name).join(", ")} compared, feature by feature, with each plan&rsquo;s price.
@@ -55,11 +56,14 @@ export function PlanCompare({ tiers = PRICING_TIERS }: { tiers?: readonly Pricin
               {tiers.map((tier) => (
                 <th role="columnheader" scope="col" key={tier.id} data-featured={tier.featured ? "" : undefined}>
                   {tier.name}
-                  <small>{priceLabel(tier.price)}</small>
+                  <small className="prc-cmp__price">
+                    {priceLabel(tier.price)}
+                    {tier.price.amount !== null ? " one-time" : null}
+                  </small>
                   <small className="prc-cmp__period">
                     {accessDay(tier) ? (
                       <>
-                        Full access until <span className="prc-nowrap">{accessDay(tier)}</span>
+                        until <span className="prc-nowrap">{accessDay(tier)}</span>
                       </>
                     ) : (
                       accessLabel(tier)
@@ -93,7 +97,10 @@ export function PlanCompare({ tiers = PRICING_TIERS }: { tiers?: readonly Pricin
           ))}
         </table>
       </div>
-      <p className="prc-cmp__note">{PRICING_PAYMENT_NOTE}</p>
+      <div className="prc-cmp__notes">
+        <p className="prc-cmp__note">{PRICING_PAYMENT_NOTE}</p>
+        <p>Each plan includes everything in the plan before it, and every plan covers the same 7 subjects.</p>
+      </div>
     </>
   );
 }

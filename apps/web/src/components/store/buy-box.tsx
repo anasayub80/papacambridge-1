@@ -2,19 +2,21 @@
 
 import { SaveButton } from "@/components/wishlist/save-button";
 import { useCart } from "@/context/cart-provider";
-import { optionsDetail, productSavedItem, subjectLabelOf } from "@/lib/commerce/store-product";
+import { groupById, priceSummary, valueById, variationSummary, type OptionValue, type Variation } from "@/lib/commerce/configuration";
+import { productSavedItem, subjectLabelOf } from "@/lib/commerce/store-product";
 import { routes } from "@/lib/routes";
-import { Check, FileText, Library, ShieldCheck, ShoppingBag } from "lucide-react";
+import { Check, FileText, Library, PackageCheck, ShieldCheck, ShoppingBag, Zap } from "lucide-react";
 import Link from "next/link";
-import { useRef } from "react";
-import { OptionPicker } from "./option-picker";
-import { usePurchase } from "./purchase";
+import { Configurator, missingText } from "./configurator";
+import { MoneyText, PriceSummaryText } from "./price";
+import { OPTIONS_ID, usePurchase } from "./purchase";
 
 /**
- * The product page's purchase column: category, title, board and subject, price line, a one-line
- * description, the paper options, then Add to cart (or Update cart / View cart / Owned) with Save
- * beside it, and three short facts about access. Unknowns are said once, in one line, rather than
- * as a box of "Not set" fields.
+ * The product page's purchase column: category, title, board and subject, the price (the starting
+ * price until the choice is complete, then the exact variation's), a one-line description, the
+ * pack's own options, the package detail and a summary of the choice, then Add to cart and Buy now
+ * (or Update cart item / In your cart / Owned) with Save beside them, and short facts about delivery
+ * and access. A pack without confirmed purchase options says so and can only be saved.
  */
 export function BuyBox({
   description,
@@ -28,16 +30,12 @@ export function BuyBox({
   plansHref: string;
 }) {
   const purchase = usePurchase();
-  const { product, chosen, setChosen, inCart, changed, owned, showError, addToCart } = purchase;
+  const { product, config, selection, choose, notice, resolution, missing, variation, orderable, inCart, productLines, editing, changed, ownership, showMissing } =
+    purchase;
   const { openCart } = useCart();
-  const firstOption = useRef<HTMLInputElement>(null);
-  const hasOptions = product.options.length > 0;
-  const noun = product.optionsLabel.toLowerCase();
-  const detail = optionsDetail(product, chosen);
-
-  const add = () => {
-    if (!addToCart()) firstOption.current?.focus();
-  };
+  const resolved = resolution?.status === "resolved" ? resolution : null;
+  const packageGroup = config?.groups.find((group) => group.attribute === "package");
+  const chosenPackage: OptionValue | undefined = packageGroup ? valueById(packageGroup, selection[packageGroup.id]?.[0] ?? "") : undefined;
 
   return (
     <div className="sbuy">
@@ -50,54 +48,110 @@ export function BuyBox({
           {product.boardCode} {product.qualification.name} · {subjectLabelOf(product)}
         </Link>
       </p>
-      <div className="sbuy__price">
-        <span className="sbuy__amount">Price not set</span>
+      <div className="sbuy__price" aria-live="polite">
+        {!config ? (
+          <span className="sbuy__amount">Not available to buy yet</span>
+        ) : resolved ? (
+          resolved.purchasable && resolved.variation.price ? (
+            <MoneyText className="sbuy__amount pc-tabular" money={resolved.variation.price} />
+          ) : (
+            <span className="sbuy__amount">{blockedText(resolved.blocked)}</span>
+          )
+        ) : (
+          <PriceSummaryText className="sbuy__amount pc-tabular" price={priceSummary(config)} />
+        )}
+        {resolved?.variation.availability === "preorder" && resolved.purchasable ? <span className="tag tag--accent">Pre-order</span> : null}
         <span className="tag tag--amber">Sample product</span>
       </div>
       <p className="sbuy__lede">{description}</p>
 
-      {owned ? (
-        <div className="sbuy__owned" role="note">
-          <Check width={20} height={20} strokeWidth={2.4} aria-hidden="true" />
-          <div>
-            <p className="sbuy__owned-h">You already own this pack</p>
-            <p>A sample purchase on the demo account. It is in My Library, so it can&rsquo;t be added again.</p>
-            <Link className="link-arrow" href={routes.learnLibrary("products")}>
-              Open My Library
-            </Link>
-          </div>
-        </div>
-      ) : (
+      {ownership === "product" ? (
+        <OwnedNote title="You already own this pack" text="A sample purchase on the demo account. It is in My Library, so it can’t be added again." />
+      ) : !config ? (
         <>
-          {hasOptions ? (
-            <OptionPicker
-              id="options"
-              legend={`Choose ${noun}`}
-              product={product}
-              chosen={chosen}
-              onChange={setChosen}
-              firstRef={firstOption}
-              error={showError ? `Choose at least one ${noun.replace(/s$/, "")} to add this pack.` : null}
-            />
-          ) : null}
-
+          <p className="sbuy__na">
+            Its purchase options and price haven&rsquo;t been confirmed yet, so this pack can&rsquo;t be bought. Save it to find it again later.
+          </p>
           <div className="sbuy__actions" id="buy-actions">
-            {inCart && !changed ? (
-              <button type="button" className="btn btn--primary sbuy__main" onClick={openCart}>
-                <Check width={18} height={18} strokeWidth={2.4} aria-hidden="true" />
-                In your cart · View cart
-              </button>
-            ) : (
-              <button type="button" className="btn btn--primary sbuy__main" onClick={add}>
-                <ShoppingBag width={18} height={18} strokeWidth={2} aria-hidden="true" />
-                {inCart ? "Update cart" : "Add to cart"}
-              </button>
-            )}
             <SaveButton item={productSavedItem(product)} />
           </div>
-          {inCart && detail ? (
-            <p className="sbuy__state" role="status">
-              {changed ? "Your changes aren’t in the cart yet: choose Update cart to keep them." : `In your cart: ${detail}.`}
+        </>
+      ) : (
+        <>
+          {editing ? (
+            <div className="sbuy__editing" role="note">
+              <p>
+                <strong>Editing a cart item.</strong> {editing.detail ? `Was: ${editing.detail}.` : "Its options were never chosen."} Saving
+                changes only this item.
+              </p>
+              <button type="button" className="sbuy__link" onClick={purchase.cancelEdit}>
+                Stop editing
+              </button>
+            </div>
+          ) : null}
+          {ownership === "earlier" ? (
+            <p className="sbuy__state">
+              You bought a version of this pack before its options were recorded (see{" "}
+              <Link href={routes.learnLibrary("products")}>My Library</Link>). You can still buy other options.
+            </p>
+          ) : null}
+
+          <Configurator id={OPTIONS_ID} config={config} selection={selection} onChoose={choose} missing={showMissing ? missing.map((g) => g.id) : []} />
+
+          <p className="sbuy__notice" role="status">
+            {notice}
+          </p>
+          {missing.length > 0 && !showMissing ? <p className="sbuy__hint">{missingText(missing)}</p> : null}
+          {resolution?.status === "no-match" ? (
+            <p className="sbuy__hint">This combination isn&rsquo;t offered. Change one of your choices.</p>
+          ) : null}
+
+          {packageGroup && chosenPackage ? (
+            <PackageDetail
+              name={chosenPackage.label}
+              includes={variation?.includes ?? chosenPackage.includes ?? []}
+              scope={scopeText(product, config, selection, packageGroup.id)}
+            />
+          ) : null}
+          {resolved ? <SelectionSummary variation={resolved.variation} /> : null}
+
+          {ownership === "variation" ? (
+            <OwnedNote title="You already own this option" text="It is in My Library. Choose different options to buy another version." />
+          ) : (
+            <div className="sbuy__actions" id="buy-actions">
+              {inCart && !editing ? (
+                <button type="button" className="btn btn--primary sbuy__main" onClick={openCart}>
+                  <Check width={18} height={18} strokeWidth={2.4} aria-hidden="true" />
+                  In your cart · View cart
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn--primary sbuy__main"
+                  aria-disabled={!orderable || (editing !== null && !changed) || undefined}
+                  onClick={() => {
+                    if (editing && !changed) return;
+                    purchase.addToCart();
+                  }}
+                >
+                  <ShoppingBag width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                  {editing ? "Update cart item" : "Add to cart"}
+                </button>
+              )}
+              {!editing && orderable && !inCart ? (
+                <button type="button" className="btn btn--outline sbuy__buy" onClick={purchase.buyNow}>
+                  <Zap width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                  Buy now
+                </button>
+              ) : null}
+              <SaveButton item={productSavedItem(product)} />
+            </div>
+          )}
+          {resolved && !resolved.purchasable ? <p className="sbuy__state">{blockedHelp(resolved.blocked)}</p> : null}
+          {productLines.length > 0 && !editing ? (
+            <p className="sbuy__state">
+              In your cart: {productLines.length === 1 ? "1 version of this pack" : `${productLines.length} versions of this pack`}.{" "}
+              <Link href={routes.cart()}>Review the cart</Link>
             </p>
           ) : null}
         </>
@@ -106,7 +160,7 @@ export function BuyBox({
       <ul className="sbuy__facts">
         <li>
           <FileText width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
-          <span>Digital study pack. Price, file format and delivery are not decided yet.</span>
+          <span>{config?.delivery ?? "Digital study pack. Price, file format and delivery are not confirmed yet."}</span>
         </li>
         <li>
           <Library width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
@@ -115,14 +169,105 @@ export function BuyBox({
             <Link href={plansHref} aria-label="Not included: compare the Student Plans">
               Not included
             </Link>
-            . Study packs are sold separately.
+            . Study packs and their packages are sold separately and never include a Student Plan.
           </span>
         </li>
         <li>
           <ShieldCheck width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
-          <span>Demo checkout only: no payment is taken. The cart and wishlist keep sample items in this tab only.</span>
+          <span>
+            Demo checkout only: no payment is taken.
+            {config?.source.kind === "fixture" ? " Options and prices here are test data in XTS, a test currency." : ""} The cart and wishlist keep
+            sample items in this tab only.
+          </span>
         </li>
       </ul>
     </div>
+  );
+}
+
+function OwnedNote({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="sbuy__owned" role="note">
+      <Check width={20} height={20} strokeWidth={2.4} aria-hidden="true" />
+      <div>
+        <p className="sbuy__owned-h">{title}</p>
+        <p>{text}</p>
+        <Link className="link-arrow" href={routes.learnLibrary("products")}>
+          Open My Library
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+export const blockedText = (blocked: "price-missing" | "unavailable" | "discontinued" | undefined) =>
+  blocked === "discontinued" ? "No longer offered" : blocked === "unavailable" ? "Unavailable" : "Price not available";
+
+const blockedHelp = (blocked: "price-missing" | "unavailable" | "discontinued" | undefined) =>
+  blocked === "discontinued"
+    ? "This option is no longer offered, so it can’t be bought. Choose different options."
+    : blocked === "unavailable"
+      ? "This option isn’t available right now, so it can’t be bought. Choose different options."
+      : "This option has no confirmed price yet, so it can’t be bought.";
+
+/** "Mathematics 0580 Solved Past Papers · Yearly solved · Latest 3 years · Paper 1": always this pack's own subject. */
+function scopeText(
+  product: { readonly typeTitle: string; readonly subject: { readonly name: string; readonly code?: string } },
+  config: NonNullable<ReturnType<typeof usePurchase>["config"]>,
+  selection: Readonly<Record<string, readonly string[]>>,
+  skip: string,
+): string {
+  const parts = config.groups
+    .filter((group) => group.id !== skip)
+    .flatMap((group) => {
+      const ids = selection[group.id] ?? [];
+      return group.values.filter((value) => ids.includes(value.id)).map((value) => value.short ?? value.label);
+    });
+  return [`${subjectLabelOf(product)} ${product.typeTitle}`, ...parts].join(" · ");
+}
+
+function PackageDetail({ name, includes, scope }: { name: string; includes: readonly string[]; scope: string }) {
+  return (
+    <section className="spkg" aria-label={`${name} package`}>
+      <p className="spkg__h">
+        <PackageCheck width={18} height={18} strokeWidth={2} aria-hidden="true" />
+        {name} package includes
+      </p>
+      <ul className="spkg__list">
+        {includes.map((line) => (
+          <li key={line}>
+            <Check width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
+            {line}
+          </li>
+        ))}
+      </ul>
+      <p className="spkg__scope">For {scope}</p>
+      <p className="spkg__note">A package is a version of this pack only. It is not a Student Plan and doesn&rsquo;t include one.</p>
+    </section>
+  );
+}
+
+function SelectionSummary({ variation }: { variation: Variation }) {
+  const { config } = usePurchase();
+  if (!config) return null;
+  const lines = variationSummary(config, variation);
+  const includes = variation.includes ?? (config.groups.some((g) => g.attribute === "package") ? [] : (config.includes ?? []));
+  return (
+    <section className="ssum" aria-label="Your selection">
+      <p className="ssum__h">Your selection</p>
+      {lines.length > 0 ? (
+        <dl className="ssum__list">
+          {lines.map((line) => (
+            <div key={line.groupId}>
+              <dt>{groupById(config, line.groupId)?.label ?? line.label}</dt>
+              <dd>{line.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {includes.length > 0 ? <p className="ssum__line">Includes: {includes.join("; ")}.</p> : null}
+      {variation.coverage ? <p className="ssum__line">Covers: {variation.coverage}</p> : null}
+      {variation.availabilityNote ? <p className="ssum__line">{variation.availabilityNote}</p> : null}
+    </section>
   );
 }

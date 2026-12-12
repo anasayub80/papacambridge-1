@@ -1,6 +1,6 @@
 "use client";
 
-import { useBoard, useBoardHomeHref } from "@/context/board-provider";
+import { useBoard, useBoardPastPapersHref } from "@/context/board-provider";
 import { useCart } from "@/context/cart-provider";
 import { useSearch } from "@/context/search-provider";
 import { isSignedIn, useDemoAccount } from "@/lib/demo-state";
@@ -30,7 +30,7 @@ const canHover = () => window.matchMedia?.("(hover: hover)").matches ?? false;
  */
 export function PublicHeader() {
   const { board, boardSlug } = useBoard();
-  const boardHomeHref = useBoardHomeHref();
+  const pastPapersHref = useBoardPastPapersHref();
   const { count, openCart } = useCart();
   const account = useDemoAccount();
   const pathname = usePathname();
@@ -46,7 +46,7 @@ export function PublicHeader() {
   const triggers = useRef<Partial<Record<NavMenuId, HTMLButtonElement | null>>>({});
   const contents = useRef<Partial<Record<NavMenuId, HTMLDivElement | null>>>({});
 
-  const menus = navMenus(boardSlug, board.code, boardHomeHref);
+  const menus = navMenus(boardSlug, board.code, pastPapersHref);
   const section = publicSection(pathname);
 
   useEffect(() => {
@@ -68,7 +68,7 @@ export function PublicHeader() {
     setOpen(id);
     if (!id) return;
     // A one-column menu starts under its trigger (Tickring). A menu with columns (Past Papers,
-    // Other Resources) starts under the first menu, so its columns sit under the navigation
+    // Others) starts under the first menu, so its columns sit under the navigation
     // instead of running to the window's right edge. Either way it stays 20px inside the window.
     const multi = (menus.find((menu) => menu.id === id)?.groups.length ?? 1) > 1;
     const anchor = (multi ? triggers.current.papers : null) ?? triggers.current[id];

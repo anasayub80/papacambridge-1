@@ -1,14 +1,17 @@
+import { PackFacts } from "@/components/content-review/pack-facts";
 import { Breadcrumbs, PrototypeNote } from "@/components/discovery/page-intro";
 import { BuyBox } from "@/components/store/buy-box";
-import { ProductGallery } from "@/components/store/product-gallery";
+import { ProductGallery, type GalleryParts } from "@/components/store/product-gallery";
 import { PurchaseProvider } from "@/components/store/purchase";
 import { PairingSection, RelatedSection } from "@/components/store/recommendations";
 import { StickyBuyBar } from "@/components/store/sticky-buy-bar";
 import { getBoardTerms } from "@/data/curriculum";
-import { hasPastPapers } from "@/data/past-papers";
+import { getPastPapers, hasPastPapers } from "@/data/past-papers";
 import { PLANS_COMPARE_HREF } from "@/data/pricing";
-import { getProduct, getProductType, getStoreProducts, toStoreProduct } from "@/data/products";
+import { getProduct, getProducts, getProductType, toConfiguredProduct } from "@/data/products";
+import { priceSummary } from "@/lib/commerce/configuration";
 import { recommendationPool } from "@/lib/commerce/recommend";
+import { choiceGroups } from "@/lib/commerce/selection";
 import { subjectLabelOf } from "@/lib/commerce/store-product";
 import { routes } from "@/lib/routes";
 import { Check, ChevronDown, ChevronRight } from "lucide-react";
@@ -34,19 +37,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * The product page (storefront redesign, 12 Dec 2026): gallery and purchase column first, then
  * "Complete your revision", the product information as expandable sections, and related products.
  * The recommendation pool is worked out here, so the page's client parts never load the catalog.
+ * The pack's configuration (options, variations, prices) comes from data/products.ts: synthetic
+ * fixtures with PC_FIXTURES=1, nothing otherwise until owner-confirmed data is imported, so an
+ * ordinary build says the pack can't be bought yet. `?edit=<cart line id>` reopens a cart line's
+ * choices ("Edit options" in the cart).
  */
-export default async function ProductPage({ params }: Props) {
+export default async function ProductPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const found = getProduct(slug);
   if (!found) notFound();
+  const { edit } = await searchParams;
 
-  const product = toStoreProduct(found);
+  const product = toConfiguredProduct(found);
+  const config = product.configuration;
   const type = getProductType(found.type);
   const terms = getBoardTerms(found.board);
   const { subject, qualification } = found;
-  const pool = recommendationPool(product, getStoreProducts());
+  const pool = recommendationPool(found, getProducts()).map(toConfiguredProduct);
   const label = subjectLabelOf(product);
-  const optionsNoun = product.optionsLabel.toLowerCase();
+  const choices = config ? choiceGroups(config) : [];
+  const fixture = config?.source.kind === "fixture";
 
   return (
     <div className="wrap pg spdp-pg">
@@ -58,9 +68,9 @@ export default async function ProductPage({ params }: Props) {
           { label: product.title },
         ]}
       />
-      <PurchaseProvider product={product}>
+      <PurchaseProvider product={product} {...(typeof edit === "string" ? { editId: edit } : {})}>
         <div className="spdp">
-          <ProductGallery product={product} />
+          <ProductGallery product={product} sampleParts={samplePartsOf(found)} />
           <BuyBox
             description={type.description}
             subjectHref={routes.subject(found.board, qualification.slug, subject.slug)}
@@ -91,12 +101,34 @@ export default async function ProductPage({ params }: Props) {
                 </li>
               ))}
             </ul>
-            {product.options.length > 0 ? (
-              <p>
-                Choose any of these {optionsNoun}: {product.options.map((option) => option.label).join(", ")}. How packs are split
-                (by paper, year or variant) and how that affects the price are not decided.
-              </p>
+            {config?.includes?.length ? (
+              <ul className="checks">
+                {config.includes.map((line) => (
+                  <li key={line}>
+                    <Check width={20} height={20} strokeWidth={2.4} aria-hidden="true" />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
             ) : null}
+            {choices.length > 0 ? (
+              <>
+                <p>You choose:</p>
+                <dl className="sinfo__opts">
+                  {choices.map((group) => (
+                    <div key={group.id}>
+                      <dt>{group.label}</dt>
+                      <dd>{group.values.map((value) => value.label).join(", ")}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {config && priceSummary(config).kind === "from" ? (
+                  <p>The price depends on the options you choose; the buy box shows the exact price once they are chosen.</p>
+                ) : null}
+              </>
+            ) : config ? null : (
+              <p>This pack&rsquo;s options and prices aren&rsquo;t published yet, so it can&rsquo;t be bought.</p>
+            )}
             {hasPastPapers(subject) ? (
               <p>
                 <Link className="link-arrow" href={routes.pastPapers(found.board, qualification.slug, subject.slug)}>
@@ -107,10 +139,17 @@ export default async function ProductPage({ params }: Props) {
             ) : null}
           </InfoSection>
           <InfoSection title="Access and delivery">
-            <p>
-              Not decided yet: the price and currency, the file format, how and when the pack is delivered, preview pages and
-              refunds. This page shows only what is known.
-            </p>
+            {config?.delivery || config?.access ? (
+              <>
+                {config.delivery ? <p>{config.delivery}</p> : null}
+                {config.access ? <p>{config.access}</p> : null}
+              </>
+            ) : (
+              <p>
+                Not decided yet: the file format, how and when the pack is delivered, preview pages and refunds. This page shows only
+                what is known.
+              </p>
+            )}
             <p>
               Study packs are sold separately and are not part of the Student Plans (
               <Link href={PLANS_COMPARE_HREF}>compare the plans</Link>). A pack you buy stays in My Library.
@@ -119,16 +158,36 @@ export default async function ProductPage({ params }: Props) {
           </InfoSection>
         </section>
 
+        {/* Real-content review mode only (PC_CONTENT_REVIEW=1 in next dev): renders nothing otherwise. */}
+        <PackFacts productSlug={product.slug} />
+
         <RelatedSection pool={pool} />
         <StickyBuyBar />
       </PurchaseProvider>
 
       <PrototypeNote>
-        Prototype: this pack, its cover and its options are sample data. Prices, currency, formats, delivery and refunds are not
-        decided. Recommendations follow the pack&rsquo;s syllabus and category only.
+        {fixture
+          ? "Prototype: this pack's options, prices (in the XTS test currency), availability and package contents are a synthetic test fixture, not PapaCambridge's catalog. "
+          : "Prototype: this pack and its cover are sample data, and its options and prices aren't published yet. "}
+        Recommendations follow the pack&rsquo;s syllabus and category only.
       </PrototypeNote>
     </div>
   );
+}
+
+/**
+ * The papers a pack's sample contents cover ("One per paper", "Every paper"), drawn side by side in
+ * the gallery while the pack has no configuration (owner, 12 Dec 2026: keep the third image).
+ * Notes and books have no papers. Sample artwork only: it never offers these as options.
+ */
+function samplePartsOf(product: NonNullable<ReturnType<typeof getProduct>>): GalleryParts | undefined {
+  const collection = product.type === "notes-and-books" ? null : getPastPapers(product.subject);
+  if (!collection) return undefined;
+  const term = collection.componentTerm;
+  const papers = [...new Set(collection.papers.map((paper) => paper.paper))].sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true }),
+  );
+  return { name: `${term}s`, items: papers.map((paper) => ({ id: paper, label: `${term} ${paper}` })) };
 }
 
 /** One expandable section (native details, so it works without JavaScript and with the keyboard). */

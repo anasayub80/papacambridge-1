@@ -171,6 +171,7 @@ describe("board context from the URL", () => {
 
   it("switching board keeps the qualification when the new board has it", () => {
     nav.params = { board: "edexcel", qualification: "gcse" };
+    window.history.replaceState(null, "", "/boards/edexcel/gcse");
     render(
       <AppProviders>
         <BoardProbe />
@@ -180,6 +181,20 @@ describe("board context from the URL", () => {
     expect(nav.push).toHaveBeenLastCalledWith("/boards/aqa/gcse");
     fireEvent.click(screen.getByRole("button", { name: "to ib" }));
     expect(nav.push).toHaveBeenLastCalledWith("/boards/ib");
+  });
+
+  it("switching board on past papers stays on past papers", () => {
+    nav.params = { board: "edexcel", qualification: "gcse" };
+    window.history.replaceState(null, "", "/boards/edexcel/gcse/past-papers");
+    render(
+      <AppProviders>
+        <BoardProbe />
+      </AppProviders>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "to aqa" }));
+    expect(nav.push).toHaveBeenLastCalledWith("/boards/aqa/gcse/past-papers");
+    fireEvent.click(screen.getByRole("button", { name: "to ib" }));
+    expect(nav.push).toHaveBeenLastCalledWith("/boards/ib/past-papers");
   });
 
   it("off board pages, switching only remembers the board", () => {
@@ -215,7 +230,7 @@ describe("board context from the URL", () => {
     expect(nav.push).toHaveBeenCalledWith("/boards/edexcel");
   });
 
-  it("sends Yearly Past Papers straight to the last qualification on the board", () => {
+  it("starts Yearly Past Papers at the board's levels, even after a level was browsed (owner, 12 Dec 2026)", () => {
     window.localStorage.setItem(BOARD_STORAGE_KEY, "aqa");
     window.localStorage.setItem(RECENT_KEY, JSON.stringify({ aqa: "as-a-level", caie: "igcse" }));
     render(
@@ -225,7 +240,7 @@ describe("board context from the URL", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Past Papers" }));
     const panel = screen.getByRole("group", { name: "Past Papers" });
-    expect(within(panel).getByRole("link", { name: /^Yearly Past Papers/ })).toHaveAttribute("href", "/boards/aqa/as-a-level");
+    expect(within(panel).getByRole("link", { name: /^Yearly Past Papers/ })).toHaveAttribute("href", "/boards/aqa/past-papers");
   });
 });
 

@@ -151,6 +151,12 @@ describe("topic questions", () => {
     for (const row of rows) expect(row).toHaveTextContent("Equations");
     const qp = within(rows[0]!).getAllByRole("link")[0]!;
     expect(qp.getAttribute("href")).toMatch(/^\/boards\/caie\/igcse\/mathematics-0580\/past-papers\/2025-/);
+    // The whole row opens that question paper too (owner, 12 Dec 2026), pointer only.
+    for (const row of rows) {
+      const open = row.querySelector("a.pp-row__open");
+      expect(open).toHaveAttribute("href", within(row).getAllByRole("link")[0]!.getAttribute("href"));
+      expect(open).toHaveAttribute("tabindex", "-1");
+    }
   });
 
   it("writes filter changes to the URL and offers Clear filters", async () => {

@@ -1,7 +1,7 @@
 import { getBoardBySlug, type BoardSlug } from "@/data/boards";
 import { YEARLY_PAST_PAPER_COURSES } from "@/data/course-model";
 import { getQualification } from "@/data/curriculum";
-import { PRICING_PATH, STUDENT_PLAN, STUDENT_PLANS, plansLabel } from "@/data/pricing";
+import { PRICING_PATH, STUDENT_PLAN, plansLabel } from "@/data/pricing";
 import { routes } from "@/lib/routes";
 
 /** `sub` is a muted line under the label. */
@@ -14,10 +14,13 @@ export type NavMenu = { id: NavMenuId; label: string; groups: NavGroup[] };
 /**
  * The header's order (owner, 12 Dec 2026): four menus and Student Plans, a plain link to the
  * plans page (no menu: `/pricing` already shows the three plans, from `data/pricing.ts`).
+ * The header and phone menu label it "Plans" and the last menu "Others" (owner, 12 Dec 2026:
+ * shorter labels so the menus keep the reference header's type size); the rest of the site
+ * still says Student Plans.
  */
 export const NAV_ORDER = ["papers", "predicted", "courses", "plans", "resources"] as const;
 export type NavEntryId = (typeof NAV_ORDER)[number];
-export const STUDENT_PLANS_LINK = { id: "plans", label: STUDENT_PLANS, href: PRICING_PATH } as const;
+export const STUDENT_PLANS_LINK = { id: "plans", label: "Plans", href: PRICING_PATH } as const;
 
 /** The qualifications the owner listed under Predicted Papers, in their order (Cambridge's names). */
 const PREDICTED_BOARD: BoardSlug = "caie";
@@ -26,14 +29,19 @@ const PREDICTED_QUALIFICATIONS = ["as-a-level", "o-level", "igcse"] as const;
 /**
  * Destinations shared by the header menus and the phone menu: the owner's menus (12 Dec 2026),
  * in the owner's order with the owner's labels. Every item opens a real page, a real catalog
- * filter, or an honest "not available yet" page (`routes.notBuilt`). Other Resources also keeps
+ * filter, or an honest "not available yet" page (`routes.notBuilt`). Others also keeps
  * the free resources and study packs the earlier Resources menu linked (owner, 12 Dec 2026:
  * nothing is removed from the header).
  *
- * `homeHref` is where Yearly Past Papers starts: the student's last qualification on the chosen
- * board, or the board's page (`useBoardHomeHref`).
+ * `pastPapersHref` is where Yearly Past Papers starts: the board's levels, then the level's
+ * subjects (`useBoardPastPapersHref`). Like Topical Past Papers, Revision Notes and Syllabus, a
+ * subject chosen there opens that resource, never the subject page that asks for it again.
  */
-export function navMenus(boardSlug: BoardSlug, boardCode: string, homeHref: string = routes.board(boardSlug)): NavMenu[] {
+export function navMenus(
+  boardSlug: BoardSlug,
+  boardCode: string,
+  pastPapersHref: string = routes.boardPastPapers(boardSlug),
+): NavMenu[] {
   return [
     {
       id: "papers",
@@ -42,7 +50,7 @@ export function navMenus(boardSlug: BoardSlug, boardCode: string, homeHref: stri
         {
           label: `Free · ${boardCode}`,
           items: [
-            { label: "Yearly Past Papers", sub: "Question papers and mark schemes", href: homeHref },
+            { label: "Yearly Past Papers", sub: "Question papers and mark schemes", href: pastPapersHref },
             // Topical past papers are free PDF sets of past-paper questions, not the interactive
             // topical questions of a plan or the printed packs sold separately.
             { label: "Topical Past Papers", sub: "Past-paper questions by topic", href: routes.boardTopical(boardSlug) },
@@ -88,7 +96,7 @@ export function navMenus(boardSlug: BoardSlug, boardCode: string, homeHref: stri
     },
     {
       id: "resources",
-      label: "Other Resources",
+      label: "Others",
       groups: [
         {
           label: `Exam information · ${boardCode}`,
@@ -124,11 +132,12 @@ export function navMenus(boardSlug: BoardSlug, boardCode: string, homeHref: stri
 /**
  * Which menu a public path belongs to, for the header's current state. Board routes split in two:
  * a board's past papers (its qualification, subject, past-paper and topical pages) belong to Past
- * Papers; its syllabuses, timetables, notes and resource library to Other Resources. The study-pack
+ * Papers; its syllabuses, timetables, notes and resource library to Others. The study-pack
  * catalog belongs to no single menu, so nothing is underlined there.
  */
 export type PublicSection = NavEntryId | null;
 const BOARD_RESOURCES = new Set(["resources", "syllabuses", "revision-notes", "timetables"]);
+const LEVEL_RESOURCES = new Set(["revision-notes", "syllabuses"]);
 const SUBJECT_RESOURCES = new Set(["revision-notes", "syllabus"]);
 const PREVIEW_SECTIONS: Readonly<Record<string, PublicSection>> = {
   "yearly-solved-papers": "papers",
@@ -149,6 +158,8 @@ export function publicSection(pathname: string | null): PublicSection {
   if (root !== "boards") return null;
   // /boards/{board}/{resource}
   if (parts.length >= 3 && BOARD_RESOURCES.has(parts[2]!)) return "resources";
+  // /boards/{board}/{qualification}/{resource}: a level's notes or syllabuses
+  if (parts.length === 4 && LEVEL_RESOURCES.has(parts[3]!)) return "resources";
   // /boards/{board}/{qualification}/{subject}/{resource}
   if (parts.length >= 5 && SUBJECT_RESOURCES.has(parts[4]!)) return "resources";
   return "papers";

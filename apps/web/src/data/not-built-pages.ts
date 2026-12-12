@@ -23,7 +23,7 @@ export interface NotBuiltPage {
   /** The plan feature it belongs to on the plans page, when the owner listed one. */
   readonly feature?: PricingFeatureId;
   /** The closest real pages for the chosen board. */
-  readonly links: (board: { slug: BoardSlug; homeHref: string }) => readonly NotBuiltLink[];
+  readonly links: (board: { slug: BoardSlug; pastPapersHref: string }) => readonly NotBuiltLink[];
 }
 
 const lowestPlan = (feature: PricingFeatureId) => tiersIncluding(feature)[0]!;
@@ -35,7 +35,7 @@ export const NOT_BUILT_PAGES: readonly NotBuiltPage[] = [
     feature: "yearly-papers",
     body: "Solved yearly past papers and their videos are not available yet. You can read the yearly past papers and their mark schemes today.",
     links: (board) => [
-      { label: "Yearly past papers", href: board.homeHref },
+      { label: "Yearly past papers", href: board.pastPapersHref },
       { label: `See the ${lowestPlan("yearly-papers").name} plan`, href: planHref(lowestPlan("yearly-papers").id) },
     ],
   },
@@ -63,7 +63,7 @@ export const NOT_BUILT_PAGES: readonly NotBuiltPage[] = [
     id: "grade-thresholds",
     title: "Grade Thresholds",
     body: "A grade thresholds page for each board is not built yet. Today a series' grade thresholds are listed with that series on a subject's past papers page.",
-    links: (board) => [{ label: "Find past papers", href: board.homeHref }],
+    links: (board) => [{ label: "Find past papers", href: board.pastPapersHref }],
   },
   {
     id: "exam-prep-guidance",

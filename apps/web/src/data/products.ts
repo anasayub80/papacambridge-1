@@ -2,16 +2,21 @@ import { EXAM_BOARDS, type BoardSlug } from "./boards";
 import { getQualifications, getSubjects, type Qualification, type Subject } from "./curriculum";
 import { getPastPapers, SAMPLE_YEARS } from "./past-papers";
 import { EXISTING_PRODUCT_CATEGORIES } from "./synthetic-catalog";
+import { buildFixtureConfigurations, FIXTURE_ONLY_PACKS } from "./product-configuration-fixtures";
 import { getTopics } from "./topics";
-import type { StoreProduct } from "@/lib/commerce/store-product";
+import type { ProductConfiguration } from "@/lib/commerce/configuration";
+import { purchaseSummary, type ConfiguredProduct, type StoreProduct } from "@/lib/commerce/store-product";
 
 /**
  * Synthetic product catalog for the Phase 1A.4 prototype (catalog, product page, cart).
  *
  * Products are generated from the sample subjects that list study packs. Nothing here is real
- * inventory: price, format, delivery and availability are deliberately unknown (`null`) because
- * PRODUCT.md leaves them open, and the pages show them as "not set". The paper options are a
- * labelled sample of how a pack could be configured, not a decided product structure.
+ * inventory. What a pack sells (its option groups, variations, prices and availability) is its
+ * `ProductConfiguration` (lib/commerce/configuration.ts), looked up by `productConfiguration`:
+ * none exists in an ordinary build until the owner confirms real product data, so every pack says
+ * its options aren't available yet; the fixture environment (PC_FIXTURES=1) loads synthetic
+ * configurations that model the real patterns, and generated test options for every other pack
+ * (data/product-configuration-fixtures.ts).
  */
 
 export type ProductType =
@@ -52,11 +57,6 @@ export function getProductType(id: ProductType): ProductTypeInfo {
   return PRODUCT_TYPES.find((type) => type.id === id)!;
 }
 
-export interface ProductOption {
-  readonly value: string;
-  readonly label: string;
-}
-
 export interface Product {
   readonly slug: string;
   readonly type: ProductType;
@@ -67,8 +67,6 @@ export interface Product {
   readonly subject: Subject;
   /** What the pack holds, from the sample data (years, papers, topics). */
   readonly contents: readonly string[];
-  /** Sample configuration: the papers a buyer could pick. Empty when the pack has no choice. */
-  readonly paperOptions: readonly ProductOption[];
   readonly componentTerm?: string;
   /** Unknown until the owner decides (PRODUCT.md §4): always null in the prototype. */
   readonly price: null;
@@ -89,60 +87,74 @@ function titleFor(type: ProductType, subject: Subject): string {
   return `${name} ${getProductType(type).title}`;
 }
 
+function buildPack(board: (typeof EXAM_BOARDS)[number], qualification: Qualification, subject: Subject, type: ProductType): Product {
+  const collection = getPastPapers(subject);
+  const topics = getTopics(subject);
+  const years = `${Math.min(...SAMPLE_YEARS)}–${Math.max(...SAMPLE_YEARS)}`;
+  const term = collection?.componentTerm.toLowerCase() ?? "paper";
+  const contents: string[] =
+    type === "notes-and-books"
+      ? [`Notes for ${topics.length} sample topics`, "Recommended books list"]
+      : type === "topical-papers"
+        ? [`Questions from ${years} papers, sorted into ${topics.length} sample topics`, `Every ${term}`]
+        : type === "predicted-papers"
+          ? ["Exam-style papers for the next series", `One per ${term}, with answers`]
+          : type === "practice-papers"
+            ? ["Full-length mock papers", "Answer guides"]
+            : type === "compiled-yearly"
+              ? [`Every series ${years}, by ${term}`, "Question papers and mark schemes"]
+              : [`Worked solutions for ${years} papers`, `Every ${term}`];
+  return {
+    slug: `${board.slug}-${qualification.slug}-${subject.slug}-${type}`,
+    type,
+    title: titleFor(type, subject),
+    board: board.slug,
+    boardCode: board.code,
+    qualification,
+    subject,
+    contents,
+    ...(collection ? { componentTerm: collection.componentTerm } : {}),
+    price: null,
+    format: null,
+    delivery: null,
+  };
+}
+
 function buildProducts(): Product[] {
   const products: Product[] = [];
   for (const board of EXAM_BOARDS) {
     for (const qualification of getQualifications(board.slug)) {
       for (const subject of getSubjects(board.slug, qualification.slug)) {
-        if (!subject.resources.includes("study-packs")) continue;
-        const collection = getPastPapers(subject);
-        const topics = getTopics(subject);
-        const components = collection
-          ? [...new Set(collection.papers.map((p) => p.paper))].sort((a, b) =>
-              a.localeCompare(b, undefined, { numeric: true }),
-            )
-          : [];
-        const years = `${Math.min(...SAMPLE_YEARS)}–${Math.max(...SAMPLE_YEARS)}`;
-        const types = collection ? [...PAPER_TYPES, "notes-and-books" as const] : (["notes-and-books"] as const);
-
-        for (const type of types) {
-          const paperOptions =
-            collection && type !== "notes-and-books"
-              ? components.map((c) => ({ value: c, label: `${collection.componentTerm} ${c}` }))
-              : [];
-          const term = collection?.componentTerm.toLowerCase() ?? "paper";
-          const contents: string[] =
-            type === "notes-and-books"
-              ? [`Notes for ${topics.length} sample topics`, "Recommended books list"]
-              : type === "topical-papers"
-                ? [`Questions from ${years} papers, sorted into ${topics.length} sample topics`, `Every ${term}`]
-                : type === "predicted-papers"
-                  ? ["Exam-style papers for the next series", `One per ${term}, with answers`]
-                  : type === "practice-papers"
-                    ? ["Full-length mock papers", "Answer guides"]
-                    : type === "compiled-yearly"
-                      ? [`Every series ${years}, by ${term}`, "Question papers and mark schemes"]
-                      : [`Worked solutions for ${years} papers`, `Every ${term}`];
-          products.push({
-            slug: `${board.slug}-${qualification.slug}-${subject.slug}-${type}`,
-            type,
-            title: titleFor(type, subject),
-            board: board.slug,
-            boardCode: board.code,
-            qualification,
-            subject,
-            contents,
-            paperOptions: paperOptions.length > 1 ? paperOptions : [],
-            ...(collection ? { componentTerm: collection.componentTerm } : {}),
-            price: null,
-            format: null,
-            delivery: null,
-          });
+        // Packs that exist only in the fixture environment, to show other boards' configurations.
+        if (process.env.PC_FIXTURES === "1") {
+          for (const extra of FIXTURE_ONLY_PACKS) {
+            if (extra.board === board.slug && extra.qualification === qualification.slug && extra.subject === subject.slug && isProductType(extra.type)) {
+              products.push(buildPack(board, qualification, subject, extra.type));
+            }
+          }
         }
+        if (!subject.resources.includes("study-packs")) continue;
+        const types = getPastPapers(subject) ? [...PAPER_TYPES, "notes-and-books" as const] : (["notes-and-books"] as const);
+        for (const type of types) products.push(buildPack(board, qualification, subject, type));
       }
     }
   }
   return products;
+}
+
+let FIXTURE_CONFIGURATIONS: ReadonlyMap<string, ProductConfiguration> | null = null;
+
+/**
+ * What a pack sells, or null when nothing is confirmed (it then can't be bought). Ordinary builds
+ * have none yet: real configurations come from the owner's product export (real-content Batch C)
+ * through an importer that must pass `validateConfiguration`. Fixtures only with PC_FIXTURES=1.
+ */
+export function productConfiguration(slug: string): ProductConfiguration | null {
+  if (process.env.PC_FIXTURES === "1") {
+    FIXTURE_CONFIGURATIONS ??= buildFixtureConfigurations(getProducts());
+    return FIXTURE_CONFIGURATIONS.get(slug) ?? null;
+  }
+  return null;
 }
 
 let PRODUCTS: Product[] | null = null;
@@ -165,11 +177,13 @@ export function subjectKey(name: string): string {
 }
 
 /**
- * The storefront's plain view of a pack (lib/commerce/store-product.ts): what cards, covers, the buy
- * box and recommendations read, without the catalog generator. Price stays null (not set).
+ * The storefront's plain view of a pack (lib/commerce/store-product.ts): what cards, covers and
+ * recommendations read, without the catalog generator: its purchase summary (starting price,
+ * whether options must be chosen), never the whole configuration.
  */
 export function toStoreProduct(product: Product): StoreProduct {
   const { subject, qualification } = product;
+  const purchase = purchaseSummary(productConfiguration(product.slug));
   return {
     slug: product.slug,
     type: product.type,
@@ -186,10 +200,14 @@ export function toStoreProduct(product: Product): StoreProduct {
       group: subject.group,
       key: subjectKey(subject.name),
     },
-    options: product.paperOptions,
-    optionsLabel: `${product.componentTerm ?? "Paper"}s`,
-    price: product.price,
+    purchase,
+    price: purchase.price.kind === "none" ? null : purchase.price.money.amount,
   };
+}
+
+/** A pack with its whole configuration: the product page and its pairing rows. */
+export function toConfiguredProduct(product: Product): ConfiguredProduct {
+  return { ...toStoreProduct(product), configuration: productConfiguration(product.slug) };
 }
 
 let STORE_PRODUCTS: StoreProduct[] | null = null;

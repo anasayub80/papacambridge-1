@@ -161,7 +161,7 @@ describe("Pro page", () => {
     fireEvent.click(add);
     expect(within(dialog).getByRole("status")).toHaveTextContent("The June 2027 session pass is in your cart.");
     expect(within(dialog).getByRole("link", { name: "Go to demo checkout" })).toHaveAttribute("href", "/checkout");
-    const cart = JSON.parse(window.sessionStorage.getItem("pc_cart_v1") ?? "[]");
+    const cart = JSON.parse(window.sessionStorage.getItem("pc_cart_v2") ?? "[]");
     expect(cart).toEqual([expect.objectContaining({ id: "pro", kind: "pro", sessionPackage: "pro-2027-06", href: "/pro?session=pro-2027-06#plans" })]);
     expect(cart[0]).not.toHaveProperty("duration");
     window.sessionStorage.clear();

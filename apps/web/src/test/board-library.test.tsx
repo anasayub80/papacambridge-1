@@ -1,3 +1,4 @@
+import QualificationSyllabusesPage from "@/app/boards/[board]/[qualification]/syllabuses/page";
 import BoardResourcesPage from "@/app/boards/[board]/resources/page";
 import BoardRevisionNotesPage from "@/app/boards/[board]/revision-notes/page";
 import BoardSyllabusesPage from "@/app/boards/[board]/syllabuses/page";
@@ -7,7 +8,8 @@ import { navMenus } from "@/components/header/nav-data";
 import { TimetableView, type TimetableRow } from "@/components/library/timetable-view";
 import { AppProviders } from "@/components/providers";
 import { BOARD_SLUGS, getBoardBySlug } from "@/data/boards";
-import { getQualifications } from "@/data/curriculum";
+import { getQualifications, getSubjects } from "@/data/curriculum";
+import { BROWSE_RESOURCES } from "@/lib/routes";
 import { getPastPapers } from "@/data/past-papers";
 import { getTimetable } from "@/data/timetables";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -36,9 +38,17 @@ async function renderPage(page: Promise<ReactNode>) {
 
 describe("board-level routes", () => {
   it("never collide with a qualification slug (static segments win over /boards/[board]/[qualification])", () => {
-    const reserved = ["resources", "syllabuses", "revision-notes", "timetables", "topical-papers"];
+    const reserved = ["resources", "syllabuses", "revision-notes", "timetables", "topical-papers", "past-papers"];
     for (const board of BOARD_SLUGS) {
       for (const qualification of getQualifications(board)) expect(reserved).not.toContain(qualification.slug);
+    }
+  });
+
+  it("never collide with a subject slug (a level's resource lists win over /boards/[board]/[qualification]/[subject])", () => {
+    for (const board of BOARD_SLUGS) {
+      for (const qualification of getQualifications(board)) {
+        for (const subject of getSubjects(board, qualification.slug)) expect(BROWSE_RESOURCES).not.toContain(subject.slug);
+      }
     }
   });
 
@@ -74,29 +84,27 @@ describe("board study library pages", () => {
     );
   });
 
-  it("indexes syllabuses by qualification in the board's term", async () => {
-    await renderPage(
+  it("lists syllabuses by qualification, then subject, in the board's term", async () => {
+    const levels = await renderPage(
       BoardSyllabusesPage({ params: Promise.resolve({ board: "aqa" }), searchParams: noSearch }),
     );
     expect(screen.getByRole("heading", { level: 1, name: "AQA specifications" })).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Jump to a qualification" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^GCSE/ })).toHaveAttribute("href", "/boards/aqa/gcse/syllabuses");
+    levels.unmount();
+    await renderPage(QualificationSyllabusesPage({ params: Promise.resolve({ board: "aqa", qualification: "gcse" }) }));
+    expect(screen.getByRole("heading", { level: 1, name: "GCSE specifications" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Biology\s*8461/ })).toHaveAttribute(
       "href",
       "/boards/aqa/gcse/biology-8461/syllabus",
     );
   });
 
-  it("indexes notes and topical papers, and 404s for unknown boards", async () => {
-    await renderPage(BoardRevisionNotesPage(CAIE));
-    expect(screen.getByRole("link", { name: /Mathematics\s*0580/ })).toHaveAttribute(
-      "href",
-      "/boards/caie/igcse/mathematics-0580/revision-notes",
-    );
+  it("lists notes and topical papers by qualification, and 404s for unknown boards", async () => {
+    const notes = await renderPage(BoardRevisionNotesPage(CAIE));
+    expect(screen.getByRole("link", { name: /^IGCSE/ })).toHaveAttribute("href", "/boards/caie/igcse/revision-notes");
+    notes.unmount();
     await renderPage(BoardTopicalPapersPage(CAIE));
-    expect(screen.getAllByRole("link", { name: /Mathematics\s*0580/ }).at(-1)).toHaveAttribute(
-      "href",
-      "/boards/caie/igcse/mathematics-0580/topical-papers",
-    );
+    expect(screen.getByRole("link", { name: /^IGCSE/ })).toHaveAttribute("href", "/boards/caie/igcse/topical-papers");
     await expect(
       BoardResourcesPage({ params: Promise.resolve({ board: "nope" }), searchParams: noSearch }),
     ).rejects.toThrow("NEXT_NOT_FOUND");

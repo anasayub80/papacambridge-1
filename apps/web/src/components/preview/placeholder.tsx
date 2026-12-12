@@ -1,6 +1,6 @@
 "use client";
 
-import { useBoard, useBoardHomeHref } from "@/context/board-provider";
+import { useBoard, useBoardPastPapersHref } from "@/context/board-provider";
 import { isBoardSlug } from "@/data/boards";
 import { getSubject } from "@/data/curriculum";
 import { notBuiltPage, notBuiltPlanLine, type NotBuiltPage } from "@/data/not-built-pages";
@@ -41,7 +41,7 @@ export function PrototypePlaceholder() {
   const boardFromPath =
     segments[0] === "boards" && isBoardSlug(segments[1]) ? segments[1] : null;
   const { board, boardSlug, setBoardSlug } = useBoard();
-  const homeHref = useBoardHomeHref();
+  const pastPapersHref = useBoardPastPapersHref();
 
   // If navigating directly to /preview/boards/<boardSlug>/..., sync persisted board context
   useEffect(() => {
@@ -51,7 +51,7 @@ export function PrototypePlaceholder() {
   }, [boardFromPath, setBoardSlug]);
 
   const page = notBuiltPage(segments);
-  if (page) return <NotBuiltPlaceholder page={page} segments={segments} links={page.links({ slug: boardSlug, homeHref })} />;
+  if (page) return <NotBuiltPlaceholder page={page} segments={segments} links={page.links({ slug: boardSlug, pastPapersHref })} />;
 
   const title = segments.length > 0 ? formatSlugPath(segments) : "Prototype Destination";
   const plannedPhase = getPlannedPhase(segments);

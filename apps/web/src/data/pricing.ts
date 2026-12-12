@@ -3,13 +3,14 @@ import { formatDay, isoDate, type IsoDate } from "@/lib/calendar-date";
 /*
  * Plans (owner, 12 Dec 2026): Basic, Pro and Premium with the owner's final prices and inclusions,
  * every plan covering all 7 subjects with full access until 30 June 2027. The pricing page renders
- * every card, tab and table row from this file, so names, prices, the access date, the payment line,
- * descriptions and feature lists change here and nowhere else.
+ * every card, tab, slide, table row and answer from this file, so names, prices, the access date, the
+ * payment line, descriptions and feature lists change here and nowhere else.
  *
  * UI only. Nothing here sells, grants, checks or blocks anything: the learner portal's access rules
  * stay in `learner-access.ts` and the current Pro pass in `pro-sessions.ts`. Plans are one-time passes
- * (owner, 12 Dec 2026): the page never shows a billing period, renewal or subscription. Descriptions and highlight text
- * are drafts until the owner sends final copy.
+ * (owner, 12 Dec 2026): the page never shows a billing period or renewal, and mentions a subscription
+ * only to say a plan is not one. Plan descriptions are the owner's (12 Dec 2026 brief); feature text is
+ * a draft until the owner sends final copy.
  */
 
 export const PRICING_PATH = "/pricing";
@@ -58,7 +59,7 @@ export type PricingFeatureId =
   | "yearly-papers"
   | "mock-papers";
 
-export type PricingGroupId = "coverage" | "study" | "assistant" | "topical" | "yearly";
+export type PricingGroupId = "coverage" | "study" | "assistant" | "topical" | "yearly" | "mocks";
 
 export interface PricingFeature {
   readonly id: PricingFeatureId;
@@ -75,13 +76,14 @@ export interface PricingGroup {
   readonly title: string;
 }
 
-/** Feature groups, in the order cards and the comparison table list them. */
+/** Feature groups, in the order cards and the comparison table list them (owner's groups, 12 Dec 2026). */
 export const PRICING_GROUPS: readonly PricingGroup[] = [
   { id: "coverage", title: "Subjects and access" },
-  { id: "study", title: "Study tools" },
-  { id: "assistant", title: "Assistant" },
+  { id: "study", title: "Revision and learning tools" },
+  { id: "assistant", title: "Study Assistant" },
   { id: "topical", title: "Topical past papers" },
-  { id: "yearly", title: "Yearly past papers and mocks" },
+  { id: "yearly", title: "Yearly solved past papers" },
+  { id: "mocks", title: "Mock and practice papers" },
 ];
 
 /**
@@ -91,9 +93,9 @@ export const PRICING_GROUPS: readonly PricingGroup[] = [
 export const PRICING_FEATURES: readonly PricingFeature[] = [
   { id: "subjects", label: PRICING_COVERAGE, group: "coverage", from: "basic" },
   { id: "access", label: `Full access until ${formatDay(PRICING_ACCESS_UNTIL)}`, group: "coverage", from: "basic" },
-  { id: "notes", label: "Notes", group: "study", from: "basic" },
+  { id: "notes", label: "Revision notes", group: "study", from: "basic" },
   { id: "flash-reveal", label: "Flash Reveal", group: "study", from: "basic" },
-  { id: "crash-course", label: "Crash Course", group: "study", from: "basic" },
+  { id: "crash-course", label: "Crash courses", group: "study", from: "basic" },
   { id: "mark-my-answer", label: "Mark My Answer", group: "assistant", from: "basic" },
   { id: "evaluate", label: "Evaluate", group: "assistant", from: "basic" },
   { id: "assistant-more", label: "Other related assistant features", group: "assistant", from: "basic" },
@@ -106,7 +108,7 @@ export const PRICING_FEATURES: readonly PricingFeature[] = [
     group: "yearly",
     from: "premium",
   },
-  { id: "mock-papers", label: "Mock papers and practice papers", group: "yearly", from: "premium" },
+  { id: "mock-papers", label: "Mock papers and practice papers", group: "mocks", from: "premium" },
 ];
 
 export interface PricingPrice {
@@ -138,7 +140,7 @@ export const PRICING_TIERS: readonly PricingTier[] = [
     id: "basic",
     name: "Basic",
     eyebrow: "The study essentials",
-    description: "Notes, Flash Reveal, the assistant and crash courses for every subject.",
+    description: "Notes, Flash Reveal, study assistance and crash courses.",
     price: { amount: 199, currency: PRICING_CURRENCY },
     accessUntil: PRICING_ACCESS_UNTIL,
     ctaHref: null,
@@ -147,7 +149,7 @@ export const PRICING_TIERS: readonly PricingTier[] = [
     id: "pro",
     name: "Pro",
     eyebrow: "Adds topical past papers",
-    description: "Everything in Basic, plus topical past papers with their solved videos.",
+    description: "Everything in Basic, plus topical past-paper preparation.",
     price: { amount: 259, currency: PRICING_CURRENCY },
     accessUntil: PRICING_ACCESS_UNTIL,
     featured: true,
@@ -157,83 +159,12 @@ export const PRICING_TIERS: readonly PricingTier[] = [
     id: "premium",
     name: "Premium",
     eyebrow: "Adds yearly papers and mocks",
-    description: "Everything in Pro, plus yearly solved past papers and videos, and mock papers.",
+    description: "Everything in Pro, plus yearly solved papers and examination practice.",
     price: { amount: 299, currency: PRICING_CURRENCY },
     accessUntil: PRICING_ACCESS_UNTIL,
     ctaHref: null,
   },
 ];
-
-export type PricingHighlightId =
-  | "notes"
-  | "flash-reveal"
-  | "assistant"
-  | "crash-course"
-  | "topical-papers"
-  | "topical-videos"
-  | "yearly-papers"
-  | "mock-papers";
-
-/** One block in "What each plan adds": a short title and a draft description. */
-export interface PricingHighlight {
-  readonly id: PricingHighlightId;
-  readonly tier: PricingTierId;
-  readonly title: string;
-  readonly body: string;
-  /** A short line on the block's tile. */
-  readonly tile: string;
-}
-
-export const PRICING_HIGHLIGHTS: readonly PricingHighlight[] = [
-  { id: "notes", tier: "basic", title: "Notes", body: "Revision notes to read topic by topic.", tile: "Topic by topic" },
-  {
-    id: "flash-reveal",
-    tier: "basic",
-    title: "Flash Reveal",
-    body: "Show a question's answer the moment you want to see it.",
-    tile: "Answer on demand",
-  },
-  {
-    id: "assistant",
-    tier: "basic",
-    title: "Assistant",
-    body: "Mark My Answer, Evaluate and related study help. What each one does is not decided yet.",
-    tile: "Mark My Answer · Evaluate",
-  },
-  { id: "crash-course", tier: "basic", title: "Crash Course", body: "Short courses that cover a subject quickly.", tile: "Before the exam" },
-  {
-    id: "topical-papers",
-    tier: "pro",
-    title: "Topical past papers",
-    body: "Past-paper questions sorted by topic, solved and unsolved.",
-    tile: "Solved and unsolved",
-  },
-  {
-    id: "topical-videos",
-    tier: "pro",
-    title: "Topical solved videos",
-    body: "Videos that solve topical past-paper questions step by step.",
-    tile: "Step by step",
-  },
-  {
-    id: "yearly-papers",
-    tier: "premium",
-    title: "Yearly solved past papers and videos",
-    body: "Whole past papers by year, solved, with videos. The latest session is included.",
-    tile: "Latest session",
-  },
-  {
-    id: "mock-papers",
-    tier: "premium",
-    title: "Mock papers and practice papers",
-    body: "Full papers to sit as practice before the real exam.",
-    tile: "Exam practice",
-  },
-];
-
-export function highlightsFor(tier: PricingTierId): PricingHighlight[] {
-  return PRICING_HIGHLIGHTS.filter((highlight) => highlight.tier === tier);
-}
 
 /* ---------- Derived (the page reads these, never the raw order) ---------- */
 
@@ -338,12 +269,276 @@ export function sharedAccessDay(tiers: readonly PricingTier[] = PRICING_TIERS): 
   return days.size === 1 && only ? formatDay(only) : null;
 }
 
-/** What the page lists as open, so drafts are never read as decided. */
-export const PRICING_OPEN_QUESTIONS: readonly string[] = [
-  "Which 7 subjects every plan covers",
-  "What the assistant's Mark My Answer, Evaluate and other features do, their limits, and how they keep students safe",
-  "How the three plans relate to today's Pro pass and to the free MCQ solver, which has Flash Reveal",
-  `What happens when access ends on ${formatDay(PRICING_ACCESS_UNTIL)}`,
-  "Taxes, other currencies and checkout",
-  "The final plan descriptions",
+/** The lowest set price across the plans, as "$199"; null while no plan has a price. */
+export function startingPrice(tiers: readonly PricingTier[] = PRICING_TIERS): string | null {
+  const priced = tiers.filter((tier) => tier.price.amount !== null && tier.price.currency !== null);
+  if (priced.length === 0 || pricingCurrency(priced) === null) return null;
+  const lowest = priced.reduce((low, tier) => ((tier.price.amount ?? 0) < (low.price.amount ?? 0) ? tier : low));
+  return priceLabel(lowest.price);
+}
+
+/** "Basic, Pro and Premium", or any list of names joined the same way. */
+export function listNames(parts: readonly string[]): string {
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : (parts[0] ?? "");
+}
+
+/**
+ * Student-facing availability, said once under the plan cards (owner, 12 Dec 2026 brief: don't hide
+ * that plans can't be bought yet, and don't show a working-looking checkout).
+ */
+export const PRICING_AVAILABILITY = `${STUDENT_PLANS} can’t be bought online yet.`;
+
+/* ---------- Page content: feature showcase, plan benefits and questions ---------- */
+
+/**
+ * One slide in the feature showcase. `feature` names the plan feature it describes, so the slide's
+ * "Included in …" line comes from the plans above and never disagrees with the cards or the table.
+ */
+export interface PricingShowcaseItem {
+  readonly id: string;
+  readonly feature: PricingFeatureId;
+  readonly title: string;
+  readonly body: string;
+}
+
+/** One showcase tab: a short label, a headline whose first word is accented, an action and slides. */
+export interface PricingShowcaseTab {
+  readonly id: string;
+  readonly label: string;
+  readonly lead: string;
+  readonly rest: string;
+  readonly cta: { readonly label: string; readonly href: string };
+  readonly items: readonly PricingShowcaseItem[];
+}
+
+/** The owner's ten features (12 Dec 2026 brief), grouped by what a student does with them. */
+export const PRICING_SHOWCASE: readonly PricingShowcaseTab[] = [
+  {
+    id: "revise",
+    label: "Revise",
+    lead: "Revise",
+    rest: "every topic",
+    cta: { label: "See the Basic plan", href: "#plan-basic" },
+    items: [
+      { id: "notes", feature: "notes", title: "Revision notes", body: "Revision notes for each subject in your plan, to read topic by topic." },
+      { id: "flash-reveal", feature: "flash-reveal", title: "Flash Reveal", body: "Show a question’s answer the moment you want to see it." },
+      { id: "crash-course", feature: "crash-course", title: "Crash courses", body: "Short courses that cover a subject quickly." },
+    ],
+  },
+  {
+    id: "assistant",
+    label: "Assistant",
+    lead: "Study",
+    rest: "with the assistant",
+    cta: { label: "Compare every plan", href: "#compare" },
+    items: [
+      {
+        id: "assistant",
+        feature: "assistant-more",
+        title: "Study Assistant",
+        body: "Mark My Answer, Evaluate and other related assistant features. How each one works will be set out before it is available.",
+      },
+      { id: "mark-my-answer", feature: "mark-my-answer", title: "Mark My Answer", body: "A study-assistant feature for your own written answers." },
+      { id: "evaluate", feature: "evaluate", title: "Evaluate", body: "A study-assistant feature that comes with Mark My Answer." },
+    ],
+  },
+  {
+    id: "topical",
+    label: "Topical",
+    lead: "Practise",
+    rest: "topic by topic",
+    cta: { label: "See the Pro plan", href: "#plan-pro" },
+    items: [
+      { id: "topical-papers", feature: "topical-papers", title: "Topical past papers", body: "Past-paper questions sorted by topic, solved and unsolved." },
+      { id: "topical-videos", feature: "topical-videos", title: "Topical solved videos", body: "Videos that solve topical past-paper questions step by step." },
+    ],
+  },
+  {
+    id: "exam",
+    label: "Exam practice",
+    lead: "Prepare",
+    rest: "for exam day",
+    cta: { label: "See the Premium plan", href: "#plan-premium" },
+    items: [
+      {
+        id: "yearly-papers",
+        feature: "yearly-papers",
+        title: "Yearly solved past papers",
+        body: "Whole past papers by year, solved, with videos. The latest available session is included.",
+      },
+      { id: "mock-papers", feature: "mock-papers", title: "Mock and practice papers", body: "Full papers to sit as practice before the real exam." },
+    ],
+  },
+];
+
+/** A benefit's picture: a large figure, an icon with a caption, or a short list of rows. */
+export type PricingBenefitTile =
+  | { readonly kind: "figure"; readonly value: string; readonly caption: string }
+  | { readonly kind: "icon"; readonly caption: string }
+  | { readonly kind: "rows"; readonly rows: readonly { readonly label: string; readonly value?: string }[] };
+
+export interface PricingBenefit {
+  /** Also picks the icon. */
+  readonly id: string;
+  readonly title: string;
+  readonly body: string;
+  readonly href: string;
+  readonly tile: PricingBenefitTile;
+}
+
+export interface PricingBenefitSet {
+  readonly id: "every" | PricingTierId;
+  readonly label: string;
+  readonly benefits: readonly PricingBenefit[];
+}
+
+const ACCESS_DAY_TEXT = formatDay(PRICING_ACCESS_UNTIL);
+/** "30 June 2027" as "30" and "June 2027", for the large figure. */
+const [ACCESS_DATE_NUMBER = "", ...ACCESS_DATE_REST] = ACCESS_DAY_TEXT.split(" ");
+
+/** What every plan shares, then what Pro and Premium add (the reference's "Every plan / Pro / Ultra" tabs). */
+export const PRICING_BENEFITS: readonly PricingBenefitSet[] = [
+  {
+    id: "every",
+    label: "Every plan",
+    benefits: [
+      {
+        id: "subjects",
+        title: "All 7 subjects",
+        body: `${listNames(PRICING_TIERS.map((tier) => tier.name))} each include the same 7 subjects.`,
+        href: "#compare",
+        tile: { kind: "figure", value: "7", caption: "subjects in every plan" },
+      },
+      {
+        id: "access",
+        title: `Access until ${ACCESS_DAY_TEXT}`,
+        body: `Full access until ${ACCESS_DAY_TEXT}, that day included, whichever plan you choose.`,
+        href: "#compare",
+        tile: { kind: "figure", value: ACCESS_DATE_NUMBER, caption: `${ACCESS_DATE_REST.join(" ")}, that day included` },
+      },
+      {
+        id: "payment",
+        title: "One-time payment",
+        body: `Pay once for access until ${ACCESS_DAY_TEXT}. There is no automatic renewal.`,
+        href: "#faq",
+        tile: { kind: "rows", rows: PRICING_TIERS.map((tier) => ({ label: tier.name, value: priceLabel(tier.price) })) },
+      },
+    ],
+  },
+  {
+    id: "pro",
+    label: "Pro",
+    benefits: [
+      {
+        id: "topical-papers",
+        title: "Topical past papers",
+        body: "Past-paper questions sorted by topic, solved and unsolved.",
+        href: "#plan-pro",
+        tile: { kind: "icon", caption: "Solved and unsolved" },
+      },
+      {
+        id: "topical-videos",
+        title: "Topical solved videos",
+        body: "Videos that solve topical past-paper questions step by step.",
+        href: "#plan-pro",
+        tile: { kind: "icon", caption: "Step by step" },
+      },
+      {
+        id: "everything-basic",
+        title: "Everything in Basic",
+        body: "Revision notes, Flash Reveal, the study assistant and crash courses come with Pro too.",
+        href: "#plan-basic",
+        tile: { kind: "rows", rows: groupedFeatures((feature) => feature.from === "basic").map(({ group }) => ({ label: group.title })) },
+      },
+    ],
+  },
+  {
+    id: "premium",
+    label: "Premium",
+    benefits: [
+      {
+        id: "yearly-papers",
+        title: "Yearly solved past papers",
+        body: "Whole past papers by year, solved, with videos. The latest available session is included.",
+        href: "#plan-premium",
+        tile: { kind: "icon", caption: "Latest session available" },
+      },
+      {
+        id: "mock-papers",
+        title: "Mock and practice papers",
+        body: "Full papers to sit as practice before the real exam.",
+        href: "#plan-premium",
+        tile: { kind: "icon", caption: "Exam practice" },
+      },
+      {
+        id: "everything-pro",
+        title: "Everything in Pro",
+        body: "Topical past papers and their solved videos, plus everything in Basic, come with Premium too.",
+        href: "#plan-pro",
+        tile: {
+          kind: "rows",
+          rows: [{ label: "Everything in Basic" }, ...groupedFeatures((feature) => feature.from === "pro").map(({ group }) => ({ label: group.title }))],
+        },
+      },
+    ],
+  },
+];
+
+/** A question and its answer on the pricing page (shape of the shared accordion's items). */
+export interface PricingFaq {
+  readonly id: string;
+  readonly q: string;
+  readonly a: string;
+  readonly link?: { readonly href: string; readonly label: string };
+}
+
+/**
+ * Pricing questions, answered only with the owner's decisions (12 Dec 2026): no refunds, upgrades,
+ * payment methods, later sessions or the list of subjects, which are not decided.
+ */
+export const PRICING_FAQS: readonly PricingFaq[] = [
+  {
+    id: "student-plan",
+    q: `What is a ${STUDENT_PLAN}?`,
+    a: `A ${STUDENT_PLAN} gives you PapaCambridge study resources in all 7 subjects until ${ACCESS_DAY_TEXT}, for one payment. There are three: ${listNames(
+      PRICING_TIERS.map((tier) => `${tier.name} (${priceLabel(tier.price)})`),
+    )}.`,
+  },
+  {
+    id: "subjects",
+    q: "Which subjects are included?",
+    a: `Every ${STUDENT_PLAN} includes the same 7 subjects. The list of subjects will be published on this page once it is confirmed.`,
+  },
+  {
+    id: "differences",
+    q: `What is the difference between ${listNames(PRICING_TIERS.map((tier) => tier.name))}?`,
+    a: `${PRICING_TIERS.map((tier) => `${tier.name}: ${tier.description}`).join(" ")} Each plan includes everything in the plan before it.`,
+    link: { href: "#compare", label: "Compare every plan" },
+  },
+  {
+    id: "access",
+    q: "How long does my access last?",
+    a: `Every plan gives full access until ${ACCESS_DAY_TEXT}, that day included.`,
+  },
+  {
+    id: "subscription",
+    q: "Is this a subscription?",
+    a: `No. Each ${STUDENT_PLAN} is a single one-time payment for access until ${ACCESS_DAY_TEXT}.`,
+  },
+  {
+    id: "renewal",
+    q: "Will my plan renew automatically?",
+    a: `No. A ${STUDENT_PLAN} does not renew. Your access ends on ${ACCESS_DAY_TEXT}.`,
+  },
+  {
+    id: "study-packs",
+    q: "Can I purchase individual study packs separately?",
+    a: `Study packs have their own store and are chosen one at a time, each with its own options. A pack’s Basic, Pro or Premium version belongs to that pack and is not a ${STUDENT_PLAN}.`,
+    link: { href: "/products", label: "Browse study packs" },
+  },
+  {
+    id: "buy",
+    q: `Can I buy a ${STUDENT_PLAN} today?`,
+    a: `Not yet. ${PRICING_AVAILABILITY} The prices, what each plan includes and the access date on this page are final.`,
+  },
 ];

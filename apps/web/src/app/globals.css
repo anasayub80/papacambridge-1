@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@papacambridge/theme/tokens.css";
 @import "./site.css" layer(components);
+@import "./covers.css" layer(components);
 
 @source "../../../../packages/ui/src/**/*.{ts,tsx}";
 

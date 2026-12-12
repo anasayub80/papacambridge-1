@@ -67,7 +67,7 @@ export function ProductsSection({ data, catalog, state, onRetry }: SectionProps)
             groups.map((group) => (
               <div key={group.id} className="mlib-group">
                 {group.label ? <h3 className="mlib-group__title">{group.label}</h3> : null}
-                <ul className="mlib-grid" aria-label={group.label ?? "Study packs"}>
+                <ul className="mlib-grid mlib-grid--packs" aria-label={group.label ?? "Study packs"}>
                   {group.items.map((view) => (
                     <ProductCard key={view.product.id} view={view} downloadNoteId={noteId} />
                   ))}

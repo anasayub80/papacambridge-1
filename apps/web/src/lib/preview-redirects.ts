@@ -56,7 +56,7 @@ export function previewRedirect(segments: readonly string[]): string | null {
       case "resources":
         return routes.boardResources(second);
       case "past-papers":
-        return routes.board(second);
+        return routes.boardPastPapers(second);
       default:
         return null;
     }

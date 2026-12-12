@@ -1,25 +1,30 @@
 import type { BoardSlug } from "@/data/boards";
-import { getQualifications } from "@/data/curriculum";
+import { getQualifications, type Qualification } from "@/data/curriculum";
 import { routes } from "@/lib/routes";
 import { Check } from "lucide-react";
 import Link from "next/link";
 
 /**
  * Move between a board's qualifications without going back to the hub. The current one is
- * marked with a tint, a check and aria-current, never by colour alone.
+ * marked with a tint, a check and aria-current, never by colour alone. `href` keeps a page's
+ * purpose (a qualification's past papers opens the other qualifications' past papers);
+ * `qualifications` limits the list to those that have it.
  */
 export function QualificationSwitcher({
   board,
   boardCode,
   qualificationTerm,
   current,
+  qualifications = getQualifications(board),
+  href = (qualification) => routes.qualification(board, qualification.slug),
 }: {
   board: BoardSlug;
   boardCode: string;
   qualificationTerm: string;
   current: string;
+  qualifications?: readonly Qualification[];
+  href?: (qualification: Qualification) => string;
 }) {
-  const qualifications = getQualifications(board);
   if (qualifications.length < 2) return null;
   const label = `${boardCode} ${qualificationTerm.toLowerCase()}${qualificationTerm.endsWith("s") ? "" : "s"}`;
 
@@ -31,7 +36,7 @@ export function QualificationSwitcher({
           return (
             <li key={qualification.slug}>
               <Link
-                href={routes.qualification(board, qualification.slug)}
+                href={href(qualification)}
                 aria-current={selected ? "page" : undefined}
                 className="pill-link"
               >

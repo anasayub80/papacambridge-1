@@ -120,7 +120,7 @@ afterEach(() => {
 /* ---------- Sample ownership fixtures match the catalogs ---------- */
 
 describe("My Library sample fixtures", () => {
-  it("names real products with their catalog titles, types and paper options, and one withdrawn product", () => {
+  it("names real products with their catalog titles, types and paper labels, and one withdrawn product", () => {
     for (const owned of OWNED_PRODUCTS) {
       const product = getProduct(owned.productSlug);
       if (owned.status === "withdrawn") {
@@ -133,8 +133,8 @@ describe("My Library sample fixtures", () => {
       expect(owned.type, owned.id).toBe(product!.type);
       expect(owned.category, owned.id).toBe(PRODUCT_TYPES.find((type) => type.id === product!.type)!.title);
       expect(owned.subjectKey, owned.id).toBe(`${product!.board}/${product!.qualification.slug}/${product!.subject.slug}`);
-      const options = product!.paperOptions.map((option) => option.label);
-      for (const variation of owned.variations) expect(options, `${owned.id}: ${variation}`).toContain(variation);
+      // Bought before variations were recorded: the papers are a label only ("Paper 2").
+      for (const variation of owned.variations) expect(variation, owned.id).toMatch(/^Paper \d$/);
       expect(owned.terms, owned.id).toMatch(/^Sample terms/);
     }
     expect(OWNED_PRODUCTS.filter((owned) => owned.status === "withdrawn")).toHaveLength(1);

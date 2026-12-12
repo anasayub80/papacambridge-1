@@ -94,7 +94,7 @@ export function relatedSyllabusesFor<T extends Recommendable>(current: T, catalo
 }
 
 export interface ProductPageRecommendations<T> {
-  /** "Complete your revision": tier 1 only. */
+  /** "Complete your revision": tier 1 only, and only packs that can be ordered (`isPairable`). */
   readonly pair: T[];
   /** Related products: the rest of tier 1, then tier 2, never repeating the pairing. */
   readonly related: T[];
@@ -106,12 +106,23 @@ export interface ProductPageRecommendations<T> {
 export function productPageRecommendations<T extends Recommendable>(
   current: T,
   catalog: readonly T[],
-  { exclude = [], isAvailable, pairLimit = 3, relatedLimit = 4 }: Omit<RecommendOptions<T>, "limit"> & { pairLimit?: number; relatedLimit?: number } = {},
+  {
+    exclude = [],
+    isAvailable,
+    isPairable,
+    pairLimit = 3,
+    relatedLimit = 4,
+  }: Omit<RecommendOptions<T>, "limit"> & {
+    /** Packs that can be added from the pairing (a price and stock); the others may still be related. */
+    isPairable?: (product: T) => boolean;
+    pairLimit?: number;
+    relatedLimit?: number;
+  } = {},
 ): ProductPageRecommendations<T> {
   const base = { exclude: [...exclude], ...(isAvailable ? { isAvailable } : {}) };
   const tier1 = complementsFor(current, catalog, base);
-  const pair = tier1.slice(0, pairLimit);
-  const sameSubject = tier1.slice(pairLimit, pairLimit + relatedLimit);
+  const pair = (isPairable ? tier1.filter(isPairable) : tier1).slice(0, pairLimit);
+  const sameSubject = tier1.filter((product) => !pair.includes(product)).slice(0, relatedLimit);
   const fill = relatedSyllabusesFor(current, catalog, {
     ...base,
     exclude: [...base.exclude, ...pair.map((p) => p.slug), ...sameSubject.map((p) => p.slug)],

@@ -34,9 +34,21 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/checkout",
 }));
 
+/** One configured pack line: a variation, its choices and the (sample) price it was added at. */
 const PACK: PrototypeCartItem = {
-  id: "caie-igcse-mathematics-0580-topical-papers",
+  id: "caie-igcse-mathematics-0580-topical-papers~0580-top-y3-p2-v1",
   kind: "product",
+  productId: "caie-igcse-mathematics-0580-topical-papers",
+  variationId: "0580-top-y3-p2-v1",
+  configVersion: "fixture-2026-12-12",
+  selection: { years: ["y3"], paper: ["p2"], variant: ["v1"] },
+  summary: [
+    { label: "Years", value: "Latest 3 years" },
+    { label: "Paper", value: "Paper 2" },
+    { label: "Variant", value: "Variant 1" },
+  ],
+  detail: "Latest 3 years · Paper 2 · Variant 1",
+  price: { amount: SAMPLE_AMOUNTS.pack, currency: "XTS" },
   title: "Mathematics 0580 Topical Past Papers",
   board: "caie",
   boardCode: "CAIE",

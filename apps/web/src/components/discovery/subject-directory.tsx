@@ -21,6 +21,11 @@ export interface SubjectDirectoryProps {
   /** Board term for subject codes; absent when the board shows none. */
   codeTerm?: string;
   subjects: readonly Subject[];
+  /**
+   * Where each subject opens, by subject slug, when the student already chose what to study
+   * (past papers from the header): the subject's page otherwise.
+   */
+  subjectHrefs?: Readonly<Record<string, string>>;
   initialQuery?: string;
   initialGroup?: string;
 }
@@ -73,9 +78,12 @@ export function SubjectDirectory({
   qualificationName,
   codeTerm,
   subjects,
+  subjectHrefs,
   initialQuery = "",
   initialGroup,
 }: SubjectDirectoryProps) {
+  const subjectHref = (subject: Subject) =>
+    subjectHrefs?.[subject.slug] ?? routes.subject(board, qualificationSlug, subject.slug);
   const router = useRouter();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -121,7 +129,7 @@ export function SubjectDirectory({
     event.preventDefault();
     const first = results[0];
     if (query.trim() && first) {
-      router.push(routes.subject(board, qualificationSlug, first.slug));
+      router.push(subjectHref(first));
     }
   };
 
@@ -245,7 +253,7 @@ export function SubjectDirectory({
               return (
                 <li key={subject.slug}>
                   <Link
-                    href={routes.subject(board, qualificationSlug, subject.slug)}
+                    href={subjectHref(subject)}
                     className="card-link card-link--compact"
                   >
                     <span className="min-w-0 flex-1">

@@ -9,6 +9,7 @@ import {
   type ExamBoardCandidate,
 } from "@/data/boards";
 import { getQualification } from "@/data/curriculum";
+import { boardSwitchHref } from "@/lib/board-switch";
 import { routes } from "@/lib/routes";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -155,15 +156,11 @@ export function BoardProvider({ children }: { children: ReactNode }) {
     (slug: BoardSlug) => {
       writeStorage(BOARD_STORAGE_KEY, slug);
       if (!urlBoard || slug === urlBoard) return;
-      // Keep the qualification when the new board offers one with the same slug (e.g. GCSE).
-      const sameQualification = urlQualification ? getQualification(slug, urlQualification) : null;
-      router.push(
-        sameQualification
-          ? routes.qualification(slug, sameQualification.slug)
-          : routes.board(slug),
-      );
+      // Stay on the same kind of page (past papers, topical papers, notes…) and keep the
+      // qualification when the new board offers one with the same slug (e.g. GCSE).
+      router.push(boardSwitchHref(window.location.pathname, slug));
     },
-    [router, urlBoard, urlQualification],
+    [router, urlBoard],
   );
 
   const board = useMemo(() => getBoardBySlug(boardSlug), [boardSlug]);
@@ -212,14 +209,17 @@ export function useRecentQualification(board: BoardSlug): string | null {
 }
 
 /**
- * Where "Past papers" takes a student: straight to the qualification they last browsed on their
- * board, or to the board's qualification list, so nobody picks the same level twice.
+ * Where "Past papers" takes a student on their board: the level first, then the subject, then its
+ * papers (owner, 12 Dec 2026). The level they last browsed is tagged "Last viewed" there, not
+ * skipped to, and a chosen subject opens its papers, never the subject page.
  */
-export function useBoardHomeHref(): string {
+export function useBoardPastPapersHref(): string {
   const { boardSlug } = useBoard();
-  const recent = useRecentQualification(boardSlug);
-  return recent ? routes.qualification(boardSlug, recent) : routes.board(boardSlug);
+  return routes.boardPastPapers(boardSlug);
 }
+
+/** @deprecated The earlier name of `useBoardPastPapersHref`, kept for code still using it. */
+export const useBoardHomeHref = useBoardPastPapersHref;
 
 /**
  * Selection state for a board picker. Off board routes, arrow keys select immediately (the

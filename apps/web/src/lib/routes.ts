@@ -1,6 +1,16 @@
 import type { BoardSlug } from "@/data/boards";
 import type { ResourceCategoryId } from "@/data/curriculum";
 
+/**
+ * Resources a student can choose before a subject (header, footer, study library). Each asks for
+ * the level (`/boards/{board}/{resource}`), then the subject (`/boards/{board}/{qualification}/{resource}`),
+ * then opens that subject's resource (owner, 12 Dec 2026). Pages: `components/discovery/resource-browse.tsx`.
+ */
+export const BROWSE_RESOURCES = ["past-papers", "topical-papers", "revision-notes", "syllabuses"] as const;
+export type BrowseResource = (typeof BROWSE_RESOURCES)[number];
+export const isBrowseResource = (value: string | undefined): value is BrowseResource =>
+  (BROWSE_RESOURCES as readonly (string | undefined)[]).includes(value);
+
 function withParams(path: string, params: Record<string, string | null | undefined>): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) if (value) search.set(key, value);
@@ -67,6 +77,12 @@ export const routes = {
   boardSyllabuses: (board: BoardSlug) => `/boards/${board}/syllabuses`,
   boardNotes: (board: BoardSlug) => `/boards/${board}/revision-notes`,
   boardTopical: (board: BoardSlug) => `/boards/${board}/topical-papers`,
+  /** A resource chosen first (`BROWSE_RESOURCES`): the board's levels, then one level's subjects. */
+  boardResource: (board: BoardSlug, resource: BrowseResource) => `/boards/${board}/${resource}`,
+  qualificationResource: (board: BoardSlug, qualification: string, resource: BrowseResource) =>
+    `/boards/${board}/${qualification}/${resource}`,
+  boardPastPapers: (board: BoardSlug) => `/boards/${board}/past-papers`,
+  qualificationPastPapers: (board: BoardSlug, qualification: string) => `/boards/${board}/${qualification}/past-papers`,
   /** Sample exam timetable; `params` holds the filters (qualification, zone, q). */
   timetables: (board: BoardSlug, params: Record<string, string | null | undefined> = {}) =>
     withParams(`/boards/${board}/timetables`, params),

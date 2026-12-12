@@ -1,5 +1,6 @@
-import { itemKind, lineQuantity, type PrototypeCartItem } from "./cart-model";
-import { PRO_SAMPLE_AMOUNTS, SAMPLE_AMOUNTS } from "@/data/commerce";
+import { isLegacyPackLine, itemKind, lineQuantity, type PrototypeCartItem } from "./cart-model";
+import { editLineHref } from "./commerce/store-product";
+import { PRO_SAMPLE_AMOUNTS, SAMPLE_AMOUNTS, SAMPLE_CURRENCY } from "@/data/commerce";
 import { proHref } from "./pro-links";
 import { getPackage, isOnSale, SAMPLE_TODAY, unavailableReason, type ProSessionPackage } from "@/data/pro-sessions";
 import { formatDay } from "./calendar-date";
@@ -38,14 +39,21 @@ export function proLineState(item: PrototypeCartItem, today: string = SAMPLE_TOD
   return isOnSale(pkg, today) ? { status: "ok", pkg } : { status: "not-on-sale", pkg };
 }
 
-/** True when a line can't be ordered until the student chooses again (stale Pro lines). */
+/**
+ * True when a line can't be ordered until the student chooses again: stale Pro lines, and pack lines
+ * saved before variations (their session, package, level or variant was never recorded).
+ */
 export function needsReselection(item: PrototypeCartItem, today: string = SAMPLE_TODAY): boolean {
+  if (isLegacyPackLine(item)) return true;
   const state = proLineState(item, today);
   return state !== null && state.status !== "ok";
 }
 
-/** Why a stale Pro line can't be ordered, in words (null when it can). */
+/** Why a line can't be ordered, in words (null when it can). */
 export function reselectReason(item: PrototypeCartItem, today: string = SAMPLE_TODAY): string | null {
+  if (isLegacyPackLine(item)) {
+    return "Saved before this pack's purchase options changed. Choose its options again to continue: nothing was chosen for you.";
+  }
   const state = proLineState(item, today);
   switch (state?.status) {
     case undefined:
@@ -61,8 +69,10 @@ export function reselectReason(item: PrototypeCartItem, today: string = SAMPLE_T
 }
 
 /**
- * Sample amount for one copy of a line, in minor units (see `data/commerce.ts`), or null for a Pro
- * line that can't be ordered: it has no amount and is left out of the totals.
+ * Amount for one copy of a line, in minor units: a pack variation's own price (the fixtures use the
+ * XTS test currency), sample amounts for courses, Pro and printed copies (see `data/commerce.ts`),
+ * or null for a line that can't be ordered (stale Pro, pack saved before variations): it has no
+ * amount and is left out of the totals.
  */
 export function unitSampleAmount(item: PrototypeCartItem, today: string = SAMPLE_TODAY): number | null {
   switch (itemKind(item)) {
@@ -73,7 +83,9 @@ export function unitSampleAmount(item: PrototypeCartItem, today: string = SAMPLE
       return state?.status === "ok" ? (PRO_SAMPLE_AMOUNTS[state.pkg.id] ?? null) : null;
     }
     default:
-      return item.format === "printed" ? SAMPLE_AMOUNTS.printedCopy : SAMPLE_AMOUNTS.pack;
+      if (item.format === "printed") return SAMPLE_AMOUNTS.printedCopy;
+      // The demo cart totals the sample currency only: a real currency waits for real checkout.
+      return isLegacyPackLine(item) || item.price?.currency !== SAMPLE_CURRENCY ? null : item.price.amount;
   }
 }
 
@@ -98,9 +110,9 @@ export function accessText(item: PrototypeCartItem): string {
     case "course":
       return "Course access · how long access lasts is not decided";
     default:
-      return item.format === "printed"
-        ? "Printed copy · sample format, physical products are not approved"
-        : "Digital study pack · format and delivery not decided";
+      if (item.format === "printed") return "Printed copy · sample format, physical products are not approved";
+      if (isLegacyPackLine(item)) return "Options not chosen · choose this pack's options to continue";
+      return "Digital study pack · sold separately from the Student Plans";
   }
 }
 
@@ -129,7 +141,8 @@ export function editHref(item: PrototypeCartItem): string | null {
     // saved with a duration opens the sessions with nothing carried over.
     return proHref("/cart", "plans", state && "pkg" in state ? state.pkg.id : null);
   }
-  if (kind === "product" && item.href && item.options && item.options.length > 0) return `${item.href}#options`;
+  // Pack lines reopen their page with this line's choices (or none, for a line saved before variations).
+  if (kind === "product" && item.format !== "printed" && (item.variationId === undefined || (item.summary?.length ?? 0) > 0)) return editLineHref(item);
   return null;
 }
 
@@ -140,7 +153,7 @@ export const hasCourseItem = (items: readonly PrototypeCartItem[]) => items.some
 /** A stable demo reference for the same items (screenshots and tests see the same value). */
 export function demoOrderReference(items: readonly PrototypeCartItem[]): string {
   let hash = 2166136261;
-  for (const char of items.map((item) => `${item.id}:${lineQuantity(item)}:${item.sessionPackage ?? ""}`).join("|")) {
+  for (const char of items.map((item) => `${item.id}:${lineQuantity(item)}:${item.sessionPackage ?? ""}${item.variationId ? `:${item.variationId}` : ""}`).join("|")) {
     hash ^= char.charCodeAt(0);
     hash = Math.imul(hash, 16777619);
   }

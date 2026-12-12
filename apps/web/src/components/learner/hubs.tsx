@@ -3,7 +3,8 @@
 import { contextLabel, subjectLabel, type LearnerSubject } from "@/data/learner";
 import { answeredCount, modeLabel, sourceLabel } from "@/lib/mcq/attempt";
 import { useMcqOwner, useOwnerAttempts } from "@/lib/mcq/attempt-store";
-import { routes } from "@/lib/routes";
+import type { BoardSlug } from "@/data/boards";
+import { routes, type BrowseResource } from "@/lib/routes";
 import { solveHref } from "@/components/mcq/hub-sections";
 import {
   ArrowRight,
@@ -123,9 +124,10 @@ function NoSubjects({ browse, browseLabel }: { browse: string; browseLabel: stri
   );
 }
 
-function browseHref(profile: ReturnType<typeof useLearner>["profile"]): string {
-  if (profile?.board && profile.qualification) return routes.qualification(profile.board, profile.qualification);
-  if (profile?.board) return routes.board(profile.board);
+/** Past papers for the student's board and qualification: each subject there opens its papers. */
+function pastPapersHref(profile: ReturnType<typeof useLearner>["profile"]): string {
+  if (profile?.board && profile.qualification) return routes.qualificationPastPapers(profile.board, profile.qualification);
+  if (profile?.board) return routes.boardPastPapers(profile.board);
   return routes.boards();
 }
 
@@ -146,10 +148,10 @@ export function PapersHub({ paperQualifications }: { paperQualifications: readon
           sub: has(subject) ? undefined : "No past papers here yet",
           icon: FileText,
         })}
-        empty={<NoSubjects browse={browseHref(profile)} browseLabel="Browse all past papers" />}
+        empty={<NoSubjects browse={pastPapersHref(profile)} browseLabel="Browse all past papers" />}
       />
       <p className="lhub__more">
-        <Link href={browseHref(profile)}>All subjects for your board</Link>
+        <Link href={pastPapersHref(profile)}>All past papers for your board</Link>
       </p>
     </div>
   );
@@ -229,6 +231,9 @@ export function McqHub({ mcqSubjects }: { mcqSubjects: readonly string[] }) {
 export function ResourcesHub() {
   const { profile } = useLearner();
   const board = profile?.board ?? null;
+  // The student's own level when they set one (as on Past papers), else the board's levels.
+  const resourceHref = (slug: BoardSlug, resource: BrowseResource) =>
+    profile?.qualification ? routes.qualificationResource(slug, profile.qualification, resource) : routes.boardResource(slug, resource);
   const code = board && profile?.qualification ? contextLabel(board, profile.qualification).split(" · ")[0] : null;
   return (
     <div className="lpage lhub">
@@ -246,9 +251,9 @@ export function ResourcesHub() {
         {board ? (
           <Rows
             rows={[
-              { key: "notes", label: "Revision notes", href: routes.boardNotes(board), icon: NotebookText },
-              { key: "topical", label: "Topical past papers", href: routes.boardTopical(board), icon: BookMarked },
-              { key: "syllabuses", label: "Syllabuses", href: routes.boardSyllabuses(board), icon: ScrollText },
+              { key: "notes", label: "Revision notes", href: resourceHref(board, "revision-notes"), icon: NotebookText },
+              { key: "topical", label: "Topical past papers", href: resourceHref(board, "topical-papers"), icon: BookMarked },
+              { key: "syllabuses", label: "Syllabuses", href: resourceHref(board, "syllabuses"), icon: ScrollText },
               { key: "timetables", label: "Exam timetables", href: routes.timetables(board), icon: CalendarClock },
             ]}
           />

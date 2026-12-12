@@ -31,6 +31,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { ActLabel } from "./act-label";
+import { RowOpen } from "./row-open";
 import { FilterSelect } from "./filter-select";
 
 /** Series rendered at first; "Show more" adds the same again. Keeps long lists light. */
@@ -459,6 +460,7 @@ function PaperRow({
 
   return (
     <li className="pp-row">
+      <RowOpen href={paperHref(paper)} />
       <div className="pp-row__main">
         <p id={titleId} className="pp-row__title">
           {paperHeading(collection, paper)}

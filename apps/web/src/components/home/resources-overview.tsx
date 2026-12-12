@@ -20,7 +20,7 @@ const RESOURCE_ICONS = {
 export function ResourcesOverviewSection() {
   const { board, boardSlug } = useBoard();
   const libraryHref = {
-    "past-papers": routes.board(boardSlug),
+    "past-papers": routes.boardPastPapers(boardSlug),
     syllabuses: routes.boardSyllabuses(boardSlug),
     notes: routes.boardNotes(boardSlug),
     timetables: routes.timetables(boardSlug),
@@ -37,7 +37,7 @@ export function ResourcesOverviewSection() {
             <h3>Past papers by subject</h3>
             <p>
               Question papers and mark schemes, filtered by year, session and paper.{" "}
-              <Link href={routes.board(boardSlug)}>Browse {board.code} subjects</Link>
+              <Link href={routes.boardPastPapers(boardSlug)}>Browse {board.code} past papers</Link>
             </p>
           </div>
           <div className="pillar reveal d1">
