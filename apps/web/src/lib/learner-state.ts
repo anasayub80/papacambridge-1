@@ -20,7 +20,7 @@ import { createTabStore, useHydrated, useTabStore } from "./tab-store";
  *   onboarding was finished or skipped). Signing out keeps them, so signing back in with the same
  *   address skips onboarding. Only study choices are kept: no school, phone or date of birth.
  * - Prototype fixtures: which sample Pro state and sample activity the portal shows. Reviewers
- *   change them with the dev-only "Prototype states" panel; there is no production control.
+ *   change them with the "Prototype states" panel, which exists only with PC_FIXTURES=1.
  */
 
 /* ---------- Profiles ---------- */
@@ -75,11 +75,16 @@ export const SAMPLE_PROFILE: LearnerProfile = {
   subjects: SAMPLE_STUDENT_SUBJECTS,
 };
 
-/** A stored profile for this address, else the sample student's, else none (a new student). */
+/**
+ * A stored profile for this address, else (fixture environment only) the sample student's, else none:
+ * a new student, who chooses subjects first.
+ */
 export function profileFor(email: string | null | undefined, profiles: readonly LearnerProfile[]): LearnerProfile | null {
   if (!email) return null;
   const address = email.toLowerCase();
-  return profiles.find((p) => p.email === address) ?? (address === SAMPLE_PROFILE.email ? SAMPLE_PROFILE : null);
+  const stored = profiles.find((p) => p.email === address);
+  if (stored) return stored;
+  return process.env.PC_FIXTURES === "1" && address === SAMPLE_PROFILE.email ? SAMPLE_PROFILE : null;
 }
 
 export function saveProfile(profile: LearnerProfile): void {
@@ -92,7 +97,7 @@ export function updateProfile(profile: LearnerProfile, change: Partial<Omit<Lear
   saveProfile({ ...profile, ...change });
 }
 
-/* ---------- Prototype fixtures (dev-only controls) ---------- */
+/* ---------- Prototype fixtures (PC_FIXTURES=1 only) ---------- */
 
 export {
   LEARNER_FIXTURES_KEY,
@@ -138,8 +143,9 @@ export function useLearnerSession(): LearnerSessionState {
   if (!hydrated) return { status: "loading" };
   if (!account || !isSignedIn(account)) return { status: "signed-out" };
   // The sample student is an owner, not an address: a demo email change keeps its sample data.
+  // It exists only in the fixture environment; elsewhere that address is an ordinary new student.
   const owner = resolveOwner(account.email, identities);
-  const sample = owner === SAMPLE_OWNER;
+  const sample = process.env.PC_FIXTURES === "1" && owner === SAMPLE_OWNER;
   const accessState = fixtures.access ?? "free";
   return {
     status: "ready",

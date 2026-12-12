@@ -7,10 +7,12 @@
   },
   "scripts": {
     "dev": "pnpm --filter @papacambridge/web dev",
+    "dev:fixtures": "pnpm --filter @papacambridge/web dev:fixtures",
     "build": "pnpm --filter @papacambridge/web build",
     "start": "pnpm --filter @papacambridge/web start",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm --filter @papacambridge/web test"
+    "test": "pnpm --filter @papacambridge/web test",
+    "check:fixtures-bundle": "pnpm --filter @papacambridge/web check:fixtures-bundle"
   }
 }

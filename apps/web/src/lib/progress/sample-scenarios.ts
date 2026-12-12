@@ -2,11 +2,11 @@ import { syllabusOf, topicContent, type ProgressCatalog } from "./catalog";
 import type { ActivityRecord, AnswerRecord, Evidence, EvidenceOrigin, MarkingSource, Sitting } from "./evidence";
 
 /*
- * Development-only sample progress (Phase 1B.9). Reviewers switch to it with the "Prototype states"
+ * Fixture-only sample progress (Phase 1B.9; PC_FIXTURES=1). Reviewers switch to it with the "Prototype states"
  * panel to see every progress state without answering dozens of questions. It is generated in
  * memory from the current time, shown instead of (never mixed with) the student's records, labelled
  * on every progress screen, and never written to any store. This module is only imported behind a
- * literal `process.env.NODE_ENV !== "production"` check, so production builds leave it out.
+ * literal `process.env.PC_FIXTURES === "1"` check, so default builds leave it out.
  */
 
 export type SampleScenario = "sample" | "early";

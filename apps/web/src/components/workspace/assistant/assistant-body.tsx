@@ -60,8 +60,8 @@ export default function AssistantBody({ session, variant, onClose, titleId, wide
   const { owner } = useStudyOwner();
   const access = useAccess();
   const previewState = useAvailabilityPreview();
-  // Reviewer previews: development builds only (production folds this to "normal" and drops their screens).
-  const preview = process.env.NODE_ENV !== "production" ? previewState : "normal";
+  // Reviewer previews: fixture environment only (a default build folds this to "normal" and drops their screens).
+  const preview = process.env.PC_FIXTURES === "1" ? previewState : "normal";
   const { opened } = useAssistantUi();
   const conversation = useConversation(key);
   // Another account's conversations are never shown, not even for the frame before they are dropped.
@@ -89,7 +89,9 @@ export default function AssistantBody({ session, variant, onClose, titleId, wide
     picked = pickerValue;
   }
 
-  const open = access.status === "open" && preview !== "unavailable" && preview !== "limit";
+  // No AI service is connected: outside the fixture environment the assistant says so and never
+  // shows prewritten sample replies or sample marks (the sample adapter exists for reviewers only).
+  const open = process.env.PC_FIXTURES === "1" && access.status === "open" && preview !== "unavailable" && preview !== "limit";
   const busy = pending?.kind === "loading" || marking;
   const canSend = open && draft.trim().length > 0 && !busy;
   const empty = messages.length === 0 && !pending;
@@ -130,7 +132,9 @@ export default function AssistantBody({ session, variant, onClose, titleId, wide
   }, [key, messages.length, pending]);
 
   const respond: Responder = (request) =>
-    import("@/lib/assistant/samples").then((module) => module.answer(context, session.material, request, session.offered));
+    process.env.PC_FIXTURES === "1"
+      ? import("@/lib/assistant/samples").then((module) => module.answer(context, session.material, request, session.offered))
+      : Promise.reject(new Error("The study assistant isn't connected."));
 
   /** Adds what the surface already knows: the section in focus, the picked question or chapter. */
   const withParams = (request: AssistRequest): AssistRequest => {
@@ -182,7 +186,7 @@ export default function AssistantBody({ session, variant, onClose, titleId, wide
 
   const mark = (choice: { text: string; sampleId: string | null; version: number }) => {
     const setup = session.marking;
-    if (!setup || !open || marking) return;
+    if (process.env.PC_FIXTURES !== "1" || !setup || !open || marking) return;
     setMarking(true);
     setSwitched(null);
     const label = choice.sampleId ? `Get feedback on ${sampleAnswersFor(setup.question.id, setup.part.id).find((entry) => entry.id === choice.sampleId)?.label ?? "a sample answer"}` : `Get feedback on my answer (version ${choice.version})`;
@@ -314,7 +318,15 @@ export default function AssistantBody({ session, variant, onClose, titleId, wide
       </div>
 
       <div className="asst__scroll" ref={logRef} onScroll={(event) => savedScroll.set(key, event.currentTarget.scrollTop)}>
-        {access.status === "checking" ? (
+        {process.env.PC_FIXTURES !== "1" ? (
+          <div className="asst__state" role="status">
+            <p className="asst__empty-h">The study assistant isn&rsquo;t connected yet</p>
+            <p>
+              It can&rsquo;t answer questions or give feedback on answers in this version. Your notes, papers, MCQ explanations
+              and self-marking work as usual.
+            </p>
+          </div>
+        ) : access.status === "checking" ? (
           <div className="asst__skeleton" role="status">
             <span className="sr-only">Checking access</span>
             <i aria-hidden="true" />
@@ -464,7 +476,7 @@ export default function AssistantBody({ session, variant, onClose, titleId, wide
           value={draft}
           maxLength={1000}
           enterKeyHint="send"
-          placeholder={open ? `Ask about ${session.subject}` : "The assistant isn't available"}
+          placeholder={open ? `Ask about ${session.subject}` : process.env.PC_FIXTURES === "1" ? "The assistant isn't available" : "The assistant isn't connected yet"}
           aria-describedby={noteId}
           disabled={!open}
           onChange={(event) => assistantStore.setDraft(key, event.target.value)}
@@ -478,7 +490,7 @@ export default function AssistantBody({ session, variant, onClose, titleId, wide
         <p id={noteId} className="asst__fine">
           Prototype: messages stay in this tab and are never sent anywhere.
         </p>
-        {process.env.NODE_ENV !== "production" ? (
+        {process.env.PC_FIXTURES === "1" ? (
           <Menu
             side="top"
             trigger={

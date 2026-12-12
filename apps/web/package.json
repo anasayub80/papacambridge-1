@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3000",
+    "dev:fixtures": "PC_FIXTURES=1 next dev --port 3001",
     "build": "next build",
     "start": "next start --port 3000",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:fixtures-bundle": "node scripts/check-fixtures-bundle.mjs"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "5.3.1",

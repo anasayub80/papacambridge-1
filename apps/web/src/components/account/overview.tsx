@@ -75,7 +75,7 @@ export function SettingsOverview() {
             icon={CreditCard}
             label="Orders and receipts"
             value={orders.length ? (orders.length === 1 ? "1 sample order" : `${orders.length} sample orders`) : "No orders yet"}
-            note="Sample history: nothing was paid"
+            note={process.env.PC_FIXTURES === "1" ? "Sample history: nothing was paid" : "Payments aren’t connected yet"}
             href={routes.learnOrders()}
           />
           <Row icon={Gem} label={STUDENT_PLAN} value={proSummary(session)} note="One-time payment · never renews" href={routes.learnPro()} />

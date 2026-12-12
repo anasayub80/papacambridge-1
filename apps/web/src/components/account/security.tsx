@@ -27,9 +27,10 @@ export function SecuritySettings() {
   const [opened, setOpened] = useState({ password: false, twoStep: false });
   const [message, setMessage] = useState<string | null>(null);
   const [twoStepPreview, setTwoStepPreview] = useState(false);
-  const twoStepDemo = account.email === DEMO_TWO_STEP_EMAIL;
+  // Reviewer accounts (the two-step address, the sample student's phone) exist only with PC_FIXTURES=1.
+  const twoStepDemo = process.env.PC_FIXTURES === "1" && account.email === DEMO_TWO_STEP_EMAIL;
   const twoStepOn = twoStepDemo || twoStepPreview;
-  const samplePhone = owner === SAMPLE_OWNER;
+  const samplePhone = process.env.PC_FIXTURES === "1" && owner === SAMPLE_OWNER;
 
   const open = (which: "password" | "two-step") => {
     setOpened((current) => ({ ...current, [which === "password" ? "password" : "twoStep"]: true }));

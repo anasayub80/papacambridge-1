@@ -1,0 +1,86 @@
+#!/usr/bin/env node
+/**
+ * Checks a finished production build for the fixture environment's reviewer controls.
+ *
+ * Synthetic fixtures and reviewer-only controls load only with PC_FIXTURES=1 (see
+ * src/lib/prototype-qa.ts). A default build should drop them. This script reads the build output
+ * (.next/static and .next/server, without source maps) and fails if a reviewer label is there.
+ * It also reports, without failing, the sample data that still ships because pages use it as
+ * labelled content until real content replaces it (later batches).
+ *
+ * Usage, after `pnpm build` without PC_FIXTURES:
+ *   pnpm check:fixtures-bundle [path-to-.next]
+ */
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = process.argv[2] ?? join(here, "..", ".next");
+
+/** Reviewer controls and sample-student shortcuts: none may ship in a default build. */
+const MUST_NOT_SHIP = [
+  "Use the demo account",
+  "Prototype scenarios",
+  "Preview states (dev only)",
+  "Prototype QA (dev only)",
+  "Show a failed Google sign-in",
+  "Choose a sample account for this demo",
+  "Preparing a sample reply",
+  "Preparing sample feedback",
+  "Changes sample data in this tab",
+  "Generated for reviewing, not your records",
+  "See how active, ending and expired passes look",
+  "Pro access states (prototype)",
+  "Prototype: a demo account with sample data",
+  "shows a wrong password and",
+];
+
+/** Reported only: fixture data that still ships as labelled sample content. */
+const REPORT_ONLY = ["Sample Student", "student@example.com", "07700 900123", "Sample reply", "2026-12-08"];
+
+function* files(dir) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      if (name !== "cache") yield* files(path);
+    } else if (/\.(js|mjs|cjs|html|rsc|json|body|txt)$/.test(name) && !name.endsWith(".map")) {
+      yield path;
+    }
+  }
+}
+
+const scanned = [];
+for (const dir of ["static", "server"]) {
+  try {
+    scanned.push(...files(join(root, dir)));
+  } catch {
+    console.error(`No build output at ${join(root, dir)}. Run a production build first.`);
+    process.exit(2);
+  }
+}
+
+const hits = new Map();
+const counts = new Map(REPORT_ONLY.map((marker) => [marker, 0]));
+for (const path of scanned) {
+  const text = readFileSync(path, "utf8");
+  for (const marker of MUST_NOT_SHIP) {
+    if (text.includes(marker)) hits.set(marker, [...(hits.get(marker) ?? []), relative(root, path)]);
+  }
+  for (const marker of REPORT_ONLY) {
+    if (text.includes(marker)) counts.set(marker, counts.get(marker) + 1);
+  }
+}
+
+console.log(`Scanned ${scanned.length} build files in ${root}.`);
+console.log("Sample data still shipped (reported, not failing):");
+for (const [marker, count] of counts) console.log(`  ${JSON.stringify(marker)}: ${count} file(s)`);
+
+if (hits.size) {
+  console.error("Reviewer controls found in the build (build without PC_FIXTURES, or guard them):");
+  for (const [marker, paths] of hits) {
+    console.error(`  ${JSON.stringify(marker)}: ${paths.slice(0, 5).join(", ")}${paths.length > 5 ? ` and ${paths.length - 5} more` : ""}`);
+  }
+  process.exit(1);
+}
+console.log(`No reviewer controls found (${MUST_NOT_SHIP.length} markers checked).`);

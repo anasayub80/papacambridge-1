@@ -309,7 +309,7 @@ describe("study routes and storage", () => {
   });
 
   it("gates reviewer-only controls on the study screens by the literal production check", () => {
-    expect(read("components/learning/study-shell.tsx")).toMatch(/process\.env\.NODE_ENV !== "production"/);
+    expect(read("components/learning/study-shell.tsx")).toMatch(/process\.env\.PC_FIXTURES === "1"/);
     for (const file of files(resolve(SRC, "components/learning"))) expect(readFileSync(file, "utf8"), file).not.toMatch(/Prototype states|reviewer/i);
   });
 });

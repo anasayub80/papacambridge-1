@@ -295,7 +295,7 @@ function GlobalSearchContent({
             <span className="gs__note">Sample data</span>
           )}
         </div>
-        {process.env.NODE_ENV !== "production" ? (
+        {process.env.PC_FIXTURES === "1" ? (
           <div className="dir__qa gs__qa">
             <span>Preview states:</span>
             <button

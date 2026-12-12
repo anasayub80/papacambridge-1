@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
 
 const PrototypeStates =
-  process.env.NODE_ENV !== "production"
+  process.env.PC_FIXTURES === "1"
     ? dynamic(() => import("@/components/learner/prototype-states").then((module) => module.PrototypeStates), { ssr: false })
     : null;
 
@@ -22,7 +22,7 @@ export function StudyShell({ children }: { children: ReactNode }) {
       <div className="lst">
         <SessionGate>{children}</SessionGate>
       </div>
-      {process.env.NODE_ENV !== "production" && PrototypeStates ? <PrototypeStates /> : null}
+      {process.env.PC_FIXTURES === "1" && PrototypeStates ? <PrototypeStates /> : null}
     </LearnerProvider>
   );
 }

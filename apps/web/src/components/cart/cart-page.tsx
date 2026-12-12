@@ -111,7 +111,7 @@ export function CartContents() {
             {notice}
           </p>
         ) : null}
-        <CartScenarios />
+        {process.env.PC_FIXTURES === "1" ? <CartScenarios /> : null}
       </>
     );
   }
@@ -216,7 +216,7 @@ export function CartContents() {
       <p className="sr-only" role="status">
         {notice}
       </p>
-      <CartScenarios />
+      {process.env.PC_FIXTURES === "1" ? <CartScenarios /> : null}
     </>
   );
 }

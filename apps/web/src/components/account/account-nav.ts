@@ -46,7 +46,7 @@ export const ACCOUNT_GROUPS: readonly AccountGroup[] = [
     id: "purchases",
     title: "Purchases",
     items: [
-      { id: "orders", label: "Orders and receipts", sub: "Sample order history", href: routes.learnOrders() },
+      { id: "orders", label: "Orders and receipts", sub: process.env.PC_FIXTURES === "1" ? "Sample order history" : "Your order history", href: routes.learnOrders() },
       { id: "pro", label: STUDENT_PLAN, sub: "Your plan and its last day", href: routes.learnPro() },
     ],
   },

@@ -31,7 +31,7 @@ export function useFinishSignIn(next: string | null) {
       name:
         savedDisplayName(email) ||
         account.name?.trim().slice(0, 60) ||
-        (email === SAMPLE_STUDENT.email ? SAMPLE_STUDENT.name : nameFromEmail(email)),
+        (process.env.PC_FIXTURES === "1" && email === SAMPLE_STUDENT.email ? SAMPLE_STUDENT.name : nameFromEmail(email)),
       email,
       verified: true,
     });
@@ -46,13 +46,16 @@ export function useFinishSignIn(next: string | null) {
  * Google account, popup, redirect or client ID is involved, and nothing is sent to Google.
  */
 export function GoogleChoice({ onAccount, onFail }: { onAccount: (account: { email: string; name: string }) => void; onFail: () => void }) {
+  // The returning sample student is offered only in the fixture environment (PC_FIXTURES=1).
   const choices = [
-    { email: SAMPLE_STUDENT.email, name: SAMPLE_STUDENT.name, note: "Returning student" },
+    ...(process.env.PC_FIXTURES === "1" ? [{ email: SAMPLE_STUDENT.email, name: SAMPLE_STUDENT.name, note: "Returning student" }] : []),
     { email: DEMO_NEW_STUDENT_EMAIL, name: nameFromEmail(DEMO_NEW_STUDENT_EMAIL), note: "New student · the welcome steps come next" },
   ];
   return (
     <div className="au-ways">
-      <p className="au-ways__lede">Choose a sample account for this demo</p>
+      <p className="au-ways__lede">
+        {process.env.PC_FIXTURES === "1" ? "Choose a sample account for this demo" : "Continue with a demo account"}
+      </p>
       {choices.map((choice) => (
         <button key={choice.email} type="button" className="au-way" onClick={() => onAccount(choice)}>
           <Avatar label={initials(choice.name, choice.email)} size={28} />
@@ -65,14 +68,16 @@ export function GoogleChoice({ onAccount, onFail }: { onAccount: (account: { ema
           <ChevronRight aria-hidden="true" />
         </button>
       ))}
-      <button type="button" className="au-way" onClick={onFail}>
-        <AlertCircle aria-hidden="true" />
-        <span className="au-way__text">
-          Show a failed Google sign-in
-          <small>Returns to the first step with the error</small>
-        </span>
-        <ChevronRight aria-hidden="true" />
-      </button>
+      {process.env.PC_FIXTURES === "1" ? (
+        <button type="button" className="au-way" onClick={onFail}>
+          <AlertCircle aria-hidden="true" />
+          <span className="au-way__text">
+            Show a failed Google sign-in
+            <small>Returns to the first step with the error</small>
+          </span>
+          <ChevronRight aria-hidden="true" />
+        </button>
+      ) : null}
     </div>
   );
 }

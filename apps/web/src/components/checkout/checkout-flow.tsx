@@ -283,16 +283,18 @@ export function CheckoutFlow() {
                       </Link>
                     </>
                   )}
-                  <button
-                    type="button"
-                    className="btn btn--neutral btn--md"
-                    onClick={() => {
-                      demoAccountStore.write(SAMPLE_STUDENT);
-                      focusSoon(() => document.getElementById("co-name"));
-                    }}
-                  >
-                    Use the demo account
-                  </button>
+                  {process.env.PC_FIXTURES === "1" ? (
+                    <button
+                      type="button"
+                      className="btn btn--neutral btn--md"
+                      onClick={() => {
+                        demoAccountStore.write(SAMPLE_STUDENT);
+                        focusSoon(() => document.getElementById("co-name"));
+                      }}
+                    >
+                      Use the demo account
+                    </button>
+                  ) : null}
                 </div>
                 <p className="sample-note">Demo accounts live in this tab only. No real account is created.</p>
               </div>

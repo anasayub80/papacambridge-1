@@ -146,12 +146,14 @@ export default function ProPage() {
               </ul>
             </div>
           </div>
-          <p className="pro-terms__more">
-            <Link className="link-arrow" href={routes.proAccess()}>
-              See how active, ending and expired passes look
-              <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
-            </Link>
-          </p>
+          {process.env.PC_FIXTURES === "1" ? (
+            <p className="pro-terms__more">
+              <Link className="link-arrow" href={routes.proAccess()}>
+                See how active, ending and expired passes look
+                <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+              </Link>
+            </p>
+          ) : null}
         </section>
 
         <section className="pro-sec" aria-labelledby="faq-heading">

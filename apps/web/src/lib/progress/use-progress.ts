@@ -18,7 +18,7 @@ import type { SampleScenario } from "./sample-scenarios";
 /*
  * Progress for the current owner (Phase 1B.9): the content catalog (a static same-origin file,
  * fetched once per page view) plus every record store this tab already keeps, combined by
- * `collectEvidence`. Nothing new is stored. In development builds only, the reviewer panel can show
+ * `collectEvidence`. Nothing new is stored. With PC_FIXTURES=1 only, the reviewer panel can show
  * generated sample progress instead of the records; it is labelled and never saved.
  */
 
@@ -82,17 +82,17 @@ function useLessonVersion(slugs: readonly string[], owner: string): string {
   );
 }
 
-/* ---------- Sample progress (development builds only) ---------- */
+/* ---------- Sample progress (PC_FIXTURES=1 only) ---------- */
 
 type SampleModule = typeof import("./sample-scenarios");
 let sampleModule: SampleModule | null = null;
 
 function useSampleScenario(): { scenario: SampleScenario | null; module: SampleModule | null } {
   const fixtures = useTabStore(learnerFixturesStore, parseFixtures);
-  const scenario = process.env.NODE_ENV !== "production" && (fixtures.progress === "sample" || fixtures.progress === "early") ? fixtures.progress : null;
+  const scenario = process.env.PC_FIXTURES === "1" && (fixtures.progress === "sample" || fixtures.progress === "early") ? fixtures.progress : null;
   const [loaded, setLoaded] = useState<SampleModule | null>(sampleModule);
   useEffect(() => {
-    if (process.env.NODE_ENV === "production" || !scenario || sampleModule) return;
+    if (process.env.PC_FIXTURES !== "1" || !scenario || sampleModule) return;
     let live = true;
     import("./sample-scenarios").then((module) => {
       sampleModule = module;
@@ -116,7 +116,7 @@ export type ProgressData =
       readonly signedIn: boolean;
       readonly catalog: ProgressCatalog;
       readonly evidence: Evidence;
-      /** Generated sample progress is shown instead of the records (development builds only). */
+      /** Generated sample progress is shown instead of the records (PC_FIXTURES=1 only). */
       readonly sample: SampleScenario | null;
       /** When this view was opened (ms); every "in the last N days" uses it. */
       readonly now: number;

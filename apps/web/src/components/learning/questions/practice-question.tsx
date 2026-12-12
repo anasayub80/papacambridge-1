@@ -196,9 +196,11 @@ function AssistRow({ assist, question, reviewed }: { assist: QuestionAssist; que
         )}
       </div>
       <p className="lpq__planned-note">
-        {reviewed && parts.length
-          ? `${STUDENT_PLAN} · sample feedback written in advance, not AI. It never changes the marks you give yourself.`
-          : `${STUDENT_PLAN} · sample replies written in advance, not AI. Nothing is sent anywhere.`}
+        {process.env.PC_FIXTURES !== "1"
+          ? `${STUDENT_PLAN} · the study assistant isn’t connected yet. Nothing is sent anywhere.`
+          : reviewed && parts.length
+            ? `${STUDENT_PLAN} · sample feedback written in advance, not AI. It never changes the marks you give yourself.`
+            : `${STUDENT_PLAN} · sample replies written in advance, not AI. Nothing is sent anywhere.`}
       </p>
     </div>
   );

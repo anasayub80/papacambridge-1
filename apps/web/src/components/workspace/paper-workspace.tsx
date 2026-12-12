@@ -787,7 +787,7 @@ function Workspace({
             <MenuRadioGroup label="Pages" value={pageTone} onValueChange={setPageTone} options={PAGE_TONE_OPTIONS} />
             <MenuSeparator />
             <MenuRadioGroup label="Theme" value={preference} onValueChange={(next) => setPreference(next)} options={THEME_OPTIONS} />
-            {process.env.NODE_ENV !== "production" ? (
+            {process.env.PC_FIXTURES === "1" ? (
               <>
                 <MenuSeparator />
                 <MenuLabel>Prototype QA (dev only)</MenuLabel>

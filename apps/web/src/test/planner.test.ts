@@ -290,8 +290,8 @@ describe("development-only sample progress", () => {
     const { readFileSync } = await import("node:fs");
     const { resolve } = await import("node:path");
     const read = (path: string) => readFileSync(resolve(__dirname, "..", path), "utf8");
-    expect(read("components/progress/parts.tsx")).toMatch(/if \(process\.env\.NODE_ENV === "production" \|\| !scenario\) return null;/);
-    expect(read("components/planner/workspace.tsx")).toMatch(/process\.env\.NODE_ENV !== "production" && env\.sample \?/);
-    expect(read("lib/progress/use-progress.ts")).toMatch(/process\.env\.NODE_ENV !== "production" && \(fixtures\.progress === "sample"/);
+    expect(read("components/progress/parts.tsx")).toMatch(/if \(process\.env\.PC_FIXTURES !== "1" \|\| !scenario\) return null;/);
+    expect(read("components/planner/workspace.tsx")).toMatch(/process\.env\.PC_FIXTURES === "1" && env\.sample \?/);
+    expect(read("lib/progress/use-progress.ts")).toMatch(/process\.env\.PC_FIXTURES === "1" && \(fixtures\.progress === "sample"/);
   });
 });

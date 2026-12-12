@@ -42,11 +42,13 @@ Phase 1A.1 public website UI/UX foundation (`apps/web`, `packages/theme`, `packa
 
 ```bash
 pnpm install       # install workspace dependencies
-pnpm dev           # start local preview at http://localhost:3000
+pnpm dev           # start local preview at http://localhost:3000 (no sample student or reviewer controls)
+pnpm dev:fixtures  # the same with synthetic fixtures and reviewer controls (PC_FIXTURES=1) at http://localhost:3001
 pnpm lint          # run ESLint (eslint-config-next) for apps/web and packages/ui
 pnpm typecheck     # generate Next.js types (next typegen), then strict tsc across all packages
 pnpm test          # run Vitest + Testing Library suite
 pnpm build         # run production Next.js build verification
+pnpm check:fixtures-bundle  # after a default build: fail if reviewer controls shipped
 ```
 
 The admin prototype (`/admin`, Phase 1C.1) runs in `pnpm dev` only; a default production build leaves it out and `/admin` returns 404. For local QA of a production bundle that includes it (never deploy this build):

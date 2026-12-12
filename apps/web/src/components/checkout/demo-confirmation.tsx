@@ -137,12 +137,15 @@ export function DemoConfirmation() {
                     {proPackage
                       ? `${proPackage.name}: access would run until ${formatDay(proPackage.accessUntil)}, that day included, and never renew. `
                       : ""}
-                    Pro isn&rsquo;t switched on. See how active, ending and expired access would look.
+                    Pro isn&rsquo;t switched on.
+                    {process.env.PC_FIXTURES === "1" ? " See how active, ending and expired access would look." : ""}
                   </p>
-                  <Link className="link-arrow" href={routes.proAccess()}>
-                    Pro access states (prototype)
-                    <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
-                  </Link>
+                  {process.env.PC_FIXTURES === "1" ? (
+                    <Link className="link-arrow" href={routes.proAccess()}>
+                      Pro access states (prototype)
+                      <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                    </Link>
+                  ) : null}
                 </div>
               </li>
             ) : null}

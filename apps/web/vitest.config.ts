@@ -13,6 +13,9 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
+    // Tests run in the fixture environment (next.config.ts); a test can stub PC_FIXTURES to "0"
+    // to check the ordinary experience.
+    env: { PC_FIXTURES: "1" },
     include: ["src/**/*.test.{ts,tsx}"],
   },
 });

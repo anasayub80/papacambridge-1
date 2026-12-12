@@ -30,7 +30,7 @@ export function assistantAccess(viewer: AssistantViewer | null): AssistantAccess
 }
 
 /**
- * Availability states a real service would have, shown only through the dev-only reviewer menu.
+ * Availability states a real service would have, shown only through the reviewer menu (PC_FIXTURES=1).
  * No limit, allowance, price or safety rule is set: these are the screens for when they exist.
  */
 export type AvailabilityPreview = "normal" | "slow" | "fail" | "unavailable" | "limit" | "safety";

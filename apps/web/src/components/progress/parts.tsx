@@ -108,7 +108,7 @@ const SCENARIO_LABELS: Readonly<Record<SampleScenario, string>> = { sample: "Sam
 /** Shown on every progress screen while generated sample progress replaces the records (dev builds). */
 export function SampleBanner({ scenario }: { scenario: SampleScenario | null }) {
   // The literal check lets production builds drop this text; sample progress never exists there.
-  if (process.env.NODE_ENV === "production" || !scenario) return null;
+  if (process.env.PC_FIXTURES !== "1" || !scenario) return null;
   return (
     <p className="prg-sample" role="note">
       <FlaskConical width={18} height={18} strokeWidth={1.9} aria-hidden="true" />

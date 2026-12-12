@@ -65,7 +65,11 @@ export function PrivacySettings() {
       <SettingsGroup id="priv-not" title="What this prototype doesn’t have">
         <ul className="acc-dlg__list acc-plain">
           <li>No real accounts, passwords, email addresses or payments: only example addresses and sample amounts.</li>
-          <li>No AI service: the study assistant’s replies are written in advance or built by fixed rules from sample content.</li>
+          <li>
+            {process.env.PC_FIXTURES === "1"
+              ? "No AI service: the study assistant’s replies are written in advance or built by fixed rules from sample content."
+              : "No AI service: the study assistant isn’t connected."}
+          </li>
           <li>No production data, real learner records, analytics or advertising.</li>
         </ul>
       </SettingsGroup>

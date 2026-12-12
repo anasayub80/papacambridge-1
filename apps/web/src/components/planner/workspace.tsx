@@ -106,7 +106,7 @@ export function PlannerWorkspace({ env, plan, week, day }: { env: PlannerEnv; pl
         }
       />
       <SampleBanner scenario={env.sample} />
-      {process.env.NODE_ENV !== "production" && env.sample ? (
+      {process.env.PC_FIXTURES === "1" && env.sample ? (
         <p className="prg-note">While sample progress is on, this plan is kept apart from your own and uses the sample records.</p>
       ) : null}
 

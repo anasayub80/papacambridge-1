@@ -129,7 +129,7 @@ export function SignInFlow() {
   const afterFirstFactor = (): "keep" | void => {
     setPassword("");
     setCode("");
-    if (email.trim().toLowerCase() === DEMO_TWO_STEP_EMAIL) {
+    if (process.env.PC_FIXTURES === "1" && email.trim().toLowerCase() === DEMO_TWO_STEP_EMAIL) {
       toStep("mfa");
       return;
     }
@@ -517,8 +517,13 @@ export function SignInFlow() {
               <SubmitButton label="Sign in" pendingLabel="Signing in…" pending={pending === "password"} variant={passwordMain ? "primary" : "outline"} />
             </Actions>
             <DemoNote>
-              <b>Demo:</b> any password signs in. {DEMO_WRONG_EMAIL} shows a wrong password and {DEMO_TWO_STEP_EMAIL} asks for
-              2-Step Verification. Passwords are never kept or sent.
+              <b>Demo:</b> any password signs in.{" "}
+              {process.env.PC_FIXTURES === "1" ? (
+                <>
+                  {DEMO_WRONG_EMAIL} shows a wrong password and {DEMO_TWO_STEP_EMAIL} asks for 2-Step Verification.{" "}
+                </>
+              ) : null}
+              Passwords are never kept or sent.
             </DemoNote>
           </form>
         </>
@@ -553,7 +558,13 @@ export function SignInFlow() {
           </Actions>
           <DemoNote>
             <b>Prototype:</b> no text message is sent and the number isn&rsquo;t kept. Only numbers reserved for fiction work:{" "}
-            {SAMPLE_PHONE.national} is the sample student&rsquo;s, and any other 07700 900xxx number starts a new account.
+            {process.env.PC_FIXTURES === "1" ? (
+              <>
+                {SAMPLE_PHONE.national} is the sample student&rsquo;s, and any other 07700 900xxx number starts a new account.
+              </>
+            ) : (
+              <>any 07700 900xxx number starts a new account.</>
+            )}
             Whether PapaCambridge offers phone sign-in is not decided.
           </DemoNote>
         </form>

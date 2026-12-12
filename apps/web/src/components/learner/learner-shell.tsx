@@ -25,7 +25,7 @@ import { SessionGate } from "./session-gate";
 import { proLine, SidebarContent, splitSubjects } from "./sidebar";
 
 const PrototypeStates =
-  process.env.NODE_ENV !== "production"
+  process.env.PC_FIXTURES === "1"
     ? dynamic(() => import("./prototype-states").then((module) => module.PrototypeStates), { ssr: false })
     : null;
 
@@ -369,7 +369,7 @@ export function LearnerShell({ children }: { children: ReactNode }) {
         <NavDrawer />
         <ContextDialog />
         <SearchDialog />
-        {process.env.NODE_ENV !== "production" && PrototypeStates ? <PrototypeStates /> : null}
+        {process.env.PC_FIXTURES === "1" && PrototypeStates ? <PrototypeStates /> : null}
       </div>
     </LearnerProvider>
   );

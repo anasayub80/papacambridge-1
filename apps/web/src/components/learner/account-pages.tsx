@@ -244,8 +244,9 @@ export function LearnerProPage() {
           />
         ) : null}
         <SampleFootnote>
-          Prototype: the pass is a sample from a fixed date (8 Dec 2026). No payment, renewal or entitlement exists; locks and
-          labels are display only.
+          {process.env.PC_FIXTURES === "1"
+            ? "Prototype: the pass is a sample from a fixed date (8 Dec 2026). No payment, renewal or entitlement exists; locks and labels are display only."
+            : "Prototype: payments aren’t connected yet, so no plan can be bought. Locks and labels are display only."}
         </SampleFootnote>
       </div>
     </AccountLayout>

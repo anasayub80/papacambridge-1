@@ -54,7 +54,14 @@ export function OrderHistory() {
 
   return (
     <div className="lpage">
-      <PageHead title="Orders and receipts" lede="Your sample orders, what each one gives you today, and a sample receipt for each." />
+      <PageHead
+        title="Orders and receipts"
+        lede={
+          process.env.PC_FIXTURES === "1"
+            ? "Your sample orders, what each one gives you today, and a sample receipt for each."
+            : "Your orders, what each one gives you today, and a receipt for each."
+        }
+      />
       {orders.length ? (
         <>
           <OrderTools filters={filters} onChange={update} choices={choices} any={any} resultText={any ? `${plural(shown.length, "order", "orders")} of ${orders.length}` : plural(orders.length, "order", "orders")} />
@@ -98,7 +105,9 @@ export function OrderHistory() {
       )}
       <LastDemoCheckout />
       <SampleFootnote>
-        Sample orders for this prototype: nothing was bought or charged, and an order never grants, extends or removes access.
+        {process.env.PC_FIXTURES === "1"
+          ? "Sample orders for this prototype: nothing was bought or charged, and an order never grants, extends or removes access."
+          : "Payments aren’t connected yet, so no order can be placed and nothing is charged."}
       </SampleFootnote>
     </div>
   );

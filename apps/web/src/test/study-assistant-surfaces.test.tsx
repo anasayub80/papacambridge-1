@@ -216,7 +216,7 @@ describe("source hygiene", () => {
 
   it("gates the availability preview to development builds by the literal check", () => {
     const body = readFileSync(resolve(SRC, "components/workspace/assistant/assistant-body.tsx"), "utf8");
-    expect(body).toMatch(/process\.env\.NODE_ENV !== "production"/);
+    expect(body).toMatch(/process\.env\.PC_FIXTURES === "1"/);
     expect(body).toContain("Preview states (dev only)");
   });
 

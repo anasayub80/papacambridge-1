@@ -209,8 +209,16 @@ export function sampleSubtopicsDone(progress: number | null, count: number): num
 
 const DAY_MS = 86_400_000;
 
-/** "Today", "Yesterday", "3 days ago" against the fixed sample today. */
-export function relativeDay(iso: string, today = LEARNER_TODAY): string {
+/** Today on this device's clock as a UTC day (YYYY-MM-DD), matching how the student's own records are dated. */
+function deviceToday(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * "Today", "Yesterday", "3 days ago": against the fixed sample today in the fixture environment
+ * (so screenshots and tests stay the same), else against this device's date.
+ */
+export function relativeDay(iso: string, today: string = process.env.PC_FIXTURES === "1" ? LEARNER_TODAY : deviceToday()): string {
   const days = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${iso}T00:00:00Z`)) / DAY_MS);
   if (days <= 0) return "Today";
   if (days === 1) return "Yesterday";

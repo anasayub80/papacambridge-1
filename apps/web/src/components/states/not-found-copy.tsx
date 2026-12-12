@@ -13,8 +13,9 @@ interface NotFoundCopy {
 
 /** What a missing page most likely was, from the first part of its address. */
 export function notFoundCopy(pathname: string | null): NotFoundCopy {
-  const first = (pathname ?? "/").split("/")[1] ?? "";
-  switch (first) {
+  const [, first = "", second = ""] = (pathname ?? "/").split("/");
+  // Under /prototype only the course player is a course; other prototype pages get the general copy.
+  switch (first === "prototype" && second !== "course-player" ? "" : first) {
     case "products":
       return {
         lede: "This study pack isn’t in the preview. It may have been renamed, or the link may be incomplete.",

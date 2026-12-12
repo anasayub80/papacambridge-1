@@ -7,6 +7,8 @@ import { demoIdentitiesStore, parseIdentities, resolveOwner, SAMPLE_OWNER } from
 import { useTabStore } from "@/lib/tab-store";
 import { useMemo } from "react";
 
+const NONE: readonly string[] = [];
+
 /** Cart ids (catalog slugs) of the study packs and courses My Library's sample purchases hold today. */
 export const SAMPLE_OWNED_IDS: readonly string[] = [
   ...OWNED_PRODUCTS.filter((item) => item.status === "available").map((item) => item.productSlug),
@@ -20,12 +22,14 @@ export const SAMPLE_OWNED_IDS: readonly string[] = [
  * public header loads it, so it reads the tab stores directly rather than the portal's session.
  */
 export function useOwnedIds(): readonly string[] {
-  const scenario = useDemoOwned();
+  const reviewerScenario = useDemoOwned();
+  // The cart's "already owned" scenario and the sample purchases exist only with PC_FIXTURES=1.
+  const scenario = process.env.PC_FIXTURES === "1" ? reviewerScenario : NONE;
   const account = useDemoAccount();
   const fixtures = useTabStore(learnerFixturesStore, parseFixtures);
   const identities = useTabStore(demoIdentitiesStore, parseIdentities);
   const signedIn = isSignedIn(account);
-  const sample = signedIn && account !== null && resolveOwner(account.email, identities) === SAMPLE_OWNER;
+  const sample = process.env.PC_FIXTURES === "1" && signedIn && account !== null && resolveOwner(account.email, identities) === SAMPLE_OWNER;
   const purchases = signedIn && (fixtures.activity ?? (sample ? "sample" : "none")) === "sample";
   return useMemo(() => (purchases ? [...new Set([...scenario, ...SAMPLE_OWNED_IDS])] : scenario), [purchases, scenario]);
 }

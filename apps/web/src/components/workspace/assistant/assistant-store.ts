@@ -41,7 +41,7 @@ export interface Conversation {
 
 export type Responder = (request: AssistRequest) => AssistResult | Promise<AssistResult>;
 
-/** How long a "slow" reviewer reply takes. Only reachable from the dev-only Preview states menu. */
+/** How long a "slow" reviewer reply takes. Only reachable from the fixture-only Preview states menu. */
 export const SLOW_REPLY_MS = 1600;
 
 const EMPTY: Conversation = { messages: [], pending: null, draft: "", last: null, rated: {}, reported: {} };
@@ -143,13 +143,13 @@ export const assistantStore = {
   },
 
   run(key: string, base: Conversation, request: AssistRequest, respond: Responder, preview: AvailabilityPreview) {
-    // Reviewer previews exist in development builds only; production builds drop these branches.
-    const mode: AvailabilityPreview = process.env.NODE_ENV !== "production" ? preview : "normal";
-    if (process.env.NODE_ENV !== "production" && mode === "fail") {
+    // Reviewer previews exist in the fixture environment only (PC_FIXTURES=1); default builds drop these branches.
+    const mode: AvailabilityPreview = process.env.PC_FIXTURES === "1" ? preview : "normal";
+    if (process.env.PC_FIXTURES === "1" && mode === "fail") {
       set(key, { ...base, pending: { kind: "error", request } });
       return;
     }
-    if (process.env.NODE_ENV !== "production" && mode === "safety") {
+    if (process.env.PC_FIXTURES === "1" && mode === "safety") {
       set(key, {
         ...base,
         pending: null,
@@ -187,7 +187,7 @@ export const assistantStore = {
         fail();
       }
     };
-    if (process.env.NODE_ENV !== "production" && mode === "slow") {
+    if (process.env.PC_FIXTURES === "1" && mode === "slow") {
       set(key, { ...base, pending: { kind: "loading", request } });
       timers.set(
         key,

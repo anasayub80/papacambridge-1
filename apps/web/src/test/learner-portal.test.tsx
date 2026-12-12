@@ -665,8 +665,8 @@ describe("My subjects", () => {
 describe("learner portal hygiene", () => {
   it("keeps reviewer controls behind a literal development guard and the stylesheet on tokens", () => {
     const shell = read("components/learner/learner-shell.tsx");
-    expect(shell).toMatch(/process\.env\.NODE_ENV !== "production"\s*\?\s*dynamic\(\(\) => import\("\.\/prototype-states"\)/);
-    expect(shell).toMatch(/\{process\.env\.NODE_ENV !== "production" && PrototypeStates \? <PrototypeStates \/> : null\}/);
+    expect(shell).toMatch(/process\.env\.PC_FIXTURES === "1"\s*\?\s*dynamic\(\(\) => import\("\.\/prototype-states"\)/);
+    expect(shell).toMatch(/\{process\.env\.PC_FIXTURES === "1" && PrototypeStates \? <PrototypeStates \/> : null\}/);
     const css = read("app/learn/learn.css");
     expect(css.startsWith("/*")).toBe(true);
     expect(css).toContain("@layer theme, base, components, utilities;");

@@ -247,7 +247,9 @@ export function SampleFootnote({ children }: { children?: ReactNode }) {
       <FlaskConical width={16} height={16} strokeWidth={1.9} aria-hidden="true" />
       <span>
         {children ??
-          "Prototype: a demo account with sample data. Activity, progress, purchases and plans are samples from a fixed date (8 Dec 2026); nothing you do here is recorded."}
+          (process.env.PC_FIXTURES === "1"
+            ? "Prototype: a demo account with sample data. Activity, progress, purchases and plans are samples from a fixed date (8 Dec 2026); nothing you do here is recorded."
+            : "Accounts aren’t connected yet, so your activity is kept in this browser only, and some of it only until the tab closes.")}
       </span>
     </p>
   );

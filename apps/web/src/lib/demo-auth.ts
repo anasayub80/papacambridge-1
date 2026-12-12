@@ -60,8 +60,12 @@ export function newPasswordProblem(password: string): string | null {
   return passwordRules(password).every((rule) => rule.ok) ? null : "Your password doesn’t meet the rules below yet.";
 }
 
-/** The demo's answer to an email and password: any password works except for the wrong-password address. */
+/**
+ * The demo's answer to an email and password: any password works. With PC_FIXTURES=1 the reviewer
+ * addresses also show a wrong password and 2-Step Verification.
+ */
 export function checkPassword(email: string): "ok" | "wrong" | "two-step" {
+  if (process.env.PC_FIXTURES !== "1") return "ok";
   const address = email.trim().toLowerCase();
   if (address === DEMO_WRONG_EMAIL) return "wrong";
   if (address === DEMO_TWO_STEP_EMAIL) return "two-step";
@@ -125,7 +129,8 @@ export function phoneForDisplay(iso: string, national: string): string {
   return e164 ? showNumber(e164, iso) : `+${countryByIso(iso)?.dial ?? ""} ${national}`;
 }
 
-/** Whether a fictional number is "linked" to an account in the demo: only the sample student's. */
+/** Whether a fictional number is "linked" to an account in the demo: only the sample student's (PC_FIXTURES=1). */
 export function isSamplePhone(iso: string, national: string): boolean {
+  if (process.env.PC_FIXTURES !== "1") return false;
   return iso === SAMPLE_PHONE.iso && nationalDigits(iso, national) === nationalDigits(SAMPLE_PHONE.iso, SAMPLE_PHONE.national);
 }

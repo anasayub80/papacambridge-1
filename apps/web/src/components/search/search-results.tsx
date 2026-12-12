@@ -253,7 +253,7 @@ export function SearchResults() {
         )}
       </div>
 
-      {process.env.NODE_ENV !== "production" ? (
+      {process.env.PC_FIXTURES === "1" ? (
         <p className="dir__qa">
           <span>Preview states:</span>
           <button

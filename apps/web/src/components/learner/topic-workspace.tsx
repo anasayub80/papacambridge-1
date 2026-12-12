@@ -577,11 +577,21 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
           </nav>
 
           <SampleFootnote>
-            Prototype: {syllabus.official ? syllabus.label : `${syllabus.label}, not an official syllabus`}. Where a topic
-            has a written sample note, progress is your own reading, kept in this tab; elsewhere it is sample data. Notes,
-            flashcards and questions are original synthetic content, not written or reviewed by a teacher or examiner. The
-            study assistant (in every {STUDENT_PLAN}) gives sample replies rather than AI, and nothing is sent anywhere in this
-            prototype. Plan labels follow the sample plan state; nothing is really granted or charged.
+            Prototype: {syllabus.official ? syllabus.label : `${syllabus.label}, not an official syllabus`}.{" "}
+            {process.env.PC_FIXTURES === "1" ? (
+              <>
+                Where a topic has a written sample note, progress is your own reading, kept in this tab; elsewhere it is sample
+                data. Notes, flashcards and questions are original synthetic content, not written or reviewed by a teacher or
+                examiner. The study assistant (in every {STUDENT_PLAN}) gives sample replies rather than AI, and nothing is sent
+                anywhere in this prototype. Plan labels follow the sample plan state; nothing is really granted or charged.
+              </>
+            ) : (
+              <>
+                Where a topic has a written sample note, progress is your own reading, kept in this tab. Notes, flashcards and
+                questions are original synthetic content, not written or reviewed by a teacher or examiner. The study assistant
+                isn&rsquo;t connected yet, and nothing is sent anywhere. Nothing is granted or charged.
+              </>
+            )}
           </SampleFootnote>
         </div>
       </div>
