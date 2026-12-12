@@ -12,6 +12,7 @@
 | UI replacement (through 1A.2) | Rebuilt on the reference design (`a858715`), then refined 8 Dec 2026 (on `main`): asset-pack artwork, course row and course cards, blank-space and header fixes | Owner visual approval (homepage pending) |
 | Account screens (authentication UI/UX replacement) | Built, visually approved by the owner, and committed and pushed to `main` 9 Dec 2026 (below) | None |
 | Phase 1B.11 (learner portal UI/UX redesign) | 1B.11A audit and direction approved 10 Dec 2026; 1B.11B and 1B.11C built, approved and pushed to `main` 10 Dec 2026; 1B.11D started, unreviewed (below) | Finish 1B.11D QA and owner review; then 1B.11E–G, 1B.11H QA and final approval |
+| Plans page, learner sidebar & logo size | Built 12 Dec 2026; owner's final prices, access date and one-time passes added the same day; awaiting owner review, not committed (below) | Owner review; the 7 subjects (PRODUCT §2 "Plans") |
 | Phase 1B.10 (account settings, orders, receipts & Pro management) | Built, visually approved by the owner, and committed and pushed to `main` 10 Dec 2026 (below) | None |
 | Phase 1B.9 (progress, mistakes & study planner) | Built, visually approved by the owner, and committed and pushed to `main` 10 Dec 2026 (below) | None |
 | Phase 1B.8 (mock exams & custom tests) | Built, visually approved by the owner, and committed and pushed to `main` 10 Dec 2026 (below) | 1B.9 only on an owner brief |
@@ -31,6 +32,14 @@
 | Phase 1A.2 (board & subject discovery) | Functionality unchanged; presentation replaced 8 Dec 2026 | Covered by the replacement approval |
 | Rejected UI v1 (Phase 1A.1 + 1A.2 design, design-asset Phase A, concept art) | Rejected by the owner 8 Dec 2026; archived locally (below) | None. Its layout directions (design-asset Phases B and C) are superseded; the pack's brand assets and artwork stay in use (owner, 8 Dec 2026) |
 | Production release | None | No deployment or migration |
+
+## Plans page, learner sidebar and logo size (12 Dec 2026, built, awaiting owner review, not committed)
+
+- **Scope:** owner brief "Pricing Page, Sidebar & Logo Improvements". UI only: no billing, payment or entitlements.
+- **Plans (`/pricing`):** Basic, Pro and Premium on the reference landing page's plan layout (UI_GUIDELINES "Plans page"), from one config, `apps/web/src/data/pricing.ts`. Owner's final prices (12 Dec 2026): Basic $199, Pro $259, Premium $299, each with all 7 subjects and full access until 30 June 2027, shown on every card, in the plans bar and in the table; prices in US dollars (owner confirmed). One-time passes (owner): every card says "One-time payment · no automatic renewal" and a note under the comparison says it once; no billing period, renewal or subscription wording; checkout is not built ("Not on sale yet"), and descriptions are drafts. `/pro`, its links and the cart's Pro line are unchanged, and no header or footer link was added. Structure and open items: PRODUCT §2 "Plans".
+- **Learner sidebar:** the reference dashboard sidebar. 280px wide, two-line items (`sub` in `nav-config.ts`), groups divided by hairlines, a raised active row, and the account block in the footer, which replaces the top-bar avatar from 721px. The rail, `[`, the drawer, the phone bar and the More sheet keep their behaviour.
+- **Logo:** 40px on desktop (was 34), then 38/34/31/29px, 32px compact, 40px on account screens. Measured at 28 widths from 320 to 1920px: 21px+ to the actions, 67px+ to the nav, no overflow.
+- **Validation:** `pnpm -s -r lint` and `pnpm -s -r typecheck` exit 0; `pnpm -s test` 46 files, 657 tests passed (new `pricing.test.tsx` 12, `learner-sidebar.test.tsx` 6); `pnpm -s build` passed (605 pages) in a copy of the checkout, so the running 1B.11 server's `.next` was left alone; `/pricing` is static. All rerun after the final prices and one-time passes (build last run before the payment line; lint, typecheck and tests after). 60 screenshots in `qa/pricing-sidebar-logo/` (pricing re-shot with the final prices), both themes, 320–1440px: no sideways scroll, no console errors. Keyboard checked in the browser: account menu (Enter, arrows, Escape returns focus), `[`, and the plan tabs (arrows, Home, End).
 
 ## Phase 1B.11 — Learner portal UI/UX redesign (10 Dec 2026, in progress; B and C on `main`)
 
@@ -291,6 +300,7 @@ Full text: archive snapshot `snapshot/docs/STATUS.md` and git `edf3732`. Kept be
 - **Videos (1B.6):** presenters and coverage; whether Pro includes crash courses (the `pro-included` seam is unused); free previews (none); the completion rule (prototype: 90% of continuous playback); syncing and keeping watch history; rights for videos of board papers; real hosting, signed media and server progress.
 - **Account screens (auth replacement):** sign-in methods and identity provider, remember-device, 2-Step Verification, code and link lifetimes, phone and Google sign-in, password rules, default country, minimum age and consent (PRODUCT §4).
 - **Account, orders and receipts (1B.10):** name and email changes, real security and session management, order statuses beyond completed, real receipts and invoices, Pro overlap and repurchase, data export, deletion, retention and communication preferences (PRODUCT §4).
+- **Plans (12 Dec 2026; prices and access date final):** taxes and other currencies, what happens when access ends on 30 June 2027, which 7 subjects, the assistant's features and the minors safeguard, Flash Reveal (free in the solver today) under Basic, whether `/pricing` replaces `/pro`, final copy (PRODUCT §2 "Plans").
 - **Study assistant (1A.6):** what it may do (explain, hint, mark), AI or human support, provider, limits and costs; minimum age and parental consent; privacy, retention and safeguarding for minors (no AI for minors without reviewed safeguards); whether and where conversations are kept.
 
 Design-asset pack, open with the owner:

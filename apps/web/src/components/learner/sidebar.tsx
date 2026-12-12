@@ -8,6 +8,7 @@ import { ChevronDown, ChevronsUpDown, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { AccountMenu } from "./account-menu";
 import { useLearnerUi, useMaybeLearner } from "./learner-context";
 import { activeNavId, LEARNER_NAV, subjectKeyIn, type LearnerNavItem } from "./nav-config";
 
@@ -187,6 +188,9 @@ function SubjectsItem({ item, current, onNavigate }: { item: LearnerNavItem; cur
           <Icon className="lsb__icon" width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
           <span className="lsb__text">
             <span className="lsb__label">{item.label}</span>
+            <span className="lsb__line" aria-hidden="true">
+              {item.sub}
+            </span>
           </span>
         </Link>
         <button
@@ -224,8 +228,9 @@ function SubjectsItem({ item, current, onNavigate }: { item: LearnerNavItem; cur
 }
 
 /**
- * The learner sidebar: logo, study context and the grouped navigation (Pro shows its pass on a
- * second line). Rendered as the desktop sidebar (expanded or icon rail) and, unchanged, inside the
+ * The learner sidebar, after the reference dashboard's sidebar: logo, study context, the grouped
+ * navigation with a second line under every item (Pro shows its pass there), and the account block
+ * in the footer. Rendered as the desktop sidebar (expanded or icon rail) and, unchanged, inside the
  * tablet drawer.
  */
 export function SidebarContent({ placement, onNavigate }: { placement: "side" | "drawer"; onNavigate?: () => void }) {
@@ -261,22 +266,28 @@ export function SidebarContent({ placement, onNavigate }: { placement: "side" | 
                 const current = item.id === active;
                 if (item.id === "subjects") return <SubjectsItem key={item.id} item={item} current={current} onNavigate={onNavigate} />;
                 const Icon = item.icon;
-                const sub = item.id === "pro" ? proLine(session) : null;
+                // Pro's second line is the student's pass (read out); the others describe the page.
+                const pass = item.id === "pro" ? proLine(session) : null;
                 return (
                   <li key={item.id}>
                     <Link
                       href={item.href}
                       className="lsb__item"
-                      data-two={item.id === "pro" ? "" : undefined}
                       data-state={item.id === "pro" ? (session?.accessState ?? "free") : undefined}
                       aria-current={current ? "page" : undefined}
-                      data-tip={sub ? `${item.label} · ${sub}` : item.label}
+                      data-tip={pass ? `${item.label} · ${pass}` : item.label}
                       onClick={onNavigate}
                     >
                       <Icon className="lsb__icon" width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
                       <span className="lsb__text">
                         <span className="lsb__label">{item.label}</span>
-                        {item.id === "pro" ? <span className="lsb__line">{sub ? <><span className="sr-only">,</span> {sub}</> : <span className="lsb__skel" />}</span> : null}
+                        {item.id === "pro" ? (
+                          <span className="lsb__line">{pass ? <><span className="sr-only">,</span> {pass}</> : <span className="lsb__skel" />}</span>
+                        ) : (
+                          <span className="lsb__line" aria-hidden="true">
+                            {item.sub}
+                          </span>
+                        )}
                       </span>
                     </Link>
                   </li>
@@ -287,6 +298,9 @@ export function SidebarContent({ placement, onNavigate }: { placement: "side" | 
         ))}
         <NavIndicator watch={`${pathname}|${placement}|${subjectsOpen}`} />
       </nav>
+      <div className="lsb__foot">
+        <AccountMenu placement="side" />
+      </div>
       {placement === "side" ? <RailTips root={root} /> : null}
     </div>
   );

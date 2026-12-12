@@ -43,6 +43,8 @@ export interface LearnerNavItem {
   readonly label: string;
   /** Short label for the phone bottom bar. */
   readonly short: string;
+  /** The sidebar's second line: what the destination holds (Pro shows its pass instead). */
+  readonly sub: string;
   readonly href: string;
   readonly icon: LucideIcon;
   /** Not built yet: the phase it is planned for. Its page says so; nothing pretends to work. */
@@ -62,28 +64,28 @@ export const LEARNER_NAV: readonly LearnerNavGroup[] = [
     id: "study",
     title: null,
     items: [
-      { id: "home", label: "Home", short: "Home", href: routes.learn(), icon: House, bottomBar: true },
-      { id: "subjects", label: "My subjects", short: "Subjects", href: routes.learnSubjects(), icon: BookOpen, bottomBar: true },
-      { id: "papers", label: "Past papers", short: "Papers", href: routes.learnPapers(), icon: FileText, bottomBar: true },
-      { id: "mcq", label: "MCQ practice", short: "MCQ", href: routes.learnMcq(), icon: ListChecks, bottomBar: true },
-      { id: "resources", label: "Courses and resources", short: "Courses", href: routes.learnResources(), icon: GraduationCap },
+      { id: "home", label: "Home", short: "Home", sub: "Resume and today's plan", href: routes.learn(), icon: House, bottomBar: true },
+      { id: "subjects", label: "My subjects", short: "Subjects", sub: "Topics and study tools", href: routes.learnSubjects(), icon: BookOpen, bottomBar: true },
+      { id: "papers", label: "Past papers", short: "Papers", sub: "Papers and mark schemes", href: routes.learnPapers(), icon: FileText, bottomBar: true },
+      { id: "mcq", label: "MCQ practice", short: "MCQ", sub: "Solve and get marked", href: routes.learnMcq(), icon: ListChecks, bottomBar: true },
+      { id: "resources", label: "Courses and resources", short: "Courses", sub: "Courses and study packs", href: routes.learnResources(), icon: GraduationCap },
     ],
   },
   {
     id: "plan",
     title: "Plan and track",
     items: [
-      { id: "planner", label: "Study planner", short: "Planner", href: routes.learnPlanner(), icon: CalendarDays },
-      { id: "progress", label: "My progress", short: "Progress", href: routes.learnProgress(), icon: ChartLine },
+      { id: "planner", label: "Study planner", short: "Planner", sub: "Plan your study days", href: routes.learnPlanner(), icon: CalendarDays },
+      { id: "progress", label: "My progress", short: "Progress", sub: "Mistakes and weak spots", href: routes.learnProgress(), icon: ChartLine },
     ],
   },
   {
     id: "personal",
     title: "Personal",
     items: [
-      { id: "library", label: "My Library", short: "Library", href: routes.learnLibrary(), icon: Library },
-      { id: "pro", label: "PapaCambridge Pro", short: "Pro", href: routes.learnPro(), icon: Gem },
-      { id: "settings", label: "Settings", short: "Settings", href: routes.learnSettings(), icon: Settings },
+      { id: "library", label: "My Library", short: "Library", sub: "Saved and bought items", href: routes.learnLibrary(), icon: Library },
+      { id: "pro", label: "PapaCambridge Pro", short: "Pro", sub: "Your exam-session pass", href: routes.learnPro(), icon: Gem },
+      { id: "settings", label: "Settings", short: "Settings", sub: "Account and preferences", href: routes.learnSettings(), icon: Settings },
     ],
   },
 ];

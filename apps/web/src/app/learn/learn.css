@@ -13,7 +13,7 @@
 @layer components {
   /* ---------- Shell ---------- */
   .ls {
-    --ls-side: 264px;
+    --ls-side: 280px;
     --ls-bar: 64px;
     display: grid;
     grid-template-columns: var(--ls-side) minmax(0, 1fr);
@@ -41,10 +41,14 @@
   }
   .lpage { width: 100%; max-width: 1180px; margin: 0 auto; }
 
-  /* ---------- Sidebar (also the drawer's content) ---------- */
-  .lsb { --lsb-rail: 0; display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 12px; }
-  .lsb__head { display: flex; align-items: center; height: 52px; padding: 0 6px; }
-  .lsb__brand { display: inline-flex; align-items: center; min-height: 44px; border-radius: 8px; }
+  /* ---------- Sidebar (also the drawer's content) ----------
+     After the reference dashboard's sidebar (owner brief, 12 Dec 2026): logo, the study context,
+     groups split by a hairline with a quiet title, rows with a second line, one elevated row with an
+     accent bar for the current page, and the account block in the footer. */
+  .lsb { --lsb-rail: 0; display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 12px 8px 8px; }
+  .lsb__head { display: flex; align-items: center; height: 52px; padding: 0 10px; }
+  .lsb__brand { display: inline-flex; align-items: center; min-height: 44px; border-radius: 8px; transition: opacity var(--motion-fast); }
+  .lsb__brand:hover { opacity: .85; }
   .lsb__mark { display: none; }
   .lsb__context {
     display: flex;
@@ -70,15 +74,17 @@
     position: relative;
     flex: 1;
     min-height: 0;
-    margin: 8px -4px 0;
-    padding: 0 4px 8px;
+    margin: 4px -8px 0;
+    padding: 0 8px 8px;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
   }
-  .lsb__group + .lsb__group { margin-top: 18px; }
-  .lsb__title { margin-bottom: 4px; padding: 0 12px; font-size: 12px; line-height: 18px; font-weight: 600; color: var(--muted); }
+  .lsb__nav:is(:hover, :focus-within) { scrollbar-color: var(--line) transparent; }
+  .lsb__group + .lsb__group { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-2); }
+  .lsb__title { padding: 2px 10px 6px; color: var(--muted); font-size: 13px; line-height: 18px; font-weight: 500; }
   .lsb__nav ul { display: flex; flex-direction: column; gap: 2px; }
   .lsb__item {
     position: relative;
@@ -87,7 +93,7 @@
     align-items: center;
     gap: 12px;
     min-height: 44px;
-    padding: 0 12px;
+    padding: 6px 10px;
     border-radius: 10px;
     color: var(--text-2);
     font-size: 14px;
@@ -96,22 +102,22 @@
     transition: background-color var(--motion-fast), color var(--motion-fast);
   }
   .lsb__item:hover { background: var(--hover); color: var(--text); }
-  .lsb__item[aria-current="page"] { background: var(--accent-tint); color: var(--accent-deep-text); font-weight: 600; }
-  /* Once the indicator has measured, it draws the active fill and slides between items. */
+  .lsb__item[aria-current="page"] { background: var(--lsb-on); box-shadow: var(--lsb-on-ring); color: var(--text); font-weight: 600; }
+  /* Once the indicator has measured, it draws the active row and slides between items. */
   .lsb__nav[data-indicator] .lsb__item[aria-current="page"],
-  .lsb__nav[data-indicator] .lsb__item[aria-current="page"]:hover { background: transparent; }
-  .lsb__icon { flex: none; }
-  .lsb__text { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; }
-  .lsb__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lsb__item[data-two] { min-height: 52px; }
-  .lsb__item[data-two] .lsb__text { flex-direction: column; align-items: flex-start; gap: 0; }
-  .lsb__line { max-width: 100%; overflow: hidden; color: var(--muted); font-size: 12px; line-height: 16px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-  .lsb__item[data-state="expiring"] .lsb__line { color: var(--amber); }
+  .lsb__nav[data-indicator] .lsb__item[aria-current="page"]:hover { background: transparent; box-shadow: none; }
+  .lsb__icon { flex: none; color: var(--muted); transition: color var(--motion-fast); }
+  .lsb__item:hover .lsb__icon { color: var(--text-2); }
+  .lsb__item[aria-current="page"] .lsb__icon { color: var(--accent-text); }
+  .lsb__text { display: flex; flex: 1; flex-direction: column; align-items: flex-start; min-width: 0; }
+  .lsb__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lsb__line { max-width: 100%; overflow: hidden; color: var(--muted); font-size: 12px; line-height: 16px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+  .lsb__item[data-state="expiring"] .lsb__line { color: var(--amber); font-weight: 500; }
   .lsb__split { position: relative; display: flex; align-items: center; }
   .lsb__split .lsb__item { flex: 1; min-width: 0; padding-right: 44px; }
   .lsb__toggle {
     position: absolute;
-    top: 4px;
+    top: 50%;
     right: 4px;
     z-index: 2;
     display: inline-flex;
@@ -121,6 +127,7 @@
     height: 36px;
     border-radius: 8px;
     color: var(--muted);
+    transform: translateY(-50%);
     transition: background-color var(--motion-fast), color var(--motion-fast);
   }
   .lsb__toggle:hover { background: var(--hover); color: var(--text); }
@@ -129,7 +136,7 @@
   .lsb__subs { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--motion-normal) var(--ease); }
   .lsb__branch[data-open] .lsb__subs { grid-template-rows: 1fr; }
   .lsb__subs-in { min-height: 0; overflow: hidden; }
-  .lsb__subs ul { display: flex; flex-direction: column; gap: 0; margin: 2px 0 6px 21px; padding-left: 12px; border-left: 1px solid var(--line-2); }
+  .lsb__subs ul { display: flex; flex-direction: column; gap: 0; margin: 2px 0 6px 19px; padding-left: 12px; border-left: 1px solid var(--line-2); }
   .lsb__sub {
     display: flex;
     align-items: center;
@@ -138,29 +145,71 @@
     padding: 0 10px;
     border-radius: 8px;
     color: var(--text-2);
-    font-size: 13.5px;
+    font-size: 13px;
     line-height: 18px;
     font-weight: 500;
     transition: background-color var(--motion-fast), color var(--motion-fast);
   }
   .lsb__sub:hover { background: var(--hover); color: var(--text); }
-  .lsb__sub[aria-current] { color: var(--accent-deep-text); font-weight: 600; }
+  .lsb__sub[aria-current] { color: var(--text); font-weight: 600; }
   .lsb__sub--add { color: var(--accent-text); }
   .lsb__subs-k { padding: 8px 10px 2px; color: var(--muted); font-size: 12px; line-height: 16px; font-weight: 600; }
   .lsb__badge { flex: none; margin-left: auto; padding: 1px 8px; border-radius: 100px; background: var(--gray-100); color: var(--muted); font-size: 11px; line-height: 16px; font-weight: 500; }
+  /* The current row: lifted off the sidebar (the card colour in light, one step lighter in dark). */
+  .ls, .ldr { --lsb-on: var(--card); --lsb-on-ring: 0 0 0 1px var(--line-2), var(--card-shadow-soft); }
+  [data-theme="dark"] :is(.ls, .ldr) { --lsb-on: var(--gray-100); --lsb-on-ring: 0 0 0 1px var(--line); }
   .lsb__indicator {
     position: absolute;
     top: 0;
     left: 0;
     z-index: 0;
     border-radius: 10px;
-    background: var(--accent-tint);
+    background: var(--lsb-on);
+    box-shadow: var(--lsb-on-ring);
     opacity: 0;
     pointer-events: none;
     transition: transform 280ms var(--ease), width 280ms var(--ease), height 280ms var(--ease), opacity var(--motion-fast);
   }
-  .lsb__indicator::before { content: ""; position: absolute; top: 12px; bottom: 12px; left: 0; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
+  .lsb__indicator::before { content: ""; position: absolute; top: 28%; bottom: 28%; left: 0; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
   .lsb__nav:not([data-indicator]) .lsb__indicator { transition: none; }
+
+  /* Footer: the account block (avatar, name and the Pro line), opening the account menu upwards. */
+  .lsb__foot { flex: none; padding-top: 8px; border-top: 1px solid var(--line-2); }
+  .lsb__acct {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 56px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    color: var(--text);
+    text-align: left;
+    transition: background-color var(--motion-fast);
+  }
+  .lsb__acct:hover, .lsb__acct[data-popup-open] { background: var(--hover); }
+  .lsb__avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 100px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 14px;
+    line-height: 1;
+    font-weight: 700;
+  }
+  .lsb__who { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+  .lsb__name { overflow: hidden; font-size: 14px; line-height: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  .lsb__detail { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--muted); font-size: 12px; line-height: 16px; }
+  .lsb__detail-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lsb__dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--control-line); }
+  .lsb__dot[data-state="active"] { background: var(--green); }
+  .lsb__dot[data-state="expiring"] { background: var(--amber); }
+  .lsb__selector { flex: none; color: var(--muted); }
 
   .lsb__tip {
     position: fixed;
@@ -798,6 +847,26 @@
     .ls__side .lsb__group + .lsb__group { margin-top: 10px; }
     .ls__side .lsb__item { justify-content: center; width: 44px; margin: 0 auto; padding: 0; gap: 0; }
     .ls__side .lsb__indicator::before { display: none; }
+  }
+
+  /* ---------- The icon rail's footer and dividers (owner brief, 12 Dec 2026) ----------
+     On the rail the account block is the avatar alone (its name shows as a tooltip), and the
+     hairline between groups replaces their titles. */
+  @media (min-width: 1060px) {
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side .lsb__title { display: none; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side .lsb__foot { display: flex; justify-content: center; width: 100%; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side .lsb__acct { justify-content: center; width: 44px; min-height: 44px; padding: 0; border-radius: 100px; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side :is(.lsb__who, .lsb__selector) { display: none; }
+  }
+  @media (max-width: 1059.98px) {
+    .ls__side .lsb__title { display: none; }
+    .ls__side .lsb__foot { display: flex; justify-content: center; width: 100%; }
+    .ls__side .lsb__acct { justify-content: center; width: 44px; min-height: 44px; padding: 0; border-radius: 100px; }
+    .ls__side :is(.lsb__who, .lsb__selector) { display: none; }
+  }
+  /* One account menu per screen: the sidebar footer from 721px up, the top bar's avatar on phones. */
+  @media (min-width: 721px) {
+    .ltb__end .ltb__me { display: none; }
   }
 
   /* ---------- Phones: no sidebar; a bottom bar and the drawer under More ---------- */
