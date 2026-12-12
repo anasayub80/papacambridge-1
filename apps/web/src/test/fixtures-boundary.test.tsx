@@ -67,6 +67,9 @@ describe("fixture guard (PC_FIXTURES)", () => {
   it("is inlined by next.config as \"1\" or \"0\", and tests run with fixtures", () => {
     const config = readFileSync(resolve(SRC, "../next.config.ts"), "utf8");
     expect(config).toContain('PC_FIXTURES: process.env.PC_FIXTURES === "1" ? "1" : "0"');
+    // The Vercel test deployment shows the test data unless the Vercel project sets PC_FIXTURES
+    // (owner request, 12 Dec 2026). Only Vercel builds: local builds keep the default.
+    expect(config).toContain('if (process.env.VERCEL === "1" && !process.env.PC_FIXTURES) process.env.PC_FIXTURES = "1";');
     expect(readFileSync(resolve(SRC, "../vitest.config.ts"), "utf8")).toMatch(/env: \{ PC_FIXTURES: "1" \}/);
     expect(process.env.PC_FIXTURES).toBe("1");
   });

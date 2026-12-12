@@ -1,5 +1,11 @@
 import type { NextConfig } from "next";
 
+// Owner request, 12 Dec 2026: the Vercel deployment (papacambridge-1.vercel.app) is a test site, so
+// its builds show the test data. Vercel sets VERCEL=1 when it builds. Setting PC_FIXTURES=0 in the
+// Vercel project turns the test data off again. Local dev, local builds and tests are unchanged.
+// Remove this line before any real launch.
+if (process.env.VERCEL === "1" && !process.env.PC_FIXTURES) process.env.PC_FIXTURES = "1";
+
 const nextConfig: NextConfig = {
   transpilePackages: ["@papacambridge/theme", "@papacambridge/ui"],
   images: {
@@ -10,7 +16,8 @@ const nextConfig: NextConfig = {
   // PC_ADMIN_PROTOTYPE=1 for local QA. Inlined at build time ("1" or "0"): see src/lib/admin-paths.ts.
   // Synthetic fixtures (the sample student, reviewer state menus, cart scenarios, sample assistant
   // replies) load only in a fixture environment: `PC_FIXTURES=1 pnpm dev`, or tests. The ordinary
-  // dev server and every default build leave them out. Inlined the same way: see src/lib/prototype-qa.ts.
+  // dev server and every default local build leave them out; Vercel builds include them (above).
+  // Inlined the same way: see src/lib/prototype-qa.ts.
   env: {
     PC_ADMIN_PROTOTYPE: process.env.PC_ADMIN_PROTOTYPE === "1" ? "1" : "0",
     PC_FIXTURES: process.env.PC_FIXTURES === "1" ? "1" : "0",

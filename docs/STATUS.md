@@ -42,7 +42,7 @@
 | Phase 1A.3 (past papers & reader) | Committed and pushed to `main` 8 Dec 2026 (below) | Owner visual approval (still pending) |
 | Phase 1A.2 (board & subject discovery) | Functionality unchanged; presentation replaced 8 Dec 2026 | Covered by the replacement approval |
 | Rejected UI v1 (Phase 1A.1 + 1A.2 design, design-asset Phase A, concept art) | Rejected by the owner 8 Dec 2026; archived locally (below) | None. Its layout directions (design-asset Phases B and C) are superseded; the pack's brand assets and artwork stay in use (owner, 8 Dec 2026) |
-| Production release | None | No deployment or migration |
+| Production release | None. The owner's Vercel test deployment (`papacambridge-1.vercel.app`, `noindex`) rebuilds from `main`; since 12 Dec 2026 its builds show the test data (owner request: `next.config.ts` sets `PC_FIXTURES=1` when `VERCEL=1`; `PC_FIXTURES=0` in the Vercel project turns it off) | No production deployment or migration; remove the Vercel test-data line before any real launch |
 
 ## Phase 1C.1 — Admin Portal foundation (12 Dec 2026, 1C.1A approved; 1C.1B–E built, owner visual approval pending)
 
