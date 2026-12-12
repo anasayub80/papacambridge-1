@@ -168,19 +168,48 @@ function subscribeRail(callback: () => void): () => void {
   return () => window.removeEventListener(SIDEBAR_EVENT, callback);
 }
 
-/** [collapsed, toggle]: false on the server, so the first paint is the expanded sidebar. */
-export function useSidebarRail(): [boolean, () => void] {
-  const rail = useSyncExternalStore(subscribeRail, readRail, () => false);
+function setUserRail(next: boolean) {
+  document.documentElement.toggleAttribute(RAIL_ATTRIBUTE, next);
+  try {
+    if (next) window.localStorage.setItem(SIDEBAR_KEY, "rail");
+    else window.localStorage.removeItem(SIDEBAR_KEY);
+  } catch {
+    /* storage blocked: the rail still changes for this visit */
+  }
+}
+
+/*
+ * On topic workspaces the sidebar folds on its own (`isFoldPath`, 1B.11F). Expanding it there is
+ * remembered in memory only: it stays open across topics until the page is reloaded, and never
+ * changes the saved preference for other pages.
+ */
+let unfolded = false;
+const readUnfolded = () => unfolded;
+
+/** Whether a fold page's automatic rail applies (false once the student expanded it this visit). */
+export function useAutoFold(fold: boolean): boolean {
+  const open = useSyncExternalStore(subscribeRail, readUnfolded, () => false);
+  return fold && !open;
+}
+
+/**
+ * [collapsed, toggle] for the rail button. `fold`: this page folds the sidebar on its own. False on
+ * the server for the saved preference, so the first paint follows the page (and the boot script).
+ */
+export function useSidebarRail(fold = false): [boolean, () => void] {
+  const saved = useSyncExternalStore(subscribeRail, readRail, () => false);
+  const auto = useAutoFold(fold);
+  const rail = saved || auto;
   const toggle = useCallback(() => {
-    const next = !readRail();
-    document.documentElement.toggleAttribute(RAIL_ATTRIBUTE, next);
-    try {
-      if (next) window.localStorage.setItem(SIDEBAR_KEY, "rail");
-      else window.localStorage.removeItem(SIDEBAR_KEY);
-    } catch {
-      /* storage blocked: the rail still changes for this visit */
+    if (fold) {
+      // Expanding a folded topic page opens it for this visit (and drops a saved rail); folding it again returns to automatic.
+      const shown = readRail() || !unfolded;
+      unfolded = shown;
+      if (shown && readRail()) setUserRail(false);
+    } else {
+      setUserRail(!readRail());
     }
     window.dispatchEvent(new Event(SIDEBAR_EVENT));
-  }, []);
+  }, [fold]);
   return [rail, toggle];
 }

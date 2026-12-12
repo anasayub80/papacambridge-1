@@ -1,6 +1,8 @@
 "use client";
 
 import { ContentBlocks } from "@/components/learning/content/blocks";
+import { useOtherBoardLabel } from "@/components/learner/learner-context";
+import type { BoardSlug } from "@/data/boards";
 import { PageHead, SampleFootnote } from "@/components/learner/parts";
 import { FORMAT_LABELS, MARKING_LABELS, type AssessmentDefinition } from "@/data/assessment/model";
 import { isExpired, progressCounts, remainingMs, type ExamAttempt } from "@/lib/assessment/attempt";
@@ -26,7 +28,9 @@ export interface ExamCoverProps {
   readonly definition: AssessmentDefinition;
   readonly subjectName: string;
   readonly subjectLabel: string;
-  readonly eyebrow: string;
+  /** The subject's board and qualification: named above the title only when not the student's own. */
+  readonly board: BoardSlug;
+  readonly qualification: string;
   /** "Syllabus code" and "0625". */
   readonly code: { readonly term: string; readonly value: string } | null;
   readonly subjectHref: string;
@@ -50,7 +54,8 @@ const ANSWER_METHODS: readonly (readonly [string, string])[] = [
   ["Flags and the navigator", "Flag a question to come back to it. The navigator shows answered, partly answered, not answered and flagged questions, and jumps to the next one left."],
 ];
 
-export function ExamCover({ definition, subjectName, eyebrow, code, mocksHref }: ExamCoverProps) {
+export function ExamCover({ definition, subjectName, board, qualification, code, mocksHref }: ExamCoverProps) {
+  const boardLabel = useOtherBoardLabel(board, qualification);
   const hydrated = useHydrated();
   const { owner } = useStudyOwner();
   const attempts = useOwnerExamAttempts(owner);
@@ -94,7 +99,7 @@ export function ExamCover({ definition, subjectName, eyebrow, code, mocksHref }:
 
       <div className="xcover">
         <div className="xcover__sheet">
-          <PageHead title={definition.title} eyebrow={`${eyebrow} · ${subjectName}`} />
+          <PageHead title={definition.title} eyebrow={boardLabel ? `${boardLabel} · ${subjectName}` : subjectName} />
           <p className="xcover__label">
             <span className="tag tag--amber">Synthetic mock</span>
             <span className="xcover__note">Written by PapaCambridge for practice. Not an exam board paper, and not endorsed by one.</span>

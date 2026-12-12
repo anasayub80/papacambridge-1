@@ -7,11 +7,8 @@ import { ClosedSessions } from "@/components/pro/session-picker";
 import { EXAM_BOARDS } from "@/data/boards";
 import { benefitPhase, OWNERSHIP_RULES, PRO_BENEFITS } from "@/data/learner-access";
 import {
-  ACCESS_STATE_LABELS,
-  daysLeftText,
   describeAccess,
   packageAvailability,
-  plural,
   PRO_PACKAGES,
   purchasablePackages,
   SAMPLE_PASS_HISTORY,
@@ -90,20 +87,10 @@ export function LearnerProPage() {
           />
 
           {info.pkg && info.lastDay && info.start ? (
-            <SettingsGroup id="pro-pass" title="Your pass" tag={<span className="tag tag--amber">Sample</span>}>
+            /* The card above already gives the status, the last day and the days left (1B.11G): these are the other details. */
+            <SettingsGroup id="pro-pass" title="Pass details" tag={<span className="tag tag--amber">Sample</span>}>
               <Rows>
-                <Row label="Status" value={info.state === "expired" ? "Expired · back on Free" : ACCESS_STATE_LABELS[info.state]} />
-                <Row label="Session package" value={info.pkg.name} note={`${info.pkg.session.label} ${info.pkg.session.year} exams`} />
-                <Row
-                  label={info.state === "expired" ? "Access ended" : "Access until"}
-                  value={formatDay(info.lastDay)}
-                  note="That day included. Fixed by the session, whenever the pass was bought."
-                />
-                <Row
-                  label={info.state === "expired" ? "Since it ended" : "Access left"}
-                  value={info.state === "expired" ? plural(info.daysSinceEnd, "day") : daysLeftText(info.daysLeft)}
-                  note={info.state === "expired" ? undefined : `Of ${plural(info.total, "day")} from ${formatDay(info.start)}`}
-                />
+                <Row label="Session package" value={info.pkg.name} note={`${info.pkg.session.label} ${info.pkg.session.year} exams · from ${formatDay(info.start)}`} />
                 <Row label="Purchase type" value="One-time exam-session pass" note="Never renews automatically and nothing is charged again" />
                 <Row label="Coverage" value={coverageText(info.pkg)} />
                 <Row
@@ -216,10 +203,17 @@ export function LearnerProPage() {
             ) : (
               <p className="acc-group__lede">No session is on sale on {formatDay(SAMPLE_TODAY)}.</p>
             )}
-            <ClosedSessions packages={closed} title="Not on sale" currentId={access?.packageId ?? null} />
+            {closed.length ? (
+              <details className="acc-more">
+                <summary>Sessions not on sale ({closed.length})</summary>
+                <ClosedSessions packages={closed} title="Not on sale" currentId={access?.packageId ?? null} />
+              </details>
+            ) : null}
           </SettingsGroup>
 
-          <SettingsGroup id="pro-stays" title="When a pass ends">
+          {/* Secondary (1B.11G): what stays after a pass, one click away rather than a full section. */}
+          <details className="acc-more" id="pro-stays">
+            <summary>What happens when a pass ends</summary>
             <p className="acc-group__lede">
               You&rsquo;re back on Free and nothing is deleted. Pro tools show their Pro label and a way to choose a session.
             </p>
@@ -236,7 +230,7 @@ export function LearnerProPage() {
               Whether it includes any separately sold course is not decided. Buying Pro doesn&rsquo;t give you separately sold packs
               or courses.
             </p>
-          </SettingsGroup>
+          </details>
         </div>
         {shown && access ? (
           <SessionDialog

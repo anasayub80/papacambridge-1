@@ -1,6 +1,6 @@
 import { PaperListing } from "@/components/papers/paper-listing";
 import { AppProviders } from "@/components/providers";
-import { rememberedListing } from "@/lib/paper-return";
+import { rememberListing, rememberedListing } from "@/lib/paper-return";
 import { chooseOption, selectedOption } from "@/test/select-helpers";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -79,6 +79,15 @@ describe("past paper listing", () => {
     renderListing("year=2025&session=mj&paper=4");
     fireEvent.click(screen.getAllByRole("link", { name: /Question paper/ })[0]!);
     expect(rememberedListing(LISTING)).toBe(`${LISTING}?year=2025&session=mj&paper=4`);
+  });
+
+  it("accepts the same listing in the learner area as a Back target (1B.11E)", () => {
+    const learner = "/learn/subjects/caie/igcse/mathematics-0580/papers";
+    rememberListing(`http://localhost${learner}?year=2025`);
+    expect(rememberedListing([LISTING, learner])).toBe(`${learner}?year=2025`);
+    // Another subject's learner listing is never a Back target here.
+    rememberListing("http://localhost/learn/subjects/caie/igcse/physics-0625/papers");
+    expect(rememberedListing([LISTING, learner])).toBeNull();
   });
 
   it("explains an empty result and offers to clear", () => {

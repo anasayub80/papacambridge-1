@@ -1,5 +1,7 @@
 "use client";
 
+import type { BoardSlug } from "@/data/boards";
+import { contextLabel } from "@/data/learner";
 import { demoAccountStore } from "@/lib/demo-state";
 import { useLearnerSession, type LearnerSession, type LearnerSessionState } from "@/lib/learner-state";
 import { useRouter } from "next/navigation";
@@ -50,6 +52,17 @@ export function useLearner(): LearnerSession {
   const { state } = useLearnerUi();
   if (state.status !== "ready") throw new Error("useLearner is only available behind the session gate");
   return state.session;
+}
+
+/**
+ * "Board · Qualification" for a page's eyebrow, only when the subject is from another board than the
+ * student's: the sidebar already names their own (1B.11D/F). Null otherwise, and before the session loads.
+ */
+export function useOtherBoardLabel(board: BoardSlug, qualification: string): string | null {
+  const learner = useMaybeLearner();
+  const profile = learner?.profile;
+  if (!profile || (profile.board === board && profile.qualification === qualification)) return null;
+  return contextLabel(board, qualification);
 }
 
 /** The ready session, or null while loading or signed out (for shell parts that render either way). */

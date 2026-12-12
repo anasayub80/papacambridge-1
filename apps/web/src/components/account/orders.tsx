@@ -119,7 +119,7 @@ function OrderRow({ order }: { order: OrderView }) {
           {plural(order.lines.reduce((sum, line) => sum + line.quantity, 0), "item", "items")}
         </span>
         <span className="ord-row__tags">
-          <span className="tag">Completed</span>
+          {/* Every sample order is completed: the list shows only what differs, its access (1B.11G). */}
           <span className={LINE_ACCESS_TAGS[order.access]}>{LINE_ACCESS_LABELS[order.access]}</span>
         </span>
       </span>

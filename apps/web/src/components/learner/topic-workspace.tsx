@@ -19,13 +19,14 @@ import { readSections } from "@/lib/learning/notes";
 import { noteRecords, useOwnedRecords } from "@/lib/learning/records";
 import { useMcqOwner } from "@/lib/mcq/attempt-store";
 import { routes } from "@/lib/routes";
+import { setStudyPrefs, useStudyPrefs } from "@/lib/learning/prefs";
 import { useHydrated } from "@/lib/tab-store";
 import { ModalDialog } from "@papacambridge/ui";
-import { ArrowLeft, ArrowRight, ChevronDown, CirclePlay, Layers, ListChecks, ListTree, NotebookText, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, CirclePlay, Layers, ListChecks, ListTree, NotebookText, PanelLeftClose, PanelLeftOpen, X, type LucideIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AssistantHost, AssistantLauncher, openAssistant } from "@/components/workspace/assistant/assistant-host";
 import { useLearner } from "./learner-context";
 import { topicAssistantSession, type TopicAssistantInput } from "./topic-assistant";
@@ -34,6 +35,7 @@ import { progressText, useTopicProgress } from "./topic-overview";
 
 // Loaded only for topics that have a written note, a deck or questions (rendered on the server too).
 const NoteReader = dynamic(() => import("@/components/learning/notes/note-reader").then((module) => module.NoteReader));
+const NoteToolbar = dynamic(() => import("@/components/learning/notes/note-reader").then((module) => module.NoteToolbar));
 const DeckEntry = dynamic(() => import("@/components/learning/flashcards/deck-entry").then((module) => module.DeckEntry));
 const QuestionList = dynamic(() => import("@/components/learning/questions/question-list").then((module) => module.QuestionList));
 // Only topics with a video load these (Phase 1B.6); the player itself loads on Play.
@@ -173,15 +175,24 @@ function ResourceRow({ resource, access }: { resource: TopicResource; access: Re
 
 /**
  * The topic workspace (Phase 1B.2): one topic of the subject's syllabus tree with its notes, videos
- * and questions in one place. Desktop: the learner sidebar, a collapsible topic and subtopic list,
- * and the content. Phones: one pane with a Topics drawer and Notes / Video / Questions. The topic,
- * subtopic and view live in the URL, so switching resources keeps the student's place. Built
- * resources open their existing pages; planned ones say which phase; nothing is locked.
+ * and questions in one place. Desktop: the learner sidebar (folded to the rail here, 1B.11F), a topic
+ * and subtopic list the student can hide, and the content. Phones: one pane with a Topics drawer.
+ * Above the content (1B.11F): the title, one switch for Notes / Video / Questions / Flashcards, one
+ * toolbar (progress, Resume, the assistant, the note's menu) and the subtopics; the note follows.
+ * The topic, subtopic and view live in the URL, so switching resources keeps the student's place.
  */
 export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning }: TopicWorkspaceProps) {
   const { accessState } = useLearner();
   const params = useSearchParams();
   const [drawer, setDrawer] = useState(false);
+  const { hideTopics } = useStudyPrefs();
+  const showTopicsRef = useRef<HTMLButtonElement>(null);
+  const hideTopicsRef = useRef<HTMLButtonElement>(null);
+  // Hiding or showing the list moves focus to the button that undoes it, so keyboard users stay put.
+  const setTopicsHidden = (hidden: boolean) => {
+    setStudyPrefs({ hideTopics: hidden });
+    requestAnimationFrame(() => (hidden ? showTopicsRef : hideTopicsRef).current?.focus());
+  };
   // The note section the study assistant was asked about (1B.7); null: the whole note.
   const [focus, setFocus] = useState<string | null>(null);
   const subject: LearnerSubject | null = resolveSubject(subjectKey);
@@ -275,51 +286,62 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
 
   return (
     <div className="lpage ltw" data-topic-id={topic.id} data-subtopic-id={sub?.id ?? undefined} data-view={view}>
-
-      <div className="ltw__grid">
-        <aside className="ltw__side" aria-labelledby="ltw-topics">
-          <p className="ltw__side-h" id="ltw-topics">
-            Topics
-          </p>
+      <div className="ltw__grid" data-topics={hideTopics ? "hidden" : undefined}>
+        <aside className="ltw__side" id="ltw-side" aria-labelledby="ltw-topics">
+          <div className="ltw__side-head">
+            <p className="ltw__side-h" id="ltw-topics">
+              Topics
+            </p>
+            <button
+              ref={hideTopicsRef}
+              type="button"
+              className="ltb__btn ltw__hide"
+              aria-label="Hide topics"
+              aria-expanded="true"
+              aria-controls="ltw-side"
+              title="Hide topics"
+              onClick={() => setTopicsHidden(true)}
+            >
+              <PanelLeftClose width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
+            </button>
+          </div>
           <TopicNav syllabus={syllabus} current={topic} sub={sub} view={view} href={href} idPrefix="ltn" />
         </aside>
 
         <div className="ltw__main">
           <header className="ltw__head">
-            <p className="lhead__eyebrow">
-              Topic {topic.order} of {syllabus.topics.length}
-            </p>
-            <h1 className="lhead__title" tabIndex={-1}>
-              {topic.name}
-            </h1>
-            {sub ? <p className="ltw__subname">{sub.name}</p> : null}
+            <div className="ltw__title">
+              <div className="ltw__title-text">
+                <p className="lhead__eyebrow ltw__eyebrow">
+                  Topic {topic.order} of {syllabus.topics.length}
+                  {note ? <span className="tag tag--amber">Sample note</span> : null}
+                </p>
+                <h1 className="lhead__title" tabIndex={-1}>
+                  {topic.name}
+                </h1>
+                {sub ? <p className="ltw__subname">{sub.name}</p> : null}
+              </div>
+              <button type="button" className="btn btn--neutral btn--sm ltw__drawer-btn" aria-haspopup="dialog" onClick={() => setDrawer(true)}>
+                <ListTree width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                Topics
+              </button>
+              <button
+                ref={showTopicsRef}
+                type="button"
+                className="btn btn--neutral btn--sm ltw__show-topics"
+                aria-expanded="false"
+                aria-controls="ltw-side"
+                onClick={() => setTopicsHidden(false)}
+              >
+                <PanelLeftOpen width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                Show topics
+              </button>
+            </div>
             {subParam && !sub ? (
               <p className="ltw__notice" role="status">
                 That subtopic isn&rsquo;t in {topic.name}, so the whole topic is shown.
               </p>
             ) : null}
-            <div className="ltw__meta">
-              <button type="button" className="btn btn--neutral btn--sm ltw__drawer-btn" aria-haspopup="dialog" onClick={() => setDrawer(true)}>
-                <ListTree width={16} height={16} strokeWidth={2} aria-hidden="true" />
-                Topics
-              </button>
-              {assistant ? <AssistantLauncher small /> : null}
-              {note ? (
-                <span className="ltw__progress">
-                  <Meter value={progress ?? 0} label={`${readIds.size} of ${note.sections.length} note sections read`} />
-                  {readIds.size} of {note.sections.length} note sections read
-                  {hydrated && noteRecord?.complete ? <span className="tag tag--green">Note complete</span> : null}
-                </span>
-              ) : progress !== null ? (
-                <span className="ltw__progress">
-                  <Meter value={progress} label={`${Math.round(progress * 100)}% of ${topic.name} (sample)`} />
-                  {progressText(progress, topic)}
-                  <span className="tag tag--amber">Sample</span>
-                </span>
-              ) : (
-                <span className="ltw__progress">{topic.subtopics.length} subtopics</span>
-              )}
-            </div>
           </header>
 
           <nav className="ltw__views" aria-label="Study view">
@@ -347,6 +369,38 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
             </ul>
           </nav>
 
+          {/* One toolbar (1B.11F): progress, Resume, the assistant and, in the Notes view, the note's menu. */}
+          <div className="ltw__bar">
+            {note ? (
+              <NoteToolbar
+                note={note}
+                here={href(topic, { view: "notes" })}
+                sub={sub}
+                saveContext={{ boardCode: subject.boardCode, context: `${subject.qualification.name} · ${subjectLabel(subject.subject)}` }}
+                actions={view === "notes"}
+              >
+                {assistant ? <AssistantLauncher small /> : null}
+              </NoteToolbar>
+            ) : (
+              <>
+                {progress !== null ? (
+                  <span className="ltw__progress">
+                    <Meter value={progress} label={`${Math.round(progress * 100)}% of ${topic.name} (sample)`} />
+                    {progressText(progress, topic)}
+                    <span className="tag tag--amber">Sample</span>
+                  </span>
+                ) : (
+                  <span className="ltw__progress">{topic.subtopics.length} subtopics</span>
+                )}
+                {assistant ? (
+                  <span className="ltw__bar-end">
+                    <AssistantLauncher small />
+                  </span>
+                ) : null}
+              </>
+            )}
+          </div>
+
           <nav className="ltw__subs" aria-label={`${topic.name} subtopics`}>
             <ul>
               <li>
@@ -371,21 +425,9 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
 
           {view === "notes" && note ? (
             <section className="lsec ltw__panel" aria-labelledby="ltw-view-h">
-              <div className="lsec__head">
-                <h2 className="lsec__title" id="ltw-view-h">
-                  Revision note
-                  <span className="sr-only">: {where}</span>
-                </h2>
-              </div>
-              {video ? <TopicVideoStrip video={video} href={videoView()} /> : null}
-              {deck ? (
-                <DeckEntry
-                  deck={deck}
-                  subtopic={sub ? { id: sub.id, name: sub.name } : null}
-                  href={(only) => flashcardsHref(sub?.slug ?? null, only)}
-                  access={accessState}
-                />
-              ) : null}
+              <h2 className="sr-only" id="ltw-view-h">
+                Revision note: {where}
+              </h2>
               <NoteReader
                 note={note}
                 topicNumber={topic.order}
@@ -407,14 +449,23 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
                     : undefined,
                 }}
                 cardsBySubtopic={deck?.bySubtopic ?? {}}
-                saveContext={{ boardCode: subject.boardCode, context: `${subject.qualification.name} · ${subjectLabel(subject.subject)}` }}
                 onAsk={askSection}
               />
               <div className="lnr__next">
                 <h3 className="lnr__next-h">Keep going with {topic.name}</h3>
+                {/* The video and the deck show the student's own progress here, after the note (1B.11F). */}
+                {video ? <TopicVideoStrip video={video} href={videoView()} /> : null}
+                {deck ? (
+                  <DeckEntry
+                    deck={deck}
+                    subtopic={sub ? { id: sub.id, name: sub.name } : null}
+                    href={(only) => flashcardsHref(sub?.slug ?? null, only)}
+                    access={accessState}
+                  />
+                ) : null}
                 <ul className="ltres-list">
                   {allResources
-                    .filter((resource) => ["topical-questions", "mcq-practice", "topic-video"].includes(resource.kind))
+                    .filter((resource) => ["topical-questions", "mcq-practice", ...(video ? [] : ["topic-video"])].includes(resource.kind))
                     .map((resource) => (
                       <ResourceRow key={resource.kind} resource={resource} access={accessState} />
                     ))}
@@ -501,35 +552,6 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
             </section>
           )}
 
-          <section className="lsec ltw__ctx" aria-labelledby="ltw-ctx-h">
-            <div className="lsec__head">
-              <h2 className="lsec__title" id="ltw-ctx-h">
-                Where you are
-              </h2>
-            </div>
-            <dl className="lfacts">
-              <div>
-                <dt>Subject</dt>
-                <dd>
-                  {context.board} · {context.qualification} · {context.subject}
-                </dd>
-              </div>
-              <div>
-                <dt>Topic</dt>
-                <dd>{where}</dd>
-              </div>
-              <div>
-                <dt>Topic list</dt>
-                <dd>{syllabus.official ? syllabus.label : `${syllabus.label} · not official`}</dd>
-              </div>
-            </dl>
-            <p className="lsec__lede">
-              Notes, videos, questions, progress and the study assistant share this place, so switching between them keeps
-              it. The study assistant (Pro, with sample replies rather than AI) starts from the note or video you have
-              open; nothing is sent anywhere in this prototype.
-            </p>
-          </section>
-
           <nav className="ltw__pager" aria-label="Other topics">
             {previous ? (
               <Link className="ltw__pg" href={href(previous, { view })}>
@@ -554,9 +576,11 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
           </nav>
 
           <SampleFootnote>
-            Prototype: a sample topic list, not an official syllabus. Where a topic has a written sample note, progress is
-            your own reading, kept in this tab; elsewhere it is sample data. Notes, flashcards and questions are original
-            synthetic content. Free and Pro labels follow the sample Pro state; nothing is really granted or charged.
+            Prototype: {syllabus.official ? syllabus.label : `${syllabus.label}, not an official syllabus`}. Where a topic
+            has a written sample note, progress is your own reading, kept in this tab; elsewhere it is sample data. Notes,
+            flashcards and questions are original synthetic content, not written or reviewed by a teacher or examiner. The
+            study assistant (Pro) gives sample replies rather than AI, and nothing is sent anywhere in this prototype. Free
+            and Pro labels follow the sample Pro state; nothing is really granted or charged.
           </SampleFootnote>
         </div>
       </div>

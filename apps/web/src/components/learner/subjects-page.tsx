@@ -15,17 +15,16 @@ import { SubjectPicker } from "./subject-picker";
 // The same counts as the subject's progress page (1B.9), loaded after the list.
 const SubjectProgressLine = dynamic(() => import("@/components/progress/home-progress").then((module) => module.SubjectProgressLine), { ssr: false, loading: () => null });
 
-function SubjectRow({ subject, onRemove }: { subject: LearnerSubject; onRemove: () => void }) {
+// The board shows only under "Other boards and qualifications"; the current one is in the sidebar.
+function SubjectRow({ subject, onRemove, showBoard = false }: { subject: LearnerSubject; onRemove: () => void; showBoard?: boolean }) {
+  const meta = [showBoard ? contextLabel(subject.board, subject.qualification.slug) : null, subject.subject.tiers].filter(Boolean).join(" · ");
   return (
     <li className="lsrow">
       <div className="lsrow__body">
         <Link className="lsrow__title" href={learnerSubjectHref(subject.key)}>
           {subjectLabel(subject.subject)}
         </Link>
-        <p className="lsrow__meta">
-          {contextLabel(subject.board, subject.qualification.slug)}
-          {subject.subject.tiers ? ` · ${subject.subject.tiers}` : ""}
-        </p>
+        {meta ? <p className="lsrow__meta">{meta}</p> : null}
         <SubjectProgressLine subjectKey={subject.key} className="lsrow__progress" />
       </div>
       <button type="button" className="lsrow__remove" aria-label={`Remove ${subjectLabel(subject.subject)} from my subjects`} onClick={onRemove}>
@@ -80,7 +79,7 @@ export function SubjectsPage() {
                   <p className="lsrows__k">Other boards and qualifications</p>
                   <ul className="lsrows">
                     {others.map((subject) => (
-                      <SubjectRow key={subject.key} subject={subject} onRemove={() => toggle(subject.key, false, subjectLabel(subject.subject))} />
+                      <SubjectRow key={subject.key} subject={subject} showBoard onRemove={() => toggle(subject.key, false, subjectLabel(subject.subject))} />
                     ))}
                   </ul>
                 </>

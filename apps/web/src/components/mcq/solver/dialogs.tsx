@@ -36,7 +36,7 @@ export function SubmitDialog({
       title="Submit your answers?"
       description={summary.practice ? "Your marks, every answer and the explanations come next." : "Your marks, the answers and the explanations appear after you submit."}
     >
-      <div className="mq-dlg">
+      <div className="mq-dlg mq-dlg--sticky">
         <dl className="mqsum">
           <div>
             <dt>Answered</dt>
@@ -70,7 +70,7 @@ export function SubmitDialog({
         ) : null}
         <div className="mq-dlg__acts">
           <button type="button" className="btn btn--md btn--neutral" onClick={() => onOpenChange(false)} disabled={state === "marking"}>
-            Keep working
+            Back to questions
           </button>
           <button type="button" className="btn btn--md btn--primary" onClick={onSubmit} disabled={state === "marking"} aria-disabled={state === "marking"}>
             {state === "marking" ? "Marking…" : state === "error" ? "Try again" : "Submit"}

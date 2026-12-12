@@ -77,6 +77,7 @@ import {
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { McqReviewLink } from "../review-link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { AssistantHost, AssistantLauncher, openAssistant } from "@/components/workspace/assistant/assistant-host";
@@ -154,9 +155,9 @@ export function McqWorkspace({ ctx, attemptId, initialQuestion, from }: Props) {
             <Link href={routes.mcqSubject(ctx.board, ctx.qualification, ctx.subject)} className="btn btn--md btn--outline">
               {ctx.subjectLabel} papers
             </Link>
-            <Link href={routes.mcqHistory()} className="btn btn--md btn--neutral">
+            <McqReviewLink kind="history" className="btn btn--md btn--neutral">
               Your attempts
-            </Link>
+            </McqReviewLink>
           </div>
         </div>
       </Shell>

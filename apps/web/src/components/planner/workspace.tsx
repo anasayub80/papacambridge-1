@@ -11,7 +11,8 @@ import { topicOf } from "@/lib/progress/catalog";
 import { formatMinutes, formatShortWeekday, formatWeekday, minutesInWords, weekDays, weekdayOf, weekStart, WEEKDAYS_SHORT } from "@/lib/progress/days";
 import { routes } from "@/lib/routes";
 import { ModalDialog } from "@papacambridge/ui";
-import { ChevronLeft, ChevronRight, Circle, CircleCheck, Lock } from "lucide-react";
+import { Menu, MenuItem, MenuLinkItem, MenuSeparator } from "@papacambridge/ui/menu";
+import { ChevronDown, ChevronLeft, ChevronRight, Circle, CircleCheck, Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -84,18 +85,24 @@ export function PlannerWorkspace({ env, plan, week, day }: { env: PlannerEnv; pl
             <button type="button" className="btn btn--primary btn--md" onClick={() => setDialog({ type: "add", day: compareDates(selected, env.today) < 0 ? env.today : selected })}>
               Add a task
             </button>
-            <button type="button" className="btn btn--neutral btn--md" onClick={() => setDialog({ type: "replan" })}>
-              Replan remaining tasks
-            </button>
+            {/* Setup and replanning are secondary (1B.11G): one menu instead of a button and three links. */}
+            <Menu
+              trigger={
+                <button type="button" className="btn btn--neutral btn--md">
+                  Plan options
+                  <ChevronDown width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                </button>
+              }
+            >
+              <MenuItem onClick={() => setDialog({ type: "replan" })}>Replan remaining tasks</MenuItem>
+              <MenuSeparator />
+              <MenuLinkItem href={routes.learnPlanner({ step: "subjects" })}>Subjects in the plan</MenuLinkItem>
+              <MenuLinkItem href={routes.learnPlanner({ step: "goals" })}>Exam goals</MenuLinkItem>
+              <MenuLinkItem href={routes.learnPlanner({ step: "time" })}>Free time</MenuLinkItem>
+            </Menu>
           </>
         }
-      >
-        <p className="prg-back">
-          <Link href={routes.learnPlanner({ step: "subjects" })}>Edit plan</Link>
-          <Link href={routes.learnPlanner({ step: "goals" })}>Exam goals</Link>
-          <Link href={routes.learnPlanner({ step: "time" })}>Free time</Link>
-        </p>
-      </PageHead>
+      />
       <SampleBanner scenario={env.sample} />
       {process.env.NODE_ENV !== "production" && env.sample ? (
         <p className="prg-note">While sample progress is on, this plan is kept apart from your own and uses the sample records.</p>
@@ -120,48 +127,6 @@ export function PlannerWorkspace({ env, plan, week, day }: { env: PlannerEnv; pl
           </>
         ) : null}
       </p>
-
-      <Goals env={env} plan={plan} done={done} days={days} />
-
-      {left ? (
-        <p className="pl-shortfall" role="note">
-          <b>{plural(left, "suggested task")} didn&rsquo;t fit</b> your free time when this plan was made
-          {plan.unplaced.length > 1 ? ` (${plan.unplaced.map((u) => `${subjectName(u.subjectKey)} ${u.count}`).join(", ")})` : ""}. Add time on some days, then replan to fit more.
-        </p>
-      ) : null}
-
-      {earlier.length ? (
-        <section className="lsec" aria-labelledby="pl-earlier">
-          <div className="lsec__head">
-            <h2 className="lsec__title" id="pl-earlier">
-              Not done yet from earlier days
-            </h2>
-            <span className="lsec__action">
-              <button type="button" className="btn btn--neutral btn--sm" onClick={() => setDialog({ type: "replan" })}>
-                Replan remaining tasks
-              </button>
-            </span>
-          </div>
-          <p className="prg-note">Plans change. Move these to a day that suits you, remove them, or replan: suggested tasks are fitted into your free time again.</p>
-          <ul className="pl-tasks">
-            {earlier.slice(0, 8).map((task) => (
-              <TaskRow
-                key={task.id}
-                env={env}
-                task={task}
-                done={null}
-                from={from}
-                showDay
-                onToggle={() => toggle(task)}
-                onEdit={() => setDialog({ type: "edit", task })}
-                onRemove={() => remove(task)}
-                onToday={() => moveTo(task, env.today)}
-              />
-            ))}
-          </ul>
-          {earlier.length > 8 ? <p className="prg-note">And {plural(earlier.length - 8, "more task")}: replanning fits suggested ones in again.</p> : null}
-        </section>
-      ) : null}
 
       <section className="lsec" aria-labelledby="pl-week">
         <div className="lsec__head pl-week-head">
@@ -273,6 +238,48 @@ export function PlannerWorkspace({ env, plan, week, day }: { env: PlannerEnv; pl
           )}
         </div>
       </section>
+
+      {earlier.length ? (
+        <section className="lsec" aria-labelledby="pl-earlier">
+          <div className="lsec__head">
+            <h2 className="lsec__title" id="pl-earlier">
+              Not done yet from earlier days
+            </h2>
+            <span className="lsec__action">
+              <button type="button" className="btn btn--neutral btn--sm" onClick={() => setDialog({ type: "replan" })}>
+                Replan remaining tasks
+              </button>
+            </span>
+          </div>
+          <p className="prg-note">Plans change. Move these to a day that suits you, remove them, or replan: suggested tasks are fitted into your free time again.</p>
+          <ul className="pl-tasks">
+            {earlier.slice(0, 8).map((task) => (
+              <TaskRow
+                key={task.id}
+                env={env}
+                task={task}
+                done={null}
+                from={from}
+                showDay
+                onToggle={() => toggle(task)}
+                onEdit={() => setDialog({ type: "edit", task })}
+                onRemove={() => remove(task)}
+                onToday={() => moveTo(task, env.today)}
+              />
+            ))}
+          </ul>
+          {earlier.length > 8 ? <p className="prg-note">And {plural(earlier.length - 8, "more task")}: replanning fits suggested ones in again.</p> : null}
+        </section>
+      ) : null}
+
+      <Goals env={env} plan={plan} done={done} days={days} />
+
+      {left ? (
+        <p className="pl-shortfall" role="note">
+          <b>{plural(left, "suggested task")} didn&rsquo;t fit</b> your free time when this plan was made
+          {plan.unplaced.length > 1 ? ` (${plan.unplaced.map((u) => `${subjectName(u.subjectKey)} ${u.count}`).join(", ")})` : ""}. Add time on some days, then replan to fit more.
+        </p>
+      ) : null}
 
       <details className="prg-rules pl-rules">
         <summary>How the plan is made</summary>

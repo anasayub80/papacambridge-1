@@ -10,16 +10,18 @@ export function rememberListing(href: string) {
 }
 
 /**
- * The remembered listing, if it belongs to `listingPath` or sits under `alsoUnder` (the subject's
- * topical papers, whose topic pages open papers too).
+ * The remembered listing, if it is one of `listingPaths` (the public listing, and since 1B.11E the
+ * same listing in the learner area) or sits under `alsoUnder` (the subject's topical papers,
+ * whose topic pages open papers too).
  */
-export function rememberedListing(listingPath: string, alsoUnder?: string): string | null {
+export function rememberedListing(listingPaths: string | readonly string[], alsoUnder?: string): string | null {
+  const accepted = typeof listingPaths === "string" ? [listingPaths] : listingPaths;
   if (!lastListing) return null;
   try {
     const url = new URL(lastListing, "http://local");
     const path = url.pathname;
     const under = alsoUnder !== undefined && (path === alsoUnder || path.startsWith(`${alsoUnder}/`));
-    return path === listingPath || under ? `${path}${url.search}` : null;
+    return accepted.includes(path) || under ? `${path}${url.search}` : null;
   } catch {
     return null;
   }

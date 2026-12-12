@@ -1,5 +1,7 @@
 "use client";
 
+import { useOtherBoardLabel } from "@/components/learner/learner-context";
+import type { BoardSlug } from "@/data/boards";
 import { EmptyNote, PageHead, SampleFootnote } from "@/components/learner/parts";
 import { FilterSelect } from "@/components/papers/filter-select";
 import type { AssessmentFormat } from "@/data/assessment/model";
@@ -43,7 +45,9 @@ export interface MockEntry {
 export interface MockCatalogProps {
   readonly subjectName: string;
   readonly subjectLabel: string;
-  readonly eyebrow: string;
+  /** The subject's board and qualification: named above the title only when not the student's own. */
+  readonly board: BoardSlug;
+  readonly qualification: string;
   readonly subjectHref: string;
   /** "Syllabus code 0625". */
   readonly codeText: string | null;
@@ -61,7 +65,8 @@ function unique<T>(values: readonly T[]): T[] {
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-export function MockCatalog({ subjectName, eyebrow, codeText, mocks, alternatives, testsHref }: MockCatalogProps) {
+export function MockCatalog({ subjectName, board, qualification, codeText, mocks, alternatives, testsHref }: MockCatalogProps) {
+  const eyebrow = useOtherBoardLabel(board, qualification);
   const hydrated = useHydrated();
   const { owner } = useStudyOwner();
   const attempts = useOwnerExamAttempts(owner);
@@ -108,6 +113,12 @@ export function MockCatalog({ subjectName, eyebrow, codeText, mocks, alternative
         title={`${subjectName} mock exams`}
         eyebrow={eyebrow}
         lede="Sit a sample paper under timed conditions, then mark it and review every question. Each mock is a PapaCambridge synthetic sample, not a paper from the exam board."
+        actions={
+          // Custom tests share this destination (1B.11D): reachable from the top, as tests link back to mocks (1B.11H).
+          <Link className="btn btn--neutral btn--sm" href={testsHref}>
+            Build a custom test
+          </Link>
+        }
       />
 
       <div className="lstack">

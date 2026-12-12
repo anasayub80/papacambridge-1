@@ -59,8 +59,8 @@
 [data-theme="dark"] .logo--dark { display: block; }
 
 /* ---------- Header ----------
-   74px bar that scrolls away with the page; a full-width drawer lists a menu's links
-   in one column under its trigger. */
+   74px bar that scrolls away with the page; a menu opens a compact panel under its trigger
+   (1B.11E), with the same surface as the shared menu (radius 18px, line-2, float shadow). */
 .gh { position: relative; z-index: 100; background: var(--bg); }
 .gh__bar { position: relative; height: var(--header); display: flex; align-items: center; gap: 24px; padding: 0 20px; }
 .gh__bar::after { content: ""; position: absolute; left: 20px; right: 20px; bottom: 0; height: 1px; background: var(--line-2); }
@@ -81,19 +81,28 @@
 .gh__cta:hover { background: var(--accent-hover); border-color: var(--accent-hover); box-shadow: 0 1px 4px rgba(60, 64, 67, .25); }
 .gh__burger { display: none; width: 40px; height: 40px; border-radius: 50%; place-items: center; color: var(--text); margin-right: -8px; cursor: pointer; }
 .gh__burger:hover { background: var(--gray-100); }
-.gh__menu { position: absolute; left: 0; right: 0; top: 100%; display: grid; grid-template-rows: 0fr; background: var(--bg); transition: grid-template-rows .3s ease; }
-.gh__menu.is-open { grid-template-rows: 1fr; }
-.gh__menu::after { content: ""; position: absolute; left: 20px; right: 20px; bottom: 0; height: 1px; background: var(--line-2); opacity: 0; transition: opacity .3s ease; }
-.gh__menu.is-open::after { opacity: 1; }
-.gh__menu-clip { min-height: 0; overflow: hidden; }
-.gh__menu-list { display: flex; flex-direction: column; gap: 24px; padding: 48px 20px 48px 0; max-height: calc(100vh - var(--header)); overflow-y: auto; }
-.gh__menu-list a { display: inline-block; padding: 0 22px; font-size: 20px; line-height: 24px; color: var(--text-2); opacity: .8; transition: color .3s ease, opacity .3s ease; }
-.gh__menu-list a:hover { color: var(--text); opacity: 1; }
-.gh__menu-list small { display: block; margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--muted); }
-.gh__menu-group { padding: 0 22px; font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.gh__menu-group:not(:first-child) { margin-top: 8px; }
-.gh__menu.is-open .gh__menu-list li { animation: menuIn .4s var(--ease) both; animation-delay: calc(var(--i) * 30ms); }
-@keyframes menuIn { from { opacity: 0; transform: translateY(-6px); } }
+.gh__menu { position: absolute; left: 0; right: 0; top: 100%; height: 0; visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .18s ease, visibility 0s linear .18s; }
+.gh__menu.is-open { visibility: visible; opacity: 1; transition: opacity .18s ease; }
+.gh__panel { position: absolute; top: 8px; max-width: calc(100vw - 40px); max-height: calc(100vh - var(--header) - 24px); overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px; border: 1px solid var(--line-2); border-radius: 18px; background: var(--card); box-shadow: var(--float-shadow); transform: translateY(-4px); transition: transform .18s ease; }
+.gh__menu.is-open .gh__panel { transform: none; pointer-events: auto; }
+.gh__cols { display: grid; gap: 22px 28px; }
+.gh__panel--boards .gh__cols { grid-template-columns: repeat(4, minmax(132px, 1fr)); }
+.gh__panel--resources .gh__cols { grid-template-columns: repeat(2, minmax(236px, 1fr)); }
+.gh__col { min-width: 0; }
+.gh__col ul { display: grid; gap: 2px; }
+.gh__col-h { display: block; margin-bottom: 6px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--muted); }
+.gh__col-h--link { width: fit-content; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--text); }
+.gh__col-h--link:hover { color: var(--accent-text); }
+.gh__col li a { display: block; margin: 0 -10px; padding: 6px 10px; border-radius: 10px; font-size: 15px; line-height: 20px; color: var(--text-2); transition: background .15s ease, color .15s ease; }
+.gh__col li a:hover { background: var(--gray-100); color: var(--text); }
+.gh__col small { display: block; margin-top: 1px; font-size: 13px; line-height: 18px; color: var(--muted); }
+.gh__more { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--accent-text); }
+.gh__more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.gh__more--foot { display: flex; width: 100%; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-2); }
+.gh__more--foot:hover { color: var(--accent-hover); text-decoration: none; }
+@media (prefers-reduced-motion: reduce) {
+  .gh__menu, .gh__panel { transition: none; }
+}
 .gh__scrim { position: fixed; inset: 0; z-index: 90; }
 
 /* Board picker pill in the header */
@@ -136,9 +145,16 @@
 .mnav__body summary::-webkit-details-marker { display: none; }
 .mnav__body summary svg, .mnav__top svg { transition: transform .2s; color: var(--muted); }
 .mnav__body details[open] summary svg { transform: rotate(180deg); }
-.mnav__body details a { display: block; padding: 10px 8px 10px 20px; color: var(--muted); }
-.mnav__body details a:hover { color: var(--text); }
-.mnav__body details a:last-child { margin-bottom: 12px; }
+.mnav__group { padding: 2px 8px 10px 20px; }
+.mnav__group:last-child, .mnav__menu > .mnav__more { margin-bottom: 12px; }
+.mnav__group-h { display: block; width: fit-content; margin: 6px 0 2px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--muted); }
+a.mnav__group-h { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text); }
+.mnav__links a { display: block; padding: 8px 0; color: var(--text-2); }
+.mnav__links a:hover, .mnav__more:hover { color: var(--text); }
+.mnav__menu--boards .mnav__links { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.mnav__menu--boards .mnav__links a { padding: 6px 0; }
+.mnav__more { display: block; width: fit-content; margin: 4px 8px 0 20px; padding: 8px 0; font-weight: 500; color: var(--accent-text); }
+.mnav__group .mnav__more { margin: 0; }
 .mnav__boards { padding: 20px 8px 8px; }
 .mnav__boards-label { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .mnav__boards [role="radiogroup"] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; }
@@ -1240,15 +1256,12 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 @media (max-width: 1439px) {
   .gh__link { padding: 0 16px; font-size: 18px; }
   .gh__link.is-current::after { left: 16px; right: 16px; }
-  .gh__menu-list a, .gh__menu-group { padding: 0 16px; }
   .gh__cta { height: 40px; padding: 0 20px; font-size: 16px; }
 }
 @media (max-width: 1240px) {
   .gh__bar { gap: 12px; }
   .gh__link { padding: 0 12px; font-size: 16px; }
   .gh__link.is-current::after { left: 12px; right: 12px; }
-  .gh__menu-list a, .gh__menu-group { padding: 0 12px; }
-  .gh__menu-list a { font-size: 18px; }
   .gh__actions { gap: 8px; }
   .brand { --logo-h: 38px; }
   .hide-md { display: none !important; }
@@ -1349,7 +1362,6 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 @media (min-width: 1241px) and (max-width: 1279px) {
   .gh__link { padding: 0 12px; font-size: 16px; }
   .gh__link.is-current::after { left: 12px; right: 12px; }
-  .gh__menu-list a, .gh__menu-group { padding: 0 12px; }
 }
 /* Phones: the theme switch and cart move into the menu (which shows the cart count); at 374px
    and below the search button does too (the menu opens with a search button at the top).

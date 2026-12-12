@@ -40,6 +40,8 @@ export interface PaperListingProps {
   subjectSlug: string;
   /** Paper slugs with a solution video (1B.6): their rows add "Video solution · Pro". */
   videoPapers?: readonly string[];
+  /** Same-site page "Solve online" returns to (1B.11E: the learner-area listing). */
+  solveFrom?: string;
 }
 
 const NO_VIDEOS: readonly string[] = [];
@@ -50,7 +52,7 @@ function clean(filters: PaperFilters): PaperFilters {
   ) as PaperFilters;
 }
 
-export function PaperListing({ board, qualificationSlug, qualificationName, subjectSlug, videoPapers = NO_VIDEOS }: PaperListingProps) {
+export function PaperListing({ board, qualificationSlug, qualificationName, subjectSlug, videoPapers = NO_VIDEOS, solveFrom }: PaperListingProps) {
   const collection = useMemo(
     () => getPastPapersFor(board, qualificationSlug, subjectSlug),
     [board, qualificationSlug, subjectSlug],
@@ -63,6 +65,7 @@ export function PaperListing({ board, qualificationSlug, qualificationName, subj
       qualificationSlug={qualificationSlug}
       qualificationName={qualificationName}
       videoPapers={videoPapers}
+      solveFrom={solveFrom}
     />
   );
 }
@@ -73,12 +76,14 @@ function ListingBody({
   qualificationSlug,
   qualificationName,
   videoPapers,
+  solveFrom,
 }: {
   collection: PastPaperCollection;
   board: BoardSlug;
   qualificationSlug: string;
   qualificationName: string;
   videoPapers: readonly string[];
+  solveFrom?: string;
 }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -329,6 +334,7 @@ function ListingBody({
               seriesHref={(slug) => routes.paper(board, qualificationSlug, subject.slug, slug)}
               paperHref={paperHref}
               videoHref={videoHref}
+              solveFrom={solveFrom}
             />
           ))}
           {groups.length > shown.length ? (
@@ -378,7 +384,9 @@ function SeriesSection({
   seriesHref,
   paperHref,
   videoHref,
+  solveFrom,
 }: {
+  solveFrom?: string;
   group: SeriesGroup;
   collection: PastPaperCollection;
   qualificationName: string;
@@ -409,7 +417,7 @@ function SeriesSection({
       </div>
       <ul className="pp-rows">
         {group.papers.map((paper) => (
-          <PaperRow key={paper.slug} paper={paper} collection={collection} paperHref={paperHref} videoHref={videoHref(paper)} />
+          <PaperRow key={paper.slug} paper={paper} collection={collection} paperHref={paperHref} videoHref={videoHref(paper)} solveFrom={solveFrom} />
         ))}
       </ul>
     </section>
@@ -421,7 +429,9 @@ function PaperRow({
   collection,
   paperHref,
   videoHref,
+  solveFrom,
 }: {
+  solveFrom?: string;
   paper: PastPaper;
   collection: PastPaperCollection;
   paperHref: (paper: PastPaper, doc?: DocKind, split?: boolean) => string;
@@ -437,7 +447,7 @@ function PaperRow({
   const key = `${subject.boardSlug}/${subject.qualificationSlug}/${subject.slug}`;
   const solveHref =
     /multiple choice/i.test(paper.title ?? "") && isSupportedPaper(key, { paper: paper.paper, year: paper.year, variant: paper.variant ?? null })
-      ? routes.mcqPaper(subject.boardSlug, subject.qualificationSlug, subject.slug, paper.slug)
+      ? routes.mcqPaper(subject.boardSlug, subject.qualificationSlug, subject.slug, paper.slug, { from: solveFrom ?? null })
       : null;
 
   return (

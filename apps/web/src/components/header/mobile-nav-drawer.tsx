@@ -43,20 +43,47 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
 
   const close = () => onOpenChange(false);
   const menus = navMenus(boardSlug, board.code);
-  const [boardsMenu, resourcesMenu, coursesMenu] = menus;
+  const [boardsMenu, resourcesMenu] = menus;
 
+  // The same groups as the header panels (1B.11E): each board's qualifications sit on one
+  // wrapped line under the board, and Resources keeps free resources apart from paid packs.
   const details = (menu: (typeof menus)[number] | undefined) =>
     menu ? (
-      <details key={menu.id}>
+      <details key={menu.id} className={`mnav__menu mnav__menu--${menu.id}`}>
         <summary>
           {menu.label}
           <ChevronDown width={20} height={20} strokeWidth={2} aria-hidden="true" />
         </summary>
-        {menu.groups.flatMap((group) => group.items).map((link) => (
-          <Link key={link.href} href={link.href} onClick={close}>
-            {link.label}
-          </Link>
+        {menu.groups.map((group) => (
+          <div className="mnav__group" key={group.label ?? group.items[0]?.href}>
+            {group.label ? (
+              group.href ? (
+                <Link className="mnav__group-h" href={group.href} onClick={close}>
+                  {group.label}
+                </Link>
+              ) : (
+                <p className="mnav__group-h">{group.label}</p>
+              )
+            ) : null}
+            <div className="mnav__links">
+              {group.items.map((link) => (
+                <Link key={link.href} href={link.href} onClick={close}>
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+            {group.more ? (
+              <Link className="mnav__more" href={group.more.href} onClick={close}>
+                {group.more.label}
+              </Link>
+            ) : null}
+          </div>
         ))}
+        {menu.more ? (
+          <Link className="mnav__more" href={menu.more.href} onClick={close}>
+            {menu.more.label}
+          </Link>
+        ) : null}
       </details>
     ) : null;
 
@@ -99,7 +126,6 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
           <ArrowRight width={20} height={20} strokeWidth={2} aria-hidden="true" />
         </Link>
         {details(resourcesMenu)}
-        {details(coursesMenu)}
         <Link className="mnav__top" href={PRO_HREF} onClick={close}>
           PapaCambridge Pro
           <ArrowRight width={20} height={20} strokeWidth={2} aria-hidden="true" />

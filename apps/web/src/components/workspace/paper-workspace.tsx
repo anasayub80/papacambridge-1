@@ -290,11 +290,12 @@ function Workspace({
 
   // Back returns to the filtered listing the paper was opened from, when there is one.
   const listingPath = routes.pastPapers(board, qualificationSlug, subjectSlug);
+  const learnerPath = routes.learnSubjectPapers(board, qualificationSlug, subjectSlug);
   const topicalPath = routes.topical(board, qualificationSlug, subjectSlug);
   // Read after hydration (the server never knows it), so server and client markup agree.
   const remembered = useSyncExternalStore(
     noopSubscribe,
-    () => rememberedListing(listingPath, topicalPath),
+    () => rememberedListing([listingPath, learnerPath], topicalPath),
     () => null,
   );
   const back = {

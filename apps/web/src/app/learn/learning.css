@@ -9,20 +9,18 @@
 @layer components {
   /* ---------- Note reader ---------- */
   .lnr { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-  .lnr__head { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--card); }
-  .lnr__status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
   .lnr__progress { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--text-2); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
   .lnr__progress .lmeter { width: 96px; }
-  .lnr__actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .lnr__actions .btn[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-tint); color: var(--accent-deep-text); }
-  .lnr__pref { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; color: var(--text-2); font-size: 14px; line-height: 20px; cursor: pointer; }
-  .lnr__pref input, .lnr__read input { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+  .lnr__read input { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
   .lnr__scope { padding: 10px 14px; border-radius: 12px; background: var(--gray-50); color: var(--text-2); font-size: 14px; line-height: 22px; }
   .lnr__scope a { color: var(--accent-text); font-weight: 600; }
   .lnr__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+  /* A reading width (1B.11F): with the sidebar folded or the topic list hidden, lines stay near 75 characters. */
+  .lnr__grid > * { max-width: 46rem; }
   .lnr__aside { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .lnr__toc-box, .lnr__toc-wide { border: 1px solid var(--line-2); border-radius: 14px; background: var(--card); }
-  .lnr__toc-wide { display: none; }
+  .lnr__toc-wide, .lnr__search-wide { display: none; }
+  .lnr__toc-search { padding: 4px 12px 12px; border-top: 1px solid var(--line-2); }
   .lnr__toc-wide-h { display: flex; align-items: center; min-height: 44px; padding: 0 14px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; }
   .lnr__toc-box > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; cursor: pointer; list-style: none; }
   .lnr__toc { padding: 0 6px 8px; }
@@ -61,15 +59,17 @@
   .lnr__go:hover { text-decoration: underline; text-underline-offset: 3px; }
   .lnr__next { display: flex; flex-direction: column; gap: 12px; margin-top: 32px; }
   .lnr__next-h { color: var(--text); font-size: 16px; line-height: 24px; font-weight: 600; }
+  /* The video strip and the deck card sit in this list's rhythm (1B.11F), not above the note. */
+  .lnr__next :is(.tvid-strip, .lfe) { margin-bottom: 0; }
   .lnr__related { display: grid; gap: 8px; }
   .lnr__related li { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--card); }
   .lnr__related a { color: var(--accent-text); font-weight: 600; }
   .lnr__related span { color: var(--muted); font-size: 14px; line-height: 20px; }
 
   @container lc (min-width: 1180px) {
-    .lnr__grid { grid-template-columns: minmax(0, 1fr) 260px; gap: 40px; }
+    .lnr__grid { grid-template-columns: minmax(0, 46rem) 260px; gap: 40px; }
     .lnr__toc-box { display: none; }
-    .lnr__toc-wide { display: block; }
+    .lnr__toc-wide, .lnr__search-wide { display: block; }
     .lnr__aside { order: 2; position: sticky; top: calc(var(--ls-bar, 64px) + 16px); max-height: calc(100vh - var(--ls-bar, 64px) - 32px); overflow-y: auto; }
   }
 

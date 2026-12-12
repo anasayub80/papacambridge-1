@@ -3,7 +3,7 @@ import { TestBuilderPage, type BuilderTopic } from "@/components/assessment/test
 import { ContentSkeleton } from "@/components/learner/session-gate";
 import { builderBank } from "@/data/assessment/bank";
 import { hasMocks, MOCK_SUBJECT_KEYS } from "@/data/assessment/mocks";
-import { contextLabel, resolveSubject, subjectLabel } from "@/data/learner";
+import { resolveSubject, subjectLabel } from "@/data/learner";
 import { LEARNING_SUBJECT_KEYS } from "@/data/learning/registry";
 import { mcqSubjects } from "@/data/mcq/catalog";
 import { syllabusFor } from "@/data/syllabus";
@@ -53,7 +53,8 @@ export default async function TestsRoute({ params }: Props) {
         subjectKey={key}
         subjectName={subject.name}
         subjectLabel={subjectLabel(subject)}
-        eyebrow={contextLabel(found.board, found.qualification)}
+        board={found.board}
+        qualification={found.qualification}
         subjectHref={routes.learnSubject(found.board, found.qualification, subject.slug)}
         mocksHref={hasMocks(key) ? routes.learnMocks(found.board, found.qualification, subject.slug) : null}
         syllabusVersion={syllabus.id}

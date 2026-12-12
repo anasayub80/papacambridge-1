@@ -462,7 +462,7 @@ function Sources({ summary }: { summary: AttemptSummary }) {
           </div>
         ))}
       </dl>
-      <dl className="facts mq-facts xres-facts">
+      <dl className="facts mq-facts xres-facts xres-facts--4">
         <div>
           <dt>Fully answered</dt>
           <dd>

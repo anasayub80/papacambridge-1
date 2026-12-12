@@ -9,18 +9,20 @@ import { noteRecords, useOwnedRecords } from "@/lib/learning/records";
 import { toggleSavedLearning, useSavedIds } from "@/lib/learning/saved";
 import { useMcqOwner } from "@/lib/mcq/attempt-store";
 import { useHydrated } from "@/lib/tab-store";
-import { Bookmark, BookmarkCheck, Check, CircleCheck, CirclePlay, CornerDownRight, Layers, ListChecks, MessagesSquare, Search, X } from "lucide-react";
+import { Menu, MenuCheckboxItem } from "@papacambridge/ui/menu";
+import { Check, CircleCheck, CirclePlay, CornerDownRight, Ellipsis, Layers, ListChecks, MessagesSquare, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { blocksText } from "../content/blocks";
-import { NoteArticle, NoteProvenance, noteMinutes, sectionAnchor, SUMMARY_ID } from "./note-article";
+import { NoteArticle, noteMinutes, sectionAnchor, SUMMARY_ID } from "./note-article";
 
 /*
  * The learner's revision note reader (Phase 1B.4), inside the topic workspace's Notes view.
  * Adds what a student needs while reading: an "On this page" list with read marks, search within the
- * note, reading progress, "Resume at …" (offered, never an automatic jump), a per-section "Read"
- * checkbox, note complete, save, and links onward to practice and flashcards for each subtopic.
+ * note, a per-section "Read" checkbox and links onward to practice and flashcards for each subtopic.
+ * Reading progress, "Resume at …" (offered, never an automatic jump), save, note complete and the
+ * auto-read preference sit in `NoteToolbar`, which the topic workspace shows in its one toolbar (1B.11F).
  *
  * Reading records stay in this tab (`pc_note_progress_v1`). With "Mark sections as read as I
  * scroll past them" on (the default, `pc_study_prefs`), a section counts as read once its heading
@@ -52,8 +54,6 @@ export interface NoteReaderProps {
   readonly links: NoteReaderLinks;
   /** Cards per subtopic id, for "n flashcards" links. */
   readonly cardsBySubtopic: Readonly<Record<string, number>>;
-  /** For saving the note to My Library. */
-  readonly saveContext: { readonly boardCode: string; readonly context: string };
   /** The study assistant (1B.7): opens it about one section. Absent where the page has no assistant. */
   readonly onAsk?: (sectionId: string) => void;
 }
@@ -105,17 +105,12 @@ function jumpTo(id: string) {
   document.getElementById(`${anchor}-h`)?.focus({ preventScroll: true });
 }
 
-export function NoteReader({ note, topicNumber, topicName, subtopics, sub, links, cardsBySubtopic, saveContext, onAsk }: NoteReaderProps) {
+/** The student's reading record for a note, shared by the reader and its toolbar. */
+function useNoteState(note: RevisionNote, here: string) {
   const { owner } = useMcqOwner();
   const hydrated = useHydrated();
   const prefs = useStudyPrefs();
-  const watchHref = (sectionId: string) => links.watch?.(sectionId) ?? null;
-  const records = useOwnedRecords(noteRecords, owner);
-  const record = records.find((item) => item.id === note.id) ?? null;
-  const savedNotes = useSavedIds(owner, "note");
-  const [query, setQuery] = useState("");
-  const articleRef = useRef<HTMLDivElement>(null);
-
+  const record = useOwnedRecords(noteRecords, owner).find((item) => item.id === note.id) ?? null;
   const identity: NoteIdentity = useMemo(
     () => ({
       id: note.id,
@@ -123,21 +118,109 @@ export function NoteReader({ note, topicNumber, topicName, subtopics, sub, links
       subjectKey: note.subjectKey,
       topicId: note.topicId,
       title: note.title,
-      href: links.here,
+      href: here,
       sectionIds: note.sections.map((section) => section.id),
     }),
-    [note, links.here],
+    [note, here],
   );
   const read = useMemo(() => new Set(readSections(record, identity)), [record, identity]);
-  const complete = record?.complete ?? false;
+  return { owner, hydrated, prefs, record, identity, read, complete: record?.complete ?? false };
+}
+
+export interface NoteToolbarProps {
+  readonly note: RevisionNote;
+  /** The Notes view (the record's "continue" link). */
+  readonly here: string;
+  readonly sub: SyllabusSubtopic | null;
+  /** For saving the note to My Library. */
+  readonly saveContext: { readonly boardCode: string; readonly context: string };
+  /** Resume and the note's menu, only where the note itself is on the page (the Notes view). */
+  readonly actions: boolean;
+  /** More controls for the end of the toolbar, before the note's menu (the study assistant). */
+  readonly children?: ReactNode;
+}
+
+/**
+ * The note's part of the topic toolbar (1B.11F): reading progress, "Resume at …" and a "…" menu with
+ * save to My Library, note complete and the auto-read preference. Nothing here is new: these were
+ * the reader's own header, which pushed the note below the fold.
+ */
+export function NoteToolbar({ note, here, sub, saveContext, actions, children }: NoteToolbarProps) {
+  const { owner, hydrated, prefs, record, identity, read, complete } = useNoteState(note, here);
+  const saved = useSavedIds(owner, "note").has(note.id);
+  const readCount = hydrated ? read.size : 0;
+  const total = note.sections.length;
+  const lastSection = record?.last ? note.sections.find((section) => section.id === record.last) ?? null : null;
+  const showResume = actions && hydrated && !sub && !complete && lastSection !== null && lastSection.id !== note.sections[0]?.id;
+  const toggleSave = () =>
+    toggleSavedLearning({
+      owner,
+      kind: "note",
+      itemId: note.id,
+      subjectKey: note.subjectKey,
+      topicId: note.topicId,
+      title: `${note.title} · Revision note`,
+      boardCode: saveContext.boardCode,
+      context: saveContext.context,
+      category: "Revision note",
+      href: here,
+    });
+  return (
+    <>
+      <span className="lnr__progress">
+        <Meter value={total ? readCount / total : 0} label={`${readCount} of ${total} sections read`} />
+        <span>
+          {readCount} of {total} sections read<span className="lnr__minutes"> · about {noteMinutes(note.sections)} min</span>
+        </span>
+        {hydrated && complete ? (
+          <span className="tag tag--green">
+            <CircleCheck width={14} height={14} strokeWidth={2.2} aria-hidden="true" />
+            Complete
+          </span>
+        ) : null}
+      </span>
+      {showResume ? (
+        <button type="button" className="btn btn--primary btn--sm" onClick={() => jumpTo(lastSection!.id)}>
+          <CornerDownRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
+          Resume at {lastSection!.title}
+        </button>
+      ) : null}
+      <span className="ltw__bar-end">
+        {children}
+        {actions ? (
+          <Menu
+            trigger={
+              <button type="button" className="btn btn--neutral btn--sm lnr__more" aria-label="Note options">
+                <Ellipsis width={18} height={18} strokeWidth={2} aria-hidden="true" />
+              </button>
+            }
+          >
+            <MenuCheckboxItem checked={hydrated && saved} onCheckedChange={toggleSave}>
+              Saved in My Library
+            </MenuCheckboxItem>
+            <MenuCheckboxItem checked={hydrated && complete} onCheckedChange={(next) => setNoteComplete(owner, identity, next)}>
+              Note complete
+            </MenuCheckboxItem>
+            <MenuCheckboxItem checked={prefs.autoRead} onCheckedChange={(next) => setStudyPrefs({ autoRead: next })}>
+              Mark sections as read as I scroll past them
+            </MenuCheckboxItem>
+          </Menu>
+        ) : null}
+      </span>
+    </>
+  );
+}
+
+export function NoteReader({ note, topicNumber, topicName, subtopics, sub, links, cardsBySubtopic, onAsk }: NoteReaderProps) {
+  const { owner, hydrated, prefs, identity, read } = useNoteState(note, links.here);
+  const watchHref = (sectionId: string) => links.watch?.(sectionId) ?? null;
+  const [query, setQuery] = useState("");
+  const articleRef = useRef<HTMLDivElement>(null);
   const sections: readonly NoteSection[] = sub ? note.sections.filter((section) => section.subtopicId === sub.id) : note.sections;
   const subById = useMemo(() => new Map(subtopics.map((entry) => [entry.id, entry] as const)), [subtopics]);
   const index = useMemo(() => note.sections.map((section) => ({ id: section.id, title: section.title, text: blocksText(section.blocks) })), [note]);
   const hits = useMemo(() => searchNote(index, query), [index, query]);
   const router = useRouter();
-  const lastSection = record?.last ? note.sections.find((section) => section.id === record.last) ?? null : null;
-  const showResume = hydrated && !sub && !complete && lastSection !== null && lastSection.id !== note.sections[0]?.id;
-  const saved = savedNotes.has(note.id);
 
   // Reading position and "read when scrolled past" (see the module comment).
   const latest = useRef({ owner, identity, autoRead: prefs.autoRead, read });
@@ -186,22 +269,6 @@ export function NoteReader({ note, topicNumber, topicName, subtopics, sub, links
     markSection(owner, identity, id, next);
   };
 
-  const toggleSave = () =>
-    toggleSavedLearning({
-      owner,
-      kind: "note",
-      itemId: note.id,
-      subjectKey: note.subjectKey,
-      topicId: note.topicId,
-      title: `${note.title} · Revision note`,
-      boardCode: saveContext.boardCode,
-      context: saveContext.context,
-      category: "Revision note",
-      href: links.here,
-    });
-
-  const readCount = hydrated ? read.size : 0;
-  const total = note.sections.length;
   const toc = (
     <nav className="lnr__toc" aria-label={`${note.title}: sections`}>
       <ol>
@@ -310,43 +377,6 @@ export function NoteReader({ note, topicNumber, topicName, subtopics, sub, links
 
   return (
     <div className="lnr" data-sub={sub ? "" : undefined}>
-      <div className="lnr__head">
-        <NoteProvenance />
-        <div className="lnr__status">
-          <span className="lnr__progress">
-            <Meter value={total ? readCount / total : 0} label={`${readCount} of ${total} sections read`} />
-            <span>
-              {readCount} of {total} sections read · about {noteMinutes(note.sections)} min
-            </span>
-            {hydrated && complete ? (
-              <span className="tag tag--green">
-                <CircleCheck width={14} height={14} strokeWidth={2.2} aria-hidden="true" />
-                Complete
-              </span>
-            ) : null}
-          </span>
-          <span className="lnr__actions">
-            {showResume ? (
-              <button type="button" className="btn btn--primary btn--sm" onClick={() => jumpTo(lastSection!.id)}>
-                <CornerDownRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
-                Resume at {lastSection!.title}
-              </button>
-            ) : null}
-            <button type="button" className="btn btn--neutral btn--sm" aria-pressed={hydrated && saved} onClick={toggleSave}>
-              {hydrated && saved ? <BookmarkCheck width={16} height={16} strokeWidth={2} aria-hidden="true" /> : <Bookmark width={16} height={16} strokeWidth={2} aria-hidden="true" />}
-              {hydrated && saved ? "Saved" : "Save note"}
-            </button>
-            <button type="button" className="btn btn--neutral btn--sm" onClick={() => setNoteComplete(owner, identity, !complete)}>
-              {complete ? "Mark as not complete" : "Mark note complete"}
-            </button>
-          </span>
-        </div>
-        <label className="lnr__pref">
-          <input type="checkbox" checked={prefs.autoRead} onChange={(event) => setStudyPrefs({ autoRead: event.target.checked })} />
-          <span>Mark sections as read as I scroll past them</span>
-        </label>
-      </div>
-
       {sub ? (
         <p className="lnr__scope" role="status">
           Showing the {sub.name} section{sections.length === 1 ? "" : "s"} of this note.{" "}
@@ -357,15 +387,17 @@ export function NoteReader({ note, topicNumber, topicName, subtopics, sub, links
       <div className="lnr__grid">
         <aside className="lnr__aside" aria-label="Note tools">
           {/* Collapsed above the note on narrow layouts; a sticky list beside it on wide ones. */}
+          {/* Narrow layouts: one collapsed row holding the list and search (1B.11F). */}
           <details className="lnr__toc-box">
             <summary>On this page</summary>
             {toc}
+            <div className="lnr__toc-search">{search}</div>
           </details>
           <div className="lnr__toc-wide">
             <p className="lnr__toc-wide-h">On this page</p>
             {toc}
           </div>
-          {search}
+          <div className="lnr__search-wide">{search}</div>
         </aside>
 
         <div className="lnr__article" ref={articleRef}>

@@ -3,7 +3,7 @@ import { SubjectVideos, type CourseVideoGroup, type PaperVideoEntry, type TopicV
 import { isBoardSlug } from "@/data/boards";
 import { getCourse } from "@/data/courses";
 import { getQualification, getSubject } from "@/data/curriculum";
-import { contextLabel, resolveSubject, subjectKey, subjectLabel } from "@/data/learner";
+import { resolveSubject, subjectKey, subjectLabel } from "@/data/learner";
 import { findPastPaperItem, getPastPapers, paperHeading } from "@/data/past-papers";
 import { syllabusFor } from "@/data/syllabus";
 import { VIDEO_SUBJECT_KEYS, videosForSubject } from "@/data/video/catalog";
@@ -92,7 +92,8 @@ export default async function SubjectVideosPage({ params }: Props) {
       <SubjectVideos
         subjectName={subject.name}
         subjectLabel={subjectLabel(subject)}
-        eyebrow={contextLabel(found.board, found.qualification)}
+        board={found.board}
+        qualification={found.qualification}
         subjectHref={routes.learnSubject(found.board, found.qualification, subject.slug)}
         papers={papers}
         topics={topics}

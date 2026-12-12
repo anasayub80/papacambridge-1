@@ -127,6 +127,8 @@ export interface LearnerCrumb {
 /** Inside a subject: the tool a path opens, by its first segment after the subject. */
 const SUBJECT_PAGES: Readonly<Record<string, string>> = {
   topics: "Topics",
+  papers: "Past papers",
+  mcq: "MCQ practice",
   videos: "Videos",
   mocks: "Mock exams",
   tests: "Custom tests",

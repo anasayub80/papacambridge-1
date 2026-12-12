@@ -1,5 +1,6 @@
 "use client";
 
+import { useMaybeLearner } from "@/components/learner/learner-context";
 import { contextLabel, resolveSubject, subjectLabel } from "@/data/learner";
 import type { LibraryCatalog } from "@/data/library-catalog";
 import { whenText, type LibraryEntry, type LibraryType } from "@/lib/library/model";
@@ -24,15 +25,24 @@ export const TYPE_ICONS: Readonly<Record<LibraryType, LucideIcon>> = {
 /** "Yesterday" → "yesterday" inside a sentence; dates ("4 Dec") stay as they are. */
 const inline = (text: string) => (/^[A-Z][a-z]/.test(text) ? text[0]!.toLowerCase() + text.slice(1) : text);
 
-/** "Physics 0625 · CAIE · IGCSE". */
-export function subjectLine(subjectKey: string | null): string | null {
+/**
+ * "Physics 0625", or "Biology 4BI1 · Edexcel · International GCSE" for a subject from another board
+ * than the student's (`home`): their own board shows once, in the sidebar (1B.11G).
+ */
+export function subjectLine(subjectKey: string | null, home?: { readonly board: string | null; readonly qualification: string | null } | null): string | null {
   const subject = subjectKey ? resolveSubject(subjectKey) : null;
-  return subject ? `${subjectLabel(subject.subject)} · ${contextLabel(subject.board, subject.qualification.slug)}` : null;
+  if (!subject) return null;
+  const own = home?.board === subject.board && home.qualification === subject.qualification.slug;
+  return own ? subjectLabel(subject.subject) : `${subjectLabel(subject.subject)} · ${contextLabel(subject.board, subject.qualification.slug)}`;
 }
 
-/** The access tag: neutral when it opens, amber for Pro and sample purchases, muted when it can't open. */
+/**
+ * The access tag: green for purchases, accent while Pro includes it, amber when Pro is needed, muted
+ * when it can't open. Free and not-yet-decided items that open carry no tag (owner decision Q5).
+ */
 export function AccessTag({ entry }: { entry: LibraryEntry }) {
   const { status, source, label } = entry.access;
+  if (status === "open" && (source === "free" || source === "undecided")) return null;
   const tone =
     status === "unavailable" || status === "expired"
       ? "mlib-tag--off"
@@ -69,7 +79,8 @@ export function EntryRow({
   const Icon = TYPE_ICONS[entry.type];
   const topic = topicOf(catalog, entry.subjectKey, entry.topicId);
   const subtopic = subtopicName(catalog, entry.subjectKey, entry.topicId, entry.subtopicId);
-  const context = [subjectLine(entry.subjectKey), topic?.name, subtopic].filter(Boolean).join(" · ");
+  const home = useMaybeLearner()?.profile ?? null;
+  const context = [subjectLine(entry.subjectKey, home), topic?.name, subtopic].filter(Boolean).join(" · ");
   const at = showWhen === "saved" ? entry.savedAt : showWhen === "activity" ? entry.activityAt : null;
   const off = entry.access.status === "unavailable";
   return (

@@ -27,6 +27,20 @@
   .prg-note { color: var(--text-2); font-size: 14px; line-height: 22px; }
   .prg-more { margin-top: 16px; }
 
+  /* Key figures (1B.11G): 2 by 2 on phones, one row from 640px of content; the groups below sit in "Full breakdown". */
+  .prg-key { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; }
+  .prg-key > .prg-fact { padding: 14px 16px; border-bottom: 1px solid var(--line-2); }
+  .prg-key > .prg-fact:nth-child(odd) { border-right: 1px solid var(--line-2); }
+  .prg-key > .prg-fact:nth-last-child(-n + 2):nth-child(odd), .prg-key > .prg-fact:last-child { border-bottom: 0; }
+  .prg-key .prg-fact__v { font-size: 24px; line-height: 32px; }
+  @container lc (min-width: 640px) {
+    .prg-key { grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
+    .prg-key > .prg-fact:nth-child(n) { padding: 16px 20px; border-bottom: 0; border-right: 1px solid var(--line-2); }
+    .prg-key > .prg-fact:last-child { border-right: 0; }
+  }
+  .prg-breakdown { margin-top: 12px; }
+  .prg-breakdown[open] > summary { margin-bottom: 12px; }
+
   /* Summary groups: five kinds of evidence, never merged. */
   .prg-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
   .prg-group { padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }

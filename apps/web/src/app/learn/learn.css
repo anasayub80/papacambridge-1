@@ -582,6 +582,11 @@
   .ldest--off { border-style: dashed; background: transparent; }
   .ldest--off .ldest__icon, .ldest--off .ldest__title { color: var(--text-2); }
   .btn.ldest-more { width: 44px; padding: 0; justify-content: center; }
+  /* The public paper listing inside the shell (1B.11E): series headings stick below the top bar. */
+  .lpage .pp-group__head { top: var(--ls-bar); }
+  /* PageHead `inline`: one icon action stays beside the title on phones too (the subject's "…" menu). */
+  .lhead--inline { flex-wrap: nowrap; align-items: flex-start; }
+  .lhead--inline .lhead__main { flex-basis: 0; }
 
   .lws__badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
   .lws__badges:empty { display: none; }
@@ -707,11 +712,22 @@
   .ltw__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
   .ltw__side { display: none; }
   .ltw__side-h { color: var(--muted); font-size: 12px; line-height: 18px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; }
-  .ltw__main { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .ltw__side-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ltw__hide { width: 32px; height: 32px; }
+  .ltw__main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   .ltw__head { display: grid; gap: 6px; }
+  /* Title row (1B.11F): the title, with Topics (drawer) or Show topics at its end. */
+  .ltw__title { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .ltw__title-text { display: grid; gap: 4px; min-width: 0; }
+  .ltw__eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .ltw__title > .btn { flex: none; margin-top: 2px; }
+  .ltw__show-topics { display: none; }
   .ltw__subname { color: var(--text-2); font-size: 18px; line-height: 26px; font-weight: 500; }
   .ltw__notice { padding: 8px 12px; border-radius: 10px; background: var(--amber-tint); color: var(--amber); font-size: 14px; line-height: 20px; }
-  .ltw__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 6px; }
+  /* One toolbar: progress and Resume at the start; the assistant and the note's menu at the end. */
+  .ltw__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 36px; }
+  .ltw__bar-end { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+  .btn.lnr__more { width: 36px; padding: 0; justify-content: center; }
   .ltw__progress { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--text-2); font-size: 14px; line-height: 20px; }
   .ltw__progress .lmeter { width: 120px; }
 
@@ -737,7 +753,6 @@
   .ltres__go { flex: none; }
   .ltres .lws__related.ltres__related { flex-basis: auto; margin-left: 0; }
 
-  .ltw__ctx .lfacts { margin-top: 0; margin-bottom: 12px; }
   .ltw__pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
   .ltw__pg { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--card); color: var(--text); font-size: 15px; font-weight: 600; }
   .ltw__pg:hover { border-color: var(--line); background: var(--gray-50); }
@@ -784,12 +799,19 @@
     .ldest { flex-direction: column; gap: 8px; min-height: 0; padding: 14px; }
     .ldest__go { display: none; }
     .lresume--home { grid-template-columns: minmax(0, 1fr); padding: 18px; }
-    .ltw__views ul { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; width: 100%; }
-    .ltw__views li { display: flex; }
+    /* Four views (Flashcards added in 1B.11D): natural widths, so the longer labels get the room. */
+    .ltw__views ul { display: flex; width: 100%; }
+    .ltw__views li { display: flex; flex: 1 1 auto; }
     .ltw__view { flex: 1; justify-content: center; gap: 6px; padding: 0 8px; }
+    /* Subtopics: one row that scrolls sideways (1B.11F), so the note starts higher; Tab scrolls each chip into view. */
+    .ltw__subs ul { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; }
+    .ltw__subs ul::-webkit-scrollbar { display: none; }
+    .ltw__subs li { flex: none; }
+    .ltw__chip { white-space: nowrap; }
   }
   @container lc (max-width: 419.98px) {
-    .ltw__view { padding: 0 4px; }
+    .ltw__views ul { gap: 2px; }
+    .ltw__view { padding: 0 6px; font-size: 14px; }
     .ltw__view svg { display: none; }
   }
   /* The topic workspace: the topic list beside the content; below this, the Topics drawer. */
@@ -797,29 +819,33 @@
     .ltw__grid { grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); }
     .ltw__side { display: block; position: sticky; top: calc(var(--ls-bar) + 16px); max-height: calc(100vh - var(--ls-bar) - 32px); overflow-y: auto; padding-right: 4px; }
     .ltw__drawer-btn { display: none; }
+    /* The topic list hidden (Hide topics, kept on this device): the content takes the width. */
+    .ltw__grid[data-topics="hidden"] { grid-template-columns: minmax(0, 1fr); }
+    .ltw__grid[data-topics="hidden"] .ltw__side { display: none; }
+    .ltw__grid[data-topics="hidden"] .ltw__show-topics { display: inline-flex; }
   }
 
-  /* ---------- Desktop: the sidebar collapses to an icon rail (button or "[") ---------- */
+  /* ---------- Desktop: the sidebar collapses to an icon rail (button or "["; on its own on topic pages, 1B.11F) ---------- */
   @media (min-width: 1060px) {
-    html[data-learn-rail] .ls { --ls-side: 64px; }
-    html[data-learn-rail] .ls__side .lsb { --lsb-rail: 1; align-items: center; padding: 12px 10px; }
-    html[data-learn-rail] .ls__side .lsb__head { justify-content: center; padding: 0; }
-    html[data-learn-rail] .ls__side .lsb__logo { display: none; }
-    html[data-learn-rail] .ls__side .lsb__mark { display: inline-flex; }
-    html[data-learn-rail] .ls__side .lsb__context { justify-content: center; width: 44px; min-height: 44px; padding: 0; }
-    html[data-learn-rail] .ls__side .lsb__context-icon { display: none; }
-    html[data-learn-rail] .ls__side .lsb__context-code { display: inline; font-size: 11px; font-weight: 700; }
-    html[data-learn-rail] .ls__side :is(.lsb__toggle, .lsb__subs) { display: none; }
-    html[data-learn-rail] .ls__side .lsb__split .lsb__item { padding-right: 0; }
-    html[data-learn-rail] .ls__side .lsb__item[data-two] { min-height: 44px; }
-    html[data-learn-rail] .ls__side :is(.lsb__context-v, .lsb__text) {
+    :is(html[data-learn-rail] .ls, .ls[data-fold]) { --ls-side: 64px; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side .lsb { --lsb-rail: 1; align-items: center; padding: 12px 10px; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side .lsb__head { justify-content: center; padding: 0; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side .lsb__logo { display: none; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side .lsb__mark { display: inline-flex; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side .lsb__context { justify-content: center; width: 44px; min-height: 44px; padding: 0; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side .lsb__context-icon { display: none; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side .lsb__context-code { display: inline; font-size: 11px; font-weight: 700; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side :is(.lsb__toggle, .lsb__subs) { display: none; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side .lsb__split .lsb__item { padding-right: 0; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side .lsb__item[data-two] { min-height: 44px; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side :is(.lsb__context-v, .lsb__text) {
       position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
     }
-    html[data-learn-rail] .ls__side .lsb__nav { width: 100%; margin: 8px 0 0; padding: 0 0 8px; }
-    html[data-learn-rail] .ls__side .lsb__title { height: 1px; margin: 0 10px 8px; padding: 0; overflow: hidden; background: var(--line-2); color: transparent; font-size: 0; }
-    html[data-learn-rail] .ls__side .lsb__group + .lsb__group { margin-top: 10px; }
-    html[data-learn-rail] .ls__side .lsb__item { justify-content: center; width: 44px; margin: 0 auto; padding: 0; gap: 0; }
-    html[data-learn-rail] .ls__side .lsb__indicator::before { display: none; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side .lsb__nav { width: 100%; margin: 8px 0 0; padding: 0 0 8px; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side .lsb__title { height: 1px; margin: 0 10px 8px; padding: 0; overflow: hidden; background: var(--line-2); color: transparent; font-size: 0; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side .lsb__group + .lsb__group { margin-top: 10px; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side .lsb__item { justify-content: center; width: 44px; margin: 0 auto; padding: 0; gap: 0; }
+    :is(html[data-learn-rail], .ls[data-fold]) .ls__side .lsb__indicator::before { display: none; }
   }
 
   /* ---------- Tablets: icon rail always, the full list opens as a drawer ---------- */
@@ -904,6 +930,7 @@
     .lhead { margin-bottom: 24px; }
     .lhead__title { font-size: 26px; line-height: 34px; letter-spacing: -.4px; }
     .lhead__actions { width: 100%; }
+    .lhead--inline .lhead__actions { width: auto; }
     .lwel__card { padding: 0; border: 0; background: transparent; }
     .lwel__h1 { font-size: 24px; line-height: 32px; }
     .lwel__actions { flex-direction: column; gap: 10px; }

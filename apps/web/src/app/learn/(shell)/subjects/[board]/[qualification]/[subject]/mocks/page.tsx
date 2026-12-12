@@ -4,7 +4,7 @@ import { isBoardSlug } from "@/data/boards";
 import { getQualification, getSubject } from "@/data/curriculum";
 import { MOCK_SUBJECT_KEYS, mockCatalog } from "@/data/assessment/mocks";
 import { mockSlug } from "@/data/assessment/model";
-import { codeTerm, contextLabel, resolveSubject, subjectKey, subjectLabel } from "@/data/learner";
+import { codeTerm, resolveSubject, subjectKey, subjectLabel } from "@/data/learner";
 import { routes } from "@/lib/routes";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -68,7 +68,8 @@ export default async function SubjectMocksPage({ params }: Props) {
       <MockCatalog
         subjectName={subject.name}
         subjectLabel={subjectLabel(subject)}
-        eyebrow={contextLabel(found.board, found.qualification)}
+        board={found.board}
+        qualification={found.qualification}
         subjectHref={routes.learnSubject(found.board, found.qualification, subject.slug)}
         codeText={subject.code ? `${codeTerm(found.board)} ${subject.code}` : null}
         mocks={mocks}

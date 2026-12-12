@@ -113,8 +113,22 @@ export function ProgressOverview({ scope, catalog, access, now, query }: { scope
 
   return (
     <div className="lstack">
+      {/* The essentials first (1B.11G): the two kinds of marking stay apart; everything else is one click away. */}
       <Section id="prg-summary" title="Summary">
-        <div className="prg-groups">
+        <dl className="prg-key">
+          <Fact k="Questions answered and marked" v={overall.questions} sub={overall.pending ? `${plural(overall.pending, "answer")} waiting for your marking` : null} />
+          {keyMarks.length ? <Fact k="Marked by the answer key" v={percentText(sum(keyMarks))} sub={`${sum(keyMarks).earned} of ${sum(keyMarks).available} marks`} /> : null}
+          {selfMarks.length ? <Fact k="Marked by you (mark scheme)" v={percentText(sum(selfMarks))} sub={`${sum(selfMarks).earned} of ${sum(selfMarks).available} marks`} /> : null}
+          {!keyMarks.length || !selfMarks.length ? <Fact k="Assessments submitted" v={sittings.length} /> : null}
+          <Fact k="Days with study" v={days} sub={lastAt ? `Last studied ${dateText(lastAt)}` : null} />
+        </dl>
+        <p className="lsec__more">
+          Marks from the answer key and your own marking are kept apart. AI estimates never count. Categories are practice
+          categories, not grades or predictions.
+        </p>
+        <details className="prg-rules prg-breakdown">
+          <summary>Full breakdown</summary>
+          <div className="prg-groups">
           <div className="prg-group">
             <h3 className="prg-group__title">Answers and marks</h3>
             <dl className="prg-facts">
@@ -157,12 +171,15 @@ export function ProgressOverview({ scope, catalog, access, now, query }: { scope
               </dl>
             </div>
           ) : null}
-        </div>
-        <p className="lsec__more">
-          Marks from the answer key and your own marking are kept apart. AI estimates never count. Categories are practice
-          categories, not grades or predictions.
-        </p>
+          </div>
+        </details>
       </Section>
+
+      {focus.length ? (
+        <Section id="prg-focus" title="Topics to focus on">
+          <FocusList topics={focus} catalog={catalog} access={access} />
+        </Section>
+      ) : null}
 
       <Section id="prg-topics" title="Topics" action={<Link className="lsec__link" href={query({ view: "topics" })}>Strengths and weaknesses</Link>}>
         <CategoryCounts counts={counts} improving={improving} />
@@ -188,9 +205,9 @@ export function ProgressOverview({ scope, catalog, access, now, query }: { scope
         ) : null}
       </Section>
 
-      {focus.length ? (
-        <Section id="prg-focus" title="Topics to focus on">
-          <FocusList topics={focus} catalog={catalog} access={access} />
+      {sittings.length ? (
+        <Section id="prg-recent" title="Recent results">
+          <ResultList sittings={sittings} answers={answers} limit={5} />
         </Section>
       ) : null}
 
@@ -208,12 +225,6 @@ export function ProgressOverview({ scope, catalog, access, now, query }: { scope
           </p>
         )}
       </Section>
-
-      {sittings.length ? (
-        <Section id="prg-recent" title="Recent results">
-          <ResultList sittings={sittings} answers={answers} limit={5} />
-        </Section>
-      ) : null}
     </div>
   );
 }

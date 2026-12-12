@@ -5,10 +5,11 @@ import { useMcqOwner, useOwnerAttempts } from "@/lib/mcq/attempt-store";
 import { deriveMistakes } from "@/lib/mcq/progress";
 import { solveHref } from "@/lib/mcq/links";
 import { useSavedQuestions } from "@/lib/mcq/saved";
-import { routes } from "@/lib/routes";
 import { useHydrated } from "@/lib/tab-store";
 import { Bookmark, ChevronRight, History, RotateCcw } from "lucide-react";
 import Link from "next/link";
+import { isSignedIn, useDemoAccount } from "@/lib/demo-state";
+import { mcqReviewHref } from "@/lib/mcq-review";
 import { useMemo } from "react";
 
 export { resultsHref, solveHref, subjectParts } from "@/lib/mcq/links";
@@ -55,10 +56,12 @@ export function YourPractice() {
   const mistakes = useMemo(() => deriveMistakes(attempts).active.length, [attempts]);
   const done = attempts.filter((a) => a.status === "submitted").length;
   const count = (n: number, one: string, many: string) => (hydrated ? (n === 1 ? `1 ${one}` : `${n} ${many}`) : "");
+  // Signed in, these open the learner area's history, mistakes and saved lists (Q6, 1B.11E).
+  const signedIn = isSignedIn(useDemoAccount());
   const items = [
-    { href: routes.mcqHistory(), icon: History, title: "Attempt history", sub: count(done, "finished attempt", "finished attempts") || "Every attempt in this tab" },
-    { href: routes.mcqMistakes(), icon: RotateCcw, title: "Mistakes", sub: count(mistakes, "question to practise again", "questions to practise again") || "Questions you got wrong" },
-    { href: routes.mcqSaved(), icon: Bookmark, title: "Saved questions", sub: count(saved.length, "saved question", "saved questions") || "Questions you saved" },
+    { href: mcqReviewHref("history", signedIn), icon: History, title: "Attempt history", sub: count(done, "finished attempt", "finished attempts") || "Every attempt in this tab" },
+    { href: mcqReviewHref("mistakes", signedIn), icon: RotateCcw, title: "Mistakes", sub: count(mistakes, "question to practise again", "questions to practise again") || "Questions you got wrong" },
+    { href: mcqReviewHref("saved", signedIn), icon: Bookmark, title: "Saved questions", sub: count(saved.length, "saved question", "saved questions") || "Questions you saved" },
   ];
   return (
     <section className="pg__block" aria-labelledby="mq-yours-heading">

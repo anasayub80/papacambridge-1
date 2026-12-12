@@ -50,6 +50,14 @@
     .acc__nav { display: block; position: sticky; top: calc(var(--ls-bar) + 24px); }
     .acc__back { display: none; }
   }
+  /* Phones: the top bar already links back to Settings (1B.11B), so only an order's link to its list stays (1B.11H). */
+  @media (max-width: 720px) {
+    .acc__back[data-to-settings] { display: none; }
+  }
+  /* The overview is itself the list of sections, so it doesn't repeat the column beside it (1B.11G). */
+  .acc[data-section="overview"] { grid-template-columns: minmax(0, 1fr); }
+  .acc[data-section="overview"] .acc__main { max-width: 780px; }
+  .acc[data-section="overview"] .acc__nav { display: none; }
 
   /* ---------- Who is signed in ---------- */
   .acc-who { display: flex; align-items: center; gap: 16px; min-width: 0; margin-bottom: 32px; }
@@ -123,6 +131,20 @@
   .acc-facts > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 12px 4px; border-bottom: 1px solid var(--line-2); }
   .acc-facts dt { color: var(--muted); font-size: 14px; line-height: 22px; }
   .acc-facts dd { color: var(--text); font-size: 14px; line-height: 22px; font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+
+  /* A secondary detail one click away (1B.11G): sessions not on sale, what stays after a pass. */
+  .acc-more { padding: 4px 18px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--card); }
+  .acc-group + .acc-more, .acc-more + .acc-group { margin-top: 40px; }
+  .acc-group .acc-more { margin-top: 16px; }
+  .acc-more > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; cursor: pointer; list-style: none; }
+  .acc-more > summary::-webkit-details-marker { display: none; }
+  .acc-more > summary::before { content: ""; flex: none; width: 7px; height: 7px; margin: 0 4px 0 2px; border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted); transform: rotate(-45deg); transition: transform var(--motion-fast); }
+  .acc-more[open] > summary::before { transform: rotate(45deg); }
+  .acc-more > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+  .acc-more[open] { padding-bottom: 16px; }
+  .acc-more .pclosed { margin-top: 4px; }
+  .acc-more .pclosed__h { display: none; } /* The summary already names the list; the section keeps its label. */
+  @media (prefers-reduced-motion: reduce) { .acc-more > summary::before { transition: none; } }
 
   /* Quiet notes and messages. */
   .acc-note { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; color: var(--muted); font-size: 13px; line-height: 20px; }

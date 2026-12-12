@@ -1,4 +1,5 @@
 import { LearnerShell } from "@/components/learner/learner-shell";
+import { subjectLine } from "@/components/my-library/entry-row";
 import { MyLibrary } from "@/components/my-library/my-library";
 import { AppProviders } from "@/components/providers";
 import { progressKey, type CourseProgress } from "@/components/course-player/progress-store";
@@ -484,6 +485,28 @@ describe("My Library page", () => {
     expect(within(region).getByText(/Past papers you read aren.t listed/)).toBeInTheDocument();
     // Paper reading and pack-page visits aren't recorded, so no sample of them is shown either.
     expect(within(region).queryByText("Paper 4 (Extended), May/June 2025")).toBeNull();
+  });
+
+  it("names the board only for another board's subjects and tags only what isn't simply open (1B.11G)", async () => {
+    const physics = "caie/igcse/physics-0625";
+    expect(subjectLine(physics, { board: "caie", qualification: "igcse" })).toBe("Physics 0625");
+    expect(subjectLine(physics, { board: "edexcel", qualification: "international-gcse" })).toBe("Physics 0625 · CAIE · IGCSE");
+    expect(subjectLine(physics, null)).toBe("Physics 0625 · CAIE · IGCSE");
+    signIn();
+    for (const section of ["", "section=history"]) {
+      const view = renderLibrary(section);
+      await screen.findByRole("heading", { level: 1, name: "My Library" });
+      const rows = await waitFor(() => {
+        const found = [...document.querySelectorAll(".mlib-row")];
+        expect(found.length).toBeGreaterThan(0);
+        return found;
+      });
+      for (const row of rows) {
+        expect(row.querySelector(".mlib-row__ctx")?.textContent ?? "").not.toMatch(/CAIE · IGCSE/);
+        for (const tag of row.querySelectorAll(".mlib-tag")) expect(tag.textContent).not.toMatch(/^(Free|Open today)$/);
+      }
+      view.unmount();
+    }
   });
 
   it("lists watched videos in History with their own type chip (1B.6)", async () => {

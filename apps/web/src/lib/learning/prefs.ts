@@ -9,15 +9,17 @@ import { useSyncExternalStore } from "react";
  *   On by default as a reversible prototype default (PRODUCT open decision); any section can be
  *   marked unread again.
  * - practiceLayout: the practice workspace's view (one question at a time, or all in a column).
+ * - hideTopics: the topic workspace's topic list is collapsed on wide screens (1B.11F).
  */
 
 export interface StudyPrefs {
   readonly autoRead: boolean;
   readonly practiceLayout: "focus" | "continuous";
+  readonly hideTopics: boolean;
 }
 
 export const STUDY_PREFS_KEY = "pc_study_prefs";
-export const DEFAULT_STUDY_PREFS: StudyPrefs = { autoRead: true, practiceLayout: "focus" };
+export const DEFAULT_STUDY_PREFS: StudyPrefs = { autoRead: true, practiceLayout: "focus", hideTopics: false };
 
 const listeners = new Set<() => void>();
 let cache: { raw: string | null; value: StudyPrefs } | null = null;
@@ -30,6 +32,7 @@ export function parseStudyPrefs(raw: string | null): StudyPrefs {
     return {
       autoRead: typeof v.autoRead === "boolean" ? v.autoRead : DEFAULT_STUDY_PREFS.autoRead,
       practiceLayout: v.practiceLayout === "continuous" ? "continuous" : "focus",
+      hideTopics: v.hideTopics === true,
     };
   } catch {
     return DEFAULT_STUDY_PREFS;

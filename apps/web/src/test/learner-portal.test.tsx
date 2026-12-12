@@ -7,6 +7,7 @@ import { McqHub, PapersHub, ResourcesHub } from "@/components/learner/hubs";
 import { orderResume, type ResumeItem } from "@/components/learner/home-resume";
 import { activeNavId, BOTTOM_BAR_ITEMS, LEARNER_NAV_ITEMS, learnerCrumbs, MORE_ITEMS, SUBJECT_DESTINATIONS } from "@/components/learner/nav-config";
 import { Onboarding } from "@/components/learner/onboarding";
+import { SubjectsPage } from "@/components/learner/subjects-page";
 import { MyLibrary } from "@/components/my-library/my-library";
 import { AppProviders } from "@/components/providers";
 import { SiteChrome, SiteMain } from "@/components/site-chrome";
@@ -31,7 +32,7 @@ import { getProduct } from "@/data/products";
 import { returnLabel, safeReturnPath } from "@/data/pro";
 import { getTopic, getTopics, hasRevisionNotes, hasTopicalPapers } from "@/data/topics";
 import { DEMO_ACCOUNT_KEY, SAMPLE_STUDENT } from "@/lib/demo-state";
-import { isLearnerPath, isLearnerShellPath, RAIL_ATTRIBUTE, SIDEBAR_BOOT_SCRIPT, SIDEBAR_KEY } from "@/lib/learner-paths";
+import { isFoldPath, isLearnerPath, isLearnerShellPath, RAIL_ATTRIBUTE, SIDEBAR_BOOT_SCRIPT, SIDEBAR_KEY } from "@/lib/learner-paths";
 import { LEARNER_FIXTURES_KEY, LEARNER_PROFILES_KEY, parseFixtures, parseProfiles, profileFor, SAMPLE_PROFILE } from "@/lib/learner-state";
 import { routes } from "@/lib/routes";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -302,6 +303,32 @@ describe("learner navigation", () => {
     expect(read("app/layout.tsx")).toContain("SIDEBAR_BOOT_SCRIPT");
   });
 
+  it("folds the sidebar to the rail on topic pages, and lets the student expand it for this visit (1B.11F)", () => {
+    const TOPIC = "/learn/subjects/caie/igcse/physics-0625/topics/motion";
+    expect(isFoldPath(TOPIC)).toBe(true);
+    for (const path of ["/learn", "/learn/subjects/caie/igcse/physics-0625", `${TOPIC}/practice`, `${TOPIC}/flashcards`, "/learn/subjects/caie/igcse/physics-0625/papers"]) {
+      expect(isFoldPath(path), path).toBe(false);
+    }
+    // A saved rail on other pages is dropped when the student expands a folded topic page.
+    window.localStorage.setItem(SIDEBAR_KEY, "rail");
+    document.documentElement.setAttribute(RAIL_ATTRIBUTE, "");
+    const topic = renderPortal(<p>topic</p>, TOPIC);
+    const shell = topic.container.querySelector(".ls")!;
+    expect(shell).toHaveAttribute("data-fold");
+    fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
+    expect(shell).not.toHaveAttribute("data-fold");
+    expect(document.documentElement.hasAttribute(RAIL_ATTRIBUTE)).toBe(false);
+    expect(window.localStorage.getItem(SIDEBAR_KEY)).toBeNull();
+    // Folding it again returns to automatic, without saving a rail for other pages.
+    fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    expect(shell).toHaveAttribute("data-fold");
+    expect(window.localStorage.getItem(SIDEBAR_KEY)).toBeNull();
+    topic.unmount();
+    const home = renderPortal(<p>home</p>, "/learn");
+    expect(home.container.querySelector(".ls")).not.toHaveAttribute("data-fold");
+    expect(screen.getByRole("button", { name: "Collapse sidebar" })).toBeInTheDocument();
+  });
+
   it("accepts the portal as a Pro return path but never the welcome steps or another site", () => {
     expect(safeReturnPath("/learn")).toBe("/learn");
     expect(safeReturnPath("/learn/pro")).toBe("/learn/pro");
@@ -552,7 +579,8 @@ describe("learner Home", () => {
     setProfiles([{ ...SAMPLE_PROFILE, subjects: [...SAMPLE_PROFILE.subjects, "edexcel/gcse/chemistry-1ch0"] }]);
     const papers = renderPortal(<PapersHub paperQualifications={["caie/igcse"]} />, "/learn/papers");
     const current = await screen.findByRole("region", { name: "CAIE · IGCSE" });
-    expect(within(current).getByRole("link", { name: /Physics 0625/ })).toHaveAttribute("href", "/boards/caie/igcse/physics-0625/past-papers");
+    // Signed-in students stay in the learner area (owner decision Q2-A, 1B.11E).
+    expect(within(current).getByRole("link", { name: /Physics 0625/ })).toHaveAttribute("href", "/learn/subjects/caie/igcse/physics-0625/papers");
     const others = screen.getByRole("region", { name: "Other boards" });
     expect(within(others).getByText(/Chemistry/)).toBeInTheDocument();
     expect(within(others).queryByRole("link")).toBeNull();
@@ -560,7 +588,7 @@ describe("learner Home", () => {
 
     const mcq = renderPortal(<McqHub mcqSubjects={["caie/igcse/physics-0625"]} />, "/learn/mcq");
     const mcqCurrent = await screen.findByRole("region", { name: "CAIE · IGCSE" });
-    expect(within(mcqCurrent).getByRole("link", { name: /Physics 0625/ })).toHaveAttribute("href", "/mcq/caie/igcse/physics-0625");
+    expect(within(mcqCurrent).getByRole("link", { name: /Physics 0625/ })).toHaveAttribute("href", "/learn/subjects/caie/igcse/physics-0625/mcq");
     expect(within(mcqCurrent).getAllByText("No papers to solve online yet").length).toBeGreaterThan(0);
     expect(screen.getByRole("link", { name: /^Mistakes/ })).toHaveAttribute("href", "/learn/progress?view=mistakes");
     mcq.unmount();
@@ -604,6 +632,30 @@ describe("learner Home", () => {
 });
 
 /* ---------- Build hygiene ---------- */
+
+describe("My subjects", () => {
+  it("lists subjects by name, names the board only for other boards, and removes with one button", async () => {
+    signIn(NEW_STUDENT);
+    setProfiles([{ email: NEW_STUDENT.email, onboarding: "done", board: "caie", qualification: "igcse", subjects: ["caie/igcse/physics-0625", "edexcel/international-gcse/biology-4bi1"] }]);
+    renderPortal(<SubjectsPage />, "/learn/subjects");
+    expect(await screen.findByRole("heading", { level: 1, name: "My subjects" })).toBeInTheDocument();
+    const mine = screen.getByRole("region", { name: "Your subjects (2)" });
+    const rows = within(mine).getAllByRole("listitem");
+    expect(rows).toHaveLength(2);
+    // The current board is in the sidebar, so its rows don't repeat it; another board's row names it.
+    expect(rows[0]!.textContent).not.toMatch(/CAIE/);
+    expect(within(rows[0]!).getByRole("link", { name: "Physics 0625" })).toHaveAttribute("href", "/learn/subjects/caie/igcse/physics-0625");
+    expect(within(mine).getByText("Other boards and qualifications")).toBeInTheDocument();
+    expect(rows[1]!.textContent).toMatch(/Edexcel/);
+    // The title is the only link: no separate Open button, and no context button in the header.
+    expect(within(mine).queryByRole("link", { name: /^Open/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /change exam board and qualification/ })).toBeNull();
+    expect(document.querySelector(".lpage")?.textContent).not.toMatch(/Phase 1B/);
+    fireEvent.click(within(rows[0]!).getByRole("button", { name: "Remove Physics 0625 from my subjects" }));
+    expect(await screen.findByRole("region", { name: "Your subjects (1)" })).toBeInTheDocument();
+    expect(screen.getByText("Removed Physics 0625.")).toBeInTheDocument();
+  });
+});
 
 describe("learner portal hygiene", () => {
   it("keeps reviewer controls behind a literal development guard and the stylesheet on tokens", () => {

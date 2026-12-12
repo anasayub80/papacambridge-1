@@ -31,9 +31,24 @@ export const ACTIVITY_ICONS: Readonly<Record<ActivityKind, LucideIcon>> = {
 
 /* ---------- Page header ---------- */
 
-export function PageHead({ title, lede, eyebrow, actions, children }: { title: ReactNode; lede?: ReactNode; eyebrow?: ReactNode; actions?: ReactNode; children?: ReactNode }) {
+/** `inline` keeps a single icon action beside the title on phones instead of wrapping it below. */
+export function PageHead({
+  title,
+  lede,
+  eyebrow,
+  actions,
+  inline = false,
+  children,
+}: {
+  title: ReactNode;
+  lede?: ReactNode;
+  eyebrow?: ReactNode;
+  actions?: ReactNode;
+  inline?: boolean;
+  children?: ReactNode;
+}) {
   return (
-    <header className="lhead">
+    <header className={inline ? "lhead lhead--inline" : "lhead"}>
       <div className="lhead__main">
         {eyebrow ? <p className="lhead__eyebrow">{eyebrow}</p> : null}
         <h1 className="lhead__title" tabIndex={-1}>

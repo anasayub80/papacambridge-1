@@ -50,7 +50,7 @@ export function SubmitReviewDialog({
       title={`Submit your ${noun}?`}
       description="Check what is left before you submit. Your answers are final once submitted; marking comes next."
     >
-      <div className="mq-dlg xdlg">
+      <div className="mq-dlg mq-dlg--sticky xdlg">
         <dl className="mqsum xsum">
           <div>
             <dt>Questions</dt>
@@ -112,7 +112,7 @@ export function SubmitReviewDialog({
         <p className="mqsum__note">You can&rsquo;t change your answers after submitting. Multiple-choice questions are marked by the key; you mark your written answers against the mark scheme.</p>
         <div className="mq-dlg__acts">
           <button type="button" className="btn btn--md btn--neutral" onClick={() => onOpenChange(false)} disabled={busy}>
-            Return to {noun}
+            Back to questions
           </button>
           <button type="button" className="btn btn--md btn--primary" onClick={onSubmit} disabled={busy} aria-disabled={busy}>
             {busy ? "Submitting…" : `Submit ${noun}`}

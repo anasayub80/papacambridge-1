@@ -1,7 +1,9 @@
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
+import { learnerCrumbs } from "@/components/learner/nav-config";
 import { PaperStart } from "@/components/mcq/start-panel";
 import type { BoardSlug } from "@/data/boards";
 import { findMcqPaper } from "@/data/mcq/catalog";
+import { resolveSubject, subjectLabel } from "@/data/learner";
 import { mcqPaperDetail, mcqPaperName } from "@/data/mcq/registry";
 import { getPastPapers, paperHeading, seriesLabel } from "@/data/past-papers";
 import { safeReturnPath } from "@/lib/pro-links";
@@ -26,6 +28,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+type Crumb = { readonly label: string; readonly href?: string };
+
+/**
+ * Opened from the learner area (`from` is a /learn path), the trail leads back there instead of
+ * the public MCQ pages (1B.11F): "My subjects / Physics 0625 / MCQ practice / the paper".
+ */
+function crumbsFor(from: string | null, publicTrail: readonly Crumb[], paper: string): Crumb[] {
+  if (!from?.startsWith("/learn")) return [...publicTrail, { label: paper }];
+  const trail = learnerCrumbs(from, {
+    subject: (key) => {
+      const found = resolveSubject(key);
+      return found ? subjectLabel(found.subject) : null;
+    },
+  });
+  return [...trail.slice(0, -1).map(({ label, href }) => ({ label, href })), { label: trail.at(-1)!.label, href: from }, { label: paper }];
+}
+
 export default async function McqPaperPage({ params, searchParams }: Props) {
   const { board, qualification, subject, paper } = await params;
   const from = safeReturnPath(first((await searchParams).from));
@@ -39,12 +58,15 @@ export default async function McqPaperPage({ params, searchParams }: Props) {
     return (
       <PageContainer>
         <PageIntro
-          crumbs={[
-            { label: "Home", href: "/" },
-            { label: "Multiple-choice practice", href: routes.mcq() },
-            { label: `${s.name} ${s.code ?? ""}`.trim(), href: routes.mcqSubject(s.boardSlug, s.qualificationSlug, s.slug) },
-            { label: p.identifier ?? name },
-          ]}
+          crumbs={crumbsFor(
+            from,
+            [
+              { label: "Home", href: "/" },
+              { label: "Multiple-choice practice", href: routes.mcq() },
+              { label: `${s.name} ${s.code ?? ""}`.trim(), href: routes.mcqSubject(s.boardSlug, s.qualificationSlug, s.slug) },
+            ],
+            p.identifier ?? name,
+          )}
           eyebrow={`${seriesLabel(group)}`}
           title={p.identifier ?? name}
           description={
@@ -60,7 +82,7 @@ export default async function McqPaperPage({ params, searchParams }: Props) {
             <Link href={found.readerHref} className="btn btn--md btn--outline">
               Open in the reader
             </Link>
-            <Link href={routes.mcqSubject(s.boardSlug, s.qualificationSlug, s.slug)} className="btn btn--md btn--neutral">
+            <Link href={from?.startsWith("/learn") ? from : routes.mcqSubject(s.boardSlug, s.qualificationSlug, s.slug)} className="btn btn--md btn--neutral">
               Papers you can solve
             </Link>
           </div>
@@ -74,12 +96,15 @@ export default async function McqPaperPage({ params, searchParams }: Props) {
   return (
     <PageContainer>
       <PageIntro
-        crumbs={[
-          { label: "Home", href: "/" },
-          { label: "Multiple-choice practice", href: routes.mcq() },
-          { label: `${meta.subjectName} ${meta.code}`.trim(), href: routes.mcqSubject(meta.board as BoardSlug, meta.qualification, meta.subject) },
-          { label: meta.identifier },
-        ]}
+        crumbs={crumbsFor(
+          from,
+          [
+            { label: "Home", href: "/" },
+            { label: "Multiple-choice practice", href: routes.mcq() },
+            { label: `${meta.subjectName} ${meta.code}`.trim(), href: routes.mcqSubject(meta.board as BoardSlug, meta.qualification, meta.subject) },
+          ],
+          meta.identifier,
+        )}
         eyebrow={`${meta.boardCode} ${meta.qualificationName} · ${meta.subjectName} ${meta.code}`}
         title={meta.identifier}
         description={`${mcqPaperName(meta)} · ${mcqPaperDetail(meta)}`}

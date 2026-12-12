@@ -17,7 +17,7 @@ import type { SolutionPick } from "./pick";
  * from another page is the student's own request). Three modes, as for the assistant:
  *  - "dock": a column beside the document while both keep room (Expand widens it);
  *  - "overlay": over the right of the document where width is short; non-modal, Escape closes;
- *  - "sheet": full screen on phones, a modal dialog with Return to paper.
+ *  - "sheet": full screen on phones, a modal dialog with Back to paper.
  * It renders after the document, so opening it never remounts a pane: page, zoom, annotations
  * and split view stay as they were.
  */
@@ -134,7 +134,7 @@ function Body({
         {variant === "sheet" ? (
           <button type="button" className="vdlg__back" data-sol-start onClick={onClose}>
             <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
-            <span>Return to paper</span>
+            <span>Back to paper</span>
           </button>
         ) : null}
         <div className="vsol__title">

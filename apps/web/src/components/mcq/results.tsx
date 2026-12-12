@@ -10,6 +10,7 @@ import { useHydrated } from "@/lib/tab-store";
 import { Skeleton } from "@papacambridge/ui";
 import { CircleCheck, CircleDashed, CircleX, Eye } from "lucide-react";
 import Link from "next/link";
+import { McqReviewLink } from "./review-link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { WatchButton } from "@/components/video-learning/watch-button";
@@ -61,9 +62,9 @@ export function McqResults({ ctx, attemptId }: { ctx: ResultsContext; attemptId:
         <p className="state__title">These results aren&rsquo;t in this tab</p>
         <p>Attempts are kept in the browser tab where they were made, and closing the tab clears them.</p>
         <div className="ph__ctas">
-          <Link href={routes.mcqHistory()} className="btn btn--md btn--outline">
+          <McqReviewLink kind="history" className="btn btn--md btn--outline">
             Your attempts
-          </Link>
+          </McqReviewLink>
           <Link href={subjectHref} className="btn btn--md btn--neutral">
             {ctx.subjectLabel} papers
           </Link>
@@ -314,9 +315,9 @@ function ResultsBody({ ctx, attempt, owner, signedIn }: { ctx: ResultsContext; a
               Try the whole paper again
             </Link>
           ) : null}
-          <Link href={routes.mcqMistakes({ subject: ctx.subjectKey })} className="btn btn--md btn--neutral">
+          <McqReviewLink kind="mistakes" subjectKey={ctx.subjectKey} className="btn btn--md btn--neutral">
             Your mistakes
-          </Link>
+          </McqReviewLink>
         </div>
         <p className="mqr-note">Retries are practice: you can check each answer. Each retry is a new attempt; these results stay as they are.</p>
         {!signedIn ? (

@@ -50,7 +50,7 @@ export function AccountLayout({ children, back = true }: { children: ReactNode; 
       </nav>
       <div className="acc__main">
         {backTo ? (
-          <Link className="acc__back" href={backTo.href}>
+          <Link className="acc__back" href={backTo.href} data-to-settings={backTo.href === routes.learnSettings() ? "" : undefined}>
             <ChevronLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
             {backTo.label}
           </Link>

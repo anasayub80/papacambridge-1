@@ -172,6 +172,8 @@ describe("account navigation", () => {
     const column = await screen.findByRole("navigation", { name: "Settings and account" });
     expect(within(column).getByRole("link", { name: "Security" })).toHaveAttribute("aria-current", "page");
     expect(within(column).getByRole("link", { name: "Orders and receipts" })).toHaveAttribute("href", "/learn/settings/orders");
+    expect(document.querySelector(".acc__back")).toHaveAttribute("data-to-settings");
+    expect(read("app/learn/account.css")).toMatch(/max-width: 720px\)\s*\{\s*\.acc__back\[data-to-settings\] \{ display: none; \}/);
   });
 });
 
@@ -303,6 +305,20 @@ describe("orders (1B.10C)", () => {
     expect(screen.getByRole("status")).toHaveTextContent(/2 orders of \d+/);
   });
 
+  it("tags each order row with its access only, since every sample order is completed (1B.11G)", async () => {
+    signIn();
+    setFixtures({ access: "active" });
+    renderPortal(<OrderHistory />, "/learn/settings/orders");
+    const list = await screen.findByRole("list", { name: "Orders" });
+    const rows = within(list).getAllByRole("link");
+    expect(rows.length).toBeGreaterThan(1);
+    expect(within(list).queryByText("Completed")).toBeNull();
+    for (const row of rows) expect(row.querySelectorAll(".ord-row__tags .tag")).toHaveLength(1);
+    renderPortal(<OrderDetail orderId="so-1046" />, "/learn/settings/orders/so-1046");
+    // The order itself still states its status.
+    expect((await screen.findAllByText(/Completed/)).length).toBeGreaterThan(0);
+  });
+
   it("shows no orders for a new account, and keeps the last demo checkout apart", async () => {
     signIn(NEW_STUDENT);
     window.sessionStorage.setItem(
@@ -343,7 +359,10 @@ describe("orders (1B.10C)", () => {
     const column = await screen.findByRole("navigation", { name: "Settings and account" });
     expect(within(column).getByRole("link", { name: "Orders and receipts" })).toHaveAttribute("aria-current", "location");
     const back = screen.getAllByRole("link", { name: "Orders and receipts" }).filter((link) => !column.contains(link));
-    expect(back.some((link) => link.classList.contains("acc__back"))).toBe(true);
+    const toList = back.find((link) => link.classList.contains("acc__back"));
+    expect(toList).toBeDefined();
+    // Only a link back to Settings repeats the phone top bar's, so only that one is marked to hide there (1B.11H).
+    expect(toList).not.toHaveAttribute("data-to-settings");
     unmount();
 
     renderPortal(
@@ -393,6 +412,28 @@ describe("Pro management (1B.10E)", () => {
     expect(screen.getByRole("heading", { name: /^Previous passes/ })).toBeInTheDocument();
     expect(document.body.textContent).toMatch(/One-time exam-session pass/);
     expect(document.body.textContent).not.toMatch(/renews on|auto-renew is on|next billing|cancel subscription/i);
+  });
+
+  it("states the session and exact last day once, at the top, with secondary details folded away (1B.11G)", async () => {
+    signIn();
+    setFixtures({ access: "active" });
+    renderPortal(<LearnerProPage />, "/learn/pro");
+    const hero = await screen.findByRole("region", { name: /^Pro is active until \d{1,2} \w+ \d{4}$/ });
+    expect(within(hero).getByText("Access until")).toBeInTheDocument();
+    expect(within(hero).getByText("Access left")).toBeInTheDocument();
+    // The details below don't repeat the status, last day or days left.
+    const details = screen.getByRole("region", { name: /^Pass details/ });
+    expect(within(details).queryByText(/^(Status|Access until|Access left)$/)).toBeNull();
+    expect(within(details).getByText("Session package")).toBeInTheDocument();
+    expect(within(details).getByText("One-time exam-session pass")).toBeInTheDocument();
+    expect(screen.getAllByText("Access until")).toHaveLength(1);
+    // Sessions not on sale and what stays after a pass are one click away, closed by default.
+    for (const label of [/^Sessions not on sale \(\d+\)$/, /^What happens when a pass ends$/]) {
+      const summary = screen.getByText(label);
+      expect(summary.tagName).toBe("SUMMARY");
+      expect(summary.closest("details")).not.toHaveAttribute("open");
+    }
+    expect(screen.getByRole("heading", { name: "What Pro includes" })).toBeInTheDocument();
   });
 });
 

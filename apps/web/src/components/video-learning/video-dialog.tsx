@@ -22,13 +22,13 @@ export interface VideoDialogProps {
   surface: VideoSurface;
   href: string;
   from: string;
-  /** "Return to question 3": the way back, named after where the student was. */
+  /** "Back to question 3": the way back, named after where the student was. */
   returnLabel: string;
 }
 
 /**
  * A video over the page it was opened from (MCQ and topical review): a dialog on wide screens and
- * a full-screen sheet on phones, with the way back named ("Return to question 3"). The page under it
+ * a full-screen sheet on phones, with the way back named ("Back to question 3"). The page under it
  * stays mounted, so answers, marks, rough work, review state and scroll position are untouched,
  * and focus returns to the Watch button on close. Watching never changes a score.
  */

@@ -160,6 +160,11 @@ export const routes = {
   learnPlanner: (params: { week?: string | null; day?: string | null; step?: string | null } = {}) => withParams("/learn/planner", params),
   /** My Progress (1B.9): `view` is overview (default), topics or mistakes; `params` its filters. */
   learnProgress: (params: Record<string, string | null | undefined> = {}) => withParams("/learn/progress", params),
+  /** One subject's past papers in the learner area (1B.11E): the public listing in the shell; `params` its filters. */
+  learnSubjectPapers: (board: BoardSlug, qualification: string, subject: string, params: Record<string, string | null | undefined> = {}) =>
+    withParams(`/learn/subjects/${board}/${qualification}/${subject}/papers`, params),
+  /** One subject's MCQ practice in the learner area (1B.11E): the public picker in the shell. */
+  learnSubjectMcq: (board: BoardSlug, qualification: string, subject: string) => `/learn/subjects/${board}/${qualification}/${subject}/mcq`,
   /** One subject's progress (1B.9), with the same views and filters. */
   learnSubjectProgress: (board: BoardSlug, qualification: string, subject: string, params: Record<string, string | null | undefined> = {}) =>
     withParams(`/learn/subjects/${board}/${qualification}/${subject}/progress`, params),

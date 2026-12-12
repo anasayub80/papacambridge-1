@@ -1,6 +1,8 @@
 "use client";
 
 import { SelectField } from "@/components/forms/fields";
+import { useOtherBoardLabel } from "@/components/learner/learner-context";
+import type { BoardSlug } from "@/data/boards";
 import { EmptyNote, PageHead, SampleFootnote } from "@/components/learner/parts";
 import { ByProgress, parsePick } from "@/components/progress/by-progress";
 import { ContentSkeleton } from "@/components/learner/session-gate";
@@ -50,7 +52,9 @@ export interface TestBuilderProps {
   readonly subjectKey: string;
   readonly subjectName: string;
   readonly subjectLabel: string;
-  readonly eyebrow: string;
+  /** The subject's board and qualification: named above the title only when not the student's own. */
+  readonly board: BoardSlug;
+  readonly qualification: string;
   readonly subjectHref: string;
   readonly mocksHref: string | null;
   readonly syllabusVersion: string;
@@ -81,6 +85,7 @@ export function TestBuilderPage(props: TestBuilderProps) {
   const params = useSearchParams();
   const hydrated = useHydrated();
   const { owner } = useStudyOwner();
+  const eyebrow = useOtherBoardLabel(props.board, props.qualification);
   const bank = useMemo(() => expandBank(props.bank), [props.bank]);
   const tests = useOwnerTests(owner);
   const like = params.get("like");
@@ -150,7 +155,7 @@ export function TestBuilderPage(props: TestBuilderProps) {
     <div className="lpage">
       <PageHead
         title={`${props.subjectName} custom tests`}
-        eyebrow={props.eyebrow}
+        eyebrow={eyebrow}
         lede="Build a test on the topics you choose, then sit it timed or untimed and mark it like a mock. Every question comes from this subject's sample bank: nothing is generated."
         actions={
           props.mocksHref ? (

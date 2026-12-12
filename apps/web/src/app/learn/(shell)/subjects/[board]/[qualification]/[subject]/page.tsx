@@ -71,8 +71,8 @@ export default async function LearnerSubjectPage({ params }: PageProps<"/learn/s
       : hasTopicalPapers(subject)
         ? { href: routes.topical(board, qualification, subject.slug), detail: "Topical past papers (PDF)", feature: "topical-papers" }
         : { feature: "topic-questions" },
-    papers: hasPastPapers(subject) ? { href: routes.pastPapers(board, qualification, subject.slug), feature: "past-papers" } : { feature: "past-papers" },
-    mcq: mcq ? { href: routes.mcqSubject(board, qualification, subject.slug), feature: "mcq-solver" } : { feature: "mcq-solver" },
+    papers: hasPastPapers(subject) ? { href: routes.learnSubjectPapers(board, qualification, subject.slug), feature: "past-papers" } : { feature: "past-papers" },
+    mcq: mcq ? { href: routes.learnSubjectMcq(board, qualification, subject.slug), feature: "mcq-solver" } : { feature: "mcq-solver" },
     // Straight to the cards, not to the topic's notes.
     flashcards: deckTopic ? { href: routes.learnFlashcards(board, qualification, subject.slug, deckTopic.slug), feature: "flashcards" } : { feature: "flashcards" },
     mocks: hasMocks(key)

@@ -4,7 +4,12 @@
  * rules, the shared syllabus-topic architecture, and the subject and topic workspaces.
  */
 import LearnerSubjectPage from "@/app/learn/(shell)/subjects/[board]/[qualification]/[subject]/page";
+import LearnerSubjectMcqPage from "@/app/learn/(shell)/subjects/[board]/[qualification]/[subject]/mcq/page";
+import LearnerSubjectPapersPage from "@/app/learn/(shell)/subjects/[board]/[qualification]/[subject]/papers/page";
 import LearnerTopicPage, { generateStaticParams as topicParams } from "@/app/learn/(shell)/subjects/[board]/[qualification]/[subject]/topics/[topic]/page";
+import LearnerMocksPage from "@/app/learn/(shell)/subjects/[board]/[qualification]/[subject]/mocks/page";
+import McqPaperPage from "@/app/mcq/[board]/[qualification]/[subject]/[paper]/page";
+import { useOtherBoardLabel } from "@/components/learner/learner-context";
 import { LearnerProPage } from "@/components/learner/account-pages";
 import { LearnerShell } from "@/components/learner/learner-shell";
 import { AppProviders } from "@/components/providers";
@@ -384,6 +389,9 @@ describe("subject workspace", () => {
     expect(within(study).getByRole("link", { name: /^Revision notes/ })).toHaveAttribute("href", `${TOPIC_BASE}/number?view=notes`);
     expect(within(study).getByRole("link", { name: /^Progress/ })).toHaveAttribute("href", "/learn/subjects/caie/igcse/mathematics-0580/progress");
     for (const tile of tiles) expect(tile.textContent, tile.textContent ?? "").not.toMatch(/Free|proposed|not decided/);
+    // Hidden commas keep each tile's link name readable, never "ProgressMistakes…".
+    expect(within(study).getByRole("link", { name: /^Progress/ })).toHaveAccessibleName("Progress, Mistakes, strengths and weak spots");
+    for (const link of within(study).getAllByRole("link")) expect(link.textContent ?? "").not.toMatch(/[a-z][A-Z]/);
     // Every tile either opens a page or says plainly that there is nothing yet.
     for (const tile of tiles) expect(within(tile).queryByRole("link") !== null || /Nothing for this subject yet/.test(tile.textContent ?? "")).toBe(true);
 
@@ -399,6 +407,74 @@ describe("subject workspace", () => {
 
     expect(document.body.textContent).not.toMatch(/arrive in Phase 1B\.2|arrives in the phase shown/);
     expect(document.querySelector(".lpage")?.textContent).not.toMatch(MONEY);
+  });
+
+  it("opens the subject's past papers and MCQ practice inside the learner area (1B.11E, Q2-A)", async () => {
+    const PHYSICS_BASE = "/learn/subjects/caie/igcse/physics-0625";
+    const subject = renderPortal(await subjectPage(PHYSICS), PHYSICS_BASE);
+    const study = await screen.findByRole("region", { name: /^Study Physics/ });
+    expect(within(study).getByRole("link", { name: /^Past papers/ })).toHaveAttribute("href", `${PHYSICS_BASE}/papers`);
+    expect(within(study).getByRole("link", { name: /^MCQ practice/ })).toHaveAttribute("href", `${PHYSICS_BASE}/mcq`);
+    subject.unmount();
+
+    // Past papers: the shared listing in the shell; papers open in the shared reader.
+    const papers = renderPortal(
+      await LearnerSubjectPapersPage({ params: Promise.resolve(PHYSICS), searchParams: Promise.resolve({}) } as Parameters<typeof LearnerSubjectPapersPage>[0]),
+      `${PHYSICS_BASE}/papers`,
+    );
+    expect(await screen.findByRole("heading", { level: 1, name: "Physics past papers" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /Question paper/ })[0]!.getAttribute("href")).toMatch(/^\/boards\/caie\/igcse\/physics-0625\/past-papers\//);
+    // "Solve online" returns to this page.
+    for (const solve of screen.queryAllByRole("link", { name: /Solve online/ })) expect(solve.getAttribute("href")).toContain(`from=${encodeURIComponent(`${PHYSICS_BASE}/papers`)}`);
+    expect(document.querySelector("main nav[aria-label=Breadcrumb]")).toBeNull();
+    expect(document.querySelector(".lpage")?.textContent).not.toMatch(MONEY);
+    papers.unmount();
+
+    // MCQ practice: the shared sections; review links stay in the learner area.
+    renderPortal(await LearnerSubjectMcqPage({ params: Promise.resolve(PHYSICS) } as Parameters<typeof LearnerSubjectMcqPage>[0]), `${PHYSICS_BASE}/mcq`);
+    expect(await screen.findByRole("heading", { level: 1, name: "Physics MCQ practice" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Mistakes in Physics/ })).toHaveAttribute("href", `${PHYSICS_BASE}/progress?view=mistakes&type=mcq`);
+    expect(screen.getByRole("link", { name: /^Saved questions/ })).toHaveAttribute("href", "/learn/library?section=saved");
+    expect(screen.getByRole("link", { name: /^Read past papers/ })).toHaveAttribute("href", `${PHYSICS_BASE}/papers`);
+    const topicSets = within(screen.getByRole("region", { name: "Practise by topic" })).getAllByRole("link");
+    expect(topicSets.length).toBeGreaterThan(0);
+    for (const link of topicSets) expect(link.getAttribute("href")).toContain(`from=${encodeURIComponent(`${PHYSICS_BASE}/mcq`)}`);
+    expect(document.querySelector(".lpage")?.textContent).not.toMatch(/Free|proposed|not decided/);
+
+    // A paper opened from here keeps the learner trail on its start page (1B.11F), not the public one.
+    const paperLink = screen.getAllByRole("link").map((link) => link.getAttribute("href") ?? "").find((href) => /^\/mcq\/caie\/igcse\/physics-0625\/[^/?]+\?/.test(href) && href.includes("from="))!;
+    expect(paperLink).toBeTruthy();
+    const paper = paperLink.split("?")[0]!.split("/").at(-1)!;
+    const from = new URLSearchParams(paperLink.split("?")[1]).get("from")!;
+    const start = render(<AppProviders>{await McqPaperPage({ params: Promise.resolve({ ...PHYSICS, paper }), searchParams: Promise.resolve({ from }) } as Parameters<typeof McqPaperPage>[0])}</AppProviders>);
+    const crumbs = within(start.container.querySelector("nav[aria-label=Breadcrumb]") as HTMLElement).getAllByRole("link");
+    expect(crumbs.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["My subjects", "/learn/subjects"],
+      ["Physics 0625", PHYSICS_BASE],
+      ["MCQ practice", from],
+    ]);
+    start.unmount();
+    // Opened from the public pages, the public trail is unchanged.
+    const open = render(<AppProviders>{await McqPaperPage({ params: Promise.resolve({ ...PHYSICS, paper }), searchParams: Promise.resolve({}) } as Parameters<typeof McqPaperPage>[0])}</AppProviders>);
+    expect(within(open.container.querySelector("nav[aria-label=Breadcrumb]") as HTMLElement).getAllByRole("link").map((link) => link.textContent)).toEqual(["Home", "Multiple-choice practice", "Physics 0625"]);
+  });
+
+  it("names the board above tool pages only for a subject from another board (1B.11F)", async () => {
+    renderPortal(await LearnerMocksPage({ params: Promise.resolve(PHYSICS) } as Parameters<typeof LearnerMocksPage>[0]), "/learn/subjects/caie/igcse/physics-0625/mocks");
+    expect(await screen.findByRole("heading", { level: 1, name: "Physics mock exams" })).toBeInTheDocument();
+    expect(document.querySelector(".lhead__eyebrow")).toBeNull();
+    function Probe({ board, qualification }: { board: "caie" | "edexcel"; qualification: string }) {
+      return <p data-testid={`probe-${board}`}>{useOtherBoardLabel(board, qualification) ?? "none"}</p>;
+    }
+    renderPortal(
+      <>
+        <Probe board="caie" qualification="igcse" />
+        <Probe board="edexcel" qualification="gcse" />
+      </>,
+      "/learn",
+    );
+    expect(await screen.findByTestId("probe-caie")).toHaveTextContent("none");
+    expect(screen.getByTestId("probe-edexcel")).toHaveTextContent(/^Edexcel · /);
   });
 
   it("adds and removes the subject from My subjects, and says so", async () => {
@@ -467,12 +543,17 @@ describe("topic workspace", () => {
     expect(rows[0]).toHaveTextContent("Pro");
     expect(within(rows[0]!).queryByRole("link")).toBeNull();
 
-    // Where you are: the shared reference the AI tools would use; nothing is sent.
-    const context = screen.getByRole("region", { name: "Where you are" });
-    expect(context).toHaveTextContent("Geometry › Circle theorems");
-    expect(context).toHaveTextContent("Sample topic list · not official");
-    expect(context).toHaveTextContent("nothing is sent anywhere in this prototype");
-    expect(screen.getByText("2 of 4 subtopics")).toBeInTheDocument();
+    // The honesty notes live in the footnote now that "Where you are" is gone (1B.11F): the top bar and
+    // the title already say where the student is.
+    expect(screen.queryByRole("region", { name: "Where you are" })).toBeNull();
+    const footnote = document.querySelector(".ltw .lfoot")!;
+    expect(footnote).toHaveTextContent("not an official syllabus");
+    expect(footnote).toHaveTextContent("not written or reviewed by a teacher or examiner");
+    expect(footnote).toHaveTextContent("nothing is sent anywhere in this prototype");
+    // Sample progress sits in the one toolbar, labelled as a sample.
+    const bar = document.querySelector(".ltw__bar")!;
+    expect(within(bar as HTMLElement).getByText("2 of 4 subtopics", { exact: false })).toBeInTheDocument();
+    expect(bar).toHaveTextContent("Sample");
     expect(document.querySelector(".lpage")?.textContent).not.toMatch(MONEY);
   });
 
@@ -503,6 +584,53 @@ describe("topic workspace", () => {
     expect(within(list).queryByRole("link", { name: /^Practise/ })).toBeNull();
     expect(row(list, "Topical past papers")).not.toHaveTextContent(/\bPro\b|not decided|proposed/);
     expect(row(list, "MCQ topical practice")).not.toHaveTextContent(/\bPro\b|not decided|proposed/);
+  });
+
+  it("leads with the note: one toolbar, the note's menu, and the video and cards after the note (1B.11F)", async () => {
+    const motion = syllabusFor(getSubject("caie", "igcse", "physics-0625")!).topics.find((topic) => topicLearningSummary("caie/igcse/physics-0625", topic.id).written)!;
+    // jsdom lays nothing out, so automatic "read as I scroll" would mark every section at once.
+    window.localStorage.setItem("pc_study_prefs", JSON.stringify({ autoRead: false }));
+    renderPortal(await topicPage({ ...PHYSICS, topic: motion.slug }), `/learn/subjects/caie/igcse/physics-0625/topics/${motion.slug}`);
+    const panel = await screen.findByRole("region", { name: /^Revision note/ });
+    await within(panel).findAllByRole("navigation", { name: /: sections$/ });
+    const article = panel.querySelector(".lnr__article")!;
+    expect(screen.getByText("Sample note", { selector: ".ltw__eyebrow .tag" })).toBeInTheDocument();
+
+    // One toolbar above the note: reading progress and the note's menu (save, complete, auto-read).
+    const bar = document.querySelector(".ltw__bar") as HTMLElement;
+    await waitFor(() => expect(bar).toHaveTextContent(/0 of \d+ sections read · about \d+ min/));
+    expect(panel.querySelector(".lnr__head")).toBeNull();
+    fireEvent.click(within(bar).getByRole("button", { name: "Note options" }));
+    const saved = await screen.findByRole("menuitemcheckbox", { name: "Saved in My Library" });
+    expect(saved).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByRole("menuitemcheckbox", { name: "Note complete" })).toHaveAttribute("aria-checked", "false");
+    const autoRead = screen.getByRole("menuitemcheckbox", { name: "Mark sections as read as I scroll past them" });
+    expect(autoRead).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(saved);
+    await waitFor(() => expect(screen.getByRole("menuitemcheckbox", { name: "Saved in My Library" })).toHaveAttribute("aria-checked", "true"));
+
+    // The video and the flashcard deck follow the note, with "Keep going", instead of preceding it.
+    const deck = await within(panel).findByRole("link", { name: /^(Study|Resume) cards/ });
+    expect(article.compareDocumentPosition(deck) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(panel).getByRole("heading", { level: 3, name: `Keep going with ${motion.name}` }).compareDocumentPosition(deck) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(screen.getByRole("navigation", { name: "Study view" })).getByRole("link", { name: "Flashcards" })).toBeInTheDocument();
+    window.localStorage.removeItem("pc_study_prefs");
+  });
+
+  it("hides and shows the topic list, keeping focus on the button that undoes it (1B.11F)", async () => {
+    renderPortal(await topicPage({ ...MATHS, topic: "geometry" }), `${TOPIC_BASE}/geometry`);
+    const hide = await screen.findByRole("button", { name: "Hide topics" });
+    expect(hide).toHaveAttribute("aria-controls", "ltw-side");
+    fireEvent.click(hide);
+    const grid = document.querySelector(".ltw__grid")!;
+    await waitFor(() => expect(grid).toHaveAttribute("data-topics", "hidden"));
+    const show = screen.getByRole("button", { name: "Show topics" });
+    await waitFor(() => expect(show).toHaveFocus());
+    expect(JSON.parse(window.localStorage.getItem("pc_study_prefs") ?? "{}").hideTopics).toBe(true);
+    fireEvent.click(show);
+    await waitFor(() => expect(grid).not.toHaveAttribute("data-topics"));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Hide topics" })).toHaveFocus());
+    window.localStorage.removeItem("pc_study_prefs");
   });
 
   it("opens and closes subtopic lists, and offers the topic list as a drawer", async () => {

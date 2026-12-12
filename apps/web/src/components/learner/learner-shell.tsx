@@ -6,7 +6,8 @@ import { useSearch } from "@/context/search-provider";
 import { useTheme } from "@/context/theme-provider";
 import { contextLabel, learnerSubjectHref, resolveSubject, subjectLabel } from "@/data/learner";
 import { getTopic } from "@/data/topics";
-import { useSidebarRail } from "@/lib/learner-state";
+import { isFoldPath } from "@/lib/learner-paths";
+import { useAutoFold, useSidebarRail } from "@/lib/learner-state";
 import { routes } from "@/lib/routes";
 import { BrandMark, ModalDialog, ThemeSwitch } from "@papacambridge/ui";
 import { Menu as MenuRoot, MenuItem, MenuLabel } from "@papacambridge/ui/menu";
@@ -59,7 +60,7 @@ function typing(target: EventTarget | null): boolean {
 
 /** Desktop: collapse or expand the sidebar (also the [ key). Hidden below 1060px. */
 function RailToggle() {
-  const [rail, toggle] = useSidebarRail();
+  const [rail, toggle] = useSidebarRail(isFoldPath(usePathname()));
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "[" || event.metaKey || event.ctrlKey || event.altKey || typing(event.target)) return;
@@ -348,9 +349,10 @@ function SearchDialog() {
  * (1B.11B). The shell renders at once and stays put while pages and their sections load.
  */
 export function LearnerShell({ children }: { children: ReactNode }) {
+  const fold = useAutoFold(isFoldPath(usePathname()));
   return (
     <LearnerProvider>
-      <div className="ls">
+      <div className="ls" data-fold={fold ? "" : undefined}>
         <a className="skip-link" href="#main-content">
           Skip to main content
         </a>

@@ -44,7 +44,8 @@ describe("board-level routes", () => {
 
   it("are linked from the header's Resources menu instead of placeholders", () => {
     const resources = navMenus("aqa", "AQA").find((menu) => menu.id === "resources")!;
-    const hrefs = resources.groups.flatMap((group) => group.items.map((item) => item.href));
+    // Each column's "All …" link (1B.11E) counts too.
+    const hrefs = resources.groups.flatMap((group) => [...group.items, ...(group.more ? [group.more] : [])].map((item) => item.href));
     expect(hrefs).toEqual(
       expect.arrayContaining([
         "/boards/aqa/syllabuses",

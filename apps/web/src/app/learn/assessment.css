@@ -171,6 +171,16 @@
   .xres-sources dd { margin: 0; color: var(--text); font-size: 18px; line-height: 26px; font-weight: 600; white-space: nowrap; }
   .xres-sources [data-source="pending"] dd { color: var(--amber); }
   .xres-facts { margin-top: 16px; }
+  /* The four attempt stats (1B.11F): 2 by 2 on phones, 4 across from tablet up, dividers edge to edge. */
+  .facts.xres-facts--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts.xres-facts--4 > div { padding: 14px 16px; border-right: 0; border-bottom: 0; }
+  .facts.xres-facts--4 > div:nth-child(odd) { border-right: 1px solid var(--line-2); }
+  .facts.xres-facts--4 > div:nth-child(-n + 2) { border-bottom: 1px solid var(--line-2); }
+  @media (min-width: 768px) {
+    .facts.xres-facts--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .facts.xres-facts--4 > div:nth-child(n) { padding: 18px 22px; border-bottom: 0; border-right: 1px solid var(--line-2); }
+    .facts.xres-facts--4 > div:last-child { border-right: 0; }
+  }
   .xres-jumps { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; font-size: 14px; line-height: 20px; }
   .xres-jumps a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
   .xres-table-wrap { overflow-x: auto; }
@@ -234,10 +244,11 @@
   .tb-tree, .tb-subs { margin: 0; padding: 0; list-style: none; }
   .tb-topic { border-bottom: 1px solid var(--line-2); }
   .tb-topic__row, .tb-sub { display: flex; align-items: center; gap: 8px 12px; min-height: 48px; }
-  .tb-topic__row .tb-check { flex: 1; min-width: 0; }
+  /* The label fills its row, so the whole 44–48px row is the tap target, not the 22px line (1B.11H). */
+  .tb-topic__row .tb-check { flex: 1; min-width: 0; align-self: stretch; }
   .tb-subs { padding: 0 0 8px 30px; }
   .tb-sub { min-height: 44px; }
-  .tb-sub .tb-check { flex: 1; min-width: 0; }
+  .tb-sub .tb-check { flex: 1; min-width: 0; align-self: stretch; }
   .tb-check { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-size: 15px; line-height: 22px; cursor: pointer; }
   .tb-check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: inherit; }
   .tb-check input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

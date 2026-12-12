@@ -42,13 +42,16 @@ function Destination({ destination, link }: { destination: SubjectDestination; l
       <span className="ldest__text">
         <span className="ldest__title">
           {destination.label}
+          {/* Hidden commas keep the link's name readable: "Past papers, Pro, Question papers…". */}
           {tags.map((tag) => (
             <span key={tag.label} className="tag" data-kind={tag.kind}>
-              {tag.label}
+              <span className="sr-only">,</span> {tag.label}
             </span>
           ))}
         </span>
-        <span className="ldest__sub">{link.href ? (link.detail ?? destination.description) : "Nothing for this subject yet"}</span>
+        <span className="ldest__sub">
+          <span className="sr-only">,</span> {link.href ? (link.detail ?? destination.description) : "Nothing for this subject yet"}
+        </span>
       </span>
     </>
   );
@@ -96,6 +99,7 @@ export function SubjectWorkspace({ subjectKey, publicHref, links, syllabus }: Su
       <PageHead
         title={subject.subject.name}
         lede={identity || undefined}
+        inline={mine}
         actions={
           <>
             {mine ? null : (

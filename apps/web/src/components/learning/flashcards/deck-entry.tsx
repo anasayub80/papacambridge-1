@@ -71,7 +71,7 @@ export function DeckEntry({
       </div>
       <div className="lfe__actions">
         <Link className="btn btn--primary btn--sm" href={href(null)}>
-          {inProgress ? "Continue cards" : "Study cards"}
+          {inProgress ? "Resume cards" : "Study cards"}
           <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
         </Link>
         {hydrated && counts.learning ? (

@@ -1,5 +1,7 @@
 "use client";
 
+import { useOtherBoardLabel } from "@/components/learner/learner-context";
+import type { BoardSlug } from "@/data/boards";
 import { PageHead } from "@/components/learner/parts";
 import { FilterSelect } from "@/components/papers/filter-select";
 import type { VideoResource } from "@/data/video/model";
@@ -52,7 +54,9 @@ export interface CourseVideoGroup {
 export interface SubjectVideosProps {
   readonly subjectName: string;
   readonly subjectLabel: string;
-  readonly eyebrow: string;
+  /** The subject's board and qualification: named above the title only when not the student's own. */
+  readonly board: BoardSlug;
+  readonly qualification: string;
   readonly subjectHref: string;
   readonly papers: readonly PaperVideoEntry[];
   readonly topics: readonly TopicVideoEntry[];
@@ -72,7 +76,8 @@ function unique<T extends string | number>(values: readonly T[]): T[] {
   return [...new Set(values)];
 }
 
-export function SubjectVideos({ subjectName, eyebrow, papers, topics, courses }: SubjectVideosProps) {
+export function SubjectVideos({ subjectName, board, qualification, papers, topics, courses }: SubjectVideosProps) {
+  const eyebrow = useOtherBoardLabel(board, qualification);
   const records = useRecordMap();
   const [year, setYear] = useState<number | undefined>();
   const [session, setSession] = useState<string | undefined>();

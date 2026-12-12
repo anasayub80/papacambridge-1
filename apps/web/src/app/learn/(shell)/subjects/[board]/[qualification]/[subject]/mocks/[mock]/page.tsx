@@ -2,7 +2,7 @@ import { ExamCover } from "@/components/assessment/exam-cover";
 import { resolveAssessmentSubject } from "@/components/assessment/context";
 import { ContentSkeleton } from "@/components/learner/session-gate";
 import { findMock, mockSlugs } from "@/data/assessment/mocks";
-import { codeTerm, contextLabel, resolveSubject, subjectLabel } from "@/data/learner";
+import { codeTerm, resolveSubject, subjectLabel } from "@/data/learner";
 import { routes } from "@/lib/routes";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -42,7 +42,8 @@ export default async function MockCoverPage({ params }: Props) {
         definition={definition}
         subjectName={subject.name}
         subjectLabel={subjectLabel(subject)}
-        eyebrow={contextLabel(found.board, found.qualification)}
+        board={found.board}
+        qualification={found.qualification}
         code={subject.code ? { term: codeTerm(found.board), value: subject.code } : null}
         subjectHref={routes.learnSubject(found.board, found.qualification, subject.slug)}
         mocksHref={routes.learnMocks(found.board, found.qualification, subject.slug)}

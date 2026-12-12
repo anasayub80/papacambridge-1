@@ -11,6 +11,14 @@ export function isLearnerStudyPath(pathname: string | null): boolean {
   return /^\/learn\/subjects\/[^/]+\/[^/]+\/[^/]+\/topics\/[^/]+\/(practice|flashcards)\/?$/.test(pathname ?? "");
 }
 
+/**
+ * Topic workspaces (1B.11F): the main sidebar folds to the icon rail on its own here, so the topic
+ * list and the note get the room. A student who expands it keeps it open until they reload.
+ */
+export function isFoldPath(pathname: string | null): boolean {
+  return /^\/learn\/subjects\/[^/]+\/[^/]+\/[^/]+\/topics\/[^/]+\/?$/.test(pathname ?? "");
+}
+
 /** Learner pages inside the application shell (which renders its own `<main>`); onboarding and study screens are not. */
 export function isLearnerShellPath(pathname: string | null): boolean {
   const path = pathname ?? "";

@@ -142,7 +142,7 @@ export function PapersHub({ paperQualifications }: { paperQualifications: readon
         row={(subject) => ({
           key: subject.key,
           label: subjectLabel(subject.subject),
-          href: has(subject) ? routes.pastPapers(subject.board, subject.qualification.slug, subject.subject.slug) : null,
+          href: has(subject) ? routes.learnSubjectPapers(subject.board, subject.qualification.slug, subject.subject.slug) : null,
           sub: has(subject) ? undefined : "No past papers here yet",
           icon: FileText,
         })}
@@ -200,7 +200,7 @@ export function McqHub({ mcqSubjects }: { mcqSubjects: readonly string[] }) {
           return {
             key: subject.key,
             label: subjectLabel(subject.subject),
-            href: ready ? routes.mcqSubject(subject.board, subject.qualification.slug, subject.subject.slug) : null,
+            href: ready ? routes.learnSubjectMcq(subject.board, subject.qualification.slug, subject.subject.slug) : null,
             sub: ready ? undefined : "No papers to solve online yet",
             icon: ListChecks,
           };
