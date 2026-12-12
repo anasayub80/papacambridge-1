@@ -42,22 +42,16 @@ describe("board-level routes", () => {
     }
   });
 
-  it("are linked from the header's Resources menu instead of placeholders", () => {
-    const resources = navMenus("aqa", "AQA").find((menu) => menu.id === "resources")!;
-    // Each column's "All …" link (1B.11E) counts too.
-    const hrefs = resources.groups.flatMap((group) => [...group.items, ...(group.more ? [group.more] : [])].map((item) => item.href));
+  it("are linked from the header's menus, with a not-available page only where nothing is built", () => {
+    const menus = navMenus("aqa", "AQA");
+    const hrefs = menus.flatMap((menu) => menu.groups.flatMap((group) => [...group.items, ...(group.more ? [group.more] : [])].map((item) => item.href)));
     expect(hrefs).toEqual(
-      expect.arrayContaining([
-        "/boards/aqa/syllabuses",
-        "/boards/aqa/timetables",
-        "/boards/aqa/revision-notes",
-        "/boards/aqa/topical-papers",
-        "/boards/aqa/resources",
-        "/products?type=predicted-papers",
-        "/products",
-      ]),
+      expect.arrayContaining(["/boards/aqa/syllabuses", "/boards/aqa/timetables", "/boards/aqa/topical-papers", "/boards/aqa/resources"]),
     );
-    for (const href of hrefs) expect(href).not.toMatch(/^\/preview\//);
+    // Only the five pages the owner listed that don't exist yet open a "not available yet" page.
+    expect(hrefs.filter((href) => href.startsWith("/preview/")).sort()).toEqual(
+      ["/preview/exam-prep-guidance", "/preview/grade-thresholds", "/preview/mock-papers", "/preview/topical-solved-papers", "/preview/yearly-solved-papers"],
+    );
   });
 });
 

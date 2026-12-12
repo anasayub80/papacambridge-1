@@ -74,7 +74,7 @@ export function CoursesSection({ data, catalog, state, onRetry }: SectionProps) 
             ))
           )}
           <p className="mlib-note">
-            Courses bought separately (samples). Which course videos Pro will include isn&rsquo;t decided yet, so none are listed as included.
+            Courses bought separately (samples). Which course videos a Student Plan will include isn&rsquo;t decided yet, so none are listed as included.
           </p>
         </>
       )}

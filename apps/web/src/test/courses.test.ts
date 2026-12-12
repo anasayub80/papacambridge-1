@@ -33,7 +33,12 @@ describe("course fixtures", () => {
       expect(course.subject.qualificationSlug).toBe(course.qualification.slug);
       expect(getCourse(course.slug)).toBe(course);
     }
-    expect(new Set(courses.map((c) => c.category))).toEqual(new Set(COURSE_CATEGORIES.map((c) => c.id)));
+    // Every course is in a known category. The owner's two new categories (12 Dec 2026) have no course yet:
+    // none is invented to fill them.
+    const known = new Set(COURSE_CATEGORIES.map((c) => c.id));
+    for (const course of courses) expect(known.has(course.category), course.slug).toBe(true);
+    expect(new Set(courses.map((c) => c.category))).toEqual(new Set(["past-paper-solving", "crash-courses"]));
+    expect(COURSE_CATEGORIES.map((c) => c.id)).toEqual(expect.arrayContaining(["full-syllabus", "topical-past-papers"]));
   });
 
   it("build category → course → sections → lessons with stable, unique lesson ids", () => {

@@ -96,6 +96,22 @@
   --pv-video-paper: #f1f3f4;
   --pv-video-rule: #dadce0;
 
+  /* Sample study-pack covers (storefront, 12 Dec 2026): printed-cover colours, the same in both
+     themes like a real cover, one per category, from the brand palette. White text is 6.0:1 or
+     more on every dark cover; the notes cover is paper-coloured with navy ink (UI_GUIDELINES). */
+  --cover-predicted: #c41419;
+  --cover-solved: #14114d;
+  --cover-topical: #005728;
+  --cover-practice: #004ca8;
+  --cover-compiled: #3c4043;
+  --cover-notes: #f4efe6;
+  --cover-ink: #ffffff;
+  --cover-ink-notes: #14114d;
+  --cover-spine: rgba(0, 0, 0, .24);
+  --cover-pages: #f1f3f4;
+  --cover-cast: rgba(32, 33, 36, .26);
+  --cover-edge: rgba(0, 0, 0, .06);
+
   /* Video player (courses): controls sit over the picture, so they stay light-on-dark in both
      themes. The progress fill is the dark theme's accent, which holds 3:1 on the bar. */
   --vp-frame: #0b0c0e;
@@ -223,6 +239,8 @@
 
   --logo-plate-line: #3a3a3a;
   --pdf-desk: #0f0f0f;
+  --cover-cast: rgba(0, 0, 0, .6);
+  --cover-edge: rgba(255, 255, 255, .14);
 
   --primary: #ececec;
   --primary-ink: #171717;

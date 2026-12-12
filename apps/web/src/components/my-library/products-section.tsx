@@ -1,5 +1,6 @@
 "use client";
 
+import { STUDENT_PLAN } from "@/data/pricing";
 import { EmptyNote, Section } from "@/components/learner/parts";
 import { useLearner } from "@/components/learner/learner-context";
 import { filterEntries, NO_FILTERS, type LibraryEntry } from "@/lib/library/model";
@@ -49,7 +50,7 @@ export function ProductsSection({ data, catalog, state, onRetry }: SectionProps)
     >
       {!views.length ? (
         <EmptyNote title="No study packs yet" action={<Link className="btn btn--neutral btn--sm" href={routes.products()}>Browse study packs</Link>}>
-          Packs you buy appear here, with how to open them. Pro doesn&rsquo;t include them, and they stay when a Pro pass ends.
+          Packs you buy appear here, with how to open them. They stay when a {STUDENT_PLAN} ends.
         </EmptyNote>
       ) : (
         <>
@@ -78,7 +79,7 @@ export function ProductsSection({ data, catalog, state, onRetry }: SectionProps)
             Downloads aren&rsquo;t connected in this prototype. Where a sample pack&rsquo;s terms allow them, the Download button is shown switched off.
           </p>
           <p className="mlib-note">
-            Purchases here are samples: real formats, delivery and access lengths aren&rsquo;t decided. Pro doesn&rsquo;t include study packs.
+            Purchases here are samples: real formats, delivery and access lengths aren&rsquo;t decided, and so is whether a {STUDENT_PLAN} includes any study pack.
           </p>
         </>
       )}

@@ -1,5 +1,7 @@
 "use client";
 
+import { STUDENT_PLAN } from "@/data/pricing";
+import { requiredPlan } from "@/data/learner-access";
 import type { BoardSlug } from "@/data/boards";
 import {
   countActiveFilters,
@@ -519,7 +521,8 @@ function PaperRow({
             <span>Video</span>
             <span className="pp-act__long-only"> solution</span>
             <span className="pp-act__pro">
-              <span className="sr-only">, </span>Pro
+              <span className="sr-only">, </span>
+              {requiredPlan("solving-videos")?.name ?? STUDENT_PLAN}
             </span>
           </Link>
         ) : null}

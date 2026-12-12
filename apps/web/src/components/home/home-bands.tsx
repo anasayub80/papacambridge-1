@@ -6,7 +6,7 @@ import { routes } from "@/lib/routes";
 import { ArrowRight, Check, ChevronRight, GraduationCap } from "lucide-react";
 import Link from "next/link";
 import { CourseShowcase } from "./course-showcase";
-import { PRO_BENEFITS } from "@/data/learner-access";
+import { PRICING_PATH, PRICING_TIERS, STUDENT_PLANS, sharedAccessDay } from "@/data/pricing";
 import { ProVisual } from "./pro-visual";
 
 /** In-page anchors, in page order. */
@@ -15,7 +15,7 @@ const SECTIONS = [
   { id: "resources", label: "Study resources" },
   { id: "study-packs", label: "Study packs" },
   { id: "courses", label: "Courses" },
-  { id: "pro", label: "PapaCambridge Pro" },
+  { id: "pro", label: STUDENT_PLANS },
   { id: "get-started", label: "Get started" },
 ] as const;
 
@@ -75,27 +75,29 @@ export function ProBand() {
       <div className="wrap">
         <div className="split">
           <div className="split__copy reveal">
-            <p className="eyebrow">PapaCambridge Pro</p>
-            <h2 id="pro-heading">Pro for your exam session. No automatic renewal.</h2>
+            <p className="eyebrow">{STUDENT_PLANS}</p>
+            <h2 id="pro-heading">One payment. No automatic renewal.</h2>
             <p>
-              A one-time payment for an exam-session pass, not a subscription. Access lasts until your session&rsquo;s date and never renews by itself.
-              Pro brings four study benefits, planned for later phases and not available yet:
+              Three {STUDENT_PLANS}, each a one-time payment, not a subscription, with access to all 7 subjects until{" "}
+              {sharedAccessDay()} according to its features:
             </p>
             <ul className="checks">
-              {PRO_BENEFITS.map((benefit) => (
-                <li key={benefit.id}>
+              {PRICING_TIERS.map((tier) => (
+                <li key={tier.id}>
                   <Check width={20} height={20} strokeWidth={2.4} aria-hidden="true" />
-                  <span>{benefit.title}</span>
+                  <span>
+                    {tier.name}: {tier.eyebrow.toLowerCase()}
+                  </span>
                 </li>
               ))}
             </ul>
             <p className="sample-note">
-              Past papers, the reader, topical past papers and the MCQ solver stay free. Sessions, prices and board
-              coverage are not decided.
+              Past papers, the reader, topical past papers and the MCQ solver stay free. No plan can be bought in this
+              preview yet.
             </p>
             <div className="ph__ctas">
-              <Link className="btn btn--primary" href={routes.pro()}>
-                Explore PapaCambridge Pro
+              <Link className="btn btn--primary" href={PRICING_PATH}>
+                Explore {STUDENT_PLANS}
                 <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
               </Link>
             </div>

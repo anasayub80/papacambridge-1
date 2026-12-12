@@ -220,9 +220,9 @@ describe("study assistant in the reader", () => {
     renderWorkspace();
     fireEvent.click(headerButton());
     const panel = await screen.findByRole("complementary", { name: "Study assistant" });
-    expect(await within(panel).findByText("The study assistant is part of Pro")).toBeInTheDocument();
+    expect(await within(panel).findByText("The study assistant is part of every Student Plan")).toBeInTheDocument();
     expect(within(panel).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", expect.stringContaining("/sign-in"));
-    expect(within(panel).getByRole("link", { name: "Explore Pro" })).toHaveAttribute("href", `/pro?from=${encodeURIComponent(PAPER)}`);
+    expect(within(panel).getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing");
     expect(within(panel).getByRole("textbox", { name: "Message to the study assistant" })).toBeDisabled();
     expect(within(panel).queryByRole("button", { name: "How should I approach this paper?" })).toBeNull();
   });
@@ -232,13 +232,13 @@ describe("study assistant in the reader", () => {
     const { unmount } = renderWorkspace();
     fireEvent.click(headerButton());
     let panel = await screen.findByRole("complementary", { name: "Study assistant" });
-    expect(await within(panel).findByText("Your sample Pro pass has ended")).toBeInTheDocument();
+    expect(await within(panel).findByText("Your sample Student Plan has ended")).toBeInTheDocument();
     unmount();
     signIn("free");
     renderWorkspace();
     fireEvent.click(headerButton());
     panel = await screen.findByRole("complementary", { name: "Study assistant" });
-    expect(await within(panel).findByText("The study assistant is part of Pro")).toBeInTheDocument();
+    expect(await within(panel).findByText("The study assistant is part of every Student Plan")).toBeInTheDocument();
     expect(within(panel).queryByRole("link", { name: "Sign in" })).toBeNull();
   });
 
@@ -349,14 +349,15 @@ describe("study assistant in the reader", () => {
     expect(screen.getByRole("complementary", { name: "Study assistant" })).toBeInTheDocument();
   });
 
-  it("explains the Pro rule from the More menu and links back to this paper", async () => {
+  it("explains the plan rule from the More menu and links to the plans", async () => {
     signIn("active");
     renderWorkspace();
     const panel = await openPanel();
     fireEvent.click(within(panel).getByRole("button", { name: "More assistant options" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "About the study assistant" }));
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByRole("link", { name: /See Pro sessions/ })).toHaveAttribute("href", `/pro?from=${encodeURIComponent(PAPER)}#plans`);
+    expect(within(dialog).getByText("Student Plan feature")).toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: /See Student Plans/ })).toHaveAttribute("href", "/pricing");
     fireEvent.click(within(dialog).getByRole("button", { name: "Back to studying" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(screen.getByRole("complementary", { name: "Study assistant" })).toBeInTheDocument();

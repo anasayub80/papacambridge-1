@@ -6,6 +6,7 @@ import { AccessStatus } from "@/components/pro/access-status";
 import { ClosedSessions } from "@/components/pro/session-picker";
 import { EXAM_BOARDS } from "@/data/boards";
 import { benefitPhase, OWNERSHIP_RULES, PRO_BENEFITS } from "@/data/learner-access";
+import { PLANS_COMPARE_HREF, STUDENT_PLAN, STUDENT_PLANS } from "@/data/pricing";
 import {
   describeAccess,
   packageAvailability,
@@ -43,7 +44,7 @@ const KEPT_AFTER_PRO = [
   "Your study plan and your subjects",
 ];
 
-/* ---------- PapaCambridge Pro ---------- */
+/* ---------- Student Plan (the earlier Pro pass page) ---------- */
 
 /**
  * Pro inside the account area (1B.2, extended in 1B.10E): the sample pass with its exact last day,
@@ -75,11 +76,12 @@ export function LearnerProPage() {
     <AccountLayout back={false}>
       <div className="lpage">
         <PageHead
-          title="PapaCambridge Pro"
-          lede="A one-time pass for your exam session. It lasts until that session's date and never renews: when it ends you choose whether to get another."
+          title={STUDENT_PLAN}
+          lede="A one-time payment with a last day of access; it never renews. This sample still sells its pass by exam session: how that becomes Basic, Pro or Premium is not decided."
         />
         <div className="lstack">
           <AccessStatus
+            wording="plan"
             access={access}
             plansHref={proHref(routes.learnPro(), "plans")}
             studyHref={routes.learn()}
@@ -110,11 +112,11 @@ export function LearnerProPage() {
 
           <SettingsGroup
             id="pro-covers"
-            title="What Pro includes"
+            title="What the sample pass includes"
             lede={
               <>
-                Owner direction. Board coverage, which written notes and crash courses are included, and AI limits are not decided.{" "}
-                <Link href={proHref(routes.learnPro(), "compare")}>Compare Free and Pro</Link>
+                The four benefits of the earlier sample pass, which this prototype still uses. What each {STUDENT_PLAN} includes is on
+                the plans page. <Link href={PLANS_COMPARE_HREF}>Compare the {STUDENT_PLANS}</Link>
               </>
             }
           >
@@ -158,7 +160,7 @@ export function LearnerProPage() {
                 })}
               </Rows>
             ) : (
-              <p className="acc-group__lede">No earlier passes{access ? "" : ": you haven’t had Pro in this sample"}.</p>
+              <p className="acc-group__lede">No earlier passes{access ? "" : `: you haven’t had a ${STUDENT_PLAN} in this sample`}.</p>
             )}
           </SettingsGroup>
 
@@ -215,7 +217,7 @@ export function LearnerProPage() {
           <details className="acc-more" id="pro-stays">
             <summary>What happens when a pass ends</summary>
             <p className="acc-group__lede">
-              You&rsquo;re back on Free and nothing is deleted. Pro tools show their Pro label and a way to choose a session.
+              You&rsquo;re back on Free and nothing is deleted. Plan features show the plan they need and a way to see the plans.
             </p>
             <ul className="lchecks">
               {KEPT_AFTER_PRO.map((text) => (
@@ -226,9 +228,8 @@ export function LearnerProPage() {
               ))}
             </ul>
             <p className="acc-note">
-              {OWNERSHIP_RULES.proIncludesPacks ? "" : "Pro doesn’t include study packs, including topical study packs. "}
-              Whether it includes any separately sold course is not decided. Buying Pro doesn&rsquo;t give you separately sold packs
-              or courses.
+              {OWNERSHIP_RULES.proIncludesPacks ? "" : "The sample pass doesn’t include study packs, including topical study packs. "}
+              Whether a {STUDENT_PLAN} includes any separately sold pack or course is not decided.
             </p>
           </details>
         </div>
@@ -239,11 +240,11 @@ export function LearnerProPage() {
             onOpenChange={setOpen}
             access={access}
             initialId={initialId}
-            closeLabel="Back to Pro"
+            closeLabel="Back to your plan"
           />
         ) : null}
         <SampleFootnote>
-          Prototype: the Pro pass is a sample from a fixed date (8 Dec 2026). No payment, renewal or entitlement exists; locks and
+          Prototype: the pass is a sample from a fixed date (8 Dec 2026). No payment, renewal or entitlement exists; locks and
           labels are display only.
         </SampleFootnote>
       </div>

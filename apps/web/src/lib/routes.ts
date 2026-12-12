@@ -97,6 +97,9 @@ export const routes = {
   /** Lesson-player prototype (Phase 1A.5C). Not the learner area: no account, no real access. */
   coursePlayer: (slug: string, lesson?: string) => withParams(`/prototype/course-player/${slug}`, { lesson }),
   pro: () => "/pro",
+  /** Pages the header lists that are not built yet: an honest placeholder (`/preview/…`). */
+  notBuilt: (page: "yearly-solved-papers" | "topical-solved-papers" | "mock-papers" | "grade-thresholds" | "exam-prep-guidance") =>
+    `/preview/${page}`,
   /** Pro access and expiry states (Phase 1A.6 prototype): samples only, no real access. */
   proAccess: () => "/prototype/pro-access",
   /** Demo authentication screens (Phase 1A.7). `next` returns to the original page (same site only). */

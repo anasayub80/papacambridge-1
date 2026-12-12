@@ -5,6 +5,7 @@ import { useLearner } from "@/components/learner/learner-context";
 import { proSummary } from "@/components/learner/sidebar";
 import { useTheme } from "@/context/theme-provider";
 import { contextLabel } from "@/data/learner";
+import { STUDENT_PLAN } from "@/data/pricing";
 import { sampleOrderHistory } from "@/lib/account/orders";
 import { routes } from "@/lib/routes";
 import { CircleHelp, CreditCard, Gem, Palette, ShieldCheck, SlidersHorizontal, UserRound, Database } from "lucide-react";
@@ -77,13 +78,13 @@ export function SettingsOverview() {
             note="Sample history: nothing was paid"
             href={routes.learnOrders()}
           />
-          <Row icon={Gem} label="PapaCambridge Pro" value={proSummary(session)} note="One-time exam-session pass · never renews" href={routes.learnPro()} />
+          <Row icon={Gem} label={STUDENT_PLAN} value={proSummary(session)} note="One-time payment · never renews" href={routes.learnPro()} />
         </Rows>
       </SettingsGroup>
       <SettingsGroup id="ov-privacy" title="Privacy and help">
         <Rows>
           <Row icon={Database} label="Privacy and data" value="What this prototype keeps, and resetting it" href={routes.learnSettings("privacy")} />
-          <Row icon={CircleHelp} label="Help centre" value="Accounts, orders and Pro questions" href={routes.help("account")} />
+          <Row icon={CircleHelp} label="Help centre" value="Accounts, orders and plan questions" href={routes.help("account")} />
         </Rows>
       </SettingsGroup>
       <SampleFootnote>

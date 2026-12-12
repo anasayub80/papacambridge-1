@@ -7,13 +7,14 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { planCta, planPhrase } from "@/data/learner-access";
+import { STUDENT_PLAN } from "@/data/pricing";
 import { assistantAccess, AVAILABILITY_PREVIEWS, type AssistantAccess } from "@/lib/assistant/access";
 import type { AnswerFeedback } from "@/lib/assistant/marking/feedback";
 import { sampleAnswersFor } from "@/lib/assistant/marking/samples";
 import { ACTIONS, CONTEXT_KIND_LABELS, type AssistActionId, type AssistRequest } from "@/lib/assistant/reply";
 import { useLearnerSession } from "@/lib/learner-state";
 import { useStudyOwner } from "@/lib/owner";
-import { proHref } from "@/lib/pro-links";
 import { routes } from "@/lib/routes";
 import { MarkingStart, FeedbackView } from "./answer-feedback";
 import { AssistantMessage, FollowUps, LinkList } from "./assistant-message";
@@ -281,7 +282,7 @@ export default function AssistantBody({ session, variant, onClose, titleId, wide
             {session.scope.label}
           </button>
         ) : null}
-        {access.status === "open" && access.ending ? <p className="asst__ending">Your sample Pro pass ends soon.</p> : null}
+        {access.status === "open" && access.ending ? <p className="asst__ending">Your sample {STUDENT_PLAN} ends soon.</p> : null}
         {session.picker && open ? (
           <div className="asst__picker">
             <Select
@@ -493,7 +494,7 @@ export default function AssistantBody({ session, variant, onClose, titleId, wide
       </div>
 
       {from !== null ? (
-        <FeatureInfoDialog open={info} onOpenChange={setInfo} target={{ benefit: "ai-study-tools" }} from={from} closeLabel="Back to studying" hideSample />
+        <FeatureInfoDialog open={info} onOpenChange={setInfo} target={{ benefit: "ai-study-tools" }} from={from} closeLabel="Back to studying" hideSample wording="plan" />
       ) : null}
     </>
   );
@@ -507,21 +508,23 @@ function Locked({ reason, course }: { reason: "guest" | "free" | "expired"; cour
   return (
     <div className="asst__state asst__locked">
       <Lock className="asst__empty-ic" width={24} height={24} strokeWidth={1.8} aria-hidden="true" />
-      <p className="asst__empty-h">{reason === "expired" ? "Your sample Pro pass has ended" : "The study assistant is part of Pro"}</p>
+      <p className="asst__empty-h">
+        {reason === "expired" ? `Your sample ${STUDENT_PLAN} has ended` : `The study assistant is part of ${planPhrase("study-assistant")}`}
+      </p>
       <p>
         {reason === "expired"
-          ? "Choose a new pass to use the assistant again. Notes, papers, MCQ explanations and self-marking stay free."
+          ? "Choose a plan to use the assistant again. Notes, papers, MCQ explanations and self-marking stay free."
           : "It explains notes, gives step-by-step hints and shows answer feedback. Notes, papers, MCQ explanations and self-marking stay free."}
       </p>
-      {course ? <p>Buying a course gives you its lessons; Pro tools such as the assistant aren&rsquo;t included.</p> : null}
+      {course ? <p>Buying a course gives you its lessons, not the assistant, which comes with a {STUDENT_PLAN}.</p> : null}
       <div className="asst__acts">
         {reason === "guest" ? (
           <Link className="btn btn--primary btn--sm" href={routes.signIn(here)}>
             Sign in
           </Link>
         ) : null}
-        <Link className={`btn btn--sm ${reason === "guest" ? "btn--outline" : "btn--primary"}`} href={proHref(here)}>
-          Explore Pro
+        <Link className={`btn btn--sm ${reason === "guest" ? "btn--outline" : "btn--primary"}`} href={planCta("study-assistant").href}>
+          {planCta("study-assistant").label}
         </Link>
       </div>
     </div>

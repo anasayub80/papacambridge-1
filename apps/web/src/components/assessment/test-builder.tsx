@@ -184,7 +184,7 @@ export function TestBuilderPage(props: TestBuilderProps) {
       </div>
 
       <SampleFootnote>
-        Prototype: questions come from PapaCambridge&apos;s synthetic sample bank, not from an exam board, and difficulty labels are sample ratings. Whether custom tests are Free or Pro
+        Prototype: questions come from PapaCambridge&apos;s synthetic sample bank, not from an exam board, and difficulty labels are sample ratings. Whether custom tests are Free or need a Student Plan
         hasn&apos;t been decided. Tests and attempts are kept in this tab only.
       </SampleFootnote>
     </div>

@@ -2,10 +2,11 @@
 
 import type { VideoPlayerHandle } from "@/components/video/video-player";
 import { SAMPLE_CLIPS } from "@/data/course-model";
+import { planCta, planDecided, planPhrase, planSentence } from "@/data/learner-access";
+import { STUDENT_PLAN } from "@/data/pricing";
 import { chapterEnd, type VideoChapter, type VideoResource } from "@/data/video/model";
 import { clockTime, spokenTime } from "@/lib/media-time";
 import { useStudyOwner } from "@/lib/owner";
-import { proHref } from "@/lib/pro-links";
 import { routes } from "@/lib/routes";
 import { videoAccess, type VideoAccess } from "@/lib/video/access";
 import { resumePoint, useVideoRecord, watchedShare, type VideoSurface } from "@/lib/video/progress";
@@ -43,7 +44,7 @@ export interface VideoStudyProps {
   surface: VideoSurface;
   /** The page that opens the video here again, kept for "Continue watching". */
   href: string;
-  /** Where Explore Pro and Sign in come back to. */
+  /** Where Sign in comes back to. */
   from: string;
   /** "panel": one narrow column (reader panel, dialog); "wide": chapters beside the player where there is room. */
   layout?: "panel" | "wide";
@@ -397,15 +398,15 @@ function Stage({
       </div>
       <div className="vst__lock">
         <p className="vst__lock-t">
-          {!access.pro
+          {!access.pro || !access.feature
             ? lesson
-              ? `This is lesson ${lesson.number} of ${lesson.courseTitle}, which is sold separately from Pro.`
+              ? `This is lesson ${lesson.number} of ${lesson.courseTitle}, which is sold separately.`
               : "This video is part of a course."
             : access.reason === "expired"
-            ? "Your sample Pro pass has ended, so videos are locked. What you watched stays in this tab; you can carry on after buying another Pro session."
-            : access.reason === "guest"
-              ? `${what} are part of Pro, which belongs to an account.`
-              : `${what} are part of Pro.`}
+            ? `Your sample ${STUDENT_PLAN} has ended, so videos are locked. What you watched stays in this tab.`
+            : `${what} are part of ${planPhrase(access.feature)}${access.reason === "guest" ? ", which belongs to an account" : ""}.${
+                planDecided(access.feature) ? "" : ` ${planSentence(access.feature)}`
+              }`}
         </p>
         <div className="vst__lock-ctas">
           {access.reason === "guest" ? (
@@ -413,9 +414,9 @@ function Stage({
               Sign in
             </Link>
           ) : null}
-          {access.pro ? (
-            <Link className={`btn ${access.reason === "guest" ? "btn--neutral" : "btn--primary"} btn--sm`} href={proHref(from)}>
-              {access.reason === "expired" ? "See Pro sessions" : "Explore Pro"}
+          {access.pro && access.feature ? (
+            <Link className={`btn ${access.reason === "guest" ? "btn--neutral" : "btn--primary"} btn--sm`} href={planCta(access.feature).href}>
+              {planCta(access.feature).label}
             </Link>
           ) : null}
         </div>
@@ -428,7 +429,7 @@ function Stage({
         ) : null}
         {access.pro && lesson ? (
           <p className="vst__lock-also">
-            Also lesson {lesson.number} of <Link href={routes.course(lesson.course)}>{lesson.courseTitle}</Link>, sold separately from Pro.
+            Also lesson {lesson.number} of <Link href={routes.course(lesson.course)}>{lesson.courseTitle}</Link>, sold separately.
           </p>
         ) : null}
       </div>

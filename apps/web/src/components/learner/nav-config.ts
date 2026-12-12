@@ -1,4 +1,5 @@
 import type { LearnerToolId } from "@/data/learner-access";
+import { STUDENT_PLAN } from "@/data/pricing";
 import { routes } from "@/lib/routes";
 import {
   BookMarked,
@@ -84,7 +85,7 @@ export const LEARNER_NAV: readonly LearnerNavGroup[] = [
     title: "Personal",
     items: [
       { id: "library", label: "My Library", short: "Library", sub: "Saved and bought items", href: routes.learnLibrary(), icon: Library },
-      { id: "pro", label: "PapaCambridge Pro", short: "Pro", sub: "Your exam-session pass", href: routes.learnPro(), icon: Gem },
+      { id: "pro", label: STUDENT_PLAN, short: "Plan", sub: "Your plan and its last day", href: routes.learnPro(), icon: Gem },
       { id: "settings", label: "Settings", short: "Settings", sub: "Account and preferences", href: routes.learnSettings(), icon: Settings },
     ],
   },

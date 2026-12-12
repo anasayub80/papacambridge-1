@@ -12,19 +12,19 @@ import { AccountMenu } from "./account-menu";
 import { useLearnerUi, useMaybeLearner } from "./learner-context";
 import { activeNavId, LEARNER_NAV, subjectKeyIn, type LearnerNavItem } from "./nav-config";
 
-/** The one-line Pro context under "PapaCambridge Pro" and in the sidebar footer. */
+/** The one-line plan context under "Student Plan" and in the sidebar footer (Student Plan wording, 12 Dec 2026). */
 export function proSummary(session: ReturnType<typeof useMaybeLearner>): string {
   if (!session) return "";
   const { access, accessState } = session;
   if (!access || accessState === "free") return "Free account";
   const info = describeAccess(access);
   if (!info.lastDay) return "Free account";
-  if (info.state === "expired") return `Pro ended ${formatShortDay(info.lastDay)}`;
-  if (info.state === "expiring") return `Pro ends ${formatShortDay(info.lastDay)} · ${plural(info.daysLeft, "day")} left`;
-  return `Pro until ${formatShortDay(info.lastDay)}`;
+  if (info.state === "expired") return `Plan ended ${formatShortDay(info.lastDay)}`;
+  if (info.state === "expiring") return `Plan ends ${formatShortDay(info.lastDay)} · ${plural(info.daysLeft, "day")} left`;
+  return `Plan until ${formatShortDay(info.lastDay)}`;
 }
 
-/** The second line under "PapaCambridge Pro" in the sidebar: the pass and its last day (sample dates). */
+/** The second line under "Student Plan" in the sidebar: the pass and its last day (sample dates). */
 export function proLine(session: ReturnType<typeof useMaybeLearner>): string {
   if (!session) return "";
   const { access, accessState } = session;

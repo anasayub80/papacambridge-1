@@ -6,6 +6,7 @@ import {
   type AccessStateId,
   type SessionPass,
 } from "@/data/pro-sessions";
+import { STUDENT_PLAN } from "@/data/pricing";
 import { formatDay } from "@/lib/calendar-date";
 import { routes } from "@/lib/routes";
 import { CalendarClock, Info } from "lucide-react";
@@ -21,6 +22,8 @@ export interface AccessStatusProps {
   plansHref?: string;
   /** Where "Keep studying" goes (the learner portal sends it to the student's Home). */
   studyHref?: string;
+  /** "plan" in the learner area (Student Plan wording); "pro" on the /pro page. */
+  wording?: "pro" | "plan";
 }
 
 /**
@@ -28,7 +31,9 @@ export interface AccessStatusProps {
  * session pass, its last day (included), the access left and that nothing renews. Display only:
  * the state comes from sample data and never allows or blocks anything.
  */
-export function AccessStatus({ access, onChooseSession, today, plansHref, studyHref }: AccessStatusProps) {
+export function AccessStatus({ access, onChooseSession, today, plansHref, studyHref, wording = "pro" }: AccessStatusProps) {
+  // The learner area says "Student Plan" (owner, 12 Dec 2026); the /pro page keeps the earlier Pro pass's words.
+  const plan = wording === "plan";
   const info = describeAccess(access, today);
   const state: AccessStateId = info.state;
   const pkg = info.pkg;
@@ -39,8 +44,8 @@ export function AccessStatus({ access, onChooseSession, today, plansHref, studyH
   let notice: string;
   if (!pkg || !lastDay || !info.start) {
     title = "You're using PapaCambridge free";
-    lede = "Past papers, the reader, topical past papers, the MCQ solver and course previews are open to everyone in this prototype. Pro is optional.";
-    notice = "Pro is a one-time payment for an exam-session pass. Nothing starts or charges you unless you choose it.";
+    lede = `Past papers, the reader, topical past papers, the MCQ solver and course previews are open to everyone in this prototype. ${plan ? `A ${STUDENT_PLAN}` : "Pro"} is optional.`;
+    notice = `${plan ? `A ${STUDENT_PLAN}` : "Pro"} is a one-time payment for an exam-session pass. Nothing starts or charges you unless you choose it.`;
   } else if (state === "expired") {
     title = `Your ${pkg.name} pass ended on ${formatDay(lastDay)}`;
     lede = `You're back on Free. It ran from ${formatDay(info.start)} to ${formatDay(lastDay)}, that day included.`;
@@ -51,7 +56,7 @@ export function AccessStatus({ access, onChooseSession, today, plansHref, studyH
     lede = info.daysLeft === 1 ? "Today is the last day of access." : `${plural(info.daysLeft, "day")} left, that day included.`;
     notice = `It doesn't renew automatically. After ${formatDay(lastDay)} you're back on Free unless you choose another session.`;
   } else {
-    title = `Pro is active until ${formatDay(lastDay)}`;
+    title = `${plan ? `Your ${STUDENT_PLAN}` : "Pro"} is active until ${formatDay(lastDay)}`;
     lede = `${pkg.name} pass, bought ${formatDay(info.start)}.`;
     notice = `It doesn't renew automatically and ends on ${formatDay(lastDay)}, that day included, whenever it was bought.`;
   }

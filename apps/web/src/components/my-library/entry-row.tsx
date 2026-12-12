@@ -60,7 +60,7 @@ export function AccessTag({ entry }: { entry: LibraryEntry }) {
  * One saved item or history entry: a row whose title opens the item (the whole row is the link, so
  * there is one Tab stop), with the action named for screen readers ("Resume", "Review results"),
  * the subject and topic it came from, its access, progress or result, and optional practice,
- * Explore Pro and Remove controls above the row link.
+ * plan link and Remove controls above the row link.
  */
 export function EntryRow({
   entry,

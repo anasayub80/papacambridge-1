@@ -535,12 +535,12 @@ describe("topic workspace", () => {
     expect(within(pager).getByRole("link", { name: /Previous topic\s*Coordinate geometry/ })).toHaveAttribute("href", `${TOPIC_BASE}/coordinate-geometry?view=video`);
     expect(within(pager).getByRole("link", { name: /Next topic\s*Mensuration/ })).toHaveAttribute("href", `${TOPIC_BASE}/mensuration?view=video`);
 
-    // The video view's resources: this sample topic has no video, labelled Pro, nothing claimed as available.
+    // The video view's resources: this sample topic has no video, labelled with a plan, nothing claimed as available.
     const panel = screen.getByRole("region", { name: /^Videos/ });
     const rows = within(panel).getAllByRole("listitem");
     expect(rows.map((row) => row.querySelector(".ltres__label")?.textContent)).toEqual(["Topic video", "Crash-course lessons"]);
     expect(rows[0]).toHaveTextContent("No topic video for this topic in the prototype yet.");
-    expect(rows[0]).toHaveTextContent("Pro");
+    expect(rows[0]).toHaveTextContent("Student Plan");
     expect(within(rows[0]!).queryByRole("link")).toBeNull();
 
     // The honesty notes live in the footnote now that "Where you are" is gone (1B.11F): the top bar and
@@ -574,13 +574,14 @@ describe("topic workspace", () => {
     expect(row(panel, "MCQ topical practice")).not.toHaveTextContent(/\bPro\b/);
     unmount();
 
-    // A topic with sample questions lists them; a Free student explores Pro instead of answering.
+    // A topic with sample questions lists them; a Free student is shown the plan they need instead of answering.
     const rich = topics.find((topic) => topicLearningSummary("caie/igcse/physics-0625", topic.id).written)!;
     renderPortal(await topicPage({ ...PHYSICS, topic: rich.slug }), `/learn/subjects/caie/igcse/physics-0625/topics/${rich.slug}`);
     const list = await screen.findByRole("region", { name: /^Interactive questions/ });
     // The question list is loaded lazily (only topics with questions pay for it).
     expect(await within(list).findByText(/\d+ questions · \d+ marks/)).toBeInTheDocument();
-    expect(within(list).getByRole("link", { name: "Explore Pro" })).toHaveAttribute("href", expect.stringMatching(/^\/pro\?from=/));
+    expect(within(list).getByRole("link", { name: "See the Pro plan" })).toHaveAttribute("href", "/pricing#plan-pro");
+    expect(list).toHaveTextContent("part of the Pro and Premium plans");
     expect(within(list).queryByRole("link", { name: /^Practise/ })).toBeNull();
     expect(row(list, "Topical past papers")).not.toHaveTextContent(/\bPro\b|not decided|proposed/);
     expect(row(list, "MCQ topical practice")).not.toHaveTextContent(/\bPro\b|not decided|proposed/);
@@ -669,7 +670,7 @@ describe("learner Pro page", () => {
     await act(async () => {
       renderPortal(<LearnerProPage />, "/learn/pro");
     });
-    expect(await screen.findByRole("heading", { level: 1, name: "PapaCambridge Pro" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Student Plan" })).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(MONEY);
     expect(document.body.textContent).not.toMatch(/\b(1|3|12) months?\b|duration/i);
   });

@@ -192,7 +192,7 @@ describe("learner navigation", () => {
       "Study planner",
       "My progress",
       "My Library",
-      "PapaCambridge Pro",
+      "Student Plan",
       "Settings",
     ]);
     // Phones: at most four destinations and More; the More sheet holds the rest, nothing twice.
@@ -255,8 +255,8 @@ describe("learner navigation", () => {
     const sidebar = screen.getByRole("complementary", { name: "Sidebar" });
     expect(within(sidebar).getByRole("button", { name: "Hide your subjects" })).toHaveAttribute("aria-expanded", "true");
     expect(within(sidebar).getByRole("link", { name: "Physics 0625" })).toHaveAttribute("aria-current", "location");
-    // Pro shows its pass once, as a second line.
-    expect(within(sidebar).getByRole("link", { name: /PapaCambridge Pro/ }).textContent).toMatch(/Free account|Sample pass/);
+    // The Student Plan item shows its pass once, as a second line.
+    expect(within(sidebar).getByRole("link", { name: /^Student Plan/ }).textContent).toMatch(/Free account|Sample pass/);
     // Phones: More opens a sheet with the study context and the rest of the destinations.
     fireEvent.click(screen.getByRole("button", { name: "More" }));
     const sheet = await screen.findByRole("dialog", { name: "More" });
@@ -344,22 +344,25 @@ describe("learner navigation", () => {
 
 describe("free and Pro presentation", () => {
   it("labels Pro tools by access state, keeps purchases separate and never auto-renews", () => {
-    expect(toolBadges("solving-videos", "free").map((b) => b.label)).toEqual(["Pro"]);
-    expect(toolBadges("solving-videos", "active").map((b) => b.label)).toContain("Included with Pro");
-    expect(toolBadges("solving-videos", "expiring").map((b) => b.label)).toContain("Included with Pro");
-    expect(toolBadges("solving-videos", "expired").map((b) => b.label)).toContain("Pro");
+    // Solved past-paper videos need the Premium plan; topical questions the Pro plan; the assistant any plan (PRODUCT §2).
+    expect(toolBadges("solving-videos", "free").map((b) => b.label)).toEqual(["Premium plan"]);
+    expect(toolBadges("solving-videos", "active").map((b) => b.label)).toContain("Included with Premium");
+    expect(toolBadges("solving-videos", "expiring").map((b) => b.label)).toContain("Included with Premium");
+    expect(toolBadges("solving-videos", "expired").map((b) => b.label)).toContain("Premium plan");
+    expect(toolBadges("topic-questions", "free").map((b) => b.label)).toEqual(["Pro plan"]);
+    expect(toolBadges("study-assistant", "free").map((b) => b.label)).toEqual(["Student Plan"]);
     expect(toolBadges("past-papers", "free").map((b) => b.label)).toEqual(["Free"]);
     expect(toolBadges("mcq-solver", "active").map((b) => b.label)).toEqual(["Free"]);
-    expect(toolBadges("mock-exams", "free").map((b) => b.label)).toContain("Free or Pro not decided");
+    expect(toolBadges("mock-exams", "free").map((b) => b.label)).toContain("Free or plan not decided");
     expect(toolBadges("study-packs", "active").map((b) => b.label)).toContain("Sold separately");
     // Students see only labels that change what they can open (owner, 10 Dec 2026): no "Free",
-    // no "proposed", no "not decided"; Pro and planned labels stay.
+    // no "proposed", no "not decided"; plan and planned labels stay.
     const shown = (id: Parameters<typeof toolBadges>[0], state: Parameters<typeof toolBadges>[1]) => studentBadges(toolBadges(id, state)).map((b) => b.label);
     expect(shown("past-papers", "free")).toEqual([]);
     expect(shown("flashcards", "free")).toEqual([]);
     expect(shown("mock-exams", "active")).toEqual([]);
-    expect(shown("solving-videos", "free")).toEqual(["Pro"]);
-    expect(shown("solving-videos", "active")).toEqual(["Included with Pro"]);
+    expect(shown("solving-videos", "free")).toEqual(["Premium plan"]);
+    expect(shown("solving-videos", "active")).toEqual(["Included with Premium"]);
     expect(shown("study-packs", "free")).toEqual(["Sold separately"]);
     for (const [id] of Object.entries(FEATURE_RULES)) {
       for (const state of ["free", "active", "expiring", "expired"] as const) {
@@ -553,24 +556,24 @@ describe("learner Home", () => {
     const active = renderPortal(<HomeDashboard />);
     await screen.findByRole("heading", { level: 1, name: "Welcome back, Sample" });
     expect(document.querySelector(".lnotice")).toBeNull();
-    const pro = within(screen.getByRole("complementary", { name: "Sidebar" })).getByRole("link", { name: /PapaCambridge Pro/ });
+    const pro = within(screen.getByRole("complementary", { name: "Sidebar" })).getByRole("link", { name: /^Student Plan/ });
     expect(pro).toHaveAttribute("href", "/learn/pro");
-    expect(pro).toHaveAccessibleName(/^PapaCambridge Pro, Sample pass · until/);
+    expect(pro).toHaveAccessibleName(/^Student Plan, Sample pass · until/);
     active.unmount();
 
     setFixtures({ access: "expiring" });
     const expiring = renderPortal(<HomeDashboard />);
-    const ending = (await screen.findByText("Your November 2026 session pass ends on 14 December 2026")).closest(".lnotice")!;
+    const ending = (await screen.findByText("Your Student Plan (November 2026 session) ends on 14 December 2026")).closest(".lnotice")!;
     expect(ending.textContent).toMatch(/7 days left, that day included\)\. It won.t renew automatically/);
-    expect(within(ending as HTMLElement).getByRole("link", { name: "See other sessions" })).toHaveAttribute("href", "/learn/pro");
+    expect(within(ending as HTMLElement).getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing");
     expiring.unmount();
 
     setFixtures({ access: "expired" });
     renderPortal(<HomeDashboard />);
-    const notice = (await screen.findByText("Your June 2026 session pass ended on 30 June 2026.")).closest(".lnotice")!;
+    const notice = (await screen.findByText("Your Student Plan (June 2026 session) ended on 30 June 2026.")).closest(".lnotice")!;
     expect(notice.textContent).toMatch(/You.re on Free again and nothing was charged/);
     expect(notice.textContent).toMatch(/Your subjects, study history, free resources and purchases are all still here/);
-    expect(within(notice as HTMLElement).getByRole("link", { name: "Choose your exam session" })).toHaveAttribute("href", "/learn/pro");
+    expect(within(notice as HTMLElement).getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing");
     expect(document.body.textContent).not.toMatch(MONEY);
   });
 
@@ -617,11 +620,13 @@ describe("learner Home", () => {
   it("explains on the Pro page that Pro is an exam-session pass and excludes separately sold products", async () => {
     signIn();
     renderPortal(<LearnerProPage />, "/learn/pro");
-    expect(await screen.findByRole("heading", { level: 1, name: "PapaCambridge Pro" })).toBeInTheDocument();
-    expect(document.body.textContent).toMatch(/A one-time pass for your exam session\. It lasts until that session's date and never renews/);
-    expect(document.body.textContent).toMatch(/doesn.t give you separately sold packs or courses/);
-    expect(document.body.textContent).toMatch(/Pro doesn.t include study packs, including topical study packs/);
-    const covers = screen.getByRole("region", { name: "What Pro includes" });
+    expect(await screen.findByRole("heading", { level: 1, name: "Student Plan" })).toBeInTheDocument();
+    expect(document.body.textContent).toMatch(/A one-time payment with a last day of access; it never renews/);
+    expect(document.body.textContent).toMatch(/how that becomes Basic, Pro or Premium is not decided/);
+    expect(document.body.textContent).toMatch(/The sample pass doesn.t include study packs, including topical study packs/);
+    expect(document.body.textContent).toMatch(/Whether a Student Plan includes any separately sold pack or course is not decided/);
+    expect(screen.getByRole("link", { name: "Compare the Student Plans" })).toHaveAttribute("href", "/pricing#compare");
+    const covers = screen.getByRole("region", { name: "What the sample pass includes" });
     for (const title of ["Past-paper solving videos", "Notes and crash courses", "AI study tools", "Topical past-paper questions"]) {
       expect(covers).toHaveTextContent(title);
     }

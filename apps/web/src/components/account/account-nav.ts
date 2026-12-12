@@ -1,3 +1,4 @@
+import { STUDENT_PLAN } from "@/data/pricing";
 import { routes } from "@/lib/routes";
 
 /*
@@ -46,7 +47,7 @@ export const ACCOUNT_GROUPS: readonly AccountGroup[] = [
     title: "Purchases",
     items: [
       { id: "orders", label: "Orders and receipts", sub: "Sample order history", href: routes.learnOrders() },
-      { id: "pro", label: "PapaCambridge Pro", sub: "Your exam-session pass", href: routes.learnPro() },
+      { id: "pro", label: STUDENT_PLAN, sub: "Your plan and its last day", href: routes.learnPro() },
     ],
   },
   {

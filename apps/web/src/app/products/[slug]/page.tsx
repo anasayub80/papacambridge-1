@@ -1,16 +1,22 @@
-import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
-import { AddToCart } from "@/components/products/add-to-cart";
+import { Breadcrumbs, PrototypeNote } from "@/components/discovery/page-intro";
+import { BuyBox } from "@/components/store/buy-box";
+import { ProductGallery } from "@/components/store/product-gallery";
+import { PurchaseProvider } from "@/components/store/purchase";
+import { PairingSection, RelatedSection } from "@/components/store/recommendations";
+import { StickyBuyBar } from "@/components/store/sticky-buy-bar";
 import { getBoardTerms } from "@/data/curriculum";
 import { hasPastPapers } from "@/data/past-papers";
-import { proHref } from "@/lib/pro-links";
-import { getProduct, getProductType, relatedProducts } from "@/data/products";
+import { PLANS_COMPARE_HREF } from "@/data/pricing";
+import { getProduct, getProductType, getStoreProducts, toStoreProduct } from "@/data/products";
+import { recommendationPool } from "@/lib/commerce/recommend";
+import { subjectLabelOf } from "@/lib/commerce/store-product";
 import { routes } from "@/lib/routes";
-import { subjectLabel } from "@/lib/subject-page";
-import { Check, ChevronRight } from "lucide-react";
+import { Check, ChevronDown, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import "../store.css";
 
 type Props = PageProps<"/products/[slug]">;
 
@@ -25,148 +31,115 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * Product page: what the pack is, a sample preview, the facts that are still open (price, format,
- * delivery, Pro) shown as such, sample options and add-to-cart, then other packs for the subject.
+ * The product page (storefront redesign, 12 Dec 2026): gallery and purchase column first, then
+ * "Complete your revision", the product information as expandable sections, and related products.
+ * The recommendation pool is worked out here, so the page's client parts never load the catalog.
  */
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const product = getProduct(slug);
-  if (!product) notFound();
+  const found = getProduct(slug);
+  if (!found) notFound();
 
-  const type = getProductType(product.type);
-  const terms = getBoardTerms(product.board);
-  const { subject, qualification } = product;
-  const related = relatedProducts(product);
-  const facts: ReadonlyArray<{ label: string; value: ReactNode }> = [
-    { label: "Price", value: "Not set" },
-    { label: "Format", value: "To be confirmed" },
-    { label: "Delivery", value: "Not decided" },
-    {
-      label: "With Pro",
-      // Owner direction: study packs (topical packs included) are sold separately, not part of Pro.
-      // Links to the comparison, which says the same; Back returns to this pack.
-      value: (
-        <Link href={proHref(routes.product(product.slug), "compare")} aria-label="Not included: see how Free and Pro compare">
-          Not included
-        </Link>
-      ),
-    },
-  ];
+  const product = toStoreProduct(found);
+  const type = getProductType(found.type);
+  const terms = getBoardTerms(found.board);
+  const { subject, qualification } = found;
+  const pool = recommendationPool(product, getStoreProducts());
+  const label = subjectLabelOf(product);
+  const optionsNoun = product.optionsLabel.toLowerCase();
 
   return (
-    <PageContainer>
-      <PageIntro
-        crumbs={[
+    <div className="wrap pg spdp-pg">
+      <Breadcrumbs
+        items={[
           { label: "Home", href: "/" },
           { label: "Study packs", href: routes.products() },
-          { label: type.title, href: routes.products({ type: product.type }) },
+          { label: type.title, href: routes.products({ type: found.type }) },
           { label: product.title },
         ]}
-        title={product.title}
-      >
-        <p className="ph__meta">
-          <span className="tag tag--navy">{type.title}</span>
-          <span className="tag tag--amber">Sample product</span>
-          <Link className="pdp__subject" href={routes.subject(product.board, qualification.slug, subject.slug)}>
-            {product.boardCode} {qualification.name} · {subjectLabel(subject)}
-          </Link>
-        </p>
-      </PageIntro>
-
-      <div className="pdp">
-        <figure className="pdp__media">
-          <div className="pdp__cover" aria-hidden="true">
-            <span className="pdp__cover-top">
-              <span>
-                {product.boardCode} {qualification.name}
-              </span>
-              <span className="tag tag--amber">Sample</span>
-            </span>
-            {subject.code ? <span className="pdp__cover-code pc-tabular">{subject.code}</span> : null}
-            <span className="pdp__cover-subject">{subject.name}</span>
-            <span className="pdp__cover-type">{type.title}</span>
-          </div>
-          <figcaption className="sample-note">
-            Sample cover. Preview pages are not available in this prototype.
-          </figcaption>
-        </figure>
-
-        <div className="pdp__info">
-          <p className="pdp__lede">{type.description}</p>
-          <dl className="facts pdp__facts">
-            {facts.map((fact) => (
-              <div key={fact.label}>
-                <dt>{fact.label}</dt>
-                <dd>{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
-          <AddToCart
-            slug={product.slug}
-            title={product.title}
-            board={product.board}
-            boardCode={product.boardCode}
-            category={type.title}
-            context={`${qualification.name} · ${subjectLabel(subject)}`}
-            {...(subject.code ? { code: subject.code } : {})}
-            subject={subject.name}
-            options={product.paperOptions}
-            optionsLabel={`${product.componentTerm ?? "Paper"}s`}
+      />
+      <PurchaseProvider product={product}>
+        <div className="spdp">
+          <ProductGallery product={product} />
+          <BuyBox
+            description={type.description}
+            subjectHref={routes.subject(found.board, qualification.slug, subject.slug)}
+            categoryHref={routes.products({ type: found.type })}
+            plansHref={PLANS_COMPARE_HREF}
           />
         </div>
-      </div>
 
-      <section className="pg__block" aria-labelledby="inside-heading">
-        <h2 id="inside-heading" className="pg-h2">
-          What&rsquo;s inside
-        </h2>
-        <ul className="checks">
-          {product.contents.map((line) => (
-            <li key={line}>
-              <Check width={20} height={20} strokeWidth={2.4} aria-hidden="true" />
-              <span>{line}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="sample-note pdp__inside-note">
-          Sample description. The real contents depend on the {terms.syllabusTerm.toLowerCase()}, the papers and the
-          rights PapaCambridge holds.
-        </p>
-        {hasPastPapers(subject) ? (
-          <p className="ph__meta">
-            <Link className="link-arrow" href={routes.pastPapers(product.board, qualification.slug, subject.slug)}>
-              Free past papers for {subjectLabel(subject)}
-              <ChevronRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
-            </Link>
-          </p>
-        ) : null}
-      </section>
+        <PairingSection pool={pool} />
 
-      {related.length > 0 ? (
-        <section className="pg__block" aria-labelledby="related-heading">
-          <h2 id="related-heading" className="pg-h2">
-            Other packs for {subjectLabel(subject)}
+        <section className="sinfo" aria-labelledby="info-heading">
+          <h2 id="info-heading" className="sinfo__title">
+            Product information
           </h2>
-          <ul className="cards cards--3">
-            {related.map((other) => (
-              <li key={other.slug}>
-                <Link href={routes.product(other.slug)} className="card-link card-link--compact">
-                  <span className="min-w-0 flex-1">
-                    <span className="card-link__title block">{getProductType(other.type).title}</span>
-                    <span className="card-link__sub">Price not set</span>
-                  </span>
-                  <ChevronRight className="card-link__go shrink-0" width={20} height={20} strokeWidth={2} aria-hidden="true" />
+          <InfoSection title="Overview" open>
+            <p>{type.description}</p>
+            <p className="sample-note">
+              Sample description. The real contents depend on the {terms.syllabusTerm.toLowerCase()}, the papers and the rights
+              PapaCambridge holds.
+            </p>
+          </InfoSection>
+          <InfoSection title="What’s included">
+            <ul className="checks">
+              {found.contents.map((line) => (
+                <li key={line}>
+                  <Check width={20} height={20} strokeWidth={2.4} aria-hidden="true" />
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+            {product.options.length > 0 ? (
+              <p>
+                Choose any of these {optionsNoun}: {product.options.map((option) => option.label).join(", ")}. How packs are split
+                (by paper, year or variant) and how that affects the price are not decided.
+              </p>
+            ) : null}
+            {hasPastPapers(subject) ? (
+              <p>
+                <Link className="link-arrow" href={routes.pastPapers(found.board, qualification.slug, subject.slug)}>
+                  Free past papers for {label}
+                  <ChevronRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
                 </Link>
-              </li>
-            ))}
-          </ul>
+              </p>
+            ) : null}
+          </InfoSection>
+          <InfoSection title="Access and delivery">
+            <p>
+              Not decided yet: the price and currency, the file format, how and when the pack is delivered, preview pages and
+              refunds. This page shows only what is known.
+            </p>
+            <p>
+              Study packs are sold separately and are not part of the Student Plans (
+              <Link href={PLANS_COMPARE_HREF}>compare the plans</Link>). A pack you buy stays in My Library.
+            </p>
+            <p>Demo checkout only: the cart and demo checkout show sample amounts in a test currency, and nothing is charged.</p>
+          </InfoSection>
         </section>
-      ) : null}
+
+        <RelatedSection pool={pool} />
+        <StickyBuyBar />
+      </PurchaseProvider>
 
       <PrototypeNote>
-        Prototype: this pack is sample data. Prices, currency, formats, delivery, refunds and whether Pro includes
-        packs are not decided. The cart and demo checkout show sample amounts only.
+        Prototype: this pack, its cover and its options are sample data. Prices, currency, formats, delivery and refunds are not
+        decided. Recommendations follow the pack&rsquo;s syllabus and category only.
       </PrototypeNote>
-    </PageContainer>
+    </div>
+  );
+}
+
+/** One expandable section (native details, so it works without JavaScript and with the keyboard). */
+function InfoSection({ title, open = false, children }: { title: string; open?: boolean; children: ReactNode }) {
+  return (
+    <details className="sinfo__item" open={open}>
+      <summary className="sinfo__sum">
+        <h3>{title}</h3>
+        <ChevronDown width={20} height={20} strokeWidth={2} aria-hidden="true" />
+      </summary>
+      <div className="sinfo__body">{children}</div>
+    </details>
   );
 }

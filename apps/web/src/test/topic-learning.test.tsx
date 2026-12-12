@@ -319,10 +319,11 @@ describe("study routes and storage", () => {
 describe("topical practice screen", () => {
   beforeEach(() => window.sessionStorage.setItem(DEMO_ACCOUNT_KEY, JSON.stringify(SAMPLE_STUDENT)));
 
-  it("shows Pro instead of the questions to a Free student", async () => {
+  it("shows the Pro plan instead of the questions to a Free student", async () => {
     renderStudy(await practicePage("thermal-physics"), `${THERMAL}/practice`);
     expect(await screen.findByRole("heading", { name: "Topical past-paper questions" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Explore Pro" })).toHaveAttribute("href", expect.stringMatching(/^\/pro\?from=/));
+    expect(screen.getByRole("link", { name: "See the Pro plan" })).toHaveAttribute("href", "/pricing#plan-pro");
+    expect(screen.getByText("Pro plan")).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).toBeNull();
   });
 

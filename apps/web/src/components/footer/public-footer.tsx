@@ -3,6 +3,7 @@
 import { useBoard, useBoardHomeHref } from "@/context/board-provider";
 import { useTheme } from "@/context/theme-provider";
 import { EXAM_BOARDS } from "@/data/boards";
+import { PRICING_PATH, STUDENT_PLANS } from "@/data/pricing";
 import { routes } from "@/lib/routes";
 import { BrandMark, ThemeSwitch } from "@papacambridge/ui";
 import Link from "next/link";
@@ -45,12 +46,12 @@ export function PublicFooter() {
       ],
     },
     {
-      h: "Courses & Pro",
+      h: "Courses & Plans",
       items: [
         { label: "Past-paper solving", href: routes.courses({ category: "past-paper-solving" }) },
         { label: "Crash courses", href: routes.courses({ category: "crash-courses" }) },
         { label: "All courses", href: routes.courses() },
-        { label: "PapaCambridge Pro", href: routes.pro() },
+        { label: STUDENT_PLANS, href: PRICING_PATH },
       ],
     },
     {
@@ -102,7 +103,7 @@ export function PublicFooter() {
           </p>
           <p>
             Exam boards, qualifications, subjects, codes, papers, packs and courses shown on this preview are sample data
-            for design review. Prices, coverage and what PapaCambridge Pro includes are not decided yet.
+            for design review. Study pack and course prices, which subjects the Student Plans cover, and checkout are not decided yet.
           </p>
         </div>
 

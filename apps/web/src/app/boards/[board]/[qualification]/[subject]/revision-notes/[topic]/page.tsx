@@ -1,3 +1,4 @@
+import { planTag } from "@/data/learner-access";
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
 import { NoteArticle, NoteProvenance, noteMinutes, sectionAnchor, SUMMARY_ID } from "@/components/learning/notes/note-article";
 import { TopicPager } from "@/components/library/topic-list";
@@ -85,7 +86,7 @@ export default async function RevisionNotePage({ params }: Props) {
     const study = [
       {
         label: "Topical questions with mark schemes",
-        sub: "Pro · answer, then mark yourself against the scheme",
+        sub: `${planTag("topic-questions")} · answer, then mark yourself against the scheme`,
         href: routes.learnTopic(board.slug, qualification.slug, subject.slug, topic.slug, { view: "questions" }),
         Icon: ListChecks,
       },

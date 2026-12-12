@@ -6,6 +6,7 @@ import { isBoardSlug, type BoardSlug } from "@/data/boards";
 import { courseBoards, filterCourses, getCourseSummaries, subjectKey, type CourseFilters } from "@/data/course-list";
 import {
   COURSE_CATEGORIES,
+  getCourseCategory,
   isCourseCategory,
   type CourseCategoryId,
   type CourseSummary,
@@ -131,6 +132,9 @@ export function CourseCatalog() {
     for (const course of base) counts.set(course.category, (counts.get(course.category) ?? 0) + 1);
     return counts;
   }, [courses, filters]);
+  // A chosen category that has no course at all, whatever the other filters say.
+  const emptyCategory =
+    filters.category && !courses.some((course) => course.category === filters.category) ? getCourseCategory(filters.category) : null;
   const groups = COURSE_CATEGORIES.map((category) => ({
     category,
     courses: matching.filter((course) => course.category === category.id),
@@ -271,21 +275,34 @@ export function CourseCatalog() {
           onRetry={() => setPreviewState("ready")}
         />
       ) : matching.length === 0 ? (
-        <EmptyState
-          title={
-            filters.board && !boards.some((b) => b.value === filters.board)
-              ? "No sample courses for this board"
-              : filters.q
-                ? `No courses match “${filters.q.trim()}”`
-                : "No courses match these filters"
-          }
-          description="Which courses PapaCambridge offers is not decided. Clear the filters to see every sample course."
-          action={
-            <button type="button" onClick={clearAll} className="btn btn--outline btn--sm">
-              Clear filters
-            </button>
-          }
-        />
+        emptyCategory ? (
+          // A category from the Courses menu with no course in it yet (owner, 12 Dec 2026).
+          <EmptyState
+            title={`No ${emptyCategory.title} yet`}
+            description="No course of this kind exists yet. Which courses PapaCambridge offers is not decided."
+            action={
+              <button type="button" onClick={clearAll} className="btn btn--outline btn--sm">
+                See all courses
+              </button>
+            }
+          />
+        ) : (
+          <EmptyState
+            title={
+              filters.board && !boards.some((b) => b.value === filters.board)
+                ? "No sample courses for this board"
+                : filters.q
+                  ? `No courses match “${filters.q.trim()}”`
+                  : "No courses match these filters"
+            }
+            description="Which courses PapaCambridge offers is not decided. Clear the filters to see every sample course."
+            action={
+              <button type="button" onClick={clearAll} className="btn btn--outline btn--sm">
+                Clear filters
+              </button>
+            }
+          />
+        )
       ) : (
         groups.map(({ category, courses: list }) => (
           <section key={category.id} className="ccat__group" aria-labelledby={`cat-${category.id}`}>

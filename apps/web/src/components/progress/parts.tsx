@@ -1,5 +1,6 @@
 "use client";
 
+import { planIncludedTag } from "@/data/learner-access";
 import { resolveSubject, subjectLabel } from "@/data/learner";
 import { CATEGORY_LABELS, MIN_QUESTIONS, percent, type Category, type Marks, type Snapshot } from "@/lib/progress/aggregate";
 import type { MarkingSource } from "@/lib/progress/evidence";
@@ -141,7 +142,9 @@ export function ResourceLinks({ links, max = 3, label }: { links: readonly Topic
       {links.slice(0, max).map((link) => (
         <li key={link.kind}>
           <Link href={link.href}>{link.label}</Link>
-          {link.tier === "pro" ? <span className="prg-links__tag">Included with Pro</span> : null}
+          {link.tier === "pro" ? (
+            <span className="prg-links__tag">{planIncludedTag(link.kind === "questions" ? "topic-questions" : "revision-videos")}</span>
+          ) : null}
         </li>
       ))}
     </ul>

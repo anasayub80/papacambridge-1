@@ -2,6 +2,7 @@
 
 import { CartLine } from "@/components/cart/cart-line";
 import { OrderTotals } from "@/components/cart/order-totals";
+import { CartSuggestions } from "@/components/store/cart-suggestions";
 import { needsReselection } from "@/lib/cart-lines";
 import { useCart } from "@/context/cart-provider";
 import { CART_RULES } from "@/data/commerce";
@@ -14,7 +15,8 @@ import Link from "next/link";
 /**
  * The cart drawer: opens when something is added (or from the header). It says whether the item
  * was added or was already in the cart (updated, never a second copy), lists the lines with their
- * sample amounts, and leads to the cart page and the demo checkout.
+ * sample amounts, and leads to the cart page and the demo checkout. Below those, it suggests up to two
+ * packs for the same syllabus (never added for you), so checkout stays in front.
  */
 export function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, lastChange } = useCart();
@@ -94,6 +96,7 @@ export function CartDrawer() {
             <p className="sample-note">Sample amounts in a test currency. Demo checkout only: no payment is taken.</p>
           </div>
         ) : null}
+        {items.length > 0 ? <CartSuggestions owned={owned} onNavigate={closeCart} /> : null}
       </div>
     </ModalDialog>
   );

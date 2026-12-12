@@ -94,8 +94,13 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
     expect(within(courses).getByRole("link", { name: "View all courses" })).toHaveAttribute("href", "/courses");
     expect(within(courses).getAllByRole("list")).toHaveLength(1);
     expect(
-      screen.getByRole("heading", { name: /Pro for your exam session\. No automatic renewal/i }),
+      screen.getByRole("heading", { name: /One payment\. No automatic renewal/i }),
     ).toBeInTheDocument();
+    // The plans band reads the plan names from the pricing config and links to the plans page.
+    const plans = document.getElementById("pro")!;
+    expect(within(plans).getByText("Student Plans", { selector: ".eyebrow" })).toBeInTheDocument();
+    for (const name of ["Basic", "Pro", "Premium"]) expect(within(plans).getByText(new RegExp(`^${name}:`))).toBeInTheDocument();
+    expect(within(plans).getByRole("link", { name: /Explore Student Plans/ })).toHaveAttribute("href", "/pricing");
     expect(screen.getByRole("heading", { name: /Start with your exam board/i })).toBeInTheDocument();
 
     // The search and board picker come before any decorative preview in the page order. All five

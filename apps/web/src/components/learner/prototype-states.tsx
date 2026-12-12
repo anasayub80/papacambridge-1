@@ -85,7 +85,7 @@ export function PrototypeStates() {
             </button>
           </div>
           <p className="lproto__note">Development builds only. Changes sample data in this tab; no account changes.</p>
-          <Choice label="Pro access (sample)" values={ACCESS} value={session.accessState} labels={ACCESS_STATE_LABELS} onChange={(access) => set({ access })} />
+          <Choice label="Student Plan (sample)" values={ACCESS} value={session.accessState} labels={ACCESS_STATE_LABELS} onChange={(access) => set({ access })} />
           <Choice label="Student" values={ACTIVITY} value={session.activity} labels={ACTIVITY_LABELS} onChange={(activity) => set({ activity })} />
           <Choice label="Dashboard sections" values={SECTIONS} value={session.sections} labels={SECTION_LABELS} onChange={(sections) => set({ sections })} />
           <Choice label="Progress" values={PROGRESS} value={fixtures.progress ?? "records"} labels={PROGRESS_LABELS} onChange={(progress) => set({ progress: progress === "records" ? undefined : progress })} />

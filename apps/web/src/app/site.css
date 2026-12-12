@@ -68,12 +68,13 @@
 .gh__brand .brand { transition: opacity .2s; }
 .gh__brand:hover .brand { opacity: .85; }
 .gh__nav { flex: 1 1 0; min-width: 0; height: 100%; }
-.gh__nav ul { display: flex; justify-content: center; height: 100%; }
-.gh__link { display: flex; align-items: center; gap: 4px; height: 100%; padding: 0 22px; position: relative; font-size: 20px; line-height: 24px; white-space: nowrap; color: var(--text); cursor: pointer; transition: color .3s ease; }
+/* Only the nav's own list: the open panel sits inside it (after its trigger) and has lists of its own. */
+.gh__nav > ul { display: flex; justify-content: center; height: 100%; }
+.gh__link { display: flex; align-items: center; gap: 4px; height: 100%; padding: 0 14px; position: relative; font-size: 18px; line-height: 24px; white-space: nowrap; color: var(--text); cursor: pointer; transition: color .3s ease; }
 .gh__link:hover { color: var(--accent-text); }
 .gh__link svg { margin-right: -4px; transition: transform .3s ease; }
 .gh__link.is-open svg { transform: rotate(-180deg); }
-.gh__link.is-current::after { content: ""; position: absolute; left: 22px; right: 22px; bottom: 0; height: 2px; background: var(--accent); pointer-events: none; z-index: 1; }
+.gh__link.is-current::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px; background: var(--accent); pointer-events: none; z-index: 1; }
 .gh__link:focus-visible { outline-offset: -6px; border-radius: 10px; }
 /* The actions may shrink (only the board code truncates) so the bar can never widen the page. */
 .gh__actions { display: flex; align-items: center; gap: 12px; flex: 0 1 auto; min-width: 0; }
@@ -81,27 +82,33 @@
 .gh__cta:hover { background: var(--accent-hover); border-color: var(--accent-hover); box-shadow: 0 1px 4px rgba(60, 64, 67, .25); }
 .gh__burger { display: none; width: 40px; height: 40px; border-radius: 50%; place-items: center; color: var(--text); margin-right: -8px; cursor: pointer; }
 .gh__burger:hover { background: var(--gray-100); }
-.gh__menu { position: absolute; left: 0; right: 0; top: 100%; height: 0; visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .18s ease, visibility 0s linear .18s; }
-.gh__menu.is-open { visibility: visible; opacity: 1; transition: opacity .18s ease; }
-.gh__panel { position: absolute; top: 8px; max-width: calc(100vw - 40px); max-height: calc(100vh - var(--header) - 24px); overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px; border: 1px solid var(--line-2); border-radius: 18px; background: var(--card); box-shadow: var(--float-shadow); transform: translateY(-4px); transition: transform .18s ease; }
-.gh__menu.is-open .gh__panel { transform: none; pointer-events: auto; }
-.gh__cols { display: grid; gap: 22px 28px; }
-.gh__panel--boards .gh__cols { grid-template-columns: repeat(4, minmax(132px, 1fr)); }
-.gh__panel--resources .gh__cols { grid-template-columns: repeat(2, minmax(236px, 1fr)); }
-.gh__col { min-width: 0; }
-.gh__col ul { display: grid; gap: 2px; }
-.gh__col-h { display: block; margin-bottom: 6px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--muted); }
-.gh__col-h--link { width: fit-content; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--text); }
-.gh__col-h--link:hover { color: var(--accent-text); }
-.gh__col li a { display: block; margin: 0 -10px; padding: 6px 10px; border-radius: 10px; font-size: 15px; line-height: 20px; color: var(--text-2); transition: background .15s ease, color .15s ease; }
-.gh__col li a:hover { background: var(--gray-100); color: var(--text); }
-.gh__col small { display: block; margin-top: 1px; font-size: 13px; line-height: 18px; color: var(--muted); }
-.gh__more { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--accent-text); }
-.gh__more:hover { text-decoration: underline; text-underline-offset: 3px; }
-.gh__more--foot { display: flex; width: 100%; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-2); }
-.gh__more--foot:hover { color: var(--accent-hover); text-decoration: none; }
+/* Menus: Tickring's full-width drawer (restored 12 Dec 2026), flush under the bar, the page's
+   background and a hairline at the bottom; no card, radius or shadow. It grows from 0 with grid
+   rows and closes the same way; moving from one open menu to another swaps the links at full
+   height (`.is-switching`). Its links start under the trigger (`padding-left` from the header)
+   and use the trigger's side padding (`--gh-pad`), so the text lines up with the trigger's. */
+.gh { --gh-pad: 14px; }
+.gh__menu { position: absolute; left: 0; right: 0; top: 100%; display: grid; grid-template-rows: 0fr; background: var(--bg); transition: grid-template-rows .3s ease; }
+.gh__menu.is-open { grid-template-rows: 1fr; }
+.gh.is-switching .gh__menu { transition: none; }
+.gh__menu::after { content: ""; position: absolute; left: 20px; right: 20px; bottom: 0; height: 1px; background: var(--line-2); opacity: 0; transition: opacity .3s ease; }
+.gh__menu.is-open::after { opacity: 1; }
+.gh.is-switching .gh__menu::after { transition: none; }
+.gh__menu-clip { min-height: 0; overflow: hidden; }
+.gh__menu-list { padding: 48px 20px 48px 0; max-height: calc(100vh - var(--header)); overflow-y: auto; overscroll-behavior: contain; }
+.gh__menu-cols { display: flex; align-items: flex-start; gap: 40px 56px; width: max-content; }
+.gh__menu-col { display: flex; flex-direction: column; gap: 24px; }
+.gh__menu-col a { display: inline-block; padding: 0 var(--gh-pad); font-size: 20px; line-height: 24px; color: var(--text-2); opacity: .8; transition: color .3s ease, opacity .3s ease; }
+.gh__menu-col a:hover { color: var(--text); opacity: 1; }
+.gh__menu-col small { display: block; margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--muted); }
+.gh__menu-group { padding: 0 var(--gh-pad); font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.gh__menu-more a { color: var(--accent-text); opacity: 1; }
+.gh__menu-more a:hover { color: var(--accent-hover); }
+.gh__menu.is-open .gh__menu-col li { animation: menuIn .4s var(--ease) both; animation-delay: calc(var(--i) * 30ms); }
+@keyframes menuIn { from { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) {
-  .gh__menu, .gh__panel { transition: none; }
+  .gh__menu, .gh__menu::after { transition: none; }
+  .gh__menu.is-open .gh__menu-col li { animation: none; }
 }
 .gh__scrim { position: fixed; inset: 0; z-index: 90; }
 
@@ -140,10 +147,13 @@
 .mnav__end { display: flex; align-items: center; gap: 8px; }
 .mnav__end .gh__burger { display: grid; }
 .mnav__body { flex: 1; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); }
-.mnav__body details, .mnav__top { border-bottom: 1px solid var(--line-2); }
-.mnav__body summary, .mnav__top { display: flex; align-items: center; justify-content: space-between; padding: 18px 8px; font-size: 18px; font-weight: 500; cursor: pointer; list-style: none; }
+.mnav__body details { border-bottom: 1px solid var(--line-2); }
+.mnav__body summary { display: flex; align-items: center; justify-content: space-between; padding: 18px 8px; font-size: 18px; font-weight: 500; cursor: pointer; list-style: none; }
 .mnav__body summary::-webkit-details-marker { display: none; }
-.mnav__body summary svg, .mnav__top svg { transition: transform .2s; color: var(--muted); }
+/* Student Plans: a plain link between the menus, styled as a row like Tickring's top links. */
+.mnav__top { display: flex; align-items: center; padding: 18px 8px; border-bottom: 1px solid var(--line-2); font-size: 18px; font-weight: 500; color: var(--text); }
+.mnav__top[aria-current] { color: var(--accent-text); }
+.mnav__body summary svg { transition: transform .2s; color: var(--muted); }
 .mnav__body details[open] summary svg { transform: rotate(180deg); }
 .mnav__group { padding: 2px 8px 10px 20px; }
 .mnav__group:last-child, .mnav__menu > .mnav__more { margin-bottom: 12px; }
@@ -151,8 +161,7 @@
 a.mnav__group-h { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text); }
 .mnav__links a { display: block; padding: 8px 0; color: var(--text-2); }
 .mnav__links a:hover, .mnav__more:hover { color: var(--text); }
-.mnav__menu--boards .mnav__links { display: flex; flex-wrap: wrap; gap: 0 18px; }
-.mnav__menu--boards .mnav__links a { padding: 6px 0; }
+.mnav__links small { display: block; margin-top: 1px; font-size: 13px; line-height: 18px; color: var(--muted); }
 .mnav__more { display: block; width: fit-content; margin: 4px 8px 0 20px; padding: 8px 0; font-weight: 500; color: var(--accent-text); }
 .mnav__group .mnav__more { margin: 0; }
 .mnav__boards { padding: 20px 8px 8px; }
@@ -1014,36 +1023,7 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .tt-row { grid-template-columns: 96px minmax(0, 1fr) auto; }
 .tt-row__time { justify-self: start; }
 /* Pro page and sign-in (Phase 1A.4) */
-/* Products (Phase 1A.4): catalog cards, product page, cart. Prices, formats and delivery are not
-   decided, so they read as "not set" facts; the cart is a sample kept in the tab. */
-.pcat .srch__kinds { margin-top: 4px; }
-.pcat > .cards { margin-top: 8px; }
-.pcat__more { margin-top: 32px; }
-.pcard { gap: 10px; }
-.pcard__title { font-size: 20px; line-height: 28px; }
-.pdp__subject { font-size: 15px; font-weight: 500; color: var(--text-2); text-decoration: underline; text-decoration-color: var(--control-line); text-underline-offset: 4px; }
-.pdp__subject:hover { color: var(--accent-text); text-decoration-color: currentColor; }
-.pdp { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: start; margin-bottom: 56px; }
-.pdp__media { display: grid; gap: 10px; }
-.pdp__cover { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; aspect-ratio: 3 / 2; padding: 32px; border: 1px solid var(--line); border-radius: 20px; background: var(--gray-50); overflow: hidden; }
-.pdp__cover-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: auto; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--muted); }
-.pdp__cover-code { font-size: clamp(48px, 8vw, 96px); line-height: 1; font-weight: 600; letter-spacing: -.03em; color: var(--text); }
-.pdp__cover-subject { font-size: 22px; line-height: 30px; font-weight: 500; color: var(--text); }
-.pdp__cover-type { align-self: flex-start; margin-top: 10px; padding: 4px 12px; border-radius: 100px; background: var(--accent); color: var(--on-accent); font-size: 14px; line-height: 22px; font-weight: 500; }
-.pdp__info { display: grid; gap: 24px; }
-.pdp__lede { font-size: 18px; line-height: 28px; color: var(--text-2); }
-.pdp .pdp__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.pdp .pdp__facts > div { border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
-.pdp .pdp__facts > div:nth-child(2n) { border-right: 0; }
-.pdp .pdp__facts > div:nth-last-child(-n + 2) { border-bottom: 0; }
-.pdp__buy { display: grid; gap: 16px; }
-.pdp__opts { display: grid; gap: 8px; min-width: 0; }
-.pdp__opts legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.pdp__opt-list { display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.pdp__opt { min-height: 44px; }
-.pdp__err { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--danger); }
-.pdp__actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.pdp__inside-note { margin-top: 16px; }
+/* Products: the storefront (catalog, cards, product page, covers) lives in app/products/store.css. */
 /* ---------- Form fields (Phase 1A.7: checkout, account screens, contact) ----------
    Plain solid inputs like the reference's support form: visible label, 48px control, 12px radius,
    a >=3:1 boundary, 16px text (no zoom on phones), the theme focus ring, and errors in words. */
@@ -1224,8 +1204,7 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 @media (max-width: 1060px) {
   .ndoc { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .ndoc__toc { position: static; }
-  .pdp, .cartp { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .pdp__cover { aspect-ratio: auto; min-height: 220px; padding: 24px; }
+  .cartp { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .cartp__sum { position: static; }
   .cartp__quick { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 16px; padding: 12px 12px 12px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--gray-50); }
   .cartp__quick p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 15px; color: var(--text-2); }
@@ -1239,9 +1218,6 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
   .olist__body { padding-left: 56px; }
   .ndoc__h { font-size: 21px; line-height: 28px; }
   .tt-row { grid-template-columns: minmax(0, 1fr); }
-  .pdp .pdp__facts { grid-template-columns: minmax(0, 1fr); }
-  .pdp .pdp__facts > div { border-right: 0; border-bottom: 1px solid var(--line-2); }
-  .pdp .pdp__facts > div:last-child { border-bottom: 0; }
   .cline { grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; }
   .cline .cart-art { grid-column: 1; grid-row: 1 / span 2; width: 88px; padding: 7px 9px; border-radius: 10px; }
   .cline .cart-art__code { font-size: 15px; line-height: 18px; }
@@ -1254,14 +1230,10 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1439px) {
-  .gh__link { padding: 0 16px; font-size: 18px; }
-  .gh__link.is-current::after { left: 16px; right: 16px; }
   .gh__cta { height: 40px; padding: 0 20px; font-size: 16px; }
 }
 @media (max-width: 1240px) {
   .gh__bar { gap: 12px; }
-  .gh__link { padding: 0 12px; font-size: 16px; }
-  .gh__link.is-current::after { left: 12px; right: 12px; }
   .gh__actions { gap: 8px; }
   .brand { --logo-h: 38px; }
   .hide-md { display: none !important; }
@@ -1348,21 +1320,32 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .brand--sm .brand__plate { width: 32px; height: 32px; border-radius: 8px; }
 .brand.brand--sm { --logo-h: 32px; }
 /* The header carries five actions (board pill, search, theme, cart, Sign in), more than the
-   reference, so its five-link nav needs more room: measured with the longest board code, the links
-   overlapped the wordmark and the board pill by up to 37px between 1061 and 1135px, and by up to
-   5px between 1241 and 1250px. So the menu button takes over at 1180px and below (links then clear
-   their neighbours by 23px or more), and the compact link size runs to 1279px. */
-@media (max-width: 1180px) {
+   reference, and the owner's five menus (12 Dec 2026) are longer than the reference's links. Measured
+   with the longest board code ("Edexcel") and a classic 15px scrollbar, the menus need 1360px: links
+   are 18px from 1600px, 16px from 1440px and 15px from 1360px, and at 1359px and below the menu
+   button and sheet take over. Sign in stays in the bar down to 1181px. */
+@media (max-width: 1599px) {
+  .gh { --gh-pad: 12px; }
+  .gh__link { gap: 2px; padding: 0 12px; font-size: 16px; }
+  .gh__link svg { width: 18px; height: 18px; }
+  .gh__link.is-current::after { left: 12px; right: 12px; }
+}
+@media (max-width: 1439px) {
+  .gh { --gh-pad: 10px; }
+  .gh__link { gap: 2px; padding: 0 10px; font-size: 15px; }
+  .gh__menu-col a { font-size: 18px; }
+  .gh__link svg { width: 16px; height: 16px; }
+  .gh__link.is-current::after { left: 10px; right: 10px; }
+}
+@media (max-width: 1359px) {
   .gh__nav { display: none; }
   .gh__burger { display: grid; }
   .gh__actions { margin-left: auto; }
+}
+@media (max-width: 1180px) {
   .gh__desk { display: none !important; }
 }
 @media (min-width: 1181px) { .gh__phone { display: none !important; } }
-@media (min-width: 1241px) and (max-width: 1279px) {
-  .gh__link { padding: 0 12px; font-size: 16px; }
-  .gh__link.is-current::after { left: 12px; right: 12px; }
-}
 /* Phones: the theme switch and cart move into the menu (which shows the cart count); at 374px
    and below the search button does too (the menu opens with a search button at the top).
    The board pill drops its dot and chevron, as the reference's header pill does at 720px, so the
@@ -1590,3 +1573,19 @@ button.cdp__cover:focus-visible { outline: 2px solid var(--focus); outline-offse
   .ccur__access { grid-column: 3; grid-row: 1 / span 2; min-width: 0; }
   .cdp__card-body { padding: 16px 20px 20px; }
 }
+
+/* ---------- Cart drawer: Complete your revision (storefront) ---------- */
+.csugg { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line-2); }
+.csugg__title { font-size: 16px; line-height: 22px; font-weight: 600; color: var(--text); }
+.csugg__sub { margin-top: -6px; font-size: 13px; line-height: 18px; color: var(--muted); }
+.csugg__list { display: grid; gap: 12px; }
+.csugg__row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
+.csugg__row .cart-art { width: 84px; }
+.csugg__main { display: grid; gap: 2px; min-width: 0; }
+.csugg__kind { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted); }
+.csugg__name { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text); }
+.csugg__name a { color: inherit; text-decoration: none; }
+.csugg__name a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.csugg__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 4px; }
+.csugg__price { font-size: 13px; line-height: 18px; color: var(--muted); }
+.csugg__foot .btn[aria-disabled="true"], .csugg__foot .btn[aria-disabled="true"]:hover { cursor: default; background: var(--card); }

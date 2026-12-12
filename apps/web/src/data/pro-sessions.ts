@@ -293,7 +293,7 @@ export function samplePassesFor(state: AccessStateId): readonly SessionPass[] {
 
 export const ACCESS_STATE_LABELS: Readonly<Record<AccessStateId, string>> = {
   free: "Free",
-  active: "Active Pro",
+  active: "Active",
   expiring: "Ending soon",
   expired: "Expired",
 };

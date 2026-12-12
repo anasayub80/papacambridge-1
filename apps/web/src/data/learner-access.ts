@@ -1,3 +1,4 @@
+import { PRICING_TIERS, STUDENT_PLAN, STUDENT_PLANS, planHref, plansLabel, tiersIncluding, type PricingFeatureId } from "./pricing";
 import type { AccessStateId } from "./pro-sessions";
 import type { ProBenefitId } from "./pro-benefit-ids";
 
@@ -47,6 +48,11 @@ export interface ToolRule {
   readonly built: true | { readonly phase: string };
   /** A qualifier shown with the rule, e.g. "Which crash courses Pro includes is not decided". */
   readonly note?: string;
+  /**
+   * For a "pro" tool: the plans-page feature that covers it (owner, 12 Dec 2026, PRODUCT §2 "Plans"),
+   * so its labels name the plans that include it. Left out where the owner's list doesn't say.
+   */
+  readonly plan?: PricingFeatureId;
 }
 
 export const FEATURE_RULES: Readonly<Record<FeatureKey, ToolRule>> = {
@@ -57,8 +63,9 @@ export const FEATURE_RULES: Readonly<Record<FeatureKey, ToolRule>> = {
     note: "Today's sample notes stay open. Which written notes are Pro is not decided",
   },
   flashcards: { tier: "free", basis: "proposed", built: true, note: "Sample decks for two topics each of Physics 0625 and Biology 0610" },
+  // Topic videos are not on the owner's plan list, so no plan is named for them.
   "revision-videos": { tier: "pro", basis: "owner", built: true, note: "Sample videos for a few topics; beside the notes in the topic workspace" },
-  "crash-courses": { tier: "pro", basis: "owner", built: true, note: "Which crash courses Pro includes is not decided" },
+  "crash-courses": { tier: "pro", basis: "owner", built: true, note: "Which crash courses Pro includes is not decided", plan: "crash-course" },
   "past-papers": { tier: "free", basis: "owner", built: true },
   "mcq-solver": { tier: "free", basis: "owner", built: true, note: "Full multiple-choice papers, for guests too" },
   "topic-questions": {
@@ -66,14 +73,21 @@ export const FEATURE_RULES: Readonly<Record<FeatureKey, ToolRule>> = {
     basis: "owner",
     built: true,
     note: "Interactive questions by topic. Topical past papers and the MCQ solver stay free",
+    plan: "topical-papers",
   },
   "mock-exams": { tier: "undecided", basis: "undecided", built: true, note: "Synthetic sample mocks for Physics 0625 and Biology 0610" },
-  "solving-videos": { tier: "pro", basis: "owner", built: true, note: "Sample videos for a few papers; in the reader's solution panel" },
+  "solving-videos": {
+    tier: "pro",
+    basis: "owner",
+    built: true,
+    note: "Sample videos for a few papers; in the reader's solution panel",
+    plan: "yearly-papers",
+  },
   strengths: { tier: "undecided", basis: "undecided", built: true, note: "Topic categories from your marked answers" },
   mistakes: { tier: "free", basis: "proposed", built: true },
   "custom-tests": { tier: "undecided", basis: "undecided", built: true, note: "Built from each subject's sample questions" },
   progress: { tier: "free", basis: "proposed", built: true },
-  "study-assistant": { tier: "pro", basis: "owner", built: true, note: "Prototype with sample replies; no AI yet" },
+  "study-assistant": { tier: "pro", basis: "owner", built: true, note: "Prototype with sample replies; no AI yet", plan: "assistant-more" },
   "study-planner": { tier: "undecided", basis: "undecided", built: true, note: "A weekly plan from your subjects, exam dates and free time" },
   reader: { tier: "free", basis: "owner", built: true },
   annotations: { tier: "free", basis: "owner", built: true, note: "Kept in this tab; saving to an account is not decided" },
@@ -159,18 +173,82 @@ export function runningPass(access: AccessStateId): boolean {
   return access === "active" || access === "expiring";
 }
 
+/* ---------- Student Plan wording (owner, 12 Dec 2026) ---------- */
+
 /**
- * The labels a feature shows. A Pro feature says "Included with Pro" while a sample pass runs and
- * "Pro" otherwise; it is never hidden. Planned features say so first, whatever the tier.
+ * The lowest plan that includes a tool, or null when every plan does or the owner's list doesn't
+ * say. The sample pass records no plan, so locks name the plan the tool needs, never the student's.
+ */
+export function requiredPlan(id: FeatureKey | null): (typeof PRICING_TIERS)[number] | null {
+  const plan = id ? FEATURE_RULES[id].plan : undefined;
+  if (!plan) return null;
+  const tiers = tiersIncluding(plan);
+  return tiers.length === PRICING_TIERS.length ? null : (tiers[0] ?? null);
+}
+
+/** Whether the owner's plan list says which plans include a tool. */
+export function planDecided(id: FeatureKey): boolean {
+  return FEATURE_RULES[id].plan !== undefined;
+}
+
+/** The tag on a locked tool: "Premium plan", "Pro plan", or "Student Plan" when every plan has it (or it isn't decided). */
+export function planTag(id: FeatureKey | null): string {
+  const plan = requiredPlan(id);
+  return plan ? `${plan.name} plan` : STUDENT_PLAN;
+}
+
+/** The tag while a sample plan runs: "Included with Premium", or "Included with your plan". */
+export function planIncludedTag(id: FeatureKey | null): string {
+  const plan = requiredPlan(id);
+  return plan ? `Included with ${plan.name}` : "Included with your plan";
+}
+
+/** What a locked task needs: "Needs the Pro plan", or "Needs a Student Plan" when every plan has it. */
+export function planNeedLabel(id: FeatureKey | null): string {
+  const plan = requiredPlan(id);
+  return plan ? `Needs the ${plan.name} plan` : `Needs a ${STUDENT_PLAN}`;
+}
+
+/** The tag after the sample plan ended. */
+export const PLAN_ENDED_TAG = "Plan ended";
+
+/** Which plans include a tool, for the middle of a sentence: "the Pro and Premium plans", "every Student Plan", "a Student Plan". */
+export function planPhrase(id: FeatureKey | null): string {
+  const plan = id ? FEATURE_RULES[id].plan : undefined;
+  if (!plan) return `a ${STUDENT_PLAN}`;
+  const label = plansLabel(plan);
+  return label.startsWith("Every") ? `every ${STUDENT_PLAN}` : `the ${label}`;
+}
+
+/** The way on from a lock: the plan's card on the plans page ("See the Pro plan"), or the plans page. */
+export function planCta(id: FeatureKey | null): { label: string; href: string } {
+  const plan = requiredPlan(id);
+  return plan ? { label: `See the ${plan.name} plan`, href: planHref(plan.id) } : { label: `See ${STUDENT_PLANS}`, href: planHref() };
+}
+
+/**
+ * What a lock says about plans, as a sentence: "It's included in the Pro and Premium plans.",
+ * "It's included in every Student Plan." or, where the owner's list doesn't say, that it isn't decided.
+ */
+export function planSentence(id: FeatureKey): string {
+  const plan = FEATURE_RULES[id].plan;
+  if (!plan) return `Which ${STUDENT_PLAN} includes it is not decided yet.`;
+  return `It's included in ${planPhrase(id)}.`;
+}
+
+/**
+ * The labels a feature shows. A plan feature names the plan it needs ("Pro plan", "Premium plan",
+ * or "Student Plan" when every plan has it) and says "Included with …" while a sample plan runs; it
+ * is never hidden. Planned features say so first, whatever the tier.
  */
 export function toolBadges(id: FeatureKey, access: AccessStateId): ToolBadge[] {
   const rule = FEATURE_RULES[id];
   const badges: ToolBadge[] = [];
   if (rule.built !== true) badges.push({ kind: "planned", label: `Planned · ${rule.built.phase}` });
   if (rule.tier === "pro") {
-    badges.push(runningPass(access) ? { kind: "pro-included", label: "Included with Pro" } : { kind: "pro", label: "Pro" });
+    badges.push(runningPass(access) ? { kind: "pro-included", label: planIncludedTag(id) } : { kind: "pro", label: planTag(id) });
   } else if (rule.tier === "undecided") {
-    badges.push({ kind: "undecided", label: "Free or Pro not decided" });
+    badges.push({ kind: "undecided", label: "Free or plan not decided" });
   } else if (rule.tier === "separate") {
     badges.push({ kind: "separate", label: "Sold separately" });
   } else if (rule.basis !== "owner") {
@@ -183,7 +261,8 @@ export function toolBadges(id: FeatureKey, access: AccessStateId): ToolBadge[] {
 
 /**
  * The labels a student sees (owner decision, 10 Dec 2026, 1B.11 Q5): only those that change what
- * they can open today: Planned, Pro or Included with Pro, Sold separately. Free tools carry no tag,
+ * they can open today: Planned, the plan a tool needs or "Included with …" (Student Plan wording, 12 Dec
+ * 2026), Sold separately. Free tools carry no tag,
  * and a tier that is proposed or not decided is never shown to students as a price.
  * `toolBadges` keeps the full record for owner-facing pages and tests.
  */

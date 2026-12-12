@@ -1,6 +1,7 @@
 "use client";
 
 import { CELL_LABELS, infoContent, proHref, type CompareCell, type InfoTarget } from "@/data/pro";
+import { STUDENT_PLAN, STUDENT_PLANS, planHref } from "@/data/pricing";
 import { ModalDialog } from "@papacambridge/ui";
 import { ArrowRight, Info } from "lucide-react";
 import Link from "next/link";
@@ -20,6 +21,8 @@ export interface FeatureInfoDialogProps {
   hideSample?: boolean;
   /** On the Pro page itself: show the sessions in place instead of linking to the page. */
   onShowPlans?: () => void;
+  /** "plan" in the learner area (Student Plan wording, owner 12 Dec 2026); "pro" on the /pro page. */
+  wording?: "pro" | "plan";
 }
 
 function Rule({ plan, cell }: { plan: string; cell: CompareCell }) {
@@ -50,7 +53,9 @@ export function FeatureInfoDialog({
   closeLabel = "Close",
   hideSample = false,
   onShowPlans,
+  wording = "pro",
 }: FeatureInfoDialogProps) {
+  const paid = wording === "plan" ? STUDENT_PLAN : "Pro";
   const toPlans = useRef(false);
   const content = infoContent(target);
   if (!content) return null;
@@ -60,7 +65,7 @@ export function FeatureInfoDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={content.title}
-      description={content.kind === "pro" ? "PapaCambridge Pro benefit" : "Free for everyone"}
+      description={content.kind === "pro" ? (wording === "plan" ? `${STUDENT_PLAN} feature` : "PapaCambridge Pro benefit") : "Free for everyone"}
       className="max-w-[520px]!"
       // "Choose your exam session" hands focus to the selected session instead of the opener.
       finalFocus={() => {
@@ -74,9 +79,9 @@ export function FeatureInfoDialog({
         {content.rows.map((row) => (
           <Fragment key={row.id}>
             {several ? <p className="fdlg__tool">{row.label}</p> : null}
-            <dl className="fdlg__rules" aria-label={several ? `${row.label}: Free and Pro` : "Free and Pro"}>
+            <dl className="fdlg__rules" aria-label={several ? `${row.label}: Free and ${paid}` : `Free and ${paid}`}>
               <Rule plan="Free" cell={row.free} />
-              <Rule plan="Pro" cell={row.pro} />
+              <Rule plan={paid} cell={row.pro} />
             </dl>
           </Fragment>
         ))}
@@ -102,8 +107,8 @@ export function FeatureInfoDialog({
               <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
             </button>
           ) : (
-            <Link href={proHref(from, "plans")} className="btn btn--primary btn--md">
-              See Pro sessions
+            <Link href={wording === "plan" ? planHref() : proHref(from, "plans")} className="btn btn--primary btn--md">
+              {wording === "plan" ? `See ${STUDENT_PLANS}` : "See Pro sessions"}
               <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
             </Link>
           )}

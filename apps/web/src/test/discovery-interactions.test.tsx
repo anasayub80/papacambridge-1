@@ -215,7 +215,7 @@ describe("board context from the URL", () => {
     expect(nav.push).toHaveBeenCalledWith("/boards/edexcel");
   });
 
-  it("sends Past Papers straight to the last qualification on the board", () => {
+  it("sends Yearly Past Papers straight to the last qualification on the board", () => {
     window.localStorage.setItem(BOARD_STORAGE_KEY, "aqa");
     window.localStorage.setItem(RECENT_KEY, JSON.stringify({ aqa: "as-a-level", caie: "igcse" }));
     render(
@@ -223,10 +223,9 @@ describe("board context from the URL", () => {
         <PublicHeader />
       </AppProviders>,
     );
-    expect(screen.getByRole("link", { name: "Past Papers" })).toHaveAttribute(
-      "href",
-      "/boards/aqa/as-a-level",
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Past Papers" }));
+    const panel = screen.getByRole("group", { name: "Past Papers" });
+    expect(within(panel).getByRole("link", { name: /^Yearly Past Papers/ })).toHaveAttribute("href", "/boards/aqa/as-a-level");
   });
 });
 

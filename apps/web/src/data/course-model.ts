@@ -37,7 +37,25 @@ export const COURSE_CATEGORIES = [
     slugSuffix: "crash-course",
     description: "A fast recap of the main topics before the exam, with exam-style questions.",
   },
+  // Owner's Courses menu (12 Dec 2026). No course exists in these yet: the catalog says so.
+  {
+    id: "full-syllabus",
+    title: "Full Syllabus Video Courses",
+    label: "Full Syllabus Course",
+    slugSuffix: "full-syllabus",
+    description: "The whole syllabus taught on video, topic by topic.",
+  },
+  {
+    id: "topical-past-papers",
+    title: "Topical Past Papers Video Courses",
+    label: "Topical Past Papers Course",
+    slugSuffix: "topical-past-papers",
+    description: "Past-paper questions worked through on video, topic by topic.",
+  },
 ] as const satisfies readonly CourseCategoryDef[];
+
+/** The category the Courses menu calls "Yearly Past Papers Video Courses": past papers solved paper by paper. */
+export const YEARLY_PAST_PAPER_COURSES: CourseCategoryId = "past-paper-solving";
 
 export type CourseCategoryId = (typeof COURSE_CATEGORIES)[number]["id"];
 

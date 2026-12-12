@@ -149,7 +149,7 @@ describe("account navigation", () => {
       "Study preferences",
       "Appearance",
       "Orders and receipts",
-      "PapaCambridge Pro",
+      "Student Plan",
       "Privacy and data",
     ]);
   });
@@ -407,7 +407,7 @@ describe("Pro management (1B.10E)", () => {
     signIn();
     setFixtures({ access: "active" });
     renderPortal(<LearnerProPage />, "/learn/pro");
-    expect(await screen.findByRole("heading", { level: 1, name: "PapaCambridge Pro" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Student Plan" })).toBeInTheDocument();
     expect(screen.getAllByRole("link").some((link) => link.getAttribute("href") === "/learn/settings/orders/so-1046")).toBe(true);
     expect(screen.getByRole("heading", { name: /^Previous passes/ })).toBeInTheDocument();
     expect(document.body.textContent).toMatch(/One-time exam-session pass/);
@@ -418,7 +418,7 @@ describe("Pro management (1B.10E)", () => {
     signIn();
     setFixtures({ access: "active" });
     renderPortal(<LearnerProPage />, "/learn/pro");
-    const hero = await screen.findByRole("region", { name: /^Pro is active until \d{1,2} \w+ \d{4}$/ });
+    const hero = await screen.findByRole("region", { name: /^Your Student Plan is active until \d{1,2} \w+ \d{4}$/ });
     expect(within(hero).getByText("Access until")).toBeInTheDocument();
     expect(within(hero).getByText("Access left")).toBeInTheDocument();
     // The details below don't repeat the status, last day or days left.
@@ -433,7 +433,7 @@ describe("Pro management (1B.10E)", () => {
       expect(summary.tagName).toBe("SUMMARY");
       expect(summary.closest("details")).not.toHaveAttribute("open");
     }
-    expect(screen.getByRole("heading", { name: "What Pro includes" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What the sample pass includes" })).toBeInTheDocument();
   });
 });
 

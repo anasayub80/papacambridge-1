@@ -1,5 +1,6 @@
 "use client";
 
+import { STUDENT_PLAN, STUDENT_PLANS, planHref } from "@/data/pricing";
 import { PageHead, SampleFootnote, useSectionState } from "@/components/learner/parts";
 import { useLearner } from "@/components/learner/learner-context";
 import type { LibraryCatalog } from "@/data/library-catalog";
@@ -79,8 +80,8 @@ export function MyLibrary({ catalog }: { catalog: LibraryCatalog }) {
       ) : null}
       {accessState === "expired" && bought ? (
         <p className="mlib-alert">
-          Pro has ended, and everything you bought separately is still here under its own terms.{" "}
-          <Link href={routes.learnPro()}>Choose your exam session</Link>
+          Your sample {STUDENT_PLAN} has ended, and everything you bought separately is still here under its own terms.{" "}
+          <Link href={planHref()}>See {STUDENT_PLANS}</Link>
         </p>
       ) : null}
       <div className="mlib-body" key={section}>

@@ -14,6 +14,13 @@ import { formatDay, isoDate, type IsoDate } from "@/lib/calendar-date";
 
 export const PRICING_PATH = "/pricing";
 
+/**
+ * What the site calls the access a student buys (owner, 12 Dec 2026: "Student Plans" replace "Pro" in the
+ * header, and "an active Pro plan" becomes "an active Student Plan"). "Pro" now means the Pro plan only.
+ */
+export const STUDENT_PLAN = "Student Plan";
+export const STUDENT_PLANS = "Student Plans";
+
 /** ISO 4217: prices are in US dollars (owner, 12 Dec 2026). */
 export const PRICING_CURRENCY = "USD";
 
@@ -256,6 +263,43 @@ export function groupedFeatures(keep: (feature: PricingFeature) => boolean): { g
     features: PRICING_FEATURES.filter((feature) => feature.group === group.id && keep(feature)),
   })).filter((entry) => entry.features.length > 0);
 }
+
+export function featureById(id: PricingFeatureId): PricingFeature {
+  const feature = PRICING_FEATURES.find((entry) => entry.id === id);
+  if (!feature) throw new Error(`Unknown pricing feature: ${id}`);
+  return feature;
+}
+
+/** The plans that include a feature, lowest first (plans are cumulative). */
+export function tiersIncluding(id: PricingFeatureId): PricingTier[] {
+  const feature = featureById(id);
+  return PRICING_TIERS.filter((tier) => includes(tier.id, feature));
+}
+
+/**
+ * Which plans include a feature, in words: "Premium plan", "Pro and Premium plans", or "Every Student
+ * Plan". Used wherever a feature needs a particular plan, so no label implies that every plan has it.
+ */
+export function plansLabel(id: PricingFeatureId): string {
+  const tiers = tiersIncluding(id);
+  if (tiers.length === PRICING_TIERS.length) return `Every ${STUDENT_PLAN}`;
+  const names = tiers.map((tier) => tier.name);
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)} plans` : `${names[0] ?? ""} plan`;
+}
+
+/** The same as a sentence: "Included in the Premium plan" or "Included in every Student Plan". */
+export function includedInText(id: PricingFeatureId): string {
+  const every = tiersIncluding(id).length === PRICING_TIERS.length;
+  return every ? `Included in every ${STUDENT_PLAN}` : `Included in the ${plansLabel(id)}`;
+}
+
+/** A plan's card on the plans page (`#plan-basic`), or the page itself. */
+export function planHref(id?: PricingTierId | null): string {
+  return id ? `${PRICING_PATH}#plan-${id}` : PRICING_PATH;
+}
+
+/** The comparison table on the plans page. */
+export const PLANS_COMPARE_HREF = `${PRICING_PATH}#compare`;
 
 /** "$199", or "£12.50" with pence; whole amounts drop the decimals. */
 export function priceLabel(price: PricingPrice): string {

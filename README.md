@@ -49,6 +49,12 @@ pnpm test          # run Vitest + Testing Library suite
 pnpm build         # run production Next.js build verification
 ```
 
+The admin prototype (`/admin`, Phase 1C.1) runs in `pnpm dev` only; a default production build leaves it out and `/admin` returns 404. For local QA of a production bundle that includes it (never deploy this build):
+
+```bash
+PC_ADMIN_PROTOTYPE=1 pnpm build
+```
+
 ## Initial agent prompt
 
 > Read AGENTS.md and docs/STATUS.md, then PRODUCT, UI_GUIDELINES, BLUEPRINT and DEVELOPMENT_PLAN. Execute Phase 0 only in plan mode: audit authorized references and legacy catalog/URLs, map multi-board information architecture, define proposed MVP and non-goals, identify missing access/rights/business rules, verify latest supported stable Next.js web stack and propose Phase 1A screen/component plan. Do not scaffold production, add live integrations, commit, push or deploy. Present findings for owner approval and update canonical docs only when asked.

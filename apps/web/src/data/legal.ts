@@ -65,6 +65,8 @@ export const PREVIEW_STORAGE: readonly StorageEntry[] = [
   { key: "pc_learner_draft_v1", purpose: "Choices made so far in the learner area's welcome steps", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_learner_fixtures_v1", purpose: "Which sample state the learner area prototype is showing", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_learn_sidebar", purpose: "Whether the learner area's sidebar is collapsed", where: "Local storage", lasts: UNTIL_CLEARED },
+  { key: "pc_admin_preview_v1", purpose: "Development builds only: the role and sample state the admin prototype is previewing", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
+  { key: "pc_admin_sidebar", purpose: "Development builds only: whether the admin prototype's sidebar is collapsed", where: "Local storage", lasts: UNTIL_CLEARED },
 ];
 
 export const LEGAL_DOCS: readonly LegalDoc[] = [

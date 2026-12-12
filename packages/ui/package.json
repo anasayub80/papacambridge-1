@@ -15,6 +15,22 @@
     "./select": {
       "types": "./src/select.tsx",
       "default": "./src/select.tsx"
+    },
+    "./tabs": {
+      "types": "./src/tabs.tsx",
+      "default": "./src/tabs.tsx"
+    },
+    "./checkbox": {
+      "types": "./src/checkbox.tsx",
+      "default": "./src/checkbox.tsx"
+    },
+    "./confirm-dialog": {
+      "types": "./src/confirm-dialog.tsx",
+      "default": "./src/confirm-dialog.tsx"
+    },
+    "./side-panel": {
+      "types": "./src/side-panel.tsx",
+      "default": "./src/side-panel.tsx"
     }
   },
   "scripts": {

@@ -1,4 +1,4 @@
-import { runningPass } from "@/data/learner-access";
+import { PLAN_ENDED_TAG, planIncludedTag, planTag, runningPass } from "@/data/learner-access";
 import type { AccessStateId } from "@/data/pro-sessions";
 import type { VideoAccessRoute, VideoResource } from "@/data/video/model";
 
@@ -37,15 +37,19 @@ export type VideoAccess =
       readonly label: string;
       /** A separately sold course that also contains it, if any (bought apart from Pro). */
       readonly course: string | null;
-      /** Whether Pro would open it. */
+      /** Whether a Student Plan would open it. */
       readonly pro: boolean;
+      /** The plan feature that would open it (names the plan in the lock), or null for a course-only lesson. */
+      readonly feature: "solving-videos" | "revision-videos" | null;
     }
   | { readonly status: "unavailable"; readonly label: string };
 
+/** Tags for an open video. A plan's own videos name the plan that includes them (Student Plan wording, 12 Dec 2026). */
 export const SOURCE_LABELS: Readonly<Record<VideoSource, string>> = {
   purchase: "In your course",
-  pro: "Included with Pro",
-  "pro-included": "Included with Pro · sample",
+  pro: planIncludedTag("solving-videos"),
+  // Crash courses are in every plan (PRODUCT §2 "Plans"); which ones is not decided.
+  "pro-included": `${planIncludedTag("crash-courses")} · sample`,
 };
 
 const courseRoutes = (video: Pick<VideoResource, "access">) =>
@@ -56,22 +60,24 @@ export function videoAccess(video: Pick<VideoResource, "access" | "availability"
   if (video.availability !== "published") return { status: "unavailable", label: "No longer available" };
   if (!viewer) return { status: "checking" };
   const courses = courseRoutes(video);
-  const pro = video.access.some((route) => route.kind === "pro");
+  const planRoute = video.access.find((route): route is Extract<VideoAccessRoute, { kind: "pro" }> => route.kind === "pro");
+  const pro = planRoute !== undefined;
   // A bought course first: it doesn't end with Pro.
   const bought = viewer.signedIn ? courses.find((route) => viewer.purchased.has(route.course)) : undefined;
   if (bought) return { status: "open", source: "purchase", label: SOURCE_LABELS.purchase, course: bought.course };
   const running = viewer.signedIn && runningPass(viewer.accessState);
-  if (running && pro) return { status: "open", source: "pro", label: SOURCE_LABELS.pro, course: null };
+  if (running && planRoute) return { status: "open", source: "pro", label: planIncludedTag(planRoute.feature), course: null };
   const included = running ? courses.find((route) => viewer.proIncluded.has(route.course)) : undefined;
   if (included) return { status: "open", source: "pro-included", label: SOURCE_LABELS["pro-included"], course: included.course };
   const reason = !viewer.signedIn ? "guest" : viewer.accessState === "expired" ? "expired" : "free";
   return {
     status: "locked",
     reason,
-    // Only Pro's own videos say Pro; a lesson only a course opens says so.
-    label: !pro ? "Course lesson" : reason === "expired" ? "Pro ended" : "Pro",
+    // Only a plan's own videos name a plan; a lesson only a course opens says so.
+    label: !planRoute ? "Course lesson" : reason === "expired" ? PLAN_ENDED_TAG : planTag(planRoute.feature),
     course: courses[0]?.course ?? null,
     pro,
+    feature: planRoute?.feature ?? null,
   };
 }
 

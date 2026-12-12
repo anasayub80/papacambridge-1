@@ -1,5 +1,6 @@
 "use client";
 
+import { planTag } from "@/data/learner-access";
 import type { SupportingMaterial } from "@/data/assessment/model";
 import type { TopicQuestion } from "@/data/learning/model";
 import type { TopicLinks } from "@/lib/assessment/results";
@@ -114,7 +115,7 @@ function Loaded({ attempt, ctx, owner }: { attempt: ExamAttempt; ctx: Assessment
     const video = ctx.videos[question.id];
     const row: { key: string; node: ReactNode }[] = [];
     if (links?.note) row.push({ key: "note", node: <Link className="mq-textbtn" href={links.note}><NotebookText width={16} height={16} strokeWidth={2} aria-hidden="true" />Read the {links.name} note</Link> });
-    if (video) row.push({ key: "video", node: <Link className="mq-textbtn" href={video.href}><CirclePlay width={16} height={16} strokeWidth={2} aria-hidden="true" />Watch the solution<span className="tag tag--accent">Pro</span></Link> });
+    if (video) row.push({ key: "video", node: <Link className="mq-textbtn" href={video.href}><CirclePlay width={16} height={16} strokeWidth={2} aria-hidden="true" />Watch the solution<span className="tag tag--accent">{planTag("solving-videos")}</span></Link> });
     if (links?.cards) row.push({ key: "cards", node: <Link className="mq-textbtn" href={links.cards}><Layers width={16} height={16} strokeWidth={2} aria-hidden="true" />Review {links.name} flashcards</Link> });
     if (links?.mcq) row.push({ key: "mcq", node: <Link className="mq-textbtn" href={links.mcq}><ListChecks width={16} height={16} strokeWidth={2} aria-hidden="true" />Practise {links.name} MCQs</Link> });
     if (links?.practice) row.push({ key: "practice", node: <Link className="mq-textbtn" href={links.practice}><BookOpen width={16} height={16} strokeWidth={2} aria-hidden="true" />Practise {links.name} questions</Link> });

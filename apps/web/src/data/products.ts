@@ -3,6 +3,7 @@ import { getQualifications, getSubjects, type Qualification, type Subject } from
 import { getPastPapers, SAMPLE_YEARS } from "./past-papers";
 import { EXISTING_PRODUCT_CATEGORIES } from "./synthetic-catalog";
 import { getTopics } from "./topics";
+import type { StoreProduct } from "@/lib/commerce/store-product";
 
 /**
  * Synthetic product catalog for the Phase 1A.4 prototype (catalog, product page, cart).
@@ -155,34 +156,48 @@ export function getProduct(slug: string): Product | undefined {
   return getProducts().find((product) => product.slug === slug);
 }
 
-/** Other packs for the same subject, for the product page. */
-export function relatedProducts(product: Product): Product[] {
-  return getProducts().filter((p) => p.subject === product.subject && p.slug !== product.slug);
+/** A subject's name as a URL key, shared across boards and levels: "Mathematics (Syllabus D)" → "mathematics-syllabus-d". */
+export function subjectKey(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
-// ---------------------------------------------------------------------------
-// Catalog filters (URL state)
-// ---------------------------------------------------------------------------
-
-export interface ProductFilters {
-  type?: ProductType;
-  board?: BoardSlug;
-  qualification?: string;
-  q?: string;
+/**
+ * The storefront's plain view of a pack (lib/commerce/store-product.ts): what cards, covers, the buy
+ * box and recommendations read, without the catalog generator. Price stays null (not set).
+ */
+export function toStoreProduct(product: Product): StoreProduct {
+  const { subject, qualification } = product;
+  return {
+    slug: product.slug,
+    type: product.type,
+    typeTitle: getProductType(product.type).title,
+    title: product.title,
+    board: product.board,
+    boardCode: product.boardCode,
+    qualification: { slug: qualification.slug, name: qualification.name },
+    subject: {
+      slug: subject.slug,
+      name: subject.name,
+      ...(subject.code ? { code: subject.code } : {}),
+      ...(subject.aliasCodes ? { aliasCodes: subject.aliasCodes } : {}),
+      group: subject.group,
+      key: subjectKey(subject.name),
+    },
+    options: product.paperOptions,
+    optionsLabel: `${product.componentTerm ?? "Paper"}s`,
+    price: product.price,
+  };
 }
 
-export function filterProducts(products: readonly Product[], filters: ProductFilters): Product[] {
-  const q = filters.q?.trim().toLowerCase();
-  return products.filter(
-    (p) =>
-      (!filters.type || p.type === filters.type) &&
-      (!filters.board || p.board === filters.board) &&
-      (!filters.qualification || p.qualification.slug === filters.qualification) &&
-      (!q ||
-        p.title.toLowerCase().includes(q) ||
-        (p.subject.code?.toLowerCase().includes(q) ?? false) ||
-        (p.subject.aliasCodes?.some((code) => code.toLowerCase().includes(q)) ?? false)),
-  );
+let STORE_PRODUCTS: StoreProduct[] | null = null;
+
+/** Every pack as a `StoreProduct`, in catalog order. */
+export function getStoreProducts(): readonly StoreProduct[] {
+  STORE_PRODUCTS ??= getProducts().map(toStoreProduct);
+  return STORE_PRODUCTS;
 }
 
 /** Boards that have products, in board order. */

@@ -2,16 +2,16 @@
 
 import { ProNotice } from "@/components/learner/parts";
 import { FilterSelect } from "@/components/papers/filter-select";
-import { studentBadges, toolBadges } from "@/data/learner-access";
+import { planCta, planPhrase, planTag, studentBadges, toolBadges } from "@/data/learner-access";
 import { DIFFICULTY_LABELS, QUESTION_KIND_LABELS, type QuestionKind } from "@/data/learning/model";
 import { FEATURE_LABELS, type QuestionFeature, type QuestionSummary } from "@/data/learning/summary";
+import { STUDENT_PLAN } from "@/data/pricing";
 import type { AccessStateId } from "@/data/pro-sessions";
 import type { SyllabusSubtopic } from "@/data/syllabus";
 import { activeFilterCount, applyFilters, filterParams, NO_FILTERS, parseFilters, seriesOf, type QuestionFilters } from "@/lib/learning/filters";
 import { sessionProgress } from "@/lib/learning/practice";
 import { usePracticeContext } from "@/lib/learning/use-practice";
 import { useMcqOwner } from "@/lib/mcq/attempt-store";
-import { proHref } from "@/lib/pro-links";
 import { useHydrated } from "@/lib/tab-store";
 import { ArrowRight, Bookmark, Flag, Lock, RotateCcw } from "lucide-react";
 import Link from "next/link";
@@ -20,7 +20,7 @@ import { useMemo } from "react";
 
 /*
  * The topic's interactive questions (Phase 1B.4), in the topic workspace's Questions view: filters,
- * the matching questions with what the student has done with each, and Start (Pro) or Explore Pro.
+ * the matching questions with what the student has done with each, and Start (with a plan) or the link to the plan it needs.
  * Everyone can see what a topic has (owner rule: Pro features are shown, never hidden); answering
  * and self-marking open in the full-window practice workspace while a sample pass runs.
  */
@@ -114,8 +114,8 @@ export function QuestionList({ questions, topicId, topicName, subtopics, sub, ac
             </Link>
           ) : null
         ) : (
-          <Link className="btn btn--primary btn--sm" href={proHref(here)}>
-            Explore Pro
+          <Link className="btn btn--primary btn--sm" href={planCta("topic-questions").href}>
+            {planCta("topic-questions").label}
             <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
           </Link>
         )}
@@ -129,13 +129,13 @@ export function QuestionList({ questions, topicId, topicName, subtopics, sub, ac
           <span>
             {access === "expired" ? (
               <>
-                Your sample Pro pass has ended, so answering and marking are paused. Everything you answered and marked is
+                Your sample {STUDENT_PLAN} has ended, so answering and marking are paused. Everything you answered and marked is
                 kept and shows below.
               </>
             ) : (
               <>
-                Answering and marking these questions is part of Pro. You can see what {topicName} has here; topical past
-                papers and multiple-choice practice stay free.
+                Answering and marking these questions is part of {planPhrase("topic-questions")}. You can see what {topicName}{" "}
+                has here; topical past papers and multiple-choice practice stay free.
               </>
             )}{" "}
             Whether Free students can try some questions first is not decided.
@@ -243,7 +243,7 @@ export function QuestionList({ questions, topicId, topicName, subtopics, sub, ac
                 ) : (
                   <span className="ltq__lock">
                     <Lock width={14} height={14} strokeWidth={2.2} aria-hidden="true" />
-                    Pro
+                    {planTag("topic-questions")}
                   </span>
                 )}
               </li>

@@ -51,6 +51,8 @@
     transition: box-shadow .25s var(--ease), border-color .25s var(--ease);
   }
   .prc-card:hover { box-shadow: var(--shadow-ui); }
+  /* The header's Student Plans menu links to each card (`#plan-pro`). */
+  .prc-card { scroll-margin-top: calc(var(--header) + 16px); }
   .prc-card[data-featured] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   .prc-card__eyebrow { min-height: 20px; color: var(--accent-text); font-size: 14px; line-height: 20px; font-weight: 500; }
   .prc-card__name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; font-size: 30px; line-height: 38px; font-weight: 500; letter-spacing: -.3px; }

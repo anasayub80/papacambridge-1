@@ -2,7 +2,7 @@ import type { CatalogCourse, LibraryCatalog } from "@/data/library-catalog";
 import { OWNED_COURSES, OWNED_PRODUCTS, type OwnedCourse, type OwnedProduct } from "@/data/library-fixtures";
 import { splitQuestionId } from "@/data/mcq/registry";
 import { contextLabel, resolveSubject, SAMPLE_RECENT, subjectLabel, type ActivityItem, type ActivityKind } from "@/data/learner";
-import { runningPass } from "@/data/learner-access";
+import { PLAN_ENDED_TAG, planCta, planIncludedTag, planTag, runningPass, type FeatureKey } from "@/data/learner-access";
 import type { AccessStateId } from "@/data/pro-sessions";
 import type { CourseProgress } from "@/components/course-player/progress-store";
 import { deckActivity, noteActivity, practiceActivity } from "@/lib/learning/activity";
@@ -14,7 +14,6 @@ import { answeredCount, modeLabel, sourceLabel, type McqAttempt } from "@/lib/mc
 import { resultsHref, solveHref, subjectParts } from "@/lib/mcq/links";
 import { scoreText } from "@/lib/mcq/progress";
 import { clockTime } from "@/lib/media-time";
-import { proHref } from "@/lib/pro-links";
 import { routes } from "@/lib/routes";
 import { isSitePath } from "@/lib/tab-store";
 import { VIDEO_KIND_LABELS } from "@/data/video/model";
@@ -68,10 +67,16 @@ const FREE: EntryAccess = { source: "free", status: "open", label: "Free" };
 const NOTES_OPEN: EntryAccess = { source: "undecided", status: "open", label: "Open today" };
 const UNAVAILABLE: EntryAccess = { source: "free", status: "unavailable", label: "No longer available" };
 
-/** A Pro feature: included while a pass runs, otherwise locked (never hidden). */
-function proAccess(accessState: AccessStateId): EntryAccess {
-  if (runningPass(accessState)) return { source: "pro", status: "open", label: "Included with Pro" };
-  return { source: "pro", status: "pro-locked", label: accessState === "expired" ? "Pro ended" : "Pro" };
+/** A Student Plan feature: included while a sample plan runs, otherwise locked (never hidden). Labels name its plan. */
+function proAccess(accessState: AccessStateId, feature: FeatureKey | null): EntryAccess {
+  if (runningPass(accessState)) return { source: "pro", status: "open", label: planIncludedTag(feature) };
+  return { source: "pro", status: "pro-locked", label: accessState === "expired" ? PLAN_ENDED_TAG : planTag(feature) };
+}
+
+/** The way on from a locked entry: the plan it needs on the plans page. */
+function planAction(feature: FeatureKey | null): EntryAction | null {
+  const cta = planCta(feature);
+  return safeAction(cta.label, cta.href);
 }
 
 function base(
@@ -329,7 +334,7 @@ function savedEntry(ctx: LibraryContext, item: SavedItem, owned: { products: Pro
   const index = catalog.learning;
   const exists = item.kind === "note" ? id in index.notes : item.kind === "flashcard" ? id in index.cards : id in index.questions;
   const subtopicId = item.subtopicId ?? (item.kind === "flashcard" ? index.cards[id] : item.kind === "topic-question" ? index.questions[id] : undefined) ?? null;
-  const access = !exists ? UNAVAILABLE : item.kind === "topic-question" ? proAccess(ctx.accessState) : item.kind === "note" ? NOTES_OPEN : FREE;
+  const access = !exists ? UNAVAILABLE : item.kind === "topic-question" ? proAccess(ctx.accessState, "topic-questions") : item.kind === "note" ? NOTES_OPEN : FREE;
   const label = item.kind === "note" ? "Open note" : item.kind === "flashcard" ? "Practise deck" : "Open questions";
   return base({
     ...shared,
@@ -339,7 +344,7 @@ function savedEntry(ctx: LibraryContext, item: SavedItem, owned: { products: Pro
     version: item.kind === "note" ? (index.notes[id] ?? null) : null,
     access,
     action: exists ? safeAction(label, item.href) : null,
-    secondary: exists && access.status === "pro-locked" ? safeAction("Explore Pro", proHref(ctx.from)) : null,
+    secondary: exists && access.status === "pro-locked" ? planAction("topic-questions") : null,
     search: searchText(search, subtopicName(catalog, item.subjectKey ?? null, item.topicId ?? null, subtopicId)),
   });
 }
@@ -442,7 +447,7 @@ function learningEntry(
     activityAt: record.updatedAt,
     progress: { value: activity.item.progress, text: `${activity.item.detail}${outdated ? " · updated since" : ""}` },
     action: options.exists ? safeAction(activity.done ? options.reopen : options.open, activity.item.href) : null,
-    secondary: options.exists && options.access.status === "pro-locked" ? safeAction("Explore Pro", proHref(ctx.from)) : null,
+    secondary: options.exists && options.access.status === "pro-locked" ? planAction("topic-questions") : null,
     done: activity.done,
     search: searchText(activity.item.title, options.kindLabel, subjectText(record.subjectKey), topicOf(ctx.catalog, record.subjectKey, record.topicId)?.name),
   });
@@ -462,7 +467,7 @@ export function noteEntry(ctx: LibraryContext, record: NoteRecord): LibraryEntry
 export function practiceEntry(ctx: LibraryContext, session: PracticeSession): LibraryEntry {
   return learningEntry(ctx, "topical", session, practiceActivity(session), {
     exists: true,
-    access: proAccess(ctx.accessState),
+    access: proAccess(ctx.accessState, "topic-questions"),
     kindLabel: `Topical questions · ${session.label}`,
     open: "Continue set",
     reopen: "Review set",
@@ -512,7 +517,7 @@ export function videoEntry(ctx: LibraryContext, record: VideoRecord, viewer: Vid
         ? { source: access.source === "purchase" ? "purchase" : "pro", status: "open", label: access.label }
         : access.status === "locked"
           ? { source: access.pro ? "pro" : "separate", status: "pro-locked", label: access.label }
-          : proAccess(ctx.accessState);
+          : proAccess(ctx.accessState, null);
   const outdated = video && video.version !== record.version;
   const share = watchedShare(record);
   const resume = resumePoint(record);
@@ -541,7 +546,7 @@ export function videoEntry(ctx: LibraryContext, record: VideoRecord, viewer: Vid
       video && entryAccess.status !== "unavailable"
         ? safeAction(record.complete ? "Watch again" : question ? "Resume explanation" : "Continue watching", record.href)
         : null,
-    secondary: entryAccess.status === "pro-locked" && access?.status === "locked" && access.pro ? safeAction("Explore Pro", proHref(ctx.from)) : null,
+    secondary: entryAccess.status === "pro-locked" && access?.status === "locked" && access.pro ? planAction(access.feature) : null,
     done: record.complete,
     search: searchText(record.title, kind, subjectText(record.subjectKey), topicOf(ctx.catalog, record.subjectKey, video?.topicId ?? null)?.name, "video"),
   });

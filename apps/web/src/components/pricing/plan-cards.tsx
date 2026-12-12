@@ -63,6 +63,7 @@ function PlanCard({ tier }: { tier: PricingTier }) {
   const price = priceLabel(tier.price);
   return (
     <article
+      id={`plan-${tier.id}`}
       className="prc-card"
       data-featured={tier.featured ? "" : undefined}
       aria-labelledby={nameId}

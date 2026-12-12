@@ -1,5 +1,6 @@
 "use client";
 
+import { planTag } from "@/data/learner-access";
 import { Calculator } from "@/components/mcq/solver/calculator";
 import { useFullscreen, useMedia } from "@/components/mcq/solver/use-solver-env";
 import { ThemeToggle } from "@/components/header/theme-toggle";
@@ -506,7 +507,7 @@ export function ExamWorkspace({ attempt, content, settings, subjectLabel, review
             <MessagesSquare width={16} height={16} strokeWidth={2} aria-hidden="true" />
             {explain ? ACTIONS["explain-mistake"].label : ACTIONS.method.label}
             <span className="sr-only"> (question {index + 1})</span>
-            <span className="tag tag--accent">Pro</span>
+            <span className="tag tag--accent">{planTag("study-assistant")}</span>
           </button>
         ) : null}
         {feedbackParts.map((part) => (
@@ -514,7 +515,7 @@ export function ExamWorkspace({ attempt, content, settings, subjectLabel, review
             <MessagesSquare width={16} height={16} strokeWidth={2} aria-hidden="true" />
             Sample answer feedback{question.parts.length > 1 ? ` (part ${(part.label ?? part.id).replace(/[()]/g, "")})` : ""}
             <span className="sr-only"> (question {index + 1})</span>
-            <span className="tag tag--accent">Pro</span>
+            <span className="tag tag--accent">{planTag("study-assistant")}</span>
           </button>
         ))}
       </>

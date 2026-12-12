@@ -67,7 +67,7 @@ export function ResetDialog({
           <p className="acc-dlg__text">There&rsquo;s nothing to remove for {email} in this tab.</p>
         )}
         <p className="acc-dlg__fine">
-          Stays: your demo account, email and display name, board and subjects, the sample Pro state, saved study packs and courses,
+          Stays: your demo account, email and display name, board and subjects, the sample plan state, saved study packs and courses,
           your cart, marks on papers, the theme and your preferences, and other demo accounts&rsquo; records. The prototype&rsquo;s built-in
           sample records aren&rsquo;t affected.
         </p>

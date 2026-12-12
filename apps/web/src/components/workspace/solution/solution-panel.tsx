@@ -38,7 +38,7 @@ export interface SolutionPanelProps {
   paperLabel: string;
   /** Topic names for the videos' topics, with their learner-workspace links. */
   topics: Readonly<Record<string, { readonly name: string; readonly href: string }>>;
-  /** The reader's own path, for Explore Pro and Sign in to come back to. */
+  /** The reader's own path, for Sign in to come back to. */
   from: string;
   solveHref: string | null;
   /** Take focus when opened from the header (not when opened from a link on load). */

@@ -1,58 +1,118 @@
-import { EXAM_BOARDS, type BoardSlug } from "@/data/boards";
-import { getQualifications } from "@/data/curriculum";
+import { getBoardBySlug, type BoardSlug } from "@/data/boards";
+import { YEARLY_PAST_PAPER_COURSES } from "@/data/course-model";
+import { getQualification } from "@/data/curriculum";
+import { PRICING_PATH, STUDENT_PLAN, STUDENT_PLANS, plansLabel } from "@/data/pricing";
 import { routes } from "@/lib/routes";
 
+/** `sub` is a muted line under the label. */
 export type NavLink = { label: string; href: string; sub?: string };
-/** A column: an optional heading (a link for a board), its links, and an optional "All …" link. */
+/** A column: an optional heading (a link when `href` is set), its links and an "All …" link. */
 export type NavGroup = { label?: string; href?: string; items: NavLink[]; more?: NavLink };
-export type NavMenu = { id: "boards" | "resources"; label: string; groups: NavGroup[]; more?: NavLink };
+export type NavMenuId = "papers" | "predicted" | "courses" | "resources";
+export type NavMenu = { id: NavMenuId; label: string; groups: NavGroup[] };
 
 /**
- * Destinations shared by the header menus and the phone menu (1B.11E): two compact menus.
- * Exam Boards lists every board's qualifications as links; Resources keeps the free study
- * resources for the chosen board apart from the separately sold study packs and courses
- * (owner decision Q3-A, 10 Dec 2026: the Courses menu is folded in here).
+ * The header's order (owner, 12 Dec 2026): four menus and Student Plans, a plain link to the
+ * plans page (no menu: `/pricing` already shows the three plans, from `data/pricing.ts`).
  */
-export function navMenus(boardSlug: BoardSlug, boardCode: string): NavMenu[] {
+export const NAV_ORDER = ["papers", "predicted", "courses", "plans", "resources"] as const;
+export type NavEntryId = (typeof NAV_ORDER)[number];
+export const STUDENT_PLANS_LINK = { id: "plans", label: STUDENT_PLANS, href: PRICING_PATH } as const;
+
+/** The qualifications the owner listed under Predicted Papers, in their order (Cambridge's names). */
+const PREDICTED_BOARD: BoardSlug = "caie";
+const PREDICTED_QUALIFICATIONS = ["as-a-level", "o-level", "igcse"] as const;
+
+/**
+ * Destinations shared by the header menus and the phone menu: the owner's menus (12 Dec 2026),
+ * in the owner's order with the owner's labels. Every item opens a real page, a real catalog
+ * filter, or an honest "not available yet" page (`routes.notBuilt`). Other Resources also keeps
+ * the free resources and study packs the earlier Resources menu linked (owner, 12 Dec 2026:
+ * nothing is removed from the header).
+ *
+ * `homeHref` is where Yearly Past Papers starts: the student's last qualification on the chosen
+ * board, or the board's page (`useBoardHomeHref`).
+ */
+export function navMenus(boardSlug: BoardSlug, boardCode: string, homeHref: string = routes.board(boardSlug)): NavMenu[] {
   return [
     {
-      id: "boards",
-      label: "Exam Boards",
-      groups: EXAM_BOARDS.map((board) => ({
-        label: board.code,
-        href: routes.board(board.slug),
-        items: getQualifications(board.slug).map((qualification) => ({
-          label: qualification.name,
-          href: routes.qualification(board.slug, qualification.slug),
-        })),
-      })),
-      more: { label: "All exam boards", href: routes.boards() },
+      id: "papers",
+      label: "Past Papers",
+      groups: [
+        {
+          label: `Free · ${boardCode}`,
+          items: [
+            { label: "Yearly Past Papers", sub: "Question papers and mark schemes", href: homeHref },
+            // Topical past papers are free PDF sets of past-paper questions, not the interactive
+            // topical questions of a plan or the printed packs sold separately.
+            { label: "Topical Past Papers", sub: "Past-paper questions by topic", href: routes.boardTopical(boardSlug) },
+          ],
+        },
+        {
+          label: `With a ${STUDENT_PLAN}`,
+          items: [
+            { label: "Yearly Solved Past Papers", sub: plansLabel("yearly-papers"), href: routes.notBuilt("yearly-solved-papers") },
+            { label: "Topical Solved Past Papers", sub: plansLabel("topical-papers"), href: routes.notBuilt("topical-solved-papers") },
+            { label: "Mocks / Practice Papers", sub: plansLabel("mock-papers"), href: routes.notBuilt("mock-papers") },
+          ],
+        },
+      ],
+    },
+    {
+      id: "predicted",
+      label: "Predicted Papers",
+      groups: [
+        {
+          label: `Study packs · ${getBoardBySlug(PREDICTED_BOARD).code}`,
+          items: PREDICTED_QUALIFICATIONS.map((slug) => ({
+            label: getQualification(PREDICTED_BOARD, slug)?.name ?? slug,
+            href: routes.products({ type: "predicted-papers", board: PREDICTED_BOARD, qualification: slug }),
+          })),
+          more: { label: "All predicted papers", href: routes.products({ type: "predicted-papers" }) },
+        },
+      ],
+    },
+    {
+      id: "courses",
+      label: "Courses",
+      groups: [
+        {
+          items: [
+            { label: "Full Syllabus Video Courses", href: routes.courses({ category: "full-syllabus" }) },
+            { label: "Topical Past Papers Video Courses", href: routes.courses({ category: "topical-past-papers" }) },
+            { label: "Yearly Past Papers Video Courses", href: routes.courses({ category: YEARLY_PAST_PAPER_COURSES }) },
+          ],
+          more: { label: "All courses", href: routes.courses() },
+        },
+      ],
     },
     {
       id: "resources",
-      label: "Resources",
+      label: "Other Resources",
       groups: [
         {
-          label: `Study resources · ${boardCode}`,
+          label: `Exam information · ${boardCode}`,
           items: [
-            { label: "Revision notes", sub: "Notes by topic", href: routes.boardNotes(boardSlug) },
-            // Topical past papers are PDF sets of past-paper questions, not the interactive
-            // topical questions in the learner area or the printed packs sold separately.
-            { label: "Topical past papers", sub: "Past-paper questions sorted by topic", href: routes.boardTopical(boardSlug) },
-            { label: "MCQ practice", sub: "Solve multiple-choice papers online", href: routes.mcq() },
-            { label: "Syllabuses", href: routes.boardSyllabuses(boardSlug) },
-            { label: "Exam timetables", href: routes.timetables(boardSlug) },
+            { label: "Syllabus", href: routes.boardSyllabuses(boardSlug) },
+            { label: "Timetable", href: routes.timetables(boardSlug) },
+            { label: "Grade Thresholds", href: routes.notBuilt("grade-thresholds") },
+            { label: "Exam Prep Guidance", href: routes.notBuilt("exam-prep-guidance") },
+          ],
+        },
+        {
+          label: `Free study resources · ${boardCode}`,
+          items: [
+            { label: "Revision Notes", sub: "Notes by topic", href: routes.boardNotes(boardSlug) },
+            { label: "MCQ Practice", sub: "Solve multiple-choice papers online", href: routes.mcq() },
           ],
           more: { label: `All ${boardCode} resources`, href: routes.boardResources(boardSlug) },
         },
         {
-          label: "Study packs and courses",
+          label: "Study packs · bought separately",
           items: [
-            { label: "Courses", sub: "Past-paper solving and crash courses", href: routes.courses() },
-            { label: "Predicted papers", href: routes.products({ type: "predicted-papers" }) },
-            { label: "Solved past papers", href: routes.products({ type: "solved-papers" }) },
-            { label: "Topical and practice packs", sub: "Bought separately · printable", href: routes.products({ type: "topical-papers" }) },
-            { label: "Notes and books", href: routes.products({ type: "notes-and-books" }) },
+            { label: "Solved Past Paper Packs", sub: "Printable", href: routes.products({ type: "solved-papers" }) },
+            { label: "Topical and Practice Packs", sub: "Printable", href: routes.products({ type: "topical-papers" }) },
+            { label: "Notes and Books", href: routes.products({ type: "notes-and-books" }) },
           ],
           more: { label: "All study packs", href: routes.products() },
         },
@@ -62,23 +122,31 @@ export function navMenus(boardSlug: BoardSlug, boardCode: string): NavMenu[] {
 }
 
 /**
- * Which top-level section a public path belongs to, for the header's current state. Board
- * routes split in two: a board's study resources (notes, topical papers, syllabuses,
- * timetables, its resource library) belong to Resources; its qualification, subject and
- * past-paper pages to Past Papers. MCQ, courses and study packs are Resources too.
+ * Which menu a public path belongs to, for the header's current state. Board routes split in two:
+ * a board's past papers (its qualification, subject, past-paper and topical pages) belong to Past
+ * Papers; its syllabuses, timetables, notes and resource library to Other Resources. The study-pack
+ * catalog belongs to no single menu, so nothing is underlined there.
  */
-export type PublicSection = "boards" | "papers" | "resources" | "pro" | null;
-const BOARD_RESOURCES = new Set(["resources", "syllabuses", "revision-notes", "topical-papers", "timetables"]);
-const SUBJECT_RESOURCES = new Set(["topical-papers", "revision-notes", "syllabus"]);
+export type PublicSection = NavEntryId | null;
+const BOARD_RESOURCES = new Set(["resources", "syllabuses", "revision-notes", "timetables"]);
+const SUBJECT_RESOURCES = new Set(["revision-notes", "syllabus"]);
+const PREVIEW_SECTIONS: Readonly<Record<string, PublicSection>> = {
+  "yearly-solved-papers": "papers",
+  "topical-solved-papers": "papers",
+  "mock-papers": "papers",
+  "grade-thresholds": "resources",
+  "exam-prep-guidance": "resources",
+};
 
 export function publicSection(pathname: string | null): PublicSection {
   if (!pathname) return null;
   const parts = pathname.split("/").filter(Boolean);
   const [root] = parts;
-  if (root === "pro") return "pro";
-  if (root === "mcq" || root === "courses" || root === "products") return "resources";
+  if (root === "pricing" || root === "pro") return "plans";
+  if (root === "courses") return "courses";
+  if (root === "mcq") return "resources";
+  if (root === "preview") return parts.length === 2 ? (PREVIEW_SECTIONS[parts[1]!] ?? null) : null;
   if (root !== "boards") return null;
-  if (parts.length === 1) return "boards";
   // /boards/{board}/{resource}
   if (parts.length >= 3 && BOARD_RESOURCES.has(parts[2]!)) return "resources";
   // /boards/{board}/{qualification}/{subject}/{resource}
@@ -86,5 +154,4 @@ export function publicSection(pathname: string | null): PublicSection {
   return "papers";
 }
 
-export const PRO_HREF = routes.pro();
 export const SIGN_IN_HREF = routes.signIn();

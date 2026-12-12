@@ -1,5 +1,6 @@
 "use client";
 
+import { STUDENT_PLAN } from "@/data/pricing";
 import { codeProblem, DEMO_CODE, demoEmailError, nameFromEmail, newPasswordProblem } from "@/lib/demo-auth";
 import { demoAccountStore, isSignedIn, useDemoAccount } from "@/lib/demo-state";
 import { routes } from "@/lib/routes";
@@ -335,7 +336,7 @@ export function SignUpFlow() {
     view = {
       step: "details",
       title: "Create a PapaCambridge Account",
-      subtitle: "For your study packs, Pro access and saved work. Browsing stays open to everyone.",
+      subtitle: `For your study packs, ${STUDENT_PLAN} and saved work. Browsing stays open to everyone.`,
       body: (
         <form onSubmit={submitDetails} className="au-form au-form--gap" noValidate>
           {error ? <AuthAlert>{error}</AuthAlert> : null}

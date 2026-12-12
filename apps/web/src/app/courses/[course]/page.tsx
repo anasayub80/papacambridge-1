@@ -1,3 +1,4 @@
+import { STUDENT_PLAN, planHref } from "@/data/pricing";
 import { CourseAccess } from "@/components/courses/course-access";
 import { CourseCard, CourseCover } from "@/components/courses/course-card";
 import { CourseCurriculum } from "@/components/courses/course-curriculum";
@@ -158,7 +159,7 @@ export default async function CoursePage({ params }: Props) {
                   />
                   <p id="access-why" className="cdp__why">
                     Demo checkout only: course prices and access aren&rsquo;t decided, so nothing is charged and no access
-                    is granted. Whether <Link href={routes.pro()}>Pro</Link> includes courses is not decided either.
+                    is granted. Whether a <Link href={planHref()}>{STUDENT_PLAN}</Link> includes courses is not decided either.
                   </p>
                 </div>
                 <Link className="link-arrow cdp__player" href={routes.coursePlayer(course.slug)}>
@@ -238,7 +239,7 @@ export default async function CoursePage({ params }: Props) {
 
       <PrototypeNote>
         Prototype: this course is sample data. Lessons, durations and objectives are examples; instructors, prices,
-        access, enrolment and whether Pro includes courses are not decided. Lock icons are display only: real access
+        access, enrolment and whether a {STUDENT_PLAN} includes courses are not decided. Lock icons are display only: real access
         needs accounts and server checks in a later phase.
       </PrototypeNote>
     </PageContainer>

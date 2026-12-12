@@ -90,7 +90,7 @@ export interface LibraryEntry {
   readonly progress: { readonly value: number | null; readonly text: string } | null;
   /** The main action (Open, Resume, Review…); null when there is nothing to open. */
   readonly action: EntryAction | null;
-  /** A direct practice action (saved MCQs and flashcards), or Explore Pro. */
+  /** A direct practice action (saved MCQs and flashcards), or the plan a locked entry needs. */
   readonly secondary: EntryAction | null;
   /** A finished round, a submitted attempt, a completed note or course. */
   readonly done: boolean;
@@ -172,7 +172,7 @@ export const ACCESS_FILTERS: readonly { readonly value: string; readonly label: 
   { value: "open", label: "Ready to open", test: (e) => e.access.status === "open" },
   { value: "purchase", label: "Bought separately", test: (e) => e.access.source === "purchase" },
   { value: "free", label: "Free", test: (e) => e.access.source === "free" || e.access.source === "undecided" },
-  { value: "pro", label: "Needs Pro", test: (e) => e.access.source === "pro" },
+  { value: "pro", label: "Needs a plan", test: (e) => e.access.source === "pro" },
   { value: "unavailable", label: "Expired or unavailable", test: (e) => e.access.status === "expired" || e.access.status === "unavailable" },
 ];
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { STUDENT_PLAN } from "@/data/pricing";
+import { planNeedLabel } from "@/data/learner-access";
 import { PageHead } from "@/components/learner/parts";
 import { SampleBanner, subjectName } from "@/components/progress/parts";
 import { addDays, compareDates, formatDay, type IsoDate } from "@/lib/calendar-date";
@@ -286,10 +288,10 @@ export function PlannerWorkspace({ env, plan, week, day }: { env: PlannerEnv; pl
         <ul>
           <li>Each subject is planned from today (or its start date) to the day before its exam, up to 8 weeks ahead; without an exam date, 4 weeks.</li>
           <li>Nearer exams get more sessions. Answers waiting for marking and mistakes come first, then topics that need practice, developing topics, topics not studied yet and a light review of stronger ones.</li>
-          <li>Learning, practice and review alternate between two topics at a time, using only what each topic has, and Pro resources only while a pass runs.</li>
+          <li>Learning, practice and review alternate between two topics at a time, using only what each topic has, and plan resources only while a {STUDENT_PLAN} runs.</li>
           <li>A day never gets more than the free time you gave it. Whatever doesn&rsquo;t fit is counted, not squeezed in.</li>
           <li>A task is done when your records show it (the rule is on each task), or when you tick it. Ticking never adds marks.</li>
-          <li>Prototype: the plan is kept in this browser tab only and is gone when the tab closes. A Pro pass ending keeps the plan; Pro tasks offer what&rsquo;s open instead.</li>
+          <li>Prototype: the plan is kept in this browser tab only and is gone when the tab closes. A {STUDENT_PLAN} ending keeps your study plan; tasks that need one offer what&rsquo;s open instead.</li>
         </ul>
         <button type="button" className="btn btn--neutral btn--sm" onClick={() => setDialog({ type: "delete" })}>
           Delete this plan
@@ -485,7 +487,7 @@ function TaskRow({
           </Link>
         ) : link.status === "pro" ? (
           <span className="pl-locked">
-            <Lock width={14} height={14} strokeWidth={2} aria-hidden="true" /> Needs a Pro pass
+            <Lock width={14} height={14} strokeWidth={2} aria-hidden="true" /> {planNeedLabel(task.kind === "questions" ? "topic-questions" : "revision-videos")}
             {link.alternative ? (
               <Link className="pl-link" href={link.alternative.href}>
                 {link.alternative.label}

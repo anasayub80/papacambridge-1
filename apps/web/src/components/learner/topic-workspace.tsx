@@ -1,5 +1,6 @@
 "use client";
 
+import { STUDENT_PLAN } from "@/data/pricing";
 import { studentBadges, toolBadges, type ToolBadge } from "@/data/learner-access";
 import { resolveSubject, sampleSubtopicsDone, subjectLabel, type LearnerSubject } from "@/data/learner";
 import type { SyllabusSubtopic, SyllabusTopic, SyllabusVersion } from "@/data/syllabus";
@@ -137,7 +138,7 @@ function TopicNav({
 function badgesFor(resource: TopicResource, access: ReturnType<typeof useLearner>["accessState"]): ToolBadge[] {
   // Whether Pro includes any crash course is not decided (OWNERSHIP_RULES): say so, not "Included with Pro".
   const badges =
-    resource.kind === "crash-course-lessons" ? [{ kind: "undecided" as const, label: "Pro or course access: not decided" }] : toolBadges(resource.feature, access);
+    resource.kind === "crash-course-lessons" ? [{ kind: "undecided" as const, label: "Plan or course access: not decided" }] : toolBadges(resource.feature, access);
   if (resource.status.state === "planned" && !badges.some((badge) => badge.kind === "planned")) {
     badges.unshift({ kind: "planned", label: `Planned · ${resource.status.phase}` });
   }
@@ -579,8 +580,8 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
             Prototype: {syllabus.official ? syllabus.label : `${syllabus.label}, not an official syllabus`}. Where a topic
             has a written sample note, progress is your own reading, kept in this tab; elsewhere it is sample data. Notes,
             flashcards and questions are original synthetic content, not written or reviewed by a teacher or examiner. The
-            study assistant (Pro) gives sample replies rather than AI, and nothing is sent anywhere in this prototype. Free
-            and Pro labels follow the sample Pro state; nothing is really granted or charged.
+            study assistant (in every {STUDENT_PLAN}) gives sample replies rather than AI, and nothing is sent anywhere in this
+            prototype. Plan labels follow the sample plan state; nothing is really granted or charged.
           </SampleFootnote>
         </div>
       </div>

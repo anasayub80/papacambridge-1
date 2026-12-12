@@ -8,7 +8,8 @@ export type ButtonVariant =
   | "primary"
   | "secondary"
   | "outline"
-  | "ghost";
+  | "ghost"
+  | "danger";
 
 export type ButtonSize = "sm" | "md" | "lg";
 
@@ -24,6 +25,9 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     "bg-card text-accent-text border border-line hover:bg-accent-tint hover:border-accent-tint-2 hover:text-accent-deep-text",
   ghost:
     "bg-transparent text-text border border-transparent hover:bg-gray-100",
+  /* Destructive confirmations only (archive, discard): danger text and tint, never a filled red button. */
+  danger:
+    "bg-[var(--danger-tint)] text-[var(--danger)] border border-[var(--danger)] hover:bg-[var(--danger-tint)] hover:brightness-95",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {

@@ -318,9 +318,9 @@ describe("My Library sources", () => {
 
   it("labels Pro-only saved questions by the Pro state, never hiding them", () => {
     const labels = (accessState: LibraryContext["accessState"]) => savedEntries(ctx({ accessState }), [SAVED_TOPICAL(SAMPLE_OWNER)], { products: [], courses: [] })[0]!;
-    expect(labels("free").access).toMatchObject({ status: "pro-locked", label: "Pro" });
-    expect(labels("free").secondary?.label).toBe("Explore Pro");
-    expect(labels("expired").access.label).toBe("Pro ended");
+    expect(labels("free").access).toMatchObject({ status: "pro-locked", label: "Pro plan" });
+    expect(labels("free").secondary).toMatchObject({ label: "See the Pro plan", href: "/pricing#plan-pro" });
+    expect(labels("expired").access.label).toBe("Plan ended");
     expect(labels("active").access).toMatchObject({ status: "open", label: "Included with Pro" });
     expect(labels("expiring").access.status).toBe("open");
     expect(labels("active").secondary).toBeNull();
@@ -472,8 +472,8 @@ describe("My Library page", () => {
     renderLibrary("section=saved");
     expect(await screen.findByText(/everything you bought separately is still here/)).toBeInTheDocument();
     const row = screen.getByRole("link", { name: /^A saved topical question\./ }).closest("li")!;
-    expect(within(row).getByText("Pro ended")).toBeInTheDocument();
-    expect(within(row).getByRole("link", { name: /Explore Pro/ })).toBeInTheDocument();
+    expect(within(row).getByText("Plan ended")).toBeInTheDocument();
+    expect(within(row).getByRole("link", { name: /See the Pro plan/ })).toHaveAttribute("href", "/pricing#plan-pro");
   });
 
   it("groups the sample student's history by day with Resume and Review actions, labelled as sample", async () => {

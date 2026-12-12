@@ -5,6 +5,7 @@ import { WatchButton } from "@/components/video-learning/watch-button";
 import { QuestionSheet } from "@/components/mcq/solver/question-sheet";
 import type { ToolSettings } from "@/components/workspace/annotations/annotation-layer";
 import { annotationStore, useAnnotations } from "@/components/workspace/annotations/store";
+import { STUDENT_PLAN } from "@/data/pricing";
 import { DIFFICULTY_LABELS, QUESTION_KIND_LABELS, type QuestionPart, type QuestionScheme, type QuestionStimulus, type TopicQuestion } from "@/data/learning/model";
 import type { PartAnswer, QuestionAttempt } from "@/lib/learning/records";
 import { Bookmark, BookmarkCheck, Eraser, ExternalLink, Flag, Lightbulb, MessagesSquare, NotebookText, PenLine, Redo2, SkipForward, Trash2, Undo2 } from "lucide-react";
@@ -196,8 +197,8 @@ function AssistRow({ assist, question, reviewed }: { assist: QuestionAssist; que
       </div>
       <p className="lpq__planned-note">
         {reviewed && parts.length
-          ? "Pro · sample feedback written in advance, not AI. It never changes the marks you give yourself."
-          : "Pro · sample replies written in advance, not AI. Nothing is sent anywhere."}
+          ? `${STUDENT_PLAN} · sample feedback written in advance, not AI. It never changes the marks you give yourself.`
+          : `${STUDENT_PLAN} · sample replies written in advance, not AI. Nothing is sent anywhere.`}
       </p>
     </div>
   );

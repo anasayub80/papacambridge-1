@@ -27,8 +27,8 @@ export const PREVIEW_INFO: Record<PreviewName, { label: string; caption: string 
     caption: "A past-paper solving course with its lesson list",
   },
   pro: {
-    label: "PapaCambridge Pro",
-    caption: "A Pro study workspace with the access period always visible",
+    label: "Student Plan",
+    caption: "A study workspace with the plan's last day of access always visible",
   },
   assistant: {
     label: "Study assistant",
@@ -261,10 +261,10 @@ function Pro() {
         <div className="pv__panel">
           <span className="pv__access">
             <span className="pv__pill pv__pill--navy" style={{ alignSelf: "flex-start" }}>
-              Pro access
+              Student Plan
             </span>
             <b>Access until 30 June 2027</b>
-            <span>June 2027 session · No auto-renewal</span>
+            <span>One payment · No auto-renewal</span>
             <span className="pv__meter">
               <i />
             </span>

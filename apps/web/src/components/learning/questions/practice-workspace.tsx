@@ -8,7 +8,8 @@ import type { ToolSettings } from "@/components/workspace/annotations/annotation
 import { annotationStore, useAnnotations } from "@/components/workspace/annotations/store";
 import type { QuestionScheme, QuestionStimulus, TopicQuestion } from "@/data/learning/model";
 import type { QuestionSummary } from "@/data/learning/summary";
-import { PRO_BENEFITS } from "@/data/learner-access";
+import { PRO_BENEFITS, planCta, planPhrase, planTag } from "@/data/learner-access";
+import { STUDENT_PLAN } from "@/data/pricing";
 import { questionVideos, type VideoResource } from "@/data/video/model";
 import { applyFilters, parseFilters } from "@/lib/learning/filters";
 import { questionScore } from "@/lib/learning/marking";
@@ -19,7 +20,7 @@ import { toggleSavedLearning } from "@/lib/learning/saved";
 import { usePracticeContext } from "@/lib/learning/use-practice";
 import { useMcqOwner } from "@/lib/mcq/attempt-store";
 import { toggleSavedQuestion } from "@/lib/mcq/saved";
-import { proHref, returnLabel, safeReturnPath } from "@/lib/pro-links";
+import { returnLabel, safeReturnPath } from "@/lib/pro-links";
 import { useHydrated } from "@/lib/tab-store";
 import { videoHref } from "@/lib/video/links";
 import { useRadioGroup } from "@papacambridge/ui";
@@ -130,7 +131,7 @@ export function PracticeWorkspace({ context, questions, stimuli, summaries }: Pr
   }, [hydrated, allowed, sessionId, planned, owner, context, questions, pathname, params, prefs.practiceLayout, router, sub]);
 
   if (!hydrated) return <ContentSkeleton label="Opening your questions" />;
-  if (!allowed) return <Gate context={context} from={from} access={accessState} sessions={ctx.sessions} here={`${pathname}?${params.toString()}`} />;
+  if (!allowed) return <Gate context={context} from={from} access={accessState} sessions={ctx.sessions} />;
   if (!sessionId) {
     return planned.length ? (
       <ContentSkeleton label="Starting your questions" />
@@ -163,31 +164,31 @@ function Empty({ from, title, text }: { from: string; title: string; text: strin
   );
 }
 
-function Gate({ context, from, access, sessions, here }: { context: PracticeContext; from: string; access: string; sessions: readonly PracticeSession[]; here: string }) {
+function Gate({ context, from, access, sessions }: { context: PracticeContext; from: string; access: string; sessions: readonly PracticeSession[] }) {
   const benefit = PRO_BENEFITS.find((entry) => entry.id === "topical-questions")!;
   const done = sessions.reduce((sum, session) => sum + sessionProgress(session).attempted, 0);
   return (
     <div className="lpw-state">
       <p className="lpw-state__lock">
         <Lock width={18} height={18} strokeWidth={2} aria-hidden="true" />
-        Pro
+        {planTag("topic-questions")}
       </p>
       <h1 className="lgate__title">{benefit.title}</h1>
       <p>{benefit.summary}</p>
       <p>
         {access === "expired"
-          ? `Your sample Pro pass has ended, so new answers are paused. ${done ? `The ${done} question${done === 1 ? "" : "s"} you answered in ${context.topicName} stay in this tab.` : "Anything you answered stays in this tab."}`
-          : `${benefit.open} Whether Free students can try some questions first is not decided.`}
+          ? `Your sample ${STUDENT_PLAN} has ended, so new answers are paused. ${done ? `The ${done} question${done === 1 ? "" : "s"} you answered in ${context.topicName} stay in this tab.` : "Anything you answered stays in this tab."}`
+          : `${benefit.open} They're part of ${planPhrase("topic-questions")}. Whether Free students can try some questions first is not decided.`}
       </p>
       <div className="ph__ctas">
-        <Link className="btn btn--primary btn--md" href={proHref(here)}>
-          Explore Pro
+        <Link className="btn btn--primary btn--md" href={planCta("topic-questions").href}>
+          {planCta("topic-questions").label}
         </Link>
         <Link className="btn btn--neutral btn--md" href={from}>
           {returnLabel(from)}
         </Link>
       </div>
-      <p className="lpw-state__note">Prototype: Pro here is a sample state. Nothing is granted, charged or sent.</p>
+      <p className="lpw-state__note">Prototype: the plan here is a sample state. Nothing is granted, charged or sent.</p>
     </div>
   );
 }

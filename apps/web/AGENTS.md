@@ -1,6 +1,6 @@
 # PapaCambridge Web App — Local Agent Instructions
 
-Scope: Public-facing Next.js App Router prototype (`@papacambridge/web`) implementing Phase 1A.1 UI/UX foundation. Inherits all root policies from [AGENTS.md](../../AGENTS.md) and [docs/UI_GUIDELINES.md](../../docs/UI_GUIDELINES.md); may not weaken root rules.
+Scope: Next.js App Router prototype (`@papacambridge/web`): the public website (Phase 1A), the learner portal under `/learn` (Phase 1B) and the admin prototype under `/admin` (Phase 1C.1), all on synthetic fixtures. Check `docs/STATUS.md` for the current phase. Inherits all root policies from [AGENTS.md](../../AGENTS.md) and [docs/UI_GUIDELINES.md](../../docs/UI_GUIDELINES.md); may not weaken root rules.
 
 ## Commands (run from repository root)
 
@@ -10,11 +10,12 @@ Scope: Public-facing Next.js App Router prototype (`@papacambridge/web`) impleme
 - `pnpm test` — Vitest + Testing Library suite
 - `pnpm build` — production Next.js build verification
 
-## Scope boundaries (Phase 1A.1)
+## Scope boundaries
 
-- Public-facing website UI/UX only with clearly labeled synthetic fixtures.
+- UI/UX prototypes only, with clearly labeled synthetic fixtures.
 - Consume all tokens and brand configuration from `@papacambridge/theme` and shared primitives from `@papacambridge/ui`. Do not hardcode raw brand hex colors in app components.
-- Do not add production database drivers, real authentication, payment SDKs, AI providers or admin/learner dashboard code in this phase.
+- Do not add production database drivers, real authentication, payment SDKs or AI providers.
+- Admin prototype (`app/admin`, `components/admin`, `data/admin`): built only when `process.env.NODE_ENV !== "production" || process.env.PC_ADMIN_PROTOTYPE === "1"`, written as that literal at each import site so a default production build drops it and every `/admin` route returns 404. Public and learner code never import admin modules (`lib/admin-paths.ts` is the only shared helper); admin code never reads the learner demo account or identity stores. The staff identity and role preview are labelled samples, never authorization.
 - Retain the untouched official PapaCambridge logo (`/brand/papacambridge-logo.png`); never recreate or distort the mark.
 - Reviewer-only controls (simulated states, sample items) must be wrapped in `SHOW_PROTOTYPE_QA_CONTROLS` (`src/lib/prototype-qa.ts`) so production builds drop them. Keep the root layout's `robots: noindex` until launch approval.
 - Open global search through `useSearch().openSearch()`; `PublicHeader` renders the only `GlobalSearchModal`.

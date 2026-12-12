@@ -9,6 +9,7 @@ import {
   type ActivityItem,
   type ActivityKind,
 } from "@/data/learner";
+import { STUDENT_PLAN, STUDENT_PLANS, planHref } from "@/data/pricing";
 import { describeAccess, plural } from "@/data/pro-sessions";
 import { formatDay } from "@/lib/calendar-date";
 import type { SectionFixture } from "@/lib/learner-state";
@@ -220,21 +221,21 @@ export function ProNotice() {
       <span>
         {expired ? (
           <>
-            <b>Your {info.pkg.name} pass ended on {formatDay(info.lastDay)}.</b> You&rsquo;re on Free again and nothing was
+            <b>Your {STUDENT_PLAN} ({info.pkg.name}) ended on {formatDay(info.lastDay)}.</b> You&rsquo;re on Free again and nothing was
             charged. Your subjects, study history, free resources and purchases are all still here.
           </>
         ) : (
           <>
             <b>
-              Your {info.pkg.name} pass ends on {formatDay(info.lastDay)}
+              Your {STUDENT_PLAN} ({info.pkg.name}) ends on {formatDay(info.lastDay)}
             </b>{" "}
             ({info.daysLeft === 1 ? "today is the last day" : `${plural(info.daysLeft, "day")} left, that day included`}). It
             won&rsquo;t renew automatically.
           </>
         )}
       </span>
-      <Link className="lnotice__go" href={routes.learnPro()}>
-        {expired ? "Choose your exam session" : "See other sessions"}
+      <Link className="lnotice__go" href={planHref()}>
+        See {STUDENT_PLANS}
       </Link>
     </p>
   );
@@ -246,7 +247,7 @@ export function SampleFootnote({ children }: { children?: ReactNode }) {
       <FlaskConical width={16} height={16} strokeWidth={1.9} aria-hidden="true" />
       <span>
         {children ??
-          "Prototype: a demo account with sample data. Activity, progress, purchases and Pro sessions are samples from a fixed date (8 Dec 2026); nothing you do here is recorded."}
+          "Prototype: a demo account with sample data. Activity, progress, purchases and plans are samples from a fixed date (8 Dec 2026); nothing you do here is recorded."}
       </span>
     </p>
   );

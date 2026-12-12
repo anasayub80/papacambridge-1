@@ -6,25 +6,27 @@ import { useSearch } from "@/context/search-provider";
 import { isSignedIn, useDemoAccount } from "@/lib/demo-state";
 import { routes } from "@/lib/routes";
 import { BrandMark } from "@papacambridge/ui";
-import { ArrowRight, ChevronDown, Menu, Search, ShoppingBag } from "lucide-react";
+import { ChevronDown, Menu, Search, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GlobalSearchModal } from "../search/global-search";
 import { BoardSelector } from "./board-selector";
 import { CartDrawer } from "./cart-drawer";
 import { MobileNavDrawer } from "./mobile-nav-drawer";
-import { PRO_HREF, navMenus, publicSection, type NavMenu, type PublicSection } from "./nav-data";
+import { MenuLinkText } from "./menu-link-text";
+import { NAV_ORDER, STUDENT_PLANS_LINK, navMenus, publicSection, type NavMenu, type NavMenuId } from "./nav-data";
 import { ThemeToggle } from "./theme-toggle";
-
-type NavItem = { menu: NavMenu["id"] } | { label: string; href: string; section: PublicSection };
 
 const canHover = () => window.matchMedia?.("(hover: hover)").matches ?? false;
 
 /**
- * 74px bar that scrolls away with the page. Menus open on click (and on hover where the
- * device can hover) into a compact panel under their trigger (1B.11E): Exam Boards in four
- * columns, Resources in two. The item for the current section is underlined.
+ * 74px bar that scrolls away with the page (the Tickring header, restored 12 Dec 2026). Four menus
+ * and the Student Plans link, in the owner's order. A menu opens on click (and on hover where the
+ * device can hover) into a full-width drawer flush under the bar, its links starting under the
+ * trigger, as on Tickring. Each drawer follows its trigger in the DOM (a disclosure), so Tab goes
+ * from the trigger into its links; it closes once focus leaves both. The current section is
+ * underlined.
  */
 export function PublicHeader() {
   const { board, boardSlug } = useBoard();
@@ -34,33 +36,18 @@ export function PublicHeader() {
   const pathname = usePathname();
   const { isOpen: searchOpen, initialQuery, openSearch, setSearchOpen } = useSearch();
 
-  const [open, setOpen] = useState<string | null>(null);
-  // The menu whose links are in the panel; it stays set while the panel closes.
-  const [shown, setShown] = useState<string | null>(null);
-  const [left, setLeft] = useState(20);
-  const panel = useRef<HTMLDivElement | null>(null);
+  const [open, setOpen] = useState<NavMenuId | null>(null);
+  // Moving from one open menu to another swaps the drawer's links at full height, as on Tickring,
+  // instead of closing one drawer and opening the next.
+  const [switching, setSwitching] = useState(false);
+  const [indent, setIndent] = useState(20);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const triggers = useRef<Record<string, HTMLButtonElement | null>>({});
+  const triggers = useRef<Partial<Record<NavMenuId, HTMLButtonElement | null>>>({});
+  const contents = useRef<Partial<Record<NavMenuId, HTMLDivElement | null>>>({});
 
-  const menus = navMenus(boardSlug, board.code);
+  const menus = navMenus(boardSlug, board.code, boardHomeHref);
   const section = publicSection(pathname);
-  const order: NavItem[] = [
-    { menu: "boards" },
-    { label: "Past Papers", href: boardHomeHref, section: "papers" },
-    { menu: "resources" },
-    { label: "Pro", href: PRO_HREF, section: "pro" },
-  ];
-
-  // Start the panel under its trigger, but keep it 20px inside the window.
-  useLayoutEffect(() => {
-    if (!shown || !panel.current) return;
-    const trigger = triggers.current[shown];
-    if (!trigger) return;
-    const width = panel.current.offsetWidth;
-    const start = trigger.getBoundingClientRect().left;
-    setLeft(Math.max(20, Math.min(start, window.innerWidth - width - 20)));
-  }, [shown]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -69,89 +56,88 @@ export function PublicHeader() {
         if (current) triggers.current[current]?.focus();
         return null;
       });
+      setSwitching(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const show = (id: string | null) => {
+  const show = (id: NavMenuId | null) => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
+    setSwitching(Boolean(id && open && open !== id));
     setOpen(id);
     if (!id) return;
-    setShown(id);
+    // A one-column menu starts under its trigger (Tickring). A menu with columns (Past Papers,
+    // Other Resources) starts under the first menu, so its columns sit under the navigation
+    // instead of running to the window's right edge. Either way it stays 20px inside the window.
+    const multi = (menus.find((menu) => menu.id === id)?.groups.length ?? 1) > 1;
+    const anchor = (multi ? triggers.current.papers : null) ?? triggers.current[id];
+    const content = contents.current[id];
+    if (!anchor) return;
+    const width = content?.offsetWidth ?? 0;
+    setIndent(Math.max(20, Math.min(anchor.getBoundingClientRect().left, document.documentElement.clientWidth - width - 20)));
   };
-  const hoverOpen = (id: string | null) => {
+  const hoverOpen = (id: NavMenuId | null) => {
     if (canHover()) show(id);
   };
   const hoverClose = () => {
     if (!canHover()) return;
-    closeTimer.current = setTimeout(() => setOpen(null), 150);
+    closeTimer.current = setTimeout(() => show(null), 150);
   };
+  const close = () => show(null);
 
-  const drawer = menus.find((menu) => menu.id === shown);
-  const close = () => setOpen(null);
-  // The open menu's panel follows its trigger in the DOM (a disclosure), so Tab moves from
-  // the trigger straight into its links; it closes once focus leaves the trigger and panel.
-  const menuPanel = (
+  const drawer = (menu: NavMenu) => (
     <div
-      id="gh-menu"
-      className={`gh__menu${open ? " is-open" : ""}`}
-      onMouseEnter={() => open && hoverOpen(open)}
-      onTransitionEnd={(event) => {
-        if (event.target === event.currentTarget && !open) setShown(null);
-      }}
-      inert={!open}
+      id={`gh-menu-${menu.id}`}
+      className={`gh__menu${open === menu.id ? " is-open" : ""}`}
+      onMouseEnter={() => open === menu.id && hoverOpen(menu.id)}
+      inert={open !== menu.id}
     >
-      {drawer ? (
-        <div ref={panel} className={`gh__panel gh__panel--${drawer.id}`} style={{ left }} role="group" aria-label={drawer.label} key={drawer.id}>
-          <div className="gh__cols">
-            {drawer.groups.map((group) => (
-              <div className="gh__col" key={group.label ?? group.items[0]?.href}>
+      <div className="gh__menu-clip">
+        <div className="gh__menu-list" style={{ paddingLeft: indent }} role="group" aria-label={menu.label}>
+          <div
+            className="gh__menu-cols"
+            ref={(el) => {
+              contents.current[menu.id] = el;
+            }}
+          >
+            {menu.groups.map((group) => (
+              <ul className="gh__menu-col" key={group.label ?? group.items[0]?.href}>
                 {group.label ? (
-                  group.href ? (
-                    <Link className="gh__col-h gh__col-h--link" href={group.href} onClick={close}>
-                      {group.label}
+                  <li className="gh__menu-group" style={{ ["--i" as string]: 0 }}>
+                    {group.label}
+                  </li>
+                ) : null}
+                {group.items.map((link, i) => (
+                  <li key={link.href} style={{ ["--i" as string]: i + 1 }}>
+                    <Link href={link.href} onClick={close}>
+                      <MenuLinkText link={link} />
                     </Link>
-                  ) : (
-                    <p className="gh__col-h">{group.label}</p>
-                  )
-                ) : null}
-                <ul>
-                  {group.items.map((link) => (
-                    <li key={link.href}>
-                      <Link href={link.href} onClick={close}>
-                        {link.label}
-                        {link.sub ? <small>{link.sub}</small> : null}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                  </li>
+                ))}
                 {group.more ? (
-                  <Link className="gh__more" href={group.more.href} onClick={close}>
-                    {group.more.label}
-                  </Link>
+                  <li className="gh__menu-more" style={{ ["--i" as string]: group.items.length + 1 }}>
+                    <Link href={group.more.href} onClick={close}>
+                      {group.more.label}
+                    </Link>
+                  </li>
                 ) : null}
-              </div>
+              </ul>
             ))}
           </div>
-          {drawer.more ? (
-            <Link className="gh__more gh__more--foot" href={drawer.more.href} onClick={close}>
-              {drawer.more.label}
-              <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
-            </Link>
-          ) : null}
         </div>
-      ) : null}
+      </div>
     </div>
   );
   const cartLabel = `Open cart (${count} ${count === 1 ? "item" : "items"})`;
+  const plansCurrent = section === "plans";
 
   return (
     <>
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
-      <header className={`gh${open ? " is-open" : ""}`} onMouseLeave={hoverClose}>
+      <header className={`gh${open ? " is-open" : ""}${switching ? " is-switching" : ""}`} onMouseLeave={hoverClose}>
         <div className="gh__bar">
           <Link className="gh__brand" href="/" aria-label="PapaCambridge home">
             <BrandMark />
@@ -159,24 +145,24 @@ export function PublicHeader() {
 
           <nav className="gh__nav" aria-label="Primary navigation">
             <ul>
-              {order.map((item) => {
-                if ("href" in item) {
-                  const current = item.section === section;
+              {NAV_ORDER.map((id) => {
+                if (id === "plans") {
+                  // Student Plans is a plain link to the plans page: no menu, no chevron.
                   return (
-                    <li key={item.label}>
+                    <li key={id}>
                       <Link
-                        className={`gh__link${current ? " is-current" : ""}`}
-                        href={item.href}
-                        aria-current={current ? "page" : undefined}
+                        className={`gh__link${plansCurrent ? " is-current" : ""}`}
+                        href={STUDENT_PLANS_LINK.href}
+                        aria-current={plansCurrent ? (pathname === STUDENT_PLANS_LINK.href ? "page" : "true") : undefined}
                         onMouseEnter={() => hoverOpen(null)}
-                        onClick={() => setOpen(null)}
+                        onClick={close}
                       >
-                        {item.label}
+                        {STUDENT_PLANS_LINK.label}
                       </Link>
                     </li>
                   );
                 }
-                const menu = menus.find((m) => m.id === item.menu);
+                const menu = menus.find((m) => m.id === id);
                 if (!menu) return null;
                 const isOpen = open === menu.id;
                 const current = menu.id === section;
@@ -195,14 +181,14 @@ export function PublicHeader() {
                       className={`gh__link${isOpen ? " is-open" : ""}${current ? " is-current" : ""}`}
                       aria-current={current ? "true" : undefined}
                       aria-expanded={isOpen}
-                      aria-controls={shown === menu.id ? "gh-menu" : undefined}
+                      aria-controls={`gh-menu-${menu.id}`}
                       onClick={() => show(isOpen ? null : menu.id)}
                       onMouseEnter={() => hoverOpen(menu.id)}
                     >
                       {menu.label}
                       <ChevronDown width={20} height={20} strokeWidth={2} aria-hidden="true" />
                     </button>
-                    {shown === menu.id ? menuPanel : null}
+                    {drawer(menu)}
                   </li>
                 );
               })}
@@ -248,7 +234,7 @@ export function PublicHeader() {
           </div>
         </div>
       </header>
-      {open ? <div className="gh__scrim" aria-hidden="true" onClick={() => setOpen(null)} /> : null}
+      {open ? <div className="gh__scrim" aria-hidden="true" onClick={close} /> : null}
 
       <GlobalSearchModal open={searchOpen} onOpenChange={setSearchOpen} initialQuery={initialQuery} />
       <MobileNavDrawer

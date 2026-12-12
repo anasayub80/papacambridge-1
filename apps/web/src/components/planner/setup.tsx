@@ -208,7 +208,7 @@ function GoalsStep({ env, settings, onChange, onBack, onNext }: { env: PlannerEn
       lede={
         <>
           Optional. Add the date of each exam you&rsquo;re preparing for and the plan works towards it. Use the date from your exam board&rsquo;s timetable: PapaCambridge doesn&rsquo;t
-          publish exam dates. An exam date is not when your Pro pass ends.
+          publish exam dates. An exam date is not when your Student Plan ends.
         </>
       }
       actions={

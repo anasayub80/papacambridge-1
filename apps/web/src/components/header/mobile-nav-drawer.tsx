@@ -7,11 +7,12 @@ import { BOARD_SLUGS, EXAM_BOARDS } from "@/data/boards";
 import { isSignedIn, useDemoAccount } from "@/lib/demo-state";
 import { routes } from "@/lib/routes";
 import { BrandMark, ModalDialog, ThemeSwitch, useRadioGroup } from "@papacambridge/ui";
-import { ArrowRight, ChevronDown, Search, X } from "lucide-react";
+import { ChevronDown, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BoardCheck } from "./board-check";
-import { PRO_HREF, navMenus } from "./nav-data";
+import { MenuLinkText } from "./menu-link-text";
+import { NAV_ORDER, STUDENT_PLANS_LINK, navMenus, publicSection } from "./nav-data";
 
 export interface MobileNavDrawerProps {
   open: boolean;
@@ -42,50 +43,44 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
   });
 
   const close = () => onOpenChange(false);
-  const menus = navMenus(boardSlug, board.code);
-  const [boardsMenu, resourcesMenu] = menus;
+  const menus = navMenus(boardSlug, board.code, boardHomeHref);
 
-  // The same groups as the header panels (1B.11E): each board's qualifications sit on one
-  // wrapped line under the board, and Resources keeps free resources apart from paid packs.
-  const details = (menu: (typeof menus)[number] | undefined) =>
-    menu ? (
-      <details key={menu.id} className={`mnav__menu mnav__menu--${menu.id}`}>
-        <summary>
-          {menu.label}
-          <ChevronDown width={20} height={20} strokeWidth={2} aria-hidden="true" />
-        </summary>
-        {menu.groups.map((group) => (
-          <div className="mnav__group" key={group.label ?? group.items[0]?.href}>
-            {group.label ? (
-              group.href ? (
-                <Link className="mnav__group-h" href={group.href} onClick={close}>
-                  {group.label}
-                </Link>
-              ) : (
-                <p className="mnav__group-h">{group.label}</p>
-              )
-            ) : null}
-            <div className="mnav__links">
-              {group.items.map((link) => (
-                <Link key={link.href} href={link.href} onClick={close}>
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-            {group.more ? (
-              <Link className="mnav__more" href={group.more.href} onClick={close}>
-                {group.more.label}
+  const plansCurrent = publicSection(pathname) === "plans";
+
+  // The same menus and groups as the header; Student Plans is a plain link, as in the header.
+  const details = (menu: (typeof menus)[number]) => (
+    <details key={menu.id} className={`mnav__menu mnav__menu--${menu.id}`}>
+      <summary>
+        {menu.label}
+        <ChevronDown width={20} height={20} strokeWidth={2} aria-hidden="true" />
+      </summary>
+      {menu.groups.map((group) => (
+        <div className="mnav__group" key={group.label ?? group.items[0]?.href}>
+          {group.label ? (
+            group.href ? (
+              <Link className="mnav__group-h" href={group.href} onClick={close}>
+                {group.label}
               </Link>
-            ) : null}
+            ) : (
+              <p className="mnav__group-h">{group.label}</p>
+            )
+          ) : null}
+          <div className="mnav__links">
+            {group.items.map((link) => (
+              <Link key={link.href} href={link.href} onClick={close}>
+                <MenuLinkText link={link} />
+              </Link>
+            ))}
           </div>
-        ))}
-        {menu.more ? (
-          <Link className="mnav__more" href={menu.more.href} onClick={close}>
-            {menu.more.label}
-          </Link>
-        ) : null}
-      </details>
-    ) : null;
+          {group.more ? (
+            <Link className="mnav__more" href={group.more.href} onClick={close}>
+              {group.more.label}
+            </Link>
+          ) : null}
+        </div>
+      ))}
+    </details>
+  );
 
   return (
     <ModalDialog
@@ -120,16 +115,23 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
       </div>
 
       <nav className="mnav__body" aria-label="Mobile primary navigation">
-        {details(boardsMenu)}
-        <Link className="mnav__top" href={boardHomeHref} onClick={close}>
-          Past Papers
-          <ArrowRight width={20} height={20} strokeWidth={2} aria-hidden="true" />
-        </Link>
-        {details(resourcesMenu)}
-        <Link className="mnav__top" href={PRO_HREF} onClick={close}>
-          PapaCambridge Pro
-          <ArrowRight width={20} height={20} strokeWidth={2} aria-hidden="true" />
-        </Link>
+        {NAV_ORDER.map((id) => {
+          if (id === "plans") {
+            return (
+              <Link
+                key={id}
+                className="mnav__top"
+                href={STUDENT_PLANS_LINK.href}
+                aria-current={plansCurrent ? "page" : undefined}
+                onClick={close}
+              >
+                {STUDENT_PLANS_LINK.label}
+              </Link>
+            );
+          }
+          const menu = menus.find((m) => m.id === id);
+          return menu ? details(menu) : null;
+        })}
 
         <div className="mnav__boards">
           <p className="mnav__boards-label">

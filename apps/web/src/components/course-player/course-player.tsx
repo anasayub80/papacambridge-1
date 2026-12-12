@@ -1,5 +1,6 @@
 "use client";
 
+import { planTag } from "@/data/learner-access";
 import { useVideoViewer } from "@/components/video-learning/use-video-viewer";
 import { Transcript } from "@/components/video/transcript";
 import type { VideoPlayerHandle, VideoPlayerProps } from "@/components/video/video-player";
@@ -209,7 +210,7 @@ function lessonLinks(course: Course, lesson: Lesson, has: SubjectAvailability, v
         links.push({ href: routes.learnFlashcards(board.slug, qualification.slug, subject.slug, topic, { from }), label: "Flashcards for this topic", kicker: "Flashcards" });
       }
       if (video.related.questions?.length) {
-        links.push({ href: routes.learnPractice(board.slug, qualification.slug, subject.slug, topic, { from }), label: "Practise questions on this topic", kicker: "Topical questions · Pro" });
+        links.push({ href: routes.learnPractice(board.slug, qualification.slug, subject.slug, topic, { from }), label: "Practise questions on this topic", kicker: `Topical questions · ${planTag("topic-questions")}` });
       }
     }
   }
