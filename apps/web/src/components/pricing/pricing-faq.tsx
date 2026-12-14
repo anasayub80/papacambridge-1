@@ -1,12 +1,13 @@
 import { ProFaq } from "@/components/pro/pro-faq";
-import { PRICING_FAQS, STUDENT_PLANS } from "@/data/pricing";
+import { STUDENT_PLANS } from "@/data/pricing";
+import { PLAN_FAQS } from "@/data/student-plans";
 import { routes } from "@/lib/routes";
 import Link from "next/link";
 
 /*
  * Pricing questions, adapted from the reference pricing page's FAQ band: a soft band, a centred title,
  * the accordion (the site's shared one, with Expand all) and "Read all questions" beside two side
- * cards. Answers come from `PRICING_FAQS` in `data/pricing.ts`.
+ * cards. Answers come from `PLAN_FAQS` in `data/student-plans.ts`.
  */
 export function PricingFaq() {
   return (
@@ -17,7 +18,7 @@ export function PricingFaq() {
         </h2>
         <div className="prc-faq__grid">
           <div className="prc-faq__main reveal">
-            <ProFaq items={PRICING_FAQS} />
+            <ProFaq items={PLAN_FAQS} />
             <Link className="btn btn--outline" href={routes.help()}>
               Read all questions
             </Link>
@@ -31,10 +32,10 @@ export function PricingFaq() {
               </Link>
             </div>
             <div className="prc-side reveal d2">
-              <h3>Study packs are separate</h3>
-              <p>Study packs are chosen one at a time, each with its own options. They are not {STUDENT_PLANS}.</p>
+              <h3>Buy one resource on its own</h3>
+              <p>Products are chosen one at a time, each with its own options, with or without one of the {STUDENT_PLANS}.</p>
               <Link className="btn btn--outline btn--sm" href={routes.products()}>
-                Browse study packs
+                Browse products
               </Link>
             </div>
           </aside>

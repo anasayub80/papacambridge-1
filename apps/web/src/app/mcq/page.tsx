@@ -1,10 +1,11 @@
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
 import { ContinueAttempts, YourPractice } from "@/components/mcq/hub-sections";
 import { McqPicker } from "@/components/mcq/mcq-picker";
+import { McqSubjectCards } from "@/components/mcq/subject-cards";
 import { PaperRow } from "@/components/mcq/paper-row";
 import { allMcqPapers, mcqSubjects, resolveMcqQuery } from "@/data/mcq/catalog";
 import { routes } from "@/lib/routes";
-import { ArrowUpRight, ChevronRight, Search } from "lucide-react";
+import { ArrowUpRight, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
@@ -103,33 +104,16 @@ export default async function McqHubPage({ searchParams }: PageProps<"/mcq">) {
 
       <McqPicker papers={papers} />
 
-      <section className="pg__block" aria-labelledby="mq-subjects-heading">
-        <h2 id="mq-subjects-heading" className="pg-h2">
-          Subjects with prepared papers
-        </h2>
-        <ul className="cards cards--3 mq-cards">
-          {subjects.map((item) => (
-            <li key={item.key}>
-              <Link href={routes.mcqSubject(item.subject.boardSlug, item.subject.qualificationSlug, item.subject.slug)} className="card-link">
-                <span className="card-link__top">
-                  <span className="card-link__title">
-                    {item.subject.name} {item.subject.code}
-                  </span>
-                </span>
-                <span className="card-link__name">
-                  {item.boardCode} {item.qualificationName}
-                </span>
-                <span className="card-link__meta">
-                  <span className="min-w-0 truncate">
-                    {item.papers} papers · {Math.min(...item.years)}–{Math.max(...item.years)}
-                  </span>
-                  <ChevronRight className="card-link__go" width={18} height={18} strokeWidth={2} aria-hidden="true" />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <McqSubjectCards
+        cards={subjects.map((item) => ({
+          key: item.key,
+          href: routes.mcqSubject(item.subject.boardSlug, item.subject.qualificationSlug, item.subject.slug),
+          title: `${item.subject.name} ${item.subject.code}`,
+          boardSlug: item.subject.boardSlug,
+          level: `${item.boardCode} ${item.qualificationName}`,
+          meta: `${item.papers} papers · ${Math.min(...item.years)}–${Math.max(...item.years)}`,
+        }))}
+      />
 
       <YourPractice />
 

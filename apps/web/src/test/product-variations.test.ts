@@ -1,5 +1,5 @@
 import { buildFixtureConfigurations, FIXTURE_ONLY_PACKS } from "@/data/product-configuration-fixtures";
-import { TIER_ORDER } from "@/data/pricing";
+import { STUDENT_PLAN_TIERS } from "@/data/student-plans";
 import { getProduct, getProducts, productConfiguration, toStoreProduct } from "@/data/products";
 import { editHref, needsReselection, unitSampleAmount } from "@/lib/cart-lines";
 import {
@@ -101,7 +101,7 @@ describe("configuration fixtures", () => {
         expect(group.help).toMatch(/not Student Plans/);
         for (const value of group.values) {
           expect(value.id).toMatch(/^pkg-/);
-          expect(TIER_ORDER).not.toContain(value.id);
+          expect(STUDENT_PLAN_TIERS.map((tier) => tier.id)).not.toContain(value.id);
         }
       }
     }

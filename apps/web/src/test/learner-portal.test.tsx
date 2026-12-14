@@ -5,7 +5,8 @@ import { HomeDashboard } from "@/components/learner/home-dashboard";
 import { LearnerShell } from "@/components/learner/learner-shell";
 import { McqHub, PapersHub, ResourcesHub } from "@/components/learner/hubs";
 import { orderResume, type ResumeItem } from "@/components/learner/home-resume";
-import { activeNavId, BOTTOM_BAR_ITEMS, LEARNER_NAV_ITEMS, learnerCrumbs, MORE_ITEMS, SUBJECT_DESTINATIONS } from "@/components/learner/nav-config";
+import { activeNavId, LEARNER_NAV_ITEMS, learnerCrumbs, SUBJECT_DESTINATIONS } from "@/components/learner/nav-config";
+import { PROFILE_GROUPS } from "@/components/header/profile-menu";
 import { Onboarding } from "@/components/learner/onboarding";
 import { SubjectsPage } from "@/components/learner/subjects-page";
 import { MyLibrary } from "@/components/my-library/my-library";
@@ -32,7 +33,8 @@ import { getProduct } from "@/data/products";
 import { returnLabel, safeReturnPath } from "@/data/pro";
 import { getTopic, getTopics, hasRevisionNotes, hasTopicalPapers } from "@/data/topics";
 import { DEMO_ACCOUNT_KEY, SAMPLE_STUDENT } from "@/lib/demo-state";
-import { isFoldPath, isLearnerPath, isLearnerShellPath, RAIL_ATTRIBUTE, SIDEBAR_BOOT_SCRIPT, SIDEBAR_KEY } from "@/lib/learner-paths";
+import * as learnerPaths from "@/lib/learner-paths";
+import { isLearnerPath, isLearnerShellPath } from "@/lib/learner-paths";
 import { LEARNER_FIXTURES_KEY, LEARNER_PROFILES_KEY, parseFixtures, parseProfiles, profileFor, SAMPLE_PROFILE } from "@/lib/learner-state";
 import { routes } from "@/lib/routes";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -79,11 +81,14 @@ function setFixtures(value: object) {
 function setProfiles(value: object[]) {
   window.sessionStorage.setItem(LEARNER_PROFILES_KEY, JSON.stringify(value));
 }
+/** The learner layout as the root layout renders it: the site's <main>, then the learner shell. */
 function renderPortal(page: ReactNode, pathname = "/learn") {
   nav.pathname = pathname;
   return render(
     <AppProviders>
-      <LearnerShell>{page}</LearnerShell>
+      <main id="main-content">
+        <LearnerShell>{page}</LearnerShell>
+      </main>
     </AppProviders>,
   );
 }
@@ -101,7 +106,6 @@ afterEach(() => {
   expect(fetchSpy).not.toHaveBeenCalled();
   vi.unstubAllGlobals();
   vi.useRealTimers();
-  document.documentElement.removeAttribute(RAIL_ATTRIBUTE);
 });
 
 /* ---------- Sample data points at real pages ---------- */
@@ -170,7 +174,7 @@ describe("learner sample data", () => {
 /* ---------- Navigation, paths and the sidebar preference ---------- */
 
 describe("learner navigation", () => {
-  it("maps every portal path to one item and shows each destination once on phones", () => {
+  it("maps every portal path to one item and reaches the account pages from the header's profile menu", () => {
     expect(activeNavId("/learn")).toBe("home");
     expect(activeNavId("/learn/subjects/caie/igcse/mathematics-0580")).toBe("subjects");
     expect(activeNavId("/learn/papers")).toBe("papers");
@@ -195,11 +199,13 @@ describe("learner navigation", () => {
       "Student Plan",
       "Settings",
     ]);
-    // Phones: at most four destinations and More; the More sheet holds the rest, nothing twice.
-    expect(BOTTOM_BAR_ITEMS.map((item) => item.id)).toEqual(["home", "subjects", "papers", "mcq"]);
-    const phone = [...BOTTOM_BAR_ITEMS, ...MORE_ITEMS].map((item) => item.id);
-    expect(new Set(phone).size).toBe(LEARNER_NAV_ITEMS.length);
-    expect(phone).toHaveLength(LEARNER_NAV_ITEMS.length);
+    // No sidebar or bottom bar (owner brief, 14 Dec 2026): the header's profile menu opens the
+    // dashboard and account pages, and the header's menus the papers, MCQ and resources.
+    const profile = PROFILE_GROUPS.flat();
+    expect(new Set(profile.map((link) => link.href)).size).toBe(profile.length);
+    for (const id of ["home", "subjects", "library", "planner", "progress", "settings"] as const) {
+      expect(profile.some((link) => link.href === LEARNER_NAV_ITEMS.find((item) => item.id === id)!.href), id).toBe(true);
+    }
     // Individual study tools live on the subject page, never as top-level navigation: eight
     // destinations, each grouping tools that keep their own rules, every subject tool exactly once.
     expect(SUBJECT_DESTINATIONS.map((d) => d.label)).toEqual([
@@ -243,90 +249,51 @@ describe("learner navigation", () => {
     expect(learnerCrumbs("/learn/settings/orders/so-1048/receipt", names)).toEqual([{ label: "Settings", href: "/learn/settings" }, { label: "Receipt" }]);
   });
 
-  it("puts the board once in the shell, links the trail and opens More on phones", async () => {
+  it("shows the learner pages under the site header with a linked trail, and no sidebar or bottom bar", async () => {
     signIn();
-    renderPortal(<p>Page</p>, "/learn/subjects/caie/igcse/physics-0625");
-    // Study context: only the sidebar switch (the top bar no longer repeats it).
-    expect(await screen.findAllByRole("button", { name: /^Exam board and qualification/ })).toHaveLength(1);
-    const trail = screen.getByRole("navigation", { name: "Breadcrumb" });
+    const shell = renderPortal(<p>Page</p>, "/learn/subjects/caie/igcse/physics-0625");
+    const trail = await screen.findByRole("navigation", { name: "Breadcrumb" });
+    expect(within(trail).getByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/learn");
     expect(within(trail).getByRole("link", { name: "My subjects" })).toHaveAttribute("href", "/learn/subjects");
     expect(within(trail).getByText("Physics 0625")).toHaveAttribute("aria-current", "page");
-    // My subjects is open inside a subject and lists the student's subjects.
-    const sidebar = screen.getByRole("complementary", { name: "Sidebar" });
-    expect(within(sidebar).getByRole("button", { name: "Hide your subjects" })).toHaveAttribute("aria-expanded", "true");
-    expect(within(sidebar).getByRole("link", { name: "Physics 0625" })).toHaveAttribute("aria-current", "location");
-    // The Student Plan item shows its pass once, as a second line.
-    expect(within(sidebar).getByRole("link", { name: /^Student Plan/ }).textContent).toMatch(/Free account|Sample pass/);
-    // Phones: More opens a sheet with the study context and the rest of the destinations.
-    fireEvent.click(screen.getByRole("button", { name: "More" }));
-    const sheet = await screen.findByRole("dialog", { name: "More" });
-    expect(within(sheet).getByText("CAIE · IGCSE")).toBeInTheDocument();
-    expect(within(sheet).getByRole("button", { name: "Change exam board and qualification" })).toBeInTheDocument();
-    const more = within(sheet).getByRole("navigation", { name: "More destinations" });
-    expect(within(more).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(MORE_ITEMS.map((item) => item.href));
+    expect(screen.queryByRole("complementary", { name: "Sidebar" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "More" })).toBeNull();
+    expect(shell.container.querySelector(".lsb, .lbb, .ltb:not(.lsite__crumbs)")).toBeNull();
+    shell.unmount();
+    // Dashboard home has no trail of one item.
+    renderPortal(<p>Home</p>, "/learn");
+    expect(screen.queryByRole("navigation", { name: "Breadcrumb" })).toBeNull();
   });
 
-  it("hides the public header and footer on the portal and lets the shell own <main>", () => {
+  it("keeps the public header and footer on the learner pages, with one <main>", () => {
     expect(isLearnerPath("/learn")).toBe(true);
     expect(isLearnerPath("/learning")).toBe(false);
     expect(isLearnerShellPath("/learn/welcome")).toBe(false);
-    nav.pathname = "/learn/library";
-    const { container, unmount } = render(
-      <>
-        <SiteChrome>
-          <p>public header</p>
-        </SiteChrome>
-        <SiteMain>
-          <p>page</p>
-        </SiteMain>
-      </>,
-    );
-    expect(screen.queryByText("public header")).toBeNull();
-    expect(container.querySelector("main")).toBeNull();
-    unmount();
-    nav.pathname = "/learn/welcome";
-    const welcome = render(
-      <SiteMain>
-        <p>page</p>
-      </SiteMain>,
-    );
-    expect(welcome.container.querySelector("main#main-content")).not.toBeNull();
-  });
-
-  it("restores a collapsed sidebar before paint from local storage only", () => {
-    expect(SIDEBAR_KEY).toBe("pc_learn_sidebar");
-    new Function(SIDEBAR_BOOT_SCRIPT)();
-    expect(document.documentElement.hasAttribute(RAIL_ATTRIBUTE)).toBe(false);
-    window.localStorage.setItem(SIDEBAR_KEY, "rail");
-    new Function(SIDEBAR_BOOT_SCRIPT)();
-    expect(document.documentElement.hasAttribute(RAIL_ATTRIBUTE)).toBe(true);
-    expect(read("app/layout.tsx")).toContain("SIDEBAR_BOOT_SCRIPT");
-  });
-
-  it("folds the sidebar to the rail on topic pages, and lets the student expand it for this visit (1B.11F)", () => {
-    const TOPIC = "/learn/subjects/caie/igcse/physics-0625/topics/motion";
-    expect(isFoldPath(TOPIC)).toBe(true);
-    for (const path of ["/learn", "/learn/subjects/caie/igcse/physics-0625", `${TOPIC}/practice`, `${TOPIC}/flashcards`, "/learn/subjects/caie/igcse/physics-0625/papers"]) {
-      expect(isFoldPath(path), path).toBe(false);
+    for (const path of ["/learn", "/learn/library", "/learn/welcome", "/learn/subjects/caie/igcse/physics-0625"]) {
+      nav.pathname = path;
+      const { container, unmount } = render(
+        <>
+          <SiteChrome>
+            <p>public header</p>
+          </SiteChrome>
+          <SiteMain>
+            <p>page</p>
+          </SiteMain>
+        </>,
+      );
+      expect(screen.getByText("public header"), path).toBeInTheDocument();
+      expect(container.querySelectorAll("main#main-content"), path).toHaveLength(1);
+      unmount();
     }
-    // A saved rail on other pages is dropped when the student expands a folded topic page.
-    window.localStorage.setItem(SIDEBAR_KEY, "rail");
-    document.documentElement.setAttribute(RAIL_ATTRIBUTE, "");
-    const topic = renderPortal(<p>topic</p>, TOPIC);
-    const shell = topic.container.querySelector(".ls")!;
-    expect(shell).toHaveAttribute("data-fold");
-    fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
-    expect(shell).not.toHaveAttribute("data-fold");
-    expect(document.documentElement.hasAttribute(RAIL_ATTRIBUTE)).toBe(false);
-    expect(window.localStorage.getItem(SIDEBAR_KEY)).toBeNull();
-    // Folding it again returns to automatic, without saving a rail for other pages.
-    fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
-    expect(shell).toHaveAttribute("data-fold");
-    expect(window.localStorage.getItem(SIDEBAR_KEY)).toBeNull();
-    topic.unmount();
-    const home = renderPortal(<p>home</p>, "/learn");
-    expect(home.container.querySelector(".ls")).not.toHaveAttribute("data-fold");
-    expect(screen.getByRole("button", { name: "Collapse sidebar" })).toBeInTheDocument();
+  });
+
+  it("has no sidebar state: no rail, no boot script, no stored preference", () => {
+    expect(Object.keys(learnerPaths)).not.toEqual(expect.arrayContaining(["SIDEBAR_BOOT_SCRIPT"]));
+    expect(Object.keys(learnerPaths).some((key) => /SIDEBAR|RAIL|Fold/i.test(key))).toBe(false);
+    expect(read("app/layout.tsx")).not.toMatch(/SIDEBAR|sidebar/);
+    const topic = renderPortal(<p>topic</p>, "/learn/subjects/caie/igcse/physics-0625/topics/motion");
+    expect(topic.container.querySelector("[data-fold]")).toBeNull();
+    expect(screen.queryByRole("button", { name: /(Expand|Collapse) sidebar/ })).toBeNull();
   });
 
   it("accepts the portal as a Pro return path but never the welcome steps or another site", () => {
@@ -344,12 +311,13 @@ describe("learner navigation", () => {
 
 describe("free and Pro presentation", () => {
   it("labels Pro tools by access state, keeps purchases separate and never auto-renews", () => {
-    // Solved past-paper videos need the Premium plan; topical questions the Pro plan; the assistant any plan (PRODUCT §2).
-    expect(toolBadges("solving-videos", "free").map((b) => b.label)).toEqual(["Premium plan"]);
-    expect(toolBadges("solving-videos", "active").map((b) => b.label)).toContain("Included with Premium");
-    expect(toolBadges("solving-videos", "expiring").map((b) => b.label)).toContain("Included with Premium");
-    expect(toolBadges("solving-videos", "expired").map((b) => b.label)).toContain("Premium plan");
-    expect(toolBadges("topic-questions", "free").map((b) => b.label)).toEqual(["Pro plan"]);
+    // Which of Go, Plus, Pro and Ultra include a tool is not confirmed (owner brief, 14 Dec 2026), so
+    // locks name "Student Plan" and never a plan that may not include it.
+    expect(toolBadges("solving-videos", "free").map((b) => b.label)).toEqual(["Student Plan"]);
+    expect(toolBadges("solving-videos", "active").map((b) => b.label)).toContain("Included with your plan");
+    expect(toolBadges("solving-videos", "expiring").map((b) => b.label)).toContain("Included with your plan");
+    expect(toolBadges("solving-videos", "expired").map((b) => b.label)).toContain("Student Plan");
+    expect(toolBadges("topic-questions", "free").map((b) => b.label)).toEqual(["Student Plan"]);
     expect(toolBadges("study-assistant", "free").map((b) => b.label)).toEqual(["Student Plan"]);
     expect(toolBadges("past-papers", "free").map((b) => b.label)).toEqual(["Free"]);
     expect(toolBadges("mcq-solver", "active").map((b) => b.label)).toEqual(["Free"]);
@@ -361,8 +329,11 @@ describe("free and Pro presentation", () => {
     expect(shown("past-papers", "free")).toEqual([]);
     expect(shown("flashcards", "free")).toEqual([]);
     expect(shown("mock-exams", "active")).toEqual([]);
-    expect(shown("solving-videos", "free")).toEqual(["Premium plan"]);
-    expect(shown("solving-videos", "active")).toEqual(["Included with Premium"]);
+    expect(shown("solving-videos", "free")).toEqual(["Student Plan"]);
+    expect(shown("solving-videos", "active")).toEqual(["Included with your plan"]);
+    for (const id of Object.keys(FEATURE_RULES)) {
+      for (const label of shown(id as Parameters<typeof toolBadges>[0], "free")) expect(label, id).not.toMatch(/Basic|Premium|\bPro plan|Go plan|Plus plan|Ultra plan/);
+    }
     expect(shown("study-packs", "free")).toEqual(["Sold separately"]);
     for (const [id] of Object.entries(FEATURE_RULES)) {
       for (const state of ["free", "active", "expiring", "expired"] as const) {
@@ -411,8 +382,8 @@ describe("portal entry", () => {
     await waitFor(() => expect(nav.replace).toHaveBeenCalledWith(routes.signIn("/learn/library")));
     expect(screen.queryByText("library")).toBeNull();
     expect(screen.getByRole("link", { name: /sign in/i })).toHaveAttribute("href", "/sign-in?next=%2Flearn%2Flibrary");
-    // The shell itself stays on screen.
-    expect(screen.getByRole("navigation", { name: "Learner navigation" })).toBeInTheDocument();
+    // No learner navigation of its own: the site header (rendered by the root layout) stays.
+    expect(screen.queryByRole("navigation", { name: "Learner navigation" })).toBeNull();
   });
 
   it("sends a signed-in student without study preferences to the welcome steps once", async () => {
@@ -556,16 +527,15 @@ describe("learner Home", () => {
     const active = renderPortal(<HomeDashboard />);
     await screen.findByRole("heading", { level: 1, name: "Welcome back, Sample" });
     expect(document.querySelector(".lnotice")).toBeNull();
-    const pro = within(screen.getByRole("complementary", { name: "Sidebar" })).getByRole("link", { name: /^Student Plan/ });
-    expect(pro).toHaveAttribute("href", "/learn/pro");
-    expect(pro).toHaveAccessibleName(/^Student Plan, Sample pass · until/);
+    // The pass is listed on the Student Plan page, reached from the header's profile menu.
+    expect(PROFILE_GROUPS.flat().find((link) => link.id === "plan")).toMatchObject({ label: "My Student Plan", href: "/learn/pro" });
     active.unmount();
 
     setFixtures({ access: "expiring" });
     const expiring = renderPortal(<HomeDashboard />);
     const ending = (await screen.findByText("Your Student Plan (November 2026 session) ends on 14 December 2026")).closest(".lnotice")!;
     expect(ending.textContent).toMatch(/7 days left, that day included\)\. It won.t renew automatically/);
-    expect(within(ending as HTMLElement).getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing");
+    expect(within(ending as HTMLElement).getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing#plans");
     expiring.unmount();
 
     setFixtures({ access: "expired" });
@@ -573,7 +543,7 @@ describe("learner Home", () => {
     const notice = (await screen.findByText("Your Student Plan (June 2026 session) ended on 30 June 2026.")).closest(".lnotice")!;
     expect(notice.textContent).toMatch(/You.re on Free again and nothing was charged/);
     expect(notice.textContent).toMatch(/Your subjects, study history, free resources and purchases are all still here/);
-    expect(within(notice as HTMLElement).getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing");
+    expect(within(notice as HTMLElement).getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing#plans");
     expect(document.body.textContent).not.toMatch(MONEY);
   });
 
@@ -582,8 +552,8 @@ describe("learner Home", () => {
     setProfiles([{ ...SAMPLE_PROFILE, subjects: [...SAMPLE_PROFILE.subjects, "edexcel/gcse/chemistry-1ch0"] }]);
     const papers = renderPortal(<PapersHub paperQualifications={["caie/igcse"]} />, "/learn/papers");
     const current = await screen.findByRole("region", { name: "CAIE · IGCSE" });
-    // Signed-in students stay in the learner area (owner decision Q2-A, 1B.11E).
-    expect(within(current).getByRole("link", { name: /Physics 0625/ })).toHaveAttribute("href", "/learn/subjects/caie/igcse/physics-0625/papers");
+    // One canonical page for everyone (owner brief, 14 Dec 2026): no learner copy of the listing.
+    expect(within(current).getByRole("link", { name: /Physics 0625/ })).toHaveAttribute("href", "/boards/caie/igcse/physics-0625/past-papers");
     const others = screen.getByRole("region", { name: "Other boards" });
     expect(within(others).getByText(/Chemistry/)).toBeInTheDocument();
     expect(within(others).queryByRole("link")).toBeNull();
@@ -591,7 +561,7 @@ describe("learner Home", () => {
 
     const mcq = renderPortal(<McqHub mcqSubjects={["caie/igcse/physics-0625"]} />, "/learn/mcq");
     const mcqCurrent = await screen.findByRole("region", { name: "CAIE · IGCSE" });
-    expect(within(mcqCurrent).getByRole("link", { name: /Physics 0625/ })).toHaveAttribute("href", "/learn/subjects/caie/igcse/physics-0625/mcq");
+    expect(within(mcqCurrent).getByRole("link", { name: /Physics 0625/ })).toHaveAttribute("href", routes.mcqSubject("caie", "igcse", "physics-0625"));
     expect(within(mcqCurrent).getAllByText("No papers to solve online yet").length).toBeGreaterThan(0);
     expect(screen.getByRole("link", { name: /^Mistakes/ })).toHaveAttribute("href", "/learn/progress?view=mistakes");
     mcq.unmount();
@@ -625,10 +595,11 @@ describe("learner Home", () => {
     renderPortal(<LearnerProPage />, "/learn/pro");
     expect(await screen.findByRole("heading", { level: 1, name: "Student Plan" })).toBeInTheDocument();
     expect(document.body.textContent).toMatch(/A one-time payment with a last day of access; it never renews/);
-    expect(document.body.textContent).toMatch(/how that becomes Basic, Pro or Premium is not decided/);
-    expect(document.body.textContent).toMatch(/The sample pass doesn.t include study packs, including topical study packs/);
-    expect(document.body.textContent).toMatch(/Whether a Student Plan includes any separately sold pack or course is not decided/);
-    expect(screen.getByRole("link", { name: "Compare the Student Plans" })).toHaveAttribute("href", "/pricing#compare");
+    expect(document.body.textContent).toMatch(/how that becomes Go, Plus, Pro or Ultra for your level is not decided/);
+    expect(document.body.textContent).not.toMatch(/Basic|Premium/);
+    expect(document.body.textContent).toMatch(/The sample pass doesn.t include products sold separately, such as topical past papers/);
+    expect(document.body.textContent).toMatch(/Whether a Student Plan includes any separately sold product or course is not decided/);
+    expect(screen.getByRole("link", { name: "Compare the Student Plans" })).toHaveAttribute("href", "/pricing#plans");
     const covers = screen.getByRole("region", { name: "What the sample pass includes" });
     for (const title of ["Past-paper solving videos", "Notes and crash courses", "AI study tools", "Topical past-paper questions"]) {
       expect(covers).toHaveTextContent(title);
@@ -678,7 +649,6 @@ describe("learner portal hygiene", () => {
     // No reference-brand names in the portal's source.
     const sources = [
       "components/learner/learner-shell.tsx",
-      "components/learner/sidebar.tsx",
       "components/learner/home-dashboard.tsx",
       "components/learner/parts.tsx",
       "app/learn/learn.css",

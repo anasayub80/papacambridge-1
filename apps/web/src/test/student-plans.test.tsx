@@ -27,13 +27,20 @@ beforeEach(() => {
 const renderWithProviders = (node: React.ReactNode) => render(<AppProviders>{node}</AppProviders>);
 
 describe("not available yet pages (header items with no page yet)", () => {
-  it("say plainly that the page isn't available, name the plans that include it and link the closest real page", () => {
+  it("say plainly that the page isn't available, that plan inclusion is unconfirmed, and link the closest real page", () => {
+    for (const slug of ["mock-papers", "yearly-solved-papers", "topical-solved-papers"]) {
+      nav.slug = [slug];
+      const { unmount } = renderWithProviders(<PrototypePlaceholder />);
+      expect(screen.getByText("Not available yet")).toBeInTheDocument();
+      // Which of Go, Plus, Pro and Ultra include it is not confirmed: no plan is named (owner brief, 14 Dec 2026).
+      expect(screen.getByText("With a Student Plan · which plans include it is not confirmed yet")).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing#plans");
+      expect(document.body.textContent).not.toMatch(/Basic|Premium/);
+      unmount();
+    }
     nav.slug = ["mock-papers"];
     renderWithProviders(<PrototypePlaceholder />);
     expect(screen.getByRole("heading", { level: 1, name: "Mocks / Practice Papers" })).toBeInTheDocument();
-    expect(screen.getByText("Not available yet")).toBeInTheDocument();
-    expect(screen.getByText("Included in the Premium plan")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "See the Premium plan" })).toHaveAttribute("href", "/pricing#plan-premium");
     // Nothing is invented: no papers, dates or prices.
     expect(document.body.textContent).not.toMatch(/\$\d|\b20\d\d\b.*paper|download/i);
   });
@@ -43,7 +50,8 @@ describe("not available yet pages (header items with no page yet)", () => {
     renderWithProviders(<PrototypePlaceholder />);
     expect(screen.getByRole("heading", { level: 1, name: "Grade Thresholds" })).toBeInTheDocument();
     expect(screen.queryByText(/Included in/)).toBeNull();
-    expect(screen.getByRole("link", { name: "Find past papers" })).toHaveAttribute("href", "/boards/caie/past-papers");
+    // No board chosen yet: the closest page is the board list, never a silent default board.
+    expect(screen.getByRole("link", { name: "Find past papers" })).toHaveAttribute("href", "/boards");
   });
 
   it("are never redirected away and cover exactly the five unbuilt items", () => {
@@ -57,7 +65,7 @@ describe("not available yet pages (header items with no page yet)", () => {
 describe("course categories with no course yet", () => {
   it("show an honest empty state instead of inventing courses", () => {
     expect(getCourses().some((course) => course.category === "full-syllabus")).toBe(false);
-    nav.search = new URLSearchParams("category=full-syllabus");
+    nav.search = new URLSearchParams("category=full-syllabus&board=caie");
     renderWithProviders(<CourseCatalog />);
     expect(screen.getByText("No Full Syllabus Video Courses yet")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "See all courses" })).toBeInTheDocument();
@@ -65,32 +73,22 @@ describe("course categories with no course yet", () => {
 });
 
 describe("Student Plan wording", () => {
-  it("names the package a feature needs, and only says 'every Student Plan' when every plan has it", () => {
-    expect(plansLabel("assistant-more")).toBe("Every Student Plan");
-    expect(plansLabel("topical-papers")).toBe("Pro and Premium plans");
-    expect(plansLabel("yearly-papers")).toBe("Premium plan");
-    expect(includedInText("crash-course")).toBe("Included in every Student Plan");
-    expect(planHref("pro")).toBe("/pricing#plan-pro");
-    expect(planHref()).toBe("/pricing");
+  it("names no plan for a feature while Go, Plus, Pro and Ultra inclusions are unconfirmed (owner brief, 14 Dec 2026)", () => {
+    for (const feature of ["assistant-more", "topical-papers", "yearly-papers", "crash-course"] as const) {
+      expect(plansLabel(feature)).toBe("Student Plan");
+      expect(includedInText(feature)).toBe("With a Student Plan · which plans include it is not confirmed yet");
+    }
+    expect(planHref("pro")).toBe("/pricing?plan=pro#plans");
+    expect(planHref()).toBe("/pricing#plans");
 
-    expect(requiredPlan("topic-questions")?.id).toBe("pro");
-    expect(planTag("topic-questions")).toBe("Pro plan");
-    expect(planIncludedTag("topic-questions")).toBe("Included with Pro");
-    expect(planPhrase("topic-questions")).toBe("the Pro and Premium plans");
-    expect(planCta("topic-questions")).toEqual({ label: "See the Pro plan", href: "/pricing#plan-pro" });
-
-    expect(planTag("solving-videos")).toBe("Premium plan");
-    expect(planCta("solving-videos")).toEqual({ label: "See the Premium plan", href: "/pricing#plan-premium" });
-
-    expect(requiredPlan("study-assistant")).toBeNull();
-    expect(planTag("study-assistant")).toBe("Student Plan");
-    expect(planPhrase("study-assistant")).toBe("every Student Plan");
-    expect(planCta("study-assistant")).toEqual({ label: "See Student Plans", href: "/pricing" });
-
-    // Where the owner's package list doesn't say (topic videos), no package is named.
-    expect(planTag("revision-videos")).toBe("Student Plan");
-    expect(planPhrase("revision-videos")).toBe("a Student Plan");
-    expect(toolBadges("revision-videos", "free").map((badge) => badge.label)).not.toContain("Pro");
+    for (const feature of ["topic-questions", "solving-videos", "study-assistant", "revision-videos"] as const) {
+      expect(requiredPlan(feature), feature).toBeNull();
+      expect(planTag(feature)).toBe("Student Plan");
+      expect(planIncludedTag(feature)).toBe("Included with your plan");
+      expect(planPhrase(feature)).toBe("a Student Plan");
+      expect(planCta(feature)).toEqual({ label: "See Student Plans", href: "/pricing#plans" });
+    }
+    for (const label of toolBadges("revision-videos", "free").map((badge) => badge.label)) expect(label).not.toMatch(/\b(Go|Plus|Pro|Ultra|Basic|Premium)\b/);
   });
 
   it("leaves no 'Explore Pro', 'Pro pass' or 'active Pro' wording on learner surfaces", () => {

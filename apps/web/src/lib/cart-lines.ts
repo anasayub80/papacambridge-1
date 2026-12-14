@@ -52,7 +52,7 @@ export function needsReselection(item: PrototypeCartItem, today: string = SAMPLE
 /** Why a line can't be ordered, in words (null when it can). */
 export function reselectReason(item: PrototypeCartItem, today: string = SAMPLE_TODAY): string | null {
   if (isLegacyPackLine(item)) {
-    return "Saved before this pack's purchase options changed. Choose its options again to continue: nothing was chosen for you.";
+    return "Saved before this product's purchase options changed. Choose its options again to continue: nothing was chosen for you.";
   }
   const state = proLineState(item, today);
   switch (state?.status) {
@@ -111,8 +111,8 @@ export function accessText(item: PrototypeCartItem): string {
       return "Course access · how long access lasts is not decided";
     default:
       if (item.format === "printed") return "Printed copy · sample format, physical products are not approved";
-      if (isLegacyPackLine(item)) return "Options not chosen · choose this pack's options to continue";
-      return "Digital study pack · sold separately from the Student Plans";
+      if (isLegacyPackLine(item)) return "Options not chosen · choose this product's options to continue";
+      return "Digital product · sold separately from the Student Plans";
   }
 }
 
@@ -123,7 +123,7 @@ export function kindLabel(item: PrototypeCartItem): string {
     case "course":
       return "Video course";
     default:
-      return item.format === "printed" ? "Printed copy" : "Study pack";
+      return item.format === "printed" ? "Printed copy" : "Product";
   }
 }
 

@@ -53,7 +53,7 @@ describe("board-level routes", () => {
   });
 
   it("are linked from the header's menus, with a not-available page only where nothing is built", () => {
-    const menus = navMenus("aqa", "AQA");
+    const menus = navMenus(getBoardBySlug("aqa"));
     const hrefs = menus.flatMap((menu) => menu.groups.flatMap((group) => [...group.items, ...(group.more ? [group.more] : [])].map((item) => item.href)));
     expect(hrefs).toEqual(
       expect.arrayContaining(["/boards/aqa/syllabuses", "/boards/aqa/timetables", "/boards/aqa/topical-papers", "/boards/aqa/resources"]),

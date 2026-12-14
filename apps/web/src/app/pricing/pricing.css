@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Pricing (owner brief, 12 Dec 2026): Basic, Pro and Premium Student Plans.
+   Pricing (owner brief, 12 Dec 2026; level-based Go, Plus, Pro and Ultra since 14 Dec 2026).
    The reference pricing page's presentation, rule for rule (sizes, spacing, radii, motion and
    breakpoints; docs/UI_GUIDELINES.md "Plans page"), with PapaCambridge's tokens only: no colour
    values here. Text and values live in `data/pricing.ts`.
@@ -278,6 +278,60 @@
     .prc-faq__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     .prc-faq__side { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
   }
+  /* ---------- Level-based plans (owner brief, 14 Dec 2026) ----------
+     Board → level → plan → Predicted Papers → summary, as numbered steps. The level chips are the
+     board chips; the cards keep the reference card. No colour values here. */
+  .pcfg { display: grid; gap: 56px; margin-top: 64px; text-align: left; }
+  .pcfg--pending { min-height: 320px; }
+  .pcfg__prompt { margin-top: 56px; }
+  .pcfg__board { color: var(--muted); font-size: 15px; line-height: 22px; text-align: center; }
+  .pcfg__board b { color: var(--text); font-weight: 600; }
+  .pcfg__step { display: grid; gap: 20px; scroll-margin-top: calc(var(--header) + 16px); }
+  .pcfg__h { display: flex; align-items: center; gap: 12px; font-size: 26px; line-height: 34px; font-weight: 600; letter-spacing: -.3px; }
+  .pcfg__n { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 50%; color: var(--text-2); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pcfg__levels { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pcfg__level { padding: 0 18px; }
+  .pcfg__wait { color: var(--muted); font-size: 15px; line-height: 22px; }
+  .pcfg__plans { margin-top: 0; }
+  .pcfg__pred, .pcfg__incl { margin-top: 16px; color: var(--text-2); font-size: 14px; line-height: 21px; }
+  .pcfg__pred b { color: var(--text); font-weight: 600; }
+  .pcfg__incl { margin-top: 8px; color: var(--muted); }
+  .pcfg__card-total { margin-top: 12px; color: var(--accent-text); font-size: 14px; line-height: 20px; font-weight: 600; }
+  .pcfg__note, .pcfg__sample { color: var(--text-2); font-size: 15px; line-height: 23px; }
+  .pcfg__sample { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .pcfg__addons { display: grid; gap: 20px; max-width: 720px; }
+  .pcfg__set { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .pcfg__legend { margin-bottom: 10px; padding: 0; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; }
+  .pcfg__opts { display: grid; gap: 8px; }
+  .pcfg__opt { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); cursor: pointer; transition: border-color .2s var(--ease), background-color .2s var(--ease); }
+  .pcfg__opt:hover { border-color: var(--control-line); }
+  .pcfg__opt:has(input:checked) { border-color: var(--accent); background: var(--accent-tint); }
+  .pcfg__opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pcfg__opt[data-off] { cursor: default; opacity: .75; }
+  .pcfg__opt-name { flex: 1; color: var(--text); font-size: 15px; font-weight: 500; }
+  .pcfg__opt-price { color: var(--text-2); font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
+  .pcfg__count { color: var(--muted); font-size: 14px; line-height: 20px; }
+  .pcfg__summary { display: grid; gap: 14px; max-width: 560px; padding: 24px; border: 1px solid var(--line); border-radius: 24px; background: var(--card); }
+  .pcfg__for { color: var(--text); font-size: 17px; line-height: 24px; font-weight: 600; }
+  .pcfg__lines { display: grid; }
+  .pcfg__lines li, .pcfg__total { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line-2); color: var(--text-2); font-size: 15px; line-height: 22px; }
+  .pcfg__lines li > span:first-child { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pcfg__total { border-top-color: var(--line); color: var(--text); font-size: 18px; font-weight: 600; }
+  .pcfg__why { display: grid; gap: 4px; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .pcfg__pay, .pcfg__avail { color: var(--muted); font-size: 13px; line-height: 20px; }
+  .pcfg__go { width: 100%; }
+  /* Four cards fit side by side from 1181px; two by two down to 901px. */
+  @media (max-width: 1180px) and (min-width: 901px) {
+    .prc-plans[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
+    .prc-plans[data-count="4"] .prc-card { grid-row: auto; display: flex; flex-direction: column; }
+  }
+  @media (max-width: 720px) {
+    .pcfg { gap: 44px; margin-top: 44px; }
+    .pcfg__h { font-size: 22px; line-height: 30px; }
+    .pcfg__summary { padding: 20px 16px; }
+    .pcfg__opt { padding: 0 14px; }
+  }
+
   /* Three cards no longer fit side by side: one column, each card its own height. */
   @media (max-width: 900px) {
     .prc-plans, .prc-plans[data-count] { grid-template-columns: minmax(0, 1fr); row-gap: 16px; max-width: 600px; margin-inline: auto; }

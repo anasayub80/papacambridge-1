@@ -2,6 +2,7 @@ import { NAV_ORDER, STUDENT_PLANS_LINK, navMenus, publicSection } from "@/compon
 import { PublicHeader } from "@/components/header/public-header";
 import { AppProviders } from "@/components/providers";
 import { mcqReviewHref } from "@/lib/mcq-review";
+import { getBoardBySlug } from "@/data/boards";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -15,6 +16,8 @@ vi.mock("next/navigation", () => ({
 
 beforeEach(() => {
   nav.pathname = "/";
+  // The header's menus follow the chosen board; nothing is chosen silently (owner brief, 14 Dec 2026).
+  window.localStorage.setItem("pc_selected_board", "caie");
 });
 
 function renderHeader(pathname: string) {
@@ -29,15 +32,15 @@ function renderHeader(pathname: string) {
 const links = (menu: ReturnType<typeof navMenus>[number]) =>
   menu.groups.flatMap((group) => [...group.items, ...(group.more ? [group.more] : [])]);
 
-// The owner shortened two header labels (12 Dec 2026): "Plans" (the Student Plans) and "Others".
-const NAV_LABELS = ["Past Papers", "Predicted Papers", "Courses", "Plans", "Others"];
-const MENU_LABELS = ["Past Papers", "Predicted Papers", "Courses", "Others"];
+// Owner brief, 14 Dec 2026: "Others" is now "More", before Plans, and Plans is last.
+const NAV_LABELS = ["Past Papers", "Predicted Papers", "Courses", "More", "Plans"];
+const MENU_LABELS = ["Past Papers", "Predicted Papers", "Courses", "More"];
 
-describe("public menus (owner structure, 12 Dec 2026)", () => {
-  it("has the owner's order: four menus and Student Plans as a plain link to the plans page", () => {
-    expect(NAV_ORDER).toEqual(["papers", "predicted", "courses", "plans", "resources"]);
+describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 2026)", () => {
+  it("has the owner's order: four menus, then Student Plans last as a plain link to the plans page", () => {
+    expect(NAV_ORDER).toEqual(["papers", "predicted", "courses", "resources", "plans"]);
     expect(STUDENT_PLANS_LINK).toEqual({ id: "plans", label: "Plans", href: "/pricing" });
-    const menus = navMenus("caie", "CAIE", "/boards/caie/igcse");
+    const menus = navMenus(getBoardBySlug("caie"), "/boards/caie/igcse");
     expect(menus.map((menu) => menu.label)).toEqual(MENU_LABELS);
     const items = (id: string) => menus.find((menu) => menu.id === id)!.groups.flatMap((group) => group.items.map((item) => item.label));
     expect(items("papers")).toEqual([
@@ -49,7 +52,7 @@ describe("public menus (owner structure, 12 Dec 2026)", () => {
     ]);
     expect(items("predicted")).toEqual(["AS & A Level", "O Level", "IGCSE"]);
     expect(items("courses")).toEqual(["Full Syllabus Video Courses", "Topical Past Papers Video Courses", "Yearly Past Papers Video Courses"]);
-    // The owner's four, then the free resources and study packs the earlier Resources menu linked.
+    // The owner's four, then the free resources and products the earlier Resources menu linked.
     expect(items("resources")).toEqual([
       "Syllabus",
       "Timetable",
@@ -57,10 +60,12 @@ describe("public menus (owner structure, 12 Dec 2026)", () => {
       "Exam Prep Guidance",
       "Revision Notes",
       "MCQ Practice",
-      "Solved Past Paper Packs",
-      "Topical and Practice Packs",
+      "Solved Past Papers",
+      "Topical and Practice Papers",
       "Notes and Books",
     ]);
+    // No user-facing "packs" (owner brief, 14 Dec 2026).
+    expect(JSON.stringify(menus)).not.toMatch(/\bpacks?\b/i);
     // No Exam Boards menu: boards are chosen with the board picker. No plan prices in the header.
     expect(menus.some((menu) => /exam boards/i.test(menu.label))).toBe(false);
     expect(JSON.stringify(menus)).not.toMatch(/\$\d/);
@@ -71,31 +76,27 @@ describe("public menus (owner structure, 12 Dec 2026)", () => {
   });
 
   it("opens a real page, a real catalog filter or an honest not-available page for every item", () => {
-    const [papers, predicted, courses, resources] = navMenus("edexcel", "Edexcel", "/boards/edexcel/international-gcse");
+    const [papers, predicted, courses, resources] = navMenus(getBoardBySlug("edexcel"), "/boards/edexcel/international-gcse");
     const href = (menu: typeof papers, label: string) => links(menu!).find((link) => link.label === label)!.href;
     expect(href(papers, "Yearly Past Papers")).toBe("/boards/edexcel/international-gcse");
     expect(href(papers, "Topical Past Papers")).toBe("/boards/edexcel/topical-papers");
     expect(href(papers, "Yearly Solved Past Papers")).toBe("/preview/yearly-solved-papers");
     expect(href(papers, "Topical Solved Past Papers")).toBe("/preview/topical-solved-papers");
     expect(href(papers, "Mocks / Practice Papers")).toBe("/preview/mock-papers");
-    // Free papers are never labelled with a plan; the solved ones name the plans that include them.
+    // Free papers are never labelled with a plan; no plan is named while inclusions are unconfirmed.
     const [free, planned] = papers!.groups;
     expect(free!.label).toBe("Free · Edexcel");
     expect(JSON.stringify(free)).not.toMatch(/plan|Pro|Premium|price/i);
     expect(planned!.label).toBe("With a Student Plan");
-    expect(planned!.items.map((item) => item.sub)).toEqual(["Premium plan", "Pro and Premium plans", "Premium plan"]);
-    // Predicted Papers: the CAIE study-pack catalog, filtered by qualification, and all of them.
-    expect(links(predicted!).map((link) => link.href)).toEqual([
-      "/products?type=predicted-papers&board=caie&qualification=as-a-level",
-      "/products?type=predicted-papers&board=caie&qualification=o-level",
-      "/products?type=predicted-papers&board=caie&qualification=igcse",
-      "/products?type=predicted-papers",
-    ]);
+    expect(planned!.items.map((item) => item.sub)).toEqual([undefined, undefined, undefined]);
+    // Predicted Papers, courses and products: the chosen board's only, never another board's.
+    for (const link of [...links(predicted!), ...links(courses!)]) expect(link.href, link.label).toMatch(/[?&]board=edexcel(&|$)/);
+    expect(JSON.stringify([predicted, courses, resources])).not.toMatch(/caie|aqa|ocr|\bib\b/i);
     expect(links(courses!).map((link) => link.href)).toEqual([
-      "/courses?category=full-syllabus",
-      "/courses?category=topical-past-papers",
-      "/courses?category=past-paper-solving",
-      "/courses",
+      "/courses?category=full-syllabus&board=edexcel",
+      "/courses?category=topical-past-papers&board=edexcel",
+      "/courses?category=past-paper-solving&board=edexcel",
+      "/courses?board=edexcel",
     ]);
     expect(links(resources!).map((link) => link.href)).toEqual([
       "/boards/edexcel/syllabuses",
@@ -105,13 +106,22 @@ describe("public menus (owner structure, 12 Dec 2026)", () => {
       "/boards/edexcel/revision-notes",
       "/mcq",
       "/boards/edexcel/resources",
-      "/products?type=solved-papers",
-      "/products?type=topical-papers",
-      "/products?type=notes-and-books",
-      "/products",
+      "/products?type=solved-papers&board=edexcel",
+      "/products?type=topical-papers&board=edexcel",
+      "/products?type=notes-and-books&board=edexcel",
+      "/products?board=edexcel",
     ]);
-    // Study packs are bought separately and never confused with a plan's solved papers.
-    expect(resources!.groups[2]!.label).toBe("Study packs · bought separately");
+    // Products are bought separately and never confused with a plan's solved papers.
+    expect(resources!.groups[2]!.label).toBe("Products · bought separately");
+  });
+
+  it("asks for an exam board before any board-specific link, never picking one silently", () => {
+    const menus = navMenus(null);
+    const hrefs = menus.flatMap((menu) => links(menu).map((link) => link.href));
+    expect(hrefs.join(" ")).not.toMatch(/board=|\/boards\/(caie|edexcel|aqa|ocr|ib)\b/);
+    expect(menus.find((menu) => menu.id === "predicted")!.groups[0]!.items).toEqual([
+      { label: "Choose your exam board", sub: "Predicted papers are listed by board", href: "/boards" },
+    ]);
   });
 
   it("marks the section a page belongs to", () => {
@@ -163,18 +173,23 @@ describe("public menus (owner structure, 12 Dec 2026)", () => {
     for (const label of MENU_LABELS) expect(within(primary).getByRole("button", { name: label })).toBeInTheDocument();
     expect(within(primary).queryByRole("button", { name: /Exam Boards|Plans/ })).toBeNull();
     expect(within(primary).queryByRole("link", { name: /PapaCambridge Pro/ })).toBeNull();
-    expect(within(primary).getByRole("button", { name: "Others" })).toHaveAttribute("aria-current", "true");
+    expect(within(primary).getByRole("button", { name: "More" })).toHaveAttribute("aria-current", "true");
     expect(within(primary).getByRole("button", { name: "Past Papers" })).not.toHaveAttribute("aria-current");
   });
 
-  it("sends Student Plans straight to the plans page: no menu, no chevron, current on /pricing", () => {
+  it("sends Student Plans straight to the plans page: no menu, no chevron, a gradient icon, current on /pricing", () => {
     renderHeader("/pricing");
     const primary = screen.getByRole("navigation", { name: "Primary navigation" });
     const plans = within(primary).getByRole("link", { name: "Plans" });
     expect(plans).toHaveAttribute("href", "/pricing");
     expect(plans).toHaveAttribute("aria-current", "page");
     expect(plans).not.toHaveAttribute("aria-expanded");
-    expect(plans.querySelector("svg")).toBeNull();
+    // One decorative icon filled with the Tickring gradient tokens; no chevron.
+    const icons = plans.querySelectorAll("svg");
+    expect(icons).toHaveLength(1);
+    expect(icons[0]).toHaveAttribute("aria-hidden", "true");
+    expect(icons[0]!.querySelectorAll("stop")).toHaveLength(4);
+    expect(icons[0]!.innerHTML).toContain("var(--plans-grad-1)");
     fireEvent.click(plans);
     expect(screen.queryByRole("group", { name: "Plans" })).toBeNull();
     // The header never shows plan prices: they live on the plans page.
@@ -184,7 +199,7 @@ describe("public menus (owner structure, 12 Dec 2026)", () => {
   it("opens a full-width drawer right after its trigger, and Escape closes it and returns focus", () => {
     renderHeader("/");
     const primary = screen.getByRole("navigation", { name: "Primary navigation" });
-    const trigger = within(primary).getByRole("button", { name: "Others" });
+    const trigger = within(primary).getByRole("button", { name: "More" });
     trigger.focus();
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
@@ -193,10 +208,10 @@ describe("public menus (owner structure, 12 Dec 2026)", () => {
     expect(drawer).not.toHaveAttribute("inert");
     // Tab from the trigger reaches the drawer's links before the next header item.
     expect(trigger.nextElementSibling).toBe(drawer);
-    const panel = within(drawer).getByRole("group", { name: "Others" });
-    expect(within(panel).getByText("Study packs · bought separately")).toBeInTheDocument();
+    const panel = within(drawer).getByRole("group", { name: "More" });
+    expect(within(panel).getByText("Products · bought separately")).toBeInTheDocument();
     expect(within(panel).getByRole("link", { name: /^Revision Notes/ })).toHaveAttribute("href", "/boards/caie/revision-notes");
-    expect(within(panel).getByRole("link", { name: "All study packs" })).toHaveAttribute("href", "/products");
+    expect(within(panel).getByRole("link", { name: "All CAIE products" })).toHaveAttribute("href", "/products?board=caie");
     // Only one drawer is open; the others are inert.
     expect(document.querySelectorAll(".gh__menu.is-open")).toHaveLength(1);
     expect(document.getElementById("gh-menu-papers")).toHaveAttribute("inert");
@@ -220,19 +235,24 @@ describe("public menus (owner structure, 12 Dec 2026)", () => {
     expect(papers).toHaveAttribute("aria-expanded", "false");
     const courses = within(primary).getByRole("button", { name: "Courses" });
     expect(courses).toHaveAttribute("aria-expanded", "true");
-    within(screen.getByRole("group", { name: "Courses" })).getByRole("link", { name: "All courses" }).focus();
+    within(screen.getByRole("group", { name: "Courses" })).getByRole("link", { name: "All CAIE courses" }).focus();
     act(() => within(primary).getByRole("link", { name: "Plans" }).focus());
     expect(courses).toHaveAttribute("aria-expanded", "false");
     expect(document.querySelector("header")).not.toHaveClass("is-switching");
   });
 
-  it("mirrors the order in the phone menu, with Student Plans as a plain row and the board picker kept", async () => {
+  it("mirrors the order in the phone menu, with Student Plans last, the account section after it and the board picker kept", async () => {
     renderHeader("/");
     fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
     const dialog = await screen.findByRole("dialog", { name: "Navigation" });
     const nav = within(dialog).getByRole("navigation", { name: "Mobile primary navigation" });
-    const rows = [...nav.children].filter((el) => el.matches("details, a")).map((el) => (el.matches("details") ? el.querySelector("summary")!.textContent : el.textContent));
+    const rows = [...nav.children].filter((el) => el.matches("details:not(.mnav__menu--account), a")).map((el) => (el.matches("details") ? el.querySelector("summary")!.textContent : el.textContent));
     expect(rows).toEqual(NAV_LABELS);
+    // Signed out, the account section offers sign-in; there is no bottom tab bar.
+    const account = dialog.querySelector("details.mnav__menu--account")!;
+    expect(account.querySelector("summary")!.textContent).toBe("Sign in");
+    expect(within(account as HTMLElement).getByRole("link", { name: "Sign in" })).toBeInTheDocument();
+    expect(document.querySelector(".lbb, [class*=bottom-nav], [class*=tabbar]")).toBeNull();
     expect(within(nav).getByRole("link", { name: "Plans" })).toHaveAttribute("href", "/pricing");
     expect(within(dialog).getByRole("link", { name: /^Mocks \/ Practice Papers/ })).toHaveAttribute("href", "/preview/mock-papers");
     expect(within(dialog).getByRole("link", { name: /^Grade Thresholds/ })).toHaveAttribute("href", "/preview/grade-thresholds");

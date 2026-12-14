@@ -211,12 +211,13 @@ describe("board context from the URL", () => {
 
   it("on board pages, arrow keys in the header picker preview and Enter commits", async () => {
     nav.params = { board: "caie", qualification: "as-a-level" };
+    window.localStorage.setItem(BOARD_STORAGE_KEY, "caie");
     render(
       <AppProviders>
         <BoardSelector />
       </AppProviders>,
     );
-    fireEvent.click(screen.getByRole("button", { name: /Select exam board/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Change exam board. Current board: CAIE" }));
     const group = await screen.findByRole("radiogroup", { name: "Candidate exam boards" });
     const caie = within(group).getByRole("radio", { name: /CAIE/ });
     fireEvent.keyDown(caie, { key: "ArrowDown" });
@@ -245,7 +246,10 @@ describe("board context from the URL", () => {
 });
 
 describe("search results page", () => {
+  // Search covers the header's board only (owner brief, 14 Dec 2026): CAIE unless the URL names one.
+  const LABEL = (code: string) => `Search ${code} subjects, codes, papers and courses`;
   function renderSearch(query: string) {
+    window.localStorage.setItem(BOARD_STORAGE_KEY, "caie");
     nav.search = new URLSearchParams(query);
     return render(
       <AppProviders>
@@ -256,7 +260,7 @@ describe("search results page", () => {
 
   it("shows results from the URL query with counts per type", () => {
     renderSearch("q=0580");
-    const input = screen.getByLabelText("Search boards, subjects, codes, papers and courses");
+    const input = screen.getByLabelText(LABEL("CAIE"));
     expect(input).toHaveValue("0580");
     const types = screen.getByRole("radiogroup", { name: "Result type" });
     fireEvent.click(within(types).getByRole("radio", { name: /Courses/ }));
@@ -270,28 +274,41 @@ describe("search results page", () => {
     expect(new Set(rows.map((row) => row.getAttribute("href"))).size).toBe(2);
   });
 
-  it("keeps a board scope from a board page", () => {
+  it("searches the board from a board page's link only, with no cross-board option", () => {
     renderSearch("q=Biology&board=edexcel");
-    expect(screen.getByRole("checkbox", { name: "Only Edexcel" })).toBeChecked();
+    expect(screen.getByLabelText(LABEL("Edexcel"))).toHaveValue("Biology");
+    expect(screen.queryByRole("checkbox", { name: /Only/ })).toBeNull();
     const rows = within(screen.getByRole("list", { name: "Results" })).getAllByRole("link");
+    expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) expect(row).toHaveTextContent("Edexcel");
+    expect(screen.getByRole("list", { name: "Results" }).textContent).not.toMatch(/CAIE|AQA|OCR/);
+  });
+
+  it("asks for an exam board before searching, never choosing one", () => {
+    nav.search = new URLSearchParams("q=Biology");
+    render(
+      <AppProviders>
+        <SearchResults />
+      </AppProviders>,
+    );
+    expect(screen.getByRole("heading", { name: /Choose your exam board to search/ })).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Results" })).toBeNull();
   });
 
   it("offers examples with no query and a way back with no results", () => {
     renderSearch("");
-    fireEvent.click(screen.getByRole("button", { name: "Edexcel 4BI1" }));
-    expect(screen.getByLabelText("Search boards, subjects, codes, papers and courses")).toHaveValue(
-      "Edexcel 4BI1",
-    );
+    fireEvent.click(screen.getByRole("button", { name: "0610" }));
+    expect(screen.getByLabelText(LABEL("CAIE"))).toHaveValue("0610");
 
-    fireEvent.change(screen.getByLabelText("Search boards, subjects, codes, papers and courses"), {
+    fireEvent.change(screen.getByLabelText(LABEL("CAIE")), {
       target: { value: "zzqqxx" },
     });
-    expect(screen.getByText("No results for “zzqqxx”")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Browse exam boards" })).toHaveAttribute("href", "/boards");
+    expect(screen.getByText("No CAIE results for “zzqqxx”")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Browse CAIE subjects" })).toHaveAttribute("href", "/boards/caie");
   });
 
   it("links the search dialog to the full results page with its filters", () => {
+    window.localStorage.setItem(BOARD_STORAGE_KEY, "caie");
     render(
       <AppProviders>
         <GlobalSearchModal open onOpenChange={() => {}} initialQuery="Biology" />
@@ -300,7 +317,7 @@ describe("search results page", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Subjects" }));
     expect(screen.getByRole("link", { name: "See all results" })).toHaveAttribute(
       "href",
-      "/search?q=Biology&type=subject",
+      "/search?q=Biology&type=subject&board=caie",
     );
   });
 });

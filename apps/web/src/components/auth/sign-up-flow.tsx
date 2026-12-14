@@ -336,7 +336,7 @@ export function SignUpFlow() {
     view = {
       step: "details",
       title: "Create a PapaCambridge Account",
-      subtitle: `For your study packs, ${STUDENT_PLAN} and saved work. Browsing stays open to everyone.`,
+      subtitle: `For your products, ${STUDENT_PLAN} and saved work. Browsing stays open to everyone.`,
       body: (
         <form onSubmit={submitDetails} className="au-form au-form--gap" noValidate>
           {error ? <AuthAlert>{error}</AuthAlert> : null}

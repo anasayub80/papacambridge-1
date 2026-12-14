@@ -105,7 +105,7 @@ export function CartScenarios() {
             className="btn btn--neutral btn--sm"
             aria-disabled={!duplicate}
             onClick={() => {
-              if (!duplicate) return setStatus("Add a study pack or course first.");
+              if (!duplicate) return setStatus("Add a product or course first.");
               addItem(duplicate, { open: false });
               setStatus(
                 duplicate.format === "printed"
@@ -133,7 +133,7 @@ export function CartScenarios() {
               className="btn btn--neutral btn--sm"
               aria-disabled={!firstOwnable}
               onClick={() => {
-                if (!firstOwnable) return setStatus("Add a study pack or course first.");
+                if (!firstOwnable) return setStatus("Add a product or course first.");
                 demoOwnedStore.write([firstOwnable.id]);
                 setStatus(
                   CART_RULES.ownedItems === "block-checkout"

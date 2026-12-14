@@ -567,9 +567,7 @@ function Workspace({
         onClick={toggleSolution}
       >
         <CirclePlay width={18} height={18} strokeWidth={2} aria-hidden="true" />
-        <span>
-          Solution<span className="sr-only"> videos</span>
-        </span>
+        <span>Video solution</span>
       </button>
     ) : null;
 
@@ -679,6 +677,15 @@ function Workspace({
         </div>
         <div className="ws-head__switch">{docSwitch("header")}</div>
         <div className="ws-head__actions">
+          {/* The paper's related resources, the same as its row in the files list (owner brief,
+              14 Dec 2026): Solve (a prepared multiple-choice paper), Answer (a retyped written paper)
+              and the video solution, each only when it exists for this exact paper. */}
+          {solveHref ? (
+            <Link href={solveHref} className="ws-hbtn ws-hbtn--answer" title="Solve this paper online and get marked">
+              <ListChecks width={18} height={18} strokeWidth={2} aria-hidden="true" />
+              <span className="ws-head__long">Solve online</span>
+            </Link>
+          ) : null}
           {answerHref ? (
             <Link href={answerHref} className="ws-hbtn ws-hbtn--answer" title="Answer this paper online, part by part">
               <PencilLine width={18} height={18} strokeWidth={2} aria-hidden="true" />

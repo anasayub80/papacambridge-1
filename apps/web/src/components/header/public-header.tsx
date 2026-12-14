@@ -3,8 +3,6 @@
 import { useBoard, useBoardPastPapersHref } from "@/context/board-provider";
 import { useCart } from "@/context/cart-provider";
 import { useSearch } from "@/context/search-provider";
-import { isSignedIn, useDemoAccount } from "@/lib/demo-state";
-import { routes } from "@/lib/routes";
 import { BrandMark } from "@papacambridge/ui";
 import { ChevronDown, Menu, Search, ShoppingBag } from "lucide-react";
 import Link from "next/link";
@@ -16,23 +14,26 @@ import { CartDrawer } from "./cart-drawer";
 import { MobileNavDrawer } from "./mobile-nav-drawer";
 import { MenuLinkText } from "./menu-link-text";
 import { NAV_ORDER, STUDENT_PLANS_LINK, navMenus, publicSection, type NavMenu, type NavMenuId } from "./nav-data";
+import { PlansIcon } from "./plans-icon";
+import { ProfileMenu } from "./profile-menu";
 import { ThemeToggle } from "./theme-toggle";
 
 const canHover = () => window.matchMedia?.("(hover: hover)").matches ?? false;
 
 /**
  * 74px bar that scrolls away with the page (the Tickring header, restored 12 Dec 2026). Four menus
- * and the Student Plans link, in the owner's order. A menu opens on click (and on hover where the
- * device can hover) into a full-width drawer flush under the bar, its links starting under the
- * trigger, as on Tickring. Each drawer follows its trigger in the DOM (a disclosure), so Tab goes
+ * and the Plans link last, in the owner's order (14 Dec 2026). A menu opens on click (and on hover
+ * where the device can hover) into a full-width drawer flush under the bar, its links starting under
+ * the trigger, as on Tickring. Each drawer follows its trigger in the DOM (a disclosure), so Tab goes
  * from the trigger into its links; it closes once focus leaves both. The current section is
- * underlined.
+ * underlined. The one header for every regular page, the learner and account pages included (owner
+ * brief, 14 Dec 2026); only full-window workspaces (the paper reader and the like) and the focused
+ * sign-in and checkout screens have their own bars.
  */
 export function PublicHeader() {
-  const { board, boardSlug } = useBoard();
+  const { selectedBoard } = useBoard();
   const pastPapersHref = useBoardPastPapersHref();
   const { count, openCart } = useCart();
-  const account = useDemoAccount();
   const pathname = usePathname();
   const { isOpen: searchOpen, initialQuery, openSearch, setSearchOpen } = useSearch();
 
@@ -46,7 +47,7 @@ export function PublicHeader() {
   const triggers = useRef<Partial<Record<NavMenuId, HTMLButtonElement | null>>>({});
   const contents = useRef<Partial<Record<NavMenuId, HTMLDivElement | null>>>({});
 
-  const menus = navMenus(boardSlug, board.code, pastPapersHref);
+  const menus = navMenus(selectedBoard, pastPapersHref);
   const section = publicSection(pathname);
 
   useEffect(() => {
@@ -68,7 +69,7 @@ export function PublicHeader() {
     setOpen(id);
     if (!id) return;
     // A one-column menu starts under its trigger (Tickring). A menu with columns (Past Papers,
-    // Others) starts under the first menu, so its columns sit under the navigation
+    // More) starts under the first menu, so its columns sit under the navigation
     // instead of running to the window's right edge. Either way it stays 20px inside the window.
     const multi = (menus.find((menu) => menu.id === id)?.groups.length ?? 1) > 1;
     const anchor = (multi ? triggers.current.papers : null) ?? triggers.current[id];
@@ -102,14 +103,14 @@ export function PublicHeader() {
             }}
           >
             {menu.groups.map((group) => (
-              <ul className="gh__menu-col" key={group.label ?? group.items[0]?.href}>
+              <ul className="gh__menu-col" key={group.label ?? group.items[0]?.label}>
                 {group.label ? (
                   <li className="gh__menu-group" style={{ ["--i" as string]: 0 }}>
                     {group.label}
                   </li>
                 ) : null}
                 {group.items.map((link, i) => (
-                  <li key={link.href} style={{ ["--i" as string]: i + 1 }}>
+                  <li key={link.label} style={{ ["--i" as string]: i + 1 }}>
                     <Link href={link.href} onClick={close}>
                       <MenuLinkText link={link} />
                     </Link>
@@ -151,12 +152,13 @@ export function PublicHeader() {
                   return (
                     <li key={id}>
                       <Link
-                        className={`gh__link${plansCurrent ? " is-current" : ""}`}
+                        className={`gh__link gh__plans${plansCurrent ? " is-current" : ""}`}
                         href={STUDENT_PLANS_LINK.href}
                         aria-current={plansCurrent ? (pathname === STUDENT_PLANS_LINK.href ? "page" : "true") : undefined}
                         onMouseEnter={() => hoverOpen(null)}
                         onClick={close}
                       >
+                        <PlansIcon />
                         {STUDENT_PLANS_LINK.label}
                       </Link>
                     </li>
@@ -217,10 +219,9 @@ export function PublicHeader() {
                 </span>
               ) : null}
             </button>
-            {/* Demo accounts only (Phase 1A.7): signed in, it opens the learner portal prototype (1B.1). */}
-            <Link className="gh__cta gh__desk" href={isSignedIn(account) ? routes.learn() : routes.signIn(pathname)}>
-              {isSignedIn(account) ? "My learning" : "Sign in"}
-            </Link>
+            {/* The profile icon replaces "My learning" (owner brief, 14 Dec 2026): dashboard, purchases
+                and account when signed in (demo accounts only), sign in otherwise. At every width. */}
+            <ProfileMenu />
             <button
               type="button"
               className="gh__burger"

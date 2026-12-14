@@ -73,8 +73,8 @@ export function getSubjectCategories(
       case "study-packs":
         entries.push({
           id,
-          label: "Study packs",
-          description: "Paper and note packs for this subject, from the study pack catalogue.",
+          label: "Products",
+          description: "Paper and note products for this subject, from the product catalogue.",
           href: routes.products({ board, q: subject.code ?? subject.name }),
           Icon: Package,
         });

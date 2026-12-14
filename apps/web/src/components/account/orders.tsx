@@ -90,11 +90,11 @@ export function OrderHistory() {
         <EmptyState
           icon={<Receipt className="h-6 w-6" strokeWidth={1.75} />}
           title="No orders yet"
-          description="Study packs, courses and Pro passes you buy would be listed here, each with a receipt. Demo checkouts aren’t orders, so they never appear here."
+          description="Products, courses and Pro passes you buy would be listed here, each with a receipt. Demo checkouts aren’t orders, so they never appear here."
           action={
             <>
               <Link href={routes.products()} className="btn btn--outline btn--sm">
-                Browse study packs
+                Browse products
               </Link>
               <Link href={routes.learnPro()} className="btn btn--neutral btn--sm">
                 PapaCambridge Pro

@@ -11,6 +11,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 function renderHomeWithHeader() {
+  // Search covers the chosen board only (owner brief, 14 Dec 2026).
+  window.localStorage.setItem("pc_selected_board", "caie");
   return render(
     <AppProviders>
       <PublicHeader />
@@ -50,9 +52,10 @@ describe("global search shortcut", () => {
   it("opens the shared dialog with the hero chip query prefilled", async () => {
     renderHomeWithHeader();
 
-    fireEvent.click(screen.getByRole("button", { name: "Edexcel 4BI1" }));
+    // The chips are the chosen board's own examples (CAIE here).
+    fireEvent.click(screen.getByRole("button", { name: "0610" }));
 
     await waitFor(() => expect(mountedDialogCount()).toBe(1));
-    expect(screen.getByRole("combobox")).toHaveValue("Edexcel 4BI1");
+    expect(screen.getByRole("combobox")).toHaveValue("0610");
   });
 });

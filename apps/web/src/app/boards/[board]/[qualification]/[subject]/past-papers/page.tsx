@@ -1,4 +1,5 @@
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
+import { OwnedStrip } from "@/components/my-library/owned-strip";
 import { PaperListing } from "@/components/papers/paper-listing";
 import { getBoardBySlug, isBoardSlug } from "@/data/boards";
 import { getBoardTerms, getQualification, getSubject } from "@/data/curriculum";
@@ -65,6 +66,8 @@ export default async function PastPapersPage({ params, searchParams }: Props) {
         title={`${subject.name} past papers`}
         description={`${pluralDocLabel(collection.rules.docs.qp.label)} and ${pluralDocLabel(collection.rules.docs.ms.label).toLowerCase()}, ${Math.min(...years)}–${Math.max(...years)}. Open one to read, compare or annotate it.`}
       />
+
+      <OwnedStrip board={board.slug} subjectKey={subjectKey(board.slug, qualification.slug, subject.slug)} />
 
       <PaperListing
         board={board.slug}

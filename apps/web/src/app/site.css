@@ -82,6 +82,18 @@
 .gh__cta:hover { background: var(--accent-hover); border-color: var(--accent-hover); box-shadow: 0 1px 4px rgba(60, 64, 67, .25); }
 .gh__burger { display: none; width: 40px; height: 40px; border-radius: 50%; place-items: center; color: var(--text); margin-right: -8px; cursor: pointer; }
 .gh__burger:hover { background: var(--gray-100); }
+/* Plans, last in the nav (owner, 14 Dec 2026): the bare gradient sparkle beside the label, never a tile. */
+.gh__plans { gap: 6px; }
+.gh__link.gh__plans svg { margin-right: 0; transition: transform .3s var(--ease); }
+.gh__plans:hover .plans-ic { transform: rotate(12deg) scale(1.06); }
+.plans-ic { flex: none; display: block; }
+.mnav__plans { display: flex; align-items: center; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .gh__plans:hover .plans-ic { transform: none; } }
+/* The profile icon replaces "My learning" (owner, 14 Dec 2026): the header's icon button, at every width. */
+.ghm__who { display: grid; gap: 2px; padding: 4px 2px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.ghm__who b { font-size: 15px; line-height: 20px; font-weight: 600; color: var(--text); }
+.ghm__who span { font-size: 13px; line-height: 18px; color: var(--muted); max-width: 260px; }
+.ghm__demo { color: var(--amber); }
 /* Menus: Tickring's full-width drawer (restored 12 Dec 2026), flush under the bar, the page's
    background and a hairline at the bottom; no card, radius or shadow. It grows from 0 with grid
    rows and closes the same way; moving from one open menu to another swaps the links at full
@@ -120,6 +132,21 @@
 .bpick__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .bpick svg { flex: none; color: var(--muted); transition: transform .25s var(--ease); }
 .bpick[data-popup-open] svg { transform: rotate(180deg); }
+/* No board chosen yet (never a silent default): an outlined accent pill reading "Choose board". */
+.bpick[data-empty] { border-color: var(--accent-line); color: var(--accent-text); }
+.bpick[data-empty] .bpick__dot { background: transparent; box-shadow: inset 0 0 0 1.5px var(--accent); }
+.bpick__short { display: none; }
+/* The remembered board is still being read: a quiet bar of the code's width, never "Choose board". */
+.bpick__wait { display: inline-block; width: 40px; height: 12px; border-radius: 6px; background: var(--gray-100); vertical-align: middle; }
+/* Board prompt (components/board/board-prompt.tsx): a page section, not a card. */
+.bprompt { display: grid; justify-items: start; gap: 12px; padding: 32px 0; }
+.bprompt--pending { min-height: 184px; padding: 0; }
+.bprompt__title { font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -.4px; color: var(--text); }
+.bprompt__lede { max-width: 640px; font-size: 16px; line-height: 24px; color: var(--muted); }
+.bprompt__boards { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.bprompt--center { justify-items: center; text-align: center; }
+.bprompt--center .bprompt__boards { justify-content: center; }
+@media (max-width: 720px) { .bprompt { padding: 24px 0; } .bprompt__title { font-size: 24px; line-height: 30px; } .bprompt__boards { gap: 8px; } }
 .bpanel { width: 380px; padding: 8px; }
 .bpanel__label { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px 12px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .bpanel__list { display: grid; gap: 2px; }
@@ -164,6 +191,7 @@ a.mnav__group-h { font-size: 15px; line-height: 22px; font-weight: 600; color: v
 .mnav__links small { display: block; margin-top: 1px; font-size: 13px; line-height: 18px; color: var(--muted); }
 .mnav__more { display: block; width: fit-content; margin: 4px 8px 0 20px; padding: 8px 0; font-weight: 500; color: var(--accent-text); }
 .mnav__group .mnav__more { margin: 0; }
+button.mnav__more { margin-bottom: 12px; font: inherit; font-weight: 500; cursor: pointer; }
 .mnav__boards { padding: 20px 8px 8px; }
 .mnav__boards-label { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .mnav__boards [role="radiogroup"] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; }
@@ -726,6 +754,31 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .tag { display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-size: 12px; line-height: 18px; font-weight: 500; padding: 3px 10px; border-radius: 100px; white-space: nowrap; background: var(--gray-100); color: var(--text-2); }
 .tag--green { background: var(--green-tint); color: var(--green); }
 .tag--amber { background: var(--amber-tint); color: var(--amber); }
+/* "Two ways to get it" (owner brief, 14 Dec 2026): a Student Plan or the product on its own, side by side. */
+.proute { margin: 40px 0 8px; }
+.proute__title { font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -.2px; }
+.proute__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.proute__opt { display: grid; gap: 10px; align-content: start; justify-items: start; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text-2); font-size: 15px; line-height: 23px; }
+.proute__k { color: var(--text); font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+@media (max-width: 720px) { .proute__opts { grid-template-columns: minmax(0, 1fr); } }
+/* "Your purchases" (owner brief, 14 Dec 2026): what a student owns, at the top of the regular page
+   it belongs to. A plain bordered list like the site's rows; no tiles or icon containers. */
+.owned { margin: 24px 0 32px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.owned__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.owned__title { display: flex; align-items: center; gap: 8px; font-size: 17px; line-height: 24px; font-weight: 600; color: var(--text); }
+.owned__all { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 500; color: var(--accent-text); white-space: nowrap; }
+.owned__all:hover { text-decoration: underline; text-underline-offset: 3px; }
+.owned__list { display: grid; }
+.owned__item { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line-2); }
+.owned__text { display: grid; gap: 2px; min-width: 0; }
+.owned__name { font-size: 15px; line-height: 22px; font-weight: 500; color: var(--text); }
+.owned__kind { font-size: 13px; line-height: 18px; color: var(--muted); }
+.owned__own { color: var(--green); font-weight: 600; }
+.owned__item .btn { flex: none; }
+@media (max-width: 520px) {
+  .owned { padding: 14px 16px; }
+  .owned__item { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
 .tag--accent { background: var(--accent-tint); color: var(--accent-soft-ink); }
 .tag--navy { background: var(--secondary-soft); color: var(--secondary-soft-ink); }
 
@@ -827,6 +880,11 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .gs__clear:hover { background: var(--gray-100); color: var(--text); }
 .gs__filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 20px; border-bottom: 1px solid var(--line-2); }
 .gs__kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Search covers the chosen board only: a plain note, not a filter. */
+.gs__scope { min-width: 0; font-size: 14px; line-height: 20px; color: var(--muted); overflow-wrap: anywhere; }
+.gs__scope b { font-weight: 600; color: var(--text); white-space: nowrap; }
+.gs__input--off { display: flex; align-items: center; color: var(--muted); }
+.gs__prompt { padding: 8px 24px 16px; }
 .pill-link--sm { height: 32px; padding: 0 12px; font-size: 13px; }
 .check--sm { min-height: 32px; font-size: 14px; }
 .gs__examples { padding: 14px 20px 16px; border-bottom: 1px solid var(--line-2); }
@@ -1363,7 +1421,14 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 @media (max-width: 720px) {
   .gh__theme, .gh__cart { display: none !important; }
   .bpick__dot, .bpick__chev { display: none; }
+  .bpick__long { display: none; }
+  .bpick__short { display: inline; }
   .gh__actions .bpick { padding: 0 10px; }
+}
+/* The profile icon needs 42px more than the bar has below 441px with the longest board code
+   ("Edexcel"), so there its menu moves into the phone menu ("Your account"), like the theme and cart. */
+@media (max-width: 440px) {
+  .gh__me { display: none !important; }
 }
 @media (max-width: 374px) {
   .gh__search { display: none !important; }

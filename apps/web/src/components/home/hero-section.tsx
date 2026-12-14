@@ -7,15 +7,10 @@ import { ArrowRight, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { runSyntheticSearch } from "../search/search-engine";
+import { searchExamples } from "../search/search-shared";
 import { BoardDiscoverySection } from "./board-discovery";
 import { PREVIEW_INFO, ProductPreview, type PreviewName } from "./product-preview";
 
-const QUICK_SEARCH_CHIPS = [
-  { label: "0610 Biology", query: "0610" },
-  { label: "0580/42/M/J/26", query: "0580/42/M/J/26" },
-  { label: "Edexcel 4BI1", query: "Edexcel 4BI1" },
-  { label: "Crash Courses", query: "Crash Course" },
-] as const;
 
 const SUGGESTIONS_ID = "hero-search-suggestions";
 const SEARCH_ALL_OPTION_ID = "hero-opt-search-all";
@@ -365,7 +360,7 @@ function HeroPreviews({ rootRef }: { rootRef: React.RefObject<HTMLElement | null
 export function HeroSection() {
   const router = useRouter();
   const rootRef = useRef<HTMLElement>(null);
-  const { boardSlug, setBoardSlug } = useBoard();
+  const { selectedBoard, selectedBoardSlug } = useBoard();
   const [inlineQuery, setInlineQuery] = useState("");
   const [inlineFocused, setInlineFocused] = useState(false);
   // Escape hides the suggestions without leaving the field; typing or arrows bring them back.
@@ -373,14 +368,16 @@ export function HeroSection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const { openSearch } = useSearch();
 
+  // Suggestions come from the chosen board only; with no board chosen there are none, and the
+  // search dialog asks for the board first.
   const inlineResults = useMemo(() => {
-    if (!inlineQuery.trim()) return [];
+    if (!inlineQuery.trim() || !selectedBoardSlug) return [];
     return runSyntheticSearch({
       query: inlineQuery,
-      activeBoard: boardSlug,
+      board: selectedBoardSlug,
       limit: 5,
     });
-  }, [inlineQuery, boardSlug]);
+  }, [inlineQuery, selectedBoardSlug]);
 
   const hasQuery = inlineQuery.trim().length > 0;
   const listOpen = inlineFocused && hasQuery && !suggestionsDismissed;
@@ -399,7 +396,6 @@ export function HeroSection() {
   };
 
   const handleSelectInline = (item: SearchableItem) => {
-    setBoardSlug(item.boardSlug);
     setInlineFocused(false);
     router.push(item.href);
   };
@@ -514,7 +510,7 @@ export function HeroSection() {
               }}
               onChange={(e) => updateQuery(e.target.value)}
               onKeyDown={handleInputKeyDown}
-              placeholder="Search subjects, papers or syllabus codes…"
+              placeholder={selectedBoard ? `Search ${selectedBoard.code} subjects, papers or codes…` : "Search subjects, papers or syllabus codes…"}
             />
             {inlineQuery ? (
               <button type="button" className="gx__clear" aria-label="Clear search" onClick={() => updateQuery("")}>
@@ -550,7 +546,6 @@ export function HeroSection() {
                         <span className="gx__opt-title">{item.title}</span>
                         <span className="gx__opt-sub">{item.subtitle}</span>
                       </span>
-                      <span className="gx__opt-board">{item.boardCode}</span>
                     </button>
                   ))}
                   <button
@@ -568,7 +563,9 @@ export function HeroSection() {
                 </div>
               ) : (
                 <div className="gx__nomatch">
-                  <span>No matches for &ldquo;{inlineQuery}&rdquo;.</span>
+                  <span>
+                    {selectedBoard ? <>No {selectedBoard.code} matches for &ldquo;{inlineQuery}&rdquo;.</> : <>Choose your exam board below to search.</>}
+                  </span>
                   <div id={SUGGESTIONS_ID} role="listbox" aria-label="Quick search suggestions">
                     <button
                       id={SEARCH_ALL_OPTION_ID}
@@ -587,21 +584,26 @@ export function HeroSection() {
           ) : null}
         </form>
 
-        <div className="gx__popular">
-          <span>Popular:</span>
-          {QUICK_SEARCH_CHIPS.map((chip) => (
-            <button
-              key={chip.label}
-              type="button"
-              onClick={() => {
-                updateQuery(chip.query);
-                openSearch(chip.query);
-              }}
-            >
-              {chip.label}
-            </button>
-          ))}
-        </div>
+        {/* The chosen board's own examples (search never crosses boards); none until a board is chosen. */}
+        {selectedBoard ? (
+          <div className="gx__popular">
+            <span>Try:</span>
+            {searchExamples(selectedBoard)
+              .slice(0, 4)
+              .map((example) => (
+                <button
+                  key={example}
+                  type="button"
+                  onClick={() => {
+                    updateQuery(example);
+                    openSearch(example);
+                  }}
+                >
+                  {example}
+                </button>
+              ))}
+          </div>
+        ) : null}
 
         <BoardDiscoverySection />
       </div>

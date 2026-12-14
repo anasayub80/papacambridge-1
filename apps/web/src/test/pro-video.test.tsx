@@ -203,9 +203,10 @@ describe("video access", () => {
 
   it("opens Pro videos only while a pass runs, never for guests, and keeps a bought course apart from Pro", () => {
     expect(videoAccess(paper(), null)).toEqual({ status: "checking" });
-    expect(videoAccess(paper(), viewer("free", { signedIn: false }))).toMatchObject({ status: "locked", reason: "guest", label: "Premium plan", pro: true, feature: "solving-videos" });
-    expect(videoAccess(paper(), viewer("free"))).toMatchObject({ status: "locked", reason: "free", label: "Premium plan" });
-    expect(videoAccess(paper(), viewer("active"))).toMatchObject({ status: "open", source: "pro", label: "Included with Premium" });
+    // No plan is named while Go, Plus, Pro and Ultra inclusions are unconfirmed (owner brief, 14 Dec 2026).
+    expect(videoAccess(paper(), viewer("free", { signedIn: false }))).toMatchObject({ status: "locked", reason: "guest", label: "Student Plan", pro: true, feature: "solving-videos" });
+    expect(videoAccess(paper(), viewer("free"))).toMatchObject({ status: "locked", reason: "free", label: "Student Plan" });
+    expect(videoAccess(paper(), viewer("active"))).toMatchObject({ status: "open", source: "pro", label: "Included with your plan" });
     expect(videoAccess(paper(), viewer("expiring"))).toMatchObject({ status: "open", source: "pro" });
     expect(videoAccess(paper(), viewer("expired"))).toMatchObject({ status: "locked", reason: "expired", label: "Plan ended" });
     // Also a lesson of a separately sold course: bought, it opens without Pro and outlasts it.
@@ -300,7 +301,7 @@ describe("the study panel", () => {
 
   it("locks Pro videos for guests and ended passes, with the way on and the chapter titles still listed", async () => {
     const { unmount } = render(<VideoStudy video={paper()} surface="paper" href="/boards/x" from="/boards/x" />);
-    expect(await screen.findByText(/part of the Premium plan, which belongs to an account/)).toBeInTheDocument();
+    expect(await screen.findByText(/part of a Student Plan, which belongs to an account/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/sign-in?next=%2Fboards%2Fx");
     expect(screen.queryByRole("button", { name: /^Play/ })).toBeNull();
     expect(screen.getByText("Question 5")).toBeInTheDocument();
@@ -308,7 +309,7 @@ describe("the study panel", () => {
     signIn("expired");
     render(<VideoStudy video={paper()} surface="paper" href="/boards/x" from="/boards/x" />);
     expect(await screen.findByText(/Student Plan has ended/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "See the Premium plan" })).toHaveAttribute("href", "/pricing#plan-premium");
+    expect(screen.getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing#plans");
     await waitFor(() => expect(document.querySelector("video")).toBeNull());
   });
 
@@ -352,7 +353,7 @@ describe("video history in My Library", () => {
     expect(open).toMatchObject({ key: `video:vid:${PHYSICS}:2025-mj-22`, type: "video", kindLabel: "Paper solution", done: false });
     expect(open.action).toEqual({ label: "Resume explanation", href: record().href });
     expect(open.progress?.text).toBe("1 of 5 chapters watched · stopped at 0:14");
-    expect(open.access).toMatchObject({ status: "open", label: "Included with Premium" });
+    expect(open.access).toMatchObject({ status: "open", label: "Included with your plan" });
     const ended = videoEntry(ctx("expired"), record(), viewer("expired"));
     expect(ended.access).toMatchObject({ status: "pro-locked", label: "Plan ended" });
     expect(ended.secondary?.label).toMatch(/^See (the \w+ plan|Student Plans)$/);

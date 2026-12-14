@@ -44,8 +44,8 @@ export function OverviewSection({ data, catalog, state, onRetry }: SectionProps)
     {
       id: "products",
       text: products.length
-        ? `${plural(products.length, "study pack")} · ${products.filter((entry) => entry.access.status === "open").length} ready to open`
-        : "No study packs yet",
+        ? `${plural(products.length, "product")} · ${products.filter((entry) => entry.access.status === "open").length} ready to open`
+        : "No products yet",
     },
     {
       id: "courses",
@@ -102,7 +102,7 @@ export function OverviewSection({ data, catalog, state, onRetry }: SectionProps)
                   Go to my subjects
                 </Link>
                 <Link className="btn btn--neutral btn--sm" href={routes.products()}>
-                  Browse study packs
+                  Browse products
                 </Link>
                 <Link className="btn btn--neutral btn--sm" href={routes.courses()}>
                   Browse courses
@@ -110,7 +110,7 @@ export function OverviewSection({ data, catalog, state, onRetry }: SectionProps)
               </>
             }
           >
-            What you buy, save and study appears here: study packs, courses, saved questions and notes, and your study history.
+            What you buy, save and study appears here: products, courses, saved questions and notes, and your study history.
           </EmptyNote>
         </Section>
       ) : (

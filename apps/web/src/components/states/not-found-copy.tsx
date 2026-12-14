@@ -18,8 +18,8 @@ export function notFoundCopy(pathname: string | null): NotFoundCopy {
   switch (first === "prototype" && second !== "course-player" ? "" : first) {
     case "products":
       return {
-        lede: "This study pack isn’t in the preview. It may have been renamed, or the link may be incomplete.",
-        primary: { href: routes.products(), label: "Browse study packs" },
+        lede: "This product isn’t in the preview. It may have been renamed, or the link may be incomplete.",
+        primary: { href: routes.products(), label: "Browse products" },
         secondary: { href: routes.wishlist(), label: "Your wishlist" },
       };
     case "courses":

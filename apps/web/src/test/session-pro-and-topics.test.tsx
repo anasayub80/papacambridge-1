@@ -9,6 +9,8 @@ import LearnerSubjectPapersPage from "@/app/learn/(shell)/subjects/[board]/[qual
 import LearnerTopicPage, { generateStaticParams as topicParams } from "@/app/learn/(shell)/subjects/[board]/[qualification]/[subject]/topics/[topic]/page";
 import LearnerMocksPage from "@/app/learn/(shell)/subjects/[board]/[qualification]/[subject]/mocks/page";
 import McqPaperPage from "@/app/mcq/[board]/[qualification]/[subject]/[paper]/page";
+import { routes } from "@/lib/routes";
+import McqSubjectPage from "@/app/mcq/[board]/[qualification]/[subject]/page";
 import { useOtherBoardLabel } from "@/components/learner/learner-context";
 import { LearnerProPage } from "@/components/learner/account-pages";
 import { LearnerShell } from "@/components/learner/learner-shell";
@@ -54,6 +56,9 @@ vi.mock("next/navigation", () => ({
   usePathname: () => nav.pathname,
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
+  },
+  permanentRedirect: (url: string) => {
+    throw new Error(`NEXT_REDIRECT ${url}`);
   },
 }));
 
@@ -409,51 +414,32 @@ describe("subject workspace", () => {
     expect(document.querySelector(".lpage")?.textContent).not.toMatch(MONEY);
   });
 
-  it("opens the subject's past papers and MCQ practice inside the learner area (1B.11E, Q2-A)", async () => {
+  it("opens the subject's past papers and MCQ practice on their one canonical page (owner brief, 14 Dec 2026)", async () => {
     const PHYSICS_BASE = "/learn/subjects/caie/igcse/physics-0625";
+    const PAPERS = "/boards/caie/igcse/physics-0625/past-papers";
+    const MCQ = routes.mcqSubject("caie", "igcse", "physics-0625");
     const subject = renderPortal(await subjectPage(PHYSICS), PHYSICS_BASE);
     const study = await screen.findByRole("region", { name: /^Study Physics/ });
-    expect(within(study).getByRole("link", { name: /^Past papers/ })).toHaveAttribute("href", `${PHYSICS_BASE}/papers`);
-    expect(within(study).getByRole("link", { name: /^MCQ practice/ })).toHaveAttribute("href", `${PHYSICS_BASE}/mcq`);
+    expect(within(study).getByRole("link", { name: /^Past papers/ })).toHaveAttribute("href", PAPERS);
+    expect(within(study).getByRole("link", { name: /^MCQ practice/ })).toHaveAttribute("href", MCQ);
     subject.unmount();
 
-    // Past papers: the shared listing in the shell; papers open in the shared reader.
-    const papers = renderPortal(
-      await LearnerSubjectPapersPage({ params: Promise.resolve(PHYSICS), searchParams: Promise.resolve({}) } as Parameters<typeof LearnerSubjectPapersPage>[0]),
-      `${PHYSICS_BASE}/papers`,
-    );
-    expect(await screen.findByRole("heading", { level: 1, name: "Physics past papers" })).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /Question paper/ })[0]!.getAttribute("href")).toMatch(/^\/boards\/caie\/igcse\/physics-0625\/past-papers\//);
-    // "Solve online" returns to this page.
-    for (const solve of screen.queryAllByRole("link", { name: /Solve online/ })) expect(solve.getAttribute("href")).toContain(`from=${encodeURIComponent(`${PHYSICS_BASE}/papers`)}`);
-    expect(document.querySelector("main nav[aria-label=Breadcrumb]")).toBeNull();
-    expect(document.querySelector(".lpage")?.textContent).not.toMatch(MONEY);
-    papers.unmount();
+    // The retired learner copies move to the canonical pages, filters included; no second URL.
+    await expect(
+      LearnerSubjectPapersPage({ params: Promise.resolve(PHYSICS), searchParams: Promise.resolve({ year: "2024" }) } as Parameters<typeof LearnerSubjectPapersPage>[0]),
+    ).rejects.toThrow(`NEXT_REDIRECT ${PAPERS}?year=2024`);
+    await expect(LearnerSubjectMcqPage({ params: Promise.resolve(PHYSICS) } as Parameters<typeof LearnerSubjectMcqPage>[0])).rejects.toThrow(`NEXT_REDIRECT ${MCQ}`);
+    await expect(
+      LearnerSubjectPapersPage({ params: Promise.resolve({ ...PHYSICS, subject: "nope" }), searchParams: Promise.resolve({}) } as Parameters<typeof LearnerSubjectPapersPage>[0]),
+    ).rejects.toThrow("NEXT_NOT_FOUND");
 
-    // MCQ practice: the shared sections; review links stay in the learner area.
-    renderPortal(await LearnerSubjectMcqPage({ params: Promise.resolve(PHYSICS) } as Parameters<typeof LearnerSubjectMcqPage>[0]), `${PHYSICS_BASE}/mcq`);
-    expect(await screen.findByRole("heading", { level: 1, name: "Physics MCQ practice" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^Mistakes in Physics/ })).toHaveAttribute("href", `${PHYSICS_BASE}/progress?view=mistakes&type=mcq`);
-    expect(screen.getByRole("link", { name: /^Saved questions/ })).toHaveAttribute("href", "/learn/library?section=saved");
-    expect(screen.getByRole("link", { name: /^Read past papers/ })).toHaveAttribute("href", `${PHYSICS_BASE}/papers`);
-    const topicSets = within(screen.getByRole("region", { name: "Practise by topic" })).getAllByRole("link");
-    expect(topicSets.length).toBeGreaterThan(0);
-    for (const link of topicSets) expect(link.getAttribute("href")).toContain(`from=${encodeURIComponent(`${PHYSICS_BASE}/mcq`)}`);
-    expect(document.querySelector(".lpage")?.textContent).not.toMatch(/Free|proposed|not decided/);
-
-    // A paper opened from here keeps the learner trail on its start page (1B.11F), not the public one.
-    const paperLink = screen.getAllByRole("link").map((link) => link.getAttribute("href") ?? "").find((href) => /^\/mcq\/caie\/igcse\/physics-0625\/[^/?]+\?/.test(href) && href.includes("from="))!;
+    // The public MCQ page lists the papers; one opens with the public trail.
+    renderPortal(await McqSubjectPage({ params: Promise.resolve(PHYSICS) } as Parameters<typeof McqSubjectPage>[0]), MCQ);
+    const paperLink = screen.getAllByRole("link").map((link) => link.getAttribute("href") ?? "").find((href) => /^\/mcq\/caie\/igcse\/physics-0625\/[^/?]+\?/.test(href))!;
     expect(paperLink).toBeTruthy();
+    // Papers return to the public MCQ page, never to a learner copy.
+    expect(new URLSearchParams(paperLink.split("?")[1]).get("from")).toBe(MCQ);
     const paper = paperLink.split("?")[0]!.split("/").at(-1)!;
-    const from = new URLSearchParams(paperLink.split("?")[1]).get("from")!;
-    const start = render(<AppProviders>{await McqPaperPage({ params: Promise.resolve({ ...PHYSICS, paper }), searchParams: Promise.resolve({ from }) } as Parameters<typeof McqPaperPage>[0])}</AppProviders>);
-    const crumbs = within(start.container.querySelector("nav[aria-label=Breadcrumb]") as HTMLElement).getAllByRole("link");
-    expect(crumbs.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
-      ["My subjects", "/learn/subjects"],
-      ["Physics 0625", PHYSICS_BASE],
-      ["MCQ practice", from],
-    ]);
-    start.unmount();
     // Opened from the public pages, the public trail is unchanged.
     const open = render(<AppProviders>{await McqPaperPage({ params: Promise.resolve({ ...PHYSICS, paper }), searchParams: Promise.resolve({}) } as Parameters<typeof McqPaperPage>[0])}</AppProviders>);
     expect(within(open.container.querySelector("nav[aria-label=Breadcrumb]") as HTMLElement).getAllByRole("link").map((link) => link.textContent)).toEqual(["Home", "Multiple-choice practice", "Physics 0625"]);
@@ -580,8 +566,9 @@ describe("topic workspace", () => {
     const list = await screen.findByRole("region", { name: /^Interactive questions/ });
     // The question list is loaded lazily (only topics with questions pay for it).
     expect(await within(list).findByText(/\d+ questions · \d+ marks/)).toBeInTheDocument();
-    expect(within(list).getByRole("link", { name: "See the Pro plan" })).toHaveAttribute("href", "/pricing#plan-pro");
-    expect(list).toHaveTextContent("part of the Pro and Premium plans");
+    // No plan is named while Go, Plus, Pro and Ultra inclusions are unconfirmed (owner brief, 14 Dec 2026).
+    expect(within(list).getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing#plans");
+    expect(list).toHaveTextContent("part of a Student Plan");
     expect(within(list).queryByRole("link", { name: /^Practise/ })).toBeNull();
     expect(row(list, "Topical past papers")).not.toHaveTextContent(/\bPro\b|not decided|proposed/);
     expect(row(list, "MCQ topical practice")).not.toHaveTextContent(/\bPro\b|not decided|proposed/);

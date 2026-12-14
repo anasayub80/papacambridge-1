@@ -1,10 +1,12 @@
 "use client";
 
 import { COURSE_ART, CourseCard } from "@/components/courses/course-card";
-import { getFeaturedCourses } from "@/data/course-list";
+import { useBoard } from "@/context/board-provider";
+import type { BoardSlug } from "@/data/boards";
+import { getCourseSummaries, getFeaturedCourses } from "@/data/course-list";
 import type { CourseSummary as Course } from "@/data/course-model";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type FocusEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FocusEvent } from "react";
 import type { ArtName } from "./theme-art";
 
 const artOf = (course: Course): ArtName => COURSE_ART[course.art];
@@ -30,7 +32,15 @@ function spaceOutArt(courses: readonly Course[]) {
   return rows;
 }
 
-const COURSES = spaceOutArt(getFeaturedCourses());
+/**
+ * The chosen board's courses only (owner brief, 14 Dec 2026): its featured courses, else all of its
+ * courses; none until a board is chosen.
+ */
+function coursesFor(board: BoardSlug | null): Course[] {
+  if (!board) return [];
+  const featured = getFeaturedCourses().filter((course) => course.board.slug === board);
+  return spaceOutArt(featured.length ? featured : getCourseSummaries().filter((course) => course.board.slug === board));
+}
 
 const reducedMotion = () =>
   typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -44,6 +54,8 @@ const reducedMotion = () =>
  * brings each focused card fully into view. Nothing pins or takes over the page scroll.
  */
 export function CourseShowcase() {
+  const { selectedBoard, selectedBoardSlug, boardKnown } = useBoard();
+  const COURSES = useMemo(() => coursesFor(selectedBoardSlug), [selectedBoardSlug]);
   const track = useRef<HTMLUListElement>(null);
   const bar = useRef<HTMLElement>(null);
   // Until JavaScript has measured the row, the controls stay hidden (they would do nothing).
@@ -81,7 +93,8 @@ export function CourseShowcase() {
       window.removeEventListener("resize", onScroll);
       ro?.disconnect();
     };
-  }, [update]);
+    // The row mounts or changes when a board is chosen or changed.
+  }, [update, COURSES]);
 
   /** Moves by the number of whole cards in view (at least one); snapping settles the position. */
   const step = (dir: 1 | -1) => {
@@ -126,6 +139,20 @@ export function CourseShowcase() {
       el.scrollTo({ left, behavior: reducedMotion() ? "auto" : "smooth" });
     });
   };
+
+  if (!COURSES.length) {
+    return (
+      <div className="wrap">
+        {boardKnown ? (
+          <p className="state ccar__none">
+            {selectedBoard
+              ? `There are no sample courses for ${selectedBoard.code} yet.`
+              : "Choose your exam board at the top of the page to see its courses."}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className="ccar">

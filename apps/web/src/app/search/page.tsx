@@ -22,7 +22,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
       <PageIntro
         crumbs={[{ label: "Home", href: "/" }, { label: "Search" }]}
         title="Search"
-        description="Find a board, subject, code, paper or course. Results use sample data in this prototype."
+        description="Find a subject, syllabus code, paper or course on your exam board. Results use sample data in this prototype."
       />
       <SearchResults />
     </PageContainer>

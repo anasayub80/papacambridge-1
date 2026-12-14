@@ -1,6 +1,8 @@
 "use client";
 
+import { BoardPrompt } from "@/components/board/board-prompt";
 import { useBoard } from "@/context/board-provider";
+import type { BoardSlug, ExamBoardCandidate } from "@/data/boards";
 import type { SearchableItem } from "@/data/synthetic-catalog";
 import { routes } from "@/lib/routes";
 import { EmptyState, ErrorState, ModalDialog, Skeleton, useRadioGroup } from "@papacambridge/ui";
@@ -13,7 +15,7 @@ import {
   FILTER_KINDS,
   FILTER_KIND_IDS,
   KindIcon,
-  QUICK_EXAMPLES,
+  searchExamples,
   type SearchFilterKind,
 } from "./search-shared";
 
@@ -23,6 +25,24 @@ export interface GlobalSearchModalProps {
   initialQuery?: string;
 }
 
+/** No board chosen yet: search covers one board, so the dialog asks for it first. */
+function SearchBoardPrompt({ onClose }: { onClose: () => void }) {
+  return (
+    <>
+      <div className="gs__head">
+        <Search width={20} height={20} strokeWidth={2} aria-hidden="true" />
+        <span className="gs__input gs__input--off">Search</span>
+        <button type="button" onClick={onClose} aria-label="Close search" className="icon-btn">
+          <X width={20} height={20} strokeWidth={2} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="gs__prompt">
+        <BoardPrompt title="Choose your exam board to search" lede="Search covers one exam board at a time." as="h2" />
+      </div>
+    </>
+  );
+}
+
 function GlobalSearchContent({
   initialQuery,
   onClose,
@@ -30,12 +50,25 @@ function GlobalSearchContent({
   initialQuery: string;
   onClose: () => void;
 }) {
+  const { selectedBoard, boardKnown } = useBoard();
+  if (!selectedBoard) return boardKnown ? <SearchBoardPrompt onClose={onClose} /> : null;
+  return <BoardSearch key={selectedBoard.slug} board={selectedBoard} initialQuery={initialQuery} onClose={onClose} />;
+}
+
+function BoardSearch({
+  board,
+  initialQuery,
+  onClose,
+}: {
+  board: ExamBoardCandidate;
+  initialQuery: string;
+  onClose: () => void;
+}) {
   const router = useRouter();
-  const { board, boardSlug, setBoardSlug } = useBoard();
+  const boardSlug: BoardSlug = board.slug;
 
   const [query, setQuery] = useState(initialQuery);
   const [kind, setKind] = useState<SearchFilterKind>("all");
-  const [boardOnly, setBoardOnly] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [simulatedState, setSimulatedState] = useState<"ready" | "loading" | "error">("ready");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -55,23 +88,21 @@ function GlobalSearchContent({
     () =>
       runSyntheticSearch({
         query,
-        activeBoard: boardSlug,
-        filterBoardOnly: boardOnly,
+        board: boardSlug,
         kind,
         limit: 12,
       }),
-    [query, boardSlug, boardOnly, kind],
+    [query, boardSlug, kind],
   );
 
   const clampedIndex = results.length === 0 ? -1 : Math.min(activeIndex, results.length - 1);
 
   const handleSelectItem = useCallback(
     (item: SearchableItem) => {
-      setBoardSlug(item.boardSlug);
       onClose();
       router.push(item.href);
     },
-    [onClose, router, setBoardSlug],
+    [onClose, router],
   );
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -110,7 +141,7 @@ function GlobalSearchContent({
               ? `search-opt-${results[clampedIndex].id}`
               : undefined
           }
-          aria-label="Search boards, subjects, syllabus codes, paper IDs, resources and courses"
+          aria-label={`Search ${board.code} subjects, syllabus codes, paper IDs, resources and courses`}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -118,7 +149,7 @@ function GlobalSearchContent({
             if (simulatedState === "error") setSimulatedState("ready");
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Search subject, code (0610, 4BI1), paper ID (0580/42/M/J/26), or course..."
+          placeholder={`Search ${board.code}: subject, syllabus code, paper ID or course…`}
           className="gs__input"
         />
         {query ? (
@@ -162,17 +193,10 @@ function GlobalSearchContent({
           ))}
         </div>
 
-        <label className="check check--sm">
-          <input
-            type="checkbox"
-            checked={boardOnly}
-            onChange={(e) => {
-              setBoardOnly(e.target.checked);
-              setActiveIndex(0);
-            }}
-          />
-          <span>Only {board.code}</span>
-        </label>
+        {/* Search covers the chosen board only; the header's board button changes it. */}
+        <span className="gs__scope">
+          Searching <b>{board.code}</b>
+        </span>
       </div>
 
       {/* Quick Example Queries when empty */}
@@ -180,7 +204,7 @@ function GlobalSearchContent({
         <div className="gs__examples">
           <p className="eyebrow">Try an example</p>
           <div>
-            {QUICK_EXAMPLES.map((example) => (
+            {searchExamples(board).map((example) => (
               <button
                 key={example}
                 type="button"
@@ -226,15 +250,14 @@ function GlobalSearchContent({
           />
         ) : results.length === 0 ? (
           <EmptyState
-            title={`No matches for "${query}"`}
-            description="Try a syllabus code like 0610 or 4BI1, a paper identifier like 0580/42/M/J/26, or clear the active board filter."
+            title={`No ${board.code} matches for "${query}"`}
+            description={`Search covers ${board.code} only. Try one of its syllabus codes, such as ${board.sampleCodes[0] ?? "a code"}, a paper identifier or a subject name. To search another board, change the board in the header.`}
             action={
               <button
                 type="button"
                 onClick={() => {
                   setQuery("");
                   setKind("all");
-                  setBoardOnly(false);
                   inputRef.current?.focus();
                 }}
                 className="btn btn--outline btn--sm"
@@ -267,7 +290,6 @@ function GlobalSearchContent({
                   </span>
                   <span className="gx__opt-sub">{item.subtitle}</span>
                 </span>
-                <span className="gx__opt-board">{item.boardCode}</span>
                 <ArrowRight className="gs__opt-go" width={16} height={16} strokeWidth={2} aria-hidden="true" />
               </button>
             );
@@ -281,10 +303,7 @@ function GlobalSearchContent({
           <span className="gs__keys">↑↓ Navigate · Enter Open · Esc Close</span>
           {query.trim() ? (
             <Link
-              href={routes.search(query, {
-                type: kind,
-                board: boardOnly ? boardSlug : undefined,
-              })}
+              href={routes.search(query, { type: kind, board: boardSlug })}
               onClick={onClose}
               className="link-arrow gs__all"
             >
@@ -334,7 +353,7 @@ export function GlobalSearchModal({
       open={open}
       onOpenChange={onOpenChange}
       title="Search PapaCambridge"
-      description="Search synthetic prototype fixtures by board, qualification, subject, syllabus code, paper ID, resource or course."
+      description="Search the chosen exam board's subjects, syllabus codes, paper IDs, resources and courses (synthetic prototype fixtures)."
       hideHeader
       placement="center"
       className="gs"

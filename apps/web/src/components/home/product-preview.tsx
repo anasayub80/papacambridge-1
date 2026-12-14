@@ -20,7 +20,7 @@ export const PREVIEW_INFO: Record<PreviewName, { label: string; caption: string 
   },
   resources: {
     label: "Study resources",
-    caption: "Syllabuses, revision notes, timetables and study packs for one subject",
+    caption: "Syllabuses, revision notes, timetables and products for one subject",
   },
   course: {
     label: "Video course",

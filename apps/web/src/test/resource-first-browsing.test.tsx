@@ -1,3 +1,4 @@
+import { getBoardBySlug } from "@/data/boards";
 import QualificationPastPapersPage, {
   generateStaticParams as qualificationPastPapersParams,
 } from "@/app/boards/[board]/[qualification]/past-papers/page";
@@ -87,7 +88,7 @@ const upper = (text: string) => text[0]!.toUpperCase() + text.slice(1);
 for (const { label, resource, name, opens, has, levels, subjects, params } of RESOURCES) {
   describe(`${label}: level first, then subject, then ${name}`, () => {
     it("starts at the board's levels, each opening its subjects, and 404s for an unknown board", async () => {
-      const links = navMenus("caie", "CAIE").flatMap((menu) => menu.groups.flatMap((group) => group.items));
+      const links = navMenus(getBoardBySlug("caie")).flatMap((menu) => menu.groups.flatMap((group) => group.items));
       expect(links.find((link) => link.label === label)!.href).toBe(`/boards/caie/${resource}`);
 
       await renderPage(levels(boardProps("caie")));
@@ -176,6 +177,8 @@ describe("other ways in", () => {
     expect(screen.getByRole("link", { name: /^Syllabuses/ })).toHaveAttribute("href", "/boards/caie/syllabuses");
     expect(document.body.textContent).not.toMatch(/Choose a subject first/);
 
+    // The homepage section follows the header's board (owner brief, 14 Dec 2026).
+    window.localStorage.setItem("pc_selected_board", "caie");
     render(
       <AppProviders>
         <ResourcesOverviewSection />

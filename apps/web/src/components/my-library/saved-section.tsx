@@ -89,7 +89,7 @@ export function SavedSection({ data, catalog, state, onRetry }: SectionProps) {
       </div>
       {!entries.length ? (
         <EmptyNote title="Nothing saved yet" action={<Link className="btn btn--neutral btn--sm" href={routes.learnSubjects()}>Go to my subjects</Link>}>
-          Use Save on a study pack, course, revision note, multiple-choice question, topical question or flashcard and it appears here.
+          Use Save on a product, course, revision note, multiple-choice question, topical question or flashcard and it appears here.
           Saved items stay in this browser tab only.
         </EmptyNote>
       ) : (

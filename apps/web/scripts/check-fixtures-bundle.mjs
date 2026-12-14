@@ -37,6 +37,8 @@ const MUST_NOT_SHIP = [
   // Synthetic product configurations (data/product-configuration-fixtures.ts): options and XTS prices.
   "Synthetic test fixture: options, prices and wording are made up.",
   "fixture-2026-12-12",
+  // Synthetic predicted-paper variants and add-on prices for the plans page (data/plan-fixtures.ts).
+  "Synthetic test fixture: predicted-paper variants and add-on prices are made up.",
 ];
 
 /** Reported only: fixture data that still ships as labelled sample content. */

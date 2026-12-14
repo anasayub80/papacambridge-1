@@ -1,6 +1,6 @@
 "use client";
 
-import { useBoard } from "@/context/board-provider";
+import { useBoard, useBoardPicker } from "@/context/board-provider";
 import { BOARD_SLUGS, EXAM_BOARDS } from "@/data/boards";
 import { getQualifications } from "@/data/curriculum";
 import { routes } from "@/lib/routes";
@@ -15,8 +15,11 @@ import { BoardCheck } from "../header/board-check";
  * an accent edge, a heavier weight and a check badge (`BoardCheck`), never by colour alone.
  */
 export function BoardDiscoverySection() {
-  const { board, boardSlug, setBoardSlug } = useBoard();
-  const radioProps = useRadioGroup({ values: BOARD_SLUGS, value: boardSlug, onChange: setBoardSlug });
+  const { selectedBoard, boardKnown } = useBoard();
+  // Nothing is selected until the student chooses (never a silent default). Arrows move the focus
+  // and a click, Enter or Space chooses, as in the header's picker.
+  const picker = useBoardPicker();
+  const radioProps = useRadioGroup({ values: BOARD_SLUGS, value: picker.selected, onChange: picker.preview });
 
   return (
     <section id="exam-boards" aria-labelledby="exam-boards-heading" className="gx__boards">
@@ -26,14 +29,15 @@ export function BoardDiscoverySection() {
 
       <div role="radiogroup" aria-label="Select active exam board">
         {EXAM_BOARDS.map((item) => {
-          const selected = item.slug === boardSlug;
+          const selected = item.slug === picker.selected;
           return (
             <button
               key={item.slug}
               type="button"
               {...radioProps(item.slug)}
-              onClick={() => setBoardSlug(item.slug)}
+              onClick={() => picker.commit(item.slug)}
               className="bchip"
+              title={item.name}
             >
               {item.code}
               {selected ? <BoardCheck /> : null}
@@ -42,18 +46,24 @@ export function BoardDiscoverySection() {
         })}
       </div>
 
-      {/* Level shortcuts for the active board */}
-      <div className="gx__levels">
-        <span>{board.code} levels:</span>
-        {getQualifications(boardSlug).map((qual) => (
-          <Link key={qual.slug} href={routes.qualification(boardSlug, qual.slug)}>
-            {qual.name}
-          </Link>
-        ))}
-        <Link className="link-arrow" href={routes.board(boardSlug)}>
-          <span>Open {board.code} hub</span>
-          <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
-        </Link>
+      {/* Level shortcuts for the chosen board; until one is chosen, a line saying why to choose. */}
+      <div className="gx__levels" aria-live="polite">
+        {selectedBoard ? (
+          <>
+            <span>{selectedBoard.code} levels:</span>
+            {getQualifications(selectedBoard.slug).map((qual) => (
+              <Link key={qual.slug} href={routes.qualification(selectedBoard.slug, qual.slug)}>
+                {qual.name}
+              </Link>
+            ))}
+            <Link className="link-arrow" href={routes.board(selectedBoard.slug)}>
+              <span>Open {selectedBoard.code} hub</span>
+              <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
+            </Link>
+          </>
+        ) : boardKnown ? (
+          <span>Choose your board to see its levels, papers and resources.</span>
+        ) : null}
       </div>
     </section>
   );

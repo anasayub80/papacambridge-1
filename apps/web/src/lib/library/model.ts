@@ -39,7 +39,7 @@ export function isLibrarySection(value: unknown): value is LibrarySection {
 export type LibraryType = "product" | "course" | "note" | "mcq" | "topical" | "flashcards" | "lesson" | "paper" | "video" | "exam";
 
 export const TYPE_LABELS: Readonly<Record<LibraryType, string>> = {
-  product: "Study packs",
+  product: "Products",
   course: "Courses",
   note: "Revision notes",
   mcq: "Multiple choice",

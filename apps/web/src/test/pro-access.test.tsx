@@ -52,7 +52,7 @@ describe("Pro presentation rules", () => {
       expect(safeReturnPath(bad)).toBeNull();
     }
     expect(returnLabel(PAPER)).toBe("Back to your paper");
-    expect(returnLabel("/products")).toBe("Back to study packs");
+    expect(returnLabel("/products")).toBe("Back to products");
     expect(returnLabel("/cart")).toBe("Back to your cart");
     expect(returnLabel("/prototype/pro-access")).toBe("Back to access states");
     expect(returnLabel("/learn/subjects/caie/igcse/mathematics-0580/topics/algebra")).toBe("Back to your topic");

@@ -181,11 +181,11 @@ export function StudyPacksCarousel() {
       <div className="hscroll" ref={pin}>
         <div className="hscroll__sticky">
           <h2 id="study-packs-heading" className="h-section">
-            Study packs for focused revision.
+            Products for focused revision.
           </h2>
           <p className="h-sub">Paper sets and guides grouped by session, topic and year.</p>
           <div className="carousel">
-            <ul className="carousel__track" ref={track} onFocus={onFocus} aria-label="Study pack categories">
+            <ul className="carousel__track" ref={track} onFocus={onFocus} aria-label="Product categories">
               {EXISTING_PRODUCT_CATEGORIES.map((pack) => {
                 const art = CARD_ART[pack.id] ?? { icon: Layers, preview: "finder" as const, w: 140, x: 0, y: 0 };
                 const Chip = art.icon;
@@ -221,7 +221,7 @@ export function StudyPacksCarousel() {
             <button
               type="button"
               className="carousel__btn prev"
-              aria-label="Previous study packs"
+              aria-label="Previous products"
               onClick={() => step(-1)}
               hidden={edge.start}
             >
@@ -230,7 +230,7 @@ export function StudyPacksCarousel() {
             <button
               type="button"
               className="carousel__btn next"
-              aria-label="Next study packs"
+              aria-label="Next products"
               onClick={() => step(1)}
               hidden={edge.end}
             >

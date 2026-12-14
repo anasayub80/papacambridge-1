@@ -128,8 +128,8 @@ export function ownedProducts(ctx: LibraryContext): ProductView[] {
         kindLabel: product.category,
         subjectKey: product.subjectKey,
         access,
-        action: access.status === "unavailable" ? null : safeAction(product.open?.label ?? "View pack", product.open?.href),
-        secondary: access.status === "unavailable" ? safeAction("Study pack help", routes.help("study-packs")) : null,
+        action: access.status === "unavailable" ? null : safeAction(product.open?.label ?? "View product", product.open?.href),
+        secondary: access.status === "unavailable" ? safeAction("Product help", routes.help("study-packs")) : null,
         // "Bought · sample" already says it's a sample; ended and withdrawn ones get the "Sample" tag.
         sample: access.status !== "open",
         activityAt: null,
@@ -309,7 +309,7 @@ function savedEntry(ctx: LibraryContext, item: SavedItem, owned: { products: Pro
       kindLabel: item.category,
       subjectKey: item.subjectKey ?? catalog.courses.find((course) => course.slug === slug)?.subjectKey ?? null,
       access,
-      action: !exists ? null : (mine?.action ?? safeAction(item.kind === "product" ? "View pack" : "View course", item.href)),
+      action: !exists ? null : (mine?.action ?? safeAction(item.kind === "product" ? "View product" : "View course", item.href)),
       search,
     });
   }
@@ -570,7 +570,7 @@ const SAMPLE_OPEN: Readonly<Record<ActivityKind, string>> = {
   mcq: "Open paper",
   lesson: "Open lesson",
   topical: "Open topic",
-  pack: "View pack",
+  pack: "View product",
   flashcards: "Open deck",
   exam: "Open",
 };
@@ -581,7 +581,7 @@ const SAMPLE_KINDS: Readonly<Record<ActivityKind, string>> = {
   mcq: "Multiple choice",
   lesson: "Course lesson",
   topical: "Topical past papers",
-  pack: "Study pack",
+  pack: "Product",
   flashcards: "Flashcards",
   exam: "Mock exam or test",
 };

@@ -25,11 +25,12 @@ export function useRadioGroup<T extends string>({
   onChange,
 }: {
   values: readonly T[];
-  value: T;
+  /** Null while nothing is chosen yet: no option is checked and the first one takes the Tab stop. */
+  value: T | null;
   onChange: (next: T) => void;
 }): (item: T) => RadioItemProps {
   const nodes = useRef(new Map<T, HTMLElement>());
-  const tabStop = values.includes(value) ? value : values[0];
+  const tabStop = value !== null && values.includes(value) ? value : values[0];
 
   return (item: T): RadioItemProps => ({
     role: "radio",

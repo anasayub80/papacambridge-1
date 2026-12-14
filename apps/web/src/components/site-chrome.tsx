@@ -2,7 +2,7 @@
 
 import { isAdminPath } from "@/lib/admin-paths";
 import { isAuthPath, isFocusedPath } from "@/lib/focused-paths";
-import { isLearnerPath, isLearnerShellPath } from "@/lib/learner-paths";
+import { isLearnerStudyPath } from "@/lib/learner-paths";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -17,19 +17,19 @@ export function isWorkspacePath(pathname: string | null): boolean {
   );
 }
 
-/** Renders the public header or footer everywhere except inside a workspace, on the focused
- *  checkout and account screens (Phase 1A.7), which have their own minimal shell, and in the
- *  learner portal (Phase 1B.1) and the admin prototype (Phase 1C.1), which have their own
- *  application shells. */
+/** Renders the public header or footer on every regular page, the learner area included (owner
+ *  brief, 14 Dec 2026: one header, no separate dashboard header). Left out inside a workspace and
+ *  the learner's full-window study screens, which keep their own bars, on the focused checkout and
+ *  account screens (Phase 1A.7), and in the admin prototype (Phase 1C.1), which has its own shell. */
 export function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  return isWorkspacePath(pathname) || isFocusedPath(pathname) || isLearnerPath(pathname) || isAdminPath(pathname) ? null : children;
+  return isWorkspacePath(pathname) || isLearnerStudyPath(pathname) || isFocusedPath(pathname) || isAdminPath(pathname) ? null : children;
 }
 
-/** The page's main landmark. The learner and admin shells render their own `<main>` beside their navigation, and the
+/** The page's main landmark. The admin shell renders its own `<main>` beside its navigation, and the
  *  account shell its own between the theme toggle and its footer, so there it is left out here (one
  *  main landmark per page). */
 export function SiteMain({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  return isLearnerShellPath(pathname) || isAdminPath(pathname) || isAuthPath(pathname) ? children : <main id="main-content">{children}</main>;
+  return isAdminPath(pathname) || isAuthPath(pathname) ? children : <main id="main-content">{children}</main>;
 }

@@ -6,14 +6,15 @@ import { routes } from "@/lib/routes";
 import { ArrowRight, Check, ChevronRight, GraduationCap } from "lucide-react";
 import Link from "next/link";
 import { CourseShowcase } from "./course-showcase";
-import { PRICING_PATH, PRICING_TIERS, STUDENT_PLANS, sharedAccessDay } from "@/data/pricing";
+import { PRICING_PATH, STUDENT_PLANS, priceLabel } from "@/data/pricing";
+import { STUDENT_PLAN_TIERS } from "@/data/student-plans";
 import { ProVisual } from "./pro-visual";
 
 /** In-page anchors, in page order. */
 const SECTIONS = [
   { id: "exam-boards", label: "Exam boards" },
   { id: "resources", label: "Study resources" },
-  { id: "study-packs", label: "Study packs" },
+  { id: "study-packs", label: "Products" },
   { id: "courses", label: "Courses" },
   { id: "pro", label: STUDENT_PLANS },
   { id: "get-started", label: "Get started" },
@@ -78,15 +79,17 @@ export function ProBand() {
             <p className="eyebrow">{STUDENT_PLANS}</p>
             <h2 id="pro-heading">One payment. No automatic renewal.</h2>
             <p>
-              Three {STUDENT_PLANS}, each a one-time payment, not a subscription, with access to all 7 subjects until{" "}
-              {sharedAccessDay()} according to its features:
+              Four {STUDENT_PLANS} for your exam board and level, each a one-time payment, not a subscription.
+              Choose your level first, then the plan:
             </p>
             <ul className="checks">
-              {PRICING_TIERS.map((tier) => (
+              {STUDENT_PLAN_TIERS.map((tier) => (
                 <li key={tier.id}>
                   <Check width={20} height={20} strokeWidth={2.4} aria-hidden="true" />
                   <span>
-                    {tier.name}: {tier.eyebrow.toLowerCase()}
+                    {tier.name}
+                    {tier.price.amount !== null ? ` · ${priceLabel(tier.price)}` : ""}
+                    {tier.predicted === "includes-one" ? ": includes Predicted Papers in one variant" : ": Predicted Papers as an add-on"}
                   </span>
                 </li>
               ))}
@@ -114,7 +117,7 @@ export function ProBand() {
 /* ---------- Closing: copy and buttons left, the eight boards as divided rows right ---------- */
 
 export function ClosingSection() {
-  const { boardSlug } = useBoard();
+  const { selectedBoardSlug } = useBoard();
   return (
     <section className="band" id="get-started" aria-labelledby="get-started-heading">
       <div className="wrap">
@@ -147,7 +150,7 @@ export function ClosingSection() {
                     </b>
                     <small>{item.qualifications.join(" · ")}</small>
                   </span>
-                  {item.slug === boardSlug ? <span className="tag tag--accent">Your board</span> : null}
+                  {item.slug === selectedBoardSlug ? <span className="tag tag--accent">Your board</span> : null}
                   <ChevronRight className="runs__go" width={20} height={20} strokeWidth={2} aria-hidden="true" />
                 </Link>
               </li>

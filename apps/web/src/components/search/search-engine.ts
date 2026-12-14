@@ -8,10 +8,31 @@ import {
 
 export interface SearchQueryOptions {
   readonly query: string;
-  readonly activeBoard?: BoardSlug;
-  readonly filterBoardOnly?: boolean;
+  /**
+   * The chosen exam board. Search covers this board only (owner brief, 14 Dec 2026): the index is
+   * restricted to it before anything is scored, so another board's subject, paper, course or
+   * resource can never be returned and then hidden.
+   */
+  readonly board: BoardSlug;
   readonly kind?: SearchItemKind | "all";
   readonly limit?: number;
+}
+
+/** The search index split by board once, so a search only ever reads its own board's entries. */
+let byBoard: Map<BoardSlug, SearchableItem[]> | null = null;
+let indexedFrom: readonly SearchableItem[] | null = null;
+export function boardSearchIndex(board: BoardSlug, items: readonly SearchableItem[] = SYNTHETIC_SEARCH_ITEMS): readonly SearchableItem[] {
+  if (items !== SYNTHETIC_SEARCH_ITEMS) return items.filter((item) => item.boardSlug === board);
+  if (!byBoard || indexedFrom !== items) {
+    byBoard = new Map();
+    for (const item of items) {
+      const list = byBoard.get(item.boardSlug) ?? [];
+      list.push(item);
+      byBoard.set(item.boardSlug, list);
+    }
+    indexedFrom = items;
+  }
+  return byBoard.get(board) ?? [];
 }
 
 function normalize(input: string): string {
@@ -31,11 +52,8 @@ function scoreItem(
   normQuery: string,
   tokens: string[],
   compactQuery: string,
-  activeBoard?: BoardSlug,
 ): number {
-  if (!normQuery) {
-    return item.boardSlug === activeBoard ? 20 : 10;
-  }
+  if (!normQuery) return 10;
 
   let score = 0;
   const normTitle = normalize(item.title);
@@ -86,11 +104,6 @@ function scoreItem(
     score += 25 + tokens.length * 8;
   }
 
-  // Gentle context preference for active board without hiding cross-board exact hits
-  if (activeBoard && item.boardSlug === activeBoard) {
-    score += 12;
-  }
-
   return score;
 }
 
@@ -98,36 +111,33 @@ export function runSyntheticSearch(
   options: SearchQueryOptions,
   items: readonly SearchableItem[] = SYNTHETIC_SEARCH_ITEMS,
 ): SearchableItem[] {
-  const { query, activeBoard, filterBoardOnly = false, kind = "all", limit = 12 } = options;
+  const { query, board, kind = "all", limit = 12 } = options;
   const normQuery = normalize(query);
   const tokens = normQuery ? normQuery.split(" ").filter(Boolean) : [];
   const compactQuery = compactCode(query);
 
   const scored: Array<{ item: SearchableItem; score: number }> = [];
 
-  // A pasted paper identifier resolves to that exact paper (or series), ranked above everything.
-  const exact = paperSearchItems(query).filter(
-    (item) =>
-      (!filterBoardOnly || !activeBoard || item.boardSlug === activeBoard) &&
-      (kind === "all" || item.kind === kind),
-  );
+  // A pasted paper identifier resolves to that exact paper (or series), ranked above everything,
+  // when it belongs to the chosen board.
+  const exact = paperSearchItems(query).filter((item) => item.boardSlug === board && (kind === "all" || item.kind === kind));
   for (const item of exact) scored.push({ item, score: 1000 });
   const exactIds = new Set(exact.map((item) => item.id));
 
-  for (const item of items) {
+  for (const item of boardSearchIndex(board, items)) {
     if (exactIds.has(item.id)) continue;
-    if (filterBoardOnly && activeBoard && item.boardSlug !== activeBoard) {
-      continue;
-    }
     if (kind !== "all" && item.kind !== kind) {
       continue;
     }
-    const score = scoreItem(item, normQuery, tokens, compactQuery, activeBoard);
+    const score = scoreItem(item, normQuery, tokens, compactQuery);
     if (score > 0) {
       scored.push({ item, score });
     }
   }
 
   scored.sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title));
-  return scored.slice(0, limit).map((entry) => entry.item);
+  // One row per entry: an id can be generated twice (a paper and its series), and React keys need it once.
+  const seen = new Set<string>();
+  const unique = scored.filter(({ item }) => !seen.has(item.id) && Boolean(seen.add(item.id)));
+  return unique.slice(0, limit).map((entry) => entry.item);
 }

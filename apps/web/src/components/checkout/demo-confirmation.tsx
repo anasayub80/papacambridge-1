@@ -38,7 +38,7 @@ export function DemoConfirmation() {
                 Go to your cart
               </Link>
               <Link href={routes.products()} className="btn btn--neutral btn--sm">
-                Browse study packs
+                Browse products
               </Link>
             </>
           }
@@ -153,8 +153,8 @@ export function DemoConfirmation() {
               <li>
                 <Receipt width={22} height={22} strokeWidth={1.8} aria-hidden="true" />
                 <div>
-                  <p className="ocf__step-h">Study packs</p>
-                  <p>How packs are delivered (library, download or print) is not decided, so nothing is delivered.</p>
+                  <p className="ocf__step-h">Products</p>
+                  <p>How products are delivered (library, download or print) is not decided, so nothing is delivered.</p>
                 </div>
               </li>
             ) : null}
@@ -167,7 +167,7 @@ export function DemoConfirmation() {
                 Past papers by board
               </Link>
               <Link className="btn btn--outline" href={routes.products()}>
-                Study packs
+                Products
               </Link>
               <Link className="btn btn--outline" href={routes.courses()}>
                 Courses

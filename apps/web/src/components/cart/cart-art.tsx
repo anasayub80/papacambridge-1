@@ -44,7 +44,7 @@ export function CartArt({ item, size = "md" }: { item: ArtSource; size?: "sm" | 
           <ThemeArt name={strip} />
         </span>
       ) : (
-        <span className="cart-art__type">{item.format === "printed" ? "Printed" : kind === "course" ? "Course" : "Pack"}</span>
+        <span className="cart-art__type">{item.format === "printed" ? "Printed" : kind === "course" ? "Course" : "Product"}</span>
       )}
     </span>
   );

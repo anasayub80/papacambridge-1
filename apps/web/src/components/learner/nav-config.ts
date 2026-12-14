@@ -22,9 +22,9 @@ import {
 } from "lucide-react";
 
 /*
- * Learner portal navigation (Phase 1B.1, simplified in 1B.11B), configuration only: the sidebar,
- * the icon rail, the tablet drawer, the phone bottom bar and the phone More sheet all render from
- * this one list, so a destination appears once wherever it is shown.
+ * The learner area's destinations (Phase 1B.1), configuration only. Since 14 Dec 2026 (owner brief)
+ * there is no learner sidebar, rail or bottom bar: the site header's profile menu leads here, and
+ * this list names each page for its trail.
  */
 
 export type LearnerNavId =
@@ -69,7 +69,7 @@ export const LEARNER_NAV: readonly LearnerNavGroup[] = [
       { id: "subjects", label: "My subjects", short: "Subjects", sub: "Topics and study tools", href: routes.learnSubjects(), icon: BookOpen, bottomBar: true },
       { id: "papers", label: "Past papers", short: "Papers", sub: "Papers and mark schemes", href: routes.learnPapers(), icon: FileText, bottomBar: true },
       { id: "mcq", label: "MCQ practice", short: "MCQ", sub: "Solve and get marked", href: routes.learnMcq(), icon: ListChecks, bottomBar: true },
-      { id: "resources", label: "Courses and resources", short: "Courses", sub: "Courses and study packs", href: routes.learnResources(), icon: GraduationCap },
+      { id: "resources", label: "Courses and resources", short: "Courses", sub: "Courses and products", href: routes.learnResources(), icon: GraduationCap },
     ],
   },
   {
@@ -92,10 +92,6 @@ export const LEARNER_NAV: readonly LearnerNavGroup[] = [
 ];
 
 export const LEARNER_NAV_ITEMS: readonly LearnerNavItem[] = LEARNER_NAV.flatMap((group) => group.items);
-
-/** Phones: at most four destinations beside More; everything else is in the More sheet. */
-export const BOTTOM_BAR_ITEMS: readonly LearnerNavItem[] = LEARNER_NAV_ITEMS.filter((item) => item.bottomBar);
-export const MORE_ITEMS: readonly LearnerNavItem[] = LEARNER_NAV_ITEMS.filter((item) => !item.bottomBar);
 
 function cleanPath(pathname: string | null): string {
   return (pathname ?? "").replace(/[?#].*$/, "").replace(/\/+$/, "") || "/";

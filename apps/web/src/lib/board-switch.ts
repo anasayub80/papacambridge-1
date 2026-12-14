@@ -34,3 +34,30 @@ export function boardSwitchHref(pathname: string | null, to: BoardSlug): string 
   if (resource) return qualification ? routes.qualificationResource(to, qualification, resource) : routes.boardResource(to, resource);
   return qualification ? routes.qualification(to, qualification) : routes.board(to);
 }
+
+/**
+ * Listings off the board routes that hold the board in their query (`?board=`): the shop, courses,
+ * search and the plans page. Each also holds selections that belong to one board (a level, a
+ * subject, a syllabus code, a plan level), which a board change clears.
+ */
+const BOARD_SCOPED_PATHS = new Set(["/products", "/courses", "/search", "/pricing"]);
+const BOARD_SPECIFIC_PARAMS = ["qualification", "subject", "code", "level", "plan", "variants", "edit"];
+
+/**
+ * Where a board change from a board-scoped listing lands: the same listing on the new board, with the
+ * old board's level, subject and code dropped (the category, search words and sort stay). Null for
+ * any other page, which simply re-renders with the new board.
+ */
+export function boardScopedSwitchHref(pathname: string, search: string, to: BoardSlug): string | null {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  if (!BOARD_SCOPED_PATHS.has(path)) return null;
+  const params = new URLSearchParams(search);
+  for (const key of BOARD_SPECIFIC_PARAMS) params.delete(key);
+  params.set("board", to);
+  return `${path}?${params.toString()}`;
+}
+
+/** True on the listings whose board lives in `?board=` (see `boardScopedSwitchHref`). */
+export function isBoardScopedPath(pathname: string | null): boolean {
+  return BOARD_SCOPED_PATHS.has((pathname ?? "").replace(/\/+$/, "") || "/");
+}

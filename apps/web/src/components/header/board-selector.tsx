@@ -26,7 +26,7 @@ export function BoardSelector({
   onBoardSelected,
   className,
 }: BoardSelectorProps) {
-  const { board, boardSlug } = useBoard();
+  const { selectedBoard, boardKnown } = useBoard();
   const [open, setOpen] = useState(false);
   const picker = useBoardPicker((slug) => {
     onBoardSelected?.(slug);
@@ -55,17 +55,33 @@ export function BoardSelector({
       trigger={
         <button
           type="button"
-          aria-label={`Select exam board. Current board: ${board.code}`}
+          aria-label={selectedBoard ? `Change exam board. Current board: ${selectedBoard.code}` : "Choose your exam board"}
           className={cn("bpick", className)}
+          data-empty={boardKnown && !selectedBoard ? "" : undefined}
+          data-pending={boardKnown ? undefined : ""}
         >
           <span className="bpick__dot" aria-hidden="true" />
-          <span className="bpick__label">{board.code}</span>
+          {/* "Choose board" until one is chosen (never a silent default); "Board" on narrow phones. */}
+          <span className="bpick__label">
+            {selectedBoard ? (
+              selectedBoard.code
+            ) : boardKnown ? (
+              <>
+                <span className="bpick__long">Choose board</span>
+                <span className="bpick__short" aria-hidden="true">
+                  Board
+                </span>
+              </>
+            ) : (
+              <span className="bpick__wait" />
+            )}
+          </span>
           <ChevronDown className="bpick__chev" width={18} height={18} strokeWidth={2} aria-hidden="true" />
         </button>
       }
     >
       <p className="bpanel__label">
-        <span>Your exam board</span>
+        <span>{selectedBoard ? "Your exam board" : "Choose your exam board"}</span>
         <span className="tag">Sample data</span>
       </p>
       <div role="radiogroup" aria-label="Candidate exam boards" className="bpanel__list">
@@ -89,12 +105,14 @@ export function BoardSelector({
           );
         })}
       </div>
-      <div className="bpanel__foot">
-        <Link href={routes.board(boardSlug)} onClick={() => handleOpenChange(false)}>
-          <span>Open {board.code} subjects</span>
-          <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
-        </Link>
-      </div>
+      {selectedBoard ? (
+        <div className="bpanel__foot">
+          <Link href={routes.board(selectedBoard.slug)} onClick={() => handleOpenChange(false)}>
+            <span>Open {selectedBoard.code} subjects</span>
+            <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+          </Link>
+        </div>
+      ) : null}
     </NavPopover>
   );
 }

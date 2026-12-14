@@ -26,10 +26,14 @@ describe("single-choice groups share radio keyboard behavior", () => {
     const caie = within(group).getByRole("radio", { name: /CAIE/ });
     expect(caie).toHaveAttribute("tabindex", "0");
 
+    // Arrow keys move the pending choice; click, Enter or Space chooses (as in the header's picker),
+    // so nothing is chosen silently (owner brief, 14 Dec 2026).
     fireEvent.keyDown(caie, { key: "ArrowRight" });
     const edexcel = within(group).getByRole("radio", { name: /Edexcel/ });
     expect(edexcel).toHaveAttribute("aria-checked", "true");
     expect(edexcel).toHaveFocus();
+    expect(window.localStorage.getItem(BOARD_STORAGE_KEY)).toBeNull();
+    fireEvent.click(edexcel);
     expect(window.localStorage.getItem(BOARD_STORAGE_KEY)).toBe("edexcel");
 
     fireEvent.keyDown(edexcel, { key: "End" });
@@ -51,6 +55,7 @@ describe("single-choice groups share radio keyboard behavior", () => {
   });
 
   it("search filters are a radio group and results are not Tab stops", () => {
+    window.localStorage.setItem(BOARD_STORAGE_KEY, "caie");
     render(
       <AppProviders>
         <GlobalSearchModal open onOpenChange={() => {}} initialQuery="Biology" />

@@ -66,21 +66,19 @@ export interface McqSubjectPracticeProps {
   topics: McqPracticeTopic[];
   /** The page this one is: papers, topic sets and attempts return here. */
   from: string;
-  /** In the learner area, review and paper links stay there (1B.11E). */
-  learner?: boolean;
 }
 
 /**
  * One subject's multiple-choice practice (Phase 1B.3, shared since 1B.11E): unfinished attempts,
- * the papers by year and series, topic sets, then review links. The public page and the
- * learner-area page render this same component, so there is one content system.
+ * the papers by year and series, topic sets, then review links. One canonical page for every
+ * visitor: the learner-area copy now redirects here (owner brief, 14 Dec 2026).
  */
-export function McqSubjectPractice({ board, qualificationSlug, subject, papers, topics, from, learner = false }: McqSubjectPracticeProps) {
+export function McqSubjectPractice({ board, qualificationSlug, subject, papers, topics, from }: McqSubjectPracticeProps) {
   const key = subjectKey(board, qualificationSlug, subject.slug);
   const groups = groupByYear(papers);
-  // In the learner area review links go straight there; on the public page they follow the account.
-  const review = (kind: "mistakes" | "saved") => (learner ? { href: mcqReviewHref(kind, true, key) } : { href: mcqReviewHref(kind, false, key), review: { kind, subjectKey: key } });
-  const papersHref = learner ? routes.learnSubjectPapers(board, qualificationSlug, subject.slug) : routes.pastPapers(board, qualificationSlug, subject.slug);
+  // Review links follow the account (one page for every visitor since 14 Dec 2026).
+  const review = (kind: "mistakes" | "saved") => ({ href: mcqReviewHref(kind, false, key), review: { kind, subjectKey: key } });
+  const papersHref = routes.pastPapers(board, qualificationSlug, subject.slug);
 
   return (
     <>

@@ -45,9 +45,9 @@ export const PREVIEW_STORAGE: readonly StorageEntry[] = [
   { key: "pc_paper_attempts_v1", purpose: "Past papers you answer online: your answers, the parts you checked and the marks you gave yourself, so you can resume later on this device", where: "Local storage", lasts: UNTIL_CLEARED },
   { key: "pc_course_proto_v1:…", purpose: "Lesson progress and notes in the course player prototype", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_player_prefs", purpose: "Video player volume, speed and captions", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
-  { key: "pc_cart_v2", purpose: "Sample items in your cart, with the options chosen for each pack", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
+  { key: "pc_cart_v2", purpose: "Sample items in your cart, with the options chosen for each product", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_cart_v1", purpose: "A cart saved by an earlier version of the site: moved into the current cart once, then removed", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
-  { key: "pc_wishlist_v1", purpose: "Study packs, courses, questions, revision notes and flashcards you saved", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
+  { key: "pc_wishlist_v1", purpose: "Products, courses, questions, revision notes and flashcards you saved", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_mcq_attempts_v1", purpose: "Multiple-choice attempts: answers, flags, notes, time and results", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_mcq_prefs", purpose: "The multiple-choice workspace's view, zoom and panel choices", where: "Local storage", lasts: UNTIL_CLEARED },
   { key: "pc_note_progress_v1", purpose: "Revision note sections you've read, notes marked complete and where you stopped", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
@@ -65,7 +65,6 @@ export const PREVIEW_STORAGE: readonly StorageEntry[] = [
   { key: "pc_learner_profiles_v1", purpose: "Exam board, qualification and subjects chosen in the learner area", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_learner_draft_v1", purpose: "Choices made so far in the learner area's welcome steps", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_learner_fixtures_v1", purpose: "Review builds with sample data only: which sample state the learner area prototype is showing", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
-  { key: "pc_learn_sidebar", purpose: "Whether the learner area's sidebar is collapsed", where: "Local storage", lasts: UNTIL_CLEARED },
   { key: "pc_admin_preview_v1", purpose: "Development builds only: the role and sample state the admin prototype is previewing", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_admin_sidebar", purpose: "Development builds only: whether the admin prototype's sidebar is collapsed", where: "Local storage", lasts: UNTIL_CLEARED },
 ];
@@ -147,7 +146,7 @@ export const LEGAL_DOCS: readonly LegalDoc[] = [
     sections: [
       { heading: "Scope", body: [AWAITING], pending: true },
       {
-        heading: "Digital study packs",
+        heading: "Digital products",
         body: ["Product formats and delivery are not decided, so refund rules for digital items are not written. " + AWAITING],
         pending: true,
       },

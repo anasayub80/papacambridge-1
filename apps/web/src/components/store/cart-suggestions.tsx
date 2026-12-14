@@ -52,7 +52,7 @@ export function CartSuggestions({ owned, onNavigate }: { owned: readonly string[
       <h3 className="csugg__title" id="csugg-title">
         Complete your revision
       </h3>
-      <p className="csugg__sub">Other packs for the same syllabus. Nothing is added until you choose.</p>
+      <p className="csugg__sub">Other products for the same syllabus. Nothing is added until you choose.</p>
       <ul className="csugg__list">
         {picks.map((product) => {
           const added = addedHere.includes(product.slug) && inCart.has(product.slug);

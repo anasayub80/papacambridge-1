@@ -77,7 +77,7 @@ function total(prices: readonly Money[]): Money | null {
   return { amount: prices.reduce((sum, money) => sum + money.amount, 0), currency };
 }
 
-const packs = (n: number) => (n === 1 ? "1 pack" : `${n} packs`);
+const packs = (n: number) => (n === 1 ? "1 product" : `${n} products`);
 
 /**
  * "Complete your revision" (storefront redesign; variations since 12 Dec 2026): the pack on this
@@ -146,7 +146,7 @@ export function PairingSection({ pool }: { pool: readonly ConfiguredProduct[] })
       [row.product.slug]:
         result.applied.length > 0
           ? `Used the same ${listText(result.applied.map((group) => group.label.toLowerCase()))}.${left.length ? ` Still to choose: ${listText(left.map((group) => group.label.toLowerCase()))}.` : " Check the choices before adding."}`
-          : "None of this pack’s choices match this pack’s options. Choose them below.",
+          : "None of this product’s choices match this product’s options. Choose them below.",
     }));
   };
 
@@ -199,8 +199,8 @@ export function PairingSection({ pool }: { pool: readonly ConfiguredProduct[] })
         </h2>
         <p className="spair__sub">
           {viewOnly
-            ? `Other packs for ${subjectLabelOf(current)}. Their options and prices aren’t published yet, so they can’t be bought: open one to save it for later.`
-            : `Other packs for ${subjectLabelOf(current)}. Tick the ones you want and choose their options: nothing is added until you choose Add selected.`}
+            ? `Other products for ${subjectLabelOf(current)}. Their options and prices aren’t published yet, so they can’t be bought: open one to save it for later.`
+            : `Other products for ${subjectLabelOf(current)}. Tick the ones you want and choose their options: nothing is added until you choose Add selected.`}
         </p>
       </div>
 
@@ -231,7 +231,7 @@ export function PairingSection({ pool }: { pool: readonly ConfiguredProduct[] })
               {currentAddable ? (
                 <label className="spair__check">
                   <input type="checkbox" checked={includeCurrent} onChange={() => setIncludeCurrent((v) => !v)} />
-                  <span className="sr-only">Include this pack: {current.title}</span>
+                  <span className="sr-only">Include this product: {current.title}</span>
                 </label>
               ) : (
                 <span className={currentOwned || purchase.inCart ? "spair__done" : undefined} aria-hidden="true">
@@ -242,7 +242,7 @@ export function PairingSection({ pool }: { pool: readonly ConfiguredProduct[] })
                 <ProductCover product={current} />
               </span>
               <span className="spair__text">
-                <span className="spair__k">This pack</span>
+                <span className="spair__k">This product</span>
                 <span className="spair__name">{current.title}</span>
                 <span className="spair__meta">
                   {currentMeta ?? (
@@ -309,7 +309,7 @@ export function PairingSection({ pool }: { pool: readonly ConfiguredProduct[] })
                     <div className="spair__opts">
                       {canCarry ? (
                         <button type="button" className="btn btn--outline btn--sm spair__same" onClick={() => applySame(row)}>
-                          Use the same choices as this pack
+                          Use the same choices as this product
                         </button>
                       ) : null}
                       <Configurator

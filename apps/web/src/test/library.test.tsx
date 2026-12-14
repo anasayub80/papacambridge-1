@@ -318,10 +318,11 @@ describe("My Library sources", () => {
 
   it("labels Pro-only saved questions by the Pro state, never hiding them", () => {
     const labels = (accessState: LibraryContext["accessState"]) => savedEntries(ctx({ accessState }), [SAVED_TOPICAL(SAMPLE_OWNER)], { products: [], courses: [] })[0]!;
-    expect(labels("free").access).toMatchObject({ status: "pro-locked", label: "Pro plan" });
-    expect(labels("free").secondary).toMatchObject({ label: "See the Pro plan", href: "/pricing#plan-pro" });
+    // No plan is named while the plans' inclusions are unconfirmed (owner brief, 14 Dec 2026).
+    expect(labels("free").access).toMatchObject({ status: "pro-locked", label: "Student Plan" });
+    expect(labels("free").secondary).toMatchObject({ label: "See Student Plans", href: "/pricing#plans" });
     expect(labels("expired").access.label).toBe("Plan ended");
-    expect(labels("active").access).toMatchObject({ status: "open", label: "Included with Pro" });
+    expect(labels("active").access).toMatchObject({ status: "open", label: "Included with your plan" });
     expect(labels("expiring").access.status).toBe("open");
     expect(labels("active").secondary).toBeNull();
   });
@@ -373,11 +374,11 @@ describe("My Library page", () => {
     const overview = renderLibrary();
     expect(await screen.findByText("Nothing bought, saved or studied yet")).toBeInTheDocument();
     expect(screen.queryByRole("searchbox")).toBeNull();
-    expect(screen.getByRole("link", { name: "Browse study packs" })).toHaveAttribute("href", "/products");
+    expect(screen.getByRole("link", { name: "Browse products" })).toHaveAttribute("href", "/products");
     expect(screen.queryByText("Sample")).toBeNull();
     overview.unmount();
     for (const [section, empty] of [
-      ["products", "No study packs yet"],
+      ["products", "No products yet"],
       ["courses", "No courses yet"],
       ["saved", "Nothing saved yet"],
       ["history", "No study history yet"],
@@ -403,7 +404,7 @@ describe("My Library page", () => {
     }
     const withdrawn = screen.getByRole("heading", { name: "Chemistry 0620 Revision Cards" }).closest("li")!;
     expect(within(withdrawn).getByText("No longer available")).toBeInTheDocument();
-    expect(within(withdrawn).getByRole("link", { name: "Study pack help" })).toHaveAttribute("href", routes.help("study-packs"));
+    expect(within(withdrawn).getByRole("link", { name: "Product help" })).toHaveAttribute("href", routes.help("study-packs"));
     const expired = screen.getByRole("heading", { name: "Biology 0610 Predicted Papers" }).closest("li")!;
     expect(within(expired).getByText("Access ended")).toBeInTheDocument();
     expect(within(expired).queryByRole("button", { name: "Download" })).toBeNull();
@@ -473,7 +474,7 @@ describe("My Library page", () => {
     expect(await screen.findByText(/everything you bought separately is still here/)).toBeInTheDocument();
     const row = screen.getByRole("link", { name: /^A saved topical question\./ }).closest("li")!;
     expect(within(row).getByText("Plan ended")).toBeInTheDocument();
-    expect(within(row).getByRole("link", { name: /See the Pro plan/ })).toHaveAttribute("href", "/pricing#plan-pro");
+    expect(within(row).getByRole("link", { name: /See Student Plans/ })).toHaveAttribute("href", "/pricing#plans");
   });
 
   it("groups the sample student's history by day with Resume and Review actions, labelled as sample", async () => {
@@ -538,7 +539,7 @@ describe("My Library page", () => {
     setFixtures({ sections: "error" });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     renderLibrary("section=products");
-    expect(await screen.findByRole("alert")).toHaveTextContent("Your study packs didn’t load. Everything else in My Library still works. This failure is simulated.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your products didn’t load. Everything else in My Library still works. This failure is simulated.");
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await act(async () => {
       vi.advanceTimersByTime(800);

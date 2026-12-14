@@ -9,12 +9,9 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 
 interface LearnerUi {
   readonly state: LearnerSessionState;
-  /** The board and qualification dialog (sidebar, phone top bar and dashboard all open the same one). */
+  /** The board and qualification dialog (the dashboard, My subjects and study settings open the same one). */
   readonly contextOpen: boolean;
   readonly setContextOpen: (open: boolean) => void;
-  /** The navigation drawer on tablets and phones. */
-  readonly drawerOpen: boolean;
-  readonly setDrawerOpen: (open: boolean) => void;
   /** Sign out of the demo and go to the public homepage (the gate does not send you to sign in). */
   readonly signOut: () => void;
   readonly signingOut: RefObject<boolean>;
@@ -26,7 +23,6 @@ const LearnerContext = createContext<LearnerUi | null>(null);
 export function LearnerProvider({ children }: { children: ReactNode }) {
   const state = useLearnerSession();
   const [contextOpen, setContextOpen] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const router = useRouter();
   const signingOut = useRef(false);
   const signOut = useCallback(() => {
@@ -35,8 +31,8 @@ export function LearnerProvider({ children }: { children: ReactNode }) {
     demoAccountStore.write(null);
   }, [router]);
   const value = useMemo(
-    () => ({ state, contextOpen, setContextOpen, drawerOpen, setDrawerOpen, signOut, signingOut }),
-    [state, contextOpen, drawerOpen, signOut],
+    () => ({ state, contextOpen, setContextOpen, signOut, signingOut }),
+    [state, contextOpen, signOut],
   );
   return <LearnerContext.Provider value={value}>{children}</LearnerContext.Provider>;
 }

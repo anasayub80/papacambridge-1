@@ -64,6 +64,7 @@ describe("phone menu board switch", () => {
   });
 
   it("keeps one Tab stop and moves the check with the arrow keys", async () => {
+    window.localStorage.setItem(BOARD_STORAGE_KEY, "caie");
     const { dialog } = await openMobileMenu();
     const group = within(dialog).getByRole("radiogroup", { name: "Exam board" });
     const radios = within(group).getAllByRole("radio");
@@ -106,7 +107,7 @@ describe("selected board looks the same in every picker", () => {
         <BoardSelector />
       </AppProviders>,
     );
-    fireEvent.click(screen.getByRole("button", { name: /Select exam board/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Change exam board. Current board: CCEA" }));
     const group = await screen.findByRole("radiogroup", { name: "Candidate exam boards" });
     expectSelected(group, /CCEA/);
     fireEvent.keyDown(within(group).getByRole("radio", { name: /CCEA/ }), { key: "ArrowDown" });

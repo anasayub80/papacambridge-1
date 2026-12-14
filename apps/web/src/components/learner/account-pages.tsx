@@ -37,8 +37,8 @@ function coverageText(pkg: ProSessionPackage): string {
 /** What a pass ending never takes away (owner direction, 1B.10 brief §15). */
 const KEPT_AFTER_PRO = [
   "The free MCQ solver, public past papers, the reader and topical past papers",
-  "Study packs and courses bought separately, under their own terms",
-  "Saved questions, notes, cards, packs and courses",
+  "Products and courses bought separately, under their own terms",
+  "Saved questions, notes, cards, products and courses",
   "Exam and test results, and the answers behind them",
   "Learning progress, the Mistakes Center and video history",
   "Your study plan and your subjects",
@@ -77,7 +77,7 @@ export function LearnerProPage() {
       <div className="lpage">
         <PageHead
           title={STUDENT_PLAN}
-          lede="A one-time payment with a last day of access; it never renews. This sample still sells its pass by exam session: how that becomes Basic, Pro or Premium is not decided."
+          lede="A one-time payment with a last day of access; it never renews. This sample still sells its pass by exam session: how that becomes Go, Plus, Pro or Ultra for your level is not decided."
         />
         <div className="lstack">
           <AccessStatus
@@ -228,8 +228,8 @@ export function LearnerProPage() {
               ))}
             </ul>
             <p className="acc-note">
-              {OWNERSHIP_RULES.proIncludesPacks ? "" : "The sample pass doesn’t include study packs, including topical study packs. "}
-              Whether a {STUDENT_PLAN} includes any separately sold pack or course is not decided.
+              {OWNERSHIP_RULES.proIncludesPacks ? "" : "The sample pass doesn’t include products sold separately, such as topical past papers. "}
+              Whether a {STUDENT_PLAN} includes any separately sold product or course is not decided.
             </p>
           </details>
         </div>

@@ -1,7 +1,9 @@
 "use client";
 
+import { BoardPrompt } from "@/components/board/board-prompt";
 import { FilterSelect } from "@/components/papers/filter-select";
 import { useBoard, useRecentQualification } from "@/context/board-provider";
+import type { ExamBoardCandidate } from "@/data/boards";
 import type { FacetOption } from "@/data/past-papers";
 import type { McqPaperMeta } from "@/data/mcq/model";
 import { useHydrated } from "@/lib/tab-store";
@@ -12,7 +14,8 @@ import { PaperRow } from "./paper-row";
 type FilterKey = "board" | "qualification" | "subject" | "year" | "session" | "paper" | "variant" | "tier";
 type Filters = Partial<Record<FilterKey, string>>;
 
-const ORDER: readonly FilterKey[] = ["board", "qualification", "subject", "year", "session", "paper", "variant", "tier"];
+// No board filter: the picker lists the header's board only (owner brief, 14 Dec 2026).
+const ORDER: readonly FilterKey[] = ["qualification", "subject", "year", "session", "paper", "variant", "tier"];
 const SHOWN = 6;
 
 function valueOf(meta: McqPaperMeta, key: FilterKey): string {
@@ -72,26 +75,41 @@ const matches = (meta: McqPaperMeta, filters: Filters, upTo: number) =>
   ORDER.slice(0, upTo).every((key) => !filters[key] || valueOf(meta, key) === filters[key]);
 
 /**
- * Quick picker (Phase 1B.3): narrows the prepared papers by board, qualification, subject, year,
- * series, paper, variant and tier. Each list offers only values that still have papers, and a
- * filter with a single value is stated rather than offered. The student's stored board and
- * qualification are the starting point when they have prepared papers; otherwise the page says so.
+ * Quick picker (Phase 1B.3): narrows the chosen board's prepared papers by qualification, subject,
+ * year, series, paper, variant and tier. Each list offers only values that still have papers, and a
+ * filter with a single value is stated rather than offered. Only the exam board chosen in the header
+ * is listed (owner brief, 14 Dec 2026); until one is chosen the picker asks for it. The student's
+ * recent qualification is the starting point when it has prepared papers.
  */
 export function McqPicker({ papers, from }: { papers: readonly McqPaperMeta[]; from?: string | null }) {
+  const { selectedBoard, boardKnown } = useBoard();
+  if (!boardKnown) return <div className="pg__block mq-pick" aria-hidden="true" />;
+  if (!selectedBoard) {
+    return (
+      <BoardPrompt
+        className="pg__block"
+        title="Choose your exam board"
+        lede="Multiple-choice papers are listed for one exam board at a time."
+      />
+    );
+  }
+  return <BoardMcqPicker key={selectedBoard.slug} board={selectedBoard} papers={papers.filter((p) => p.board === selectedBoard.slug)} from={from} />;
+}
+
+function BoardMcqPicker({ board, papers, from }: { board: ExamBoardCandidate; papers: readonly McqPaperMeta[]; from?: string | null }) {
   const hydrated = useHydrated();
-  const { boardSlug, board } = useBoard();
-  const recentQualification = useRecentQualification(boardSlug);
-  const boardHasPapers = papers.some((p) => p.board === boardSlug);
+  const recentQualification = useRecentQualification(board.slug);
+  const boardHasPapers = papers.length > 0;
   const [chosen, setChosen] = useState<Filters | null>(null);
   const [showAll, setShowAll] = useState(false);
 
-  // Before the student picks anything, start from their stored board and qualification.
+  // Before the student picks anything, start from their recent qualification.
   const filters: Filters = useMemo(() => {
     if (chosen) return chosen;
     if (!hydrated || !boardHasPapers) return {};
-    const qualification = recentQualification && papers.some((p) => p.board === boardSlug && p.qualification === recentQualification) ? recentQualification : undefined;
-    return { board: boardSlug, qualification };
-  }, [chosen, hydrated, boardHasPapers, recentQualification, papers, boardSlug]);
+    const qualification = recentQualification && papers.some((p) => p.qualification === recentQualification) ? recentQualification : undefined;
+    return qualification ? { qualification } : {};
+  }, [chosen, hydrated, boardHasPapers, recentQualification, papers]);
 
   const facets = useMemo(
     () =>
@@ -121,7 +139,7 @@ export function McqPicker({ papers, from }: { papers: readonly McqPaperMeta[]; f
     setChosen(next);
     setShowAll(false);
   };
-  const fixed = facets.filter((facet) => facet.options.length === 1 && (facet.key === "board" || facet.key === "qualification"));
+  const fixed = facets.filter((facet) => facet.options.length === 1 && facet.key === "qualification");
   const active = Object.values(filters).filter(Boolean).length;
   const visible = showAll ? results : results.slice(0, SHOWN);
 
@@ -130,17 +148,17 @@ export function McqPicker({ papers, from }: { papers: readonly McqPaperMeta[]; f
       <h2 id="mq-pick-heading" className="pg-h2">
         Choose a paper
       </h2>
-      {hydrated && !boardHasPapers ? (
+      {!boardHasPapers ? (
         <p className="mq-pick__note">
-          No multiple-choice papers are prepared for {board.code} yet. These are the sample papers that are.
+          No multiple-choice papers are prepared for {board.code} yet. Change the exam board from the board button in the header.
         </p>
       ) : null}
-      {fixed.length ? (
-        <p className="mq-pick__fixed">{fixed.map((facet) => facet.options[0]!.label).join(" · ")} sample papers</p>
+      {boardHasPapers ? (
+        <p className="mq-pick__fixed">{[board.code, ...fixed.map((facet) => facet.options[0]!.label)].join(" · ")} sample papers</p>
       ) : null}
       <div className="mq-pick__filters" role="group" aria-label="Filter papers">
         {facets
-          .filter((facet) => facet.options.length > 1 || (filters[facet.key] && facet.options.length === 1 && facet.key !== "board" && facet.key !== "qualification"))
+          .filter((facet) => facet.options.length > 1 || (filters[facet.key] && facet.options.length === 1 && facet.key !== "qualification"))
           .map((facet) => (
             <FilterSelect
               key={facet.key}

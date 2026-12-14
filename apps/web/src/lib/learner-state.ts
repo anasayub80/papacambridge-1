@@ -4,10 +4,8 @@ import { isBoardSlug, type BoardSlug } from "@/data/boards";
 import { getQualification } from "@/data/curriculum";
 import { resolveSubject, SAMPLE_STUDENT_CONTEXT, SAMPLE_STUDENT_SUBJECTS, type SubjectKey } from "@/data/learner";
 import { SAMPLE_PASSES, type AccessStateId, type SessionPass } from "@/data/pro-sessions";
-import { useCallback, useSyncExternalStore } from "react";
 import { isSignedIn, SAMPLE_STUDENT, useDemoAccount, type DemoAccount } from "./demo-state";
 import { learnerFixturesStore, parseFixtures, type ActivityFixture, type SectionFixture } from "./learner-fixtures";
-import { RAIL_ATTRIBUTE, SIDEBAR_KEY } from "./learner-paths";
 import { demoIdentitiesStore, parseIdentities, resolveOwner, SAMPLE_OWNER } from "./owner";
 import { createTabStore, useHydrated, useTabStore } from "./tab-store";
 
@@ -159,63 +157,4 @@ export function useLearnerSession(): LearnerSessionState {
       sections: fixtures.sections ?? "ready",
     },
   };
-}
-
-/* ---------- Desktop sidebar: expanded or rail (a display preference, kept on this device) ---------- */
-
-const SIDEBAR_EVENT = "pc:learn-sidebar";
-
-function readRail(): boolean {
-  return document.documentElement.hasAttribute(RAIL_ATTRIBUTE);
-}
-
-function subscribeRail(callback: () => void): () => void {
-  window.addEventListener(SIDEBAR_EVENT, callback);
-  return () => window.removeEventListener(SIDEBAR_EVENT, callback);
-}
-
-function setUserRail(next: boolean) {
-  document.documentElement.toggleAttribute(RAIL_ATTRIBUTE, next);
-  try {
-    if (next) window.localStorage.setItem(SIDEBAR_KEY, "rail");
-    else window.localStorage.removeItem(SIDEBAR_KEY);
-  } catch {
-    /* storage blocked: the rail still changes for this visit */
-  }
-}
-
-/*
- * On topic workspaces the sidebar folds on its own (`isFoldPath`, 1B.11F). Expanding it there is
- * remembered in memory only: it stays open across topics until the page is reloaded, and never
- * changes the saved preference for other pages.
- */
-let unfolded = false;
-const readUnfolded = () => unfolded;
-
-/** Whether a fold page's automatic rail applies (false once the student expanded it this visit). */
-export function useAutoFold(fold: boolean): boolean {
-  const open = useSyncExternalStore(subscribeRail, readUnfolded, () => false);
-  return fold && !open;
-}
-
-/**
- * [collapsed, toggle] for the rail button. `fold`: this page folds the sidebar on its own. False on
- * the server for the saved preference, so the first paint follows the page (and the boot script).
- */
-export function useSidebarRail(fold = false): [boolean, () => void] {
-  const saved = useSyncExternalStore(subscribeRail, readRail, () => false);
-  const auto = useAutoFold(fold);
-  const rail = saved || auto;
-  const toggle = useCallback(() => {
-    if (fold) {
-      // Expanding a folded topic page opens it for this visit (and drops a saved rail); folding it again returns to automatic.
-      const shown = readRail() || !unfolded;
-      unfolded = shown;
-      if (shown && readRail()) setUserRail(false);
-    } else {
-      setUserRail(!readRail());
-    }
-    window.dispatchEvent(new Event(SIDEBAR_EVENT));
-  }, [fold]);
-  return [rail, toggle];
 }

@@ -3,14 +3,14 @@ import { getProductType, isProductType } from "@/data/products";
 import type { Metadata } from "next";
 import "./store.css";
 
-const DESCRIPTION = "Sample catalog of predicted, solved, topical and practice papers, yearly packs, notes and books.";
+const DESCRIPTION = "Sample catalog of predicted, solved, topical and practice papers, yearly products, notes and books.";
 
 export async function generateMetadata({ searchParams }: PageProps<"/products">): Promise<Metadata> {
   const { type } = await searchParams;
   const category = isProductType(type) ? getProductType(type) : undefined;
   return category
-    ? { title: `${category.title} · Study packs`, description: `${category.description} ${DESCRIPTION}` }
-    : { title: "Study packs & books", description: DESCRIPTION };
+    ? { title: `${category.title} · Products`, description: `${category.description} ${DESCRIPTION}` }
+    : { title: "Products & books", description: DESCRIPTION };
 }
 
 /**

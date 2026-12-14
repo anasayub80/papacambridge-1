@@ -21,10 +21,10 @@ const PARTS = [
   },
   {
     Icon: BookOpenText,
-    title: "Study packs",
-    body: "Predicted, solved, topical and practice packs, notes and books, organised by subject.",
+    title: "Products",
+    body: "Predicted, solved, topical and practice products, notes and books, organised by subject.",
     href: routes.products(),
-    link: "Browse study packs",
+    link: "Browse products",
   },
   {
     Icon: MonitorPlay,
@@ -36,7 +36,7 @@ const PARTS = [
   {
     Icon: Sparkles,
     title: STUDENT_PLANS,
-    body: "Basic, Pro and Premium: study tools for all 7 subjects, each bought once, with no automatic renewal.",
+    body: "Go, Plus, Pro and Ultra: Student Plans for your exam board and level, each bought once, with no automatic renewal.",
     href: PRICING_PATH,
     link: `See ${STUDENT_PLANS}`,
   },
@@ -90,7 +90,7 @@ export default function AboutPage() {
           About this preview
         </h2>
         <p className="about__p">
-          This is a design preview. Boards, subjects, papers, packs, courses and amounts are sample data, accounts and
+          This is a design preview. Boards, subjects, papers, products, courses and amounts are sample data, accounts and
           checkout are demos, and nothing is sent or charged. Which boards and subjects launch, prices and policies are
           still being decided.
         </p>

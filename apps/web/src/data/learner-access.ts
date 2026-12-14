@@ -1,4 +1,4 @@
-import { PRICING_TIERS, STUDENT_PLAN, STUDENT_PLANS, planHref, plansLabel, tiersIncluding, type PricingFeatureId } from "./pricing";
+import { STUDENT_PLAN, STUDENT_PLANS, planHref, tiersIncluding, type PricingFeatureId } from "./pricing";
 import type { AccessStateId } from "./pro-sessions";
 import type { ProBenefitId } from "./pro-benefit-ids";
 
@@ -94,7 +94,7 @@ export const FEATURE_RULES: Readonly<Record<FeatureKey, ToolRule>> = {
   "topical-papers": { tier: "free", basis: "owner", built: true },
   "course-previews": { tier: "free", basis: "proposed", built: true },
   "full-courses": { tier: "separate", basis: "undecided", built: true, note: "Whether Pro includes any individually sold course is not decided" },
-  "study-packs": { tier: "separate", basis: "owner", built: true, note: "Including topical study packs; not part of Pro" },
+  "study-packs": { tier: "separate", basis: "owner", built: true, note: "Including topical past papers; not part of a Student Plan" },
 };
 
 /** The workspace tools' rules (a view of FEATURE_RULES). */
@@ -176,19 +176,20 @@ export function runningPass(access: AccessStateId): boolean {
 /* ---------- Student Plan wording (owner, 12 Dec 2026) ---------- */
 
 /**
- * The lowest plan that includes a tool, or null when every plan does or the owner's list doesn't
- * say. The sample pass records no plan, so locks name the plan the tool needs, never the student's.
+ * The lowest plan that includes a tool, or null when the plans' inclusions don't say. Go, Plus, Pro
+ * and Ultra (owner brief, 14 Dec 2026) have no confirmed inclusions yet, so locks say "Student Plan"
+ * and never name a plan that may not include the tool.
  */
-export function requiredPlan(id: FeatureKey | null): (typeof PRICING_TIERS)[number] | null {
+export function requiredPlan(id: FeatureKey | null): { readonly id: string; readonly name: string } | null {
   const plan = id ? FEATURE_RULES[id].plan : undefined;
   if (!plan) return null;
-  const tiers = tiersIncluding(plan);
-  return tiers.length === PRICING_TIERS.length ? null : (tiers[0] ?? null);
+  return tiersIncluding(plan)[0] ?? null;
 }
 
-/** Whether the owner's plan list says which plans include a tool. */
+/** Whether the plans' confirmed inclusions say which plans include a tool. */
 export function planDecided(id: FeatureKey): boolean {
-  return FEATURE_RULES[id].plan !== undefined;
+  const plan = FEATURE_RULES[id].plan;
+  return plan !== undefined && tiersIncluding(plan).length > 0;
 }
 
 /** The tag on a locked tool: "Premium plan", "Pro plan", or "Student Plan" when every plan has it (or it isn't decided). */
@@ -212,12 +213,10 @@ export function planNeedLabel(id: FeatureKey | null): string {
 /** The tag after the sample plan ended. */
 export const PLAN_ENDED_TAG = "Plan ended";
 
-/** Which plans include a tool, for the middle of a sentence: "the Pro and Premium plans", "every Student Plan", "a Student Plan". */
+/** Which plans include a tool, for the middle of a sentence: "the Ultra plan", or "a Student Plan" while not confirmed. */
 export function planPhrase(id: FeatureKey | null): string {
-  const plan = id ? FEATURE_RULES[id].plan : undefined;
-  if (!plan) return `a ${STUDENT_PLAN}`;
-  const label = plansLabel(plan);
-  return label.startsWith("Every") ? `every ${STUDENT_PLAN}` : `the ${label}`;
+  const plan = requiredPlan(id);
+  return plan ? `the ${plan.name} plan` : `a ${STUDENT_PLAN}`;
 }
 
 /** The way on from a lock: the plan's card on the plans page ("See the Pro plan"), or the plans page. */
@@ -231,8 +230,7 @@ export function planCta(id: FeatureKey | null): { label: string; href: string } 
  * "It's included in every Student Plan." or, where the owner's list doesn't say, that it isn't decided.
  */
 export function planSentence(id: FeatureKey): string {
-  const plan = FEATURE_RULES[id].plan;
-  if (!plan) return `Which ${STUDENT_PLAN} includes it is not decided yet.`;
+  if (!planDecided(id)) return `Which ${STUDENT_PLAN} includes it is not decided yet.`;
   return `It's included in ${planPhrase(id)}.`;
 }
 

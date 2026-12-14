@@ -14,7 +14,7 @@ export function PackFacts({ productSlug }: { productSlug: string }) {
   return (
     <section className="pg__block rv-entry" aria-labelledby="pack-facts-heading">
       <h2 id="pack-facts-heading" className="pg-h2 rv-h2">
-        Papers in this pack
+        Papers in this product
         <span className="tag tag--amber">
           <span className="sr-only">, </span>Review copy
         </span>

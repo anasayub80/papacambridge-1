@@ -143,8 +143,8 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = [
     lines: [
       product({
         owned: "owned-compiled-al",
-        title: "Physics 9702 Compiled Yearly Packs",
-        category: "Compiled Yearly Packs",
+        title: "Physics 9702 Compiled Yearly Papers",
+        category: "Compiled Yearly Papers",
         variation: "Paper 1, Paper 2, Paper 4",
         subjectKey: "caie/as-a-level/physics-9702",
         session: "2022–2026 papers",

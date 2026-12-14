@@ -66,7 +66,7 @@ export function BuyBox({
       <p className="sbuy__lede">{description}</p>
 
       {ownership === "product" ? (
-        <OwnedNote title="You already own this pack" text="A sample purchase on the demo account. It is in My Library, so it can’t be added again." />
+        <OwnedNote title="You already own this product" text="A sample purchase on the demo account. It is in My Library, so it can’t be added again." />
       ) : !config ? (
         <>
           <p className="sbuy__na">
@@ -91,7 +91,7 @@ export function BuyBox({
           ) : null}
           {ownership === "earlier" ? (
             <p className="sbuy__state">
-              You bought a version of this pack before its options were recorded (see{" "}
+              You bought a version of this product before its options were recorded (see{" "}
               <Link href={routes.learnLibrary("products")}>My Library</Link>). You can still buy other options.
             </p>
           ) : null}
@@ -150,7 +150,7 @@ export function BuyBox({
           {resolved && !resolved.purchasable ? <p className="sbuy__state">{blockedHelp(resolved.blocked)}</p> : null}
           {productLines.length > 0 && !editing ? (
             <p className="sbuy__state">
-              In your cart: {productLines.length === 1 ? "1 version of this pack" : `${productLines.length} versions of this pack`}.{" "}
+              In your cart: {productLines.length === 1 ? "1 version of this product" : `${productLines.length} versions of this product`}.{" "}
               <Link href={routes.cart()}>Review the cart</Link>
             </p>
           ) : null}
@@ -160,17 +160,29 @@ export function BuyBox({
       <ul className="sbuy__facts">
         <li>
           <FileText width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
-          <span>{config?.delivery ?? "Digital study pack. Price, file format and delivery are not confirmed yet."}</span>
+          <span>{config?.delivery ?? "Digital product. Price, file format and delivery are not confirmed yet."}</span>
         </li>
         <li>
           <Library width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
-          <span>
-            Student Plans:{" "}
-            <Link href={plansHref} aria-label="Not included: compare the Student Plans">
-              Not included
-            </Link>
-            . Study packs and their packages are sold separately and never include a Student Plan.
-          </span>
+          {/* Predicted Papers are also part of the Student Plans (owner brief, 14 Dec 2026): Ultra
+              includes one variant, the other plans offer them as an add-on. Nothing else is confirmed. */}
+          {product.type === "predicted-papers" ? (
+            <span>
+              Student Plans:{" "}
+              <Link href={plansHref} aria-label="Also with a Student Plan: compare the Student Plans">
+                also available with a plan
+              </Link>
+              . Buying this product on its own never includes a Student Plan.
+            </span>
+          ) : (
+            <span>
+              Student Plans:{" "}
+              <Link href={plansHref} aria-label="Not included: compare the Student Plans">
+                Not included
+              </Link>
+              . Products and their packages are sold separately and never include a Student Plan.
+            </span>
+          )}
         </li>
         <li>
           <ShieldCheck width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
@@ -242,7 +254,7 @@ function PackageDetail({ name, includes, scope }: { name: string; includes: read
         ))}
       </ul>
       <p className="spkg__scope">For {scope}</p>
-      <p className="spkg__note">A package is a version of this pack only. It is not a Student Plan and doesn&rsquo;t include one.</p>
+      <p className="spkg__note">A package is a version of this product only. It is not a Student Plan and doesn&rsquo;t include one.</p>
     </section>
   );
 }

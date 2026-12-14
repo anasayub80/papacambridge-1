@@ -2,7 +2,7 @@
 
 import { PageHead, SampleFootnote } from "@/components/learner/parts";
 import { useLearner } from "@/components/learner/learner-context";
-import { proSummary } from "@/components/learner/sidebar";
+import { proSummary } from "@/components/learner/subject-groups";
 import { useTheme } from "@/context/theme-provider";
 import { contextLabel } from "@/data/learner";
 import { STUDENT_PLAN } from "@/data/pricing";

@@ -7,7 +7,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Help centre",
-  description: "Answers about finding resources, the past paper viewer, study packs, courses, Pro, accounts and orders.",
+  description: "Answers about finding resources, the past paper viewer, products, courses, Pro, accounts and orders.",
   robots: { index: false, follow: false },
 };
 
@@ -23,7 +23,7 @@ export default function HelpPage() {
       <PageIntro
         crumbs={[{ label: "Home", href: "/" }, { label: "Help centre" }]}
         title="Help centre"
-        description="Answers about finding resources, reading papers, study packs, courses, Pro, your account and orders."
+        description="Answers about finding resources, reading papers, products, courses, Pro, your account and orders."
       >
         <nav className="hjump" aria-label="Help topics">
           {HELP_CATEGORIES.map((category) => (

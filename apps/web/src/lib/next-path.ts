@@ -26,7 +26,7 @@ export function nextLabel(next: string): string {
   if (next.startsWith("/cart")) return "your cart";
   if (next.startsWith("/wishlist")) return "your wishlist";
   if (next.startsWith("/courses")) return "the course";
-  if (next.startsWith("/products")) return "the study pack";
+  if (next.startsWith("/products")) return "the product";
   if (next.startsWith("/pro")) return "PapaCambridge Pro";
   if (next.startsWith("/boards")) return "your study page";
   if (next.startsWith("/learn")) return "your learner area";

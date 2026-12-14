@@ -81,7 +81,7 @@ export const ACTIVITY_LABELS: Readonly<Record<ActivityKind, string>> = {
   mcq: "MCQ practice",
   lesson: "Course lesson",
   topical: "Topical questions",
-  pack: "Study pack",
+  pack: "Product",
   flashcards: "Flashcards",
   exam: "Mock exam or test",
 };
@@ -166,7 +166,7 @@ export const SAMPLE_RECENT: readonly ActivityItem[] = [
     kind: "pack",
     title: "Physics 0625 Topical Past Papers",
     subjectKey: "caie/igcse/physics-0625",
-    detail: "Study pack page",
+    detail: "Product page",
     progress: null,
     href: routes.product("caie-igcse-physics-0625-topical-papers"),
     when: "2026-12-02",

@@ -172,7 +172,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     }),
   };
 
-  const PACKAGE_HELP = "Versions of this pack only. They are not Student Plans.";
+  const PACKAGE_HELP = "Versions of this product only. They are not Student Plans.";
   const packageGroup = (values: readonly OptionValue[]) => group("package", "package", "Package", values, { help: PACKAGE_HELP });
 
   const SOLVED_TYPES = [

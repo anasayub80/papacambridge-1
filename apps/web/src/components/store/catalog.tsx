@@ -1,6 +1,9 @@
 "use client";
 
+import { BoardPrompt } from "@/components/board/board-prompt";
 import { Breadcrumbs } from "@/components/discovery/page-intro";
+import { useBoard, useBoardParam } from "@/context/board-provider";
+import type { ExamBoardCandidate } from "@/data/boards";
 import { PACK_ICONS } from "@/components/products/pack-icons";
 import { getProductType, getStoreProducts, type ProductType } from "@/data/products";
 import {
@@ -20,6 +23,7 @@ import { replaceSearchParams } from "@/lib/url-state";
 import { EmptyState, ModalDialog, useRadioGroup } from "@papacambridge/ui";
 import { Select } from "@papacambridge/ui/select";
 import { ArrowUpDown, ChevronDown, Info, Search, SlidersHorizontal, X } from "lucide-react";
+import { OwnedStrip } from "@/components/my-library/owned-strip";
 import { useSearchParams } from "next/navigation";
 import { useId, useMemo, useRef, useState } from "react";
 import { ProductCard } from "./product-card";
@@ -27,8 +31,8 @@ import { ProductCard } from "./product-card";
 /** Cards shown at first; "Show more" adds the same again (6 rows of 4). */
 export const PRODUCTS_PER_PAGE = 24;
 
-const DEFAULT_TITLE = "Study packs & books";
-const DEFAULT_LEDE = "Predicted, solved, topical and practice papers, yearly packs, notes and books for your syllabus.";
+const DEFAULT_TITLE = "Products & books";
+const DEFAULT_LEDE = "Predicted, solved, topical and practice papers, yearly products, notes and books for your syllabus.";
 
 type TypeChoice = ProductType | "all";
 
@@ -41,24 +45,51 @@ type TypeChoice = ProductType | "all";
  */
 export function StoreCatalog() {
   const params = useSearchParams();
-  const products = getStoreProducts();
+  useBoardParam(params.get("board"));
+  const { selectedBoard, boardKnown } = useBoard();
+  if (!selectedBoard) {
+    return (
+      <div className="store">
+        <header className="store__head">
+          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Products" }]} />
+          <div className="store__intro">
+            <h1 className="store__title">{DEFAULT_TITLE}</h1>
+            <p className="store__lede">{DEFAULT_LEDE}</p>
+          </div>
+        </header>
+        {boardKnown ? <BoardPrompt lede="The shop lists one exam board’s products at a time." /> : null}
+      </div>
+    );
+  }
+  // Re-mounted per board: the level, subject and code chosen for one board never carry over.
+  return <BoardCatalog key={selectedBoard.slug} board={selectedBoard} />;
+}
+
+/**
+ * The shop for one exam board (owner brief, 14 Dec 2026): products are limited to the board before
+ * anything is filtered, counted or sorted, so no other board's product can appear; the header's
+ * board button is the only way to change it, so there is no board filter.
+ */
+function BoardCatalog({ board }: { board: ExamBoardCandidate }) {
+  const params = useSearchParams();
+  const products = useMemo(() => getStoreProducts().filter((product) => product.board === board.slug), [board.slug]);
   const searchId = useId();
   const searchRef = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState<CatalogQuery>(() => readCatalogQuery(params, products));
+  const [query, setQuery] = useState<CatalogQuery>(() => ({ ...readCatalogQuery(params, products), board: board.slug }));
   const [limit, setLimit] = useState(PRODUCTS_PER_PAGE);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const update = (patch: Parameters<typeof changeQuery>[1], delay = 0) => {
-    const next = changeQuery(query, patch);
+    const next = { ...changeQuery(query, patch), board: board.slug };
     setQuery(next);
     setLimit(PRODUCTS_PER_PAGE);
     replaceSearchParams(catalogParams(next), delay);
   };
-  const clearAll = () => update({ type: undefined, board: undefined, qualification: undefined, subject: undefined, code: undefined, q: undefined });
+  const clearAll = () => update({ type: undefined, qualification: undefined, subject: undefined, code: undefined, q: undefined });
 
   const facets = useMemo(() => catalogFacets(products, query), [products, query]);
   const matching = useMemo(() => sortCatalog(filterCatalog(products, query), query.sort), [products, query]);
-  const boardWithoutPacks = facets.boards.find((board) => board.value === query.board && !products.some((p) => p.board === board.value));
+  const boardWithoutPacks = products.length === 0;
   const shown = matching.slice(0, limit);
   const type = query.type ? getProductType(query.type) : undefined;
   const chips = activeChips(query, facets);
@@ -71,8 +102,8 @@ export function StoreCatalog() {
         <Breadcrumbs
           items={
             type
-              ? [{ label: "Home", href: "/" }, { label: "Study packs", href: routes.products() }, { label: type.title }]
-              : [{ label: "Home", href: "/" }, { label: "Study packs" }]
+              ? [{ label: "Home", href: "/" }, { label: "Products", href: routes.products() }, { label: type.title }]
+              : [{ label: "Home", href: "/" }, { label: "Products" }]
           }
         />
         <div className="store__headrow">
@@ -82,7 +113,7 @@ export function StoreCatalog() {
           </div>
           <form role="search" className="store__search" onSubmit={(event) => event.preventDefault()}>
             <label htmlFor={searchId} className="sr-only">
-              Search study packs
+              Search products
             </label>
             <div className="field store__field">
               <Search width={20} height={20} strokeWidth={2} aria-hidden="true" />
@@ -116,17 +147,18 @@ export function StoreCatalog() {
         <p className="store__notice">
           <Info width={16} height={16} strokeWidth={2} aria-hidden="true" />
           <span>
-            <span className="tag tag--amber">Sample catalog</span> Packs, covers and options are examples for design review.
-            Prices, formats and which packs exist are not decided, and nothing is charged.
+            <span className="tag tag--amber">Sample catalog</span> Products, covers and options are examples for design review.
+            Prices, formats and which products exist are not decided, and nothing is charged.
           </span>
         </p>
       </header>
+      <OwnedStrip board={board.slug} only="products" />
 
       <CategoryStrip facets={facets} value={query.type ?? "all"} onChange={(next) => update({ type: next === "all" ? undefined : next })} />
 
       <div className="store__layout">
         <aside className="store__aside" aria-label="Filters">
-          <FilterPanel facets={facets} query={query} update={update} />
+          <FilterPanel facets={facets} query={query} update={update} board={board} />
         </aside>
 
         <section className="store__main" aria-label="Products">
@@ -161,20 +193,22 @@ export function StoreCatalog() {
             <EmptyState
               title={
                 boardWithoutPacks
-                  ? `No sample packs for ${boardWithoutPacks.label}`
+                  ? `No sample products for ${board.code}`
                   : query.q
-                    ? `No packs match “${query.q.trim()}”`
-                    : "No packs match these filters"
+                    ? `No products match “${query.q.trim()}”`
+                    : "No products match these filters"
               }
               description={
                 boardWithoutPacks
-                  ? "The sample catalog has packs for other boards only. Which packs PapaCambridge sells for each board is not decided yet."
-                  : "Try another search or remove a filter. Which packs PapaCambridge sells for each board is not decided yet."
+                  ? `The sample catalog has no ${board.code} products. Which products PapaCambridge sells for each board is not decided yet.`
+                  : "Try another search or remove a filter. Which products PapaCambridge sells for each board is not decided yet."
               }
               action={
-                <button type="button" onClick={clearAll} className="btn btn--outline btn--sm">
-                  Clear all filters
-                </button>
+                boardWithoutPacks ? undefined : (
+                  <button type="button" onClick={clearAll} className="btn btn--outline btn--sm">
+                    Clear all filters
+                  </button>
+                )
               }
             />
           ) : (
@@ -192,7 +226,7 @@ export function StoreCatalog() {
                     Showing {shown.length} of {matching.length}
                   </p>
                   <button type="button" className="btn btn--neutral btn--md" onClick={() => setLimit((current) => current + PRODUCTS_PER_PAGE)}>
-                    Show {Math.min(PRODUCTS_PER_PAGE, matching.length - shown.length)} more packs
+                    Show {Math.min(PRODUCTS_PER_PAGE, matching.length - shown.length)} more products
                   </button>
                 </div>
               ) : null}
@@ -205,11 +239,11 @@ export function StoreCatalog() {
         open={sheetOpen}
         onOpenChange={setSheetOpen}
         title="Filters"
-        description={matching.length === 1 ? "1 pack matches" : `${matching.length} packs match`}
+        description={matching.length === 1 ? "1 product matches" : `${matching.length} products match`}
         placement="bottom-sheet"
       >
         <div className="store__sheet">
-          <FilterPanel facets={facets} query={query} update={update} />
+          <FilterPanel facets={facets} query={query} update={update} board={board} />
         </div>
         <div className="store__sheet-foot">
           <button type="button" className="btn btn--neutral btn--md" onClick={clearAll} disabled={filterCount === 0}>
@@ -224,10 +258,10 @@ export function StoreCatalog() {
   );
 }
 
-const packCount = (count: number) => (count === 1 ? "1 pack" : `${count} packs`);
+const packCount = (count: number) => (count === 1 ? "1 product" : `${count} products`);
 
 interface Chip {
-  key: "type" | "board" | "qualification" | "subject" | "code" | "q";
+  key: "type" | "qualification" | "subject" | "code" | "q";
   label: string;
   value: string;
 }
@@ -235,7 +269,6 @@ interface Chip {
 function activeChips(query: CatalogQuery, facets: CatalogFacets): Chip[] {
   const chips: Chip[] = [];
   if (query.type) chips.push({ key: "type", label: "Category", value: getProductType(query.type).title });
-  if (query.board) chips.push({ key: "board", label: "Board", value: facets.boards.find((b) => b.value === query.board)?.label ?? query.board });
   if (query.qualification)
     chips.push({ key: "qualification", label: "Level", value: facets.qualifications.find((q) => q.value === query.qualification)?.label ?? query.qualification });
   if (query.subject) chips.push({ key: "subject", label: "Subject", value: facets.subjects.find((s) => s.value === query.subject)?.label ?? query.subject });
@@ -260,7 +293,7 @@ function CategoryStrip({ facets, value, onChange }: { facets: CatalogFacets; val
             {...radio(choice)}
             onClick={() => onChange(choice)}
             className="scat"
-            aria-label={`${choice === "all" ? "All packs" : facet?.label}, ${packCount(choice === "all" ? facets.allTypes : (facet?.count ?? 0))}`}
+            aria-label={`${choice === "all" ? "All products" : facet?.label}, ${packCount(choice === "all" ? facets.allTypes : (facet?.count ?? 0))}`}
           >
             <span className={`scat__art scat__art--${choice}`} aria-hidden="true">
               {choice === "all" ? (
@@ -273,7 +306,7 @@ function CategoryStrip({ facets, value, onChange }: { facets: CatalogFacets; val
                 <span className="scat__book">{Icon ? <Icon width={18} height={18} strokeWidth={2} /> : null}</span>
               )}
             </span>
-            <span className="scat__label" aria-hidden="true">{choice === "all" ? "All packs" : facet?.label}</span>
+            <span className="scat__label" aria-hidden="true">{choice === "all" ? "All products" : facet?.label}</span>
             <span className="scat__count pc-tabular" aria-hidden="true">{choice === "all" ? facets.allTypes : (facet?.count ?? 0)}</span>
           </button>
         );
@@ -284,27 +317,20 @@ function CategoryStrip({ facets, value, onChange }: { facets: CatalogFacets; val
 
 type Update = (patch: Parameters<typeof changeQuery>[1], delay?: number) => void;
 
-/** Board and level as radio lists, subject and syllabus code as themed selects; shown only when they narrow something. */
-function FilterPanel({ facets, query, update }: { facets: CatalogFacets; query: CatalogQuery; update: Update }) {
+/**
+ * Level as a radio list, subject and syllabus code as themed selects; shown only when they narrow
+ * something. No board filter: the shop shows the header's board only.
+ */
+function FilterPanel({ facets, query, update, board }: { facets: CatalogFacets; query: CatalogQuery; update: Update; board: ExamBoardCandidate }) {
   const id = useId();
   return (
     <div className="sfil">
-      <fieldset className="sfil__group">
-        <legend className="sfil__h">Exam board</legend>
-        <RadioRow name={`${id}-board`} label="All boards" count={undefined} checked={!query.board} onChange={() => update({ board: undefined })} />
-        {facets.boards.map((board) => (
-          <RadioRow
-            key={board.value}
-            name={`${id}-board`}
-            label={board.label}
-            count={board.count}
-            checked={query.board === board.value}
-            onChange={() => update({ board: board.value })}
-          />
-        ))}
-      </fieldset>
+      <p className="sfil__board">
+        Exam board: <b>{board.code}</b>
+        <span>Change it from the board button in the header.</span>
+      </p>
 
-      {query.board && facets.qualifications.length > 1 ? (
+      {facets.qualifications.length > 1 ? (
         <fieldset className="sfil__group">
           <legend className="sfil__h">Qualification</legend>
           <RadioRow name={`${id}-qual`} label="All levels" count={undefined} checked={!query.qualification} onChange={() => update({ qualification: undefined })} />
@@ -345,7 +371,7 @@ function FilterPanel({ facets, query, update }: { facets: CatalogFacets; query: 
         </div>
       ) : null}
 
-      <p className="sfil__note">Exam session, format and price filters will appear once packs have those details.</p>
+      <p className="sfil__note">Exam session, format and price filters will appear once products have those details.</p>
     </div>
   );
 }

@@ -135,7 +135,7 @@ export const COMPARISON: readonly CompareGroup[] = [
     rows: [
       row("course-previews", "Course previews"),
       row("full-courses", "Full video courses"),
-      row("study-packs", "Study packs, including topical past-paper packs"),
+      row("study-packs", "Products, including topical past-paper products"),
     ],
   },
 ];

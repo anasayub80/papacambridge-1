@@ -3,8 +3,9 @@ import { getFeaturedCourses } from "@/data/course-list";
 import { getCourseCategory } from "@/data/course-model";
 import { getBoardTerms } from "@/data/curriculum";
 import { routes } from "@/lib/routes";
+import { AppProviders } from "@/components/providers";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
@@ -18,11 +19,39 @@ function setRowGeometry(track: HTMLElement, { scrollWidth, clientWidth, scrollLe
   Object.defineProperty(track, "scrollLeft", { configurable: true, writable: true, value: scrollLeft });
 }
 
-const FEATURED = getFeaturedCourses();
+// The chosen board's featured courses only (owner brief, 14 Dec 2026).
+const FEATURED = getFeaturedCourses().filter((course) => course.board.slug === "caie");
 
 describe("homepage course showcase", () => {
+  beforeEach(() => window.localStorage.setItem("pc_selected_board", "caie"));
+
+  it("shows no course until a board is chosen, and never another board's", () => {
+    window.localStorage.removeItem("pc_selected_board");
+    const none = render(
+      <AppProviders>
+        <CourseShowcase />
+      </AppProviders>,
+    );
+    expect(screen.queryByRole("list", { name: "Sample courses" })).toBeNull();
+    expect(screen.getByText("Choose your exam board at the top of the page to see its courses.")).toBeInTheDocument();
+    none.unmount();
+    window.localStorage.setItem("pc_selected_board", "caie");
+    render(
+      <AppProviders>
+        <CourseShowcase />
+      </AppProviders>,
+    );
+    for (const link of within(screen.getByRole("list", { name: "Sample courses" })).getAllByRole("link")) {
+      expect(link.getAttribute("href")).toMatch(/^\/courses\/caie-/);
+    }
+  });
+
   it("shows every sample course once as a whole-card link with category, title and one metadata row", () => {
-    render(<CourseShowcase />);
+    render(
+      <AppProviders>
+        <CourseShowcase />
+      </AppProviders>,
+    );
     const list = screen.getByRole("list", { name: "Sample courses" });
     const cards = within(list).getAllByRole("listitem");
     expect(cards).toHaveLength(FEATURED.length);
@@ -73,14 +102,10 @@ describe("homepage course showcase", () => {
       }
     }
 
-    // Covers that share a strip never sit side by side: with three strips, a repeat comes at most
-    // every third card.
+    // Covers that share a strip never sit side by side (one board's courses: CAIE has three strips).
     const artOf = (card: HTMLElement) => card.querySelector("img")!.getAttribute("src");
-    const strips = new Set(cards.map(artOf));
-    expect(strips.size).toBe(3);
-    cards.forEach((card, i) => {
-      for (const later of cards.slice(i + 1, i + strips.size)) expect(artOf(later)).not.toBe(artOf(card));
-    });
+    expect(new Set(cards.map(artOf)).size).toBe(3);
+    cards.slice(1).forEach((card, i) => expect(artOf(card)).not.toBe(artOf(cards[i]!)));
 
     // No invented ratings, prices, counts or availability.
     const text = list.textContent ?? "";
@@ -88,7 +113,11 @@ describe("homepage course showcase", () => {
   });
 
   it("only shows the previous/next controls when the row overflows, and they scroll by whole cards", async () => {
-    render(<CourseShowcase />);
+    render(
+      <AppProviders>
+        <CourseShowcase />
+      </AppProviders>,
+    );
     const track = screen.getByRole("list", { name: "Sample courses" });
     // jsdom: nothing overflows, so the controls stay out of the way.
     expect(screen.queryByRole("button", { name: "Next courses" })).toBeNull();
@@ -128,7 +157,11 @@ describe("homepage course showcase", () => {
   });
 
   it("brings a focused card that is cut off at either edge fully into view, on a snap position", async () => {
-    render(<CourseShowcase />);
+    render(
+      <AppProviders>
+        <CourseShowcase />
+      </AppProviders>,
+    );
     const track = screen.getByRole("list", { name: "Sample courses" });
     // A 1440px row, 32px side padding, 304px cards every 320px (4 fit), scrolled by `scrolled`.
     track.style.padding = "0 32px";

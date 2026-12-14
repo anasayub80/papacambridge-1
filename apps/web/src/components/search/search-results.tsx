@@ -1,7 +1,8 @@
 "use client";
 
-import { useBoard } from "@/context/board-provider";
-import { getBoardBySlug, isBoardSlug } from "@/data/boards";
+import { BoardPrompt } from "@/components/board/board-prompt";
+import { useBoard, useBoardParam } from "@/context/board-provider";
+import type { ExamBoardCandidate } from "@/data/boards";
 import type { SearchableItem } from "@/data/synthetic-catalog";
 import { routes } from "@/lib/routes";
 import { replaceSearchParams } from "@/lib/url-state";
@@ -15,17 +16,17 @@ import {
   FILTER_KINDS,
   FILTER_KIND_IDS,
   KindIcon,
-  QUICK_EXAMPLES,
+  searchExamples,
   isSearchFilterKind,
   type SearchFilterKind,
 } from "./search-shared";
 
 const RESULT_LIMIT = 40;
 
-function ResultRow({ item, onOpen }: { item: SearchableItem; onOpen: () => void }) {
+function ResultRow({ item }: { item: SearchableItem }) {
   return (
     <li>
-      <Link href={item.href} onClick={onOpen} className="row-link">
+      <Link href={item.href} className="row-link">
         <KindIcon kind={item.kind} />
         <span className="row-link__txt">
           <span className="row-link__title">
@@ -36,7 +37,6 @@ function ResultRow({ item, onOpen }: { item: SearchableItem; onOpen: () => void 
           </span>
           <span className="row-link__sub">{item.subtitle}</span>
         </span>
-        <span className="row-link__board">{item.boardCode}</span>
         <ChevronRight className="runs__go" width={20} height={20} strokeWidth={2} aria-hidden="true" />
       </Link>
     </li>
@@ -49,7 +49,14 @@ function ResultRow({ item, onOpen }: { item: SearchableItem; onOpen: () => void 
  */
 export function SearchResults() {
   const params = useSearchParams();
-  const { boardSlug: activeBoard, setBoardSlug } = useBoard();
+  useBoardParam(params.get("board"));
+  const { selectedBoard, boardKnown } = useBoard();
+  if (!selectedBoard) return boardKnown ? <BoardPrompt title="Choose your exam board to search" lede="Search covers one exam board at a time." /> : null;
+  return <BoardResults key={selectedBoard.slug} board={selectedBoard} />;
+}
+
+function BoardResults({ board }: { board: ExamBoardCandidate }) {
+  const params = useSearchParams();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -58,27 +65,18 @@ export function SearchResults() {
     const type = params.get("type");
     return isSearchFilterKind(type) ? type : "all";
   });
-  const [boardOnly, setBoardOnly] = useState(() => isBoardSlug(params.get("board")));
-  const [scopeBoard] = useState(() => {
-    const board = params.get("board");
-    return isBoardSlug(board) ? board : null;
-  });
   const [previewState, setPreviewState] = useState<"ready" | "loading" | "error">("ready");
 
-  // A board in the URL (from a board page) wins; otherwise the remembered board.
-  const filterBoard = scopeBoard ?? activeBoard;
-  const filterBoardCode = getBoardBySlug(filterBoard).code;
-
+  // The chosen board only (a board in the URL becomes the chosen board: `useBoardParam`).
   const allResults = useMemo(
     () =>
       runSyntheticSearch({
         query,
-        activeBoard: filterBoard,
-        filterBoardOnly: boardOnly,
+        board: board.slug,
         kind: "all",
         limit: 500,
       }),
-    [query, filterBoard, boardOnly],
+    [query, board.slug],
   );
   const results = useMemo(
     () => (kind === "all" ? allResults : allResults.filter((item) => item.kind === kind)),
@@ -96,14 +94,10 @@ export function SearchResults() {
     setKind(next);
     replaceSearchParams({ type: next === "all" ? null : next }, 0);
   };
-  const updateBoardOnly = (next: boolean) => {
-    setBoardOnly(next);
-    replaceSearchParams({ board: next ? filterBoard : null }, 0);
-  };
   const kindRadioProps = useRadioGroup({ values: FILTER_KIND_IDS, value: kind, onChange: updateKind });
 
   const hasQuery = query.trim().length > 0;
-  const filtersActive = kind !== "all" || boardOnly;
+  const filtersActive = kind !== "all";
 
   let status = "";
   if (previewState === "ready" && hasQuery) {
@@ -117,7 +111,7 @@ export function SearchResults() {
     <section aria-label="Search results">
       <form role="search" onSubmit={(event) => event.preventDefault()} className="pg__search-form srch__form">
         <label htmlFor={inputId} className="pg__label">
-          Search boards, subjects, codes, papers and courses
+          Search {board.code} subjects, codes, papers and courses
         </label>
         <div className="field">
           <Search width={20} height={20} strokeWidth={2} aria-hidden="true" />
@@ -127,7 +121,7 @@ export function SearchResults() {
             type="search"
             value={query}
             onChange={(event) => updateQuery(event.target.value)}
-            placeholder="e.g. 0610, Edexcel 4BI1, 0580/42/M/J/26"
+            placeholder={`e.g. ${searchExamples(board).slice(0, 3).join(", ")}`}
             autoComplete="off"
             spellCheck={false}
             enterKeyHint="search"
@@ -166,10 +160,9 @@ export function SearchResults() {
             );
           })}
         </div>
-        <label className="check">
-          <input type="checkbox" checked={boardOnly} onChange={(event) => updateBoardOnly(event.target.checked)} />
-          <span>Only {filterBoardCode}</span>
-        </label>
+        <span className="gs__scope">
+          Searching <b>{board.code}</b> · change the board in the header
+        </span>
       </div>
 
       <p aria-live="polite" className="srch__status pc-tabular">
@@ -205,41 +198,38 @@ export function SearchResults() {
             </p>
             <p className="eyebrow srch__try">Try an example</p>
             <div className="srch__examples">
-              {QUICK_EXAMPLES.map((example) => (
+              {searchExamples(board).map((example) => (
                 <button key={example} type="button" onClick={() => updateQuery(example)} className="pill-link pc-tabular">
                   {example}
                 </button>
               ))}
             </div>
-            <Link href={routes.boards()} className="link-arrow srch__browse">
-              <span>Or browse by exam board</span>
+            <Link href={routes.board(board.slug)} className="link-arrow srch__browse">
+              <span>Or browse {board.code} subjects</span>
               <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
             </Link>
           </div>
         ) : shown.length === 0 ? (
           <EmptyState
-            title={`No results for “${query.trim()}”`}
+            title={`No ${board.code} results for “${query.trim()}”`}
             description={
               filtersActive
-                ? "Try all result types and every board, or check the code or spelling."
-                : "Check the code or spelling, or browse subjects by exam board."
+                ? `Try all result types, or check the code or spelling. Search covers ${board.code} only.`
+                : `Check the code or spelling, or browse ${board.code} subjects. Search covers ${board.code} only.`
             }
             action={
               <>
                 {filtersActive ? (
                   <button
                     type="button"
-                    onClick={() => {
-                      updateKind("all");
-                      updateBoardOnly(false);
-                    }}
+                    onClick={() => updateKind("all")}
                     className="btn btn--outline btn--sm"
                   >
                     Clear filters
                   </button>
                 ) : null}
-                <Link href={routes.boards()} className="btn btn--neutral btn--sm">
-                  Browse exam boards
+                <Link href={routes.board(board.slug)} className="btn btn--neutral btn--sm">
+                  Browse {board.code} subjects
                 </Link>
               </>
             }
@@ -247,7 +237,7 @@ export function SearchResults() {
         ) : (
           <ul aria-label="Results" className="rows">
             {shown.map((item) => (
-              <ResultRow key={item.id} item={item} onOpen={() => setBoardSlug(item.boardSlug)} />
+              <ResultRow key={item.id} item={item} />
             ))}
           </ul>
         )}

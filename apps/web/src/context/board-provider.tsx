@@ -9,7 +9,7 @@ import {
   type ExamBoardCandidate,
 } from "@/data/boards";
 import { getQualification } from "@/data/curriculum";
-import { boardSwitchHref } from "@/lib/board-switch";
+import { boardScopedSwitchHref, boardSwitchHref } from "@/lib/board-switch";
 import { routes } from "@/lib/routes";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -18,12 +18,30 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
 
 interface BoardContextValue {
+  /**
+   * The chosen board, or null when the student has not chosen one yet (no board in the URL and none
+   * remembered). Board-specific surfaces show a board prompt instead of content while it is null; the
+   * site never silently picks a board (owner brief, 14 Dec 2026).
+   */
+  selectedBoard: ExamBoardCandidate | null;
+  selectedBoardSlug: BoardSlug | null;
+  /**
+   * False only while the remembered board cannot be read yet (the server render and hydration off
+   * board routes). Board-specific surfaces render a quiet placeholder then, never the board prompt,
+   * so a returning student does not see "Choose your exam board" flash before their board.
+   */
+  boardKnown: boolean;
+  /**
+   * Routing fallbacks for code that must build a link before a board is chosen. Never shown as the
+   * student's board: read `selectedBoard` for anything a student sees.
+   */
   board: ExamBoardCandidate;
   boardSlug: BoardSlug;
   hasExplicitSelection: boolean;
@@ -88,6 +106,12 @@ function getServerSnapshot(): string {
   return "";
 }
 
+/** The board snapshot on the server and during hydration: not known yet (see `boardKnown`). */
+const PENDING = "\u0000pending";
+function getBoardServerSnapshot(): string {
+  return PENDING;
+}
+
 function parseRecent(raw: string): Partial<Record<BoardSlug, string>> {
   if (!raw) return {};
   try {
@@ -124,13 +148,16 @@ function useRouteContext(): { urlBoard: BoardSlug | null; urlQualification: stri
 export function BoardProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { urlBoard, urlQualification } = useRouteContext();
-  const storedSlug = useSyncExternalStore(subscribeStorage, getBoardSnapshot, getServerSnapshot);
+  const storedRaw = useSyncExternalStore(subscribeStorage, getBoardSnapshot, getBoardServerSnapshot);
+  const storedSlug = storedRaw === PENDING ? "" : storedRaw;
 
   // The URL wins on board routes, so deep links and refreshes render the right board on the
-  // server, with no switch after hydration. Elsewhere the last remembered board applies.
-  const boardSlug: BoardSlug =
-    urlBoard ?? (isBoardSlug(storedSlug) ? storedSlug : DEFAULT_BOARD_SLUG);
-  const hasExplicitSelection = urlBoard !== null || isBoardSlug(storedSlug);
+  // server, with no switch after hydration. Elsewhere the last remembered board applies; with
+  // neither, no board is chosen (never a silent default).
+  const selectedBoardSlug: BoardSlug | null = urlBoard ?? (isBoardSlug(storedSlug) ? storedSlug : null);
+  const boardKnown = urlBoard !== null || storedRaw !== PENDING;
+  const boardSlug: BoardSlug = selectedBoardSlug ?? DEFAULT_BOARD_SLUG;
+  const hasExplicitSelection = selectedBoardSlug !== null;
 
   // Remember the board (and qualification) a student is browsing.
   useEffect(() => {
@@ -154,19 +181,31 @@ export function BoardProvider({ children }: { children: ReactNode }) {
 
   const switchBoard = useCallback(
     (slug: BoardSlug) => {
+      const previous = urlBoard ?? (isBoardSlug(getBoardSnapshot()) ? getBoardSnapshot() : null);
       writeStorage(BOARD_STORAGE_KEY, slug);
-      if (!urlBoard || slug === urlBoard) return;
-      // Stay on the same kind of page (past papers, topical papers, notes…) and keep the
-      // qualification when the new board offers one with the same slug (e.g. GCSE).
-      router.push(boardSwitchHref(window.location.pathname, slug));
+      if (slug === previous) return;
+      if (urlBoard) {
+        // Stay on the same kind of page (past papers, topical papers, notes…) and keep the
+        // qualification when the new board offers one with the same slug (e.g. GCSE).
+        router.push(boardSwitchHref(window.location.pathname, slug));
+        return;
+      }
+      // A board-scoped listing off the board routes (the shop, courses, search, plans): stay on it,
+      // drop the level, subject and code chosen for the old board, and record the new board in the URL.
+      const next = boardScopedSwitchHref(window.location.pathname, window.location.search, slug);
+      if (next) router.push(next, { scroll: false });
     },
     [router, urlBoard],
   );
 
   const board = useMemo(() => getBoardBySlug(boardSlug), [boardSlug]);
+  const selectedBoard = selectedBoardSlug ? board : null;
 
   const value = useMemo(
     () => ({
+      selectedBoard,
+      selectedBoardSlug,
+      boardKnown,
       board,
       boardSlug,
       hasExplicitSelection,
@@ -174,7 +213,7 @@ export function BoardProvider({ children }: { children: ReactNode }) {
       setBoardSlug,
       switchBoard,
     }),
-    [board, boardSlug, hasExplicitSelection, urlBoard, setBoardSlug, switchBoard],
+    [selectedBoard, selectedBoardSlug, boardKnown, board, boardSlug, hasExplicitSelection, urlBoard, setBoardSlug, switchBoard],
   );
 
   return <BoardContext.Provider value={value}>{children}</BoardContext.Provider>;
@@ -214,8 +253,9 @@ export function useRecentQualification(board: BoardSlug): string | null {
  * skipped to, and a chosen subject opens its papers, never the subject page.
  */
 export function useBoardPastPapersHref(): string {
-  const { boardSlug } = useBoard();
-  return routes.boardPastPapers(boardSlug);
+  const { selectedBoardSlug } = useBoard();
+  // No board chosen yet: the board list, where choosing one opens its levels.
+  return selectedBoardSlug ? routes.boardPastPapers(selectedBoardSlug) : routes.boards();
 }
 
 /** @deprecated The earlier name of `useBoardPastPapersHref`, kept for code still using it. */
@@ -227,16 +267,12 @@ export const useBoardHomeHref = useBoardPastPapersHref;
  * arrows only move a pending choice and click or Enter commits it.
  */
 export function useBoardPicker(onCommit?: (slug: BoardSlug) => void) {
-  const { boardSlug, isBoardRoute, setBoardSlug, switchBoard } = useBoard();
+  const { selectedBoardSlug, switchBoard } = useBoard();
   const [pending, setPending] = useState<BoardSlug | null>(null);
 
-  const preview = useCallback(
-    (slug: BoardSlug) => {
-      if (isBoardRoute) setPending(slug);
-      else setBoardSlug(slug);
-    },
-    [isBoardRoute, setBoardSlug],
-  );
+  // Arrow keys only move a pending choice: a board change can navigate (board routes) or clear the
+  // level and subject of a board-scoped listing, so it happens on click, Enter or Space.
+  const preview = useCallback((slug: BoardSlug) => setPending(slug), []);
 
   const commit = useCallback(
     (slug: BoardSlug) => {
@@ -249,5 +285,34 @@ export function useBoardPicker(onCommit?: (slug: BoardSlug) => void) {
 
   const reset = useCallback(() => setPending(null), []);
 
-  return { selected: pending ?? boardSlug, preview, commit, reset };
+  return { selected: pending ?? selectedBoardSlug, preview, commit, reset };
+}
+
+/**
+ * For listings that keep their board in `?board=` (the shop, courses, search, plans): a board in the
+ * URL becomes the chosen board, so a shared or bookmarked link opens on its board; without one, the
+ * chosen board is written into the URL (no navigation), so the address always names the board shown.
+ */
+export function useBoardParam(param: string | null | undefined): void {
+  const { selectedBoardSlug, boardKnown, setBoardSlug } = useBoard();
+  const adopted = useRef(false);
+  useEffect(() => {
+    if (!boardKnown) return;
+    if (!adopted.current) {
+      adopted.current = true;
+      if (isBoardSlug(param) && param !== selectedBoardSlug) {
+        setBoardSlug(param);
+        return;
+      }
+    }
+    if (selectedBoardSlug && param !== selectedBoardSlug) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("board", selectedBoardSlug);
+      try {
+        window.history.replaceState(null, "", url);
+      } catch {
+        // Throttled by the browser: the page itself is still on the right board.
+      }
+    }
+  }, [boardKnown, param, selectedBoardSlug, setBoardSlug]);
 }

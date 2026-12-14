@@ -1,9 +1,11 @@
 "use client";
 
+import { OwnedStrip } from "@/components/my-library/owned-strip";
 import { FilterSelect } from "@/components/papers/filter-select";
-import { useBoard } from "@/context/board-provider";
-import { isBoardSlug, type BoardSlug } from "@/data/boards";
-import { courseBoards, filterCourses, getCourseSummaries, subjectKey, type CourseFilters } from "@/data/course-list";
+import { BoardPrompt } from "@/components/board/board-prompt";
+import { useBoard, useBoardParam } from "@/context/board-provider";
+import { isBoardSlug, type ExamBoardCandidate } from "@/data/boards";
+import { filterCourses, getCourseSummaries, subjectKey, type CourseFilters } from "@/data/course-list";
 import {
   COURSE_CATEGORIES,
   getCourseCategory,
@@ -60,15 +62,24 @@ type PreviewState = "ready" | "loading" | "error";
  */
 export function CourseCatalog() {
   const params = useSearchParams();
+  useBoardParam(params.get("board"));
+  const { selectedBoard, boardKnown } = useBoard();
+  if (!selectedBoard) return boardKnown ? <BoardPrompt lede="Courses are listed for one exam board at a time." /> : null;
+  // Re-mounted per board: a level, subject or code chosen for one board never carries over.
+  return <BoardCourseCatalog key={selectedBoard.slug} board={selectedBoard} />;
+}
+
+/** The chosen board's courses only (owner brief, 14 Dec 2026): no board filter, no other board's course. */
+function BoardCourseCatalog({ board }: { board: ExamBoardCandidate }) {
+  const params = useSearchParams();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const courses = getCourseSummaries();
-  const { board: rememberedBoard, hasExplicitSelection } = useBoard();
-  const [filters, setFilters] = useState<CourseFilters>(() => readCourseFilters(params));
+  const courses = useMemo(() => getCourseSummaries().filter((course) => course.board.slug === board.slug), [board.slug]);
+  const [filters, setFilters] = useState<CourseFilters>(() => ({ ...readCourseFilters(params), board: board.slug }));
   const [previewState, setPreviewState] = useState<PreviewState>("ready");
 
   const update = (patch: Partial<CourseFilters>, delay = 0) => {
-    const next: Record<string, unknown> = { ...filters, ...patch };
+    const next: Record<string, unknown> = { ...filters, ...patch, board: board.slug };
     // Narrower filters belong to the wider one: a new board clears its qualification and code.
     if ("board" in patch && patch.board !== filters.board) delete next.qualification;
     if (("board" in patch && patch.board !== filters.board) || ("qualification" in patch) || ("subject" in patch)) {
@@ -82,8 +93,7 @@ export function CourseCatalog() {
       delay,
     );
   };
-  const clearAll = () =>
-    update({ category: undefined, board: undefined, qualification: undefined, subject: undefined, code: undefined, q: undefined });
+  const clearAll = () => update({ category: undefined, qualification: undefined, subject: undefined, code: undefined, q: undefined });
 
   const categoryRadio = useRadioGroup<CategoryChoice>({
     values: CATEGORY_VALUES,
@@ -92,12 +102,7 @@ export function CourseCatalog() {
   });
 
   // Options come from the courses that match the wider filters, so no option leads to nothing.
-  const boards = useMemo(
-    () => courseBoards().map((slug) => ({ value: slug, label: courses.find((c) => c.board.slug === slug)!.board.code })),
-    [courses],
-  );
   const qualifications = useMemo(() => {
-    if (!filters.board) return [];
     return uniqueOptions(
       filterCourses(courses, { board: filters.board }).map((c) => ({ value: c.qualification.slug, label: c.qualification.name })),
     );
@@ -140,12 +145,11 @@ export function CourseCatalog() {
     courses: matching.filter((course) => course.category === category.id),
   })).filter((group) => group.courses.length > 0);
 
-  const active = FILTER_KEYS.filter((key) => (key === "q" ? filters.q?.trim() : filters[key])).length;
-  const showBoardHint =
-    !filters.board && hasExplicitSelection && courseBoards().includes(rememberedBoard.slug);
+  const active = FILTER_KEYS.filter((key) => key !== "board" && (key === "q" ? filters.q?.trim() : filters[key])).length;
 
   return (
     <section aria-label="Courses" className="ccat">
+      <OwnedStrip board={board.slug} only="courses" />
       <div className="pp__tools">
         <form role="search" className="pg__search-form pp__search" onSubmit={(event) => event.preventDefault()}>
           <label htmlFor={inputId} className="pg__label">
@@ -197,13 +201,6 @@ export function CourseCatalog() {
         </div>
 
         <div className="pp__filters" role="group" aria-label="Filter courses">
-          <FilterSelect
-            label="Board"
-            allLabel="All boards"
-            value={filters.board}
-            options={boards}
-            onChange={(board: BoardSlug | undefined) => update({ board })}
-          />
           {qualifications.length > 1 || filters.qualification ? (
             <FilterSelect
               label="Qualification"
@@ -237,19 +234,16 @@ export function CourseCatalog() {
             </button>
           ) : null}
         </div>
-        {showBoardHint ? (
-          <p className="ccat__hint">
-            <span>Your board is {rememberedBoard.code}.</span>
-            <button type="button" className="pg__change ccat__hint-btn" onClick={() => update({ board: rememberedBoard.slug })}>
-              Show only {rememberedBoard.code} courses
-            </button>
-          </p>
-        ) : null}
+        <p className="ccat__hint">
+          <span>
+            Showing <b>{board.code}</b> courses. Change the board from the board button in the header.
+          </span>
+        </p>
       </div>
 
       <p aria-live="polite" className="srch__status pc-tabular pp__status">
         {previewState === "ready" && matching.length > 0
-          ? `${matching.length} sample ${matching.length === 1 ? "course" : "courses"}`
+          ? `${matching.length} sample ${board.code} ${matching.length === 1 ? "course" : "courses"}`
           : ""}
       </p>
 
@@ -289,8 +283,8 @@ export function CourseCatalog() {
         ) : (
           <EmptyState
             title={
-              filters.board && !boards.some((b) => b.value === filters.board)
-                ? "No sample courses for this board"
+              courses.length === 0
+                ? `No sample courses for ${board.code}`
                 : filters.q
                   ? `No courses match “${filters.q.trim()}”`
                   : "No courses match these filters"

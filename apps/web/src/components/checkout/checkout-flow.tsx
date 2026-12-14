@@ -132,11 +132,11 @@ export function CheckoutFlow() {
         <EmptyState
           icon={<ShoppingBag className="h-6 w-6" strokeWidth={1.75} />}
           title="Your cart is empty"
-          description="There is nothing to check out. Add a study pack, a course or Pro access first."
+          description="There is nothing to check out. Add a product, a course or Pro access first."
           action={
             <>
               <Link href={routes.products()} className="btn btn--outline btn--sm">
-                Browse study packs
+                Browse products
               </Link>
               <Link href={routes.courses()} className="btn btn--neutral btn--sm">
                 Explore courses

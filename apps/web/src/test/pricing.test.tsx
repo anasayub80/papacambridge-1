@@ -1,434 +1,278 @@
 import PricingPage, { metadata } from "@/app/pricing/page";
 import { AppProviders } from "@/components/providers";
-import { FeatureShowcase } from "@/components/pricing/feature-showcase";
-import { PlanBenefits } from "@/components/pricing/plan-benefits";
-import { PlanCards } from "@/components/pricing/plan-cards";
-import { PlanCompare } from "@/components/pricing/plan-compare";
+import { PRICING_AVAILABILITY, PRICING_PAYMENT } from "@/data/pricing";
 import {
-  accessLabel,
-  featuresAddedBy,
-  groupedFeatures,
-  includedInText,
-  includes,
-  PRICING_ACCESS_UNTIL,
-  PRICING_AVAILABILITY,
-  PRICING_BENEFITS,
-  PRICING_CURRENCY,
-  PRICING_FAQS,
-  PRICING_FEATURES,
-  PRICING_GROUPS,
-  PRICING_PAYMENT,
-  PRICING_PAYMENT_NOTE,
-  PRICING_SHOWCASE,
-  PRICING_TIERS,
-  priceLabel,
-  pricingCurrency,
-  sharedAccessDay,
-  startingPrice,
-  TIER_ORDER,
-  tierById,
-  type PricingTier,
-} from "@/data/pricing";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+  NO_ADDONS,
+  PLAN_ACCESS_UNTIL,
+  PLAN_FAQS,
+  planLevels,
+  planQuote,
+  predictedVariants,
+  selectionFromParam,
+  selectionToParam,
+  STUDENT_PLAN_TIERS,
+  studentPlan,
+  type PredictedVariant,
+  type StudentPlanTier,
+} from "@/data/student-plans";
+import { getQualifications } from "@/data/curriculum";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const nav = vi.hoisted(() => ({ replace: vi.fn(), search: new URLSearchParams() }));
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: nav.replace, back: vi.fn(), prefetch: vi.fn() }),
   useParams: () => ({}),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => nav.search,
   usePathname: () => "/pricing",
 }));
 
-/**
- * Plans are one-time passes (owner, 12 Dec 2026): no billing period, renewal or subscription wording,
- * except to say that a plan does not renew. The questions band asks the owner's questions ("Is this a
- * subscription?"), so it is checked on its own: those answers start with "No."
- */
+beforeEach(() => {
+  nav.replace.mockClear();
+  nav.search = new URLSearchParams();
+  // Tests run with fixtures on (vitest.config.ts); these check a normal build unless a test says otherwise.
+  vi.stubEnv("PC_FIXTURES", "0");
+  return () => vi.unstubAllEnvs();
+});
+
+const SRC = resolve(import.meta.dirname, "..");
+const read = (path: string) => readFileSync(resolve(SRC, path), "utf8");
+
+/** One-time plans (owner, 12 Dec 2026, kept 14 Dec 2026): no recurring wording except "no automatic renewal". */
 const RECURRING = /\/\s*(mo|month|yr|year)\b|\bper (month|year)\b|\b(monthly|annual(ly)?)\b|\bbilled\b|\b(a|every) (month|year)\b|(?<!(never|not) )renews?\b|(?<!no )automatic renewal|auto-?renew|subscri(be|ption)|cancel/i;
-/** No trial is offered. */
 const TRIAL = /\btrial\b/i;
-/** Prices are in one currency, US dollars. */
-const OTHER_MONEY = /[£€₹¥]|\b(GBP|EUR|PKR|INR)\b/;
-/** Claims nobody has made. */
 const CLAIMS = /most popular|best ?seller|recommended|save \d|\d+%|\bdiscount/i;
+/** The retired three plans and their prices (owner brief, 14 Dec 2026: never reused). */
+const OLD_PLANS = /\b(Basic|Premium)\b|\$(199|259|299)\b/;
 
-function withProviders(ui: ReactNode) {
-  return render(<AppProviders>{ui}</AppProviders>);
+/** Test-only variants in US dollars, so the arithmetic can be checked; no approved variants exist. */
+const usd = (amount: number) => ({ amount, currency: "USD" });
+const VARIANTS: readonly PredictedVariant[] = [
+  { id: "v1", label: "Variant 1", price: usd(25) },
+  { id: "v2", label: "Variant 2", price: usd(25) },
+  { id: "v3", label: "Variant 3", price: usd(30) },
+];
+/** Go, Plus and Pro have no confirmed price; a priced copy checks their sum. */
+const priced = (tier: StudentPlanTier, amount: number): StudentPlanTier => ({ ...tier, price: usd(amount) });
+/** The four plan cards (the page has other cards). */
+const planCards = () => [...document.querySelectorAll<HTMLElement>(".pcfg__card")];
+
+function renderPage(search = "", board: string | null = "caie") {
+  nav.search = new URLSearchParams(search);
+  if (board) window.localStorage.setItem("pc_selected_board", board);
+  return render(
+    <AppProviders>
+      <PricingPage />
+    </AppProviders>,
+  );
 }
 
-/** The page's text outside the questions band. */
-function textOutsideFaq(container: HTMLElement): string {
-  const copy = container.cloneNode(true) as HTMLElement;
-  copy.querySelector("#faq")?.remove();
-  return copy.textContent ?? "";
-}
-
-describe("pricing configuration", () => {
-  it("has Basic, Pro and Premium in order, each with a unique id", () => {
-    expect(PRICING_TIERS.map((tier) => tier.name)).toEqual(["Basic", "Pro", "Premium"]);
-    expect(TIER_ORDER).toEqual(PRICING_TIERS.map((tier) => tier.id));
-    expect(new Set(PRICING_FEATURES.map((feature) => feature.id)).size).toBe(PRICING_FEATURES.length);
-  });
-
-  it("follows the owner's package structure, each plan including the one before it", () => {
-    const ids = (tier: "basic" | "pro" | "premium") => featuresAddedBy(tier).map((feature) => feature.id);
-    expect(ids("basic")).toEqual(["subjects", "access", "notes", "flash-reveal", "crash-course", "mark-my-answer", "evaluate", "assistant-more"]);
-    expect(ids("pro")).toEqual(["topical-papers", "topical-videos"]);
-    expect(ids("premium")).toEqual(["yearly-papers", "mock-papers"]);
-    for (const feature of PRICING_FEATURES) {
-      const from = TIER_ORDER.indexOf(feature.from);
-      TIER_ORDER.forEach((tier, rank) => expect(includes(tier, feature)).toBe(rank >= from));
+describe("level-based Student Plans (owner brief, 14 Dec 2026)", () => {
+  it("has Go, Plus, Pro and Ultra in order; Ultra is $399 and no other price is invented", () => {
+    expect(STUDENT_PLAN_TIERS.map((tier) => tier.name)).toEqual(["Go", "Plus", "Pro", "Ultra"]);
+    expect(studentPlan("ultra").price).toEqual({ amount: 399, currency: "USD" });
+    for (const id of ["go", "plus", "pro"] as const) expect(studentPlan(id).price).toEqual({ amount: null, currency: null });
+    // No old feature matrix mapped onto the new plans, and no access date assumed.
+    for (const tier of STUDENT_PLAN_TIERS) expect(tier.includes).toBeNull();
+    expect(PLAN_ACCESS_UNTIL).toBeNull();
+    expect(STUDENT_PLAN_TIERS.map((tier) => tier.predicted)).toEqual(["add-on", "add-on", "add-on", "includes-one"]);
+    // Comments may name the retired plans; code and copy never do.
+    const code = (path: string) => read(path).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
+    for (const path of ["data/student-plans.ts", "data/pricing.ts", "components/pricing/plan-configurator.tsx", "components/pricing/pricing-faq.tsx", "app/pricing/page.tsx"]) {
+      expect(code(path), path).not.toMatch(OLD_PLANS);
     }
   });
 
-  it("covers all 7 subjects with full access until 30 June 2027 in every plan", () => {
-    const subjects = PRICING_FEATURES.find((feature) => feature.id === "subjects")!;
-    const access = PRICING_FEATURES.find((feature) => feature.id === "access")!;
-    expect(subjects.label).toBe("All 7 subjects included");
-    expect(access.label).toBe("Full access until 30 June 2027");
-    for (const tier of TIER_ORDER) {
-      expect(includes(tier, subjects)).toBe(true);
-      expect(includes(tier, access)).toBe(true);
+  it("offers CAIE's five levels in the owner's order, and other boards only their own qualifications", () => {
+    expect(planLevels("caie").map((level) => level.name)).toEqual(["O Level", "IGCSE", "AS Level", "A Level", "Both AS & A Level"]);
+    for (const board of ["edexcel", "aqa", "ocr", "ib"] as const) {
+      expect(planLevels(board).map((level) => level.id)).toEqual(getQualifications(board).map((qualification) => qualification.slug));
     }
   });
 
-  it("groups the features in the owner's six groups and drops empty groups", () => {
-    expect(PRICING_GROUPS.map((group) => group.title)).toEqual([
-      "Subjects and access",
-      "Revision and learning tools",
-      "Study Assistant",
-      "Topical past papers",
-      "Yearly solved past papers",
-      "Mock and practice papers",
-    ]);
-    const groupIds = PRICING_GROUPS.map((group) => group.id);
-    for (const feature of PRICING_FEATURES) expect(groupIds).toContain(feature.group);
-    expect(groupedFeatures((feature) => feature.from === "basic").map(({ group }) => group.id)).toEqual(["coverage", "study", "assistant"]);
-    expect(groupedFeatures(() => true)).toHaveLength(6);
-  });
-
-  it("has the owner's final prices and one access date for every plan, and nothing on sale", () => {
-    expect(PRICING_CURRENCY).toBe("USD");
-    expect(PRICING_PAYMENT).toBe("One-time payment · no automatic renewal");
-    expect(PRICING_PAYMENT_NOTE).toBe(
-      "Every plan is a one-time payment. Access lasts until 30 June 2027 and does not renew automatically.",
-    );
-    expect(PRICING_ACCESS_UNTIL).toBe("2027-06-30");
-    expect(PRICING_TIERS.map((tier) => tier.price)).toEqual([
-      { amount: 199, currency: "USD" },
-      { amount: 259, currency: "USD" },
-      { amount: 299, currency: "USD" },
-    ]);
-    expect(PRICING_TIERS.map((tier) => priceLabel(tier.price))).toEqual(["$199", "$259", "$299"]);
-    expect(PRICING_TIERS.map((tier) => tier.description)).toEqual([
-      "Notes, Flash Reveal, study assistance and crash courses.",
-      "Everything in Basic, plus topical past-paper preparation.",
-      "Everything in Pro, plus yearly solved papers and examination practice.",
-    ]);
-    for (const tier of PRICING_TIERS) {
-      expect(tier.accessUntil).toBe(PRICING_ACCESS_UNTIL);
-      expect(accessLabel(tier)).toBe("Full access until 30 June 2027");
-      expect(tier.ctaHref).toBeNull();
-      expect(tier.badge).toBeUndefined();
-    }
-    expect(pricingCurrency()).toBe("USD");
-    expect(sharedAccessDay()).toBe("30 June 2027");
-    expect(startingPrice()).toBe("$199");
-  });
-
-  it("formats changed prices and dates from the one configuration, and says when one is not set", () => {
-    expect(priceLabel({ amount: 12.5, currency: "GBP" })).toBe("£12.50");
-    expect(priceLabel({ amount: 12.5, currency: null })).toBe("Price not set");
-    expect(priceLabel({ amount: null, currency: "USD" })).toBe("Price not set");
-    const pro = tierById("pro");
-    expect(accessLabel({ ...pro, accessUntil: null })).toBe("Access period not decided");
-    const later: PricingTier = { ...pro, accessUntil: "2027-12-31" as PricingTier["accessUntil"] };
-    expect(accessLabel(later)).toBe("Full access until 31 December 2027");
-    expect(sharedAccessDay([tierById("basic"), later])).toBeNull();
-    expect(pricingCurrency([tierById("basic"), { ...pro, price: { amount: 20, currency: "GBP" } }])).toBeNull();
-    expect(pricingCurrency([{ ...pro, price: { amount: null, currency: null } }])).toBeNull();
-    expect(startingPrice([pro, { ...tierById("premium"), price: { amount: 149, currency: "USD" } }])).toBe("$149");
-    expect(startingPrice([{ ...pro, price: { amount: null, currency: null } }])).toBeNull();
-  });
-
-  it("showcases the owner's ten features, each tied to a plan feature so it names the right plans", () => {
-    const titles = PRICING_SHOWCASE.flatMap((tab) => tab.items.map((item) => item.title));
-    expect(titles).toEqual([
-      "Revision notes",
-      "Flash Reveal",
-      "Crash courses",
-      "Study Assistant",
-      "Mark My Answer",
-      "Evaluate",
-      "Topical past papers",
-      "Topical solved videos",
-      "Yearly solved past papers",
-      "Mock and practice papers",
-    ]);
-    const featureIds = PRICING_FEATURES.map((feature) => feature.id);
-    for (const tab of PRICING_SHOWCASE) for (const item of tab.items) expect(featureIds).toContain(item.feature);
-    expect(includedInText("topical-papers")).toBe("Included in the Pro and Premium plans");
-    expect(includedInText("mock-papers")).toBe("Included in the Premium plan");
-  });
-
-  it("builds plan benefits from the same plans: every plan, then what Pro and Premium add", () => {
-    expect(PRICING_BENEFITS.map((set) => set.label)).toEqual(["Every plan", "Pro", "Premium"]);
-    const every = PRICING_BENEFITS[0]!.benefits;
-    expect(every.map((benefit) => benefit.title)).toEqual(["All 7 subjects", "Access until 30 June 2027", "One-time payment"]);
-    expect(every[2]!.tile).toEqual({
-      kind: "rows",
-      rows: [
-        { label: "Basic", value: "$199" },
-        { label: "Pro", value: "$259" },
-        { label: "Premium", value: "$299" },
-      ],
-    });
-    for (const set of PRICING_BENEFITS) expect(set.benefits).toHaveLength(3);
-  });
-
-  it("answers the owner's questions from the decisions only, never with a trial or a subscription", () => {
-    const byQuestion = new Map(PRICING_FAQS.map((faq) => [faq.q, faq.a]));
-    for (const question of [
-      "What is a Student Plan?",
-      "Which subjects are included?",
-      "What is the difference between Basic, Pro and Premium?",
-      "How long does my access last?",
-      "Is this a subscription?",
-      "Will my plan renew automatically?",
-      "Can I purchase individual study packs separately?",
-    ]) {
-      expect(byQuestion.has(question), question).toBe(true);
-    }
-    expect(byQuestion.get("Is this a subscription?")).toMatch(/^No\. /);
-    expect(byQuestion.get("Will my plan renew automatically?")).toMatch(/^No\. /);
-    expect(byQuestion.get("How long does my access last?")).toContain("30 June 2027");
-    expect(byQuestion.get("What is a Student Plan?")).toContain("Basic ($199), Pro ($259) and Premium ($299)");
-    for (const faq of PRICING_FAQS) {
-      expect(faq.a).not.toMatch(TRIAL);
-      expect(faq.a).not.toMatch(/refund|upgrade|card|paypal|bank|next session|2028/i);
-    }
-    // The 7 subjects are not listed until confirmed.
-    expect(byQuestion.get("Which subjects are included?")).not.toMatch(/mathematics|physics|biology|chemistry|english/i);
+  it("offers no predicted-paper variants until their names and prices are approved", () => {
+    expect(predictedVariants("caie", "igcse")).toEqual([]);
   });
 });
 
-describe("plan cards", () => {
-  it("renders one card per tier: price, payment, subjects, access date, action and features", () => {
-    render(<PlanCards />);
-    const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(3);
-    const [basic, pro, premium] = cards as [HTMLElement, HTMLElement, HTMLElement];
-    expect(within(basic).getByRole("heading", { level: 3, name: "Basic" })).toBeInTheDocument();
-    cards.forEach((card, index) => {
-      expect(card.querySelector(".prc-card__amount")).toHaveTextContent(["$199", "$259", "$299"][index]!);
-      expect(card.querySelector(".prc-card__per")).toHaveTextContent("one-time");
-      expect(card.querySelector(".prc-card__billed")).toHaveTextContent("One-time payment · no automatic renewal");
-      expect(card.querySelector(".prc-card__spec")).toHaveTextContent("All 7 subjects included · Access until 30 June 2027");
-      expect(within(card).getByText("Included in every plan")).toBeInTheDocument();
-      for (const label of [
-        "All 7 subjects included",
-        "Full access until 30 June 2027",
-        "Revision notes",
-        "Flash Reveal",
-        "Crash courses",
-        "Mark My Answer",
-        "Evaluate",
-        "Other related assistant features",
-      ]) {
-        expect(within(card).getByText(label, { selector: "b" })).toBeInTheDocument();
-      }
-      // Nothing can be bought: an unavailable button, never a checkout link.
-      expect(within(card).getByRole("button", { name: "Not on sale yet" })).toBeDisabled();
-      expect(within(card).queryByRole("link")).toBeNull();
-      expect(card.textContent).not.toMatch(RECURRING);
-      expect(card.textContent).not.toMatch(CLAIMS);
-    });
-    expect(within(basic).queryByText("Topical past papers")).toBeNull();
-    expect(within(basic).queryByText(/^Added in/)).toBeNull();
-    expect(within(pro).getByText("Added in Pro")).toBeInTheDocument();
-    expect(within(pro).getByText("Topical solved past-paper videos")).toBeInTheDocument();
-    expect(within(pro).queryByText("Mock papers and practice papers")).toBeNull();
-    expect(within(premium).getByText("Added in Pro")).toBeInTheDocument();
-    expect(within(premium).getByText("Added in Premium")).toBeInTheDocument();
-    expect(within(premium).getByText("Yearly solved past papers and videos")).toBeInTheDocument();
-    expect(premium).toHaveTextContent("latest session available");
-    expect(within(premium).getByText("Mock papers and practice papers")).toBeInTheDocument();
-    expect(pro).toHaveAttribute("data-featured");
-    expect(basic).not.toHaveAttribute("data-featured");
-    expect(premium).not.toHaveAttribute("data-featured");
-    // Anchors the header, nav and learner pages link to.
-    expect(cards.map((card) => card.id)).toEqual(["plan-basic", "plan-pro", "plan-premium"]);
-  });
-
-  it("shows the plans bar in the reference's three places, and says plans can't be bought yet", () => {
-    const { container } = render(<PlanCards />);
-    const bar = container.querySelector(".prc-plans__bar") as HTMLElement;
-    expect([...bar.children].map((child) => child.textContent)).toEqual([
-      "All 7 subjects included",
-      "Access until 30 June 2027",
-      "Prices in USD",
+describe("the shared plan price calculation", () => {
+  it("charges Ultra $399 plus additional variants only: the included variant is never charged", () => {
+    const ultra = studentPlan("ultra");
+    const quote = planQuote(ultra, { included: "v1", added: ["v2", "v3"] }, VARIANTS);
+    expect(quote.total).toEqual(usd(454));
+    expect(quote.addonTotal).toEqual(usd(55));
+    expect(quote.variantCount).toBe(3);
+    expect(quote.lines.map((line) => [line.label, line.included ?? false, line.price])).toEqual([
+      ["Ultra plan", false, usd(399)],
+      ["Predicted Papers: Variant 1", true, null],
+      ["Predicted Papers: Variant 2", false, usd(25)],
+      ["Predicted Papers: Variant 3", false, usd(30)],
     ]);
-    expect(bar.querySelector("button, [role=group], [aria-pressed]")).toBeNull();
-    expect(container.querySelector(".prc-plans__foot")).toHaveTextContent(
-      `All prices are in USD. Every plan is a one-time payment with full access until 30 June 2027 and no automatic renewal. ${PRICING_AVAILABILITY}`,
-    );
+    // Ultra alone, with its one included variant, is $399.
+    expect(planQuote(ultra, { included: "v2", added: [] }, VARIANTS).total).toEqual(usd(399));
   });
 
-  it("links the button once a tier has somewhere to go, and follows a changed configuration", () => {
-    const tiers: PricingTier[] = [{ ...tierById("basic"), name: "Starter", ctaHref: "/sign-up" }];
-    const { container } = render(<PlanCards tiers={tiers} />);
-    expect(screen.getByRole("heading", { level: 3, name: "Starter" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Choose Starter" })).toHaveAttribute("href", "/sign-up");
-    expect(screen.queryByRole("button", { name: "Not on sale yet" })).toBeNull();
-    expect(container.querySelector(".prc-plans__foot")).not.toHaveTextContent(PRICING_AVAILABILITY);
-  });
-});
-
-describe("plan comparison", () => {
-  it("marks each feature included or not for every plan, read out in words, in the owner's groups", () => {
-    render(<PlanCompare />);
-    const table = screen.getByRole("table");
-    expect(within(table).getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual([
-      "Feature",
-      "Basic$199 one-timeuntil 30 June 2027",
-      "Pro$259 one-timeuntil 30 June 2027",
-      "Premium$299 one-timeuntil 30 June 2027",
-    ]);
-    const groups = [...table.querySelectorAll(".prc-cmp__group th")].map((cell) => cell.textContent);
-    expect(groups).toEqual(PRICING_GROUPS.map((group) => group.title));
-    // Feature rows only (a group heading can share a feature's words): matched on the label before any qualifier.
-    const row = (label: string) =>
-      within(table)
-        .getAllByRole("row")
-        .find((tr) => tr.classList.contains("prc-cmp__row") && tr.querySelector("th")?.firstChild?.textContent === label)!;
-    expect(within(row("All 7 subjects included")).getAllByText("Included")).toHaveLength(3);
-    expect(within(row("Full access until 30 June 2027")).getAllByText("Included")).toHaveLength(3);
-    expect(within(row("Revision notes")).getAllByText("Included")).toHaveLength(3);
-    expect(within(row("Topical past papers")).getAllByText("Not included")).toHaveLength(1);
-    expect(within(row("Mock papers and practice papers")).getAllByText("Not included")).toHaveLength(2);
-    expect(within(row("Mock papers and practice papers")).getAllByText("Included")).toHaveLength(1);
-    expect(screen.getByText(PRICING_PAYMENT_NOTE)).toHaveClass("prc-cmp__note");
+  it("never selects or charges a variant twice", () => {
+    const quote = planQuote(studentPlan("ultra"), { included: "v1", added: ["v1", "v2", "v2", "nope"] }, VARIANTS);
+    expect(quote.selection).toEqual({ included: "v1", added: ["v2"] });
+    expect(quote.total).toEqual(usd(424));
   });
 
-  it("agrees with the cards: every card feature is ticked for that plan in the table", () => {
-    const { container } = render(
-      <>
-        <PlanCards />
-        <PlanCompare />
-      </>,
-    );
-    const table = within(container).getByRole("table");
-    const columns = PRICING_TIERS.map((tier) => tier.name);
-    for (const [index, card] of screen.getAllByRole("article").entries()) {
-      const listed = [...card.querySelectorAll("li b")].map((bold) => bold.textContent);
-      for (const label of listed) {
-        const tr = [...table.querySelectorAll("tr.prc-cmp__row")].find((r) => r.querySelector("th")?.firstChild?.textContent === label)!;
-        expect(tr, `${columns[index]}: ${label}`).toBeTruthy();
-        expect(tr.querySelectorAll("td")[index]).toHaveTextContent("Included");
-      }
+  it("asks Ultra for its included variant before giving a total, when variants are offered", () => {
+    const quote = planQuote(studentPlan("ultra"), { included: null, added: ["v2"] }, VARIANTS);
+    expect(quote.total).toBeNull();
+    expect(quote.problems).toEqual(["variant-required"]);
+    // With no variants offered (a normal build today), Ultra's total is its price.
+    expect(planQuote(studentPlan("ultra"), NO_ADDONS, []).total).toEqual(usd(399));
+  });
+
+  it("adds every chosen variant to Go, Plus and Pro, which include none", () => {
+    for (const id of ["go", "plus", "pro"] as const) {
+      const tier = priced(studentPlan(id), 100);
+      expect(planQuote(tier, NO_ADDONS, VARIANTS).total, id).toEqual(usd(100));
+      const quote = planQuote(tier, { included: "v1", added: ["v3"] }, VARIANTS);
+      // An "included" variant on an add-on plan is a paid one.
+      expect(quote.selection).toEqual({ included: null, added: ["v1", "v3"] });
+      expect(quote.total, id).toEqual(usd(155));
+      expect(quote.lines.some((line) => line.included)).toBe(false);
     }
   });
-});
 
-describe("feature showcase", () => {
-  it("switches tabs and slides, names the plans for each feature, and keeps one tab stop", () => {
-    render(<FeatureShowcase />);
-    const tabs = screen.getAllByRole("tab");
-    expect(tabs.map((tab) => tab.textContent)).toEqual(["Revise", "Assistant", "Topical", "Exam practice"]);
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("Revise every topic");
-    expect(screen.getByRole("heading", { level: 3, name: "Revision notes" })).toBeInTheDocument();
-    expect(screen.getByText("Included in every Student Plan")).toBeInTheDocument();
+  it("shows no total while a price is missing or the currencies differ, never a misleading figure", () => {
+    const go = planQuote(studentPlan("go"), { included: null, added: ["v1"] }, VARIANTS);
+    expect(go.total).toBeNull();
+    expect(go.problems).toContain("plan-price-missing");
+    const unpriced = [{ id: "v1", label: "Variant 1", price: { amount: null, currency: null } }];
+    expect(planQuote(studentPlan("ultra"), { included: null, added: ["v1"] }, unpriced).problems).toContain("addon-price-missing");
+    const test = [
+      { id: "v1", label: "Variant 1", price: { amount: 20, currency: "XTS" } },
+      { id: "v2", label: "Variant 2", price: { amount: 20, currency: "XTS" } },
+    ];
+    const mixed = planQuote(studentPlan("ultra"), { included: "v1", added: ["v2"] }, test);
+    expect(mixed.total).toBeNull();
+    expect(mixed.problems).toEqual(["mixed-currency"]);
+  });
 
-    fireEvent.click(screen.getByRole("button", { name: "Next feature" }));
-    expect(screen.getByRole("heading", { level: 3, name: "Flash Reveal" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Previous feature" }));
-    fireEvent.click(screen.getByRole("button", { name: "Previous feature" }));
-    expect(screen.getByRole("heading", { level: 3, name: "Crash courses" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Show Revision notes" }));
-    expect(screen.getByRole("button", { name: "Show Revision notes" })).toHaveAttribute("aria-current", "true");
+  it("adds in whole cents", () => {
+    const cents = [
+      { id: "a", label: "A", price: usd(0.1) },
+      { id: "b", label: "B", price: usd(0.2) },
+    ];
+    expect(planQuote(priced(studentPlan("go"), 0), { included: null, added: ["a", "b"] }, cents).total).toEqual(usd(0.3));
+  });
 
-    fireEvent.keyDown(tabs[0]!, { key: "End" });
-    expect(screen.getByRole("tab", { name: "Exam practice" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tab", { name: "Exam practice" })).toHaveFocus();
-    expect(screen.getByRole("heading", { level: 3, name: "Yearly solved past papers" })).toBeInTheDocument();
-    expect(screen.getByText("Included in the Premium plan")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "See the Premium plan" })).toHaveAttribute("href", "#plan-premium");
-
-    fireEvent.keyDown(screen.getByRole("tab", { name: "Exam practice" }), { key: "ArrowLeft" });
-    expect(screen.getByRole("tab", { name: "Topical" })).toHaveFocus();
-    expect(screen.getByText("Included in the Pro and Premium plans")).toBeInTheDocument();
-    expect(screen.getAllByRole("tab").filter((tab) => tab.tabIndex === 0)).toHaveLength(1);
-    expect(screen.getByText(/none of these features is unlocked by a plan today/)).toBeInTheDocument();
+  it("keeps the choice in the URL: Ultra's included variant first, marked +", () => {
+    const selection = { included: "v2", added: ["v1", "v3"] };
+    expect(selectionToParam(selection)).toBe("+v2,v1,v3");
+    expect(selectionFromParam("+v2,v1,v3")).toEqual(selection);
+    expect(selectionToParam(NO_ADDONS)).toBeNull();
+    expect(selectionFromParam(null)).toEqual(NO_ADDONS);
   });
 });
 
-describe("plan benefits", () => {
-  it("switches tabs by click and by arrow keys, Home and End", () => {
-    render(<PlanBenefits />);
-    const tabs = screen.getAllByRole("tab");
-    expect(tabs.map((tab) => tab.textContent)).toEqual(["Every plan", "Pro", "Premium"]);
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("All 7 subjects");
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("Access until 30 June 2027");
-
-    fireEvent.click(tabs[1]!);
-    expect(screen.getByRole("tab", { name: "Pro" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("Topical solved videos");
-
-    fireEvent.keyDown(screen.getByRole("tab", { name: "Pro" }), { key: "ArrowRight" });
-    expect(screen.getByRole("tab", { name: "Premium" })).toHaveFocus();
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("Mock and practice papers");
-
-    fireEvent.keyDown(screen.getByRole("tab", { name: "Premium" }), { key: "ArrowRight" });
-    expect(screen.getByRole("tab", { name: "Every plan" })).toHaveFocus();
-    fireEvent.keyDown(screen.getByRole("tab", { name: "Every plan" }), { key: "End" });
-    expect(screen.getByRole("tab", { name: "Premium" })).toHaveAttribute("aria-selected", "true");
-    fireEvent.keyDown(screen.getByRole("tab", { name: "Premium" }), { key: "Home" });
-    expect(screen.getByRole("tab", { name: "Every plan" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getAllByRole("tab").filter((tab) => tab.tabIndex === 0)).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "Learn more about All 7 subjects" })).toHaveAttribute("href", "#compare");
+describe("plans page", () => {
+  it("asks for the exam board first, and shows no plans without one", () => {
+    renderPage("", null);
+    expect(screen.getByRole("heading", { level: 2, name: /Choose your exam board/ })).toBeInTheDocument();
+    expect(screen.queryByRole("radiogroup", { name: "Level" })).toBeNull();
+    expect(planCards()).toHaveLength(0);
   });
-});
 
-describe("pricing page", () => {
-  it("shows the headline, the free resources, the plans and every section, with honest wording", () => {
-    const { container } = withProviders(<PricingPage />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Get more out of every subject");
-    expect(container.querySelector(".prc-hero__sub")).toHaveTextContent("Starting at $199. All 7 subjects included.");
+  it("asks for the level before showing any plan, and keeps the choice in the URL", () => {
+    renderPage();
+    const levels = screen.getByRole("radiogroup", { name: "Level" });
+    expect(within(levels).getAllByRole("radio").map((radio) => radio.textContent)).toEqual(["O Level", "IGCSE", "AS Level", "A Level", "Both AS & A Level"]);
+    expect(planCards()).toHaveLength(0);
+    expect(screen.getByText(/Choose your level to see its plans/)).toBeInTheDocument();
+    fireEvent.click(within(levels).getByRole("radio", { name: "IGCSE" }));
+    expect(nav.replace).toHaveBeenCalledWith("/pricing?level=igcse", { scroll: false });
+  });
 
-    const free = container.querySelector(".prc-free") as HTMLElement;
-    expect(within(free).getByRole("heading", { level: 2, name: "Start preparing for free" })).toBeInTheDocument();
-    expect(within(free).getByRole("link", { name: "Explore past papers" }).getAttribute("href")).toMatch(/^\/boards\/[a-z]+/);
-    expect(within(free).getByRole("link", { name: "Try MCQ practice" })).toHaveAttribute("href", "/mcq");
-
-    expect(screen.getAllByRole("article")).toHaveLength(4);
-    for (const name of ["Compare every plan", "Student Plans questions", "Choose your Student Plan."]) {
-      expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
+  it("shows the four plans for the chosen level only, with Ultra at $399 and no invented prices or features", () => {
+    const { container } = renderPage("level=igcse");
+    expect(screen.getByRole("heading", { level: 2, name: /IGCSE plans$/ })).toBeInTheDocument();
+    const cards = planCards();
+    expect(cards.map((card) => within(card).getByRole("heading", { level: 3 }).textContent)).toEqual(["Go", "Plus", "Pro", "Ultra"]);
+    for (const card of cards) expect(card.querySelector(".prc-card__eyebrow")).toHaveTextContent("IGCSE");
+    for (const card of cards.slice(0, 3)) {
+      expect(card).toHaveTextContent("Price not set");
+      expect(card).toHaveTextContent("Predicted Papers as an optional add-on");
     }
-    expect(screen.getByRole("heading", { level: 2, name: /Every plan includes all 7 subjects, and more as you go up/ })).toBeInTheDocument();
-    for (const faq of PRICING_FAQS) expect(screen.getByRole("button", { name: faq.q })).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByRole("link", { name: "See the plans" })).toHaveAttribute("href", "#plans");
-    expect(container.querySelector("#plans")).not.toBeNull();
-    expect(container.querySelector("#compare")).not.toBeNull();
+    expect(cards[3]).toHaveTextContent("$399");
+    expect(cards[3]).toHaveTextContent("Includes Predicted Papers in one variant you choose");
+    for (const card of cards) expect(card).toHaveTextContent(/includes is not confirmed yet/);
+    expect(container.textContent).not.toMatch(OLD_PLANS);
+    expect(container.textContent).not.toMatch(/30 June 2027/);
+    fireEvent.click(within(cards[3]!).getByRole("button", { name: "Choose Ultra" }));
+    expect(nav.replace).toHaveBeenCalledWith("/pricing?level=igcse&plan=ultra", { scroll: false });
+  });
 
-    for (const price of ["$199", "$259", "$299"]) expect(container.textContent).toContain(price);
-    expect(screen.getAllByText(PRICING_PAYMENT_NOTE)).toHaveLength(1);
-    expect(screen.getByText(new RegExp(PRICING_AVAILABILITY.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), { selector: ".prc-plans__foot" })).toBeInTheDocument();
-    // No development notes, trials, recurring billing, other currencies or unsupported claims.
-    expect(container.textContent).not.toMatch(/Not decided yet|Prototype/);
+  it("clears the plan and add-ons when the level changes", () => {
+    renderPage("level=igcse&plan=ultra&variants=%2Bv1");
+    fireEvent.click(screen.getByRole("radio", { name: "O Level" }));
+    expect(nav.replace).toHaveBeenCalledWith("/pricing?level=o-level", { scroll: false });
+  });
+
+  it("summarises Ultra at $399 and says plainly that no variant can be chosen yet and nothing is on sale", () => {
+    const { container } = renderPage("level=as-and-a-level&plan=ultra");
+    const predicted = screen.getByRole("region", { name: "Predicted Papers" });
+    expect(predicted).toHaveTextContent("The Predicted Papers variants and their add-on prices are not confirmed yet");
+    const summary = screen.getByRole("region", { name: "Purchase summary" });
+    expect(summary).toHaveTextContent("Ultra · CAIE Both AS & A Level");
+    expect(summary.querySelector(".pcfg__total")).toHaveTextContent("$399");
+    expect(within(summary).getByRole("button", { name: "Not on sale yet" })).toBeDisabled();
+    expect(summary).toHaveTextContent(PRICING_AVAILABILITY);
+    expect(container.textContent).toContain(PRICING_PAYMENT);
+  });
+
+  it("gives no total for a plan whose price is not set", () => {
+    renderPage("level=o-level&plan=go");
+    const summary = screen.getByRole("region", { name: "Purchase summary" });
+    expect(summary.querySelector(".pcfg__total")).toHaveTextContent("Not available");
+    expect(summary).toHaveTextContent("The Go price is not set yet, so there is no total.");
+  });
+
+  it("lets Ultra include one variant and add others, updating the count and total (synthetic variants, PC_FIXTURES=1)", () => {
+    vi.stubEnv("PC_FIXTURES", "1");
+    {
+      renderPage("level=igcse&plan=ultra&variants=%2Bv1,v3");
+      const predicted = screen.getByRole("region", { name: "Predicted Papers" });
+      const included = within(predicted).getByRole("group", { name: "Included variant · choose one" });
+      expect(within(included).getByRole("radio", { name: /Variant 1/ })).toBeChecked();
+      const extra = within(predicted).getByRole("group", { name: "Additional variants · optional" });
+      // The included variant can't be added again.
+      expect(within(extra).getByRole("checkbox", { name: /Variant 1/ })).toBeDisabled();
+      expect(within(extra).getByRole("checkbox", { name: /Variant 3/ })).toBeChecked();
+      expect(within(predicted).getByRole("status")).toHaveTextContent("2 variants chosen");
+      // Test-currency samples are never added into the dollar price.
+      const summary = screen.getByRole("region", { name: "Purchase summary" });
+      expect(summary.querySelector(".pcfg__total")).toHaveTextContent("Not available");
+      expect(summary).toHaveTextContent("Sample");
+      act(() => {
+        fireEvent.click(within(extra).getByRole("checkbox", { name: /Variant 2/ }));
+      });
+      expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=ultra&variants=%2Bv1%2Cv3%2Cv2", { scroll: false });
+    }
+  });
+
+  it("answers only from decisions, with honest wording and metadata", () => {
+    const { container } = renderPage("level=igcse&plan=ultra");
+    for (const faq of PLAN_FAQS) expect(screen.getByRole("button", { name: faq.q })).toHaveAttribute("aria-expanded", "false");
+    const outsideFaq = container.cloneNode(true) as HTMLElement;
+    outsideFaq.querySelector("#faq")?.remove();
+    expect(outsideFaq.textContent).not.toMatch(RECURRING);
     expect(container.textContent).not.toMatch(TRIAL);
-    expect(textOutsideFaq(container)).not.toMatch(RECURRING);
-    expect(container.textContent).not.toMatch(OTHER_MONEY);
     expect(container.textContent).not.toMatch(CLAIMS);
-    expect(metadata.description).toBe(
-      "Basic $199, Pro $259 and Premium $299, each a one-time payment. Every plan includes all 7 subjects, with full access until 30 June 2027.",
-    );
+    expect(container.textContent).not.toMatch(/\bpacks?\b/i);
+    expect(metadata.description).toMatch(/Go, Plus, Pro and Ultra/);
+    expect(metadata.description).not.toMatch(OLD_PLANS);
+    expect(metadata).not.toHaveProperty("robots");
   });
 
   it("keeps colours in theme tokens: no colour values in the route stylesheet", () => {
-    const css = readFileSync(resolve(import.meta.dirname, "../app/pricing/pricing.css"), "utf8");
+    const css = read("app/pricing/pricing.css");
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/i);
     expect(css).toMatch(/prefers-reduced-motion: reduce/);
   });

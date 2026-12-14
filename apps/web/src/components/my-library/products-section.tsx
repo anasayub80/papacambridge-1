@@ -33,7 +33,7 @@ export function ProductsSection({ data, catalog, state, onRetry }: SectionProps)
   const shown = filterEntries(entries, filters, data.now, { typeOf: typeFor }).map((entry) => byKey.get(entry.key)!);
   // Pack type as a select: a student owns a few packs of many types, so chips would be one each.
   const types = [...new Map(views.map((view) => [typeOf(view), view.product.category])).entries()];
-  const typeFacet: Facet = { key: "type", label: "Pack type", allLabel: "All", options: types.map(([value, label]) => ({ value, label })) };
+  const typeFacet: Facet = { key: "type", label: "Product type", allLabel: "All", options: types.map(([value, label]) => ({ value, label })) };
   const groups = contextGroups(shown, (view) => view.entry.subjectKey, profile?.board ?? null, profile?.qualification ?? null);
   const anyDownload = shown.some((view) => view.product.download && view.entry.access.status === "open");
   const failed = data.products.status === "error";
@@ -45,29 +45,29 @@ export function ProductsSection({ data, catalog, state, onRetry }: SectionProps)
       sample={views.length > 0}
       state={failed ? "error" : state}
       onRetry={failed ? () => data.retry("products") : onRetry}
-      errorText={failureText("Your study packs", failed)}
+      errorText={failureText("Your products", failed)}
       rows={4}
     >
       {!views.length ? (
-        <EmptyNote title="No study packs yet" action={<Link className="btn btn--neutral btn--sm" href={routes.products()}>Browse study packs</Link>}>
-          Packs you buy appear here, with how to open them. They stay when a {STUDENT_PLAN} ends.
+        <EmptyNote title="No products yet" action={<Link className="btn btn--neutral btn--sm" href={routes.products()}>Browse products</Link>}>
+          Products you buy appear here, with how to open them. They stay when a {STUDENT_PLAN} ends.
         </EmptyNote>
       ) : (
         <>
           <FilterBar
-            searchLabel="Search your study packs"
+            searchLabel="Search your products"
             filters={filters}
             onChange={setFilters}
             facetList={[...(types.length > 1 || filters.type ? [typeFacet] : []), ...facets(entries, filters, catalog, ["board", "qual", "subject", "access"])]}
-            resultText={resultText(shown.length, views.length, "study pack")}
+            resultText={resultText(shown.length, views.length, "product")}
           />
           {!shown.length ? (
-            <NoMatch what="study packs" onClear={() => setFilters(NO_FILTERS)} />
+            <NoMatch what="products" onClear={() => setFilters(NO_FILTERS)} />
           ) : (
             groups.map((group) => (
               <div key={group.id} className="mlib-group">
                 {group.label ? <h3 className="mlib-group__title">{group.label}</h3> : null}
-                <ul className="mlib-grid mlib-grid--packs" aria-label={group.label ?? "Study packs"}>
+                <ul className="mlib-grid mlib-grid--packs" aria-label={group.label ?? "Products"}>
                   {group.items.map((view) => (
                     <ProductCard key={view.product.id} view={view} downloadNoteId={noteId} />
                   ))}
@@ -76,7 +76,7 @@ export function ProductsSection({ data, catalog, state, onRetry }: SectionProps)
             ))
           )}
           <p className="mlib-note" id={noteId} hidden={!anyDownload}>
-            Downloads aren&rsquo;t connected in this prototype. Where a sample pack&rsquo;s terms allow them, the Download button is shown switched off.
+            Downloads aren&rsquo;t connected in this prototype. Where a sample product&rsquo;s terms allow them, the Download button is shown switched off.
           </p>
           <p className="mlib-note">
             Purchases here are samples: real formats, delivery and access lengths aren&rsquo;t decided, and so is whether a {STUDENT_PLAN} includes any study pack.

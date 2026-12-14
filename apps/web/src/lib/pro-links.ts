@@ -32,7 +32,7 @@ export function safeReturnPath(value: string | null | undefined): string | null 
 export function returnLabel(path: string): string {
   if (/\/past-papers\/[^/?]+/.test(path)) return "Back to your paper";
   if (path.startsWith("/prototype/course-player/") || path.startsWith("/courses/")) return "Back to your course";
-  if (path.startsWith("/products")) return "Back to study packs";
+  if (path.startsWith("/products")) return "Back to products";
   if (path === "/cart" || path.startsWith("/cart?")) return "Back to your cart";
   if (path.startsWith("/prototype/pro-access")) return "Back to access states";
   if (path === "/learn" || path.startsWith("/learn?")) return "Back to your dashboard";

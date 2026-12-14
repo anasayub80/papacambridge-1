@@ -40,10 +40,10 @@ export function CartDrawer() {
           <EmptyState
             icon={<ShoppingBag className="h-6 w-6" strokeWidth={1.75} />}
             title="Your cart is empty"
-            description="Add a study pack, a course or Pro access to see how the cart works."
+            description="Add a product, a course or Pro access to see how the cart works."
             action={
               <Link href={routes.products()} onClick={closeCart} className="btn btn--outline btn--sm">
-                Browse study packs
+                Browse products
               </Link>
             }
           />

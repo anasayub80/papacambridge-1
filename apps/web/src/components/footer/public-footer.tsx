@@ -14,7 +14,9 @@ import Link from "next/link";
  * company information until they are approved (docs/PRODUCT.md §4).
  */
 export function PublicFooter() {
-  const { board, boardSlug } = useBoard();
+  // Board links follow the header's board; until one is chosen they open the board list.
+  const { selectedBoard, selectedBoardSlug } = useBoard();
+  const forBoard = (href: (slug: NonNullable<typeof selectedBoardSlug>) => string) => (selectedBoardSlug ? href(selectedBoardSlug) : routes.boards());
   const pastPapersHref = useBoardPastPapersHref();
   const { preference, setPreference } = useTheme();
 
@@ -29,15 +31,15 @@ export function PublicFooter() {
     {
       h: "Resources",
       items: [
-        { label: `${board.code} past papers`, href: pastPapersHref },
-        { label: "Syllabuses", href: routes.boardSyllabuses(boardSlug) },
-        { label: "Revision notes", href: routes.boardNotes(boardSlug) },
-        { label: "Exam timetables", href: routes.timetables(boardSlug) },
+        { label: selectedBoard ? `${selectedBoard.code} past papers` : "Past papers", href: pastPapersHref },
+        { label: "Syllabuses", href: forBoard(routes.boardSyllabuses) },
+        { label: "Revision notes", href: forBoard(routes.boardNotes) },
+        { label: "Exam timetables", href: forBoard(routes.timetables) },
         { label: "Search subjects", href: routes.search() },
       ],
     },
     {
-      h: "Study packs",
+      h: "Products",
       items: [
         { label: "Predicted papers", href: routes.products({ type: "predicted-papers" }) },
         { label: "Solved past papers", href: routes.products({ type: "solved-papers" }) },
@@ -76,7 +78,13 @@ export function PublicFooter() {
             courses for your exam board.
           </p>
           <p className="foot__copy">
-            Active board: <b className="text-text font-medium">{board.code}</b>
+            {selectedBoard ? (
+              <>
+                Active board: <b className="text-text font-medium">{selectedBoard.code}</b>
+              </>
+            ) : (
+              "No exam board chosen yet"
+            )}
           </p>
         </div>
 
@@ -102,8 +110,8 @@ export function PublicFooter() {
             Not a live service.
           </p>
           <p>
-            Exam boards, qualifications, subjects, codes, papers, packs and courses shown on this preview are sample data
-            for design review. Study pack and course prices, which subjects the Student Plans cover, and checkout are not decided yet.
+            Exam boards, qualifications, subjects, codes, papers, products and courses shown on this preview are sample data
+            for design review. Product and course prices, which subjects the Student Plans cover, and checkout are not decided yet.
           </p>
         </div>
 

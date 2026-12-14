@@ -67,6 +67,7 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
   });
 
   it("renders the homepage sections with labelled sample previews and zero reference-brand leakage", () => {
+    window.localStorage.setItem("pc_selected_board", "caie");
     const { container } = render(
       <AppProviders>
         <HomePage />
@@ -85,7 +86,7 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
     expect(boards).toHaveLength(8);
     expect(boards.filter((radio) => radio.getAttribute("aria-checked") === "true")).toHaveLength(1);
     expect(screen.getByRole("heading", { name: /Study resources for CAIE/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /Study packs for focused revision/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Products for focused revision/i })).toBeInTheDocument();
     // Courses: heading, one section-level "Sample" disclosure (not one per card) and the link to
     // all courses beside the heading; the explanatory blocks under the row are gone.
     const courses = screen.getByRole("region", { name: "Explore our courses" });
@@ -99,7 +100,10 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
     // The plans band reads the plan names from the pricing config and links to the plans page.
     const plans = document.getElementById("pro")!;
     expect(within(plans).getByText("Student Plans", { selector: ".eyebrow" })).toBeInTheDocument();
-    for (const name of ["Basic", "Pro", "Premium"]) expect(within(plans).getByText(new RegExp(`^${name}:`))).toBeInTheDocument();
+    // Go, Plus, Pro and Ultra (owner brief, 14 Dec 2026); only Ultra's confirmed price is shown.
+    for (const name of ["Go", "Plus", "Pro", "Ultra"]) expect(within(plans).getByText(new RegExp(`^${name}\\b`))).toBeInTheDocument();
+    expect(within(plans).getByText(/^Ultra · \$399/)).toBeInTheDocument();
+    expect(plans.textContent).not.toMatch(/Basic|Premium|\$(199|259|299)\b/);
     expect(within(plans).getByRole("link", { name: /Explore Student Plans/ })).toHaveAttribute("href", "/pricing");
     expect(screen.getByRole("heading", { name: /Start with your exam board/i })).toBeInTheDocument();
 

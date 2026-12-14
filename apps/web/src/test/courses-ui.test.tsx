@@ -11,7 +11,7 @@ import { courseLessons, getCourse, getCourses, LEGACY_COURSE_SLUGS, SAMPLE_CLIPS
 import { SYNTHETIC_SEARCH_ITEMS } from "@/data/synthetic-catalog";
 import { previewRedirect } from "@/lib/preview-redirects";
 import { routes } from "@/lib/routes";
-import { chooseOption, selectedOption } from "@/test/select-helpers";
+import { chooseOption } from "@/test/select-helpers";
 import { parseVtt } from "@/lib/vtt";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
@@ -128,19 +128,35 @@ describe("course fixtures in discovery", () => {
 });
 
 describe("course catalog", () => {
-  it("lists every sample course by category, with a count and a sample disclosure", async () => {
+  // Courses are listed for the header's board only (owner brief, 14 Dec 2026).
+  const forBoard = (slug: string) => getCourses().filter((c) => c.board.slug === slug);
+  const countText = (code: string, n: number) => `${n} sample ${code} ${n === 1 ? "course" : "courses"}`;
+  const listed = () => Array.from(document.querySelectorAll<HTMLAnchorElement>(".ccat__group a")).map((link) => link.getAttribute("href"));
+  const switchBoard = (slug: string) =>
+    act(() => {
+      window.localStorage.setItem(BOARD_STORAGE_KEY, slug);
+      window.dispatchEvent(new Event("pc:board-change"));
+    });
+
+  it("asks for an exam board before listing any course, never choosing one", async () => {
+    renderWithProviders(await CoursesPage({ searchParams: Promise.resolve({}) } as PageProps<"/courses">));
+    expect(screen.getByRole("heading", { level: 1, name: "Video courses" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Choose your exam board/ })).toBeInTheDocument();
+    expect(listed()).toHaveLength(0);
+  });
+
+  it("lists the chosen board's sample courses by category, with a count and a sample disclosure", async () => {
+    window.localStorage.setItem(BOARD_STORAGE_KEY, "caie");
     renderWithProviders(await CoursesPage({ searchParams: Promise.resolve({}) } as PageProps<"/courses">));
     expect(screen.getByRole("heading", { level: 1, name: "Video courses" })).toBeInTheDocument();
     expect(screen.getByText(/Sample courses/)).toBeInTheDocument();
-    expect(screen.getByText(`${getCourses().length} sample courses`)).toBeInTheDocument();
-    const solving = screen.getByRole("heading", { level: 2, name: "Past Paper Solving & Practice Courses" });
-    const crash = screen.getByRole("heading", { level: 2, name: "Crash Courses" });
-    const inGroup = (heading: HTMLElement) =>
-      within(heading.closest("section")!).getAllByRole("link").map((link) => link.getAttribute("href"));
-    expect(inGroup(solving).length + inGroup(crash).length).toBe(getCourses().length);
-    for (const course of getCourses()) {
-      expect(inGroup(course.category === "crash-courses" ? crash : solving)).toContain(routes.course(course.slug));
-    }
+    const caie = forBoard("caie");
+    expect(caie.length).toBeGreaterThan(0);
+    expect(screen.getByText(countText("CAIE", caie.length))).toBeInTheDocument();
+    expect(listed().sort()).toEqual(caie.map((course) => routes.course(course.slug)).sort());
+    // No other board's course, and no board filter: the header's board button changes it.
+    expect(screen.queryByRole("combobox", { name: "Board" })).toBeNull();
+    expect(screen.getByText(/Change the board from the board button in the header/)).toBeInTheDocument();
     // Cards never load video and show no invented facts.
     expect(document.querySelector("video")).toBeNull();
     expect(document.body.textContent).not.toMatch(INVENTED);
@@ -149,52 +165,50 @@ describe("course catalog", () => {
   it("reads filters from the URL and narrows the board's options", () => {
     nav.search = new URLSearchParams("category=crash-courses&board=caie");
     renderWithProviders(<CourseCatalog />);
-    const expected = getCourses().filter((c) => c.category === "crash-courses" && c.board.slug === "caie");
-    expect(screen.getByText(`${expected.length} sample courses`)).toBeInTheDocument();
+    const expected = forBoard("caie").filter((c) => c.category === "crash-courses");
+    expect(screen.getByText(countText("CAIE", expected.length))).toBeInTheDocument();
     // "Crash Courses, 3" in Chrome (jsdom trims the separator's space).
     expect(screen.getByRole("radio", { name: new RegExp(`^Crash Courses, ?${expected.length}$`) })).toHaveAttribute(
       "aria-checked",
       "true",
     );
-    expect(selectedOption(screen.getByRole("combobox", { name: "Board" }))).toBe("CAIE");
     expect(screen.queryByRole("heading", { name: "Past Paper Solving & Practice Courses" })).toBeNull();
-    // Qualification appears once a board is chosen; the code filter uses the board's own term.
-    expect(screen.getByRole("combobox", { name: "Qualification" })).toBeInTheDocument();
+    // The code filter uses the board's own term.
     expect(screen.getByRole("combobox", { name: "Syllabus code" })).toBeInTheDocument();
   });
 
   it("ignores filter values that match nothing in the catalog", () => {
+    window.localStorage.setItem(BOARD_STORAGE_KEY, "caie");
     nav.search = new URLSearchParams("category=bogus&board=nowhere&subject=astrology");
     renderWithProviders(<CourseCatalog />);
-    expect(screen.getByText(`${getCourses().length} sample courses`)).toBeInTheDocument();
+    expect(screen.getByText(countText("CAIE", forBoard("caie").length))).toBeInTheDocument();
   });
 
   it("searches by code, writes the filters to the address bar and clears them", async () => {
+    window.localStorage.setItem(BOARD_STORAGE_KEY, "caie");
     renderWithProviders(<CourseCatalog />);
     fireEvent.change(screen.getByLabelText("Find a course"), { target: { value: "0625" } });
-    await waitFor(() => expect(screen.getByText("1 sample course")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(countText("CAIE", 1))).toBeInTheDocument());
     expect(screen.getByRole("link", { name: "Physics 0625 — Intensive Crash Course" })).toHaveAttribute(
       "href",
       routes.course(CRASH),
     );
-    await waitFor(() => expect(window.location.search).toBe("?q=0625"));
-
-    // A board change clears narrower filters; then nothing matches, and Clear filters recovers.
-    chooseOption(screen.getByRole("combobox", { name: "Board" }), "AQA");
-    expect(await screen.findByText("No courses match “0625”")).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("button", { name: "Clear filters" })[0]!);
-    await waitFor(() => expect(screen.getByText(`${getCourses().length} sample courses`)).toBeInTheDocument());
-    await waitFor(() => expect(window.location.search).toBe(""));
+    await waitFor(() => expect(window.location.search).toContain("q=0625"));
+    fireEvent.click(screen.getAllByRole("button", { name: /Clear/ })[0]!);
+    await waitFor(() => expect(screen.getByText(countText("CAIE", forBoard("caie").length))).toBeInTheDocument());
   });
 
-  it("offers the student's own board without filtering by it unasked", () => {
-    window.localStorage.setItem(BOARD_STORAGE_KEY, "aqa");
+  it("follows the header's board: a new board lists only its courses, keeping the category", async () => {
+    nav.search = new URLSearchParams("category=crash-courses&board=caie");
     renderWithProviders(<CourseCatalog />);
-    expect(screen.getByText(`${getCourses().length} sample courses`)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Show only AQA courses" }));
-    const aqa = getCourses().filter((c) => c.board.slug === "aqa");
-    expect(screen.getByText(`${aqa.length} sample courses`)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Show only AQA courses" })).toBeNull();
+    switchBoard("aqa");
+    // The category is not board-specific, so it stays; level, subject and code would not.
+    const aqa = forBoard("aqa").filter((c) => c.category === "crash-courses");
+    await waitFor(() =>
+      expect(screen.getByText(aqa.length ? countText("AQA", aqa.length) : "No sample courses for AQA")).toBeInTheDocument(),
+    );
+    for (const href of listed()) expect(aqa.map((course) => routes.course(course.slug))).toContain(href);
+    expect(screen.queryByRole("button", { name: /Show only/ })).toBeNull();
   });
 });
 

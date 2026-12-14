@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Wishlist",
-  description: "Prototype wishlist for study packs and courses, kept in this browser tab only.",
+  description: "Prototype wishlist for products and courses, kept in this browser tab only.",
   robots: { index: false, follow: false },
 };
 
@@ -14,7 +14,7 @@ export default function WishlistPage() {
       <PageIntro
         crumbs={[{ label: "Home", href: "/" }, { label: "Wishlist" }]}
         title="Your wishlist"
-        description="Study packs and courses you saved, grouped by exam board."
+        description="Products and courses you saved, grouped by exam board."
       />
       <WishlistContents />
       <PrototypeNote>

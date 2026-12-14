@@ -1,6 +1,6 @@
 import { routes } from "@/lib/routes";
 import type { BoardSlug } from "./boards";
-import { includedInText, planHref, tiersIncluding, type PricingFeatureId } from "./pricing";
+import { includedInText, planHref, STUDENT_PLANS, tiersIncluding, type PricingFeatureId } from "./pricing";
 
 /*
  * Header destinations that have no page yet (owner's menu, 12 Dec 2026). Each one opens the existing
@@ -23,10 +23,18 @@ export interface NotBuiltPage {
   /** The plan feature it belongs to on the plans page, when the owner listed one. */
   readonly feature?: PricingFeatureId;
   /** The closest real pages for the chosen board. */
-  readonly links: (board: { slug: BoardSlug; pastPapersHref: string }) => readonly NotBuiltLink[];
+  /** `slug` is the header's board, or null before one is chosen (links then open the board list). */
+  readonly links: (board: { slug: BoardSlug | null; pastPapersHref: string }) => readonly NotBuiltLink[];
 }
 
-const lowestPlan = (feature: PricingFeatureId) => tiersIncluding(feature)[0]!;
+/**
+ * The way to the plans: the lowest plan that includes the feature, or the plans page while no plan's
+ * inclusions are confirmed (Go, Plus, Pro and Ultra, owner brief 14 Dec 2026), never a guessed plan.
+ */
+function planLink(feature: PricingFeatureId): NotBuiltLink {
+  const plan = tiersIncluding(feature)[0];
+  return plan ? { label: `See the ${plan.name} plan`, href: planHref(plan.id) } : { label: `See ${STUDENT_PLANS}`, href: planHref() };
+}
 
 export const NOT_BUILT_PAGES: readonly NotBuiltPage[] = [
   {
@@ -36,7 +44,7 @@ export const NOT_BUILT_PAGES: readonly NotBuiltPage[] = [
     body: "Solved yearly past papers and their videos are not available yet. You can read the yearly past papers and their mark schemes today.",
     links: (board) => [
       { label: "Yearly past papers", href: board.pastPapersHref },
-      { label: `See the ${lowestPlan("yearly-papers").name} plan`, href: planHref(lowestPlan("yearly-papers").id) },
+      planLink("yearly-papers"),
     ],
   },
   {
@@ -45,8 +53,8 @@ export const NOT_BUILT_PAGES: readonly NotBuiltPage[] = [
     feature: "topical-papers",
     body: "Solved topical past papers are not available yet. You can browse the topical past papers today.",
     links: (board) => [
-      { label: "Topical past papers", href: routes.boardTopical(board.slug) },
-      { label: `See the ${lowestPlan("topical-papers").name} plan`, href: planHref(lowestPlan("topical-papers").id) },
+      { label: "Topical past papers", href: board.slug ? routes.boardTopical(board.slug) : routes.boards() },
+      planLink("topical-papers"),
     ],
   },
   {
@@ -56,7 +64,7 @@ export const NOT_BUILT_PAGES: readonly NotBuiltPage[] = [
     body: "A page of mock and practice papers is not available yet. Sample mock exams for two subjects are in My learning after you sign in.",
     links: () => [
       { label: "Sample mock exams", href: routes.learn() },
-      { label: `See the ${lowestPlan("mock-papers").name} plan`, href: planHref(lowestPlan("mock-papers").id) },
+      planLink("mock-papers"),
     ],
   },
   {
@@ -69,7 +77,7 @@ export const NOT_BUILT_PAGES: readonly NotBuiltPage[] = [
     id: "exam-prep-guidance",
     title: "Exam Prep Guidance",
     body: "Exam prep guidance is not available yet, and what it will cover is not decided.",
-    links: (board) => [{ label: "Study resources", href: routes.boardResources(board.slug) }],
+    links: (board) => [{ label: "Study resources", href: board.slug ? routes.boardResources(board.slug) : routes.boards() }],
   },
 ];
 

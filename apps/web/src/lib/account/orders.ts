@@ -30,7 +30,7 @@ export const LINE_ACCESS_TAGS: Readonly<Record<LineAccess, string>> = {
 };
 
 export const KIND_LABELS: Readonly<Record<OrderLineKind, string>> = {
-  product: "Study pack",
+  product: "Product",
   course: "Course",
   pro: "Pro pass",
 };

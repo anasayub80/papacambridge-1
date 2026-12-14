@@ -13,7 +13,7 @@ import { configuredCartItem, simpleCartItem } from "@/lib/commerce/store-product
 import { DEMO_OWNED_KEY } from "@/lib/demo-state";
 import { previewRedirect } from "@/lib/preview-redirects";
 import { chooseOption, closeSelect, openSelect, selectedOption } from "@/test/select-helpers";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useEffect, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -79,11 +79,19 @@ describe("product fixtures", () => {
 });
 
 describe("product catalog", () => {
-  function renderCatalog(search = "") {
+  // The shop lists the header's board only (owner brief, 14 Dec 2026); CAIE unless the URL names one.
+  function renderCatalog(search = "", board: string | null = "caie") {
     nav.search = new URLSearchParams(search);
     window.history.replaceState(null, "", `/products${search ? `?${search}` : ""}`);
+    if (board) window.localStorage.setItem("pc_selected_board", board);
     return renderWithProviders(<StoreCatalog />);
   }
+  const caieCount = () => getProducts().filter((p) => p.board === "caie").length;
+  const switchBoard = (slug: string) =>
+    act(() => {
+      window.localStorage.setItem("pc_selected_board", slug);
+      window.dispatchEvent(new Event("pc:board-change"));
+    });
 
   const cardLinks = () => Array.from(document.querySelectorAll<HTMLAnchorElement>(".sgrid .scard__link"));
   const cardHrefs = () => cardLinks().map((link) => link.getAttribute("href")!);
@@ -92,10 +100,12 @@ describe("product catalog", () => {
   const urlParams = () => Object.fromEntries(new URLSearchParams(window.location.search));
 
   it("restores category, board and level from the URL", () => {
-    renderCatalog("type=topical-papers&board=caie&qualification=igcse");
+    renderCatalog("type=topical-papers&board=caie&qualification=igcse", null);
     expect(screen.getByRole("heading", { level: 1, name: "Topical Past Papers" })).toBeInTheDocument();
-    expect(within(categories()).getByRole("radio", { name: /^Topical Past Papers, \d+ packs$/ })).toHaveAttribute("aria-checked", "true");
-    expect(within(filters()).getByRole("radio", { name: /^CAIE/ })).toBeChecked();
+    expect(within(categories()).getByRole("radio", { name: /^Topical Past Papers, \d+ products$/ })).toHaveAttribute("aria-checked", "true");
+    // The board comes from the URL into the header's choice; there is no board filter to change it here.
+    expect(within(filters()).getByText("CAIE", { selector: "b" })).toBeInTheDocument();
+    expect(within(filters()).queryByRole("radio", { name: /^(CAIE|All boards)/ })).toBeNull();
     expect(within(filters()).getByRole("radio", { name: /^IGCSE/ })).toBeChecked();
     const hrefs = cardHrefs();
     expect(hrefs.length).toBeGreaterThan(0);
@@ -113,35 +123,54 @@ describe("product catalog", () => {
   it("keeps all six categories one choice away, with their counts", () => {
     renderCatalog();
     const radios = within(categories()).getAllByRole("radio");
-    expect(radios.map((radio) => radio.getAttribute("aria-label")!.split(",")[0])).toEqual(["All packs", ...PRODUCT_TYPES.map((t) => t.title)]);
-    expect(radios[0]).toHaveAttribute("aria-label", `All packs, ${getProducts().length} packs`);
+    expect(radios.map((radio) => radio.getAttribute("aria-label")!.split(",")[0])).toEqual(["All products", ...PRODUCT_TYPES.map((t) => t.title)]);
+    expect(radios[0]).toHaveAttribute("aria-label", `All products, ${caieCount()} products`);
   });
 
   it("drops unknown values instead of showing an empty list", () => {
-    renderCatalog("type=lifetime-deal&board=nowhere&qualification=igcse&sort=cheapest");
-    expect(within(categories()).getByRole("radio", { name: /^All packs/ })).toHaveAttribute("aria-checked", "true");
-    expect(within(filters()).getByRole("radio", { name: "All boards" })).toBeChecked();
-    expect(within(filters()).queryByRole("group", { name: "Qualification" })).toBeNull();
+    renderCatalog("type=lifetime-deal&board=nowhere&qualification=nowhere&sort=cheapest");
+    expect(within(categories()).getByRole("radio", { name: /^All products/ })).toHaveAttribute("aria-checked", "true");
+    // An unknown board never replaces the chosen one, and there is no "All boards".
+    expect(within(filters()).getByText("CAIE", { selector: "b" })).toBeInTheDocument();
+    expect(within(filters()).queryByRole("radio", { name: "All boards" })).toBeNull();
+    expect(within(filters()).getByRole("radio", { name: "All levels" })).toBeChecked();
     expect(selectedOption(screen.getByRole("combobox", { name: "Sort by" }))).toBe("Recommended");
     expect(cardHrefs()).toHaveLength(PRODUCTS_PER_PAGE);
   });
 
-  it("says when a board has no sample packs", () => {
-    renderCatalog("board=ocr");
-    expect(screen.getByText("No sample packs for OCR")).toBeInTheDocument();
-    expect(within(filters()).getByRole("radio", { name: /^OCR/ })).toBeChecked();
+  it("says when a board has no sample products", () => {
+    renderCatalog("board=ocr", null);
+    expect(screen.getByText("No sample products for OCR")).toBeInTheDocument();
+    expect(within(filters()).getByText("OCR", { selector: "b" })).toBeInTheDocument();
   });
 
-  it("writes changes to the URL, and a new board clears the level", async () => {
-    renderCatalog("board=caie&qualification=igcse");
+  it("asks for an exam board before listing anything, never choosing one silently", () => {
+    renderCatalog("", null);
+    expect(screen.getByRole("heading", { name: /Choose your exam board/ })).toBeInTheDocument();
+    expect(cardHrefs()).toHaveLength(0);
+  });
+
+  it("never lists another board's product, before or after filtering", () => {
+    renderCatalog("board=caie", null);
+    fireEvent.click(screen.getByRole("button", { name: /Show \d+ more products/ }));
+    for (const href of cardHrefs()) expect(href).toMatch(/^\/products\/caie-/);
+  });
+
+  it("writes changes to the URL, and a new board from the header clears the level and the products", async () => {
+    renderCatalog("board=caie&qualification=igcse", null);
     fireEvent.click(within(categories()).getByRole("radio", { name: /^Solved Past Papers/ }));
     await waitFor(() => expect(urlParams()).toEqual({ board: "caie", qualification: "igcse", type: "solved-papers" }));
-    fireEvent.click(within(filters()).getByRole("radio", { name: /^IB/ }));
-    await waitFor(() => expect(urlParams()).toEqual({ board: "ib", type: "solved-papers" }));
+    switchBoard("ib");
+    await waitFor(() => expect(urlParams().board).toBe("ib"));
+    expect(within(filters()).getByText("IB", { selector: "b" })).toBeInTheDocument();
+    // The level and category belonged to CAIE; nothing of CAIE's is listed.
+    expect(within(categories()).getByRole("radio", { name: /^All products/ })).toHaveAttribute("aria-checked", "true");
+    for (const href of cardHrefs()) expect(href).toMatch(/^\/products\/ib-/);
+    fireEvent.click(within(categories()).getByRole("radio", { name: /^Solved Past Papers/ }));
     // IB has notes and books only, so this combination is empty and says why.
-    expect(screen.getByText("No packs match these filters")).toBeInTheDocument();
+    expect(screen.getByText("No products match these filters")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Clear all filters" }));
-    await waitFor(() => expect(window.location.search).toBe(""));
+    await waitFor(() => expect(urlParams()).toEqual({ board: "ib" }));
   });
 
   it("searches every word and shows the search as a removable chip", async () => {
@@ -151,11 +180,11 @@ describe("product catalog", () => {
     for (const href of hrefs) expect(href).toContain("physics-0625");
     const chips = screen.getByRole("group", { name: "Selected filters" });
     fireEvent.click(within(chips).getByRole("button", { name: /^Search: “physics 0625”\s*, remove$/ }));
-    await waitFor(() => expect(window.location.search).toBe(""));
+    await waitFor(() => expect(urlParams()).toEqual({ board: "caie" }));
   });
 
-  it("sorts by name, and by price once packs have confirmed prices", () => {
-    renderCatalog("board=ib&sort=name-desc");
+  it("sorts by name, and by price once products have confirmed prices", () => {
+    renderCatalog("board=ib&sort=name-desc", null);
     const titles = cardLinks().map((link) => link.textContent!);
     expect(titles.length).toBeGreaterThan(1);
     const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
@@ -173,11 +202,11 @@ describe("product catalog", () => {
 
   it("pages long lists", () => {
     renderCatalog();
-    fireEvent.click(screen.getByRole("button", { name: /Show 24 more packs/ }));
-    expect(cardHrefs()).toHaveLength(PRODUCTS_PER_PAGE * 2);
+    fireEvent.click(screen.getByRole("button", { name: /Show \d+ more products/ }));
+    expect(cardHrefs()).toHaveLength(Math.min(PRODUCTS_PER_PAGE * 2, caieCount()));
   });
 
-  it("cards offer Choose options for packs with options, Add to cart for the rest, never choosing for you", async () => {
+  it("cards offer Choose options for products with options, Add to cart for the rest, never choosing for you", async () => {
     renderCatalog("code=0580");
     const topical = getProduct(MATHS)!;
     expect(screen.getByRole("link", { name: `Choose options for ${topical.title}` })).toHaveAttribute("href", `/products/${MATHS}#options`);
@@ -213,11 +242,29 @@ describe("product page", () => {
     expect(productConfiguration(MATHS)!.delivery).toBeDefined();
     expect(screen.getAllByText(productConfiguration(MATHS)!.delivery!).length).toBeGreaterThan(0);
     // Owner direction (Phase 1B.2): study packs, topical packs included, are sold separately.
-    expect(screen.getByRole("link", { name: "Not included: compare the Student Plans" })).toHaveAttribute("href", "/pricing#compare");
+    expect(screen.getByRole("link", { name: "Not included: compare the Student Plans" })).toHaveAttribute("href", "/pricing#plans");
     expect(screen.getAllByText(/Demo checkout only: no payment is taken/).length).toBeGreaterThan(0);
     expect(screen.getByText(/synthetic test fixture/)).toBeInTheDocument();
     for (const link of screen.getAllByRole("link", { name: "Topical Past Papers" })) expect(link).toHaveAttribute("href", "/products?type=topical-papers");
     expect(document.body.textContent).not.toMatch(REAL_MONEY);
+  });
+
+  it("offers Predicted Papers two ways, a Student Plan or on its own, and keeps other products out of the plans (owner brief, 14 Dec 2026)", async () => {
+    renderWithProviders(await page("caie-igcse-mathematics-0580-predicted-papers"));
+    const route = screen.getByRole("region", { name: "Two ways to get Mathematics 0580 Predicted Papers" });
+    expect(within(route).getByText(/Ultra \(\$399\) includes Predicted Papers in one variant you choose/)).toBeInTheDocument();
+    expect(within(route).getByText(/With Go, Plus, Pro they are an add-on/)).toBeInTheDocument();
+    expect(within(route).getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing?board=caie&level=igcse#plans");
+    expect(within(route).getByRole("link", { name: "Choose options" })).toHaveAttribute("href", "#options");
+    expect(document.getElementById("options")).not.toBeNull();
+    expect(screen.getByRole("link", { name: "Also with a Student Plan: compare the Student Plans" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Not included: compare the Student Plans" })).toBeNull();
+    cleanup();
+
+    // Topical papers are not part of any plan: one way only, and the plan line says so.
+    renderWithProviders(await page(MATHS));
+    expect(screen.queryByRole("region", { name: /^Two ways to get/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Not included: compare the Student Plans" })).toBeInTheDocument();
   });
 
   it("adds only the exact variation once every option is chosen, and keeps each variation its own line", async () => {
@@ -252,7 +299,7 @@ describe("product page", () => {
     choose("Variant", "Variant 2");
     fireEvent.click(screen.getByRole("button", { name: "Add to cart" }));
     expect(storedCart().map((line) => line.variationId)).toEqual(["0580-top-y3-p2-v1", "0580-top-y3-p2-v2"]);
-    expect(screen.getByText(/In your cart: 2 versions of this pack\./)).toBeInTheDocument();
+    expect(screen.getByText(/In your cart: 2 versions of this product\./)).toBeInTheDocument();
   });
 
   it("rules out options the earlier choices don't offer, keeps compatible choices and says what was cleared", async () => {
@@ -272,9 +319,9 @@ describe("product page", () => {
     expect(storedCart()).toEqual([]);
   });
 
-  it("describes the chosen package as a version of this pack, never a Student Plan", async () => {
+  it("describes the chosen package as a version of this product, never a Student Plan", async () => {
     renderWithProviders(await page(MATHS_PREDICTED));
-    expect(screen.getByText("Versions of this pack only. They are not Student Plans.")).toBeInTheDocument();
+    expect(screen.getByText("Versions of this product only. They are not Student Plans.")).toBeInTheDocument();
     choose("Exam session", "February/March 2027");
     choose("Variant", "Variant 2");
     choose("Package", /^Pro/);
@@ -355,13 +402,13 @@ describe("product page", () => {
   it("says what the demo account owns: a whole pack, an earlier version, or this exact option", async () => {
     window.sessionStorage.setItem(DEMO_OWNED_KEY, JSON.stringify([MATHS_NOTES]));
     let view = renderWithProviders(await page(MATHS_NOTES));
-    expect(await screen.findByText("You already own this pack")).toBeInTheDocument();
+    expect(await screen.findByText("You already own this product")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add to cart" })).toBeNull();
     view.unmount();
 
     window.sessionStorage.setItem(DEMO_OWNED_KEY, JSON.stringify([MATHS]));
     view = renderWithProviders(await page(MATHS));
-    expect(await screen.findByText(/You bought a version of this pack before its options were recorded/)).toBeInTheDocument();
+    expect(await screen.findByText(/You bought a version of this product before its options were recorded/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add to cart" })).toBeInTheDocument();
     view.unmount();
 
@@ -377,7 +424,7 @@ describe("product page", () => {
   it("pairs orderable packs for the same syllabus, configures each on its own and adds nothing until all are complete", async () => {
     renderWithProviders(await page(MATHS));
     const pairing = screen.getByRole("region", { name: "Complete your revision" });
-    expect(within(pairing).getByRole("checkbox", { name: `Include this pack: ${product().title}` })).toBeChecked();
+    expect(within(pairing).getByRole("checkbox", { name: `Include this product: ${product().title}` })).toBeChecked();
     const offered = within(pairing).getAllByRole("checkbox", { name: /^Add / });
     expect(offered.length).toBeGreaterThan(0);
     expect(offered.length).toBeLessThanOrEqual(3);
@@ -388,13 +435,13 @@ describe("product page", () => {
 
     const solved = getProduct("caie-igcse-mathematics-0580-solved-papers")!;
     const notes = getProduct(MATHS_NOTES)!;
-    fireEvent.click(within(pairing).getByRole("checkbox", { name: `Include this pack: ${product().title}` }));
+    fireEvent.click(within(pairing).getByRole("checkbox", { name: `Include this product: ${product().title}` }));
     fireEvent.click(within(pairing).getByRole("checkbox", { name: `Add ${solved.title}` }));
     fireEvent.click(within(pairing).getByRole("checkbox", { name: `Add ${notes.title}` }));
-    expect(within(pairing).getByText("2 packs selected")).toBeInTheDocument();
-    expect(within(pairing).getByText(/So far/)).toHaveTextContent("So far XTS 26.0026.00 XTS, sample amount · 1 pack still needs options");
+    expect(within(pairing).getByText("2 products selected")).toBeInTheDocument();
+    expect(within(pairing).getByText(/So far/)).toHaveTextContent("So far XTS 26.0026.00 XTS, sample amount · 1 product still needs options");
     fireEvent.click(within(pairing).getByRole("button", { name: "Add 2 to cart" }));
-    expect(within(pairing).getByText("Finish the options for 1 pack before adding. Nothing was added.")).toBeInTheDocument();
+    expect(within(pairing).getByText("Finish the options for 1 product before adding. Nothing was added.")).toBeInTheDocument();
     expect(storedCart()).toEqual([]);
 
     const pick = (groupName: string, name: string | RegExp) =>
@@ -414,7 +461,7 @@ describe("product page", () => {
       variant: ["v1"],
       package: ["pkg-basic"],
     });
-    expect(within(pairing).getByText(/Added 2 packs to your cart\./)).toBeInTheDocument();
+    expect(within(pairing).getByText(/Added 2 products to your cart\./)).toBeInTheDocument();
   });
 
   it("copies matching choices to a paired pack only when asked, and leaves the rest to the shopper", async () => {
@@ -427,7 +474,7 @@ describe("product page", () => {
     fireEvent.click(within(pairing).getByRole("checkbox", { name: `Add ${solved.title}` }));
     const years = within(pairing).getByRole("group", { name: "Solved Past Papers: Years" });
     expect(within(years).getByRole("radio", { name: "3 years" })).not.toBeChecked();
-    fireEvent.click(within(pairing).getByRole("button", { name: "Use the same choices as this pack" }));
+    fireEvent.click(within(pairing).getByRole("button", { name: "Use the same choices as this product" }));
     expect(within(years).getByRole("radio", { name: "3 years" })).toBeChecked();
     expect(within(pairing).getByText("Used the same years, paper and variant. Still to choose: type and package.")).toBeInTheDocument();
     expect(storedCart()).toEqual([]);
@@ -497,7 +544,7 @@ describe("cart", () => {
   it("has an empty state that leads to the catalog", () => {
     renderWithProviders(<CartPage />);
     expect(screen.getByText("Your cart is empty")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Browse study packs" })).toHaveAttribute("href", "/products");
+    expect(screen.getByRole("link", { name: "Browse products" })).toHaveAttribute("href", "/products");
   });
 
   it("lists sample items with labelled sample amounts and a demo checkout", async () => {
@@ -533,7 +580,7 @@ describe("cart", () => {
     const next = screen.getByRole("button", { name: `Remove ${second.title} from cart` });
     await waitFor(() => expect(next).toHaveFocus());
     fireEvent.click(next);
-    await waitFor(() => expect(screen.getByRole("link", { name: "Browse study packs" })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("link", { name: "Browse products" })).toHaveFocus());
   });
 
   it("drawer leads to the demo checkout and the cart", async () => {

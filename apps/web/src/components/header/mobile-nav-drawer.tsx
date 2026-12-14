@@ -4,15 +4,17 @@ import { useBoard, useBoardPastPapersHref, useBoardPicker } from "@/context/boar
 import { useCart } from "@/context/cart-provider";
 import { useTheme } from "@/context/theme-provider";
 import { BOARD_SLUGS, EXAM_BOARDS } from "@/data/boards";
-import { isSignedIn, useDemoAccount } from "@/lib/demo-state";
+import { demoAccountStore, isSignedIn, useDemoAccount } from "@/lib/demo-state";
 import { routes } from "@/lib/routes";
 import { BrandMark, ModalDialog, ThemeSwitch, useRadioGroup } from "@papacambridge/ui";
 import { ChevronDown, Search, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { BoardCheck } from "./board-check";
 import { MenuLinkText } from "./menu-link-text";
 import { NAV_ORDER, STUDENT_PLANS_LINK, navMenus, publicSection } from "./nav-data";
+import { PlansIcon } from "./plans-icon";
+import { PROFILE_GROUPS } from "./profile-menu";
 
 export interface MobileNavDrawerProps {
   open: boolean;
@@ -26,15 +28,18 @@ export interface MobileNavDrawerProps {
  * closes it and focus returns to the menu button.
  */
 export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavDrawerProps) {
-  const { board, boardSlug, isBoardRoute } = useBoard();
+  const { selectedBoard } = useBoard();
   const pastPapersHref = useBoardPastPapersHref();
   const { preference, setPreference } = useTheme();
   const { count, openCart } = useCart();
-  const account = useDemoAccount();
   const pathname = usePathname();
-  // On board pages a switch navigates, so close the menu once the choice is committed.
+  const router = useRouter();
+  const account = useDemoAccount();
+  const signedIn = isSignedIn(account);
+  // A board change can navigate (board pages, board-scoped listings), so close the menu once a
+  // choice is committed; elsewhere the menu's links update in place.
   const picker = useBoardPicker(() => {
-    if (isBoardRoute) onOpenChange(false);
+    if (/^\/(boards|products|courses|search|pricing)(\/|$)/.test(window.location.pathname)) onOpenChange(false);
   });
   const radioProps = useRadioGroup({
     values: BOARD_SLUGS,
@@ -43,7 +48,7 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
   });
 
   const close = () => onOpenChange(false);
-  const menus = navMenus(boardSlug, board.code, pastPapersHref);
+  const menus = navMenus(selectedBoard, pastPapersHref);
 
   const plansCurrent = publicSection(pathname) === "plans";
 
@@ -55,7 +60,7 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
         <ChevronDown width={20} height={20} strokeWidth={2} aria-hidden="true" />
       </summary>
       {menu.groups.map((group) => (
-        <div className="mnav__group" key={group.label ?? group.items[0]?.href}>
+        <div className="mnav__group" key={group.label ?? group.items[0]?.label}>
           {group.label ? (
             group.href ? (
               <Link className="mnav__group-h" href={group.href} onClick={close}>
@@ -67,7 +72,7 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
           ) : null}
           <div className="mnav__links">
             {group.items.map((link) => (
-              <Link key={link.href} href={link.href} onClick={close}>
+              <Link key={link.label} href={link.href} onClick={close}>
                 <MenuLinkText link={link} />
               </Link>
             ))}
@@ -87,7 +92,7 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
       open={open}
       onOpenChange={onOpenChange}
       title="Navigation"
-      description={`Active exam board: ${board.code}`}
+      description={selectedBoard ? `Exam board: ${selectedBoard.code}` : "No exam board chosen yet"}
       placement="sheet"
       hideHeader
       className="mnav"
@@ -120,11 +125,12 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
             return (
               <Link
                 key={id}
-                className="mnav__top"
+                className="mnav__top mnav__plans"
                 href={STUDENT_PLANS_LINK.href}
                 aria-current={plansCurrent ? "page" : undefined}
                 onClick={close}
               >
+                <PlansIcon size={22} />
                 {STUDENT_PLANS_LINK.label}
               </Link>
             );
@@ -133,10 +139,55 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
           return menu ? details(menu) : null;
         })}
 
+        {/* The profile icon's menu, for phones, where the bar has no room for the icon (owner
+            brief, 14 Dec 2026: account, dashboard and purchases open from the profile area). */}
+        <details className="mnav__menu mnav__menu--account">
+          <summary>
+            {signedIn ? "Your account" : "Sign in"}
+            <ChevronDown width={20} height={20} strokeWidth={2} aria-hidden="true" />
+          </summary>
+          {signedIn ? (
+            <>
+              <div className="mnav__group">
+                <p className="mnav__group-h">{`Signed in as ${account!.name} · demo account`}</p>
+                <div className="mnav__links">
+                  {PROFILE_GROUPS.flat().map((link) => (
+                    <Link key={link.id} href={link.href} onClick={close}>
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <button
+                type="button"
+                className="mnav__more"
+                onClick={() => {
+                  close();
+                  router.push("/");
+                  demoAccountStore.write(null);
+                }}
+              >
+                Sign out of demo
+              </button>
+            </>
+          ) : (
+            <div className="mnav__group">
+              <div className="mnav__links">
+                <Link href={routes.signIn(pathname)} onClick={close}>
+                  Sign in
+                </Link>
+                <Link href={routes.signUp()} onClick={close}>
+                  Create an account
+                </Link>
+              </div>
+            </div>
+          )}
+        </details>
+
         <div className="mnav__boards">
           <p className="mnav__boards-label">
             <span>Your exam board</span>
-            <span>{board.code}</span>
+            <span>{selectedBoard ? selectedBoard.code : "Not chosen"}</span>
           </p>
           <div role="radiogroup" aria-label="Exam board">
             {EXAM_BOARDS.map((item) => {
@@ -165,6 +216,8 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
         </div>
       </nav>
 
+      {/* The profile icon in the bar holds the whole account menu; the sheet covers the bar, so it
+          keeps one way to the dashboard (signed in) or to sign in. */}
       <div className="mnav__foot">
         <button
           type="button"
@@ -176,12 +229,8 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
         >
           Cart{count > 0 ? ` (${count})` : ""}
         </button>
-        <Link
-          className="btn btn--primary"
-          href={isSignedIn(account) ? routes.learn() : routes.signIn(pathname)}
-          onClick={close}
-        >
-          {isSignedIn(account) ? "My learning" : "Sign in"}
+        <Link className="btn btn--primary" href={signedIn ? routes.learn() : routes.signIn(pathname)} onClick={close}>
+          {signedIn ? "Dashboard" : "Sign in"}
         </Link>
       </div>
     </ModalDialog>

@@ -221,7 +221,7 @@ describe("subject hub", () => {
       "Topical past papers",
       "Revision notes",
       "Courses",
-      "Study packs",
+      "Products",
       "Syllabus",
     ]);
     // Phase 1A.5: two sample courses, so the card opens the catalog filtered to this subject.
@@ -284,7 +284,7 @@ describe("subject hub", () => {
         searchParams: noSearch,
       }),
     );
-    expect(categoryLabels()).toEqual(["Revision notes", "Study packs", "Subject guide"]);
+    expect(categoryLabels()).toEqual(["Revision notes", "Products", "Subject guide"]);
     expect(screen.queryByText(/code$/)).toBeNull();
     expect(screen.getByText("Levels").nextElementSibling).toHaveTextContent("SL & HL");
   });

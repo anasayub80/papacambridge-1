@@ -15,6 +15,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 function renderHomeWithHeader() {
+  // Search covers the chosen board only (owner brief, 14 Dec 2026), so a board is chosen first.
+  window.localStorage.setItem("pc_selected_board", DEFAULT_BOARD_SLUG);
   return render(
     <AppProviders>
       <PublicHeader />
@@ -59,7 +61,7 @@ describe("hero search suggestions keyboard support", () => {
     renderHomeWithHeader();
     const expected = runSyntheticSearch({
       query: "0610",
-      activeBoard: DEFAULT_BOARD_SLUG,
+      board: DEFAULT_BOARD_SLUG,
       limit: 5,
     });
     expect(expected.length).toBeGreaterThan(1);

@@ -25,7 +25,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { useLearner, useLearnerUi } from "./learner-context";
 import { ActivityRow, EmptyNote, PageHead, Section } from "./parts";
-import { splitSubjects } from "./sidebar";
+import { splitSubjects } from "./subject-groups";
 
 /*
  * Learner hubs (Phase 1B.11B): the sidebar's Past papers, MCQ practice and Courses and resources.
@@ -144,7 +144,8 @@ export function PapersHub({ paperQualifications }: { paperQualifications: readon
         row={(subject) => ({
           key: subject.key,
           label: subjectLabel(subject.subject),
-          href: has(subject) ? routes.learnSubjectPapers(subject.board, subject.qualification.slug, subject.subject.slug) : null,
+          // The canonical public listing (owner brief, 14 Dec 2026: one page for every visitor).
+          href: has(subject) ? routes.pastPapers(subject.board, subject.qualification.slug, subject.subject.slug) : null,
           sub: has(subject) ? undefined : "No past papers here yet",
           icon: FileText,
         })}
@@ -202,7 +203,7 @@ export function McqHub({ mcqSubjects }: { mcqSubjects: readonly string[] }) {
           return {
             key: subject.key,
             label: subjectLabel(subject.subject),
-            href: ready ? routes.learnSubjectMcq(subject.board, subject.qualification.slug, subject.subject.slug) : null,
+            href: ready ? routes.mcqSubject(subject.board, subject.qualification.slug, subject.subject.slug) : null,
             sub: ready ? undefined : "No papers to solve online yet",
             icon: ListChecks,
           };
@@ -237,12 +238,12 @@ export function ResourcesHub() {
   const code = board && profile?.qualification ? contextLabel(board, profile.qualification).split(" · ")[0] : null;
   return (
     <div className="lpage lhub">
-      <PageHead title="Courses and resources" lede={code ? `Courses, study packs and free study resources for ${code}.` : "Courses, study packs and free study resources."} />
-      <Section id="res-paid" title="Courses and study packs">
+      <PageHead title="Courses and resources" lede={code ? `Courses, products and free study resources for ${code}.` : "Courses, products and free study resources."} />
+      <Section id="res-paid" title="Courses and products">
         <Rows
           rows={[
             { key: "courses", label: "Courses", sub: "Past-paper solving and crash courses", href: routes.courses(board ? { board } : {}), icon: Clapperboard },
-            { key: "packs", label: "Study packs and books", href: routes.products(board ? { board } : {}), icon: Package },
+            { key: "packs", label: "Products and books", href: routes.products(board ? { board } : {}), icon: Package },
             { key: "owned", label: "What you bought", sub: "In My Library", href: routes.learnLibrary("products"), icon: BookMarked },
           ]}
         />

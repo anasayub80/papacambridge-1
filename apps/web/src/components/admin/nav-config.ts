@@ -172,8 +172,8 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
         planned: {
           phase: "1C.9",
           holds: [
-            "Basic, Pro and Premium: price, currency, the fixed access date, subjects and included features",
-            "Pro session packages (today's /pro) and study packs, listed apart until the owner reconciles them",
+            "Go, Plus, Pro and Ultra by board and level: price, currency, access end date, included features and Predicted Papers add-ons",
+            "Pro session packages (today's /pro) and products, listed apart until the owner reconciles them",
             "A price change creates a new offer version; orders keep the version they bought",
           ],
           models: "pricing.ts, pro-sessions.ts, products.ts",

@@ -8,6 +8,7 @@ import { StickyBuyBar } from "@/components/store/sticky-buy-bar";
 import { getBoardTerms } from "@/data/curriculum";
 import { getPastPapers, hasPastPapers } from "@/data/past-papers";
 import { PLANS_COMPARE_HREF } from "@/data/pricing";
+import { PlanRoute } from "@/components/store/plan-route";
 import { getProduct, getProducts, getProductType, toConfiguredProduct } from "@/data/products";
 import { priceSummary } from "@/lib/commerce/configuration";
 import { recommendationPool } from "@/lib/commerce/recommend";
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!product) return {};
   return {
     title: `${product.title} · ${product.boardCode} ${product.qualification.name}`,
-    description: `Sample study pack page for ${product.title} (${product.boardCode} ${product.qualification.name}).`,
+    description: `Sample product page for ${product.title} (${product.boardCode} ${product.qualification.name}).`,
   };
 }
 
@@ -63,7 +64,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
-          { label: "Study packs", href: routes.products() },
+          { label: "Products", href: routes.products() },
           { label: type.title, href: routes.products({ type: found.type }) },
           { label: product.title },
         ]}
@@ -78,6 +79,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
             plansHref={PLANS_COMPARE_HREF}
           />
         </div>
+
+        {found.type === "predicted-papers" ? <PlanRoute board={found.board} qualification={qualification.slug} title={product.title} /> : null}
 
         <PairingSection pool={pool} />
 
@@ -127,7 +130,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 ) : null}
               </>
             ) : config ? null : (
-              <p>This pack&rsquo;s options and prices aren&rsquo;t published yet, so it can&rsquo;t be bought.</p>
+              <p>This product&rsquo;s options and prices aren&rsquo;t published yet, so it can&rsquo;t be bought.</p>
             )}
             {hasPastPapers(subject) ? (
               <p>
@@ -146,13 +149,15 @@ export default async function ProductPage({ params, searchParams }: Props) {
               </>
             ) : (
               <p>
-                Not decided yet: the file format, how and when the pack is delivered, preview pages and refunds. This page shows only
+                Not decided yet: the file format, how and when the product is delivered, preview pages and refunds. This page shows only
                 what is known.
               </p>
             )}
             <p>
-              Study packs are sold separately and are not part of the Student Plans (
-              <Link href={PLANS_COMPARE_HREF}>compare the plans</Link>). A pack you buy stays in My Library.
+              {found.type === "predicted-papers"
+                ? "Predicted Papers also come with a Student Plan: Ultra includes one variant, and the other plans offer them as an add-on. "
+                : "You can buy this product on its own, with or without a Student Plan. "}
+              (<Link href={PLANS_COMPARE_HREF}>See the Student Plans</Link>.) A product you buy stays in My Library.
             </p>
             <p>Demo checkout only: the cart and demo checkout show sample amounts in a test currency, and nothing is charged.</p>
           </InfoSection>
@@ -167,9 +172,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
       <PrototypeNote>
         {fixture
-          ? "Prototype: this pack's options, prices (in the XTS test currency), availability and package contents are a synthetic test fixture, not PapaCambridge's catalog. "
-          : "Prototype: this pack and its cover are sample data, and its options and prices aren't published yet. "}
-        Recommendations follow the pack&rsquo;s syllabus and category only.
+          ? "Prototype: this product's options, prices (in the XTS test currency), availability and package contents are a synthetic test fixture, not PapaCambridge's catalog. "
+          : "Prototype: this product and its cover are sample data, and its options and prices aren't published yet. "}
+        Recommendations follow the product&rsquo;s syllabus and category only.
       </PrototypeNote>
     </div>
   );

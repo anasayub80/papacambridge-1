@@ -950,6 +950,19 @@
     .lpick__list { grid-template-columns: minmax(0, 1fr); }
   }
 
+  /* ---------- One site (owner brief, 14 Dec 2026) ----------
+     No learner sidebar, top bar or bottom bar: learner pages sit under the site header and footer,
+     in the site's gutters, with the page trail on top. `lc` stays the container the learner pages
+     size against. */
+  .lsite { container: lc / inline-size; width: min(calc(100% - 2 * var(--gutter)), var(--wrap)); margin: 0 auto; padding: 24px 0 80px; }
+  .lsite .lsite__crumbs { display: block; margin-bottom: 20px; padding-left: 0; }
+  .lsite__crumbs ol { flex-wrap: wrap; row-gap: 4px; white-space: normal; }
+  .lsite .lpage { max-width: none; }
+  @media (max-width: 720px) {
+    .lsite { padding: 16px 0 64px; }
+    .lsite .lsite__crumbs { margin-bottom: 12px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .ls, .lsb__indicator, .lsb__item, .lsb__subs, .lsb__toggle svg, .ltool__go, .lbb__icon, .lwel__bar, .ltnav__toggle svg, .ltw__view, .ltopic__name { transition: none; }
     .lskel { animation: none; }

@@ -40,7 +40,7 @@ export function PrototypePlaceholder() {
   const segments = Array.isArray(slugParam) ? slugParam : [];
   const boardFromPath =
     segments[0] === "boards" && isBoardSlug(segments[1]) ? segments[1] : null;
-  const { board, boardSlug, setBoardSlug } = useBoard();
+  const { selectedBoard, selectedBoardSlug, setBoardSlug } = useBoard();
   const pastPapersHref = useBoardPastPapersHref();
 
   // If navigating directly to /preview/boards/<boardSlug>/..., sync persisted board context
@@ -51,7 +51,7 @@ export function PrototypePlaceholder() {
   }, [boardFromPath, setBoardSlug]);
 
   const page = notBuiltPage(segments);
-  if (page) return <NotBuiltPlaceholder page={page} segments={segments} links={page.links({ slug: boardSlug, pastPapersHref })} />;
+  if (page) return <NotBuiltPlaceholder page={page} segments={segments} links={page.links({ slug: selectedBoardSlug, pastPapersHref })} />;
 
   const title = segments.length > 0 ? formatSlugPath(segments) : "Prototype Destination";
   const plannedPhase = getPlannedPhase(segments);
@@ -63,12 +63,18 @@ export function PrototypePlaceholder() {
         <div className="ph__copy">
           <p className="ph__meta pv-page__tags">
             <span className="tag tag--amber">Prototype placeholder</span>
-            <span className="tag">Active board preserved: {board.code}</span>
+            {selectedBoard ? <span className="tag">Active board preserved: {selectedBoard.code}</span> : null}
           </p>
           <h1 id="preview-heading">{title}</h1>
           <p className="ph__lede">
-            This page is a navigation placeholder for a later UI batch. Going back keeps your selected exam board (
-            <strong>{board.code}</strong>) and colour theme.
+            This page is a navigation placeholder for a later UI batch.{" "}
+            {selectedBoard ? (
+              <>
+                Going back keeps your selected exam board (<strong>{selectedBoard.code}</strong>) and colour theme.
+              </>
+            ) : (
+              "Going back keeps your colour theme."
+            )}
           </p>
 
           <div className="note pv-page__note">
@@ -96,7 +102,7 @@ export function PrototypePlaceholder() {
             ) : null}
             <Link href="/" className={subjectHref || segments[0] === "courses" ? "btn btn--outline" : "btn btn--primary"}>
               <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
-              <span>Back to homepage (keep {board.code})</span>
+              <span>{selectedBoard ? `Back to homepage (keep ${selectedBoard.code})` : "Back to homepage"}</span>
             </Link>
           </div>
         </div>

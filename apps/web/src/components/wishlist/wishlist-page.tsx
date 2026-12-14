@@ -37,7 +37,8 @@ export function groupByBoard(items: readonly SavedItem[], activeBoard: string): 
 export function WishlistContents() {
   const saved = useWishlist();
   const hydrated = useHydrated();
-  const { boardSlug, board } = useBoard();
+  // The header's board comes first; nothing is called "your board" until one is chosen.
+  const { selectedBoardSlug: boardSlug, selectedBoard: board } = useBoard();
   const { items: cartItems, addItem } = useCart();
   const [notice, setNotice] = useState("");
   const refocus = useRef<number | null>(null);
@@ -62,11 +63,11 @@ export function WishlistContents() {
         <EmptyState
           icon={<Bookmark width={28} height={28} strokeWidth={1.8} aria-hidden="true" />}
           title="Nothing saved yet"
-          description="Use Save on a study pack or course to keep it here while you decide. Past papers aren’t saved here: open them from your board."
+          description="Use Save on a product or course to keep it here while you decide. Past papers aren’t saved here: open them from your board."
           action={
             <div className="ph__ctas">
               <Link className="btn btn--primary" href={routes.products()}>
-                Browse study packs
+                Browse products
               </Link>
               <Link className="btn btn--outline" href={routes.courses()}>
                 Explore courses
@@ -78,7 +79,7 @@ export function WishlistContents() {
     );
   }
 
-  const groups = groupByBoard(saved, boardSlug);
+  const groups = groupByBoard(saved, boardSlug ?? "");
   const order = groups.flatMap((group) => group.items);
 
   function remove(item: SavedItem) {
@@ -117,7 +118,7 @@ export function WishlistContents() {
                   <li key={item.id} className="cline cline--saved">
                     <CartArt item={{ ...item, kind: item.kind === "course" ? "course" : "product" }} />
                     <div className="cline__main">
-                      <p className="cline__kind">{item.kind === "course" ? "Video course" : "Study pack"}</p>
+                      <p className="cline__kind">{item.kind === "course" ? "Video course" : "Product"}</p>
                       <p className="cline__title">
                         <Link href={item.href}>{item.title}</Link>
                       </p>
@@ -180,9 +181,9 @@ export function WishlistContents() {
           </section>
         );
       })}
-      {!groups.some((group) => group.board === boardSlug) ? (
+      {board && !groups.some((group) => group.board === boardSlug) ? (
         <p className="wlist__other">
-          Nothing saved for {board.code} yet. <Link href={routes.products()}>Browse study packs</Link>
+          Nothing saved for {board.code} yet. <Link href={routes.products()}>Browse products</Link>
         </p>
       ) : null}
     </div>
