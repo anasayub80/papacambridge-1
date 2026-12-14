@@ -11,7 +11,7 @@ import Link from "next/link";
  */
 export function PricingFaq() {
   return (
-    <section className="prc-faq" id="faq" aria-labelledby="prc-faq-heading">
+    <section className="prc-faq band--soft" id="faq" aria-labelledby="prc-faq-heading">
       <div className="wrap">
         <h2 id="prc-faq-heading" className="prc-faq__title reveal">
           {STUDENT_PLANS} questions

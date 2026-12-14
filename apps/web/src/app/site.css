@@ -704,7 +704,11 @@ main { position: relative; }
 
 /* ---------- Bands, section heads, points, splits ---------- */
 .band { padding: 88px 0; }
-.band--soft { background: var(--gray-50); }
+/* The grey section surface. Accent text on it is the deep blue, as on the tint: #0070f3 on
+   --gray-50 is 4.32:1, under AA for normal text (QA-10). Dark mode: both tokens are the same
+   neutral, so nothing changes there. Fills (--accent) and focus rings (--focus, set on the root)
+   keep the accent. */
+.band--soft { background: var(--gray-50); --accent-text: var(--accent-deep-text); }
 .band--tight { padding: 56px 0; }
 .shead { margin-bottom: 44px; }
 .shead__eyebrow { text-align: center; margin-bottom: 12px; }
