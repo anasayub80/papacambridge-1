@@ -45,9 +45,11 @@ function PackCover({ view }: { view: ProductView }) {
 /**
  * An owned study pack: cover, type, title, board · qualification · code, the papers chosen and the
  * session it covers, its access tag and sample terms, then Open (the whole card) and, only where the
- * sample's rights allow it, Download, which is not connected in the prototype.
+ * sample's rights allow it, Download, which is not connected in the prototype. `compact` (learner
+ * Home, 14 Dec 2026) keeps the cover, the card's text, its access tag and Open: the facts, terms
+ * and Download stay on My Library.
  */
-export function ProductCard({ view, downloadNoteId }: { view: ProductView; downloadNoteId: string }) {
+export function ProductCard({ view, downloadNoteId = "", compact = false }: { view: ProductView; downloadNoteId?: string; compact?: boolean }) {
   const { product, entry } = view;
   const titleId = `${product.id}-title`;
   return (
@@ -59,25 +61,27 @@ export function ProductCard({ view, downloadNoteId }: { view: ProductView; downl
           {product.title}
         </h3>
         <p className="mlib-card__meta">{metaLine(product.subjectKey)}</p>
-        <dl className="mlib-card__facts">
-          {product.variations.length ? (
+        {compact ? null : (
+          <dl className="mlib-card__facts">
+            {product.variations.length ? (
+              <div>
+                <dt>Papers</dt>
+                <dd>{product.variations.join(", ")}</dd>
+              </div>
+            ) : null}
             <div>
-              <dt>Papers</dt>
-              <dd>{product.variations.join(", ")}</dd>
+              <dt>Covers</dt>
+              <dd>{product.session}</dd>
             </div>
-          ) : null}
-          <div>
-            <dt>Covers</dt>
-            <dd>{product.session}</dd>
-          </div>
-          <div>
-            <dt>Bought</dt>
-            <dd>{formatDay(product.purchasedOn)} (sample)</dd>
-          </div>
-        </dl>
+            <div>
+              <dt>Bought</dt>
+              <dd>{formatDay(product.purchasedOn)} (sample)</dd>
+            </div>
+          </dl>
+        )}
         <p className="mlib-card__status">
           <AccessTag entry={entry} />
-          <span>{product.terms}</span>
+          {compact ? null : <span>{product.terms}</span>}
         </p>
       </div>
       <div className="mlib-card__actions">
@@ -90,7 +94,7 @@ export function ProductCard({ view, downloadNoteId }: { view: ProductView; downl
             {entry.secondary.label}
           </Link>
         ) : null}
-        {product.download && entry.access.status === "open" ? (
+        {compact ? null : product.download && entry.access.status === "open" ? (
           <button type="button" className="btn btn--neutral btn--sm mlib-card__dl" disabled aria-describedby={`${titleId} ${downloadNoteId}`}>
             Download
           </button>

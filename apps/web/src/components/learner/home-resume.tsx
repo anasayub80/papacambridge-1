@@ -17,7 +17,7 @@ import { resumePoint, useVideoRecords, watchedShare } from "@/lib/video/progress
 import { solveHref } from "@/components/mcq/hub-sections";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useLearner } from "./learner-context";
 import { ACTIVITY_ICONS, Meter, Section, useSectionState } from "./parts";
 
@@ -25,8 +25,8 @@ import { ACTIVITY_ICONS, Meter, Section, useSectionState } from "./parts";
  * Home's one "Continue studying" list (Phase 1B.11C). It merges every kind of unfinished study in
  * this tab (mock exams and tests, MCQ papers, notes, topical questions, flashcards, videos and
  * course lessons), most relevant first: a running exam timer, then anything waiting to be marked,
- * then the most recent. The first is the main card, a few more follow as rows, and Study history
- * has the full list. A returning sample account adds its labelled sample items after real ones.
+ * then the most recent. Home shows the first four as cards (redesign, 14 Dec 2026) and Study
+ * history has the full list. A returning sample account adds its labelled sample items after real ones.
  */
 
 export interface ResumeItem {
@@ -46,8 +46,8 @@ export interface ResumeItem {
 }
 
 const EXAM_KIND = { mock: "Mock exam", custom: "Custom test", retry: "Practice retry" } as const;
-/** Rows after the main card. */
-const MORE_ROWS = 3;
+/** Cards Home shows; Study history has the rest. */
+const CARDS = 4;
 
 /** Most relevant first; one entry per destination. Exported for tests. */
 export function orderResume(items: readonly ResumeItem[]): ResumeItem[] {
@@ -63,7 +63,8 @@ export function orderResume(items: readonly ResumeItem[]): ResumeItem[] {
     });
 }
 
-function useResumeItems(): ResumeItem[] {
+/** Every unfinished thing this tab knows about, in `orderResume` order (Home decides what it shows). */
+export function useResumeItems(): ResumeItem[] {
   const { activity } = useLearner();
   const { owner } = useMcqOwner();
   const { owner: studyOwner } = useStudyOwner();
@@ -158,58 +159,53 @@ function SubjectLine({ subjectKey }: { subjectKey: string }) {
   return <>{here ? subjectLabel(subject.subject) : `${subjectLabel(subject.subject)} · ${contextLabel(subject.board, subject.qualification.slug)}`}</>;
 }
 
-function ResumeCard({ item }: { item: ResumeItem }) {
+/**
+ * One resume card (learner Home redesign, 14 Dec 2026, after My Library's cards): the kind, the
+ * title, the subject, where the student stopped, a meter where there is a real measure, and Resume,
+ * which covers the card. The most relevant card gets the one primary button; a card alone in its row
+ * lays its text beside the button (`.lhres` is its own container).
+ */
+function ResumeCard({ item, primary }: { item: ResumeItem; primary: boolean }) {
   const Icon = ACTIVITY_ICONS[item.kind];
+  const titleId = useId();
   return (
-    <div className="lresume lresume--home">
-      <div className="lresume__body">
-        <p className="lres-kind">
-          <Icon className="lresume__icon" width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
-          <span>
-            {item.label} · <SubjectLine subjectKey={item.subjectKey} />
-          </span>
-          <SampleTag item={item} />
-        </p>
-        <h3 className="lresume__title">{item.title}</h3>
-        <p className="lres-detail">{item.detail}</p>
-        {item.progress !== null && item.progress > 0 ? <Meter value={item.progress} label={`${Math.round(item.progress * 100)}% done${item.sample ? " (sample)" : ""}`} /> : null}
+    <li className="lhcard lhres">
+      <div className="lhres__in">
+        <div className="lhres__body">
+          <p className="lhcard__cat">
+            <Icon width={16} height={16} strokeWidth={2} aria-hidden="true" />
+            <span>{item.label}</span>
+            <SampleTag item={item} />
+          </p>
+          <h3 className="mlib-card__title" id={titleId}>
+            {item.title}
+          </h3>
+          <p className="mlib-card__meta">
+            <SubjectLine subjectKey={item.subjectKey} />
+          </p>
+          <p className="mlib-card__ptext">{item.detail}</p>
+          {item.progress !== null && item.progress > 0 ? <Meter value={item.progress} label={`${Math.round(item.progress * 100)}% done${item.sample ? " (sample)" : ""}`} /> : null}
+        </div>
+        <div className="lhcard__actions">
+          <Link className={`btn btn--sm mlib-stretch lhres__go ${primary ? "btn--primary" : "btn--neutral"}`} href={item.href}>
+            Resume <span className="sr-only">{item.title}</span>
+            <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
-      <Link className="btn btn--primary btn--md lresume__go" href={item.href}>
-        Resume <span className="sr-only">{item.title}</span>
-        <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
-      </Link>
-    </div>
-  );
-}
-
-function ResumeRow({ item }: { item: ResumeItem }) {
-  const Icon = ACTIVITY_ICONS[item.kind];
-  return (
-    <li className="lact">
-      <Icon className="lact__icon" width={20} height={20} strokeWidth={1.8} aria-hidden="true" />
-      <div className="lact__body">
-        <Link className="lact__title" href={item.href}>
-          {item.title}
-        </Link>
-        <p className="lact__detail">
-          <span>
-            {item.label} · <SubjectLine subjectKey={item.subjectKey} /> · {item.detail}
-          </span>
-          <SampleTag item={item} />
-        </p>
-      </div>
-      <ArrowRight className="lact__go" width={18} height={18} strokeWidth={2} aria-hidden="true" />
     </li>
   );
 }
 
-/** "Continue studying", or nothing at all when there is nothing to continue. */
-export function ContinueSection() {
+/**
+ * "Continue studying": up to four cards, the most relevant first, and Study history for the rest.
+ * Nothing at all when there is nothing to continue (Home shows "Start studying" instead).
+ */
+export function ContinueSection({ items }: { items: readonly ResumeItem[] }) {
   const { sections } = useLearner();
   const [state, retry] = useSectionState(sections);
-  const items = useResumeItems();
-  const [first, ...rest] = items;
-  if (!first) return null;
+  if (!items.length) return null;
+  const shown = items.slice(0, CARDS);
   return (
     <Section
       id="home-continue"
@@ -223,14 +219,11 @@ export function ContinueSection() {
         </Link>
       }
     >
-      <ResumeCard item={first} />
-      {rest.length ? (
-        <ul className="lacts lresume__more">
-          {rest.slice(0, MORE_ROWS).map((item) => (
-            <ResumeRow key={item.id} item={item} />
-          ))}
-        </ul>
-      ) : null}
+      <ul className="lhome-grid lhres-grid" data-count={shown.length}>
+        {shown.map((item, index) => (
+          <ResumeCard key={item.id} item={item} primary={index === 0} />
+        ))}
+      </ul>
     </Section>
   );
 }

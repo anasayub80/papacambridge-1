@@ -1,7 +1,7 @@
 import { SignInFlow } from "@/components/auth/sign-in-flow";
 import { AUTH_PENDING_MS } from "@/lib/demo-auth";
 import { LearnerProPage } from "@/components/learner/account-pages";
-import { HomeDashboard } from "@/components/learner/home-dashboard";
+import LearnerHomePage from "@/app/learn/(shell)/page";
 import { LearnerShell } from "@/components/learner/learner-shell";
 import { McqHub, PapersHub, ResourcesHub } from "@/components/learner/hubs";
 import { orderResume, type ResumeItem } from "@/components/learner/home-resume";
@@ -459,32 +459,128 @@ describe("portal entry", () => {
 /* ---------- Home, Pro states and My Library ---------- */
 
 describe("learner Home", () => {
-  it("shows three sections at most: one resume list, the subjects and today's plan", async () => {
+  /** The titles of Home's sections, in page order. */
+  const sectionTitles = () => within(screen.getByRole("main")).getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+
+  it("lays out a returning student's Home as card sections: continue, subjects beside the plan, then products", async () => {
     signIn();
-    renderPortal(<HomeDashboard />);
+    renderPortal(<LearnerHomePage />);
     expect(await screen.findByRole("heading", { level: 1, name: "Welcome back, Sample" })).toBeInTheDocument();
-    const main = screen.getByRole("main");
-    expect(within(main).getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Continue studying", "My subjects", "Today’s plan"]);
-    // One resume list: the main card, then a few rows; sample items are labelled.
+    // The study context, once, under the greeting (the header picker holds the board).
+    expect(screen.getByText("CAIE · IGCSE", { selector: ".lhead__lede" })).toBeInTheDocument();
+    await screen.findByRole("region", { name: "My products" });
+    expect(sectionTitles()).toEqual(["Continue studying", "My subjects", "Today’s plan", "My products"]);
+
+    // Continue studying: up to four cards, the most relevant first with the one primary button.
     const cont = screen.getByRole("region", { name: "Continue studying" });
-    expect(within(cont).getByRole("link", { name: new RegExp(`^Resume ${SAMPLE_CONTINUE[0]!.title.replace(/[()]/g, "\\$&")}`) })).toHaveAttribute("href", SAMPLE_CONTINUE[0]!.href);
+    const cards = within(cont).getAllByRole("listitem");
+    expect(cards).toHaveLength(Math.min(4, SAMPLE_CONTINUE.length));
+    expect(within(cards[0]!).getByRole("link", { name: new RegExp(`^Resume ${SAMPLE_CONTINUE[0]!.title.replace(/[()]/g, "\\$&")}`) })).toHaveAttribute("href", SAMPLE_CONTINUE[0]!.href);
     expect(within(cont).getByRole("link", { name: /Paper 2 \(Multiple Choice/ })).toHaveAttribute("href", "/mcq/caie/igcse/biology-0610/2025-mj-22");
-    expect(within(cont).getAllByText("Sample")).toHaveLength(SAMPLE_CONTINUE.length);
+    expect(cont.querySelectorAll(".btn--primary")).toHaveLength(1);
+    expect(cards.map((card) => within(card).getByRole("heading", { level: 3 }).textContent)).toEqual(SAMPLE_CONTINUE.slice(0, 4).map((item) => item.title));
+    expect(within(cont).getAllByText("Sample")).toHaveLength(cards.length);
     expect(within(cont).getByRole("link", { name: "Study history" })).toHaveAttribute("href", "/learn/library?section=history");
-    // The board the student is browsing is in the sidebar; resume lines don't repeat it.
     expect(cont.textContent).not.toMatch(/CAIE · IGCSE/);
-    // Subject tiles: one link each, plus Add or manage.
+
+    // My subjects: a card per subject (Open subject covers it), its sample purchases counted, then Add a subject.
     const subjects = screen.getByRole("region", { name: "My subjects" });
-    const tiles = within(subjects).getAllByRole("link").filter((link) => link.getAttribute("href")!.startsWith("/learn/subjects/"));
-    expect(tiles).toHaveLength(SAMPLE_STUDENT_SUBJECTS.length);
-    expect(within(subjects).getByRole("link", { name: "Add or manage" })).toHaveAttribute("href", "/learn/subjects");
+    for (const key of SAMPLE_STUDENT_SUBJECTS) {
+      const subject = resolveSubject(key)!;
+      const open = within(subjects).getByRole("link", { name: `Open subject: ${subject.subject.name} ${subject.subject.code}` });
+      expect(open).toHaveAttribute("href", learnerSubjectHref(key));
+      const card = open.closest("li")!;
+      expect(within(card).getByRole("heading", { level: 3, name: subject.subject.name })).toBeInTheDocument();
+      expect(card.textContent).toContain(subject.qualification.name);
+      const bought = OPEN_OWNED.filter((item) => item.subjectKey === key).length;
+      if (bought) expect(within(card).getByText(`${bought} bought · sample`)).toBeInTheDocument();
+      else expect(card.textContent).not.toMatch(/bought/);
+    }
+    expect(within(subjects).getByRole("link", { name: "Add a subject" })).toHaveAttribute("href", "/learn/subjects");
+    expect(within(subjects).getByRole("link", { name: "Manage" })).toHaveAttribute("href", "/learn/subjects");
+    // Today's plan sits beside the subjects, in the same row.
+    expect(screen.getByRole("region", { name: "Today’s plan" }).closest(".lhome__row")).toBe(subjects.closest(".lhome__row"));
+
+    // My products: My Library's own pack cards for what opens today on this board, the level first.
+    const products = screen.getByRole("region", { name: "My products" });
+    const expected = OWNED_PRODUCTS.filter((item) => item.status === "available" && item.open && item.subjectKey.startsWith("caie/"))
+      .sort((a, b) => Number(b.subjectKey.startsWith("caie/igcse/")) - Number(a.subjectKey.startsWith("caie/igcse/")))
+      .slice(0, 4);
+    expect(within(products).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(expected.map((item) => item.title));
+    for (const item of expected) expect(within(products).getByRole("link", { name: item.open!.label, description: item.title })).toHaveAttribute("href", item.open!.href);
+    expect(products.querySelectorAll(".mlib-card .pcov")).toHaveLength(expected.length);
+    expect(within(products).getByText("Sample")).toBeInTheDocument();
+    expect(within(products).getAllByText("Bought · sample")).toHaveLength(expected.length);
+    // Compact: no terms, dates or Download on Home; ended, withdrawn and other boards' purchases stay in My Library.
+    expect(within(products).queryByRole("button", { name: /Download/ })).toBeNull();
+    expect(products.textContent).not.toMatch(/Bought\s*\d|Sample terms/);
+    for (const gone of OWNED_PRODUCTS.filter((item) => !expected.includes(item))) expect(products.textContent).not.toContain(gone.title);
+    expect(within(products).getByRole("link", { name: `All ${OWNED_PRODUCTS.length} in My Library` })).toHaveAttribute("href", "/learn/library?section=products");
+
     // What moved to its own page is not repeated here.
-    for (const gone of ["Recently opened", "Study tools", "From your library", "PapaCambridge Pro", "Topics to focus on", "Unfinished multiple-choice"]) {
+    for (const gone of ["Start studying", "Recently opened", "Study tools", "From your library", "PapaCambridge Pro", "Topics to focus on", "Unfinished multiple-choice"]) {
       expect(screen.queryByRole("region", { name: gone })).toBeNull();
     }
-    expect(within(main).queryByText(/Cambridge International \(CAIE\)/)).toBeNull();
+    expect(within(screen.getByRole("main")).queryByText(/Cambridge International \(CAIE\)/)).toBeNull();
     expect(document.querySelector(".lnotice")).toBeNull();
     expect(document.body.textContent).not.toMatch(MONEY);
+  });
+
+  it("follows the header's board: another board's subjects say so, and only that board's products show", async () => {
+    signIn();
+    window.localStorage.setItem(BOARD_STORAGE_KEY, "ib");
+    renderPortal(<LearnerHomePage />);
+    const products = await screen.findByRole("region", { name: "My products" });
+    const ib = OWNED_PRODUCTS.filter((item) => item.subjectKey.startsWith("ib/") && item.status === "available");
+    expect(within(products).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(ib.map((item) => item.title));
+    // The student's CAIE subjects stay, each naming its board and level, since the header's board is IB now.
+    const subjects = screen.getByRole("region", { name: "My subjects" });
+    for (const key of SAMPLE_STUDENT_SUBJECTS) {
+      const card = within(subjects).getByRole("heading", { level: 3, name: resolveSubject(key)!.subject.name }).closest("li")!;
+      expect(card.textContent).toContain("CAIE · IGCSE");
+    }
+    expect(screen.queryByText("CAIE · IGCSE", { selector: ".lhead__lede" })).toBeNull();
+  });
+
+  it("gives a student with subjects but no activity a way to start, and invents nothing", async () => {
+    signIn(NEW_STUDENT);
+    setProfiles([{ email: NEW_STUDENT.email, onboarding: "done", board: "caie", qualification: "igcse", subjects: ["caie/igcse/mathematics-0580", "caie/igcse/physics-0625"] }]);
+    renderPortal(<LearnerHomePage />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Welcome, New" })).toBeInTheDocument();
+    expect(sectionTitles()).toEqual(["Start studying", "My subjects", "Today’s plan"]);
+    const start = screen.getByRole("region", { name: "Start studying" });
+    expect(within(start).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(
+      ["past-papers", "topical-papers", "revision-notes", "syllabuses"].map((resource) => `/boards/caie/igcse/${resource}`),
+    );
+    const subjects = screen.getByRole("region", { name: "My subjects" });
+    expect(within(subjects).getByRole("link", { name: "Open subject: Mathematics 0580" })).toHaveAttribute("href", "/learn/subjects/caie/igcse/mathematics-0580");
+    expect(subjects.textContent).not.toMatch(/bought/);
+    // No sample resumes, purchases or tags for an ordinary student.
+    for (const gone of ["Continue studying", "My products"]) expect(screen.queryByRole("region", { name: gone })).toBeNull();
+    expect(screen.queryByText("Sample")).toBeNull();
+    expect(document.body.textContent).not.toMatch(MONEY);
+  });
+
+  it("keeps a failed section to itself: its own error and Try again, the rest of Home still there", async () => {
+    signIn();
+    setFixtures({ sections: "error" });
+    renderPortal(<LearnerHomePage />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Welcome back, Sample" })).toBeInTheDocument();
+    const cont = screen.getByRole("region", { name: "Continue studying" });
+    expect(within(cont).getByRole("alert")).toHaveTextContent(/Continue studying didn.t load/);
+    const products = await screen.findByRole("region", { name: "My products" });
+    expect(within(products).getByRole("alert")).toHaveTextContent(/Your products didn.t load\. The rest of Home still works/);
+    expect(within(products).getByRole("button", { name: "Try again" })).toBeInTheDocument();
+    // Subjects come from the profile, not a slow source: they stay usable.
+    expect(within(screen.getByRole("region", { name: "My subjects" })).getAllByRole("link", { name: /^Open subject/ })).toHaveLength(SAMPLE_STUDENT_SUBJECTS.length);
+    fireEvent.click(within(cont).getByRole("button", { name: "Try again" }));
+    expect(await within(cont).findAllByRole("link", { name: /^Resume / }, { timeout: 2000 })).toHaveLength(Math.min(4, SAMPLE_CONTINUE.length));
+  });
+
+  it("sends a signed-out visitor from Home to sign in, and back to Home", async () => {
+    renderPortal(<LearnerHomePage />);
+    await waitFor(() => expect(nav.replace).toHaveBeenCalledWith(routes.signIn("/learn")));
+    expect(screen.queryByRole("heading", { level: 1, name: /Welcome/ })).toBeNull();
   });
 
   it("puts a running exam timer first, then work waiting for the student, then the newest", () => {
@@ -503,28 +599,34 @@ describe("learner Home", () => {
   it("lets a new student choose a board, then a first subject, without empty sections", async () => {
     signIn(NEW_STUDENT);
     setProfiles([{ email: NEW_STUDENT.email, onboarding: "skipped", board: null, qualification: null, subjects: [] }]);
-    const first = renderPortal(<HomeDashboard />);
+    const first = renderPortal(<LearnerHomePage />);
     expect(await screen.findByRole("heading", { level: 1, name: "Welcome, New" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Choose your exam board" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Choose an exam board" })).toHaveAttribute("aria-haspopup", "dialog");
     expect(screen.queryByText("Sample")).toBeNull();
-    for (const gone of ["Continue studying", "My subjects", "Today’s plan"]) expect(screen.queryByRole("region", { name: gone })).toBeNull();
+    expect(document.querySelector(".lhead__lede")).toBeNull();
+    for (const gone of ["Continue studying", "Start studying", "My subjects", "Today’s plan", "My products"]) expect(screen.queryByRole("region", { name: gone })).toBeNull();
     first.unmount();
 
     setProfiles([{ email: NEW_STUDENT.email, onboarding: "skipped", board: "caie", qualification: "igcse", subjects: [] }]);
-    renderPortal(<HomeDashboard />);
+    renderPortal(<LearnerHomePage />);
     const choose = await screen.findByRole("region", { name: "Choose your first subject" });
+    // Six first choices as cards, each with one Add button; the full list is one link away.
+    expect(within(choose).getAllByRole("button", { name: /^Add .+ to My subjects$/ })).toHaveLength(Math.min(6, getSubjects("caie", "igcse").length));
+    expect(within(choose).getByRole("link", { name: `All ${getSubjects("caie", "igcse").length} subjects` })).toHaveAttribute("href", "/learn/subjects");
     const subject = getSubjects("caie", "igcse")[0]!;
     fireEvent.click(within(choose).getByRole("button", { name: new RegExp(`Add ${subject.name} to My subjects`) }));
     const mine = await screen.findByRole("region", { name: "My subjects" });
-    expect(within(mine).getByRole("link", { name: new RegExp(subject.name) })).toHaveAttribute("href", `/learn/subjects/caie/igcse/${subject.slug}`);
+    expect(within(mine).getByRole("link", { name: new RegExp(`^Open subject: ${subject.name}`) })).toHaveAttribute("href", `/learn/subjects/caie/igcse/${subject.slug}`);
     expect(screen.getByRole("region", { name: "Today’s plan" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Start studying" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Continue studying" })).toBeNull();
   });
 
   it("shows a Pro notice only when the pass is ending or has ended, with fixed sample dates and no renewal", async () => {
     signIn();
     setFixtures({ access: "active" });
-    const active = renderPortal(<HomeDashboard />);
+    const active = renderPortal(<LearnerHomePage />);
     await screen.findByRole("heading", { level: 1, name: "Welcome back, Sample" });
     expect(document.querySelector(".lnotice")).toBeNull();
     // The pass is listed on the Student Plan page, reached from the header's profile menu.
@@ -532,14 +634,14 @@ describe("learner Home", () => {
     active.unmount();
 
     setFixtures({ access: "expiring" });
-    const expiring = renderPortal(<HomeDashboard />);
+    const expiring = renderPortal(<LearnerHomePage />);
     const ending = (await screen.findByText("Your Student Plan (November 2026 session) ends on 14 December 2026")).closest(".lnotice")!;
     expect(ending.textContent).toMatch(/7 days left, that day included\)\. It won.t renew automatically/);
     expect(within(ending as HTMLElement).getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing#plans");
     expiring.unmount();
 
     setFixtures({ access: "expired" });
-    renderPortal(<HomeDashboard />);
+    renderPortal(<LearnerHomePage />);
     const notice = (await screen.findByText("Your Student Plan (June 2026 session) ended on 30 June 2026.")).closest(".lnotice")!;
     expect(notice.textContent).toMatch(/You.re on Free again and nothing was charged/);
     expect(notice.textContent).toMatch(/Your subjects, study history, free resources and purchases are all still here/);
@@ -656,20 +758,16 @@ describe("learner portal hygiene", () => {
     for (const source of sources) expect(source).not.toMatch(/tickring|vonka|papafy|save my exams/i);
   });
 
-  it("keeps Home's first screen to the greeting and Continue studying (spacing only, 12 Dec 2026)", () => {
+  it("builds Home's layout from the shared spacing tokens and My Library's card classes (redesign, 14 Dec 2026)", () => {
     const css = read("app/learn/learn.css");
-    // Wide content: Continue studying has the top row to itself; the plan sits beside My subjects below it.
-    expect(css).toContain('grid-template-areas: "cont cont" "subj plan";');
-    expect(css).not.toContain('"cont plan"');
-    // A larger gap after Continue studying than between the later sections, scaled to the screen
-    // height but capped (no full-screen spacer), and only when Continue studying is shown.
-    const spacing = Array.from(css.matchAll(/--lhome-lead: clamp\((\d+)px, \d+svh, (\d+)px\); --lhome-gap: (\d+)px;/g));
-    expect(spacing).toHaveLength(2); // wide screens and phones
-    for (const [, min, max, gap] of spacing) {
-      expect(Number(min)).toBeGreaterThan(Number(gap));
-      expect(Number(max)).toBeLessThanOrEqual(120);
-    }
-    expect(css).toContain(".lhome__cont { grid-area: cont; min-width: 0; margin-bottom: calc(var(--lhome-lead) - var(--lhome-gap)); }");
-    expect(css).toContain(".lhome__cont:empty { display: none; }");
+    // Top-level sections share the page's section gap; the plan sits beside the subjects on wide content.
+    expect(css).toContain(".lhome__body { display: flex; flex-direction: column; gap: var(--space-section); }");
+    expect(css).toContain(".lhome__row[data-plan] { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: var(--space-group); }");
+    // The earlier first-screen spacer is gone (no full-screen or screen-height gaps).
+    expect(css).not.toMatch(/--lhome-lead|--lhome-gap|\d+svh/);
+    // Cards reuse My Library's text classes and pack card rather than a dashboard-only set.
+    const home = ["components/learner/home-dashboard.tsx", "components/learner/home-resume.tsx", "components/learner/home-products.tsx"].map(read).join("\n");
+    for (const shared of ["mlib-card__title", "mlib-card__meta", "mlib-stretch", "ProductCard", "ldest"]) expect(home).toContain(shared);
+    expect(read("app/learn/(shell)/page.tsx")).toContain('import "../library.css";');
   });
 });

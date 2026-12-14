@@ -107,7 +107,16 @@ export interface ProductView {
   readonly product: OwnedProduct;
 }
 
-function productAccess(product: OwnedProduct, catalog: LibraryCatalog): EntryAccess {
+/**
+ * What the owned-product adapter reads. My Library passes its whole context; Home passes only the
+ * slugs on sale (learner Home redesign, 14 Dec 2026), so it loads no catalog for its product cards.
+ */
+export interface OwnedContext {
+  readonly sample: boolean;
+  readonly catalog: Pick<LibraryCatalog, "products">;
+}
+
+function productAccess(product: OwnedProduct, catalog: Pick<LibraryCatalog, "products">): EntryAccess {
   if (product.status === "withdrawn" || !catalog.products.includes(product.productSlug)) {
     return { source: "purchase", status: "unavailable", label: "No longer available" };
   }
@@ -115,7 +124,7 @@ function productAccess(product: OwnedProduct, catalog: LibraryCatalog): EntryAcc
   return { source: "purchase", status: "open", label: "Bought · sample" };
 }
 
-export function ownedProducts(ctx: LibraryContext): ProductView[] {
+export function ownedProducts(ctx: LibraryContext | OwnedContext): ProductView[] {
   if (!ctx.sample) return [];
   return OWNED_PRODUCTS.map((product) => {
     const access = productAccess(product, ctx.catalog);
