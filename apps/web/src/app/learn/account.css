@@ -82,11 +82,14 @@
 
   /* ---------- Sections of rows ---------- */
   .acc-group { min-width: 0; }
-  .acc-group + .acc-group { margin-top: 40px; }
+  .acc-group + .acc-group { margin-top: var(--space-group); }
+  /* A group after a list or an empty state (the last demo checkout under the order history) gets the
+     same gap as after another group, so its title never touches the list's last line. */
+  :is(.ord-list, .state) + .acc-group { margin-top: var(--space-group); }
   .acc-group__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
   .acc-group__text { flex: 1 1 280px; min-width: 0; }
   .acc-group__title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--text); font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: -.2px; }
-  .acc-group__lede { max-width: 620px; margin-top: 2px; color: var(--muted); font-size: 14px; line-height: 22px; }
+  .acc-group__lede { max-width: 620px; margin-top: var(--space-head-lede); color: var(--muted); font-size: 14px; line-height: 22px; }
   .acc-group__lede a, .acc-note a, .acc-row__note a { color: var(--accent-text); font-weight: 600; }
   .acc-group__lede a:hover, .acc-note a:hover, .acc-row__note a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .acc-rows { border-top: 1px solid var(--line-2); }
@@ -121,6 +124,8 @@
     .acc-rows:has(.acc-row__icon) .acc-row:not(:has(.acc-row__icon)) .acc-row__body { padding-left: 36px; }
     .acc-row { align-items: center; gap: 16px; padding: 14px 16px; }
     .acc-row__icon { margin-top: 0; }
+    /* A row with a note under its value is two lines: its icon lines up with the label, not the middle. */
+    .acc-row:has(.acc-row__note) .acc-row__icon { align-self: flex-start; margin-top: 1px; }
     .acc-row__body { flex-direction: row; align-items: baseline; gap: 16px; }
     .acc-row__k { flex: none; width: 176px; color: var(--text-2); font-size: 14px; font-weight: 500; }
     .acc-row__v { flex: 1; }
@@ -134,8 +139,10 @@
 
   /* A secondary detail one click away (1B.11G): sessions not on sale, what stays after a pass. */
   .acc-more { padding: 4px 18px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--card); }
-  .acc-group + .acc-more, .acc-more + .acc-group { margin-top: 40px; }
-  .acc-group .acc-more { margin-top: 16px; }
+  .acc-group + .acc-more, .acc-more + .acc-group { margin-top: var(--space-group); }
+  .acc-group .acc-more { margin-top: var(--space-head-body); }
+  /* In a stack the stack's gap already separates groups and disclosures: no second margin on top of it. */
+  .lstack > :is(.acc-group, .acc-more) { margin-top: 0; }
   .acc-more > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; cursor: pointer; list-style: none; }
   .acc-more > summary::-webkit-details-marker { display: none; }
   .acc-more > summary::before { content: ""; flex: none; width: 7px; height: 7px; margin: 0 4px 0 2px; border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted); transform: rotate(-45deg); transition: transform var(--motion-fast); }

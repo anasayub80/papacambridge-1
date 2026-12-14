@@ -567,6 +567,17 @@ export function seriesDocScopeLabel(collection: PastPaperCollection, doc: Series
   return `All ${collection.subject.name} papers`;
 }
 
+/**
+ * The scope to show beside a series document in a list, only when it says something the list
+ * doesn't: a report or threshold table for the whole qualification ("All GCSE subjects"). A
+ * subject's own series documents sit under their series heading, so repeating "All Mathematics
+ * papers" under each one adds a line and no information (owner brief, 14 Dec 2026). Screen readers
+ * still get the full scope from `seriesDocScopeLabel`.
+ */
+export function seriesDocWiderScope(doc: SeriesDocument, qualificationName: string): string | null {
+  return doc.scope === "qualification" ? `All ${qualificationName} subjects` : null;
+}
+
 // ---------------------------------------------------------------------------
 // Filters (URL state)
 // ---------------------------------------------------------------------------

@@ -40,6 +40,9 @@
   .mlib-chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .mlib-chip { min-height: 36px; height: auto; }
   .mlib-tools__status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 36px; }
+  /* Nothing to report (the overview before a search): the live region stays for screen readers but
+     takes no room, so the first section follows the search field directly. */
+  .mlib-tools__status:has(> .mlib-count:empty):not(:has(.mlib-clear)) { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .mlib-count { color: var(--muted); font-size: 14px; line-height: 22px; }
   .mlib-count:empty { display: none; }
   .mlib-clear { min-height: 36px; padding: 0 4px; color: var(--accent-text); font-size: 14px; font-weight: 600; }

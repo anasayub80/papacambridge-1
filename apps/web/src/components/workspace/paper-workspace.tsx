@@ -9,6 +9,7 @@ import {
   paperDetail,
   paperHeading,
   seriesDocScopeLabel,
+  seriesDocWiderScope,
   seriesLabel,
   type DocKind,
   type PastPaperCollection,
@@ -743,18 +744,22 @@ function Workspace({
               <>
                 <MenuSeparator />
                 <MenuLabel>For the whole series</MenuLabel>
-                {relatedSeries.map((doc) => (
-                  <MenuItem
-                    key={doc.slug}
-                    onClick={() => router.push(routes.paper(board, qualificationSlug, subjectSlug, doc.slug))}
-                  >
-                    <FileText width={18} height={18} strokeWidth={2} aria-hidden="true" />
-                    <span>
-                      {rules.docs[doc.kind].label}
-                      <span className="ws-menu-sub">{seriesDocScopeLabel(collection, doc, qualificationName)}</span>
-                    </span>
-                  </MenuItem>
-                ))}
+                {relatedSeries.map((doc) => {
+                  // "For the whole series" already says what it covers; only a wider scope needs a line.
+                  const wider = seriesDocWiderScope(doc, qualificationName);
+                  return (
+                    <MenuItem
+                      key={doc.slug}
+                      onClick={() => router.push(routes.paper(board, qualificationSlug, subjectSlug, doc.slug))}
+                    >
+                      <FileText width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                      <span>
+                        {rules.docs[doc.kind].label}
+                        {wider ? <span className="ws-menu-sub">{wider}</span> : null}
+                      </span>
+                    </MenuItem>
+                  );
+                })}
               </>
             ) : null}
             {item.type === "series" ? (

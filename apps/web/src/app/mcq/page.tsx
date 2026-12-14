@@ -51,7 +51,8 @@ export default async function McqHubPage({ searchParams }: PageProps<"/mcq">) {
                 enterKeyHint="search"
               />
               <button type="submit" className="gx__submit">
-                Find
+                <Search className="gx__submit-ic" width={18} height={18} strokeWidth={2.2} aria-hidden="true" />
+                <span>Find</span>
               </button>
             </div>
           </Form>

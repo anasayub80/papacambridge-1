@@ -64,6 +64,9 @@ describe("series index", () => {
     // AQA: an examiner report per paper; boundaries cover the whole qualification.
     expect(sections.find((section) => section.kind === "er")!.entries.every((entry) => entry.itemSlug.endsWith("h") || entry.itemSlug.endsWith("f"))).toBe(true);
     expect(sections.find((section) => section.kind === "gt")!.entries[0]!.detail).toBe("All GCSE subjects");
+    // A subject's own series documents need no second line under their series (owner brief, 14 Dec 2026).
+    const caieSeries = seriesIndex(CAIE, item(CAIE, "2025-mj-42").group, "IGCSE");
+    expect(caieSeries.find((section) => section.kind === "gt")!.entries[0]!.detail).toBeNull();
     // CAIE paper numbers already differ by tier, so labels stay short.
     const caie = seriesIndex(CAIE, item(CAIE, "2025-mj-42").group, "IGCSE")[0]!.entries[0]!;
     expect(caie.label).toBe("Paper 1 · Variant 1");

@@ -86,6 +86,18 @@
   --wide: 1880px;
   --header: 74px;
 
+  /* Spacing rhythm (owner brief, 14 Dec 2026): the same gaps on every surface, so a heading and
+     its description, a group and the next, the items of a list and a label and its value sit the
+     same way on every page (UI_GUIDELINES §3). Bands (.band), page headers (.ph) and the learner
+     Home keep their own approved values. */
+  --space-label: 2px;        /* a label and its value; a row's title and its meta line */
+  --space-head-lede: 8px;    /* a section, group or card heading (17–32px) and its description */
+  --space-display-lede: 16px; /* a display title (40px and up) and its lede */
+  --space-head-body: 16px;   /* a heading block and the content it introduces */
+  --space-inline: 8px;       /* buttons, pills and tags side by side; links in one row */
+  --space-group: 40px;       /* sibling groups in one page column (settings groups, learner sections) */
+  --space-section: 56px;     /* top-level sections of an internal page */
+
   /* Radius */
   --radius-sm: 8px;
   --radius-md: 16px;
@@ -261,5 +273,5 @@
   :root { --gutter: 24px; --header: 64px; }
 }
 @media (max-width: 720px) {
-  :root { --gutter: 16px; }
+  :root { --gutter: 16px; --space-group: 32px; --space-section: 40px; }
 }

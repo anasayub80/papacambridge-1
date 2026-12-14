@@ -6,7 +6,7 @@ import {
   findPastPaperItem,
   paperHeading,
   pluralDocLabel,
-  seriesDocScopeLabel,
+  seriesDocWiderScope,
   seriesLabel,
   type BoardPaperRules,
   type DocKind,
@@ -78,7 +78,8 @@ export function seriesIndex(collection: PastPaperCollection, group: SeriesGroup,
           itemSlug: doc.slug,
           kind,
           label: collection.rules.docs[kind].label,
-          detail: seriesDocScopeLabel(collection, doc, qualificationName),
+          // Under its series heading, a subject's own report needs no second line; a qualification-wide one says so.
+          detail: seriesDocWiderScope(doc, qualificationName),
         });
       }
     }

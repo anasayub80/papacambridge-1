@@ -13,6 +13,7 @@ import {
   paperHeading,
   parsePaperFilters,
   seriesDocScopeLabel,
+  seriesDocWiderScope,
   seriesLabel,
   type DocKind,
   type PaperFilters,
@@ -408,14 +409,25 @@ function SeriesSection({
         </h2>
         {docs.length > 0 ? (
           <ul className="pp-group__docs" aria-label={`${seriesLabel(group)} documents`}>
-            {docs.map((doc) => (
-              <li key={doc.slug}>
-                <Link href={seriesHref(doc.slug)} className="pp-sdoc">
-                  <span className="pp-sdoc__name">{collection.rules.docs[doc.kind].label}</span>
-                  <span className="pp-sdoc__scope">{seriesDocScopeLabel(collection, doc, qualificationName)}</span>
-                </Link>
-              </li>
-            ))}
+            {docs.map((doc) => {
+              // One line per document: the scope shows only when it is wider than this subject.
+              const wider = seriesDocWiderScope(doc, qualificationName);
+              return (
+                <li key={doc.slug}>
+                  <Link href={seriesHref(doc.slug)} className="pp-sdoc">
+                    <span className="pp-sdoc__name">{collection.rules.docs[doc.kind].label}</span>
+                    {wider ? (
+                      <span className="pp-sdoc__scope">
+                        <span className="sr-only">, </span>
+                        {wider}
+                      </span>
+                    ) : (
+                      <span className="sr-only">, {seriesDocScopeLabel(collection, doc, qualificationName)}</span>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         ) : null}
       </div>

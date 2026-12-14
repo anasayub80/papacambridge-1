@@ -362,6 +362,8 @@
     .prc-seg__btn { padding: 8px 14px; font-size: 14px; }
     .prc-faq { padding: 64px 0 72px; }
     .prc-faq__title { font-size: 30px; line-height: 38px; }
+    /* Phones: the questions follow the title at the section's heading gap, not 48px plus the Expand all row. */
+    .prc-faq__grid { margin-top: 24px; }
     .prc-faq__side { grid-template-columns: minmax(0, 1fr); }
 
     /* Comparison: each row becomes a card with the plans side by side; headers stay linked. */

@@ -243,7 +243,7 @@
   .acard[data-state="active"] .acard__state::before { background: var(--green); }
   .acard[data-state="expiring"] .acard__state::before { background: var(--amber); }
   .acard h2 { margin-top: 16px; font-size: 30px; line-height: 38px; font-weight: 500; letter-spacing: -.3px; }
-  .acard__lede { margin-top: 8px; color: var(--muted); font-size: 16px; line-height: 24px; }
+  .acard__lede { margin-top: var(--space-head-lede); color: var(--muted); font-size: 16px; line-height: 24px; }
   .acard__meter { height: 8px; margin-top: 20px; overflow: hidden; border-radius: 4px; background: var(--gray-100); }
   .acard__meter i { display: block; height: 100%; border-radius: inherit; background: var(--accent-grad); }
   .acard__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }

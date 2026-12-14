@@ -15,7 +15,7 @@
 .link-arrow svg { transition: transform .2s var(--ease); }
 .link-arrow:hover svg { transform: translateX(3px); }
 .h-section { font-size: 40px; line-height: 50px; font-weight: 500; letter-spacing: -.5px; text-align: center; max-width: 720px; margin: 0 auto; }
-.h-sub { font-size: 18px; line-height: 28px; color: var(--muted); text-align: center; max-width: 680px; margin: 16px auto 0; text-wrap: pretty; }
+.h-sub { font-size: 18px; line-height: 28px; color: var(--muted); text-align: center; max-width: 680px; margin: var(--space-display-lede) auto 0; text-wrap: pretty; }
 .sample-note { font-size: 13px; line-height: 20px; color: var(--muted); }
 .kbd { display: inline-flex; align-items: center; height: 22px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--gray-50); font-size: 12px; font-weight: 500; color: var(--muted); }
 
@@ -823,7 +823,7 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .ph--center .ph__grid { grid-template-columns: 1fr; text-align: center; }
 .ph--center .ph__copy { max-width: 760px; margin: 0 auto; }
 .ph h1 { margin-top: 10px; font-size: 54px; line-height: 64px; font-weight: 700; letter-spacing: -.5px; }
-.ph__lede { margin-top: 16px; max-width: 760px; font-size: 18px; line-height: 28px; letter-spacing: .1px; color: var(--muted); }
+.ph__lede { margin-top: var(--space-display-lede); max-width: 760px; font-size: 18px; line-height: 28px; letter-spacing: .1px; color: var(--muted); }
 .ph--center .ph__lede { margin-inline: auto; }
 .ph__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .ph--center .ph__ctas, .ph__ctas--center { justify-content: center; }
@@ -843,8 +843,11 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .pg__eyebrow + h1 { margin-top: 8px; }
 .pg__switch { margin-top: 24px; }
 .pg__switch ul { display: flex; flex-wrap: wrap; gap: 8px; }
-.pg__block + .pg__block { margin-top: 56px; }
+.pg__block + .pg__block { margin-top: var(--space-section); }
 .pg__block > h2 { margin-bottom: 20px; }
+/* A section title with a description: the description sits under the title, the 20px follows it. */
+.pg__block > h2:has(+ .pg-sub) { margin-bottom: 0; }
+.pg__block > .pg-sub:not(:last-child) { margin-bottom: 20px; }
 .pg__note { margin-top: 64px; }
 .pg--state { padding-top: 64px; }
 .pg__state-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin-top: 20px; text-align: center; }
@@ -916,7 +919,7 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .row-link__board { flex: none; font-size: 13px; font-weight: 600; color: var(--muted); }
 .check { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; font-size: 15px; color: var(--text-2); cursor: pointer; user-select: none; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
-.card-link__sub { display: block; margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--muted); }
+.card-link__sub { display: block; margin-top: var(--space-label); font-size: 14px; line-height: 20px; color: var(--muted); }
 .card-link--ghost, .card-link--ghost:hover { box-shadow: none; transform: none; border-color: var(--line-2); }
 .pg__back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 24px; font-size: 15px; font-weight: 500; color: var(--accent-text); }
 .pg__back span { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color .2s; }
@@ -926,7 +929,7 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .pg-section { padding: 32px 0 88px; }
 .pg-h2 { font-size: 28px; line-height: 36px; font-weight: 500; letter-spacing: -.25px; }
 .pg-h2 small { margin-left: 8px; font-size: 16px; font-weight: 400; color: var(--muted); }
-.pg-sub { margin-top: 6px; font-size: 16px; line-height: 24px; color: var(--muted); }
+.pg-sub { margin-top: var(--space-head-lede); font-size: 16px; line-height: 24px; color: var(--muted); }
 
 /* Search field used on hubs, directories and /search (the hero field's shape) */
 .field { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 6px 0 18px; border-radius: 100px; border: 1px solid var(--control-line); background: var(--card); transition: box-shadow .2s; }
@@ -937,6 +940,8 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .field input::placeholder { color: var(--muted); }
 .field input::-webkit-search-cancel-button { display: none; }
 .field .gx__submit { height: 40px; padding: 0 18px; font-size: 15px; }
+/* Phones: the field's smaller button (hubs, MCQ finder) becomes the hero's icon circle, so its label is never clipped. */
+@media (max-width: 720px) { .field .gx__submit { width: 40px; padding: 0; } }
 
 /* Card grids (boards, subjects) */
 .cards { display: grid; gap: 16px; }
@@ -958,6 +963,17 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .card-link--res .card-link__title { font-size: 20px; line-height: 28px; }
 .card-link--compact { flex-direction: row; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 16px; }
 .card-link--compact .card-link__title { font-size: 17px; line-height: 24px; }
+/* Phones (owner brief, 14 Dec 2026): resource cards put the icon beside the title instead of on a
+   row of its own, so a subject's or board's resource list fits about twice as many on a screen.
+   Same card, line, radius, icon, title and description; the whole card stays the link. */
+@media (max-width: 720px) {
+  .card-link--res { display: grid; grid-template-columns: 28px minmax(0, 1fr) 20px; align-items: start; gap: 0 14px; padding: 18px 16px 18px 18px; }
+  .card-link--res .card-link__top { display: contents; }
+  .card-link--res .card-link__ic { grid-column: 1; grid-row: 1; }
+  .card-link--res .card-link__go { grid-column: 3; grid-row: 1; align-self: center; }
+  .card-link--res .card-link__txt { grid-column: 2; grid-row: 1; gap: var(--space-label); }
+  .card-link--res .card-link__title { font-size: 18px; line-height: 28px; }
+}
 
 /* Divided rows (qualifications, resources, search results) */
 .rows > li { border-bottom: 1px solid var(--line-2); }
@@ -968,7 +984,7 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .row-link__ic { flex: none; color: var(--accent-text); }
 .row-link__txt { flex: 1; min-width: 0; }
 .row-link__title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 17px; line-height: 24px; font-weight: 500; color: var(--text); }
-.row-link__sub { display: block; margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--muted); }
+.row-link__sub { display: block; margin-top: var(--space-label); font-size: 14px; line-height: 20px; color: var(--muted); }
 
 /* Facts (subject page) */
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: var(--card); }
@@ -1017,15 +1033,18 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .pp-group__head { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 12px 0 10px; border-bottom: 1px solid var(--line); background: var(--bg); }
 .pp-group__title { font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -.2px; }
 .pp-group__docs { display: flex; flex-wrap: wrap; gap: 4px 24px; }
-.pp-sdoc { display: inline-flex; flex-direction: column; justify-content: center; min-height: 44px; font-size: 14px; line-height: 20px; }
+.pp-sdoc { display: inline-block; padding: 12px 0; font-size: 14px; line-height: 20px; }
 .pp-sdoc__name { font-weight: 500; color: var(--accent-text); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color .2s; }
 .pp-sdoc:hover .pp-sdoc__name { text-decoration-color: currentColor; }
-.pp-sdoc__scope { font-size: 12px; line-height: 16px; color: var(--muted); }
+/* One line per series document (owner brief, 14 Dec 2026): a scope shows only when it is wider than the subject, inline after a dot;
+   the link is running text (44px tall on one line), so on a narrow phone it wraps after the dot, never before it. */
+.pp-sdoc__scope { font-size: 13px; line-height: 20px; color: var(--muted); }
+.pp-sdoc__scope::before { content: "·" / ""; margin: 0 6px; }
 .pp-rows > li + li { border-top: 1px solid var(--line-2); }
 .pp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 24px; min-height: 64px; padding: 12px 8px; border-radius: 6px; transition: background-color .2s; }
 .pp-row:hover { background: var(--gray-50); }
 .pp-row__title { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-.pp-row__meta { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--muted); }
+.pp-row__meta { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: var(--space-label); font-size: 14px; line-height: 20px; color: var(--muted); }
 .pp-row__id { color: var(--text-2); }
 .pp-row__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 /* The whole row opens the question paper (`RowOpen`): a link over the row, under the actions; the gaps between actions open it too. */
@@ -1140,8 +1159,10 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .cline__title a:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
 .cline__ctx { margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--text-2); }
 .cline__facts { display: grid; gap: 2px; margin-top: 8px; font-size: 14px; line-height: 20px; }
-.cline__facts > div { display: flex; flex-wrap: wrap; gap: 0 6px; }
-.cline__facts dt { color: var(--muted); }
+.cline__facts > div { min-width: 0; }
+/* Label and value run as one sentence, so a long value wraps after its label instead of leaving it alone on a line. */
+.cline__facts dt, .cline__facts dd { display: inline; }
+.cline__facts dt { margin-right: 6px; color: var(--muted); }
 .cline__facts dt::after { content: ":"; }
 .cline__facts dd { color: var(--text-2); }
 .cline__flag { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: var(--amber-tint); color: var(--amber); font-size: 13px; line-height: 19px; font-weight: 500; }
@@ -1475,6 +1496,8 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .cdp__aside { grid-area: aside; margin-top: 24px; }
 @media (min-height: 760px) { .cdp__aside { position: sticky; top: 24px; } }
 .cdp__body { grid-area: body; min-width: 0; }
+/* The first section starts a group's gap below the course facts, as later sections do, instead of 24px. */
+.cdp__body > .pg__block:first-child { margin-top: var(--space-group); }
 .cdp__ctx { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 24px; }
 .cdp__ctx dt { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--muted); }
 .cdp__ctx dd { margin-top: 2px; font-size: 16px; line-height: 24px; font-weight: 500; }

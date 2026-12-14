@@ -70,9 +70,11 @@ describe("past paper listing", () => {
     } else {
       expect(within(row).getByText(/not available/)).toBeInTheDocument();
     }
-    // Series documents sit with the series heading, labelled with what they cover.
+    // Series documents sit with the series heading, one line each (owner brief, 14 Dec 2026): what
+    // they cover is still in the link's name, but "All Mathematics papers" is no longer shown under it.
     const docs = screen.getByRole("list", { name: "May/June 2025 documents" });
-    expect(within(docs).getByRole("link", { name: /Grade thresholds/ })).toHaveTextContent("All Mathematics papers");
+    expect(within(docs).getByRole("link", { name: "Grade thresholds, All Mathematics papers" })).toHaveTextContent("All Mathematics papers");
+    expect(docs.querySelector(".pp-sdoc__scope")).toBeNull();
   });
 
   it("opens the question paper from anywhere on a row, with no extra Tab stop (owner, 12 Dec 2026)", () => {

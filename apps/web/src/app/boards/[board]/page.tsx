@@ -80,7 +80,8 @@ export default async function BoardHubPage({ params }: PageProps<"/boards/[board
                 enterKeyHint="search"
               />
               <button type="submit" className="gx__submit">
-                Search
+                <Search className="gx__submit-ic" width={18} height={18} strokeWidth={2.2} aria-hidden="true" />
+                <span>Search</span>
               </button>
             </div>
           </Form>

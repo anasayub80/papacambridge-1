@@ -340,7 +340,7 @@
   .lhead__main { flex: 1 1 420px; min-width: 0; }
   .lhead__eyebrow { margin-bottom: 6px; color: var(--muted); font-size: 14px; line-height: 20px; font-weight: 500; }
   .lhead__title { color: var(--text); font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -.6px; outline: none; text-wrap: balance; }
-  .lhead__lede { max-width: 640px; margin-top: 8px; color: var(--text-2); font-size: 16px; line-height: 24px; }
+  .lhead__lede { max-width: 640px; margin-top: var(--space-head-lede); color: var(--text-2); font-size: 16px; line-height: 24px; }
   .lhead__actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .lcrumbs ol { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; color: var(--muted); font-size: 14px; line-height: 20px; }
   .lcrumbs li + li::before { content: "/"; margin-right: 4px; color: var(--line); }
@@ -360,7 +360,10 @@
   .lsec__link:hover { text-decoration: underline; text-underline-offset: 3px; }
   .lsec__lede { margin-bottom: 14px; color: var(--muted); font-size: 14px; line-height: 22px; }
   * + .lsec__lede { margin-top: 14px; margin-bottom: 0; }
-  .lsec__head + .lsec__lede { margin-top: 0; margin-bottom: 14px; }
+  .lsec__head + .lsec__lede { margin-top: 0; margin-bottom: var(--space-head-body); }
+  /* The head is 36px tall for its action link; under a 26px title that already leaves 5px, so the
+     description follows at the shared heading-to-description gap rather than 17px down. */
+  .lsec__head:has(+ .lsec__lede) { margin-bottom: 3px; }
   .lsec__lede a { color: var(--accent-text); font-weight: 600; }
   .lsec__more { margin-top: 12px; color: var(--muted); font-size: 14px; line-height: 22px; }
   .lsec__more a { color: var(--accent-text); font-weight: 600; }
@@ -603,7 +606,7 @@
 
   /* ---------- My Library, Pro, Settings, planned pages ---------- */
   .lpills { display: flex; flex-wrap: wrap; gap: 8px; margin: -12px 0 28px; }
-  .lstack { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
+  .lstack { display: flex; flex-direction: column; gap: var(--space-group); min-width: 0; }
   .lstack--narrow { max-width: 760px; }
   .lrows { display: flex; flex-direction: column; }
   .lrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 14px 0; border-bottom: 1px solid var(--line-2); }
