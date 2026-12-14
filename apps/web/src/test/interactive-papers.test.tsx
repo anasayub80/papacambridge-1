@@ -327,7 +327,14 @@ describe("answer workspace", () => {
         <PaperAnswerWorkspace paper={PAPER} ctx={CTX} attemptParam={null} partParam={null} />
       </AppProviders>,
     );
-    expect(await screen.findByRole("heading", { level: 1, name: /Mathematics sample paper/ })).toBeInTheDocument();
+    const title = await screen.findByRole("heading", { level: 1, name: /^Mathematics sample paper, ?Answer online$/ });
+    // Phones hide the tag; the separator inside it goes too, so no comma is left (QA-36).
+    const tag = title.querySelector<HTMLElement>(".ws-head__tag")!;
+    expect(tag).toHaveTextContent(/^, Answer online$/);
+    expect(title.querySelector(":scope > .sr-only")).toBeNull();
+    tag.style.display = "none";
+    expect(title).toHaveAccessibleName("Mathematics sample paper");
+    tag.style.display = "";
     expect(screen.getByText(/there is no automatic or AI marking/)).toBeInTheDocument();
     expect(window.localStorage.getItem(PAPER_ATTEMPTS_KEY)).toBeNull();
 

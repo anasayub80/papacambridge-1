@@ -628,7 +628,7 @@ export function SignInFlow() {
             label="Email"
             type="email"
             inputMode="email"
-            autoComplete="off"
+            autoComplete="email"
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
@@ -645,7 +645,7 @@ export function SignInFlow() {
             id="si-phone-name"
             label="Name"
             optional
-            autoComplete="off"
+            autoComplete="name"
             enterKeyHint="send"
             value={phoneName}
             onChange={(event) => setPhoneName(event.target.value)}
@@ -718,7 +718,7 @@ export function SignInFlow() {
               label="Email"
               type="email"
               inputMode="email"
-              autoComplete="off"
+              autoComplete="email"
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}

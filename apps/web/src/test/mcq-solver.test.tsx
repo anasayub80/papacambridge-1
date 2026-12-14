@@ -390,6 +390,14 @@ describe("MCQ workspace", () => {
     const title = screen.getByRole("heading", { level: 1, name: /\S, ?Practice$/ });
     expect(title).toHaveTextContent(/\S, Practice$/);
     expect(title).toHaveFocus();
+    // The separator sits inside the tag, so below 1440px, where the tag is hidden, the name is just the paper (QA-36).
+    const modeTag = title.querySelector<HTMLElement>(".ws-head__tag")!;
+    expect(modeTag).toHaveTextContent(/^, Practice$/);
+    expect(title.querySelector(":scope > .sr-only")).toBeNull();
+    const paperCode = title.textContent!.replace(/, Practice$/, "");
+    modeTag.style.display = "none";
+    expect(title).toHaveAccessibleName(paperCode);
+    modeTag.style.display = "";
     expect(within(first).getByRole("button", { name: /Flash Reveal/ })).toBeInTheDocument();
     // The study assistant (1B.7): a hint before the answer shows, an explanation after; never opens by itself.
     expect(within(first).getByRole("button", { name: "Get a hint" })).toBeInTheDocument();

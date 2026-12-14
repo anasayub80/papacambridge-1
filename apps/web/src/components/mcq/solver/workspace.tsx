@@ -3,6 +3,7 @@
 import type { ToolSettings } from "@/components/workspace/annotations/annotation-layer";
 import { AnnotationToolbar } from "@/components/workspace/annotations/annotation-toolbar";
 import { annotationStore, newAnnotationId, useAnnotations } from "@/components/workspace/annotations/store";
+import { HeadTag } from "@/components/workspace/head-tag";
 import { usePageTone } from "@/components/workspace/page-tone";
 import type { PaneRequest, WorkspaceDoc } from "@/components/workspace/viewer-pane";
 import { useTheme } from "@/context/theme-provider";
@@ -1253,8 +1254,7 @@ function Solver({ ctx, attempt, initialQuestion, from, owner }: { ctx: SolverCon
         <div className="ws-head__title mqw-title">
           <h1 id={titleId} tabIndex={-1}>
             {identifier}
-            <span className="sr-only">, </span>
-            <span className="ws-head__tag">{review ? "Review" : modeLabel(attempt.mode)}</span>
+            <HeadTag>{review ? "Review" : modeLabel(attempt.mode)}</HeadTag>
           </h1>
           <p>{subtitle} · Synthetic sample</p>
         </div>

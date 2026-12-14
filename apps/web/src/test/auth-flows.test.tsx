@@ -82,6 +82,8 @@ describe("sign in: email first", () => {
     expect(heading()).toHaveTextContent("Sign in");
     expect(screen.getByText("Use your PapaCambridge Account")).toBeInTheDocument();
     expect(screen.getByLabelText("Email")).toHaveAttribute("type", "email");
+    // Browser autofill can offer the address (QA-37).
+    expect(screen.getByLabelText("Email")).toHaveAttribute("autocomplete", "email");
     expect(screen.getByRole("button", { name: "Google" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Phone" })).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "Remember this device" })).toBeChecked();
@@ -103,6 +105,11 @@ describe("sign in: email first", () => {
     expect(document.title).toBe("Welcome · PapaCambridge");
     expect(screen.getByRole("button", { name: "student@example.com. Use a different email" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Forgot password?" })).toHaveAttribute("href", "/forgot-password?next=%2Fwishlist");
+    // Password managers still get the account on the password step, from its hidden field (QA-37).
+    const account = document.querySelector<HTMLInputElement>('input[name="email"][hidden]');
+    expect(account).toHaveAttribute("autocomplete", "username");
+    expect(account).toHaveValue("student@example.com");
+    expect(screen.getByLabelText("Password")).toHaveAttribute("autocomplete", "current-password");
 
     // The emailed code leads until a password is typed; then the password's button does.
     const codeButton = screen.getByRole("button", { name: "Email me a code" });
@@ -277,6 +284,8 @@ describe("sign in: Google and phone prototypes", () => {
     press("Sign in");
     await finishPending();
     expect(heading()).toHaveTextContent("Add your email");
+    expect(screen.getByLabelText("Email")).toHaveAttribute("autocomplete", "email");
+    expect(screen.getByLabelText("Name (optional)")).toHaveAttribute("autocomplete", "name");
     type("Email", "alex@example.com");
     type("Name (optional)", "Alex");
     press("Continue");

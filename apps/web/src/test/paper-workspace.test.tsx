@@ -9,6 +9,7 @@ import {
   type StrokeAnnotation,
 } from "@/components/workspace/annotations/store";
 import { buildPageText, findMatches, spanHighlights } from "@/components/workspace/find";
+import { HeadTag } from "@/components/workspace/head-tag";
 import { initialPanes, PaperWorkspace, workspaceDocs } from "@/components/workspace/paper-workspace";
 import { PAGE_TONE_STORAGE_KEY, resetPageTone } from "@/components/workspace/page-tone";
 import { nextZoomStep, pageTops, resolveScale } from "@/components/workspace/pdf-viewer";
@@ -304,7 +305,12 @@ describe("paper workspace", () => {
   it("shows a compact header, the document switch and a local loading state", () => {
     renderWorkspace();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Paper 4 · Variant 2");
-    expect(screen.getByText("Synthetic sample")).toBeInTheDocument();
+    // The title has no tag, so no separator; the detail line's tag carries its own (QA-36).
+    expect(screen.getByRole("heading", { level: 1 })).toHaveAccessibleName(/^[^,]+$/);
+    const sample = screen.getByText("Synthetic sample");
+    expect(sample).toHaveClass("ws-head__tag");
+    expect(sample).toHaveTextContent(/^, Synthetic sample$/);
+    expect(sample.parentElement!.querySelector(":scope > .sr-only")).toBeNull();
     expect(screen.getByRole("link", { name: "Back to Mathematics past papers" })).toHaveAttribute(
       "href",
       "/boards/caie/igcse/mathematics-0580/past-papers",
@@ -390,5 +396,23 @@ describe("paper workspace", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Grade thresholds");
     expect(screen.queryByRole("radiogroup", { name: "Document" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Split view" })).not.toBeInTheDocument();
+  });
+});
+
+describe("heading tags (QA-20, QA-36)", () => {
+  it("reads the tag as its own word, and leaves no separator when a layout hides the tag", () => {
+    render(
+      <h1>
+        0625/22/M/J/25
+        <HeadTag>Practice</HeadTag>
+      </h1>,
+    );
+    const heading = screen.getByRole("heading", { level: 1 });
+    // jsdom trims the separator's space from names; browsers keep it.
+    expect(heading).toHaveAccessibleName(/^0625\/22\/M\/J\/25, ?Practice$/);
+    expect(heading).toHaveTextContent("0625/22/M/J/25, Practice");
+    // What the narrow-desktop and phone rules do: hide the tag. Its separator goes with it.
+    heading.querySelector<HTMLElement>(".ws-head__tag")!.style.display = "none";
+    expect(heading).toHaveAccessibleName("0625/22/M/J/25");
   });
 });

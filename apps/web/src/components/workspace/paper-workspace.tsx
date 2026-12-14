@@ -74,6 +74,7 @@ import { studyContext } from "@/lib/assistant/context";
 import { suggestedActions } from "@/lib/assistant/suggest";
 import type { MappedQuestion } from "@/lib/assistant/samples/respond";
 import { setPageTone, usePageTone, type PageTone } from "./page-tone";
+import { HeadTag } from "./head-tag";
 import { PaperIndex } from "./paper-index";
 import { clampSplit, SplitDivider } from "./split-divider";
 import { pickFromWatch, SOLUTION_WIDE, SOLUTION_WIDTH, type SolutionPick } from "./solution/pick";
@@ -673,8 +674,7 @@ function Workspace({
           <p>
             <span className="ws-head__dlong">{detail.join(" · ")}</span>
             <span className="ws-head__dshort">{shortDetail}</span>
-            <span className="sr-only">, </span>
-            <span className="ws-head__tag">Synthetic sample</span>
+            <HeadTag>Synthetic sample</HeadTag>
           </p>
         </div>
         <div className="ws-head__switch">{docSwitch("header")}</div>

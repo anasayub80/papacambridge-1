@@ -3,6 +3,7 @@
 import { useMedia } from "@/components/mcq/solver/use-solver-env";
 import type { ToolSettings } from "@/components/workspace/annotations/annotation-layer";
 import { annotationStore } from "@/components/workspace/annotations/store";
+import { HeadTag } from "@/components/workspace/head-tag";
 import { loadPaperScheme } from "@/data/papers/interactive/catalog";
 import type { InteractivePaper, PaperScheme } from "@/data/papers/interactive/model";
 import type { PartAnswer } from "@/lib/learning/records";
@@ -313,8 +314,7 @@ export function PaperAnswerWorkspace({
         <div className="ws-head__title">
           <h1 id={titleId} tabIndex={-1}>
             {paper.title}
-            <span className="sr-only">, </span>
-            <span className="ws-head__tag">{attempt.status === "finished" ? "Finished" : "Answer online"}</span>
+            <HeadTag>{attempt.status === "finished" ? "Finished" : "Answer online"}</HeadTag>
           </h1>
           <p>
             {ctx.subjectLabel} · {ctx.paperLabel} · Synthetic sample
