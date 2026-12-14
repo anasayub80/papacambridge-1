@@ -4,10 +4,15 @@ import { useMedia } from "@/components/mcq/solver/use-solver-env";
 import type { ToolSettings } from "@/components/workspace/annotations/annotation-layer";
 import { annotationStore } from "@/components/workspace/annotations/store";
 import { HeadTag } from "@/components/workspace/head-tag";
+import { isBoardSlug } from "@/data/boards";
+import { contextLabel, SAMPLE_STUDENT_CONTEXT } from "@/data/learner";
 import { loadPaperScheme } from "@/data/papers/interactive/catalog";
-import type { InteractivePaper, PaperScheme } from "@/data/papers/interactive/model";
+import { fieldKey, workingKey, type InteractivePaper, type PaperPart, type PaperScheme } from "@/data/papers/interactive/model";
+import { aiMarkingAccess, aiMarkingPlansLink, samplePlanHolding, type AiMarkingScope } from "@/lib/access/ai-marking-access";
 import type { PartAnswer } from "@/lib/learning/records";
+import { useLearnerSession } from "@/lib/learner-state";
 import { useStudyOwner } from "@/lib/owner";
+import { aiMarkingService, answerKey, hasAnswerText, inlineText, partAnswerText, requestAiMarking } from "@/lib/papers/ai-marking";
 import {
   attemptTotals,
   awardPoints,
@@ -23,6 +28,7 @@ import {
   type PaperAttempt,
 } from "@/lib/papers/attempt";
 import { paperAttemptsStore, putPaperAttempt, startPaperAttempt, usePaperAttempts } from "@/lib/papers/store";
+import { routes } from "@/lib/routes";
 import { useHydrated } from "@/lib/tab-store";
 import { ModalDialog, Skeleton } from "@papacambridge/ui";
 import { Menu, MenuItem, MenuLabel, MenuLinkItem, MenuSeparator } from "@papacambridge/ui/menu";
@@ -30,7 +36,8 @@ import { ArrowLeft, FileText, Flag, History, ListOrdered, MoreHorizontal, Rotate
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { PaperQuestionView, partDomId, partHeadingId, type PaperActions, type SchemeState } from "./paper-question";
+import { AiPreviewMenuItems, aiPreviewStore, type AiEntry, type AiGate } from "./ai-marking";
+import { aiButtonId, PaperQuestionView, partDomId, partHeadingId, type AiContext, type PaperActions, type SchemeState } from "./paper-question";
 import { PartNavigator } from "./part-navigator";
 
 /*
@@ -42,6 +49,10 @@ import { PartNavigator } from "./part-navigator";
  *
  * Attempts are kept on this device (`lib/papers/store.ts`) and resume after the browser closes.
  * Until the student first answers, the page holds an unsaved draft, so a visit alone stores nothing.
+ *
+ * AI marking (owner brief, 14 Dec 2026): who may use it comes from `aiMarkingAccess`; its results are
+ * held here in memory for this visit only, keyed by attempt and part, never written to the attempt,
+ * the running total or progress (keeping them is a retention decision not yet made).
  */
 
 export interface AnswerContext {
@@ -102,6 +113,31 @@ export function PaperAnswerWorkspace({
   const totals = attemptTotals(attempt);
   const lastPart = attempt.parts[attempt.parts.length - 1]?.id ?? "";
 
+  /* ---------- AI marking: who may use it ---------- */
+
+  const learner = useLearnerSession();
+  const [boardPart, qualificationPart = ""] = paper.subjectKey.split("/");
+  const scope: AiMarkingScope | null = isBoardSlug(boardPart) ? { board: boardPart, qualification: qualificationPart } : null;
+  const access =
+    scope === null
+      ? ({ status: "locked", reason: "other-board" } as const)
+      : aiMarkingAccess(
+          learner.status === "loading"
+            ? null
+            : learner.status === "signed-out"
+              ? { signedIn: false, plan: null }
+              : { signedIn: true, plan: samplePlanHolding(learner.session.accessState, learner.session.profile, SAMPLE_STUDENT_CONTEXT) },
+          scope,
+        );
+  const gate: AiGate =
+    aiMarkingService() === "unavailable"
+      ? { kind: "unavailable" }
+      : access.status === "checking"
+        ? { kind: "checking" }
+        : access.status === "open"
+          ? { kind: "open", ending: access.ending }
+          : { kind: "locked", reason: access.reason };
+
   /* ---------- Saving ---------- */
 
   const commit = useCallback(
@@ -130,6 +166,66 @@ export function PaperAnswerWorkspace({
   const loadScheme = () => {
     setSchemeWanted(true);
     setSchemeResult(null);
+  };
+
+  /* ---------- AI marking: results, apart from the attempt ---------- */
+
+  const [aiEntries, setAiEntries] = useState<Readonly<Record<string, AiEntry>>>({});
+  const aiToken = useRef(0);
+  // Another account, another set of results: nothing carries over when the demo account changes.
+  const [aiOwner, setAiOwner] = useState(owner);
+  if (aiOwner !== owner) {
+    setAiOwner(owner);
+    setAiEntries({});
+  }
+  const aiKey = (attemptId: string, partId: string) => `${attemptId}#${partId}`;
+  const aiFor: Record<string, AiEntry> = {};
+  for (const [key, entry] of Object.entries(aiEntries)) if (key.startsWith(`${attempt.id}#`)) aiFor[key.slice(attempt.id.length + 1)] = entry;
+
+  const runAiMarking = async (part: PaperPart) => {
+    // The freshest answer: a box that just lost focus has written its last keystrokes to the store.
+    const current = paperAttemptsStore.read().find((entry) => entry.id === attempt.id) ?? attempt;
+    const key = aiKey(current.id, part.id);
+    const answer = partAnswerText(part, current);
+    if (!hasAnswerText(answer)) {
+      setAiEntries((prev) => ({ ...prev, [key]: { status: "note" } }));
+      return;
+    }
+    const snapshot = answerKey(answer);
+    const token = ++aiToken.current;
+    setAiEntries((prev) => ({ ...prev, [key]: { status: "marking", snapshot, token } }));
+    // Only the latest request for a part may settle it.
+    const settle = (entry: AiEntry) =>
+      setAiEntries((prev) => {
+        const now = prev[key];
+        return now?.status === "marking" && now.token === token ? { ...prev, [key]: entry } : prev;
+      });
+    let loaded: PaperScheme | null = scheme.status === "ready" ? scheme.scheme : null;
+    if (!loaded) {
+      loaded = await loadPaperScheme(paper.id).catch(() => null);
+      const ready = loaded;
+      if (ready) setSchemeResult((prev) => prev ?? { status: "ready", scheme: ready });
+    }
+    if (!loaded) return settle({ status: "error", snapshot, cause: "scheme" });
+    const partScheme = loaded.parts.find((entry) => entry.partId === part.id) ?? null;
+    try {
+      const result = await requestAiMarking(
+        { paperId: paper.id, paperVersion: paper.version, schemeVersion: loaded.version, partId: part.id, answer },
+        partScheme,
+        aiPreviewStore.get(),
+      );
+      settle({ status: "done", snapshot, result });
+    } catch {
+      settle({ status: "error", snapshot, cause: "service" });
+    }
+  };
+
+  const aiContext: AiContext = {
+    gate,
+    entries: aiFor,
+    plans: scope ? aiMarkingPlansLink(scope) : { label: "See Student Plans", href: "/pricing#plans" },
+    signInHref: routes.signIn(typeof window === "undefined" ? null : window.location.pathname + window.location.search),
+    scopeLabel: scope ? contextLabel(scope.board, scope.qualification) : ctx.subjectLabel,
   };
 
   /* ---------- Moving around ---------- */
@@ -173,6 +269,34 @@ export function PaperAnswerWorkspace({
       if (next) goTo(next.id);
     },
     setTool,
+    aiPress: (part) => {
+      if (gate.kind === "checking") return;
+      if (gate.kind !== "open") {
+        // Closed or not available yet: the note under the action opens and closes.
+        const key = aiKey(attempt.id, part.id);
+        setAiEntries((prev) => {
+          const next = { ...prev };
+          if (next[key]?.status === "note") delete next[key];
+          else next[key] = { status: "note" };
+          return next;
+        });
+        return;
+      }
+      void runAiMarking(part);
+    },
+    aiUsePrepared: (part, prepared) => {
+      if (process.env.PC_FIXTURES !== "1") return;
+      const now = Date.now();
+      for (const field of part.fields) {
+        const key = fieldKey(part, field);
+        const text = prepared.fields[key] ?? "";
+        const option = field.response === "choice" ? field.options?.find((entry) => inlineText(entry.content) === text) : undefined;
+        commit((current) => setAnswer(current, key, field.response === "choice" ? (option ? { choice: option.id } : { text: "" }) : { text }, now));
+      }
+      if (part.working) commit((current) => setAnswer(current, workingKey(part), { text: prepared.working }, now));
+      // The list closes once the answer changes; keep focus on the action that marks it.
+      requestAnimationFrame(() => document.getElementById(aiButtonId(part.id))?.focus());
+    },
   };
 
   // Pending drawing strokes are written when the page is hidden or closed.
@@ -272,6 +396,7 @@ export function PaperAnswerWorkspace({
           </MenuItem>
         );
       })}
+      {process.env.PC_FIXTURES === "1" ? <AiPreviewMenuItems /> : null}
       <MenuSeparator />
       <MenuLabel>{saveText}</MenuLabel>
     </Menu>
@@ -411,7 +536,12 @@ export function PaperAnswerWorkspace({
                 ))}
                 <li>
                   Check a part to see its mark scheme, then tick the points your answer earns. Checking locks that part&rsquo;s answer, so your marks
-                  match what you wrote. You mark your own answers; there is no automatic or AI marking.
+                  match what you wrote. Your marks are your own.
+                </li>
+                <li>
+                  {gate.kind === "unavailable"
+                    ? "AI marking isn’t available yet."
+                    : "With a Student Plan, AI Mark Answer gives an AI estimate against the same mark scheme. It never ticks points or changes your own marks, and you can edit your answer and mark it again."}
                 </li>
               </ul>
               <p className="pa-cover__note">
@@ -421,7 +551,7 @@ export function PaperAnswerWorkspace({
 
             <div className="pa-paper">
               {paper.questions.map((question) => (
-                <PaperQuestionView key={question.id} question={question} attempt={attempt} scheme={scheme} settings={settings} actions={actions} lastPartId={lastPart} />
+                <PaperQuestionView key={question.id} question={question} attempt={attempt} scheme={scheme} settings={settings} actions={actions} ai={aiContext} lastPartId={lastPart} />
               ))}
             </div>
 

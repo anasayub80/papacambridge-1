@@ -12,14 +12,18 @@ import type { QuestionPart, QuestionScheme } from "@/data/learning/model";
 import { fieldKey, partName, workingKey, type PaperField, type PaperPart, type PaperQuestion, type PaperScheme } from "@/data/papers/interactive/model";
 import type { PartAnswer, QuestionAttempt } from "@/lib/learning/records";
 import { canEdit, paperInkKey, partState, type PaperAttempt, type PartState } from "@/lib/papers/attempt";
+import { answerKey, hasAnswerText, partAnswerText, type PreparedAnswerView } from "@/lib/papers/ai-marking";
 import { CircleCheck, CircleDashed, ClipboardCheck, PencilLine } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { AiMarkButton, AiMarkingPanel, aiAnnouncement, aiView, type AiEntry, type AiGate } from "./ai-marking";
 
 /*
  * One question of an interactive past paper (option B prototype): the shared material, then each
  * part with its marks, its working space and answer boxes as printed, and Check. Checking opens the
  * part's typed mark scheme in the 1B.4 mark panel, where the student ticks the points their answer
- * earns and saves their own marks. Answer boxes are the 1B.4 answer fields (typing tools for powers,
+ * earns and saves their own marks. AI Mark Answer (owner brief, 14 Dec 2026) sits beside Check and
+ * opens its estimate in the same place, above the student's own marking (`ai-marking.tsx`).
+ * Answer boxes are the 1B.4 answer fields (typing tools for powers,
  * subscripts and symbols); a choice is the MCQ radiogroup; a figure marked for drawing is a 1B.3
  * question sheet, so strokes stay on the figure at any width.
  */
@@ -36,10 +40,26 @@ export interface PaperActions {
   loadScheme(): void;
   next(partId: string): void;
   setTool(tool: ToolSettings["tool"]): void;
+  /** AI Mark Answer: marks the part, or opens the note when AI marking is closed or there's no answer. */
+  aiPress(part: PaperPart): void;
+  /** Reviewers only (PC_FIXTURES): puts a prepared answer in the part's boxes. */
+  aiUsePrepared(part: PaperPart, answer: PreparedAnswerView): void;
+}
+
+/** AI marking for every part of the attempt shown (the workspace keeps it, apart from the attempt). */
+export interface AiContext {
+  readonly gate: AiGate;
+  /** Part id → this attempt's AI marking. */
+  readonly entries: Readonly<Record<string, AiEntry>>;
+  readonly plans: { readonly label: string; readonly href: string };
+  readonly signInHref: string;
+  /** "CAIE IGCSE". */
+  readonly scopeLabel: string;
 }
 
 export const partDomId = (partId: string) => `pa-part-${partId}`;
 export const partHeadingId = (partId: string) => `pa-h-${partId}`;
+export const aiButtonId = (partId: string) => `pa-aibtn-${partId}`;
 
 const marksText = (n: number) => `${n} mark${n === 1 ? "" : "s"}`;
 
@@ -211,6 +231,7 @@ function PartView({
   attempt,
   scheme,
   actions,
+  ai,
   hasNext,
 }: {
   question: PaperQuestion;
@@ -218,6 +239,7 @@ function PartView({
   attempt: PaperAttempt;
   scheme: SchemeState;
   actions: PaperActions;
+  ai: AiContext;
   hasNext: boolean;
 }) {
   const ref = attempt.parts.find((entry) => entry.id === part.id);
@@ -262,6 +284,14 @@ function PartView({
   const label = part.label ? `${question.number}${part.label}` : String(question.number);
   // A question with one unlettered part has no question heading: the part's heading is level 2.
   const Heading = part.label ? "h3" : "h2";
+  // AI marking: the result belongs to the answer it marked; a changed answer clears it.
+  const answerText = partAnswerText(part, attempt);
+  const aiNow = aiView(ai.entries[part.id] ?? null, answerKey(answerText), ai.gate, hasAnswerText(answerText));
+  const aiPanelId = `pa-ai-${part.id}`;
+  const selfMark = () => {
+    focusScheme.current = true;
+    actions.check(part.id);
+  };
 
   return (
     <section id={partDomId(part.id)} className="pa-part" aria-labelledby={partHeadingId(part.id)} data-state={state}>
@@ -301,20 +331,38 @@ function PartView({
 
         <div className="pa-part__foot">
           <StateTag state={state} score={mark?.score ?? null} max={part.marks} />
-          {!checked ? (
-            <button
-              type="button"
-              className={`btn btn--sm ${state === "answered" ? "btn--primary" : "btn--neutral"}`}
-              onClick={() => {
-                focusScheme.current = true;
-                actions.check(part.id);
-              }}
-            >
-              {state === "answered" ? "Check answer" : "Show the mark scheme"}
-              <span className="sr-only"> for {name.toLowerCase()}</span>
-            </button>
-          ) : null}
+          <div className="pa-part__acts">
+            <AiMarkButton id={aiButtonId(part.id)} gate={ai.gate} view={aiNow} name={name.toLowerCase()} panelId={aiPanelId} onPress={() => actions.aiPress(part)} />
+            {!checked ? (
+              <button type="button" className={`btn btn--sm ${state === "answered" ? "btn--primary" : "btn--neutral"}`} onClick={selfMark}>
+                {state === "answered" ? "Check answer" : "Show the mark scheme"}
+                <span className="sr-only"> for {name.toLowerCase()}</span>
+              </button>
+            ) : null}
+          </div>
+          <p className="sr-only" role="status">
+            {aiAnnouncement(aiNow, name)}
+          </p>
         </div>
+
+        <AiMarkingPanel
+          id={aiPanelId}
+          gate={ai.gate}
+          view={aiNow}
+          name={name.toLowerCase()}
+          headingLevel={part.label ? 4 : 3}
+          scheme={partScheme}
+          editable={!locked}
+          checked={checked}
+          partId={part.id}
+          plans={ai.plans}
+          signInHref={ai.signInHref}
+          scopeLabel={ai.scopeLabel}
+          inked={attempt.inked.includes(question.id)}
+          onRetry={() => actions.aiPress(part)}
+          onSelfMark={selfMark}
+          onUsePrepared={(prepared) => actions.aiUsePrepared(part, prepared)}
+        />
 
         {checked ? (
           <div ref={schemeRef} className="pa-scheme" tabIndex={-1} aria-label={`Mark scheme for ${name.toLowerCase()}`}>
@@ -358,6 +406,7 @@ export function PaperQuestionView({
   scheme,
   settings,
   actions,
+  ai,
   lastPartId,
 }: {
   question: PaperQuestion;
@@ -365,6 +414,7 @@ export function PaperQuestionView({
   scheme: SchemeState;
   settings: ToolSettings;
   actions: PaperActions;
+  ai: AiContext;
   /** The paper's last part (it has no "Next part"). */
   lastPartId: string;
 }) {
@@ -390,7 +440,7 @@ export function PaperQuestionView({
           </div>
         ) : null}
         {question.parts.map((part) => (
-          <PartView key={part.id} question={question} part={part} attempt={attempt} scheme={scheme} actions={actions} hasNext={part.id !== lastPartId} />
+          <PartView key={part.id} question={question} part={part} attempt={attempt} scheme={scheme} actions={actions} ai={ai} hasNext={part.id !== lastPartId} />
         ))}
       </div>
     </article>

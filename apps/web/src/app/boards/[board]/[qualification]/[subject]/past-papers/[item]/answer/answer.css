@@ -173,6 +173,66 @@
   .pa-scheme .lms__alt { display: block; margin-top: 2px; }
   .pa-scheme__state { padding: 12px 14px; border: 1px solid var(--line-2); border-radius: var(--radius-md); background: var(--gray-50); color: var(--text-2); font-size: 14px; line-height: 22px; }
 
+  /* ---------- AI Mark Answer (owner brief, 14 Dec 2026): beside Check, its result above the student's own marking ---------- */
+  .pa-part__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-inline); margin-left: auto; }
+  /* The label never changes while marking, so the button keeps its width (no layout jump). */
+  .pa-aibtn { gap: 6px; }
+  .pa-aibtn[aria-disabled="true"] { cursor: progress; }
+  .pa-aibtn__spin { flex: none; width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: pa-spin .8s linear infinite; }
+  @keyframes pa-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .pa-aibtn__spin { animation: none; border-right-color: currentColor; opacity: .6; }
+  }
+
+  .pa-ai { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--bg); }
+  .pa-ai--note { gap: var(--space-head-lede); padding: 14px 16px; border-color: var(--line-2); background: var(--gray-50); }
+  .pa-ai__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+  .pa-ai__title { color: var(--text); font-size: 16px; line-height: 24px; font-weight: 600; }
+  .pa-ai__label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .pa-ai__h { color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; }
+  .pa-ai__p { color: var(--text-2); font-size: 15px; line-height: 23px; }
+  .pa-ai__fine { color: var(--muted); font-size: 13px; line-height: 20px; }
+  .pa-ai__k { color: var(--text); font-size: 14px; line-height: 22px; font-weight: 600; }
+  .pa-ai__acts { display: flex; flex-wrap: wrap; gap: var(--space-inline); }
+
+  .pa-ai__busy { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 15px; line-height: 23px; }
+  .pa-ai__skel { display: grid; gap: 10px; }
+  .pa-ai__skel-line { height: 44px; border-radius: 12px; }
+  .pa-ai__skel-line--short { width: 60%; height: 20px; border-radius: 8px; }
+
+  .pa-ai__score { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); }
+  .pa-ai__num { flex: none; color: var(--text); font-size: 24px; line-height: 32px; font-weight: 700; }
+  .pa-ai__num-k { color: var(--muted); font-size: 14px; font-weight: 500; }
+  .pa-ai__est { display: flex; flex: 1 1 220px; flex-direction: column; min-width: 0; color: var(--text-2); font-size: 13px; line-height: 20px; }
+  .pa-ai__est b { color: var(--amber); font-weight: 600; }
+
+  .pa-ai__pts { display: flex; flex-direction: column; gap: 6px; margin-top: var(--space-head-lede); }
+  .pa-ai__pt { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); }
+  .pa-ai__pt[data-status="achieved"] { border-color: var(--green-line); background: var(--green-tint); }
+  .pa-ai__pt-ic { flex: none; margin-top: 2px; color: var(--muted); }
+  .pa-ai__pt[data-status="achieved"] .pa-ai__pt-ic { color: var(--green); }
+  .pa-ai__pt[data-status="partial"] .pa-ai__pt-ic { color: var(--amber); }
+  .pa-ai__pt-body { display: grid; flex: 1 1 auto; gap: 2px; min-width: 0; }
+  .pa-ai__pt-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; color: var(--text); font-size: 15px; line-height: 23px; }
+  .pa-ai__pt-c { min-width: 0; }
+  .pa-ai__pt-s { flex: none; color: var(--text-2); font-size: 13px; line-height: 23px; font-weight: 600; white-space: nowrap; }
+  .pa-ai__pt[data-status="achieved"] .pa-ai__pt-s { color: var(--green); }
+  .pa-ai__pt[data-status="partial"] .pa-ai__pt-s { color: var(--amber); }
+  .pa-ai__pt-r { color: var(--text-2); font-size: 14px; line-height: 22px; }
+  .pa-ai__pt-q { color: var(--muted); font-size: 13px; line-height: 20px; overflow-wrap: anywhere; }
+
+  .pa-ai__fb ul { display: grid; gap: 4px; margin-top: 4px; padding-left: 20px; list-style: disc; color: var(--text-2); font-size: 15px; line-height: 23px; }
+
+  /* Reviewers only (PC_FIXTURES): the answers the sample marker knows. */
+  .pa-ai__prep { color: var(--text-2); font-size: 14px; line-height: 22px; }
+  .pa-ai__prep summary { width: fit-content; color: var(--accent-text); font-weight: 600; cursor: pointer; }
+  .pa-ai__prep > p { margin-top: var(--space-head-lede); }
+  .pa-ai__prep ul { display: grid; gap: 10px; margin-top: 10px; }
+  .pa-ai__prep li { display: grid; gap: 6px; justify-items: start; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); }
+  .pa-ai__prep-h { color: var(--text); font-weight: 600; }
+  .pa-ai__prep-a { overflow-wrap: anywhere; }
+  .pa-ai__prep-a .pa-ai__k { font-size: 13px; }
+
   /* A figure to draw on: the 1B.3 sheet, scaled to the column. */
   .pa-draw { display: grid; gap: 8px; }
   .pa-draw .mq-sheet { border: 1px solid var(--line-2); border-radius: var(--radius-md); background: var(--card); }

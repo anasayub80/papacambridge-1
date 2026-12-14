@@ -335,7 +335,9 @@ describe("answer workspace", () => {
     tag.style.display = "none";
     expect(title).toHaveAccessibleName("Mathematics sample paper");
     tag.style.display = "";
-    expect(screen.getByText(/there is no automatic or AI marking/)).toBeInTheDocument();
+    // Self-marking is the student's own; AI marking is a separate, labelled estimate (ai-marking.test.tsx).
+    expect(screen.getByText(/Your marks are your own\./)).toBeInTheDocument();
+    expect(screen.getByText(/AI Mark Answer gives an AI estimate against the same mark scheme/)).toBeInTheDocument();
     expect(window.localStorage.getItem(PAPER_ATTEMPTS_KEY)).toBeNull();
 
     const box = screen.getByRole("textbox", { name: "Your answer to question 1(a)" });

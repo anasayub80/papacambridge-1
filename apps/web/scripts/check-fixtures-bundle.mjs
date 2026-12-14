@@ -41,6 +41,10 @@ const MUST_NOT_SHIP = [
   "fixture-2026-12-12",
   // Synthetic predicted-paper variants and add-on prices for the plans page (data/plan-fixtures.ts).
   "Synthetic test fixture: predicted-paper variants and add-on prices are made up.",
+  // AI marking in Answer Online: sample results written in advance and the reviewer-only tools (lib/papers/ai-marking-fixtures.ts).
+  "Synthetic AI marking fixture: results written in advance for prepared answers, not produced by AI.",
+  "Prepared answers (prototype)",
+  "Slow marking (processing state)",
 ];
 
 /** Reported only: fixture data that still ships as labelled sample content. */
