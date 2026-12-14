@@ -4,7 +4,6 @@ import { HELP_CATEGORIES } from "@/data/help";
 import { routes } from "@/lib/routes";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Contact support",
@@ -12,8 +11,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** Contact support (Phase 1A.7D): the form prototype beside quick links into the help centre. */
-export default function ContactPage() {
+/**
+ * Contact support (Phase 1A.7D): the form prototype beside quick links into the help centre. The page
+ * reads `?topic=` itself and renders the form on the server, so the form is in the HTML: a static page
+ * with a client-only form painted an empty placeholder and then moved the side panel down (QA-11).
+ */
+export default async function ContactPage({ searchParams }: PageProps<"/contact">) {
+  const { topic } = await searchParams;
   return (
     <PageContainer>
       <PageIntro
@@ -27,9 +31,7 @@ export default function ContactPage() {
       />
       <div className="hgrid">
         <div className="hgrid__main">
-          <Suspense fallback={<div className="ctf" aria-hidden="true" />}>
-            <ContactForm />
-          </Suspense>
+          <ContactForm initialTopic={typeof topic === "string" ? topic : null} />
         </div>
         <aside className="hgrid__side" aria-label="Before you write">
           <div className="side-card">

@@ -1,4 +1,5 @@
 import "@fontsource-variable/plus-jakarta-sans";
+import latinFont from "@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2";
 import { BRAND_MANIFEST, getThemeBootScript } from "@papacambridge/theme";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
@@ -34,6 +35,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // page opens at the top instead of visibly sliding up from the previous scroll position.
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        {/* The Latin subset of Plus Jakarta Sans, used on every page, requested with the HTML rather
+            than after the stylesheet, so it is usually ready for the first paint (QA-11). Same file and
+            URL as the stylesheet's @font-face; other subsets still load only when a page needs them.
+            A <link> here, not ReactDOM.preload: Next sent that only in the client payload. */}
+        <link rel="preload" href={latinFont} as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* The theme, applied before the first paint. */}
         <script
           dangerouslySetInnerHTML={{

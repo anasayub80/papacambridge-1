@@ -1,9 +1,9 @@
 import AboutPage from "@/app/(info)/about/page";
+import ContactPage from "@/app/(info)/contact/page";
 import HelpPage from "@/app/(info)/help/page";
 import LegalPage, { generateStaticParams } from "@/app/(info)/legal/[doc]/page";
 import { AppProviders } from "@/components/providers";
 import { notFoundCopy } from "@/components/states/not-found-copy";
-import { ContactForm } from "@/components/support/contact-form";
 import { SaveButton } from "@/components/wishlist/save-button";
 import { groupByBoard, WishlistContents } from "@/components/wishlist/wishlist-page";
 import { BOARD_STORAGE_KEY } from "@/data/boards";
@@ -154,10 +154,11 @@ describe("help centre", () => {
 });
 
 describe("contact support", () => {
+  const contactProps = (topic: string): PageProps<"/contact"> => ({ params: Promise.resolve({}), searchParams: Promise.resolve({ topic }) });
+
   it("validates locally, takes the topic from the URL and says nothing was sent", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    nav.search = new URLSearchParams({ topic: "orders" });
-    const { container } = renderUi(<ContactForm />);
+    const { container } = renderUi(await ContactPage(contactProps("orders")));
     expect(selectedOption(screen.getByLabelText("What is it about?"))).toBe("Orders and fulfilment");
     expect(container.querySelector('input[type="file"]')).toBeNull();
 
@@ -172,6 +173,18 @@ describe("contact support", () => {
       vi.advanceTimersByTime(1000);
     });
     expect(screen.getByRole("heading", { level: 2, name: "Demo: your message was not sent" })).toBeInTheDocument();
+  });
+
+  it("renders the form with the page, not as a client-only placeholder (QA-11)", async () => {
+    // A static page whose form read the URL itself painted an empty placeholder first; the form
+    // then pushed the side panel down. The page now reads ?topic= and the form takes it as a prop.
+    const form = readFileSync(resolve(SRC, "components/support/contact-form.tsx"), "utf8");
+    const page = readFileSync(resolve(SRC, "app/(info)/contact/page.tsx"), "utf8");
+    expect(form).not.toMatch(/useSearchParams/);
+    expect(page).not.toMatch(/<Suspense/);
+    renderUi(await ContactPage(contactProps("not-a-topic")));
+    expect(screen.getByLabelText("Your question")).toBeInTheDocument();
+    expect(selectedOption(screen.getByLabelText("What is it about?"))).toBe("Choose a topic");
   });
 
   it("about says nothing it can't back up", () => {

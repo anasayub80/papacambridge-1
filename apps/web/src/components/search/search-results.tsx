@@ -50,9 +50,18 @@ function ResultRow({ item }: { item: SearchableItem }) {
 export function SearchResults() {
   const params = useSearchParams();
   useBoardParam(params.get("board"));
-  const { selectedBoard, boardKnown } = useBoard();
-  if (!selectedBoard) return boardKnown ? <BoardPrompt title="Choose your exam board to search" lede="Search covers one exam board at a time." /> : null;
-  return <BoardResults key={selectedBoard.slug} board={selectedBoard} />;
+  const { selectedBoard } = useBoard();
+  // `board-view` keeps one screen of height while the board is read (the prompt shows a quiet
+  // placeholder then), so the footer never moves when the results arrive (QA-11).
+  return (
+    <div className="board-view">
+      {selectedBoard ? (
+        <BoardResults key={selectedBoard.slug} board={selectedBoard} />
+      ) : (
+        <BoardPrompt title="Choose your exam board to search" lede="Search covers one exam board at a time." />
+      )}
+    </div>
+  );
 }
 
 function BoardResults({ board }: { board: ExamBoardCandidate }) {

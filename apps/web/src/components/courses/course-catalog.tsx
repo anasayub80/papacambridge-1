@@ -63,10 +63,19 @@ type PreviewState = "ready" | "loading" | "error";
 export function CourseCatalog() {
   const params = useSearchParams();
   useBoardParam(params.get("board"));
-  const { selectedBoard, boardKnown } = useBoard();
-  if (!selectedBoard) return boardKnown ? <BoardPrompt lede="Courses are listed for one exam board at a time." /> : null;
-  // Re-mounted per board: a level, subject or code chosen for one board never carries over.
-  return <BoardCourseCatalog key={selectedBoard.slug} board={selectedBoard} />;
+  const { selectedBoard } = useBoard();
+  // `board-view` keeps one screen of height while the board is read (the prompt shows a quiet
+  // placeholder then), so the note and footer below never move when the courses arrive (QA-11).
+  return (
+    <div className="board-view">
+      {selectedBoard ? (
+        // Re-mounted per board: a level, subject or code chosen for one board never carries over.
+        <BoardCourseCatalog key={selectedBoard.slug} board={selectedBoard} />
+      ) : (
+        <BoardPrompt lede="Courses are listed for one exam board at a time." />
+      )}
+    </div>
+  );
 }
 
 /** The chosen board's courses only (owner brief, 14 Dec 2026): no board filter, no other board's course. */

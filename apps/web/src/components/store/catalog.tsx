@@ -46,10 +46,12 @@ type TypeChoice = ProductType | "all";
 export function StoreCatalog() {
   const params = useSearchParams();
   useBoardParam(params.get("board"));
-  const { selectedBoard, boardKnown } = useBoard();
+  const { selectedBoard } = useBoard();
   if (!selectedBoard) {
+    // `board-view` keeps one screen of height while the board is read, so the footer is not in the
+    // first view and does not move when the catalog or the prompt arrives (QA-11).
     return (
-      <div className="store">
+      <div className="store board-view">
         <header className="store__head">
           <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Products" }]} />
           <div className="store__intro">
@@ -57,7 +59,7 @@ export function StoreCatalog() {
             <p className="store__lede">{DEFAULT_LEDE}</p>
           </div>
         </header>
-        {boardKnown ? <BoardPrompt lede="The shop lists one exam board’s products at a time." /> : null}
+        <BoardPrompt lede="The shop lists one exam board’s products at a time." />
       </div>
     );
   }
@@ -97,7 +99,7 @@ function BoardCatalog({ board }: { board: ExamBoardCandidate }) {
   const sorts = catalogSorts(products);
 
   return (
-    <div className="store">
+    <div className="store board-view">
       <header className="store__head">
         <Breadcrumbs
           items={

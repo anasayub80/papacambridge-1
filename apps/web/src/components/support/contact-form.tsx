@@ -7,7 +7,6 @@ import { useDemoAccount } from "@/lib/demo-state";
 import { routes } from "@/lib/routes";
 import { CircleCheck } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 export const CONTACT_TOPICS: readonly { value: string; label: string }[] = [
@@ -27,12 +26,12 @@ const isTopic = (value: string | null): value is string => CONTACT_TOPICS.some((
 /**
  * Contact support form prototype (Phase 1A.7D): topic, example email and message, validated
  * locally. Nothing is transmitted: "Send" shows a labelled demo result. No attachments and no
- * order numbers are asked for, and no support channel or response time is promised.
+ * order numbers are asked for, and no support channel or response time is promised. The page passes
+ * the topic from the URL (`?topic=`), so the form renders on the server with it already chosen.
  */
-export function ContactForm() {
-  const topicParam = useSearchParams().get("topic");
+export function ContactForm({ initialTopic = null }: { readonly initialTopic?: string | null }) {
   const account = useDemoAccount();
-  const [topic, setTopic] = useState(isTopic(topicParam) ? topicParam : "");
+  const [topic, setTopic] = useState(isTopic(initialTopic) ? initialTopic : "");
   const [email, setEmail] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
