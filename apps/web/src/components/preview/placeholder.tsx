@@ -16,7 +16,8 @@ function formatSlugPath(segments: string[]): string {
     .join(" / ");
 }
 
-function getPlannedPhase(segments: string[]): string {
+/** What a visitor is told about this link, or null when only the reviewer note applies. */
+function getPlannedPhase(segments: string[]): string | null {
   const first = segments[0] ?? "";
   if (first === "courses" || segments.includes("courses")) {
     return "Courses are built (Phase 1A.5), but this old course link matches no sample course. Browse all courses instead.";
@@ -24,7 +25,23 @@ function getPlannedPhase(segments: string[]): string {
   if (first === "boards" && segments.length === 5) {
     return "This subject has no sample data for this section yet, so there is nothing to list. Subjects with sample data link straight to their pages. Which subjects launch with what is an owner decision.";
   }
-  return "Not scheduled yet (owner to decide)";
+  return null;
+}
+
+/**
+ * Delivery planning and the route path are notes for reviewers (QA-06, 14 Dec 2026): they show only
+ * in the fixture environment, never to visitors.
+ */
+function ReviewerNote({ segments }: { segments: string[] }) {
+  return (
+    <>
+      <p className="pv-page__note-h">Scheduled delivery slice</p>
+      <p>Not scheduled yet (owner to decide).</p>
+      <p className="pv-page__route">
+        Route path: <code>/preview/{segments.join("/")}</code>
+      </p>
+    </>
+  );
 }
 
 /** /preview/boards/<board>/<qualification>/<subject>/… links back to the real subject page. */
@@ -77,16 +94,21 @@ export function PrototypePlaceholder() {
             )}
           </p>
 
-          <div className="note pv-page__note">
-            <Compass width={20} height={20} strokeWidth={1.9} aria-hidden="true" />
-            <div>
-              <p className="pv-page__note-h">Scheduled delivery slice</p>
-              <p>{plannedPhase}</p>
-              <p className="pv-page__route">
-                Route path: <code>/preview/{segments.join("/")}</code>
-              </p>
+          {plannedPhase ? (
+            <div className="note pv-page__note">
+              <Compass width={20} height={20} strokeWidth={1.9} aria-hidden="true" />
+              <div>
+                <p>{plannedPhase}</p>
+              </div>
             </div>
-          </div>
+          ) : process.env.PC_FIXTURES === "1" ? (
+            <div className="note pv-page__note">
+              <Compass width={20} height={20} strokeWidth={1.9} aria-hidden="true" />
+              <div>
+                <ReviewerNote segments={segments} />
+              </div>
+            </div>
+          ) : null}
 
           <div className="ph__ctas">
             {segments[0] === "courses" ? (
@@ -128,16 +150,14 @@ function NotBuiltPlaceholder({ page, segments, links }: { page: NotBuiltPage; se
           <h1 id="preview-heading">{page.title}</h1>
           <p className="ph__lede">{page.body}</p>
 
-          <div className="note pv-page__note">
-            <Compass width={20} height={20} strokeWidth={1.9} aria-hidden="true" />
-            <div>
-              <p className="pv-page__note-h">Scheduled delivery slice</p>
-              <p>Not scheduled yet (owner to decide).</p>
-              <p className="pv-page__route">
-                Route path: <code>/preview/{segments.join("/")}</code>
-              </p>
+          {process.env.PC_FIXTURES === "1" ? (
+            <div className="note pv-page__note">
+              <Compass width={20} height={20} strokeWidth={1.9} aria-hidden="true" />
+              <div>
+                <ReviewerNote segments={segments} />
+              </div>
             </div>
-          </div>
+          ) : null}
 
           <div className="ph__ctas">
             {links.map((link, index) => (

@@ -344,7 +344,7 @@ export function SignUpFlow() {
             id="su-name"
             label="Name"
             optional
-            autoComplete="off"
+            autoComplete="name"
             enterKeyHint="next"
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -357,7 +357,7 @@ export function SignUpFlow() {
             label="Email"
             type="email"
             inputMode="email"
-            autoComplete="off"
+            autoComplete="email"
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}

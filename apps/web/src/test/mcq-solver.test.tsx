@@ -1,4 +1,5 @@
 import { calcPress, CALC_START, type CalcState } from "@/components/mcq/solver/calculator";
+import { InlineRun, inlineText } from "@/components/mcq/solver/content";
 import { McqWorkspace, type SolverContext } from "@/components/mcq/solver/workspace";
 import { AppProviders } from "@/components/providers";
 import { getSubject } from "@/data/curriculum";
@@ -8,6 +9,8 @@ import { loadPaperContent, topicQuestionIds } from "@/data/mcq/loaders";
 import type { McqKey, McqQuestion } from "@/data/mcq/model";
 import { isSupportedPaper } from "@/data/mcq/registry";
 import { mcqTopicNames } from "@/data/mcq/topics";
+import { quantity } from "@/data/mcq/content/kit";
+import { frac, m } from "@/data/learning/build";
 import { PREVIEW_STORAGE } from "@/data/legal";
 import { checkAnswer, pause, resume, revealAnswer, selectAnswer, submitAttempt, canAnswer, tryAgain } from "@/lib/mcq/actions";
 import { createAttempt, elapsedMs, GUEST, isExpired, remainingMs, type McqAttempt, type NewAttempt } from "@/lib/mcq/attempt";
@@ -383,6 +386,10 @@ describe("MCQ workspace", () => {
     renderWorkspace(newAttempt("practice", ids));
     const first = await screen.findByRole("article", { name: /Question 1/ });
     await waitFor(() => expect(keySpy.calls).toBeGreaterThan(0));
+    // The mode tag is read as its own word after the paper, and the page starts there (QA-20, QA-21).
+    const title = screen.getByRole("heading", { level: 1, name: /\S, ?Practice$/ });
+    expect(title).toHaveTextContent(/\S, Practice$/);
+    expect(title).toHaveFocus();
     expect(within(first).getByRole("button", { name: /Flash Reveal/ })).toBeInTheDocument();
     // The study assistant (1B.7): a hint before the answer shows, an explanation after; never opens by itself.
     expect(within(first).getByRole("button", { name: "Get a hint" })).toBeInTheDocument();
@@ -486,6 +493,25 @@ describe("MCQ workspace", () => {
 });
 
 /* ---------- Source hygiene ---------- */
+
+describe("maths read aloud", () => {
+  it("names options with powers in words, never a caret (QA-19)", () => {
+    expect(inlineText([quantity(2.5, "m/s^2")])).toBe("2.5 m/s squared");
+    expect(inlineText([quantity(4, "cm^3")])).toBe("4 cm cubed");
+    expect(inlineText([quantity(3, "s^-1")])).toBe("3 s to the power of −1");
+  });
+
+  it("reads a mixed number as a whole number and a fraction (QA-18)", () => {
+    const point = ["A1 for ", m("1", frac(["3"], ["20"])), " as a mixed number"];
+    expect(inlineText(point)).toBe("A1 for 1 and 3 over 20 as a mixed number");
+    const { container } = render(<InlineRun content={point} />);
+    // The label's text, as a screen reader gets it; the visible fraction is unchanged.
+    expect(container.textContent).toBe("A1 for 1 and 3 over 20 as a mixed number");
+    expect(container.querySelector(".mqm-frac__n")).toHaveTextContent(/^3$/);
+    // An ordinary fraction gets no "and".
+    expect(inlineText([m(frac(["3"], ["4"]), " + ", frac(["2"], ["5"]))])).toBe("3 over 4 + 2 over 5");
+  });
+});
 
 describe("MCQ source hygiene", () => {
   it("loads answer keys lazily from one module only", () => {

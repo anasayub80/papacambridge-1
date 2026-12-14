@@ -267,6 +267,22 @@ describe("product page", () => {
     expect(screen.getByRole("link", { name: "Not included: compare the Student Plans" })).toBeInTheDocument();
   });
 
+  it("says option B isn't available yet when the pack has no confirmed options, with no dead link (QA-09)", async () => {
+    vi.stubEnv("PC_FIXTURES", "0");
+    try {
+      renderWithProviders(await page("caie-igcse-mathematics-0580-predicted-papers"));
+      expect(document.querySelector(".sbuy__amount")).toHaveTextContent("Not available to buy yet");
+      const route = screen.getByRole("region", { name: "Two ways to get Mathematics 0580 Predicted Papers" });
+      expect(within(route).getByText(/Not available yet: its options and price haven’t been confirmed/)).toBeInTheDocument();
+      expect(within(route).queryByRole("link", { name: "Choose options" })).toBeNull();
+      expect(within(route).queryByText(/Choose this product’s options above/)).toBeNull();
+      expect(document.getElementById("options")).toBeNull();
+      expect(within(route).getByRole("link", { name: "See Student Plans" })).toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("adds only the exact variation once every option is chosen, and keeps each variation its own line", async () => {
     renderWithProviders(await page(MATHS));
     fireEvent.click(screen.getByRole("button", { name: "Add to cart" }));

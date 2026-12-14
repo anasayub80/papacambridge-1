@@ -6,7 +6,7 @@ import { NavPopover, cn, useRadioGroup } from "@papacambridge/ui";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { routes } from "@/lib/routes";
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { BoardCheck } from "./board-check";
 
 export interface BoardSelectorProps {
@@ -28,6 +28,7 @@ export function BoardSelector({
 }: BoardSelectorProps) {
   const { selectedBoard, boardKnown } = useBoard();
   const [open, setOpen] = useState(false);
+  const titleId = useId();
   const picker = useBoardPicker((slug) => {
     onBoardSelected?.(slug);
     setOpen(false);
@@ -52,6 +53,7 @@ export function BoardSelector({
       onOpenChange={handleOpenChange}
       align={align}
       className="bpanel"
+      labelledBy={titleId}
       trigger={
         <button
           type="button"
@@ -81,7 +83,7 @@ export function BoardSelector({
       }
     >
       <p className="bpanel__label">
-        <span>{selectedBoard ? "Your exam board" : "Choose your exam board"}</span>
+        <span id={titleId}>{selectedBoard ? "Your exam board" : "Choose your exam board"}</span>
         <span className="tag">Sample data</span>
       </p>
       <div role="radiogroup" aria-label="Candidate exam boards" className="bpanel__list">

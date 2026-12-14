@@ -216,7 +216,12 @@ export function PaperAnswerWorkspace({
       ? "Saved on this device"
       : "Nothing saved yet: your answers save on this device as you type";
   const lastRef = attempt.last ? attempt.parts.find((part) => part.id === attempt.last) : null;
-  const showResume = hydrated && !resumeDismissed && attempt.status === "open" && stored && hasWork(attempt) && lastRef;
+  // "Welcome back" is for an attempt that already had saved answers when the page opened. The first
+  // answer of a fresh attempt saves it too, and must not bring the banner in while the student types
+  // (QA-08), so the attempt is noted once, on the first render that can read this device's storage.
+  const [resumable, setResumable] = useState<string | null | undefined>(undefined);
+  if (hydrated && resumable === undefined) setResumable(stored && hasWork(attempt) ? attempt.id : null);
+  const showResume = hydrated && !resumeDismissed && attempt.status === "open" && resumable === attempt.id && lastRef;
 
   /* ---------- Pieces ---------- */
 

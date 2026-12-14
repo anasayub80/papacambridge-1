@@ -108,7 +108,10 @@ export function WishlistContents() {
             <h2 className="wlist__h2" id={headingId}>
               {group.boardCode || group.board.toUpperCase()}
               {group.board === boardSlug ? (
-                <span className="tag tag--accent">Your board</span>
+                <>
+                  <span className="sr-only">, </span>
+                  <span className="tag tag--accent">Your board</span>
+                </>
               ) : null}
             </h2>
             <ul className="clines">

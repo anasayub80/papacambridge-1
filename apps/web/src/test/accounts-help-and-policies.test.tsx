@@ -6,6 +6,7 @@ import { notFoundCopy } from "@/components/states/not-found-copy";
 import { ContactForm } from "@/components/support/contact-form";
 import { SaveButton } from "@/components/wishlist/save-button";
 import { groupByBoard, WishlistContents } from "@/components/wishlist/wishlist-page";
+import { BOARD_STORAGE_KEY } from "@/data/boards";
 import { HELP_CATEGORIES } from "@/data/help";
 import { LEGAL_DOCS, PREVIEW_STORAGE } from "@/data/legal";
 import { nextLabel, safeNextPath } from "@/lib/next-path";
@@ -95,6 +96,15 @@ describe("wishlist", () => {
       ["caie", 2],
       ["ib", 1],
     ]);
+  });
+
+  it("reads the current board's heading with its tag as separate words (QA-20)", async () => {
+    window.localStorage.setItem(BOARD_STORAGE_KEY, "caie");
+    window.sessionStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify([SAVED_COURSE, SAVED_IB]));
+    renderUi(<WishlistContents />);
+    // jsdom trims the hidden separator's space from accessible names; browsers keep it.
+    expect(await screen.findByRole("heading", { level: 2, name: /^CAIE, ?Your board$/ })).toHaveTextContent(/^CAIE, Your board$/);
+    expect(screen.getByRole("heading", { level: 2, name: "IB" })).toBeInTheDocument();
   });
 
   it("lists, adds a course to the cart, and removes with focus kept in the list", async () => {

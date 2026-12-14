@@ -39,6 +39,7 @@ import {
   spokenDuration,
   type McqAttempt,
 } from "@/lib/mcq/attempt";
+import { useArrivalFocus } from "@/lib/arrival-focus";
 import { mcqAttemptStore, saveStatusText, useAttempt, useMcqOwner, useMcqStore } from "@/lib/mcq/attempt-store";
 import { setMcqPrefs, useMcqPrefs, ZOOM_STEPS, PANEL_MAX, PANEL_MIN, type McqPanel } from "@/lib/mcq/prefs";
 import { claimGuestSaved, toggleSavedQuestion, useSavedQuestions } from "@/lib/mcq/saved";
@@ -240,6 +241,7 @@ function Solver({ ctx, attempt, initialQuestion, from, owner }: { ctx: SolverCon
   const mainRef = useRef<HTMLDivElement>(null);
   const deckRef = useRef<SwipeDeckHandle>(null);
   const titleId = useId();
+  useArrivalFocus(titleId);
 
   const review = attempt.status === "submitted";
   const practice = attempt.mode === "practice";
@@ -1249,8 +1251,9 @@ function Solver({ ctx, attempt, initialQuestion, from, owner }: { ctx: SolverCon
           </button>
         ) : null}
         <div className="ws-head__title mqw-title">
-          <h1 id={titleId}>
+          <h1 id={titleId} tabIndex={-1}>
             {identifier}
+            <span className="sr-only">, </span>
             <span className="ws-head__tag">{review ? "Review" : modeLabel(attempt.mode)}</span>
           </h1>
           <p>{subtitle} · Synthetic sample</p>

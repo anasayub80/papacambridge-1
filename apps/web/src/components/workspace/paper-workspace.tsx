@@ -673,6 +673,7 @@ function Workspace({
           <p>
             <span className="ws-head__dlong">{detail.join(" · ")}</span>
             <span className="ws-head__dshort">{shortDetail}</span>
+            <span className="sr-only">, </span>
             <span className="ws-head__tag">Synthetic sample</span>
           </p>
         </div>

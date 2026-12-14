@@ -12,6 +12,10 @@ export interface NavPopoverProps {
   align?: "start" | "center" | "end";
   sideOffset?: number;
   className?: string;
+  /** The id of the visible text that names the popup (a dialog needs a name). */
+  labelledBy?: string;
+  /** A name for the popup when no visible text names it. */
+  label?: string;
   children: ReactNode;
 }
 
@@ -26,6 +30,8 @@ export function NavPopover({
   align = "start",
   sideOffset = 8,
   className,
+  labelledBy,
+  label,
   children,
 }: NavPopoverProps) {
   const container = useOverlayContainer();
@@ -40,6 +46,8 @@ export function NavPopover({
           className="z-[120]"
         >
           <BasePopover.Popup
+            aria-labelledby={labelledBy}
+            aria-label={labelledBy ? undefined : label}
             className={cn(
               "max-h-[min(84vh,640px)] max-w-[calc(100vw-24px)] overflow-y-auto",
               "rounded-[20px] border border-line-2 bg-card text-text shadow-[var(--float-shadow)] outline-none",

@@ -13,10 +13,11 @@ const ULTRA = STUDENT_PLAN_TIERS.find((tier) => tier.predicted === "includes-one
  * options, the plan (A) and buying it on its own (B), and never forces the plan. Only Predicted
  * Papers have a confirmed place in the plans (Ultra includes one variant; Go, Plus and Pro offer
  * them as an add-on), so only predicted-paper products show this. Nothing shows once the student
- * owns the product.
+ * owns the product. A pack whose purchase options aren't confirmed yet has no options to point to,
+ * so option B says it can't be bought on its own yet (QA-09).
  */
 export function PlanRoute({ board, qualification, title }: { board: BoardSlug; qualification: string; title: string }) {
-  const { ownership } = usePurchase();
+  const { ownership, config } = usePurchase();
   if (ownership === "product" || ownership === "variation") return null;
   // A plan level that is exactly this product's qualification; CAIE AS & A Level asks on the plans page.
   const levels = planLevels(board).filter((level) => level.qualification === qualification);
@@ -40,10 +41,16 @@ export function PlanRoute({ board, qualification, title }: { board: BoardSlug; q
         </div>
         <div className="proute__opt">
           <p className="proute__k">Option B · buy it on its own</p>
-          <p>Choose this product&rsquo;s options above and buy it without a plan.</p>
-          <a className="btn btn--sm btn--neutral" href={`#${OPTIONS_ID}`}>
-            Choose options
-          </a>
+          {config ? (
+            <>
+              <p>Choose this product&rsquo;s options above and buy it without a plan.</p>
+              <a className="btn btn--sm btn--neutral" href={`#${OPTIONS_ID}`}>
+                Choose options
+              </a>
+            </>
+          ) : (
+            <p>Not available yet: its options and price haven&rsquo;t been confirmed, so it can&rsquo;t be bought on its own.</p>
+          )}
         </div>
       </div>
     </section>

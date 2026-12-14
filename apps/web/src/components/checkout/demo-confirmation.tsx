@@ -5,12 +5,15 @@ import { OrderTotals } from "@/components/cart/order-totals";
 import { formatDay } from "@/lib/calendar-date";
 import { proLineState } from "@/lib/cart-lines";
 import { itemKind } from "@/lib/cart-model";
+import { useArrivalFocus } from "@/lib/arrival-focus";
 import { useDemoOrder } from "@/lib/demo-state";
 import { routes } from "@/lib/routes";
 import { useHydrated } from "@/lib/tab-store";
 import { EmptyState } from "@papacambridge/ui";
 import { ArrowRight, CircleCheck, Library, MonitorPlay, Receipt } from "lucide-react";
 import Link from "next/link";
+
+const TITLE_ID = "cko-title";
 
 /**
  * The demo order confirmation (Phase 1A.7B). Clearly a demonstration: no payment was taken, no
@@ -21,13 +24,16 @@ import Link from "next/link";
 export function DemoConfirmation() {
   const order = useDemoOrder();
   const hydrated = useHydrated();
+  useArrivalFocus(TITLE_ID, hydrated);
 
   if (!hydrated) return <div className="cko cko--pending" aria-hidden="true" />;
 
   if (!order) {
     return (
       <div className="cko-empty">
-        <h1 className="cko__h1">Demo confirmation</h1>
+        <h1 className="cko__h1" id={TITLE_ID} tabIndex={-1}>
+          Demo confirmation
+        </h1>
         <EmptyState
           icon={<Receipt className="h-6 w-6" strokeWidth={1.75} />}
           title="No demo order to show"
@@ -60,7 +66,9 @@ export function DemoConfirmation() {
           <span className="tag tag--amber">Demo order · not a real purchase</span>
         </p>
         <CircleCheck className="ocf__icon" width={44} height={44} strokeWidth={1.6} aria-hidden="true" />
-        <h1 className="cko__h1">Demo order complete</h1>
+        <h1 className="cko__h1" id={TITLE_ID} tabIndex={-1}>
+          Demo order complete
+        </h1>
         <p className="cko__lede">
           This shows what a confirmation could look like. <b>No payment was taken</b>, no order was created, no email was
           sent and no access was granted.

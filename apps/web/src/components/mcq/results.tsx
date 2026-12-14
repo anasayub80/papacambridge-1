@@ -2,6 +2,7 @@
 
 import type { BoardSlug } from "@/data/boards";
 import { modeLabel, sourceLabel, spokenDuration, formatClock, type McqAttempt, type Outcome } from "@/lib/mcq/attempt";
+import { useArrivalFocus } from "@/lib/arrival-focus";
 import { mcqAttemptStore, startAttempt, useAttempt, useMcqOwner } from "@/lib/mcq/attempt-store";
 import { accuracy, averagePerAnswer, MIN_TOPIC_SAMPLE } from "@/lib/mcq/marking";
 import { claimGuestSaved } from "@/lib/mcq/saved";
@@ -49,8 +50,10 @@ function OutcomeIcon({ outcome }: { outcome: Outcome }) {
 const submittedText = (time: number) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(time);
 
 /** Results for one submitted attempt (Phase 1B.3). Read-only: results never change after marking. */
-export function McqResults({ ctx, attemptId }: { ctx: ResultsContext; attemptId: string | null }) {
+export function McqResults({ ctx, attemptId, titleId }: { ctx: ResultsContext; attemptId: string | null; titleId?: string }) {
   const hydrated = useHydrated();
+  // A submitted exam opens this page with focus on <body>: start from the page's heading (QA-21).
+  useArrivalFocus(titleId ?? "", Boolean(titleId));
   const attempt = useAttempt(attemptId);
   const { owner, signedIn } = useMcqOwner();
   const subjectHref = routes.mcqSubject(ctx.board, ctx.qualification, ctx.subject);

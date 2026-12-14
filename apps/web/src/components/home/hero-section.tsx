@@ -11,7 +11,6 @@ import { searchExamples } from "../search/search-shared";
 import { BoardDiscoverySection } from "./board-discovery";
 import { PREVIEW_INFO, ProductPreview, type PreviewName } from "./product-preview";
 
-
 const SUGGESTIONS_ID = "hero-search-suggestions";
 const SEARCH_ALL_OPTION_ID = "hero-opt-search-all";
 

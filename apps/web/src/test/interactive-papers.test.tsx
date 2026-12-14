@@ -364,4 +364,20 @@ describe("answer workspace", () => {
     expect(await screen.findByRole("button", { name: "Resume at Question 5(a)" })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Your answer to question 5(a)" })).toHaveValue("12");
   });
+
+  it("doesn't greet a fresh attempt as a return once its first answer saves it (QA-08)", async () => {
+    window.localStorage.clear();
+    render(
+      <AppProviders>
+        <PaperAnswerWorkspace paper={PAPER} ctx={CTX} attemptParam={null} partParam={null} />
+      </AppProviders>,
+    );
+    const box = await screen.findByRole("textbox", { name: "Your answer to question 1(a)" });
+    fireEvent.change(box, { target: { value: "1" } });
+    fireEvent.blur(box);
+    await waitFor(() => expect(window.localStorage.getItem(PAPER_ATTEMPTS_KEY)).toContain('"text":"1"'));
+    expect(screen.getByText("Saved on this device.")).toBeInTheDocument();
+    expect(screen.queryByText(/Welcome back/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Resume at/ })).toBeNull();
+  });
 });

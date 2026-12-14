@@ -840,6 +840,7 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .pg__head .crumbs { margin-bottom: 28px; }
 .pg__eyebrow { margin-bottom: -2px; }
 .pg__head h1 { margin-top: 0; font-size: 48px; line-height: 56px; font-weight: 600; letter-spacing: -.8px; }
+.pg__head h1:focus { outline: none; }
 .pg__eyebrow + h1 { margin-top: 8px; }
 .pg__switch { margin-top: 24px; }
 .pg__switch ul { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -853,6 +854,8 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .pg__state-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin-top: 20px; text-align: center; }
 .pv-page { padding: 72px 0 104px; }
 .pv-page__tags { justify-content: center; margin: 0 0 4px; }
+/* A long plan line wraps on phones instead of widening the page (QA-05). */
+.pv-page__tags .tag { white-space: normal; max-width: 100%; }
 .pv-page__note { margin: 32px auto 0; max-width: 640px; text-align: left; }
 .pv-page__note p { font-size: 15px; line-height: 22px; color: var(--text-2); }
 .pv-page__note-h { font-weight: 600; color: var(--text) !important; }

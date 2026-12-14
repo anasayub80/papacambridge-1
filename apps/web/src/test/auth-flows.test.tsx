@@ -301,6 +301,9 @@ describe("sign up", () => {
     expect(container.querySelectorAll("input")).toHaveLength(2);
     const labels = Array.from(container.querySelectorAll("label"), (label) => label.textContent).join(" ");
     expect(labels).not.toMatch(/birth|\bage\b|school|phone|gender|address/i);
+    // The browser may fill in the student's own name and email (WCAG 1.3.5, QA-22).
+    expect(container.querySelector("#su-name")).toHaveAttribute("autocomplete", "name");
+    expect(container.querySelector("#su-email")).toHaveAttribute("autocomplete", "email");
 
     type("Email", "alex@example.com");
     press("Continue");
@@ -346,6 +349,7 @@ describe("password recovery", () => {
     at("/forgot-password");
     renderUi(<ForgotPasswordFlow />);
     expect(screen.getByRole("link", { name: "Sign in with a code we email you" })).toHaveAttribute("href", "/sign-in?method=code");
+    expect(screen.getByLabelText("Email")).toHaveAttribute("autocomplete", "email");
     type("Email", "nobody@example.com");
     press("Send reset link");
     await finishPending();

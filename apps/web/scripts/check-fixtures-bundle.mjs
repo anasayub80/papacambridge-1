@@ -34,6 +34,8 @@ const MUST_NOT_SHIP = [
   "Pro access states (prototype)",
   "Prototype: a demo account with sample data",
   "shows a wrong password and",
+  // Delivery planning notes on the "not available yet" pages (QA-06, 14 Dec 2026).
+  "Scheduled delivery slice",
   // Synthetic product configurations (data/product-configuration-fixtures.ts): options and XTS prices.
   "Synthetic test fixture: options, prices and wording are made up.",
   "fixture-2026-12-12",

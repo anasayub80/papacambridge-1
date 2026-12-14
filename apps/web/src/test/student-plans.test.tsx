@@ -20,6 +20,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 beforeEach(() => {
+  vi.unstubAllEnvs();
   nav.slug = [];
   nav.search = new URLSearchParams();
 });
@@ -52,6 +53,33 @@ describe("not available yet pages (header items with no page yet)", () => {
     expect(screen.queryByText(/Included in/)).toBeNull();
     // No board chosen yet: the closest page is the board list, never a silent default board.
     expect(screen.getByRole("link", { name: "Find past papers" })).toHaveAttribute("href", "/boards");
+  });
+
+  it("keep delivery planning and the route path for reviewers only (QA-06)", () => {
+    for (const slug of [["grade-thresholds"], ["some", "old", "link"]]) {
+      nav.slug = slug;
+      vi.stubEnv("PC_FIXTURES", "0");
+      const ordinary = renderWithProviders(<PrototypePlaceholder />);
+      expect(document.body.textContent).not.toMatch(/Scheduled delivery slice|Route path|owner to decide/);
+      ordinary.unmount();
+      vi.unstubAllEnvs();
+
+      const reviewer = renderWithProviders(<PrototypePlaceholder />);
+      expect(screen.getByText("Scheduled delivery slice")).toBeInTheDocument();
+      expect(screen.getByText(`/preview/${slug.join("/")}`)).toBeInTheDocument();
+      reviewer.unmount();
+    }
+    // Explanations meant for visitors stay in every build.
+    nav.slug = ["courses", "old-course"];
+    vi.stubEnv("PC_FIXTURES", "0");
+    renderWithProviders(<PrototypePlaceholder />);
+    expect(screen.getByText(/this old course link matches no sample course/)).toBeInTheDocument();
+    vi.unstubAllEnvs();
+  });
+
+  it("let the long plan tag wrap instead of widening a phone screen (QA-05)", () => {
+    const css = readFileSync(resolve(import.meta.dirname, "../app/site.css"), "utf8");
+    expect(css).toMatch(/\.pv-page__tags \.tag \{[^}]*white-space: normal;[^}]*max-width: 100%;/);
   });
 
   it("are never redirected away and cover exactly the five unbuilt items", () => {

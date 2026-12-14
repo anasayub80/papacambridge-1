@@ -323,7 +323,9 @@ describe("demo confirmation", () => {
       JSON.stringify({ ref, items: [COURSE], total: sampleSubtotal([COURSE]), date: "2026-12-08" }),
     );
     renderUi(<DemoConfirmation />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Demo order complete" })).toBeInTheDocument();
+    const heading = await screen.findByRole("heading", { level: 1, name: "Demo order complete" });
+    // Placing the order leaves focus on <body>: the page starts from its heading (QA-21).
+    await waitFor(() => expect(heading).toHaveFocus());
     expect(screen.getByText("Demo order · not a real purchase")).toBeInTheDocument();
     expect(screen.getByText(ref)).toBeInTheDocument();
     // 1B.10: the learner area exists, but a demo order is never added to My Library or the order history.

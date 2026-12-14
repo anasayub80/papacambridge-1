@@ -126,7 +126,7 @@ export function ForgotPasswordFlow() {
             label="Email"
             type="email"
             inputMode="email"
-            autoComplete="off"
+            autoComplete="email"
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}

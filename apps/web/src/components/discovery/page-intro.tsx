@@ -44,19 +44,24 @@ export function PageIntro({
   eyebrow,
   title,
   description,
+  titleId,
   children,
 }: {
   crumbs: readonly Crumb[];
   eyebrow?: string;
   title: string;
   description?: ReactNode;
+  /** An id for the heading, so the page can move focus to it on arrival (`useArrivalFocus`). */
+  titleId?: string;
   children?: ReactNode;
 }) {
   return (
     <div className="ph ph--plain pg__head">
       <Breadcrumbs items={crumbs} />
       {eyebrow ? <p className="eyebrow pg__eyebrow">{eyebrow}</p> : null}
-      <h1>{title}</h1>
+      <h1 id={titleId} tabIndex={titleId ? -1 : undefined}>
+        {title}
+      </h1>
       {description ? <p className="ph__lede">{description}</p> : null}
       {children}
     </div>

@@ -219,6 +219,8 @@ describe("board context from the URL", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Change exam board. Current board: CAIE" }));
     const group = await screen.findByRole("radiogroup", { name: "Candidate exam boards" });
+    // The popover is a dialog, named by its visible heading (QA-17).
+    expect(screen.getByRole("dialog", { name: "Your exam board" })).toContainElement(group);
     const caie = within(group).getByRole("radio", { name: /CAIE/ });
     fireEvent.keyDown(caie, { key: "ArrowDown" });
 

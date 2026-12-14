@@ -9,11 +9,24 @@ import { Figure } from "./figures";
  * library.
  */
 
+/**
+ * Whether the node at `index` is the fraction of a mixed number ("1" then 3/20): it is read as
+ * "1 and 3 over 20", never "13 over 20" (QA-18).
+ */
+export function isMixedFraction(nodes: readonly MathNode[], index: number): boolean {
+  const node = nodes[index];
+  const before = nodes[index - 1];
+  return typeof node === "object" && "frac" in node && typeof before === "string" && /\d$/.test(before);
+}
+
 export function MathRun({ nodes }: { nodes: readonly MathNode[] }) {
   return (
     <>
       {nodes.map((node, index) => (
-        <MathPart key={index} node={node} />
+        <Fragment key={index}>
+          {isMixedFraction(nodes, index) && <span className="sr-only"> and </span>}
+          <MathPart node={node} />
+        </Fragment>
       ))}
     </>
   );
@@ -174,15 +187,21 @@ function BlockView({ block, figureWidth }: { block: Block; figureWidth?: number 
   }
 }
 
-/** Plain text of inline content, for labels ("Option B: 12 m/s"). */
+/** A power as it is read aloud: "squared", "cubed", "to the power of 4" (QA-19). */
+function spokenPower(power: string): string {
+  return power === "2" ? " squared" : power === "3" ? " cubed" : ` to the power of ${power}`;
+}
+
+/** Plain text of inline content, for labels ("Option B: 12 m/s"), worded as it is read aloud. */
 export function inlineText(content: readonly Inline[] | undefined): string {
   if (!content) return "";
   const math = (nodes: readonly MathNode[]): string =>
     nodes
-      .map((node) => {
+      .map((node, index) => {
         if (typeof node === "string") return node;
         if ("v" in node) return node.v;
-        if ("sup" in node) return `^${math(node.sup)}`;
+        if ("sup" in node) return spokenPower(math(node.sup));
+        if ("frac" in node && isMixedFraction(nodes, index)) return ` and ${math(node.frac[0])} over ${math(node.frac[1])}`;
         if ("sub" in node) return math(node.sub);
         if ("frac" in node) return `${math(node.frac[0])} over ${math(node.frac[1])}`;
         if ("sqrt" in node) return node.index ? `root ${math(node.index)} of ${math(node.sqrt)}` : `root ${math(node.sqrt)}`;

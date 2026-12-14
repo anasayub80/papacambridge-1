@@ -14,6 +14,7 @@ import { notFound } from "next/navigation";
 type Props = PageProps<"/mcq/[board]/[qualification]/[subject]/results">;
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+const TITLE_ID = "mcq-results-title";
 
 export const metadata: Metadata = {
   title: "Your results · multiple-choice practice",
@@ -55,8 +56,9 @@ export default async function McqResultsPage({ params, searchParams }: Props) {
         ]}
         eyebrow={`${getBoardBySlug(b).code} ${qualification.name} · ${subjectLabel}`}
         title="Your results"
+        titleId={TITLE_ID}
       />
-      <McqResults ctx={ctx} attemptId={attempt && /^[a-z0-9]{4,40}$/.test(attempt) ? attempt : null} />
+      <McqResults ctx={ctx} attemptId={attempt && /^[a-z0-9]{4,40}$/.test(attempt) ? attempt : null} titleId={TITLE_ID} />
       <PrototypeNote>
         Prototype: synthetic sample questions, marked in this browser. Results are kept in this tab only and are not a
         prediction of real exam performance.
