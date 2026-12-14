@@ -70,8 +70,8 @@ export default async function QualificationPage({
         title={`${qualification.name} subjects`}
         description={
           terms.codeTerm
-            ? `Find a subject by name or ${terms.codeTerm.toLowerCase()}, then choose past papers, notes and more.`
-            : "Find a subject by name, then choose past papers, notes and more."
+            ? `Find a subject by name or ${terms.codeTerm.toLowerCase()}, then choose past papers, syllabuses and more.`
+            : "Find a subject by name, then choose past papers, syllabuses and more."
         }
       >
         <QualificationSwitcher

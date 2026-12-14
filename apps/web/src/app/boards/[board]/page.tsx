@@ -126,8 +126,8 @@ export default async function BoardHubPage({ params }: PageProps<"/boards/[board
           Study library
         </h2>
         <p className="pg-sub">
-          {terms.syllabusTerm.endsWith("s") ? terms.syllabusTerm : `${terms.syllabusTerm}s`}, revision notes, topical
-          papers, exam timetables and products for {board.code}.
+          {terms.syllabusTerm.endsWith("s") ? terms.syllabusTerm : `${terms.syllabusTerm}s`}, topical papers, exam
+          timetables and products for {board.code}.
         </p>
         <p className="ph__meta">
           <Link href={routes.boardResources(board.slug)} className="link-arrow">

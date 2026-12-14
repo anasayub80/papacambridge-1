@@ -154,7 +154,8 @@ function TrackedPlayer({ video, owner, source, href, ...props }: VideoPlayerProp
 export interface SubjectAvailability {
   readonly pastPapers: boolean;
   readonly topical: boolean;
-  readonly notes: boolean;
+  /** Topic slugs with a written sample note (Phase 1B.4); there is no list of a subject's notes. */
+  readonly notedTopics: readonly string[];
   readonly syllabus: boolean;
 }
 
@@ -228,7 +229,7 @@ function lessonLinks(course: Course, lesson: Lesson, has: SubjectAvailability, v
       kicker: "Topical papers",
     });
   }
-  if (lesson.topicSlug && has.notes) {
+  if (lesson.topicSlug && has.notedTopics.includes(lesson.topicSlug)) {
     links.push({
       href: routes.note(board.slug, qualification.slug, subject.slug, lesson.topicSlug),
       label: "Revision notes for this topic",
@@ -1102,7 +1103,6 @@ function Resources({ course, links, has }: { course: Course; links: readonly Lin
   const forSubject: LinkItem[] = [
     ...(has.pastPapers ? [{ href: routes.pastPapers(b, q, s), label: `${subject.name} past papers`, kicker: "Past papers" }] : []),
     ...(has.topical ? [{ href: routes.topical(b, q, s), label: `${subject.name} topical papers`, kicker: "Topical papers" }] : []),
-    ...(has.notes ? [{ href: routes.notes(b, q, s), label: `${subject.name} revision notes`, kicker: "Revision notes" }] : []),
     ...(has.syllabus ? [{ href: routes.syllabus(b, q, s), label: `${subject.name} outline`, kicker: "Syllabus" }] : []),
   ];
   return (

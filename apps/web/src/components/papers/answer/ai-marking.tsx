@@ -2,14 +2,16 @@
 
 import { InlineRun } from "@/components/mcq/solver/content";
 import type { Inline, PartScheme } from "@/data/learning/model";
-import type { AiMarkingLock } from "@/lib/access/ai-marking-access";
-import { aiMarkingPlanPhrase } from "@/lib/access/ai-marking-access";
+import type { AiMarkingLock, AiMarkingProductRef, AiMarkingVia } from "@/lib/access/ai-marking-access";
 import {
   AI_ESTIMATE_LABEL,
   AI_MARKING_PREVIEWS,
   AI_POINT_TEXT,
+  AI_PURCHASE_SCENARIOS,
+  aiPurchaseScenarioStore,
   loadPreparedAnswers,
   pointCounts,
+  useAiPurchaseScenario,
   type AiMarkingPreview,
   type AiMarkingResult,
   type AiPointResult,
@@ -28,7 +30,8 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
  * an official or examiner's mark, and is held apart from the attempt: it never ticks a point, saves
  * a mark, changes the running total or reaches progress. Changing the answer clears it.
  *
- * Who may use it comes from `aiMarkingAccess` (one rule, display only). Closed states and "not
+ * Who may use it comes from `aiMarkingAccess` (one rule, display only): an eligible product the
+ * student bought that covers this paper (owner brief §4, 14 Dec 2026). Closed states and "not
  * available yet" open a short note under the action, never a pop-up, and self-marking stays.
  */
 
@@ -37,8 +40,16 @@ export type AiGate =
   | { readonly kind: "checking" }
   /** No marking service in this build (every ordinary build today). */
   | { readonly kind: "unavailable" }
-  | { readonly kind: "open"; readonly ending: boolean }
-  | { readonly kind: "locked"; readonly reason: AiMarkingLock };
+  /** What opens it: the purchases (or, once approved, the plan) that include this paper. */
+  | { readonly kind: "open"; readonly via: readonly AiMarkingVia[] }
+  /** Why not, and the purchase concerned (one that doesn't cover the paper, or that ended). */
+  | { readonly kind: "locked"; readonly reason: AiMarkingLock; readonly product: AiMarkingProductRef | null };
+
+/** "Mathematics 0580 Solved Past Papers" or, once approved, "the Pro plan". */
+export function viaText(via: readonly AiMarkingVia[]): string {
+  const names = via.map((entry) => (entry.kind === "product" ? entry.title : `the ${entry.name} plan`));
+  return names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
 
 /** One part's AI marking, kept by the workspace in memory only (never with the attempt). */
 export type AiEntry =
@@ -98,12 +109,19 @@ export function useAiPreview(): AiMarkingPreview {
 /** Items for the workspace's More options menu: how the next AI marking behaves (reviewers only). */
 export function AiPreviewMenuItems() {
   const value = useAiPreview();
+  const purchases = useAiPurchaseScenario();
   if (process.env.PC_FIXTURES !== "1") return null;
   return (
     <>
       <MenuSeparator />
       <MenuLabel>Preview states (dev only)</MenuLabel>
       <MenuRadioGroup label="Next AI marking" value={value} onValueChange={(next) => aiPreviewStore.set(next)} options={AI_MARKING_PREVIEWS} />
+      <MenuRadioGroup
+        label="Sample purchases (AI marking, this page)"
+        value={purchases}
+        onValueChange={(next) => aiPurchaseScenarioStore.write(next)}
+        options={AI_PURCHASE_SCENARIOS}
+      />
     </>
   );
 }
@@ -155,7 +173,7 @@ export function AiMarkButton({
       <span className="sr-only">
         {" "}
         for {name}
-        {gate.kind === "unavailable" ? ", not available yet" : gate.kind === "locked" ? ", needs a Student Plan" : busy ? ", marking" : ""}
+        {gate.kind === "unavailable" ? ", not available yet" : gate.kind === "locked" ? ", locked" : busy ? ", marking" : ""}
       </span>
     </button>
   );
@@ -254,6 +272,37 @@ function PreparedAnswers({ partId, editable, onUse, intro }: { partId: string; e
   );
 }
 
+/** A closed note's title and text: why AI marking is off for this paper, by the purchase's state. */
+export function lockText(gate: Extract<AiGate, { kind: "locked" }>, paperLabel: string): { title: string; body: string } {
+  const title = gate.product?.title ?? "the product";
+  const follows = "AI marking follows your access to the product that includes this paper. Your answers and your own marks stay as they are.";
+  switch (gate.reason) {
+    case "guest":
+      return {
+        title: "Sign in to use AI marking",
+        body: "AI marking comes with the products that include this paper: once a purchase is confirmed it’s on for the paper, with nothing else to buy or switch on. Checking and marking it yourself stays free.",
+      };
+    case "not-bought":
+      return {
+        title: "AI marking comes with products that include this paper",
+        body: `Buy a product that includes ${paperLabel} and AI marking turns on for it as soon as the purchase is confirmed: nothing else to buy or switch on. Checking and marking it yourself stays free.`,
+      };
+    case "not-covered":
+      return {
+        title: `Your ${title} doesn’t include this paper`,
+        body: `AI marking works on the papers your purchases include, and this one is ${paperLabel}. Checking and marking it yourself stays free.`,
+      };
+    case "expired":
+      return { title: `Your access to ${title} has ended, so AI marking is off for this paper`, body: follows };
+    case "refunded":
+      return { title: `Your ${title} purchase was refunded, so AI marking is off for this paper`, body: follows };
+    case "cancelled":
+      return { title: `Your ${title} purchase was cancelled, so AI marking is off for this paper`, body: follows };
+    case "revoked":
+      return { title: `Your access to ${title} was withdrawn, so AI marking is off for this paper`, body: follows };
+  }
+}
+
 /** "1a" → "1(a)", "7" → "7". */
 const partLabel = (id: string) => id.replace(/^(\d+)([a-z]+)$/, "$1($2)");
 
@@ -267,9 +316,9 @@ export function AiMarkingPanel({
   editable,
   checked,
   partId,
-  plans,
+  products,
   signInHref,
-  scopeLabel,
+  paperLabel,
   inked,
   onRetry,
   onSelfMark,
@@ -285,10 +334,11 @@ export function AiMarkingPanel({
   editable: boolean;
   checked: boolean;
   partId: string;
-  plans: { readonly label: string; readonly href: string };
+  /** The products whose purchase includes AI marking for this paper (links for a closed note). */
+  products: readonly { readonly label: string; readonly href: string }[];
   signInHref: string;
-  /** "CAIE IGCSE": the paper's board and level. */
-  scopeLabel: string;
+  /** "May/June 2025 · Paper 4 · Variant 2". */
+  paperLabel: string;
   /** The question's figure has a drawing (drawings are never marked). */
   inked: boolean;
   onRetry: () => void;
@@ -310,20 +360,10 @@ export function AiMarkingPanel({
     let acts: ReactNode = null;
     if (gate.kind === "unavailable") {
       title = "AI marking isn’t available yet";
-      body = `When it is, students with ${aiMarkingPlanPhrase()} will be able to have an answer marked against the mark scheme, with an estimated mark and feedback. For now, check it against the mark scheme and mark it yourself.`;
-    } else if (gate.kind === "locked") {
-      title =
-        gate.reason === "expired"
-          ? "Your Student Plan has ended, so AI marking is off"
-          : gate.reason === "other-board" || gate.reason === "other-level"
-            ? `Your Student Plan doesn’t cover ${scopeLabel}`
-            : `AI marking needs ${aiMarkingPlanPhrase()}`;
       body =
-        gate.reason === "expired"
-          ? "Choose a plan to use AI marking again. Your answers, your own marks and anything you bought on its own stay as they are."
-          : gate.reason === "other-board" || gate.reason === "other-level"
-            ? `AI marking works on papers of your plan’s own board and level. This paper is ${scopeLabel}.`
-            : "With a plan, AI Mark Answer checks your answer against the mark scheme and gives an estimated mark with feedback. Checking and marking it yourself stays free.";
+        "When it is, buying a product that includes this paper will turn it on for the paper, with an estimated mark and feedback against the mark scheme. For now, check your answer against the mark scheme and mark it yourself.";
+    } else if (gate.kind === "locked") {
+      ({ title, body } = lockText(gate, paperLabel));
       acts = (
         <>
           {gate.reason === "guest" ? (
@@ -331,14 +371,18 @@ export function AiMarkingPanel({
               Sign in
             </Link>
           ) : null}
-          <Link className={`btn btn--sm ${gate.reason === "guest" ? "btn--outline" : "btn--primary"}`} href={plans.href}>
-            {plans.label}
-          </Link>
+          {products.map((product, index) => (
+            <Link key={product.href} className={`btn btn--sm ${index === 0 && gate.reason !== "guest" ? "btn--primary" : "btn--outline"}`} href={product.href}>
+              {product.label}
+            </Link>
+          ))}
         </>
       );
     } else {
       title = "Write your answer first";
-      body = "AI marking marks what’s in this part’s answer boxes. Write your answer, then select AI Mark Answer.";
+      body = `AI marking marks what’s in this part’s answer boxes. Write your answer, then select AI Mark Answer.${
+        gate.kind === "open" && gate.via.length ? ` It’s included with ${viaText(gate.via)}.` : ""
+      }`;
     }
     return (
       <section id={id} className="pa-ai pa-ai--note" aria-label={`AI marking for ${name}`}>
@@ -366,9 +410,13 @@ export function AiMarkingPanel({
   }
 
   const sample = view.status === "done" && view.result.kind !== "no-scheme" && view.result.origin === "sample";
+  const included = gate.kind === "open" ? viaText(gate.via) : "";
   const head = (
     <div className="pa-ai__head">
-      <Heading className="pa-ai__title">AI marking</Heading>
+      <div>
+        <Heading className="pa-ai__title">AI marking</Heading>
+        {included ? <p className="pa-ai__via">Included with {included}</p> : null}
+      </div>
       {sample ? (
         <p className="pa-ai__label">
           <span className="tag tag--amber">Sample result</span>

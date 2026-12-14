@@ -216,14 +216,16 @@ describe("subject hub", () => {
     );
 
     expect(screen.getByRole("heading", { level: 1, name: "Mathematics" })).toBeInTheDocument();
+    // The three resource categories first (owner brief, 14 Dec 2026): Solved Past Papers is the subject's product.
     expect(categoryLabels()).toEqual([
-      "Yearly past papers",
+      "Past papers",
+      "Solved past papers",
       "Topical past papers",
-      "Revision notes",
       "Courses",
-      "Products",
+      "All products",
       "Syllabus",
     ]);
+    expect(screen.getByRole("link", { name: /^Solved past papers/ })).toHaveAttribute("href", "/products/caie-igcse-mathematics-0580-solved-papers");
     // Phase 1A.5: two sample courses, so the card opens the catalog filtered to this subject.
     expect(screen.getByRole("link", { name: /^Courses/ })).toHaveAttribute(
       "href",
@@ -232,9 +234,9 @@ describe("subject hub", () => {
     expect(screen.getByText("Syllabus code").nextElementSibling).toHaveTextContent("0580");
     expect(screen.getByText("Also listed as").nextElementSibling).toHaveTextContent("0980");
     expect(screen.getByText("Tiers").nextElementSibling).toHaveTextContent("Core & Extended");
-    // Phase 1A.3: yearly papers open the real sample listing. Phase 1A.4: topical papers, notes and
-    // the syllabus open their own pages.
-    expect(screen.getByRole("link", { name: /Yearly past papers/ })).toHaveAttribute(
+    // Phase 1A.3: yearly papers open the real sample listing. Phase 1A.4: topical papers and the
+    // syllabus open their own pages. No standalone Revision Notes (owner brief, 14 Dec 2026).
+    expect(screen.getByRole("link", { name: /^Past papers/ })).toHaveAttribute(
       "href",
       "/boards/caie/igcse/mathematics-0580/past-papers",
     );
@@ -242,10 +244,7 @@ describe("subject hub", () => {
       "href",
       "/boards/caie/igcse/mathematics-0580/topical-papers",
     );
-    expect(screen.getByRole("link", { name: /Revision notes/ })).toHaveAttribute(
-      "href",
-      "/boards/caie/igcse/mathematics-0580/revision-notes",
-    );
+    expect(screen.queryByRole("link", { name: /Revision notes/ })).toBeNull();
     expect(screen.getByRole("link", { name: /^Syllabus/ })).toHaveAttribute(
       "href",
       "/boards/caie/igcse/mathematics-0580/syllabus",
@@ -260,9 +259,8 @@ describe("subject hub", () => {
       }),
     );
     expect(categoryLabels()).toEqual([
-      "Yearly past papers",
+      "Past papers",
       "Topical past papers",
-      "Revision notes",
       "Course",
       "Specification",
     ]);
@@ -284,7 +282,7 @@ describe("subject hub", () => {
         searchParams: noSearch,
       }),
     );
-    expect(categoryLabels()).toEqual(["Revision notes", "Products", "Subject guide"]);
+    expect(categoryLabels()).toEqual(["All products", "Subject guide"]);
     expect(screen.queryByText(/code$/)).toBeNull();
     expect(screen.getByText("Levels").nextElementSibling).toHaveTextContent("SL & HL");
   });

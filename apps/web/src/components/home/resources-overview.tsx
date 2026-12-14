@@ -3,13 +3,12 @@
 import { useBoard } from "@/context/board-provider";
 import { EDUCATIONAL_RESOURCES } from "@/data/synthetic-catalog";
 import { routes } from "@/lib/routes";
-import { BookOpen, Calendar, FileCheck2, FileText } from "lucide-react";
+import { Calendar, FileCheck2, FileText } from "lucide-react";
 import Link from "next/link";
 
 const RESOURCE_ICONS = {
   "past-papers": FileText,
   syllabuses: FileCheck2,
-  notes: BookOpen,
   timetables: Calendar,
 } as const;
 
@@ -26,7 +25,6 @@ export function ResourcesOverviewSection() {
   const libraryHref = {
     "past-papers": slug ? routes.boardPastPapers(slug) : routes.boards(),
     syllabuses: slug ? routes.boardSyllabuses(slug) : routes.boards(),
-    notes: slug ? routes.boardNotes(slug) : routes.boards(),
     timetables: slug ? routes.timetables(slug) : routes.boards(),
   } as const;
 
@@ -45,8 +43,8 @@ export function ResourcesOverviewSection() {
             </p>
           </div>
           <div className="pillar reveal d1">
-            <h3>Syllabus and revision</h3>
-            <p>Syllabuses, revision notes and exam timetables for each subject, next to its papers.</p>
+            <h3>Syllabuses and timetables</h3>
+            <p>Syllabuses and exam timetables for each subject, next to its papers.</p>
           </div>
           <div className="pillar reveal d2">
             <h3>Products and courses</h3>

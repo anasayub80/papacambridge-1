@@ -2,30 +2,37 @@ import type { BoardSlug } from "@/data/boards";
 import type { BoardTerms, ResourceCategoryId, Subject } from "@/data/curriculum";
 import { hasPastPapers } from "@/data/past-papers";
 import { coursesForSubject } from "@/data/course-list";
+import { getProduct } from "@/data/products";
 import { hasTopicalPapers } from "@/data/topics";
 import { subjectCoursesHref } from "@/lib/course-links";
 import { routes } from "@/lib/routes";
 import {
-  BookOpenText,
   ChevronRight,
   FileText,
   GraduationCap,
   ListTree,
   Package,
+  PenLine,
   ScrollText,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 
 interface CategoryEntry {
-  id: ResourceCategoryId;
+  id: ResourceCategoryId | "solved-papers";
   label: string;
   description: string;
   href: string;
   Icon: LucideIcon;
 }
 
-/** Only the categories that apply to this subject, in a fixed order. */
+/**
+ * Only the categories that apply to this subject, in a fixed order: the three resource categories
+ * first (Past Papers, Solved Past Papers, Topical Past Papers; owner brief, 14 Dec 2026), then
+ * courses, all of the subject's products and the syllabus. There is no Revision Notes category (owner
+ * brief, 14 Dec 2026); notes are sold as Premium Notes & Books, under All products. Solved Past Papers are the subject's
+ * product page, where the catalogue has one.
+ */
 export function getSubjectCategories(
   board: BoardSlug,
   subject: Subject,
@@ -34,6 +41,7 @@ export function getSubjectCategories(
   const resourceHref = (id: ResourceCategoryId) =>
     routes.subjectResource(board, subject.qualificationSlug, subject.slug, id);
   const courses = coursesForSubject(subject);
+  const solved = getProduct(`${board}-${subject.qualificationSlug}-${subject.slug}-solved-papers`);
   const coursesHref = subjectCoursesHref(subject);
   const entries: CategoryEntry[] = [];
 
@@ -42,13 +50,22 @@ export function getSubjectCategories(
       case "yearly-papers":
         entries.push({
           id,
-          label: "Yearly past papers",
+          label: "Past papers",
           description: "Question papers and mark schemes, listed by year and exam series.",
           href: hasPastPapers(subject)
             ? routes.pastPapers(board, subject.qualificationSlug, subject.slug)
             : resourceHref(id),
           Icon: FileText,
         });
+        if (solved) {
+          entries.push({
+            id: "solved-papers",
+            label: "Solved past papers",
+            description: "Step-by-step solutions written to match mark-scheme method.",
+            href: routes.product(solved.slug),
+            Icon: PenLine,
+          });
+        }
         break;
       case "topical-papers":
         entries.push({
@@ -61,20 +78,11 @@ export function getSubjectCategories(
           Icon: ListTree,
         });
         break;
-      case "revision-notes":
-        entries.push({
-          id,
-          label: "Revision notes",
-          description: `Concise notes that follow the ${terms.syllabusTerm.toLowerCase()} topic by topic.`,
-          href: routes.notes(board, subject.qualificationSlug, subject.slug),
-          Icon: BookOpenText,
-        });
-        break;
       case "study-packs":
         entries.push({
           id,
-          label: "Products",
-          description: "Paper and note products for this subject, from the product catalogue.",
+          label: "All products",
+          description: "Every paper and note product for this subject, by category.",
           href: routes.products({ board, q: subject.code ?? subject.name }),
           Icon: Package,
         });
@@ -103,7 +111,7 @@ export function getSubjectCategories(
       href: coursesHref,
       Icon: GraduationCap,
     };
-    // Keep the fixed display order: courses follow revision notes.
+    // Keep the fixed display order: courses come before the products and the syllabus.
     const index = entries.findIndex((e) => e.id === "study-packs" || e.id === "syllabus");
     entries.splice(index === -1 ? entries.length : index, 0, entry);
   }

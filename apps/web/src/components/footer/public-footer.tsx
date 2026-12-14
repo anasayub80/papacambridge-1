@@ -33,7 +33,6 @@ export function PublicFooter() {
       items: [
         { label: selectedBoard ? `${selectedBoard.code} past papers` : "Past papers", href: pastPapersHref },
         { label: "Syllabuses", href: forBoard(routes.boardSyllabuses) },
-        { label: "Revision notes", href: forBoard(routes.boardNotes) },
         { label: "Exam timetables", href: forBoard(routes.timetables) },
         { label: "Search subjects", href: routes.search() },
       ],

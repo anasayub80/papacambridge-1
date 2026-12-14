@@ -1,9 +1,12 @@
+import { FreeUseNote } from "@/components/access/free-access";
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
+import { RelatedResources } from "@/components/discovery/related-resources";
+import { freeAccessOffer } from "@/data/free-access-offers";
 import { TopicList } from "@/components/library/topic-list";
 import { getPastPapers } from "@/data/past-papers";
 import { countQuestionsByTopic, getTopics, hasTopicalPapers } from "@/data/topics";
 import { routes } from "@/lib/routes";
-import { resolveSubject, subjectCrumbs, subjectEyebrow, subjectLabel } from "@/lib/subject-page";
+import { freeSubjectOf, resolveSubject, resourceDescription, subjectCrumbs, subjectEyebrow, subjectLabel } from "@/lib/subject-page";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -24,7 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) return {};
   return {
     title: `${subjectLabel(found.subject)} topical papers · ${found.board.code} ${found.qualification.name}`,
-    description: `Sample past-paper questions for ${found.board.code} ${found.qualification.name} ${subjectLabel(found.subject)}, grouped by topic.`,
+    description: resourceDescription("Past-paper questions grouped by topic", found, `${getTopics(found.subject).length} topics. Sample questions in this prototype.`),
+    alternates: { canonical: routes.topical(found.board.slug, found.qualification.slug, found.subject.slug) },
   };
 }
 
@@ -50,6 +54,7 @@ export default async function TopicalPapersPage({ params }: Props) {
         <h2 id="topics-heading" className="pg-h2">
           Topics <small>{topics.length}</small>
         </h2>
+        <FreeUseNote meter="topical-papers" subject={freeSubjectOf(found)} offer={freeAccessOffer(board.slug, qualification.slug, subject.slug, "topical-papers")} />
         <TopicList
           topics={topics}
           label={`${subject.name} topics`}
@@ -60,6 +65,8 @@ export default async function TopicalPapersPage({ params }: Props) {
           }}
         />
       </section>
+
+      <RelatedResources found={found} current="topical-papers" />
 
       <Link href={routes.subject(board.slug, qualification.slug, subject.slug)} className="pg__back">
         <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />

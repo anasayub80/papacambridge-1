@@ -233,7 +233,7 @@ describe("board context from the URL", () => {
     expect(nav.push).toHaveBeenCalledWith("/boards/edexcel");
   });
 
-  it("starts Yearly Past Papers at the board's levels, even after a level was browsed (owner, 12 Dec 2026)", () => {
+  it("starts Past Papers at the board's levels, even after a level was browsed (owner, 12 Dec 2026)", () => {
     window.localStorage.setItem(BOARD_STORAGE_KEY, "aqa");
     window.localStorage.setItem(RECENT_KEY, JSON.stringify({ aqa: "as-a-level", caie: "igcse" }));
     render(
@@ -243,7 +243,7 @@ describe("board context from the URL", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Past Papers" }));
     const panel = screen.getByRole("group", { name: "Past Papers" });
-    expect(within(panel).getByRole("link", { name: /^Yearly Past Papers/ })).toHaveAttribute("href", "/boards/aqa/past-papers");
+    expect(within(panel).getByRole("link", { name: /^Past Papers/ })).toHaveAttribute("href", "/boards/aqa/past-papers");
   });
 });
 

@@ -252,7 +252,6 @@ export function ResourcesHub() {
         {board ? (
           <Rows
             rows={[
-              { key: "notes", label: "Revision notes", href: resourceHref(board, "revision-notes"), icon: NotebookText },
               { key: "topical", label: "Topical past papers", href: resourceHref(board, "topical-papers"), icon: BookMarked },
               { key: "syllabuses", label: "Syllabuses", href: resourceHref(board, "syllabuses"), icon: ScrollText },
               { key: "timetables", label: "Exam timetables", href: routes.timetables(board), icon: CalendarClock },

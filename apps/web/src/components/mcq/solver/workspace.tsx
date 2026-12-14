@@ -118,7 +118,8 @@ export interface SolverContext {
   readonly calculator: boolean;
   readonly papers: readonly McqPaperMeta[];
   readonly topicNames: Readonly<Record<string, string>>;
-  readonly notes: boolean;
+  /** Topic ids with a written sample note (Phase 1B.4); no other topic has a note page. */
+  readonly noteTopics?: readonly string[];
   /** Topic ids with a sample flashcard deck (Phase 1B.4). */
   readonly cardTopics?: readonly string[];
   /** The subject's videos that explain multiple-choice questions (1B.6), mapped by question id. */
@@ -778,7 +779,7 @@ function Solver({ ctx, attempt, initialQuestion, from, owner }: { ctx: SolverCon
       const videoTo = mapped ? videoHref(mapped.video, mapped.chapterId) : null;
       return {
         topicName: ctx.topicNames[topicId] ?? null,
-        notesHref: ctx.notes && slug ? routes.note(ctx.board, ctx.qualification, ctx.subject, slug) : null,
+        notesHref: slug && ctx.noteTopics?.includes(topicId) ? routes.note(ctx.board, ctx.qualification, ctx.subject, slug) : null,
         practiseHref: routes.mcqPractice(ctx.board, ctx.qualification, ctx.subject, { set: "topic", topic: topicId }),
         flashcardsHref: slug && ctx.cardTopics?.includes(topicId) ? routes.learnFlashcards(ctx.board, ctx.qualification, ctx.subject, slug) : null,
         video:

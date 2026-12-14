@@ -3,7 +3,7 @@ import { LEGACY_COURSE_SLUGS } from "@/data/course-list";
 import { isCourseCategory } from "@/data/course-model";
 import { getSubject } from "@/data/curriculum";
 import { isProductType } from "@/data/products";
-import { hasRevisionNotes, hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
+import { hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
 import { subjectCoursesHref } from "./course-links";
 import { routes } from "./routes";
 
@@ -28,6 +28,9 @@ export function previewRedirect(segments: readonly string[]): string | null {
     if (second === "terms" || second === "privacy" || second === "cookies") return routes.legal(second);
     if (second === "refunds" || second === "refund") return routes.legal("refunds");
   }
+  // Header items without a page until the unified catalogue (owner brief, 14 Dec 2026): now its categories.
+  if (segments.length === 1 && (first === "yearly-solved-papers" || first === "topical-solved-papers")) return routes.products({ type: "solved-papers" });
+  if (segments.length === 1 && first === "mock-papers") return routes.products({ type: "practice-papers" });
   if (first === "products") {
     if (segments.length === 1) return routes.products();
     if (segments.length === 2 && isProductType(second)) return routes.products({ type: second });
@@ -48,9 +51,11 @@ export function previewRedirect(segments: readonly string[]): string | null {
     switch (third) {
       case "syllabuses":
         return routes.boardSyllabuses(second);
+      // No standalone Revision Notes section (owner brief, 14 Dec 2026): an old notes link opens the
+      // board's study library, where the section was listed, never Premium Notes & Books.
       case "notes":
       case "revision-notes":
-        return routes.boardNotes(second);
+        return routes.boardResources(second);
       case "timetables":
         return routes.timetables(second);
       case "resources":
@@ -67,7 +72,8 @@ export function previewRedirect(segments: readonly string[]): string | null {
     const subject = getSubject(second, third, fourth);
     if (!subject) return null;
     if (fifth === "topical-papers" && hasTopicalPapers(subject)) return routes.topical(second, third, fourth);
-    if (fifth === "revision-notes" && hasRevisionNotes(subject)) return routes.notes(second, third, fourth);
+    // An old subject notes link opens the subject's page, where its resources are listed.
+    if (fifth === "revision-notes") return routes.subject(second, third, fourth);
     if (fifth === "syllabus" && hasSyllabusPage(subject)) return routes.syllabus(second, third, fourth);
     if (fifth === "study-packs") return routes.products({ board: second, q: subject.code ?? subject.name });
     if (fifth === "courses") return subjectCoursesHref(subject) ?? routes.courses({ board: second });

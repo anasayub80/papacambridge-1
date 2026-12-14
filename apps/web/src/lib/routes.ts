@@ -6,7 +6,7 @@ import type { ResourceCategoryId } from "@/data/curriculum";
  * the level (`/boards/{board}/{resource}`), then the subject (`/boards/{board}/{qualification}/{resource}`),
  * then opens that subject's resource (owner, 12 Dec 2026). Pages: `components/discovery/resource-browse.tsx`.
  */
-export const BROWSE_RESOURCES = ["past-papers", "topical-papers", "revision-notes", "syllabuses"] as const;
+export const BROWSE_RESOURCES = ["past-papers", "topical-papers", "syllabuses"] as const;
 export type BrowseResource = (typeof BROWSE_RESOURCES)[number];
 export const isBrowseResource = (value: string | undefined): value is BrowseResource =>
   (BROWSE_RESOURCES as readonly (string | undefined)[]).includes(value);
@@ -65,17 +65,18 @@ export const routes = {
     topic: string,
     params: Record<string, string | null | undefined> = {},
   ) => withParams(`/boards/${board}/${qualification}/${subject}/topical-papers/${topic}`, params),
-  notes: (board: BoardSlug, qualification: string, subject: string) =>
-    `/boards/${board}/${qualification}/${subject}/revision-notes`,
+  /**
+   * A topic's written sample note (Phase 1B.4). There is no standalone Revision Notes section (owner
+   * brief, 14 Dec 2026): no list of notes by board, level or subject, and only written notes have a page.
+   */
   note: (board: BoardSlug, qualification: string, subject: string, topic: string) =>
     `/boards/${board}/${qualification}/${subject}/revision-notes/${topic}`,
   /** The subject's syllabus (or specification, subject guide…) outline. */
   syllabus: (board: BoardSlug, qualification: string, subject: string) =>
     `/boards/${board}/${qualification}/${subject}/syllabus`,
-  /** A board's study library: syllabuses, notes, timetables and packs in one place. */
+  /** A board's study library: syllabuses, timetables and products in one place. */
   boardResources: (board: BoardSlug) => `/boards/${board}/resources`,
   boardSyllabuses: (board: BoardSlug) => `/boards/${board}/syllabuses`,
-  boardNotes: (board: BoardSlug) => `/boards/${board}/revision-notes`,
   boardTopical: (board: BoardSlug) => `/boards/${board}/topical-papers`,
   /** A resource chosen first (`BROWSE_RESOURCES`): the board's levels, then one level's subjects. */
   boardResource: (board: BoardSlug, resource: BrowseResource) => `/boards/${board}/${resource}`,
@@ -126,7 +127,7 @@ export const routes = {
   coursePlayer: (slug: string, lesson?: string) => withParams(`/prototype/course-player/${slug}`, { lesson }),
   pro: () => "/pro",
   /** Pages the header lists that are not built yet: an honest placeholder (`/preview/…`). */
-  notBuilt: (page: "yearly-solved-papers" | "topical-solved-papers" | "mock-papers" | "grade-thresholds" | "exam-prep-guidance") =>
+  notBuilt: (page: "grade-thresholds" | "exam-prep-guidance") =>
     `/preview/${page}`,
   /** Pro access and expiry states (Phase 1A.6 prototype): samples only, no real access. */
   proAccess: () => "/prototype/pro-access",

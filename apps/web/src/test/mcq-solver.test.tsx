@@ -333,7 +333,8 @@ const CTX: SolverContext = {
   calculator: true,
   papers: PAPERS,
   topicNames: mcqTopicNames(PHYSICS),
-  notes: true,
+  // The written sample notes (Phase 1B.4): only these topics link to a note.
+  noteTopics: ["physics.motion", "physics.thermal-physics"],
 };
 
 function renderWorkspace(attempt: McqAttempt) {

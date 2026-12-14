@@ -9,10 +9,10 @@ import type { BoardSlug } from "./boards";
  * UI must work without one.
  */
 
+/** A subject's resource categories. There is no standalone Revision Notes category (owner brief, 14 Dec 2026); the notes product is Premium Notes & Books. */
 export type ResourceCategoryId =
   | "yearly-papers"
   | "topical-papers"
-  | "revision-notes"
   | "courses"
   | "study-packs"
   | "syllabus";
@@ -21,7 +21,6 @@ export type ResourceCategoryId =
 export const RESOURCE_CATEGORY_ORDER: readonly ResourceCategoryId[] = [
   "yearly-papers",
   "topical-papers",
-  "revision-notes",
   "courses",
   "study-packs",
   "syllabus",
@@ -165,16 +164,15 @@ interface RawQualification {
 const CAIE_RESOURCES: readonly ResourceCategoryId[] = [
   "yearly-papers",
   "topical-papers",
-  "revision-notes",
   "study-packs",
   "syllabus",
 ];
-const UK_RESOURCES: readonly ResourceCategoryId[] = ["yearly-papers", "revision-notes", "syllabus"];
+const UK_RESOURCES: readonly ResourceCategoryId[] = ["yearly-papers", "syllabus"];
 const UK_STEM_TOPICAL = {
   groups: ["mathematics", "sciences"] as const,
   add: ["topical-papers"] as const,
 };
-const BASIC_RESOURCES: readonly ResourceCategoryId[] = ["yearly-papers", "revision-notes", "syllabus"];
+const BASIC_RESOURCES: readonly ResourceCategoryId[] = ["yearly-papers", "syllabus"];
 
 const CE = { tiers: "Core & Extended" } as const;
 const FH = { tiers: "Foundation & Higher" } as const;
@@ -279,7 +277,7 @@ const RAW_CURRICULUM: Readonly<Record<BoardSlug, readonly RawQualification[]>> =
     {
       slug: "international-gcse",
       name: "International GCSE",
-      resources: ["yearly-papers", "topical-papers", "revision-notes", "syllabus"],
+      resources: ["yearly-papers", "topical-papers", "syllabus"],
       subjects: [
         ["Mathematics A", "4MA1", "mathematics", FH],
         ["Further Pure Mathematics", "4PM1", "mathematics"],
@@ -316,7 +314,7 @@ const RAW_CURRICULUM: Readonly<Record<BoardSlug, readonly RawQualification[]>> =
     {
       slug: "international-a-level",
       name: "International A Level",
-      resources: ["yearly-papers", "topical-papers", "revision-notes", "syllabus"],
+      resources: ["yearly-papers", "topical-papers", "syllabus"],
       subjects: [
         ["Mathematics", "YMA01", "mathematics"],
         ["Further Mathematics", "YFM01", "mathematics"],
@@ -415,7 +413,7 @@ const RAW_CURRICULUM: Readonly<Record<BoardSlug, readonly RawQualification[]>> =
     {
       slug: "dp",
       name: "Diploma Programme",
-      resources: ["revision-notes", "study-packs", "syllabus"],
+      resources: ["study-packs", "syllabus"],
       subjects: [
         ["Mathematics: Analysis and Approaches", null, "mathematics", SLHL],
         ["Mathematics: Applications and Interpretation", null, "mathematics", SLHL],
@@ -434,7 +432,7 @@ const RAW_CURRICULUM: Readonly<Record<BoardSlug, readonly RawQualification[]>> =
     {
       slug: "myp",
       name: "MYP",
-      resources: ["revision-notes", "syllabus"],
+      resources: ["syllabus"],
       subjects: [
         ["Mathematics", null, "mathematics"],
         ["Sciences", null, "sciences"],

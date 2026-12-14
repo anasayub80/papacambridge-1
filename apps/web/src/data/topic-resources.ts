@@ -131,7 +131,6 @@ export interface SubjectResources {
   readonly board: BoardSlug;
   readonly qualification: string;
   readonly subject: string;
-  readonly notes: boolean;
   readonly topicalPapers: boolean;
   /** Its sample papers include a multiple-choice paper (MCQ practice only makes sense then). */
   readonly mcq: boolean;
@@ -143,6 +142,11 @@ export interface SubjectResources {
  * interactive questions open, or null when the prototype has none for it.
  */
 export interface TopicHas {
+  /**
+   * The topic's written note page (Phase 1B.4). There is no standalone Revision Notes section (owner
+   * brief, 14 Dec 2026): only a written note has a page.
+   */
+  readonly note?: string | null;
   readonly flashcards: string | null;
   readonly questions: string | null;
   /** The topic's video in the workspace's Video view (Phase 1B.6). */
@@ -174,9 +178,9 @@ export function topicResources(
     let status: ResourceStatus;
     switch (def.kind) {
       case "notes":
-        status = have.notes
-          ? { state: "available", href: routes.note(board, qualification, subject, topic.slug) }
-          : { state: "none", reason: "No revision notes for this subject in the prototype." };
+        status = topicHas.note
+          ? { state: "available", href: topicHas.note }
+          : { state: "none", reason: "No written note for this topic in the prototype." };
         break;
       case "topical-papers":
         status = have.topicalPapers

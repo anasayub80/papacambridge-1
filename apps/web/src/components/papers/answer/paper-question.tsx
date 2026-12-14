@@ -51,10 +51,11 @@ export interface AiContext {
   readonly gate: AiGate;
   /** Part id → this attempt's AI marking. */
   readonly entries: Readonly<Record<string, AiEntry>>;
-  readonly plans: { readonly label: string; readonly href: string };
+  /** Products whose purchase includes AI marking for this paper, as links ("See Mathematics 0580 …"). */
+  readonly products: readonly { readonly label: string; readonly href: string }[];
   readonly signInHref: string;
-  /** "CAIE IGCSE". */
-  readonly scopeLabel: string;
+  /** "May/June 2025 · Paper 4 · Variant 2". */
+  readonly paperLabel: string;
 }
 
 export const partDomId = (partId: string) => `pa-part-${partId}`;
@@ -355,9 +356,9 @@ function PartView({
           editable={!locked}
           checked={checked}
           partId={part.id}
-          plans={ai.plans}
+          products={ai.products}
           signInHref={ai.signInHref}
-          scopeLabel={ai.scopeLabel}
+          paperLabel={ai.paperLabel}
           inked={attempt.inked.includes(question.id)}
           onRetry={() => actions.aiPress(part)}
           onSelfMark={selfMark}

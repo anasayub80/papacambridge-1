@@ -9,7 +9,9 @@ import { getBoardTerms } from "@/data/curriculum";
 import { getPastPapers, hasPastPapers } from "@/data/past-papers";
 import { PLANS_COMPARE_HREF } from "@/data/pricing";
 import { PlanRoute } from "@/components/store/plan-route";
-import { getProduct, getProducts, getProductType, toConfiguredProduct } from "@/data/products";
+import { getProduct, getProducts, getProductType, productAiMarking, toConfiguredProduct } from "@/data/products";
+import { sectionOf } from "@/data/resource-catalog";
+import { hasTopicalPapers } from "@/data/topics";
 import { priceSummary } from "@/lib/commerce/configuration";
 import { recommendationPool } from "@/lib/commerce/recommend";
 import { choiceGroups } from "@/lib/commerce/selection";
@@ -28,9 +30,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = getProduct(slug);
   if (!product) return {};
+  const type = getProductType(product.type);
+  // One stable URL per product (owner brief, 14 Dec 2026, §5): options, edits and links never make a second page.
   return {
     title: `${product.title} · ${product.boardCode} ${product.qualification.name}`,
-    description: `Sample product page for ${product.title} (${product.boardCode} ${product.qualification.name}).`,
+    description: `${type.description} ${sectionOf(product.type).title} for ${product.boardCode} ${product.qualification.name} ${product.subject.name}${product.subject.code ? ` ${product.subject.code}` : ""}. Sample product in this prototype.`,
+    alternates: { canonical: routes.product(product.slug) },
   };
 }
 
@@ -52,6 +57,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const product = toConfiguredProduct(found);
   const config = product.configuration;
   const type = getProductType(found.type);
+  // The catalogue category it is listed in (Compiled Yearly Papers are the Past Papers category).
+  const section = sectionOf(found.type);
   const terms = getBoardTerms(found.board);
   const { subject, qualification } = found;
   const pool = recommendationPool(found, getProducts()).map(toConfiguredProduct);
@@ -65,7 +72,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         items={[
           { label: "Home", href: "/" },
           { label: "Products", href: routes.products() },
-          { label: type.title, href: routes.products({ type: found.type }) },
+          { label: section.title, href: routes.products({ type: section.id }) },
           { label: product.title },
         ]}
       />
@@ -75,8 +82,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
           <BuyBox
             description={type.description}
             subjectHref={routes.subject(found.board, qualification.slug, subject.slug)}
-            categoryHref={routes.products({ type: found.type })}
+            categoryHref={routes.products({ type: section.id })}
             plansHref={PLANS_COMPARE_HREF}
+            aiMarking={productAiMarking(found)}
           />
         </div>
 
@@ -135,7 +143,15 @@ export default async function ProductPage({ params, searchParams }: Props) {
             {hasPastPapers(subject) ? (
               <p>
                 <Link className="link-arrow" href={routes.pastPapers(found.board, qualification.slug, subject.slug)}>
-                  Free past papers for {label}
+                  Read {label} past papers online
+                  <ChevronRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                </Link>
+              </p>
+            ) : null}
+            {found.type === "topical-papers" && hasTopicalPapers(subject) ? (
+              <p>
+                <Link className="link-arrow" href={routes.topical(found.board, qualification.slug, subject.slug)}>
+                  Practise {label} questions by topic online
                   <ChevronRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
                 </Link>
               </p>

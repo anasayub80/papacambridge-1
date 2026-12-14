@@ -1,5 +1,6 @@
-import RevisionNotePage from "@/app/boards/[board]/[qualification]/[subject]/revision-notes/[topic]/page";
-import RevisionNotesPage from "@/app/boards/[board]/[qualification]/[subject]/revision-notes/page";
+import RevisionNotePage, {
+  generateMetadata as revisionNoteMetadata,
+} from "@/app/boards/[board]/[qualification]/[subject]/revision-notes/[topic]/page";
 import SyllabusPage from "@/app/boards/[board]/[qualification]/[subject]/syllabus/page";
 import TopicPage from "@/app/boards/[board]/[qualification]/[subject]/topical-papers/[topic]/page";
 import TopicalPapersPage from "@/app/boards/[board]/[qualification]/[subject]/topical-papers/page";
@@ -8,7 +9,10 @@ import { TopicQuestions } from "@/components/library/topic-questions";
 import { AppProviders } from "@/components/providers";
 import { getAllSubjects, getBoardTerms, getSubject } from "@/data/curriculum";
 import { getPastPapers } from "@/data/past-papers";
+import { notedTopicSlugs } from "@/data/topic-notes";
 import { countQuestionsByTopic, getTopicalQuestions, getTopics, hasTopicalPapers } from "@/data/topics";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { rememberListing, rememberedListing } from "@/lib/paper-return";
 import { routes } from "@/lib/routes";
 import { chooseOption, selectedOption } from "@/test/select-helpers";
@@ -70,13 +74,13 @@ describe("sample topics and topical questions", () => {
 });
 
 describe("subject hub links", () => {
-  it("opens real pages for topical papers, notes and the syllabus; only courses stay placeholders", () => {
+  it("opens real pages for topical papers and the syllabus, with no standalone revision notes", () => {
     for (const subject of getAllSubjects()) {
       const entries = getSubjectCategories(subject.boardSlug, subject, getBoardTerms(subject.boardSlug));
+      // Owner brief, 14 Dec 2026: no Revision Notes category; notes are Premium Notes & Books.
+      expect(entries.map((entry) => entry.label)).not.toContain("Revision notes");
+      expect(entries.filter((entry) => entry.href.includes("revision-notes"))).toEqual([]);
       for (const entry of entries) {
-        if (entry.id === "revision-notes") {
-          expect(entry.href).toBe(routes.notes(subject.boardSlug, subject.qualificationSlug, subject.slug));
-        }
         if (entry.id === "syllabus") {
           expect(entry.href).toBe(routes.syllabus(subject.boardSlug, subject.qualificationSlug, subject.slug));
         }
@@ -112,7 +116,7 @@ describe("topical papers pages", () => {
     ).rejects.toThrow("NEXT_NOT_FOUND");
   });
 
-  it("renders a topic with breadcrumbs, notes link and previous/next topics", async () => {
+  it("renders a topic with breadcrumbs and previous/next topics, and links a note only where one is written", async () => {
     nav.search = new URLSearchParams();
     await renderPage(TopicPage({ params: Promise.resolve({ ...MATHS, topic: "algebra" }), searchParams: noSearch }));
     expect(screen.getByRole("heading", { level: 1, name: "Algebra" })).toBeInTheDocument();
@@ -121,13 +125,20 @@ describe("topical papers pages", () => {
       "href",
       "/boards/caie/igcse/mathematics-0580/topical-papers",
     );
-    expect(screen.getByRole("link", { name: "Revision notes for this topic" })).toHaveAttribute(
-      "href",
-      "/boards/caie/igcse/mathematics-0580/revision-notes/algebra",
-    );
+    // Mathematics has no written note for Algebra, so nothing links to a note page.
+    expect(screen.queryByRole("link", { name: "Revision notes for this topic" })).toBeNull();
     const pager = screen.getByRole("navigation", { name: "Other topics" });
     expect(within(pager).getByRole("link", { name: /Previous topic\s*Number/ })).toBeInTheDocument();
     expect(within(pager).getByRole("link", { name: /Next topic\s*Functions and graphs/ })).toBeInTheDocument();
+  });
+
+  it("links the topic's written note where there is one", async () => {
+    const physics = { board: "caie", qualification: "igcse", subject: "physics-0625" };
+    await renderPage(TopicPage({ params: Promise.resolve({ ...physics, topic: "thermal-physics" }), searchParams: noSearch }));
+    expect(screen.getByRole("link", { name: "Revision notes for this topic" })).toHaveAttribute(
+      "href",
+      "/boards/caie/igcse/physics-0625/revision-notes/thermal-physics",
+    );
   });
 });
 
@@ -191,30 +202,40 @@ describe("topic questions", () => {
   });
 });
 
-describe("revision notes and syllabus pages", () => {
-  it("lists notes by topic and says they are not written yet", async () => {
-    await renderPage(RevisionNotesPage({ params: Promise.resolve(MATHS), searchParams: noSearch }));
-    expect(screen.getByRole("heading", { level: 1, name: "Mathematics revision notes" })).toBeInTheDocument();
-    const list = screen.getByRole("list", { name: "Mathematics revision notes by topic" });
-    expect(within(list).getAllByRole("link")[0]).toHaveAttribute(
-      "href",
-      "/boards/caie/igcse/mathematics-0580/revision-notes/number",
-    );
-    expect(screen.getAllByText(/Not written yet/).length).toBe(10);
+describe("topic notes and syllabus pages", () => {
+  // Owner brief, 14 Dec 2026: no standalone Revision Notes section. No list of a subject's notes, and
+  // no page for a topic whose note isn't written; the written sample notes (Phase 1B.4) stay for now.
+  it("has no list of a subject's notes and no page for a topic without a written note", async () => {
+    const app = join(process.cwd(), "src/app/boards/[board]/[qualification]/[subject]/revision-notes");
+    expect(existsSync(join(app, "page.tsx"))).toBe(false);
+    expect(existsSync(join(app, "[topic]/page.tsx"))).toBe(true);
+    for (const topic of ["number", "algebra"]) {
+      await expect(
+        RevisionNotePage({ params: Promise.resolve({ ...MATHS, topic }), searchParams: noSearch }),
+      ).rejects.toThrow("NEXT_NOT_FOUND");
+    }
+    const physics = getSubject("caie", "igcse", "physics-0625")!;
+    expect(notedTopicSlugs(physics)).toEqual(["motion", "thermal-physics"]);
+    expect(notedTopicSlugs(getSubject("caie", "igcse", "mathematics-0580")!)).toEqual([]);
   });
 
-  it("lays out a note by section, with no invented note text", async () => {
-    await renderPage(
-      RevisionNotePage({ params: Promise.resolve({ ...MATHS, topic: "algebra" }), searchParams: noSearch }),
-    );
-    expect(screen.getByText("Sample layout")).toBeInTheDocument();
-    const toc = screen.getByRole("navigation", { name: "On this page" });
-    const anchors = within(toc).getAllByRole("link");
-    expect(anchors.map((a) => a.textContent)).toEqual(["Expressions and formulae", "Equations", "Inequalities", "Sequences"]);
-    expect(anchors[1]).toHaveAttribute("href", "#section-equations");
-    expect(document.getElementById("section-equations")).not.toBeNull();
-    expect(screen.getAllByText(/Not written yet/)).toHaveLength(4);
-    expect(screen.getByRole("link", { name: /Algebra questions/ })).toHaveAttribute("href", TOPIC_PATH);
+  it("renders a written note under its subject, with no list of notes to go back to", async () => {
+    const params = { board: "caie", qualification: "igcse", subject: "physics-0625", topic: "thermal-physics" };
+    await renderPage(RevisionNotePage({ params: Promise.resolve(params), searchParams: noSearch }));
+    expect(screen.getByRole("heading", { level: 1, name: "Thermal physics" })).toBeInTheDocument();
+    const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
+    expect(within(crumbs).queryByRole("link", { name: /Revision notes/i })).toBeNull();
+    expect(within(crumbs).getByRole("link", { name: /Physics/ })).toHaveAttribute("href", "/boards/caie/igcse/physics-0625");
+    expect(screen.getByRole("link", { name: "Physics 0625 resources" })).toHaveAttribute("href", "/boards/caie/igcse/physics-0625");
+    // Previous and next move between written notes only.
+    const pager = screen.getByRole("navigation", { name: "Other topics" });
+    expect(within(pager).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      "/boards/caie/igcse/physics-0625/revision-notes/motion",
+    ]);
+    for (const link of screen.getAllByRole("link")) expect(link.getAttribute("href") ?? "").not.toMatch(/\/revision-notes$/);
+    expect(await revisionNoteMetadata({ params: Promise.resolve(params), searchParams: noSearch })).toMatchObject({
+      alternates: { canonical: "/boards/caie/igcse/physics-0625/revision-notes/thermal-physics" },
+    });
   });
 
   it("uses the board's term and shows the components from the sample papers", async () => {

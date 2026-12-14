@@ -79,8 +79,8 @@ export function ProBand() {
             <p className="eyebrow">{STUDENT_PLANS}</p>
             <h2 id="pro-heading">One payment. No automatic renewal.</h2>
             <p>
-              Four {STUDENT_PLANS} for your exam board and level, each a one-time payment, not a subscription.
-              Choose your level first, then the plan:
+              Four {STUDENT_PLANS} for your exam board and level: Go is free with an account, and Plus, Pro and
+              Ultra are one-time payments, not subscriptions. Choose your level first, then the plan:
             </p>
             <ul className="checks">
               {STUDENT_PLAN_TIERS.map((tier) => (
@@ -89,14 +89,17 @@ export function ProBand() {
                   <span>
                     {tier.name}
                     {tier.price.amount !== null ? ` · ${priceLabel(tier.price)}` : ""}
-                    {tier.predicted === "includes-one" ? ": includes Predicted Papers in one variant" : ": Predicted Papers as an add-on"}
+                    {tier.predicted === "includes-one"
+                      ? ": includes Predicted Papers in one variant"
+                      : tier.predicted === "add-on"
+                        ? ": Predicted Papers as an add-on"
+                        : ": free with a PapaCambridge account"}
                   </span>
                 </li>
               ))}
             </ul>
             <p className="sample-note">
-              Past papers, the reader, topical past papers and the MCQ solver stay free. No plan can be bought in this
-              preview yet.
+              Past papers, the reader and the MCQ solver stay free. No plan can be bought in this preview yet.
             </p>
             <div className="ph__ctas">
               <Link className="btn btn--primary" href={PRICING_PATH}>

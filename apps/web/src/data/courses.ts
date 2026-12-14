@@ -10,7 +10,7 @@ import {
 } from "./course-model";
 import { getBoardTerms, type Subject } from "./curriculum";
 import { getPastPapers, paperHeading, seriesLabel, type PastPaper } from "./past-papers";
-import { getTopics, hasRevisionNotes, hasTopicalPapers } from "./topics";
+import { getTopics, hasTopicalPapers } from "./topics";
 
 export * from "./course-list";
 export * from "./course-model";
@@ -165,7 +165,10 @@ function solvingSections(raw: RawCourse, subject: Subject): SectionDraft[] {
 }
 
 function crashSections(raw: RawCourse, subject: Subject): SectionDraft[] {
-  const practiceTarget = hasTopicalPapers(subject) ? "topical questions" : hasRevisionNotes(subject) ? "notes" : null;
+  // Every topic ends with a quick check: its past-paper questions where the subject has topical
+  // papers, otherwise a check against the topic's revision notes (restored 14 Dec 2026: removing
+  // the standalone Revision Notes section never meant removing these lessons).
+  const topical = hasTopicalPapers(subject);
   const topics: SectionDraft[] = getTopics(subject)
     .slice(0, 6)
     .map((topic, i) => ({
@@ -187,19 +190,14 @@ function crashSections(raw: RawCourse, subject: Subject): SectionDraft[] {
           // The first topic's worked questions are the course's second free preview.
           ...(i === 0 ? { preview: "show-working" as const } : {}),
         },
-        ...(practiceTarget
-          ? [
-              {
-                title: `Quick check: ${topic.name.toLowerCase()}`,
-                type: "practice" as const,
-                summary:
-                  practiceTarget === "topical questions"
-                    ? `Past-paper questions on ${topic.name.toLowerCase()} to try on your own.`
-                    : `Check yourself against the revision notes for ${topic.name.toLowerCase()}.`,
-                topicSlug: topic.slug,
-              },
-            ]
-          : []),
+        {
+          title: `Quick check: ${topic.name.toLowerCase()}`,
+          type: "practice" as const,
+          summary: topical
+            ? `Past-paper questions on ${topic.name.toLowerCase()} to try on your own.`
+            : `Check yourself against the revision notes for ${topic.name.toLowerCase()}.`,
+          topicSlug: topic.slug,
+        },
       ],
     }));
   return [

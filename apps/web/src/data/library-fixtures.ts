@@ -1,3 +1,4 @@
+import type { PaperCoverage } from "@/lib/access/ai-marking-access";
 import { routes } from "@/lib/routes";
 import type { ProductType } from "./products";
 import type { CourseCategoryId } from "./course-model";
@@ -30,6 +31,11 @@ export interface OwnedProduct {
   readonly variations: readonly string[];
   /** The examination session or years it covers. */
   readonly session: string;
+  /**
+   * The same papers and years as data, for products that hold whole papers: what AI marking in
+   * Answer Online reads (lib/access/ai-marking-access.ts). Absent: it holds no whole papers.
+   */
+  readonly paperCoverage?: PaperCoverage;
   readonly status: OwnedStatus;
   /** Sample access terms: real terms are not decided. */
   readonly terms: string;
@@ -91,6 +97,7 @@ export const OWNED_PRODUCTS: readonly OwnedProduct[] = [
     category: "Solved Past Papers",
     variations: ["Paper 2", "Paper 4"],
     session: "2022–2026 papers",
+    paperCoverage: { papers: [2, 4], variants: "all", years: { from: 2022, to: 2026 } },
     status: "available",
     terms: TERMS_OPEN,
     download: true,
@@ -125,7 +132,9 @@ export const OWNED_PRODUCTS: readonly OwnedProduct[] = [
     terms: TERMS_OPEN,
     download: false,
     purchasedOn: "2026-09-12",
-    open: { label: "Open notes", href: routes.notes("ib", "dp", "biology") },
+    // There is no standalone Revision Notes section to open (owner brief, 14 Dec 2026), and the
+    // product's notes have no reader in the prototype: it opens the product, like the other packs.
+    open: { label: "View product", href: routes.product("ib-dp-biology-notes-and-books") },
   },
   {
     id: "owned-compiled-al",
@@ -136,6 +145,7 @@ export const OWNED_PRODUCTS: readonly OwnedProduct[] = [
     category: "Compiled Yearly Papers",
     variations: ["Paper 1", "Paper 2", "Paper 4"],
     session: "2022–2026 papers",
+    paperCoverage: { papers: [1, 2, 4], variants: "all", years: { from: 2022, to: 2026 } },
     status: "available",
     terms: TERMS_OPEN,
     download: true,

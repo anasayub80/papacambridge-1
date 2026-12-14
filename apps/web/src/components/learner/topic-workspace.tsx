@@ -226,6 +226,7 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
     video?.chapters.find((chapter) => chapter.id === chapterParam)?.id ??
     (sub ? (video?.chapters.find((chapter) => chapter.topic?.subtopicId === sub.id)?.id ?? null) : null);
   const topicHas = {
+    note: note ? routes.note(subject.board, subject.qualification.slug, subject.subject.slug, topic.slug) : null,
     flashcards: deck ? flashcardsHref(sub?.slug ?? null) : null,
     questions: learning.questions.length ? href(topic, { view: "questions", sub: sub?.slug }) : null,
     video: video ? videoView() : null,

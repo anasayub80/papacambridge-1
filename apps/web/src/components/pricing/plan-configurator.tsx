@@ -2,11 +2,17 @@
 
 import { BoardPrompt } from "@/components/board/board-prompt";
 import { BoardCheck } from "@/components/header/board-check";
-import { useBoard, useBoardParam } from "@/context/board-provider";
+import { useBoard, useBoardParam, useRecentQualification } from "@/context/board-provider";
 import type { ExamBoardCandidate } from "@/data/boards";
 import { PRICING_AVAILABILITY, PRICING_PAYMENT, priceLabel } from "@/data/pricing";
 import {
+  addonsFor,
+  addonUnlocks,
+  aiAddon,
+  creditPacks,
+  isPaidPlan,
   isStudentPlanId,
+  PLAN_ACCESS_UNTIL,
   planLevel,
   planLevels,
   planQuote,
@@ -17,24 +23,33 @@ import {
   STUDENT_PLAN_TIERS,
   studentPlan,
   type AddonSelection,
+  type AiAddon,
+  type CreditPack,
   type PlanLevel,
   type PlanQuote,
   type PredictedVariant,
   type StudentPlanTier,
 } from "@/data/student-plans";
+import { routes } from "@/lib/routes";
 import { useRadioGroup } from "@papacambridge/ui";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { BenefitIcon, PlanCard, PlanNotes } from "./plan-cards";
 
 /*
- * The plans page's choices (owner brief, 14 Dec 2026), in order: the board (the header's), the level,
- * the plan, its Predicted Papers variants, then the purchase summary. Every figure comes from
- * `data/student-plans.ts` and its one calculation (`planQuote`), shared by the cards and the summary.
- * The choices live in the URL (`?board=…&level=…&plan=…&variants=…`), so Back and a shared link keep
- * them; changing the board clears the level, plan and variants (`boardScopedSwitchHref`).
+ * The plans page's purchase journey (owner briefs, 14 Dec 2026): the board (the header's) and level
+ * (always one chosen, by default the last browsed or the board's first), then three steps, 1 Student Plan → 2 Add-ons → 3 Review & checkout. The add-ons (AI Pro pass, AI
+ * credits, Predicted Paper variants) are offered inside the journey for the chosen plan only, beside
+ * a live preview of the plan and its price; there is no separate add-ons tab or page. Every figure
+ * comes from `data/student-plans.ts` and its one calculation (`planQuote`), shared by the cards, the
+ * preview and the review. The choices live in the URL (`?level=&plan=&step=&variants=&pass=&credits=`),
+ * so Back, refresh and a shared link keep them; changing the board or level clears them.
+ * UI only: nothing can be bought, and checkout is not connected.
  */
 
-type Update = { level?: string | null; plan?: string | null; variants?: string | null };
+type Update = Partial<Record<"level" | "plan" | "step" | "variants" | "pass" | "credits", string | null>>;
 
 function useChoices() {
   const params = useSearchParams();
@@ -69,76 +84,197 @@ export function PlanConfigurator() {
   return <BoardPlans key={selectedBoard.slug} board={selectedBoard} />;
 }
 
-function Step({ n, title, children, id }: { n: number; title: string; children: ReactNode; id?: string }) {
-  const headingId = useId();
+/* ---------- Steps ---------- */
+
+type StepId = "plan" | "add-ons" | "review";
+const STEPS: readonly { id: StepId; label: string }[] = [
+  { id: "plan", label: "Student Plan" },
+  { id: "add-ons", label: "Add-ons" },
+  { id: "review", label: "Review & checkout" },
+];
+
+function Stepper({ current, canLeavePlan, onGo }: { current: StepId; canLeavePlan: boolean; onGo: (step: StepId) => void }) {
+  const at = STEPS.findIndex((step) => step.id === current);
   return (
-    <section className="pcfg__step" aria-labelledby={headingId} id={id}>
-      <h2 id={headingId} className="pcfg__h">
-        <span className="pcfg__n" aria-hidden="true">
-          {n}
-        </span>
-        {title}
-      </h2>
-      {children}
-    </section>
+    <nav className="spcw-steps" aria-label="Plan steps">
+      <ol>
+        {STEPS.map((step, index) => {
+          const state = index < at ? "done" : index === at ? "current" : "todo";
+          const reachable = index === 0 || canLeavePlan;
+          const body = (
+            <>
+              <span className="spcw-steps__n" aria-hidden="true">
+                {state === "done" ? <Check width={14} height={14} strokeWidth={2.6} /> : index + 1}
+              </span>
+              <span className="spcw-steps__label">{step.label}</span>
+              {state === "done" ? <span className="sr-only"> (done)</span> : null}
+            </>
+          );
+          return (
+            <li key={step.id} data-state={state}>
+              {state === "current" || !reachable ? (
+                <span className="spcw-steps__item" aria-current={state === "current" ? "step" : undefined}>
+                  {body}
+                </span>
+              ) : (
+                <button type="button" className="spcw-steps__item" onClick={() => onGo(step.id)}>
+                  {body}
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }
 
 function BoardPlans({ board }: { board: ExamBoardCandidate }) {
   const { params, update } = useChoices();
   const levels = planLevels(board.slug);
-  const level = planLevel(board.slug, params.get("level"));
+  // A level is always chosen, so the plans always show (owner, 14 Dec 2026): the URL's, else the level
+  // the student last browsed on this board, else the board's first level. Only a change is written to the URL.
+  const recent = useRecentQualification(board.slug);
+  const level =
+    planLevel(board.slug, params.get("level")) ??
+    levels.find((entry) => entry.id === recent) ??
+    levels.find((entry) => entry.qualification === recent) ??
+    levels[0] ??
+    null;
   const planParam = params.get("plan");
   const tier = level && isStudentPlanId(planParam) ? studentPlan(planParam) : null;
+  const stepParam = params.get("step");
+  const step: StepId = tier && (stepParam === "add-ons" || stepParam === "review") ? stepParam : "plan";
   const variants = level ? predictedVariants(board.slug, level.id) : [];
-  const selection = selectionFromParam(params.get("variants"));
+  const packs = creditPacks();
+  const selection: AddonSelection = {
+    ...selectionFromParam(params.get("variants")),
+    pass: params.get("pass") === "1",
+    credits: params.get("credits"),
+  };
+  const quote = tier ? planQuote(tier, selection, variants, packs) : null;
+
+  const top = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
+  const headingId = useId();
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    const box = top.current;
+    const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (box && box.getBoundingClientRect().top < 0) box.scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    document.getElementById(headingId)?.focus({ preventScroll: true });
+  }, [step, headingId]);
+
+  const go = (next: StepId, change: Update = {}) => {
+    moved.current = true;
+    update({ ...change, step: next === "plan" ? null : next });
+  };
+  const writeSelection = (next: AddonSelection) =>
+    update({ variants: selectionToParam(next), pass: next.pass ? "1" : null, credits: next.credits ?? null });
 
   return (
-    <div className="pcfg">
-      <p className="pcfg__board">
-        Plans for <b>{board.code}</b>. Change the exam board from the board button in the header.
-      </p>
-      <Step n={1} title="Choose your level">
-        <LevelPicker levels={levels} value={level?.id ?? null} onChange={(id) => update({ level: id, plan: null, variants: null })} />
-      </Step>
+    <div className="pcfg spcw" ref={top}>
+      <Stepper current={step} canLeavePlan={Boolean(tier)} onGo={(next) => go(next)} />
 
-      {level ? (
-        <Step n={2} title={`${level.name} plans`} id="plans-for-level">
-          <div className="prc-plans pcfg__plans" data-count={STUDENT_PLAN_TIERS.length}>
-            {STUDENT_PLAN_TIERS.map((entry) => (
-              <PlanCard
-                key={entry.id}
-                tier={entry}
-                level={level}
-                quote={planQuote(entry, entry.id === tier?.id ? selection : { included: null, added: [] }, variants)}
-                chosen={entry.id === tier?.id}
-                onChoose={() => update({ plan: entry.id, variants: entry.id === tier?.id ? params.get("variants") : null })}
-              />
-            ))}
+      <div className="spcw-panel" key={step}>
+        {step === "plan" ? (
+          <>
+            <div className="spc-top">
+              <h2 id={headingId} tabIndex={-1} className="spcw-h">
+                Choose your Student Plan
+              </h2>
+              <div className="spc-pick">
+                <p className="spc-pick__board">
+                  Plans for <b>{board.code}</b>
+                  <span className="spc-pick__hint">Change the exam board from the board button in the header.</span>
+                </p>
+                <LevelPicker
+                  levels={levels}
+                  value={level?.id ?? null}
+                  onChange={(id) => update({ level: id, plan: null, step: null, variants: null, pass: null, credits: null })}
+                />
+              </div>
+              <p className="spc-terms">
+                One payment per exam session. No automatic renewal. By buying a plan you agree to the{" "}
+                <Link href={routes.legal("terms")}>Terms of use</Link>. See how PapaCambridge <Link href={routes.legal("privacy")}>handles your data</Link>.
+              </p>
+            </div>
+            {level ? (
+              <section aria-label={`${level.name} plans`} className="spcw-plans">
+                <p className="spc-panel__title">{level.name} plans</p>
+                <div className="spc-grid" data-count={STUDENT_PLAN_TIERS.length}>
+                  {STUDENT_PLAN_TIERS.map((entry) => (
+                    <PlanCard
+                      key={entry.id}
+                      tier={entry}
+                      quote={planQuote(entry, entry.id === tier?.id ? selection : { included: null, added: [] }, variants, packs)}
+                      chosen={entry.id === tier?.id}
+                      onChoose={() => go("add-ons", { plan: entry.id })}
+                    />
+                  ))}
+                </div>
+                <p className="spc-foot">
+                  Student Plans are sold for one exam board and one level at a time ({board.code} {level.name} here), and cover that level until the end of
+                  its exam session. Prices are in US dollars. Past papers and MCQ practice stay free, with or without a plan. Products such as solved and
+                  predicted papers can also be <Link href={routes.products()}>bought one at a time</Link>.
+                </p>
+              </section>
+            ) : (
+              <p className="pcfg__wait">No Student Plans are listed for {board.code} yet.</p>
+            )}
+          </>
+        ) : null}
+
+        {step === "add-ons" && tier && level && quote ? (
+          <div className="spcw-cols">
+            <section className="spcw-main" aria-labelledby={headingId}>
+              <h2 id={headingId} tabIndex={-1} className="spcw-h">
+                Add-ons for {tier.name}
+              </h2>
+              <p className="spcw-lede">All optional. Choose any you want, or skip them and continue.</p>
+              <div className="spcw-addons">
+                {addonsFor(tier).map((addon) => (
+                  <AddonOption key={addon.id} addon={addon} tier={tier} quote={quote} variants={variants} packs={packs} onChange={writeSelection} />
+                ))}
+              </div>
+              {tier.predicted === "none" ? (
+                <p className="spcw-aside-note">
+                  Predicted Papers aren&rsquo;t part of {tier.name}. They can still be <Link href={routes.products()}>bought one at a time</Link>.
+                </p>
+              ) : null}
+              <div className="spcw-nav">
+                <button type="button" className="spcw-back" onClick={() => go("plan")}>
+                  <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                  Change plan
+                </button>
+                <button type="button" className="spc-btn spcw-next" onClick={() => go("review")}>
+                  Continue to review
+                  <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                </button>
+              </div>
+            </section>
+            <aside className="spcw-side" aria-label={`Your ${tier.name} plan`}>
+              <PlanPreview board={board} level={level} quote={quote} />
+            </aside>
+            <div className="spcw-bar" aria-hidden="true">
+              <span className="spcw-bar__total">
+                <span>Total</span>
+                <b className="pc-tabular">{quote.total ? priceLabel(quote.total) : "Not available"}</b>
+              </span>
+              <button type="button" className="spc-btn" tabIndex={-1} onClick={() => go("review")}>
+                Continue
+              </button>
+            </div>
           </div>
-          <p className="prc-plans__foot">
-            Every plan covers {level.name} only. {PRICING_PAYMENT}. What each plan includes, and when its access ends, will be listed here once confirmed.
-          </p>
-        </Step>
-      ) : (
-        <p className="pcfg__wait">Choose your level to see its plans. Plans for one level never cover another.</p>
-      )}
+        ) : null}
 
-      {level && tier ? (
-        <>
-          <Step n={3} title="Predicted Papers" id="predicted">
-            <AddonPicker
-              tier={tier}
-              variants={variants}
-              selection={planQuote(tier, selection, variants).selection}
-              onChange={(next) => update({ variants: selectionToParam(next) })}
-            />
-          </Step>
-          <Step n={4} title="Purchase summary" id="summary">
-            <Summary board={board} level={level} quote={planQuote(tier, selection, variants)} />
-          </Step>
-        </>
-      ) : null}
+        {step === "review" && tier && level && quote ? (
+          <Review board={board} level={level} quote={quote} headingId={headingId} onEdit={(next) => go(next)} />
+        ) : null}
+      </div>
+
+      <PlanNotes />
     </div>
   );
 }
@@ -157,62 +293,124 @@ function LevelPicker({ levels, value, onChange }: { levels: readonly PlanLevel[]
   );
 }
 
-function PlanCard({ tier, level, quote, chosen, onChoose }: { tier: StudentPlanTier; level: PlanLevel; quote: PlanQuote; chosen: boolean; onChoose: () => void }) {
-  const nameId = useId();
-  const priced = tier.price.amount !== null;
+/* ---------- Step 2: one add-on ---------- */
+
+function AddonOption({
+  addon,
+  tier,
+  quote,
+  variants,
+  packs,
+  onChange,
+}: {
+  addon: AiAddon;
+  tier: StudentPlanTier;
+  quote: PlanQuote;
+  variants: readonly PredictedVariant[];
+  packs: readonly CreditPack[];
+  onChange: (next: AddonSelection) => void;
+}) {
+  const headingId = useId();
+  const selection = quote.selection;
+  const on =
+    addon.id === "ai-pro-pass" ? Boolean(selection.pass) : addon.id === "ai-credits" ? Boolean(selection.credits) : selection.added.length > 0 || Boolean(selection.included);
+  const unlocks = addonUnlocks(tier, addon);
+  const priceText = addon.price ? `${priceLabel(addon.price)} ${addon.priceUnit}` : addon.priceText;
   return (
-    <article className="prc-card pcfg__card" data-featured={chosen ? "" : undefined} aria-labelledby={nameId} style={{ "--prc-rows": 7 } as CSSProperties}>
-      <p className="prc-card__eyebrow">{level.name}</p>
-      <h3 id={nameId} className="prc-card__name">
-        {tier.name}
-      </h3>
-      <div className="prc-card__pricebox">
-        <p className="prc-card__price" data-unset={priced ? undefined : ""}>
-          <span className="prc-card__amount">{priceLabel(tier.price)}</span>
-          {priced ? <span className="prc-card__per">one-time</span> : null}
-        </p>
-        <p className="prc-card__billed">{priced ? PRICING_PAYMENT : "Not confirmed yet"}</p>
+    <section className="spcw-addon" data-on={on ? "" : undefined} aria-labelledby={headingId}>
+      <div className="spcw-addon__head">
+        <h3 id={headingId} className="spcw-addon__name">
+          {addon.title}
+        </h3>
+        <p className="spcw-addon__price">{priceText}</p>
       </div>
-      <p className="pcfg__pred">
-        {tier.predicted === "includes-one" ? (
-          <>
-            <b>Includes Predicted Papers</b> in one variant you choose. More variants can be added.
-          </>
-        ) : (
-          <>
-            <b>Predicted Papers</b> as an optional add-on, in one or more variants.
-          </>
-        )}
-      </p>
-      <p className="pcfg__incl">{tier.includes ? tier.includes.join(" · ") : `What ${tier.name} includes is not confirmed yet.`}</p>
-      {chosen && quote.variantCount ? (
-        <p className="pcfg__card-total" aria-live="polite">
-          {quote.total ? `${priceLabel(quote.total)} with your Predicted Papers` : `${quote.variantCount} ${quote.variantCount === 1 ? "variant" : "variants"} chosen`}
-        </p>
-      ) : (
-        <span aria-hidden="true" />
-      )}
-      <button type="button" className={`prc-btn${chosen ? "" : " prc-btn--outline"}`} aria-pressed={chosen} onClick={onChoose}>
-        {chosen ? `${tier.name} chosen` : `Choose ${tier.name}`}
-      </button>
-    </article>
+      <p className="spcw-addon__desc">{addon.summary}</p>
+      {addon.id !== "predicted-variants" && unlocks.length ? (
+        <ul className="spcw-addon__feats" aria-label={`${addon.title} includes`}>
+          {unlocks.map((feature) => (
+            <li key={feature.name}>
+              <BenefitIcon icon={feature.icon} />
+              {feature.name}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {addon.id === "ai-pro-pass" ? (
+        <label className="spcw-check">
+          <input type="checkbox" checked={Boolean(selection.pass)} onChange={(event) => onChange({ ...selection, pass: event.target.checked })} />
+          <span>
+            Add the {addon.title} to {tier.name}
+          </span>
+        </label>
+      ) : null}
+
+      {addon.id === "ai-credits" ? <CreditPicker packs={packs} selection={selection} onChange={onChange} /> : null}
+
+      {addon.id === "predicted-variants" ? (
+        <>
+          <p className="spcw-addon__rule">
+            {tier.predicted === "includes-one"
+              ? `${tier.name} includes 1 variant you choose, at no extra charge. More variants are priced on their own.`
+              : "Each variant is priced on its own."}
+          </p>
+          <VariantPicker tier={tier} variants={variants} selection={selection} onChange={onChange} />
+        </>
+      ) : null}
+    </section>
   );
 }
 
-function AddonPicker({ tier, variants, selection, onChange }: { tier: StudentPlanTier; variants: readonly PredictedVariant[]; selection: AddonSelection; onChange: (next: AddonSelection) => void }) {
-  const ultra = tier.predicted === "includes-one";
+function CreditPicker({ packs, selection, onChange }: { packs: readonly CreditPack[]; selection: AddonSelection; onChange: (next: AddonSelection) => void }) {
+  const name = useId();
+  if (!packs.length) {
+    return <p className="pcfg__note">Credit amounts and their prices aren&rsquo;t set yet, so none can be chosen here. Prices are shown at checkout.</p>;
+  }
+  const sampleNote = packs.find((pack) => pack.sample)?.sample;
+  return (
+    <fieldset className="pcfg__set">
+      <legend className="pcfg__legend">AI credits · optional</legend>
+      {sampleNote ? (
+        <p className="pcfg__sample">
+          <span className="tag tag--amber">Sample</span> {sampleNote}
+        </p>
+      ) : null}
+      <div className="pcfg__opts">
+        <label className="pcfg__opt">
+          <input type="radio" name={name} checked={!selection.credits} onChange={() => onChange({ ...selection, credits: null })} />
+          <span className="pcfg__opt-name">No credits</span>
+        </label>
+        {packs.map((pack) => (
+          <label key={pack.id} className="pcfg__opt">
+            <input type="radio" name={name} checked={selection.credits === pack.id} onChange={() => onChange({ ...selection, credits: pack.id })} />
+            <span className="pcfg__opt-name">{pack.label}</span>
+            <span className="pcfg__opt-price">{pack.price.amount === null ? "Price at checkout" : `+ ${priceLabel(pack.price)}`}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function VariantPicker({
+  tier,
+  variants,
+  selection,
+  onChange,
+}: {
+  tier: StudentPlanTier;
+  variants: readonly PredictedVariant[];
+  selection: AddonSelection;
+  onChange: (next: AddonSelection) => void;
+}) {
+  const includesOne = tier.predicted === "includes-one";
   const sampleNote = variants.find((variant) => variant.sample)?.sample;
   const includedName = useId();
   if (!variants.length) {
-    return (
-      <p className="pcfg__note">
-        {ultra ? `${tier.name} includes Predicted Papers in one variant of your choice. ` : null}
-        The Predicted Papers variants and their add-on prices are not confirmed yet, so none can be chosen here.
-      </p>
-    );
+    return <p className="pcfg__note">The Predicted Papers variants and their add-on prices are not confirmed yet, so none can be chosen here.</p>;
   }
   const count = (selection.included ? 1 : 0) + selection.added.length;
-  const toggle = (id: string, on: boolean) => onChange({ included: selection.included, added: on ? [...selection.added, id] : selection.added.filter((x) => x !== id) });
+  const toggle = (id: string, on: boolean) => onChange({ ...selection, added: on ? [...selection.added, id] : selection.added.filter((x) => x !== id) });
   return (
     <div className="pcfg__addons">
       {sampleNote ? (
@@ -220,7 +418,7 @@ function AddonPicker({ tier, variants, selection, onChange }: { tier: StudentPla
           <span className="tag tag--amber">Sample</span> {sampleNote}
         </p>
       ) : null}
-      {ultra ? (
+      {includesOne ? (
         <fieldset className="pcfg__set">
           <legend className="pcfg__legend">Included variant · choose one</legend>
           <div className="pcfg__opts">
@@ -230,7 +428,7 @@ function AddonPicker({ tier, variants, selection, onChange }: { tier: StudentPla
                   type="radio"
                   name={includedName}
                   checked={selection.included === variant.id}
-                  onChange={() => onChange({ included: variant.id, added: selection.added.filter((x) => x !== variant.id) })}
+                  onChange={() => onChange({ ...selection, included: variant.id, added: selection.added.filter((x) => x !== variant.id) })}
                 />
                 <span className="pcfg__opt-name">{variant.label}</span>
                 <span className="pcfg__opt-price">Included</span>
@@ -240,7 +438,7 @@ function AddonPicker({ tier, variants, selection, onChange }: { tier: StudentPla
         </fieldset>
       ) : null}
       <fieldset className="pcfg__set">
-        <legend className="pcfg__legend">{ultra ? "Additional variants · optional" : "Add Predicted Papers · optional"}</legend>
+        <legend className="pcfg__legend">{includesOne ? "Additional variants · optional" : "Add Predicted Papers · optional"}</legend>
         <div className="pcfg__opts">
           {variants.map((variant) => {
             const isIncluded = selection.included === variant.id;
@@ -261,34 +459,73 @@ function AddonPicker({ tier, variants, selection, onChange }: { tier: StudentPla
       </fieldset>
       <p className="pcfg__count" role="status">
         {count === 0 ? "No variants chosen" : `${count} ${count === 1 ? "variant" : "variants"} chosen`}
-        {ultra && selection.included ? " · 1 included" : null}
+        {includesOne && selection.included ? " · 1 included" : null}
       </p>
     </div>
   );
 }
 
-function Summary({ board, level, quote }: { board: ExamBoardCandidate; level: PlanLevel; quote: PlanQuote }) {
+/* ---------- The live preview and the order ---------- */
+
+const PREVIEW_INCLUDED = 5;
+
+/** What the plan includes: benefits, Predicted Papers and AI usage, without terms. */
+function includedRows(tier: StudentPlanTier): readonly string[] {
+  const predicted = tier.predicted === "includes-one" ? ["1 Predicted Paper variant"] : [];
+  return [...tier.includes, ...predicted, tier.aiMultiple === 1 ? "Standard AI usage" : `${tier.aiMultiple}x AI usage`];
+}
+
+/** What the chosen add-ons unlock beyond the plan (never a benefit the plan already has). */
+function unlockedRows(quote: PlanQuote): readonly string[] {
+  const rows: string[] = [];
+  if (quote.selection.pass) rows.push(...addonUnlocks(quote.tier, aiAddon("ai-pro-pass")).map((feature) => feature.name));
+  if (quote.selection.credits) rows.push("More AI after your plan’s usage limit");
+  return rows;
+}
+
+function lineAmount(line: PlanQuote["lines"][number]): string {
+  if (line.included) return "Included";
+  return line.price ? priceLabel(line.price) : "Price at checkout";
+}
+
+function Included({ tier }: { tier: StudentPlanTier }) {
+  const [open, setOpen] = useState(false);
+  const listId = useId();
+  const rows = includedRows(tier);
   return (
-    <div className="pcfg__summary">
-      <p className="pcfg__for">
-        {quote.tier.name} · {board.code} {level.name}
-      </p>
-      <ul className="pcfg__lines">
-        {quote.lines.map((line) => (
-          <li key={line.id}>
-            <span>
-              {line.label}
-              {line.sample ? <span className="tag tag--amber">Sample</span> : null}
-            </span>
-            <span className="pc-tabular">{line.included ? "Included" : line.price ? priceLabel(line.price) : "Price not set"}</span>
+    <div className="spcw-group">
+      <p className="spcw-group__h">Included with your plan</p>
+      <ul className="spcw-ticks" id={listId}>
+        {rows.map((row, index) => (
+          <li key={row} hidden={!open && index >= PREVIEW_INCLUDED}>
+            <Check width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
+            {row}
           </li>
         ))}
       </ul>
-      <p className="pcfg__total">
+      {rows.length > PREVIEW_INCLUDED ? (
+        <button type="button" className="spcw-link" aria-expanded={open} aria-controls={listId} onClick={() => setOpen((value) => !value)}>
+          {open ? "Show fewer" : `View all ${rows.length} included features`}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function Totals({ quote }: { quote: PlanQuote }) {
+  return (
+    <div className="spcw-totals" aria-live="polite">
+      <p>
+        <span>{quote.tier.name} plan</span>
+        <span className="pc-tabular">{priceLabel(quote.tier.price)}</span>
+      </p>
+      <p>
+        <span>Add-ons</span>
+        <span className="pc-tabular">{quote.addonTotal ? priceLabel(quote.addonTotal) : "Price at checkout"}</span>
+      </p>
+      <p className="spcw-totals__total">
         <span>Total</span>
-        <span className="pc-tabular" aria-live="polite">
-          {quote.total ? priceLabel(quote.total) : "Not available"}
-        </span>
+        <span className="pc-tabular">{quote.total ? priceLabel(quote.total) : "Not available"}</span>
       </p>
       {quote.problems.length ? (
         <ul className="pcfg__why">
@@ -297,11 +534,177 @@ function Summary({ board, level, quote }: { board: ExamBoardCandidate; level: Pl
           ))}
         </ul>
       ) : null}
-      <p className="pcfg__pay">{PRICING_PAYMENT}.</p>
-      <button type="button" className="prc-btn prc-btn--off pcfg__go" disabled>
-        Not on sale yet
-      </button>
-      <p className="pcfg__avail">{PRICING_AVAILABILITY}</p>
+    </div>
+  );
+}
+
+function AddonLines({ quote, details = false }: { quote: PlanQuote; details?: boolean }) {
+  const lines = quote.lines.filter((line) => line.kind !== "plan");
+  if (!lines.length) return <p className="spcw-empty">No add-ons chosen.</p>;
+  const detail = (kind: PlanQuote["lines"][number]["kind"]) =>
+    !details
+      ? null
+      : kind === "pass"
+        ? addonUnlocks(quote.tier, aiAddon("ai-pro-pass")).map((feature) => feature.name).join(", ")
+        : kind === "credits"
+          ? "Used only after your plan’s AI usage limit"
+          : null;
+  return (
+    <ul className="pcfg__lines">
+      {lines.map((line) => (
+        <li key={line.id}>
+          <span className="spcw-line">
+            <span>
+              {line.label}
+              {line.sample ? <span className="tag tag--amber">Sample</span> : null}
+            </span>
+            {detail(line.kind) ? <span className="spcw-line__sub">{detail(line.kind)}</span> : null}
+          </span>
+          <span className="pc-tabular">{lineAmount(line)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function PlanPreview({ board, level, quote }: { board: ExamBoardCandidate; level: PlanLevel; quote: PlanQuote }) {
+  const { tier } = quote;
+  const unlocked = unlockedRows(quote);
+  return (
+    <div className="spcw-sum">
+      <div className="spcw-sum__head">
+        <p className="spcw-sum__eyebrow">Your plan</p>
+        <p className="spcw-sum__name">{tier.name}</p>
+        <p className="spcw-sum__for">
+          {board.code} · {level.name}
+        </p>
+        <p className="spcw-sum__base">
+          <span className="spcw-sum__amount" data-free={isPaidPlan(tier) ? undefined : ""}>
+            {priceLabel(tier.price)}
+          </span>{" "}
+          {tier.priceUnit}
+        </p>
+      </div>
+      <Included tier={tier} />
+      {unlocked.length ? (
+        <div className="spcw-group">
+          <p className="spcw-group__h">Unlocked through your add-ons</p>
+          <ul className="spcw-ticks" data-added="">
+            {unlocked.map((row) => (
+              <li key={row}>
+                <Check width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
+                {row}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      <div className="spcw-group">
+        <p className="spcw-group__h">Your add-ons</p>
+        <AddonLines quote={quote} />
+      </div>
+      <Totals quote={quote} />
+    </div>
+  );
+}
+
+/* ---------- Step 3: review & checkout ---------- */
+
+function Review({
+  board,
+  level,
+  quote,
+  headingId,
+  onEdit,
+}: {
+  board: ExamBoardCandidate;
+  level: PlanLevel;
+  quote: PlanQuote;
+  headingId: string;
+  onEdit: (step: StepId) => void;
+}) {
+  const { tier } = quote;
+  const paid = isPaidPlan(tier) || quote.lines.some((line) => line.kind !== "plan" && !line.included);
+  const includedVariant = quote.lines.find((line) => line.kind === "included-variant");
+  return (
+    <div className="spcw-review">
+      <h2 id={headingId} tabIndex={-1} className="spcw-h">
+        Review your order
+      </h2>
+      <div className="spcw-cols">
+        <div className="spcw-main spcw-blocks">
+          <section className="spcw-block" aria-label="Student Plan">
+            <div className="spcw-block__head">
+              <p className="spcw-group__h">Student Plan</p>
+              <button type="button" className="spcw-link" onClick={() => onEdit("plan")}>
+                Change plan
+              </button>
+            </div>
+            <dl className="spcw-dl">
+              <div>
+                <dt>Plan</dt>
+                <dd>{tier.name}</dd>
+              </div>
+              <div>
+                <dt>Exam board</dt>
+                <dd>{board.code}</dd>
+              </div>
+              <div>
+                <dt>Level</dt>
+                <dd>{level.name}</dd>
+              </div>
+              <div>
+                <dt>Price</dt>
+                <dd className="pc-tabular">
+                  {priceLabel(tier.price)} {tier.priceUnit}
+                </dd>
+              </div>
+              <div>
+                <dt>Access</dt>
+                <dd>{isPaidPlan(tier) ? `Until ${PLAN_ACCESS_UNTIL}, no automatic renewal` : "Free with a PapaCambridge account"}</dd>
+              </div>
+            </dl>
+          </section>
+          <section className="spcw-block" aria-label="Included benefits">
+            <Included tier={tier} />
+            {includedVariant ? <p className="spcw-note">Your included Predicted Paper variant: {includedVariant.label.replace("Predicted Papers: ", "")}</p> : null}
+          </section>
+          <section className="spcw-block" aria-label="Add-ons">
+            <div className="spcw-block__head">
+              <p className="spcw-group__h">Add-ons</p>
+              <button type="button" className="spcw-link" onClick={() => onEdit("add-ons")}>
+                Change add-ons
+              </button>
+            </div>
+            <AddonLines quote={quote} details />
+          </section>
+        </div>
+        <aside className="spcw-side" aria-label="Payment summary">
+          <div className="spcw-sum">
+            <p className="spcw-sum__eyebrow">Payment summary</p>
+            <Totals quote={quote} />
+            <p className="pcfg__pay">{PRICING_PAYMENT}.</p>
+            {paid ? (
+              <>
+                <button type="button" className="spc-btn" disabled>
+                  Proceed to checkout
+                </button>
+                <p className="pcfg__avail">{PRICING_AVAILABILITY} Checkout isn&rsquo;t connected, so nothing is charged.</p>
+              </>
+            ) : (
+              <Link className="spc-btn" href={routes.signUp("/learn")}>
+                Create your free account
+              </Link>
+            )}
+          </div>
+        </aside>
+      </div>
+      <div className="spcw-nav">
+        <button type="button" className="spcw-back" onClick={() => onEdit("add-ons")}>
+          <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
+          Back to add-ons
+        </button>
+      </div>
     </div>
   );
 }

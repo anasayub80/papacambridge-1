@@ -1,7 +1,7 @@
 import type { BoardSlug, ExamBoardCandidate } from "@/data/boards";
 import { YEARLY_PAST_PAPER_COURSES } from "@/data/course-model";
 import { getQualifications, getSubjects } from "@/data/curriculum";
-import { PRICING_PATH, STUDENT_PLAN } from "@/data/pricing";
+import { PRICING_PATH } from "@/data/pricing";
 import { routes } from "@/lib/routes";
 
 /** `sub` is a muted line under the label. */
@@ -44,9 +44,17 @@ function predictedLevels(board: BoardSlug) {
  * the free resources and study packs the earlier Resources menu linked (owner, 12 Dec 2026:
  * nothing is removed from the header).
  *
- * `pastPapersHref` is where Yearly Past Papers starts: the board's levels, then the level's
- * subjects (`useBoardPastPapersHref`). Like Topical Past Papers, Revision Notes and Syllabus, a
- * subject chosen there opens that resource, never the subject page that asks for it again.
+ * `pastPapersHref` is where Past Papers starts: the board's levels, then the level's subjects
+ * (`useBoardPastPapersHref`). Like Topical Past Papers and Syllabus, a subject chosen there opens
+ * that resource, never the subject page that asks for it again.
+ *
+ * There is no standalone Revision Notes item or page (owner brief, 14 Dec 2026): the notes product
+ * is Premium Notes & Books, under More products.
+ *
+ * Past Papers lists the three resource categories (owner brief, 14 Dec 2026, "Unified catalogue"):
+ * Past Papers, Solved Past Papers and Topical Past Papers, with no Free or Student Plan groups. Each
+ * opens its category: the papers and topics everyone can read, and the Solved Past Papers products.
+ * What a student can open is the access rule's job (lib/access/resource-access.ts), never the menu's.
  */
 export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: string): NavMenu[] {
   // Until a board is chosen, every board-specific link opens the board list first (never a
@@ -61,22 +69,14 @@ export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: stri
       label: "Past Papers",
       groups: [
         {
-          label: at("Free"),
+          label: at("By category"),
           items: [
-            { label: "Yearly Past Papers", sub: "Question papers and mark schemes", href: pastPapersHref ?? forBoard(routes.boardPastPapers) },
-            // Topical past papers are free PDF sets of past-paper questions, not the interactive
-            // topical questions of a plan or the printed products sold separately.
+            { label: "Past Papers", sub: "Question papers and mark schemes by year", href: pastPapersHref ?? forBoard(routes.boardPastPapers) },
+            // Yearly and topical solutions are one category: the Solved Past Papers products.
+            { label: "Solved Past Papers", sub: "Step-by-step solutions, yearly and topical", href: routes.products({ type: "solved-papers", board: slug }) },
             { label: "Topical Past Papers", sub: "Past-paper questions by topic", href: forBoard(routes.boardTopical) },
           ],
-        },
-        {
-          label: `With a ${STUDENT_PLAN}`,
-          items: [
-            // Which of Go, Plus, Pro and Ultra include these is not confirmed, so no plan is named.
-            { label: "Yearly Solved Past Papers", href: routes.notBuilt("yearly-solved-papers") },
-            { label: "Topical Solved Past Papers", href: routes.notBuilt("topical-solved-papers") },
-            { label: "Mocks / Practice Papers", href: routes.notBuilt("mock-papers") },
-          ],
+          more: { label: board ? `All ${board.code} products` : "All products", href: routes.products({ board: slug }) },
         },
       ],
     },
@@ -124,19 +124,19 @@ export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: stri
           ],
         },
         {
-          label: at("Free study resources"),
+          label: at("Study resources"),
           items: [
-            { label: "Revision Notes", sub: "Notes by topic", href: forBoard(routes.boardNotes) },
             { label: "MCQ Practice", sub: "Solve multiple-choice papers online", href: routes.mcq() },
           ],
           more: { label: board ? `All ${board.code} resources` : "All resources", href: forBoard(routes.boardResources) },
         },
         {
-          label: "Products · bought separately",
+          // The catalogue's products beyond the three categories (owner brief, 14 Dec 2026): where
+          // they finally live is an open owner decision, so they stay here, unchanged in the catalogue.
+          label: "More products",
           items: [
-            { label: "Solved Past Papers", sub: "Printable", href: routes.products({ type: "solved-papers", board: slug }) },
-            { label: "Topical and Practice Papers", sub: "Printable", href: routes.products({ type: "topical-papers", board: slug }) },
-            { label: "Notes and Books", href: routes.products({ type: "notes-and-books", board: slug }) },
+            { label: "Practice & Mock Papers", sub: "Full-length mock papers", href: routes.products({ type: "practice-papers", board: slug }) },
+            { label: "Premium Notes & Books", sub: "Revision notes and coursebooks", href: routes.products({ type: "notes-and-books", board: slug }) },
           ],
           more: { label: board ? `All ${board.code} products` : "All products", href: routes.products({ board: slug }) },
         },
@@ -152,13 +152,11 @@ export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: stri
  * catalog belongs to no single menu, so nothing is underlined there.
  */
 export type PublicSection = NavEntryId | null;
-const BOARD_RESOURCES = new Set(["resources", "syllabuses", "revision-notes", "timetables"]);
-const LEVEL_RESOURCES = new Set(["revision-notes", "syllabuses"]);
+const BOARD_RESOURCES = new Set(["resources", "syllabuses", "timetables"]);
+const LEVEL_RESOURCES = new Set(["syllabuses"]);
+// A topic's written note (Phase 1B.4) stays under More: it is a study resource, not a paper.
 const SUBJECT_RESOURCES = new Set(["revision-notes", "syllabus"]);
 const PREVIEW_SECTIONS: Readonly<Record<string, PublicSection>> = {
-  "yearly-solved-papers": "papers",
-  "topical-solved-papers": "papers",
-  "mock-papers": "papers",
   "grade-thresholds": "resources",
   "exam-prep-guidance": "resources",
 };
@@ -174,7 +172,7 @@ export function publicSection(pathname: string | null): PublicSection {
   if (root !== "boards") return null;
   // /boards/{board}/{resource}
   if (parts.length >= 3 && BOARD_RESOURCES.has(parts[2]!)) return "resources";
-  // /boards/{board}/{qualification}/{resource}: a level's notes or syllabuses
+  // /boards/{board}/{qualification}/{resource}: a level's syllabuses
   if (parts.length === 4 && LEVEL_RESOURCES.has(parts[3]!)) return "resources";
   // /boards/{board}/{qualification}/{subject}/{resource}
   if (parts.length >= 5 && SUBJECT_RESOURCES.has(parts[4]!)) return "resources";

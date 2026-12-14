@@ -32,37 +32,38 @@ interface Side {
  * One tab per core Pro benefit, each beside the free feature it sits next to, so it is clear what
  * Pro adds and what stays free. Every screen is a synthetic sample (never a product screenshot).
  */
+
 const SETS: ReadonlyArray<{
   id: ProBenefitId;
   label: string;
   pro: Side;
   free: Side & { readonly feature: FeatureKey };
 }> = [
-  {
-    id: "solving-videos",
-    label: "Solving videos",
-    pro: { Icon: CirclePlay, preview: "course" },
-    free: { feature: "past-papers", Icon: Columns2, preview: "compare" },
-  },
-  {
-    id: "notes-and-crash-courses",
-    label: "Notes and crash courses",
-    pro: { Icon: NotebookText, preview: "pro" },
-    free: { feature: "revision-notes", Icon: BookOpenText, preview: "resources" },
-  },
-  {
-    id: "ai-study-tools",
-    label: "AI study tools",
-    pro: { Icon: MessagesSquare, preview: "assistant" },
-    free: { feature: "mcq-solver", Icon: SquareCheckBig, preview: "mcq" },
-  },
-  {
-    id: "topical-questions",
-    label: "Topical questions",
-    pro: { Icon: ListChecks, preview: "questions" },
-    free: { feature: "topical-papers", Icon: Search, preview: "finder" },
-  },
-];
+    {
+      id: "solving-videos",
+      label: "Solving videos",
+      pro: { Icon: CirclePlay, preview: "course" },
+      free: { feature: "past-papers", Icon: Columns2, preview: "compare" },
+    },
+    {
+      id: "notes-and-crash-courses",
+      label: "Notes and crash courses",
+      pro: { Icon: NotebookText, preview: "pro" },
+      free: { feature: "revision-notes", Icon: BookOpenText, preview: "resources" },
+    },
+    {
+      id: "ai-study-tools",
+      label: "AI study tools",
+      pro: { Icon: MessagesSquare, preview: "assistant" },
+      free: { feature: "mcq-solver", Icon: SquareCheckBig, preview: "mcq" },
+    },
+    {
+      id: "topical-questions",
+      label: "Topical questions",
+      pro: { Icon: ListChecks, preview: "questions" },
+      free: { feature: "topical-papers", Icon: Search, preview: "finder" },
+    },
+  ];
 
 function Perk({
   kind,

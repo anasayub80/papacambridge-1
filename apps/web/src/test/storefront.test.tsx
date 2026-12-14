@@ -4,6 +4,7 @@ import { CART_SUGGESTION_LIMIT } from "@/components/store/cart-suggestions";
 import { ProductCover } from "@/components/store/product-cover";
 import { CART_STORAGE_KEY, parseCart, useCart } from "@/context/cart-provider";
 import { getStoreProducts, PRODUCT_TYPES, productBoards, productConfiguration } from "@/data/products";
+import { CATALOG_SECTIONS } from "@/data/resource-catalog";
 import { isPurchasable } from "@/lib/commerce/configuration";
 import {
   catalogFacets,
@@ -171,7 +172,11 @@ describe("catalog query", () => {
 
   it("counts each filter as if it were the only one changing", () => {
     const facets = catalogFacets(catalog, { type: "solved-papers", board: "caie", sort: "recommended" });
-    expect(facets.types.map((t) => t.value)).toEqual(PRODUCT_TYPES.map((t) => t.id));
+    // Facets are the catalogue's categories (yearly products count as Past Papers), not product types.
+    expect(facets.types.map((t) => t.value)).toEqual(CATALOG_SECTIONS.map((s) => s.id));
+    expect(facets.types.find((t) => t.value === "past-papers")!.count).toBe(
+      catalog.filter((p) => p.board === "caie" && p.type === "compiled-yearly").length,
+    );
     expect(facets.types.find((t) => t.value === "notes-and-books")!.count).toBe(
       catalog.filter((p) => p.board === "caie" && p.type === "notes-and-books").length,
     );

@@ -1,11 +1,12 @@
 "use client";
 
 import { SaveButton } from "@/components/wishlist/save-button";
+import type { ProductAiMarking } from "@/data/products";
 import { useCart } from "@/context/cart-provider";
 import { groupById, priceSummary, valueById, variationSummary, type OptionValue, type Variation } from "@/lib/commerce/configuration";
 import { productSavedItem, subjectLabelOf } from "@/lib/commerce/store-product";
 import { routes } from "@/lib/routes";
-import { Check, FileText, Library, PackageCheck, ShieldCheck, ShoppingBag, Zap } from "lucide-react";
+import { Check, FileText, Library, PackageCheck, ShieldCheck, ShoppingBag, Sparkles, Zap } from "lucide-react";
 import Link from "next/link";
 import { Configurator, missingText } from "./configurator";
 import { MoneyText, PriceSummaryText } from "./price";
@@ -23,11 +24,14 @@ export function BuyBox({
   subjectHref,
   categoryHref,
   plansHref,
+  aiMarking = null,
 }: {
   description: string;
   subjectHref: string;
   categoryHref: string;
   plansHref: string;
+  /** The Answer Online papers this product's options include AI marking for (owner brief §4, 14 Dec 2026); null: none. */
+  aiMarking?: ProductAiMarking | null;
 }) {
   const purchase = usePurchase();
   const { product, config, selection, choose, notice, resolution, missing, variation, orderable, inCart, productLines, editing, changed, ownership, showMissing } =
@@ -70,7 +74,7 @@ export function BuyBox({
       ) : !config ? (
         <>
           <p className="sbuy__na">
-            Its purchase options and price haven&rsquo;t been confirmed yet, so this pack can&rsquo;t be bought. Save it to find it again later.
+            Its purchase options and price haven&rsquo;t been confirmed yet, so this product can&rsquo;t be bought. Save it to find it again later.
           </p>
           <div className="sbuy__actions" id="buy-actions">
             <SaveButton item={productSavedItem(product)} />
@@ -113,7 +117,7 @@ export function BuyBox({
               scope={scopeText(product, config, selection, packageGroup.id)}
             />
           ) : null}
-          {resolved ? <SelectionSummary variation={resolved.variation} /> : null}
+          {resolved ? <SelectionSummary variation={resolved.variation} aiMarking={aiMarking} /> : null}
 
           {ownership === "variation" ? (
             <OwnedNote title="You already own this option" text="It is in My Library. Choose different options to buy another version." />
@@ -158,6 +162,21 @@ export function BuyBox({
       )}
 
       <ul className="sbuy__facts">
+        {aiMarking ? (
+          <li>
+            <Sparkles width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
+            <span>
+              AI marking included: when your chosen papers include{" "}
+              {aiMarking.papers.map((paper, index) => (
+                <span key={paper.id}>
+                  {index > 0 ? ", " : ""}
+                  <Link href={paper.href}>{paper.label}</Link>
+                </span>
+              ))}{" "}
+              on Answer Online, AI Mark Answer gives an AI estimate against its mark scheme, with nothing else to buy or switch on.
+            </span>
+          </li>
+        ) : null}
         <li>
           <FileText width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
           <span>{config?.delivery ?? "Digital product. Price, file format and delivery are not confirmed yet."}</span>
@@ -259,7 +278,7 @@ function PackageDetail({ name, includes, scope }: { name: string; includes: read
   );
 }
 
-function SelectionSummary({ variation }: { variation: Variation }) {
+function SelectionSummary({ variation, aiMarking }: { variation: Variation; aiMarking: ProductAiMarking | null }) {
   const { config } = usePurchase();
   if (!config) return null;
   const lines = variationSummary(config, variation);
@@ -279,6 +298,13 @@ function SelectionSummary({ variation }: { variation: Variation }) {
       ) : null}
       {includes.length > 0 ? <p className="ssum__line">Includes: {includes.join("; ")}.</p> : null}
       {variation.coverage ? <p className="ssum__line">Covers: {variation.coverage}</p> : null}
+      {aiMarking ? (
+        <p className="ssum__line">
+          {aiMarking.byVariation[variation.id]
+            ? `AI marking: included on Answer Online for ${aiMarking.byVariation[variation.id]!.join(", ")}.`
+            : "AI marking: not included with these papers (none of them is on Answer Online)."}
+        </p>
+      ) : null}
       {variation.availabilityNote ? <p className="ssum__line">{variation.availabilityNote}</p> : null}
     </section>
   );

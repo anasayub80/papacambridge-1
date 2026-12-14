@@ -1,11 +1,15 @@
 import { routes } from "@/lib/routes";
 import type { BoardSlug } from "./boards";
-import { includedInText, planHref, STUDENT_PLANS, tiersIncluding, type PricingFeatureId } from "./pricing";
+import { includedInText, type PricingFeatureId } from "./pricing";
 
 /*
  * Header destinations that have no page yet (owner's menu, 12 Dec 2026). Each one opens the existing
  * placeholder page (`/preview/…`) with what it is, which plan includes it where PRODUCT §2 says so, and
  * the closest pages that do exist. Nothing here invents papers, guidance or dates.
+ *
+ * Yearly and Topical Solved Past Papers and Mocks / Practice Papers left this list on the owner's
+ * brief of 14 Dec 2026 ("Unified catalogue"): they are catalogue categories now, and their old
+ * `/preview/…` links redirect there (lib/preview-redirects.ts).
  */
 
 export type NotBuiltPageId = Parameters<typeof routes.notBuilt>[0];
@@ -27,46 +31,7 @@ export interface NotBuiltPage {
   readonly links: (board: { slug: BoardSlug | null; pastPapersHref: string }) => readonly NotBuiltLink[];
 }
 
-/**
- * The way to the plans: the lowest plan that includes the feature, or the plans page while no plan's
- * inclusions are confirmed (Go, Plus, Pro and Ultra, owner brief 14 Dec 2026), never a guessed plan.
- */
-function planLink(feature: PricingFeatureId): NotBuiltLink {
-  const plan = tiersIncluding(feature)[0];
-  return plan ? { label: `See the ${plan.name} plan`, href: planHref(plan.id) } : { label: `See ${STUDENT_PLANS}`, href: planHref() };
-}
-
 export const NOT_BUILT_PAGES: readonly NotBuiltPage[] = [
-  {
-    id: "yearly-solved-papers",
-    title: "Yearly Solved Past Papers",
-    feature: "yearly-papers",
-    body: "Solved yearly past papers and their videos are not available yet. You can read the yearly past papers and their mark schemes today.",
-    links: (board) => [
-      { label: "Yearly past papers", href: board.pastPapersHref },
-      planLink("yearly-papers"),
-    ],
-  },
-  {
-    id: "topical-solved-papers",
-    title: "Topical Solved Past Papers",
-    feature: "topical-papers",
-    body: "Solved topical past papers are not available yet. You can browse the topical past papers today.",
-    links: (board) => [
-      { label: "Topical past papers", href: board.slug ? routes.boardTopical(board.slug) : routes.boards() },
-      planLink("topical-papers"),
-    ],
-  },
-  {
-    id: "mock-papers",
-    title: "Mocks / Practice Papers",
-    feature: "mock-papers",
-    body: "A page of mock and practice papers is not available yet. Sample mock exams for two subjects are in My learning after you sign in.",
-    links: () => [
-      { label: "Sample mock exams", href: routes.learn() },
-      planLink("mock-papers"),
-    ],
-  },
   {
     id: "grade-thresholds",
     title: "Grade Thresholds",

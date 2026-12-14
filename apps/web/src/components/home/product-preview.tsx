@@ -20,7 +20,7 @@ export const PREVIEW_INFO: Record<PreviewName, { label: string; caption: string 
   },
   resources: {
     label: "Study resources",
-    caption: "Syllabuses, revision notes, timetables and products for one subject",
+    caption: "Syllabuses, timetables and products for one subject",
   },
   course: {
     label: "Video course",
@@ -177,8 +177,8 @@ function Compare() {
 
 function Resources() {
   const cards: [string, string, string][] = [
+    ["Past papers", "Question papers and mark schemes", "red"],
     ["Syllabus", "Content and assessment overview", "navy"],
-    ["Revision notes", "Topic by topic", "red"],
     ["Exam timetable", "Session dates", "green"],
     ["Topical papers", "Questions by topic", "red"],
     ["Solved papers", "Worked answers", "navy"],

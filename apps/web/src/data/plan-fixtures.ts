@@ -1,10 +1,10 @@
 import type { BoardSlug } from "./boards";
-import type { PredictedVariant } from "./student-plans";
+import type { CreditPack, PredictedVariant } from "./student-plans";
 
 /*
  * Synthetic test fixture: predicted-paper variants and add-on prices are made up.
  *
- * Loaded only with PC_FIXTURES=1 (`predictedVariants`), so the plans page's variant picker and price
+ * Loaded only with PC_FIXTURES=1 (`predictedVariants`, `creditPacks`), so the plans page's add-on pickers and price
  * calculation can be reviewed before the owner approves variant names and add-on prices. The prices
  * use the ISO 4217 test currency XTS, so they can never read as real prices or be added into the
  * plan's US-dollar price. A default build drops this module (`pnpm check:fixtures-bundle`).
@@ -22,3 +22,9 @@ export function PLAN_FIXTURE_VARIANTS(board: BoardSlug, level: string): readonly
     { id: "v3", label: "Variant 3", price: SAMPLE(20), sample: PLAN_FIXTURE_MARKER },
   ];
 }
+
+/** Two sample AI credit options (internally "packs"), so the add-ons step and its summary can be reviewed. */
+export const PLAN_FIXTURE_CREDIT_PACKS: readonly CreditPack[] = [
+  { id: "c1", label: "Sample credits A", price: SAMPLE(5), sample: PLAN_FIXTURE_MARKER },
+  { id: "c2", label: "Sample credits B", price: SAMPLE(15), sample: PLAN_FIXTURE_MARKER },
+];

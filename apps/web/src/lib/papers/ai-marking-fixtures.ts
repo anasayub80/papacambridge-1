@@ -1,6 +1,7 @@
 import type { PartScheme } from "@/data/learning/model";
 import { MATHS_SAMPLE_SCHEME } from "@/data/papers/interactive/maths-sample-scheme";
-import { canonical, type AiFeedback, type AiMarkingRequest, type AiMarkingResult, type AiPointResult } from "./ai-marking";
+import type { ProductEntitlement } from "@/lib/access/ai-marking-access";
+import { canonical, type AiFeedback, type AiMarkingRequest, type AiMarkingResult, type AiPointResult, type AiPurchaseScenario } from "./ai-marking";
 
 /*
  * Synthetic AI marking fixture: results written in advance for prepared answers, not produced by AI.
@@ -295,3 +296,66 @@ export function markPrepared(request: AiMarkingRequest): AiMarkingResult {
     feedback: entry.result.feedback,
   };
 }
+
+/* ---------- Sample purchases (owner brief §4, 14 Dec 2026) ---------- */
+
+/**
+ * Synthetic purchases for reviewing AI marking's entitlement states on the one sample paper
+ * (Mathematics 0580 May/June 2025 Paper 4 Variant 2). Each is a variation of the fixture product
+ * configurations (`variationId`), and its coverage is what `variationCoverage` reads from that
+ * variation (tested). The refunded, cancelled and revoked states assume access is withdrawn: the
+ * real refund and cancellation rules are the owner's open decision.
+ */
+export interface SamplePurchase extends ProductEntitlement {
+  /** The purchased variation (SKU) in the fixture configuration. */
+  readonly variationId: string;
+  readonly sample: typeof AI_MARKING_FIXTURE_MARKER;
+}
+
+const LATEST_FIVE = { from: 2022, to: 2026 } as const;
+
+const purchase = (fields: Omit<SamplePurchase, "sample" | "state">, state: ProductEntitlement["state"] = "active"): SamplePurchase => ({
+  ...fields,
+  state,
+  sample: AI_MARKING_FIXTURE_MARKER,
+});
+
+const MATHS_SOLVED_P4 = {
+  productSlug: "caie-igcse-mathematics-0580-solved-papers",
+  variationId: "0580-sol-yearly-y5-p4-all-pkg-basic",
+  title: "Mathematics 0580 Solved Past Papers",
+  type: "solved-papers",
+  subjectKey: "caie/igcse/mathematics-0580",
+  coverage: { papers: [4], variants: "all", years: LATEST_FIVE },
+} as const;
+
+const MATHS_YEARLY_P2 = {
+  productSlug: "caie-igcse-mathematics-0580-compiled-yearly",
+  variationId: "0580-yr-y5-p2-all",
+  title: "Mathematics 0580 Compiled Yearly Papers",
+  type: "compiled-yearly",
+  subjectKey: "caie/igcse/mathematics-0580",
+  coverage: { papers: [2], variants: "all", years: LATEST_FIVE },
+} as const;
+
+const MATHS_YEARLY_P4 = { ...MATHS_YEARLY_P2, variationId: "0580-yr-y5-p4-all", coverage: { papers: [4], variants: "all", years: LATEST_FIVE } } as const;
+
+const ACCOUNTING_YEARLY_P4 = {
+  productSlug: "caie-as-a-level-accounting-9706-compiled-yearly",
+  variationId: "9706-yr-y5-p4-all",
+  title: "Accounting 9706 Compiled Yearly Papers",
+  type: "compiled-yearly",
+  subjectKey: "caie/as-a-level/accounting-9706",
+  coverage: { papers: [4], variants: "all", years: LATEST_FIVE },
+} as const;
+
+export const PURCHASE_SCENARIOS: Readonly<Record<Exclude<AiPurchaseScenario, "library">, readonly SamplePurchase[]>> = {
+  none: [],
+  "other-paper": [purchase(MATHS_YEARLY_P2)],
+  "other-subject": [purchase(ACCOUNTING_YEARLY_P4)],
+  "two-products": [purchase(ACCOUNTING_YEARLY_P4), purchase(MATHS_YEARLY_P4)],
+  expired: [purchase(MATHS_SOLVED_P4, "expired")],
+  refunded: [purchase(MATHS_SOLVED_P4, "refunded")],
+  cancelled: [purchase(MATHS_SOLVED_P4, "cancelled")],
+  revoked: [purchase(MATHS_SOLVED_P4, "revoked")],
+};

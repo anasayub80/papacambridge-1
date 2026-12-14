@@ -157,6 +157,7 @@ export interface FeatureDetail {
 
 const SAMPLE_PAPER = ["caie", "igcse", "mathematics-0580", "2025-mj-42"] as const;
 const SAMPLE_SUBJECT = ["caie", "igcse", "mathematics-0580"] as const;
+const SAMPLE_NOTE = ["caie", "igcse", "physics-0625", "motion"] as const;
 
 /** Free features shown beside the Pro benefits, so it is clear what stays free. */
 export const FREE_DETAILS: Readonly<Partial<Record<FeatureKey, FeatureDetail>>> = {
@@ -168,7 +169,8 @@ export const FREE_DETAILS: Readonly<Partial<Record<FeatureKey, FeatureDetail>>> 
   "revision-notes": {
     title: "Written revision notes",
     body: "Topic-by-topic notes. The sample notes open today stay open; which written notes become Pro is not decided.",
-    sample: { href: routes.notes(...SAMPLE_SUBJECT), label: "Open sample notes" },
+    // A written sample note (Phase 1B.4): there is no list of a subject's notes to open.
+    sample: { href: routes.note(...SAMPLE_NOTE), label: "Open a sample note" },
   },
   "mcq-solver": {
     title: "MCQ solver",

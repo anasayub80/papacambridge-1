@@ -100,10 +100,11 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
     // The plans band reads the plan names from the pricing config and links to the plans page.
     const plans = document.getElementById("pro")!;
     expect(within(plans).getByText("Student Plans", { selector: ".eyebrow" })).toBeInTheDocument();
-    // Go, Plus, Pro and Ultra (owner brief, 14 Dec 2026); only Ultra's confirmed price is shown.
+    // Go, Plus, Pro and Ultra with the owner's prices (pricing reference, 14 Dec 2026).
     for (const name of ["Go", "Plus", "Pro", "Ultra"]) expect(within(plans).getByText(new RegExp(`^${name}\\b`))).toBeInTheDocument();
-    expect(within(plans).getByText(/^Ultra · \$399/)).toBeInTheDocument();
-    expect(plans.textContent).not.toMatch(/Basic|Premium|\$(199|259|299)\b/);
+    expect(within(plans).getByText(/^Plus · \$99/)).toBeInTheDocument();
+    expect(within(plans).getByText(/^Ultra · \$199/)).toBeInTheDocument();
+    expect(plans.textContent).not.toMatch(/Basic|Premium|\$(259|299|399)\b/);
     expect(within(plans).getByRole("link", { name: /Explore Student Plans/ })).toHaveAttribute("href", "/pricing");
     expect(screen.getByRole("heading", { name: /Start with your exam board/i })).toBeInTheDocument();
 

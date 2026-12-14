@@ -4,7 +4,10 @@ import { getPastPapers, SAMPLE_YEARS } from "./past-papers";
 import { EXISTING_PRODUCT_CATEGORIES } from "./synthetic-catalog";
 import { buildFixtureConfigurations, FIXTURE_ONLY_PACKS } from "./product-configuration-fixtures";
 import { getTopics } from "./topics";
+import { INTERACTIVE_PAPERS } from "./papers/interactive/catalog";
+import { AI_MARKING_RULES, aiMarkingOffered, coversPaper, variationCoverage, type AiMarkingProductRef, type AnswerPaperRef } from "@/lib/access/ai-marking-access";
 import type { ProductConfiguration } from "@/lib/commerce/configuration";
+import { routes } from "@/lib/routes";
 import { purchaseSummary, type ConfiguredProduct, type StoreProduct } from "@/lib/commerce/store-product";
 
 /**
@@ -222,4 +225,62 @@ export function getStoreProducts(): readonly StoreProduct[] {
 export function productBoards(): BoardSlug[] {
   const boards = new Set(getProducts().map((p) => p.board));
   return EXAM_BOARDS.filter((b) => boards.has(b.slug)).map((b) => b.slug);
+}
+
+/* ---------- AI marking through product purchases (owner brief §4, 14 Dec 2026) ---------- */
+
+/** The latest exam series: "Latest 5 years" counts back from it (as the fixture options do). */
+const LATEST_SERIES = Math.max(...SAMPLE_YEARS);
+
+const productSubjectKey = (product: Product) => `${product.board}/${product.qualification.slug}/${product.subject.slug}`;
+
+/** The Answer Online papers each variation of a product includes AI marking for (variation id → papers). */
+function aiMarkingByVariation(product: Product): ReadonlyMap<string, readonly (typeof INTERACTIVE_PAPERS)[number][]> {
+  const map = new Map<string, (typeof INTERACTIVE_PAPERS)[number][]>();
+  const config = productConfiguration(product.slug);
+  if (!config || !AI_MARKING_RULES.productTypes.includes(product.type)) return map;
+  const papers = INTERACTIVE_PAPERS.filter((paper) => paper.subjectKey === productSubjectKey(product));
+  for (const variation of config.variations) {
+    const coverage = variationCoverage(config, variation, LATEST_SERIES);
+    const covered = papers.filter((paper) => coversPaper(coverage, paper));
+    if (covered.length) map.set(variation.id, covered);
+  }
+  return map;
+}
+
+/**
+ * The products a purchase of which includes AI marking for this paper: an eligible type, its
+ * subject, and at least one variation that covers it. Only products with options (confirmed, or
+ * fixtures in the fixture environment) can be bought, so ordinary builds list none today.
+ */
+export function aiMarkingProductsFor(paper: AnswerPaperRef): AiMarkingProductRef[] {
+  return getProducts()
+    .filter((product) => {
+      if (productSubjectKey(product) !== paper.subjectKey || !AI_MARKING_RULES.productTypes.includes(product.type)) return false;
+      const config = productConfiguration(product.slug);
+      return config !== null && config.variations.some((variation) => coversPaper(variationCoverage(config, variation, LATEST_SERIES), paper));
+    })
+    .map((product) => ({ slug: product.slug, title: product.title }));
+}
+
+/** What the product page says about AI marking: the papers, and which variations include it. Null: none do. */
+export interface ProductAiMarking {
+  readonly papers: readonly { readonly id: string; readonly label: string; readonly href: string }[];
+  /** Variation id → labels of the Answer Online papers it includes AI marking for. */
+  readonly byVariation: Readonly<Record<string, readonly string[]>>;
+}
+
+export function productAiMarking(product: Product): ProductAiMarking | null {
+  if (!aiMarkingOffered()) return null;
+  const map = aiMarkingByVariation(product);
+  if (!map.size) return null;
+  const papers = new Map<string, ProductAiMarking["papers"][number]>();
+  const byVariation: Record<string, readonly string[]> = {};
+  for (const [variationId, covered] of map) {
+    byVariation[variationId] = covered.map((paper) => paper.label);
+    for (const paper of covered) {
+      papers.set(paper.id, { id: paper.id, label: paper.label, href: routes.paperAnswer(product.board, product.qualification.slug, product.subject.slug, paper.item) });
+    }
+  }
+  return { papers: [...papers.values()], byVariation };
 }

@@ -1,16 +1,23 @@
 import { StoreCatalog } from "@/components/store/catalog";
-import { getProductType, isProductType } from "@/data/products";
+import { getSection, readSection } from "@/data/resource-catalog";
+import { routes } from "@/lib/routes";
 import type { Metadata } from "next";
 import "./store.css";
 
-const DESCRIPTION = "Sample catalog of predicted, solved, topical and practice papers, yearly products, notes and books.";
+const DESCRIPTION = "Sample catalog of past papers, solved past papers and topical past papers, with predicted and mock papers, notes and books.";
 
+/**
+ * One canonical URL per category (`/products?type=solved-papers`), whatever filters, search or sort
+ * the shopper added, and `past-papers` for old `compiled-yearly` links, so a category never has two
+ * pages. The launch `noindex` (root layout) still applies.
+ */
 export async function generateMetadata({ searchParams }: PageProps<"/products">): Promise<Metadata> {
   const { type } = await searchParams;
-  const category = isProductType(type) ? getProductType(type) : undefined;
-  return category
-    ? { title: `${category.title} · Products`, description: `${category.description} ${DESCRIPTION}` }
-    : { title: "Products & books", description: DESCRIPTION };
+  const id = readSection(typeof type === "string" ? type : undefined);
+  const section = id ? getSection(id) : undefined;
+  return section
+    ? { title: `${section.title} · Products`, description: `${section.description} ${DESCRIPTION}`, alternates: { canonical: routes.products({ type: section.id }) } }
+    : { title: "Products & books", description: DESCRIPTION, alternates: { canonical: routes.products() } };
 }
 
 /**

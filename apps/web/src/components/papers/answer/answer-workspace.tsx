@@ -4,15 +4,25 @@ import { useMedia } from "@/components/mcq/solver/use-solver-env";
 import type { ToolSettings } from "@/components/workspace/annotations/annotation-layer";
 import { annotationStore } from "@/components/workspace/annotations/store";
 import { HeadTag } from "@/components/workspace/head-tag";
-import { isBoardSlug } from "@/data/boards";
-import { contextLabel, SAMPLE_STUDENT_CONTEXT } from "@/data/learner";
-import { loadPaperScheme } from "@/data/papers/interactive/catalog";
+import { SAMPLE_STUDENT_CONTEXT } from "@/data/learner";
+import { INTERACTIVE_PAPERS, loadPaperScheme } from "@/data/papers/interactive/catalog";
 import { fieldKey, workingKey, type InteractivePaper, type PaperPart, type PaperScheme } from "@/data/papers/interactive/model";
-import { aiMarkingAccess, aiMarkingPlansLink, samplePlanHolding, type AiMarkingScope } from "@/lib/access/ai-marking-access";
+import { aiMarkingAccess, samplePlanHolding, type AiMarkingProductRef, type ProductEntitlement } from "@/lib/access/ai-marking-access";
+import { useProductEntitlements } from "@/lib/account/owned-items";
 import type { PartAnswer } from "@/lib/learning/records";
 import { useLearnerSession } from "@/lib/learner-state";
 import { useStudyOwner } from "@/lib/owner";
-import { aiMarkingService, answerKey, hasAnswerText, inlineText, partAnswerText, requestAiMarking } from "@/lib/papers/ai-marking";
+import {
+  aiMarkingService,
+  answerKey,
+  hasAnswerText,
+  inlineText,
+  loadPurchaseScenario,
+  partAnswerText,
+  requestAiMarking,
+  useAiPurchaseScenario,
+  type AiPurchaseScenario,
+} from "@/lib/papers/ai-marking";
 import {
   attemptTotals,
   awardPoints,
@@ -64,6 +74,8 @@ export interface AnswerContext {
   readonly backLabel: string;
   /** Where "See My progress" goes. */
   readonly progressHref: string;
+  /** Products whose purchase includes AI marking for this paper (owner brief §4, 14 Dec 2026), from the server. */
+  readonly aiMarkingProducts?: readonly AiMarkingProductRef[];
 }
 
 const dateText = (ms: number) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -116,27 +128,40 @@ export function PaperAnswerWorkspace({
   /* ---------- AI marking: who may use it ---------- */
 
   const learner = useLearnerSession();
-  const [boardPart, qualificationPart = ""] = paper.subjectKey.split("/");
-  const scope: AiMarkingScope | null = isBoardSlug(boardPart) ? { board: boardPart, qualification: qualificationPart } : null;
-  const access =
-    scope === null
-      ? ({ status: "locked", reason: "other-board" } as const)
-      : aiMarkingAccess(
-          learner.status === "loading"
-            ? null
-            : learner.status === "signed-out"
-              ? { signedIn: false, plan: null }
-              : { signedIn: true, plan: samplePlanHolding(learner.session.accessState, learner.session.profile, SAMPLE_STUDENT_CONTEXT) },
-          scope,
-        );
+  // The listed paper this is (year, paper, variant): what a purchase must cover.
+  const paperRef = INTERACTIVE_PAPERS.find((entry) => entry.id === paper.id) ?? null;
+  // The student's purchases: My Library's, or a reviewer's sample purchases for this page (PC_FIXTURES only).
+  const libraryPurchases = useProductEntitlements();
+  const scenario = useAiPurchaseScenario();
+  const [scenarioPurchases, setScenarioPurchases] = useState<{ readonly id: AiPurchaseScenario; readonly list: readonly ProductEntitlement[] } | null>(null);
+  useEffect(() => {
+    if (scenario === "library") return;
+    let live = true;
+    loadPurchaseScenario(scenario).then(
+      (list) => live && setScenarioPurchases({ id: scenario, list }),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [scenario]);
+  const purchases = scenario === "library" ? libraryPurchases : scenarioPurchases?.id === scenario ? scenarioPurchases.list : null;
+  const access = aiMarkingAccess(
+    learner.status === "loading" || purchases === null
+      ? null
+      : learner.status === "signed-out"
+        ? { signedIn: false, entitlements: [], plan: null }
+        : { signedIn: true, entitlements: purchases, plan: samplePlanHolding(learner.session.accessState, learner.session.profile, SAMPLE_STUDENT_CONTEXT) },
+    paperRef,
+  );
   const gate: AiGate =
     aiMarkingService() === "unavailable"
       ? { kind: "unavailable" }
       : access.status === "checking"
         ? { kind: "checking" }
         : access.status === "open"
-          ? { kind: "open", ending: access.ending }
-          : { kind: "locked", reason: access.reason };
+          ? { kind: "open", via: access.via }
+          : { kind: "locked", reason: access.reason, product: access.product };
 
   /* ---------- Saving ---------- */
 
@@ -223,9 +248,11 @@ export function PaperAnswerWorkspace({
   const aiContext: AiContext = {
     gate,
     entries: aiFor,
-    plans: scope ? aiMarkingPlansLink(scope) : { label: "See Student Plans", href: "/pricing#plans" },
+    products: ctx.aiMarkingProducts?.length
+      ? ctx.aiMarkingProducts.map((product) => ({ label: `See ${product.title}`, href: routes.product(product.slug) }))
+      : [{ label: "Browse products", href: routes.products() }],
     signInHref: routes.signIn(typeof window === "undefined" ? null : window.location.pathname + window.location.search),
-    scopeLabel: scope ? contextLabel(scope.board, scope.qualification) : ctx.subjectLabel,
+    paperLabel: ctx.paperLabel,
   };
 
   /* ---------- Moving around ---------- */
@@ -541,7 +568,7 @@ export function PaperAnswerWorkspace({
                 <li>
                   {gate.kind === "unavailable"
                     ? "AI marking isn’t available yet."
-                    : "With a Student Plan, AI Mark Answer gives an AI estimate against the same mark scheme. It never ticks points or changes your own marks, and you can edit your answer and mark it again."}
+                    : "With a product that includes this paper, AI Mark Answer gives an AI estimate against the same mark scheme: it comes with the purchase, with nothing else to buy or switch on. It never ticks points or changes your own marks, and you can edit your answer and mark it again."}
                 </li>
               </ul>
               <p className="pa-cover__note">

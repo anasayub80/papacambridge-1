@@ -4,6 +4,7 @@ import ProPage from "@/app/pro/page";
 import ProductPage from "@/app/products/[slug]/page";
 import { CartDrawer } from "@/components/header/cart-drawer";
 import { PRODUCTS_PER_PAGE, StoreCatalog } from "@/components/store/catalog";
+import { CATALOG_SECTIONS } from "@/data/resource-catalog";
 import { AppProviders } from "@/components/providers";
 import { CART_STORAGE_KEY, parseCart, useCart } from "@/context/cart-provider";
 import { FIXTURE_ONLY_PACKS } from "@/data/product-configuration-fixtures";
@@ -120,10 +121,10 @@ describe("product catalog", () => {
     expect(document.body.textContent).not.toMatch(PRICE_LIKE);
   });
 
-  it("keeps all six categories one choice away, with their counts", () => {
+  it("keeps every category one choice away, the three main ones first, with their counts", () => {
     renderCatalog();
     const radios = within(categories()).getAllByRole("radio");
-    expect(radios.map((radio) => radio.getAttribute("aria-label")!.split(",")[0])).toEqual(["All products", ...PRODUCT_TYPES.map((t) => t.title)]);
+    expect(radios.map((radio) => radio.getAttribute("aria-label")!.split(",")[0])).toEqual(["All products", ...CATALOG_SECTIONS.map((s) => s.title)]);
     expect(radios[0]).toHaveAttribute("aria-label", `All products, ${caieCount()} products`);
   });
 
@@ -135,7 +136,9 @@ describe("product catalog", () => {
     expect(within(filters()).queryByRole("radio", { name: "All boards" })).toBeNull();
     expect(within(filters()).getByRole("radio", { name: "All levels" })).toBeChecked();
     expect(selectedOption(screen.getByRole("combobox", { name: "Sort by" }))).toBe("Recommended");
-    expect(cardHrefs()).toHaveLength(PRODUCTS_PER_PAGE);
+    // Everything is listed, by category (unified catalogue, 14 Dec 2026).
+    expect(cardHrefs().length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent!.replace(/\s*\d+$/, ""))[0]).toBe("Past Papers");
   });
 
   it("says when a board has no sample products", () => {
@@ -152,7 +155,8 @@ describe("product catalog", () => {
 
   it("never lists another board's product, before or after filtering", () => {
     renderCatalog("board=caie", null);
-    fireEvent.click(screen.getByRole("button", { name: /Show \d+ more products/ }));
+    for (const href of cardHrefs()) expect(href).toMatch(/^\/products\/caie-/);
+    fireEvent.click(screen.getAllByRole("button", { name: /^See all/ })[0]!);
     for (const href of cardHrefs()) expect(href).toMatch(/^\/products\/caie-/);
   });
 
@@ -176,6 +180,7 @@ describe("product catalog", () => {
   it("searches every word and shows the search as a removable chip", async () => {
     renderCatalog("q=physics%200625");
     const hrefs = cardHrefs();
+    // One product of each kind for the subject, under its category.
     expect(hrefs.length).toBe(PRODUCT_TYPES.length);
     for (const href of hrefs) expect(href).toContain("physics-0625");
     const chips = screen.getByRole("group", { name: "Selected filters" });
@@ -200,10 +205,14 @@ describe("product catalog", () => {
     closeSelect(listbox);
   });
 
-  it("pages long lists", () => {
-    renderCatalog();
-    fireEvent.click(screen.getByRole("button", { name: /Show \d+ more products/ }));
-    expect(cardHrefs()).toHaveLength(Math.min(PRODUCTS_PER_PAGE * 2, caieCount()));
+  it("pages a category's long list", () => {
+    renderCatalog("type=topical-papers");
+    const total = getProducts().filter((p) => p.board === "caie" && p.type === "topical-papers").length;
+    expect(cardHrefs()).toHaveLength(Math.min(PRODUCTS_PER_PAGE, total));
+    if (total > PRODUCTS_PER_PAGE) {
+      fireEvent.click(screen.getByRole("button", { name: /Show \d+ more products/ }));
+      expect(cardHrefs()).toHaveLength(Math.min(PRODUCTS_PER_PAGE * 2, total));
+    }
   });
 
   it("cards offer Choose options for products with options, Add to cart for the rest, never choosing for you", async () => {
@@ -252,8 +261,8 @@ describe("product page", () => {
   it("offers Predicted Papers two ways, a Student Plan or on its own, and keeps other products out of the plans (owner brief, 14 Dec 2026)", async () => {
     renderWithProviders(await page("caie-igcse-mathematics-0580-predicted-papers"));
     const route = screen.getByRole("region", { name: "Two ways to get Mathematics 0580 Predicted Papers" });
-    expect(within(route).getByText(/Ultra \(\$399\) includes Predicted Papers in one variant you choose/)).toBeInTheDocument();
-    expect(within(route).getByText(/With Go, Plus, Pro they are an add-on/)).toBeInTheDocument();
+    expect(within(route).getByText(/Pro \(\$149\) and Ultra \(\$199\) include Predicted Papers in one variant you choose/)).toBeInTheDocument();
+    expect(within(route).getByText(/With Plus they are an add-on/)).toBeInTheDocument();
     expect(within(route).getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing?board=caie&level=igcse#plans");
     expect(within(route).getByRole("link", { name: "Choose options" })).toHaveAttribute("href", "#options");
     expect(document.getElementById("options")).not.toBeNull();
@@ -661,7 +670,10 @@ describe("placeholder URLs from before Phase 1A.4", () => {
     [["products", "igcse-math-0580-topical-solved"], `/products/${MATHS}`],
     [["resources", "timetables"], "/boards/caie/timetables"],
     [["boards", "aqa", "syllabuses"], "/boards/aqa/syllabuses"],
-    [["boards", "aqa", "notes"], "/boards/aqa/revision-notes"],
+    // No standalone Revision Notes (owner brief, 14 Dec 2026): the board's study library, never a product.
+    [["boards", "aqa", "notes"], "/boards/aqa/resources"],
+    [["boards", "aqa", "revision-notes"], "/boards/aqa/resources"],
+    [["boards", "caie", "igcse", "mathematics-0580", "revision-notes"], "/boards/caie/igcse/mathematics-0580"],
     [["boards", "ocr", "past-papers"], "/boards/ocr/past-papers"],
     [["boards", "caie", "igcse", "mathematics-0580", "topical-papers"], "/boards/caie/igcse/mathematics-0580/topical-papers"],
     [["boards", "caie", "igcse", "mathematics-0580", "study-packs"], "/products?board=caie&q=0580"],

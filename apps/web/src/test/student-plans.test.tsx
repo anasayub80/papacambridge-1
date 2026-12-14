@@ -28,22 +28,22 @@ beforeEach(() => {
 const renderWithProviders = (node: React.ReactNode) => render(<AppProviders>{node}</AppProviders>);
 
 describe("not available yet pages (header items with no page yet)", () => {
-  it("say plainly that the page isn't available, that plan inclusion is unconfirmed, and link the closest real page", () => {
-    for (const slug of ["mock-papers", "yearly-solved-papers", "topical-solved-papers"]) {
+  it("say plainly that the page isn't available, and link the closest real page", () => {
+    for (const slug of ["grade-thresholds", "exam-prep-guidance"]) {
       nav.slug = [slug];
       const { unmount } = renderWithProviders(<PrototypePlaceholder />);
       expect(screen.getByText("Not available yet")).toBeInTheDocument();
-      // Which of Go, Plus, Pro and Ultra include it is not confirmed: no plan is named (owner brief, 14 Dec 2026).
-      expect(screen.getByText("With a Student Plan · which plans include it is not confirmed yet")).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing#plans");
       expect(document.body.textContent).not.toMatch(/Basic|Premium/);
+      // Nothing is invented: no papers, dates or prices.
+      expect(document.body.textContent).not.toMatch(/\$\d|\b20\d\d\b.*paper|download/i);
       unmount();
     }
-    nav.slug = ["mock-papers"];
-    renderWithProviders(<PrototypePlaceholder />);
-    expect(screen.getByRole("heading", { level: 1, name: "Mocks / Practice Papers" })).toBeInTheDocument();
-    // Nothing is invented: no papers, dates or prices.
-    expect(document.body.textContent).not.toMatch(/\$\d|\b20\d\d\b.*paper|download/i);
+  });
+
+  it("send the old solved and mock paper links to their catalogue categories (owner brief, 14 Dec 2026)", () => {
+    expect(previewRedirect(["yearly-solved-papers"])).toBe("/products?type=solved-papers");
+    expect(previewRedirect(["topical-solved-papers"])).toBe("/products?type=solved-papers");
+    expect(previewRedirect(["mock-papers"])).toBe("/products?type=practice-papers");
   });
 
   it("show no plan line where the item isn't part of a plan", () => {
@@ -82,10 +82,8 @@ describe("not available yet pages (header items with no page yet)", () => {
     expect(css).toMatch(/\.pv-page__tags \.tag \{[^}]*white-space: normal;[^}]*max-width: 100%;/);
   });
 
-  it("are never redirected away and cover exactly the five unbuilt items", () => {
-    expect(NOT_BUILT_PAGES.map((page) => page.id).sort()).toEqual(
-      ["exam-prep-guidance", "grade-thresholds", "mock-papers", "topical-solved-papers", "yearly-solved-papers"],
-    );
+  it("are never redirected away and cover exactly the two unbuilt items", () => {
+    expect(NOT_BUILT_PAGES.map((page) => page.id).sort()).toEqual(["exam-prep-guidance", "grade-thresholds"]);
     for (const page of NOT_BUILT_PAGES) expect(previewRedirect([page.id]), page.id).toBeNull();
   });
 });

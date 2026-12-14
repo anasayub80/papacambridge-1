@@ -4,7 +4,7 @@ import { coursesForSubject } from "./course-list";
 import type { Subject } from "./curriculum";
 import { hasMcqContent } from "./mcq/registry";
 import type { SubjectResources } from "./topic-resources";
-import { getTopics, hasRevisionNotes, hasTopicalPapers, topicFamily, topicSlug, type TopicFamily } from "./topics";
+import { getTopics, hasTopicalPapers, topicFamily, topicSlug, type TopicFamily } from "./topics";
 
 /*
  * The shared syllabus-topic architecture (Phase 1B.2). One topic tree per subject, with stable
@@ -111,7 +111,6 @@ export function subjectResources(board: BoardSlug, qualification: string, subjec
     board,
     qualification,
     subject: subject.slug,
-    notes: hasRevisionNotes(subject),
     topicalPapers: hasTopicalPapers(subject),
     mcq: hasMcqContent(`${board}/${qualification}/${subject.slug}`),
     crashCourse: crash ? { href: routes.course(crash.slug), title: crash.title } : null,

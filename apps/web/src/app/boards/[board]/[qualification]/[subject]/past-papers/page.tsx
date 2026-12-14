@@ -1,12 +1,16 @@
+import { FreeUseNote } from "@/components/access/free-access";
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
+import { RelatedResources } from "@/components/discovery/related-resources";
 import { OwnedStrip } from "@/components/my-library/owned-strip";
 import { PaperListing } from "@/components/papers/paper-listing";
 import { getBoardBySlug, isBoardSlug } from "@/data/boards";
 import { getBoardTerms, getQualification, getSubject } from "@/data/curriculum";
+import { freeAccessOffer } from "@/data/free-access-offers";
 import { subjectKey } from "@/data/learner";
 import { getPastPapers, pluralDocLabel } from "@/data/past-papers";
 import { papersWithVideos } from "@/data/video/catalog";
 import { routes } from "@/lib/routes";
+import { freeSubjectOf, resourceDescription } from "@/lib/subject-page";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -30,9 +34,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = resolve(board, qualification, subject);
   if (!found) return {};
   const code = found.subject.code ? ` ${found.subject.code}` : "";
+  const years = found.collection.groups.map((group) => group.year);
   return {
     title: `${found.subject.name}${code} past papers · ${found.board.code} ${found.qualification.name}`,
-    description: `Sample question papers and mark schemes for ${found.board.code} ${found.qualification.name} ${found.subject.name}${code}, by year and series.`,
+    description: resourceDescription(
+      `Question papers and mark schemes, ${Math.min(...years)}–${Math.max(...years)}, by year and series,`,
+      found,
+      "Sample papers in this prototype.",
+    ),
+    alternates: { canonical: routes.pastPapers(found.board.slug, found.qualification.slug, found.subject.slug) },
   };
 }
 
@@ -68,6 +78,7 @@ export default async function PastPapersPage({ params, searchParams }: Props) {
       />
 
       <OwnedStrip board={board.slug} subjectKey={subjectKey(board.slug, qualification.slug, subject.slug)} />
+      <FreeUseNote meter="past-papers" subject={freeSubjectOf(found)} offer={freeAccessOffer(board.slug, qualification.slug, subject.slug, "past-papers")} />
 
       <PaperListing
         board={board.slug}
@@ -76,6 +87,8 @@ export default async function PastPapersPage({ params, searchParams }: Props) {
         subjectSlug={subject.slug}
         videoPapers={[...papersWithVideos(subjectKey(board.slug, qualification.slug, subject.slug))]}
       />
+
+      <RelatedResources found={{ ...found, terms }} current="past-papers" />
 
       <Link href={routes.subject(board.slug, qualification.slug, subject.slug)} className="pg__back">
         <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />

@@ -21,11 +21,12 @@ export function isSearchFilterKind(value: unknown): value is SearchFilterKind {
 
 /**
  * Example searches for the chosen board only (search never crosses boards): its own sample syllabus
- * codes, one of its paper identifiers where the sample set has them, and a resource word.
+ * codes, one of its paper identifiers where the sample set has them, and subject names. Each example
+ * returns results on its board.
  */
 export function searchExamples(board: ExamBoardCandidate): string[] {
   if (board.slug === "caie") return ["0610", "0580/42/M/J/26", "9709", "Crash Course", "Biology"];
-  return [...board.sampleCodes.slice(0, 3), "Biology", "Revision notes"];
+  return [...board.sampleCodes.slice(0, 3), "Biology", "Physics"];
 }
 
 export function KindIcon({ kind }: { kind: SearchItemKind }) {

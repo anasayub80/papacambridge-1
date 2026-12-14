@@ -2,7 +2,8 @@ import { PaperAnswerWorkspace } from "@/components/papers/answer/answer-workspac
 import { getBoardBySlug, isBoardSlug } from "@/data/boards";
 import { getQualification, getSubject } from "@/data/curriculum";
 import { subjectKey } from "@/data/learner";
-import { loadInteractivePaper } from "@/data/papers/interactive/catalog";
+import { INTERACTIVE_PAPERS, loadInteractivePaper } from "@/data/papers/interactive/catalog";
+import { aiMarkingProductsFor } from "@/data/products";
 import { findPastPaperItem, getPastPapers, paperHeading, seriesLabel } from "@/data/past-papers";
 import { safeReturnPath } from "@/lib/pro-links";
 import { routes } from "@/lib/routes";
@@ -64,6 +65,8 @@ export default async function PaperAnswerPage({ params, searchParams }: Props) {
   const from = safeReturnPath(first(query.from) ?? null);
   const code = found.subject.code ? ` ${found.subject.code}` : "";
   const paper = found.item.type === "paper" ? found.item.paper : null;
+  // Products whose purchase includes AI marking for this paper (owner brief §4, 14 Dec 2026).
+  const listed = INTERACTIVE_PAPERS.find((entry) => entry.id === found.paper.id);
   return (
     <PaperAnswerWorkspace
       paper={found.paper}
@@ -74,6 +77,7 @@ export default async function PaperAnswerPage({ params, searchParams }: Props) {
         backHref: from ?? readerHref,
         backLabel: from ? "the previous page" : "the paper",
         progressHref: routes.learnSubjectProgress(found.board.slug, found.qualification.slug, found.subject.slug),
+        aiMarkingProducts: listed ? aiMarkingProductsFor(listed) : [],
       }}
       attemptParam={first(query.attempt) ?? null}
       partParam={first(query.part) ?? null}

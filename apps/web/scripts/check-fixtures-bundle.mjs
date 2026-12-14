@@ -45,6 +45,10 @@ const MUST_NOT_SHIP = [
   "Synthetic AI marking fixture: results written in advance for prepared answers, not produced by AI.",
   "Prepared answers (prototype)",
   "Slow marking (processing state)",
+  "Sample purchases (AI marking, this page)",
+  // Sample free access limits and their reviewer reset (lib/access/free-limits-fixtures.ts, components/access/free-access.tsx).
+  "Sample limit for review, not approved",
+  "Reset sample free use",
 ];
 
 /** Reported only: fixture data that still ships as labelled sample content. */

@@ -292,11 +292,6 @@ export const EDUCATIONAL_RESOURCES = [
     scope: "Board specifications by exam year",
   },
   {
-    id: "notes",
-    title: "Revision Notes",
-    scope: "Concise topic-by-topic study guides",
-  },
-  {
     id: "timetables",
     title: "Exam Timetables",
     scope: "Session dates & administrative zones",

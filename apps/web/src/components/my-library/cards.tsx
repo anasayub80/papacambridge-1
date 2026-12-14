@@ -6,6 +6,7 @@ import { ProductCover, type CoverSource } from "@/components/store/product-cover
 import { getBoardBySlug, isBoardSlug } from "@/data/boards";
 import { getBoardTerms } from "@/data/curriculum";
 import { resolveSubject } from "@/data/learner";
+import { aiMarkingOffered, aiMarkingPapers } from "@/lib/access/ai-marking-access";
 import { formatDay } from "@/lib/calendar-date";
 import { COURSE_STATE_LABELS, type CourseView, type ProductView } from "@/lib/library/sources";
 import { routes } from "@/lib/routes";
@@ -52,6 +53,12 @@ function PackCover({ view }: { view: ProductView }) {
 export function ProductCard({ view, downloadNoteId = "", compact = false }: { view: ProductView; downloadNoteId?: string; compact?: boolean }) {
   const { product, entry } = view;
   const titleId = `${product.id}-title`;
+  // AI marking comes with the purchase (owner brief §4, 14 Dec 2026): named only while its access is
+  // open and only for the Answer Online papers it covers. Nothing to switch on.
+  const aiPapers =
+    aiMarkingOffered() && entry.access.status === "open" && product.type
+      ? aiMarkingPapers({ type: product.type, subjectKey: product.subjectKey, coverage: product.paperCoverage ?? null })
+      : [];
   return (
     <li className="mlib-card" data-off={entry.access.status === "unavailable" || entry.access.status === "expired" || undefined}>
       <PackCover view={view} />
@@ -77,6 +84,12 @@ export function ProductCard({ view, downloadNoteId = "", compact = false }: { vi
               <dt>Bought</dt>
               <dd>{formatDay(product.purchasedOn)} (sample)</dd>
             </div>
+            {aiPapers.length ? (
+              <div>
+                <dt>AI marking</dt>
+                <dd>Included on Answer Online for {aiPapers.map((paper) => paper.label).join(", ")}</dd>
+              </div>
+            ) : null}
           </dl>
         )}
         <p className="mlib-card__status">

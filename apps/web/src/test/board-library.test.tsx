@@ -1,6 +1,5 @@
 import QualificationSyllabusesPage from "@/app/boards/[board]/[qualification]/syllabuses/page";
 import BoardResourcesPage from "@/app/boards/[board]/resources/page";
-import BoardRevisionNotesPage from "@/app/boards/[board]/revision-notes/page";
 import BoardSyllabusesPage from "@/app/boards/[board]/syllabuses/page";
 import TimetablesPage from "@/app/boards/[board]/timetables/page";
 import BoardTopicalPapersPage from "@/app/boards/[board]/topical-papers/page";
@@ -38,7 +37,7 @@ async function renderPage(page: Promise<ReactNode>) {
 
 describe("board-level routes", () => {
   it("never collide with a qualification slug (static segments win over /boards/[board]/[qualification])", () => {
-    const reserved = ["resources", "syllabuses", "revision-notes", "timetables", "topical-papers", "past-papers"];
+    const reserved = ["resources", "syllabuses", "timetables", "topical-papers", "past-papers"];
     for (const board of BOARD_SLUGS) {
       for (const qualification of getQualifications(board)) expect(reserved).not.toContain(qualification.slug);
     }
@@ -58,10 +57,9 @@ describe("board-level routes", () => {
     expect(hrefs).toEqual(
       expect.arrayContaining(["/boards/aqa/syllabuses", "/boards/aqa/timetables", "/boards/aqa/topical-papers", "/boards/aqa/resources"]),
     );
-    // Only the five pages the owner listed that don't exist yet open a "not available yet" page.
-    expect(hrefs.filter((href) => href.startsWith("/preview/")).sort()).toEqual(
-      ["/preview/exam-prep-guidance", "/preview/grade-thresholds", "/preview/mock-papers", "/preview/topical-solved-papers", "/preview/yearly-solved-papers"],
-    );
+    // Only the two pages the owner listed that don't exist yet open a "not available yet" page; Solved Past
+    // Papers and Mocks / Practice Papers are catalogue categories since 14 Dec 2026.
+    expect(hrefs.filter((href) => href.startsWith("/preview/")).sort()).toEqual(["/preview/exam-prep-guidance", "/preview/grade-thresholds"]);
   });
 });
 
@@ -76,12 +74,14 @@ describe("board study library pages", () => {
     expect(hrefs).toEqual(
       expect.arrayContaining([
         "/boards/caie/topical-papers",
-        "/boards/caie/revision-notes",
         "/boards/caie/syllabuses",
         "/boards/caie/timetables",
         "/products?board=caie",
       ]),
     );
+    // No standalone Revision Notes (owner brief, 14 Dec 2026).
+    expect(hrefs.filter((href) => href?.includes("revision-notes"))).toEqual([]);
+    expect(screen.queryByRole("link", { name: /Revision notes/ })).toBeNull();
   });
 
   it("lists syllabuses by qualification, then subject, in the board's term", async () => {
@@ -99,10 +99,7 @@ describe("board study library pages", () => {
     );
   });
 
-  it("lists notes and topical papers by qualification, and 404s for unknown boards", async () => {
-    const notes = await renderPage(BoardRevisionNotesPage(CAIE));
-    expect(screen.getByRole("link", { name: /^IGCSE/ })).toHaveAttribute("href", "/boards/caie/igcse/revision-notes");
-    notes.unmount();
+  it("lists topical papers by qualification, and 404s for unknown boards", async () => {
     await renderPage(BoardTopicalPapersPage(CAIE));
     expect(screen.getByRole("link", { name: /^IGCSE/ })).toHaveAttribute("href", "/boards/caie/igcse/topical-papers");
     await expect(

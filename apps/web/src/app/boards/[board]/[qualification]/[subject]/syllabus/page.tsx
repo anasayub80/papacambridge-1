@@ -1,6 +1,7 @@
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
 import { getFacets, getPastPapers } from "@/data/past-papers";
-import { getTopics, hasRevisionNotes, hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
+import { notedTopicSlugs } from "@/data/topic-notes";
+import { getTopics, hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
 import { routes } from "@/lib/routes";
 import { resolveSubject, subjectCrumbs, subjectEyebrow, subjectLabel } from "@/lib/subject-page";
 import { ArrowLeft, ChevronDown, ChevronRight, FileText, ScrollText } from "lucide-react";
@@ -45,7 +46,8 @@ export default async function SyllabusPage({ params }: Props) {
         a.localeCompare(c, undefined, { numeric: true }),
       )
     : [];
-  const notes = hasRevisionNotes(subject);
+  // Only a topic with a written note (Phase 1B.4) links to one: there is no standalone notes section.
+  const noted = notedTopicSlugs(subject);
   const topical = hasTopicalPapers(subject);
 
   const facts = [
@@ -95,9 +97,9 @@ export default async function SyllabusPage({ params }: Props) {
                       <li key={name}>{name}</li>
                     ))}
                   </ul>
-                  {notes || topical ? (
+                  {noted.includes(topic.slug) || topical ? (
                     <p className="olist__links">
-                      {notes ? (
+                      {noted.includes(topic.slug) ? (
                         <Link
                           className="link-arrow"
                           href={routes.note(board.slug, qualification.slug, subject.slug, topic.slug)}

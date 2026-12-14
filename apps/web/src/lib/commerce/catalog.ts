@@ -1,11 +1,13 @@
 import { EXAM_BOARDS, isBoardSlug, type BoardSlug } from "@/data/boards";
-import { isProductType, PRODUCT_TYPES, type ProductType } from "@/data/products";
+import { CATALOG_SECTIONS, readSection, sectionOf, type SectionId } from "@/data/resource-catalog";
 import type { StoreProduct } from "./store-product";
 
 /*
  * The shop catalog's query (storefront redesign, 12 Dec 2026): what `/products` keeps in its URL
  * (category, board, qualification, subject, syllabus code, search, sort), how it filters and sorts,
  * and the counts beside each filter. Pure, so a shared link, a refresh and Back give the same list.
+ * The category is a catalogue section (data/resource-catalog.ts, owner brief of 14 Dec 2026): Past
+ * Papers, Solved Past Papers, Topical Past Papers, then the other products.
  *
  * Filters exist only for facts the catalog holds. There is no exam session, format or price data
  * yet, so there are no such filters, and the price sorts appear only once a product has a price.
@@ -14,7 +16,8 @@ import type { StoreProduct } from "./store-product";
 export type CatalogSort = "recommended" | "name-asc" | "name-desc" | "price-asc" | "price-desc";
 
 export interface CatalogQuery {
-  readonly type?: ProductType;
+  /** The catalogue section (`?type=`): one of the three categories or another product's section. */
+  readonly type?: SectionId;
   readonly board?: BoardSlug;
   readonly qualification?: string;
   /** Subject name key ("biology"): the same subject at every board and level. */
@@ -54,7 +57,7 @@ const codesOf = (product: StoreProduct) => [product.subject.code, ...(product.su
 
 /** Reads and cleans the URL: unknown or impossible values are dropped, never shown as an empty list. */
 export function readCatalogQuery(params: { get(name: string): string | null }, products: readonly StoreProduct[]): CatalogQuery {
-  const type = params.get("type");
+  const type = readSection(params.get("type"));
   const board = params.get("board");
   const qualification = params.get("qualification");
   const subject = params.get("subject");
@@ -68,7 +71,7 @@ export function readCatalogQuery(params: { get(name: string): string | null }, p
   const codeOk = code && products.some((p) => codesOf(p).includes(code)) ? code : undefined;
   const sortOk = catalogSorts(products).some((option) => option.value === sort) ? (sort as CatalogSort) : "recommended";
   return {
-    ...(isProductType(type) ? { type } : {}),
+    ...(type ? { type } : {}),
     ...(boardOk ? { board: boardOk } : {}),
     ...(qualificationOk ? { qualification: qualificationOk } : {}),
     ...(subjectOk ? { subject: subjectOk } : {}),
@@ -135,7 +138,7 @@ export function filterCatalog(products: readonly StoreProduct[], query: CatalogQ
   const use = (key: CatalogFilterKey) => !ignore.includes(key);
   return products.filter(
     (p) =>
-      (!use("type") || !query.type || p.type === query.type) &&
+      (!use("type") || !query.type || sectionOf(p.type).id === query.type) &&
       (!use("board") || !query.board || p.board === query.board) &&
       (!use("qualification") || !query.qualification || p.qualification.slug === query.qualification) &&
       (!use("subject") || !query.subject || p.subject.key === query.subject) &&
@@ -178,8 +181,8 @@ function countBy<V extends string>(products: readonly StoreProduct[], key: (p: S
 }
 
 export interface CatalogFacets {
-  /** Every category with its count (a category may show 0 so the row never jumps). */
-  readonly types: FacetOption<ProductType>[];
+  /** Every catalogue section with its count (a section may show 0 so the row never jumps). */
+  readonly types: FacetOption<SectionId>[];
   readonly allTypes: number;
   readonly boards: FacetOption<BoardSlug>[];
   /** The chosen board's qualifications; empty until a board is chosen. */
@@ -191,7 +194,7 @@ export interface CatalogFacets {
 /** The options and counts beside each filter, each counted with the other filters applied. */
 export function catalogFacets(products: readonly StoreProduct[], query: CatalogQuery): CatalogFacets {
   const forTypes = filterCatalog(products, query, ["type"]);
-  const typeCounts = countBy(forTypes, (p) => p.type);
+  const typeCounts = countBy(forTypes, (p) => sectionOf(p.type).id);
   const boardCounts = countBy(filterCatalog(products, query, ["board", "qualification", "code"]), (p) => p.board);
   const qualificationScope = query.board ? filterCatalog(products, query, ["qualification", "code"]) : [];
   const qualificationCounts = countBy(qualificationScope, (p) => p.qualification.slug);
@@ -203,7 +206,7 @@ export function catalogFacets(products: readonly StoreProduct[], query: CatalogQ
   const codeCounts = countBy(codeScope, (p) => p.subject.code);
   const codeNames = new Map(codeScope.filter((p) => p.subject.code).map((p) => [p.subject.code!, `${p.subject.code} · ${p.subject.name}`]));
   return {
-    types: PRODUCT_TYPES.map((type) => ({ value: type.id, label: type.title, count: typeCounts.get(type.id) ?? 0 })),
+    types: CATALOG_SECTIONS.map((section) => ({ value: section.id, label: section.title, count: typeCounts.get(section.id) ?? 0 })),
     allTypes: forTypes.length,
     // A board with no sample packs is listed only while it is chosen (from a board page link), so the
     // filter shows what was asked for and the empty state can say so.

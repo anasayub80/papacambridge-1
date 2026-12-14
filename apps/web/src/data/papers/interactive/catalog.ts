@@ -11,10 +11,26 @@ export interface InteractivePaperEntry {
   readonly subjectKey: string;
   /** The listing's paper slug. */
   readonly item: string;
+  /** The listed paper it is (checked against the listing in tests): what a purchase must cover for AI marking. */
+  readonly year: number;
+  /** The paper number ("Paper 4"). */
+  readonly paper: number;
+  /** The variant, or null where the board has none. */
+  readonly variant: number | null;
+  /** "May/June 2025 · Paper 4 · Variant 2": the series and the heading the paper listing gives it. */
+  readonly label: string;
 }
 
 export const INTERACTIVE_PAPERS: readonly InteractivePaperEntry[] = [
-  { id: "caie/igcse/mathematics-0580/2025-mj-42", subjectKey: "caie/igcse/mathematics-0580", item: "2025-mj-42" },
+  {
+    id: "caie/igcse/mathematics-0580/2025-mj-42",
+    subjectKey: "caie/igcse/mathematics-0580",
+    item: "2025-mj-42",
+    year: 2025,
+    paper: 4,
+    variant: 2,
+    label: "May/June 2025 · Paper 4 · Variant 2",
+  },
 ];
 
 export function hasInteractivePaper(subjectKey: string, item: string): boolean {

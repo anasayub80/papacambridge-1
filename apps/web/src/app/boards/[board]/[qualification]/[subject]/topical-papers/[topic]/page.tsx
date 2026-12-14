@@ -1,10 +1,13 @@
+import { FreeAccessGate } from "@/components/access/free-access";
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
+import { freeAccessOffer } from "@/data/free-access-offers";
 import { TopicPager } from "@/components/library/topic-list";
 import { TopicQuestions } from "@/components/library/topic-questions";
 import { getPastPapers } from "@/data/past-papers";
-import { getTopic, getTopicalQuestions, hasRevisionNotes, hasTopicalPapers, neighbourTopics } from "@/data/topics";
+import { topicNote } from "@/data/topic-notes";
+import { getTopic, getTopicalQuestions, hasTopicalPapers, neighbourTopics } from "@/data/topics";
 import { routes } from "@/lib/routes";
-import { resolveSubject, subjectCrumbs, subjectEyebrow, subjectLabel } from "@/lib/subject-page";
+import { freeSubjectOf, resolveSubject, resourceDescription, subjectCrumbs, subjectEyebrow, subjectLabel } from "@/lib/subject-page";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -26,7 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) return {};
   return {
     title: `${found.topic.name} · ${subjectLabel(found.subject)} topical papers`,
-    description: `Sample past-paper questions on ${found.topic.name} for ${found.board.code} ${found.qualification.name} ${subjectLabel(found.subject)}.`,
+    description: resourceDescription(`Past-paper questions on ${found.topic.name}, with their question papers and mark schemes,`, found, "Sample questions in this prototype."),
+    alternates: { canonical: routes.topic(found.board.slug, found.qualification.slug, found.subject.slug, found.topic.slug) },
   };
 }
 
@@ -51,7 +55,7 @@ export default async function TopicPage({ params, searchParams }: Props) {
         title={topic.name}
         description={`${questions.length} sample questions from ${Math.min(...years)}–${Math.max(...years)} papers. Open the question paper or its ${collection.rules.docs.ms.label.toLowerCase()} in the reader.`}
       >
-        {hasRevisionNotes(subject) ? (
+        {topicNote(subject, topic.slug) ? (
           <p className="ph__meta">
             <Link href={routes.note(board.slug, qualification.slug, subject.slug, topic.slug)} className="link-arrow">
               Revision notes for this topic
@@ -60,12 +64,21 @@ export default async function TopicPage({ params, searchParams }: Props) {
         ) : null}
       </PageIntro>
 
-      <TopicQuestions
-        board={board.slug}
-        qualificationSlug={qualification.slug}
-        subjectSlug={subject.slug}
-        topicSlug={topic.slug}
-      />
+      {/* The topic's questions are the free part a limit may cover (owner brief, 14 Dec 2026): the page,
+          its title and its links stay the same for everyone; past the limit the list is replaced. */}
+      <FreeAccessGate
+        meter="topical-papers"
+        subject={freeSubjectOf(found)}
+        item={topic.slug}
+        offer={freeAccessOffer(board.slug, qualification.slug, subject.slug, "topical-papers")}
+      >
+        <TopicQuestions
+          board={board.slug}
+          qualificationSlug={qualification.slug}
+          subjectSlug={subject.slug}
+          topicSlug={topic.slug}
+        />
+      </FreeAccessGate>
 
       <TopicPager
         previous={previous}

@@ -6,11 +6,10 @@ import { getBoardTerms, getQualifications, getSubjects } from "@/data/curriculum
 import { hasPastPapers } from "@/data/past-papers";
 import { productBoards } from "@/data/products";
 import { getTimetable } from "@/data/timetables";
-import { hasRevisionNotes, hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
+import { hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
 import { routes } from "@/lib/routes";
 import { boardCrumbs } from "@/lib/subject-page";
 import {
-  BookOpenText,
   CalendarDays,
   ChevronRight,
   FileText,
@@ -35,7 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/boards/[board]/re
   if (!isBoardSlug(board)) return {};
   return {
     title: `${getBoardBySlug(board).code} study library`,
-    description: `Past papers, topical papers, notes, syllabuses and timetables for ${getBoardTerms(board).displayName}.`,
+    description: `Past papers, topical papers, syllabuses and timetables for ${getBoardTerms(board).displayName}.`,
   };
 }
 
@@ -76,15 +75,6 @@ export default async function BoardResourcesPage({ params }: PageProps<"/boards/
           description: "Past-paper questions grouped by topic.",
           href: routes.boardTopical(board.slug),
           Icon: ListTree,
-        }
-      : null,
-    subjects.some(hasRevisionNotes)
-      ? {
-          id: "notes",
-          label: "Revision notes",
-          description: `Notes that follow the ${terms.syllabusTerm.toLowerCase()} topic by topic.`,
-          href: routes.boardNotes(board.slug),
-          Icon: BookOpenText,
         }
       : null,
     subjects.some(hasSyllabusPage)

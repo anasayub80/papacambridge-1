@@ -330,7 +330,8 @@ describe("syllabus topics", () => {
     const version = syllabusFor(maths);
     const geometry = findTopic(version, "geometry")!;
     const resources = Object.fromEntries(topicResources(mathsHave, geometry, findSubtopic(geometry, "angles")).map((r) => [r.kind, r.status]));
-    expect(resources.notes).toEqual({ state: "available", href: "/boards/caie/igcse/mathematics-0580/revision-notes/geometry" });
+    // Only a written note has a page (no standalone Revision Notes, owner brief 14 Dec 2026); Maths has none.
+    expect(resources.notes).toEqual({ state: "none", reason: "No written note for this topic in the prototype." });
     expect(resources["topical-papers"]).toMatchObject({ state: "available" });
     expect((resources["topical-papers"] as { href: string }).href).toMatch(/^\/boards\/caie\/igcse\/mathematics-0580\/topical-papers\/geometry\?sub=Angles$/);
     // Built in 1B.6 for a few sample topics; Maths has none.
@@ -343,6 +344,10 @@ describe("syllabus topics", () => {
 
     const physicsTopic = syllabusFor(physics).topics[0]!;
     const physicsMcq = topicResources(physicsHave, physicsTopic, null).find((r) => r.kind === "mcq-practice")!;
+    const physicsNote = "/boards/caie/igcse/physics-0625/revision-notes/motion";
+    const physicsNotes = topicResources(physicsHave, physicsTopic, null, { note: physicsNote, flashcards: null, questions: null }).find((r) => r.kind === "notes")!;
+    expect(physicsTopic.slug).toBe("motion");
+    expect(physicsNotes.status).toEqual({ state: "available", href: physicsNote });
     expect(physicsMcq.status).toEqual({ state: "available", href: `/mcq/caie/igcse/physics-0625/practice?set=topic&topic=${encodeURIComponent(physicsTopic.id)}` });
     expect(FEATURE_RULES[physicsMcq.feature].tier).toBe("free");
   });

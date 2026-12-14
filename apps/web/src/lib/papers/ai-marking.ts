@@ -1,6 +1,8 @@
 import type { Inline, PartScheme } from "@/data/learning/model";
 import { fieldKey, workingKey, type PaperPart } from "@/data/papers/interactive/model";
 import { countsTowardProgress, normaliseAnswer, partLimit, type MarkingOutcome } from "@/lib/assistant/marking/feedback";
+import { aiMarkingOffered, type ProductEntitlement } from "@/lib/access/ai-marking-access";
+import { createTabStore, useTabStore } from "@/lib/tab-store";
 import type { PaperAttempt } from "./attempt";
 
 /*
@@ -231,7 +233,7 @@ export { countsTowardProgress };
 export type AiMarkingService = "samples" | "unavailable";
 
 export function aiMarkingService(): AiMarkingService {
-  return process.env.PC_FIXTURES === "1" ? "samples" : "unavailable";
+  return aiMarkingOffered() ? "samples" : "unavailable";
 }
 
 /**
@@ -287,4 +289,79 @@ export async function loadPreparedAnswers(partId: string): Promise<{ readonly an
     return { answers: preparedAnswersFor(partId).map(({ id, label, fields, working }) => ({ id, label, fields, working })), parts: PREPARED_PARTS };
   }
   return { answers: [], parts: [] };
+}
+
+/* ---------- Sample purchases (reviewers, PC_FIXTURES only) ---------- */
+
+/**
+ * Which synthetic purchases Answer Online's AI marking uses (owner brief §4, 14 Dec 2026), so
+ * reviewers can see every entitlement state on the one sample paper. "library": the sample
+ * student's purchases as My Library shows them; the others replace them on this page only.
+ */
+export type AiPurchaseScenario =
+  | "library"
+  | "none"
+  | "other-paper"
+  | "other-subject"
+  | "two-products"
+  | "expired"
+  | "refunded"
+  | "cancelled"
+  | "revoked";
+
+const PURCHASE_SCENARIO_IDS: readonly AiPurchaseScenario[] = [
+  "library",
+  "none",
+  "other-paper",
+  "other-subject",
+  "two-products",
+  "expired",
+  "refunded",
+  "cancelled",
+  "revoked",
+];
+
+export const AI_PURCHASE_SCENARIOS: ReadonlyArray<{ readonly value: AiPurchaseScenario; readonly label: string }> =
+  process.env.PC_FIXTURES === "1"
+    ? [
+        { value: "library", label: "As in My Library (Mathematics 0580 Solved, Papers 2 and 4)" },
+        { value: "none", label: "No purchases" },
+        { value: "other-paper", label: "Bought Paper 2 only (Mathematics 0580 Compiled Yearly)" },
+        { value: "other-subject", label: "Bought another subject only (Accounting 9706)" },
+        { value: "two-products", label: "Bought two products (Accounting 9706 and Mathematics 0580)" },
+        { value: "expired", label: "Purchase’s access ended" },
+        { value: "refunded", label: "Purchase refunded" },
+        { value: "cancelled", label: "Purchase cancelled" },
+        { value: "revoked", label: "Access revoked" },
+      ]
+    : [];
+
+export const AI_MARKING_FIXTURES_KEY = "pc_ai_marking_fixtures_v1";
+
+function parsePurchaseScenario(raw: string): AiPurchaseScenario {
+  // Outside the fixture environment the switch is ignored: nobody can give themselves purchases.
+  if (process.env.PC_FIXTURES !== "1" || !raw) return "library";
+  try {
+    const value = (JSON.parse(raw) as { purchases?: unknown } | null)?.purchases;
+    return PURCHASE_SCENARIO_IDS.includes(value as AiPurchaseScenario) ? (value as AiPurchaseScenario) : "library";
+  } catch {
+    return "library";
+  }
+}
+
+export const aiPurchaseScenarioStore = createTabStore<AiPurchaseScenario>(AI_MARKING_FIXTURES_KEY, parsePurchaseScenario, (value) =>
+  value === "library" ? null : JSON.stringify({ purchases: value }),
+);
+
+export function useAiPurchaseScenario(): AiPurchaseScenario {
+  return useTabStore(aiPurchaseScenarioStore, parsePurchaseScenario);
+}
+
+/** A scenario's synthetic purchases, loaded only when asked for (empty outside the fixture environment). */
+export async function loadPurchaseScenario(scenario: Exclude<AiPurchaseScenario, "library">): Promise<readonly ProductEntitlement[]> {
+  if (process.env.PC_FIXTURES === "1") {
+    const { PURCHASE_SCENARIOS } = await import("./ai-marking-fixtures");
+    return PURCHASE_SCENARIOS[scenario];
+  }
+  return [];
 }

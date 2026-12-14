@@ -2,12 +2,11 @@ import { McqWorkspace, type SolverContext } from "@/components/mcq/solver/worksp
 import { getBoardBySlug, isBoardSlug } from "@/data/boards";
 import { getQualification, getSubject } from "@/data/curriculum";
 import { subjectKey } from "@/data/learner";
-import { deckFor } from "@/data/learning/registry";
+import { deckFor, noteFor } from "@/data/learning/registry";
 import { mcqPapersForSubject } from "@/data/mcq/catalog";
 import { mcqSubjectRule } from "@/data/mcq/registry";
 import { mcqTopicNames } from "@/data/mcq/topics";
 import { mcqVideosForSubject } from "@/data/video/catalog";
-import { hasRevisionNotes } from "@/data/topics";
 import { safeReturnPath } from "@/lib/pro-links";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
@@ -59,7 +58,7 @@ export default async function McqSolvePage({ params, searchParams }: Props) {
     calculator: rule.calculator,
     papers,
     topicNames: mcqTopicNames(subject),
-    notes: hasRevisionNotes(subject),
+    noteTopics: Object.keys(mcqTopicNames(subject)).filter((topicId) => noteFor(key, topicId) !== null),
     cardTopics: Object.keys(mcqTopicNames(subject)).filter((topicId) => deckFor(key, topicId) !== null),
     videos: mcqVideosForSubject(key),
   };

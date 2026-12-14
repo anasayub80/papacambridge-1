@@ -314,11 +314,7 @@ export function countQuestionsByTopic(collection: PastPaperCollection): Readonly
   return counts;
 }
 
-/** Revision notes and the syllabus outline follow the subject's applicable categories. */
-export function hasRevisionNotes(subject: Subject): boolean {
-  return subject.resources.includes("revision-notes");
-}
-
+/** The syllabus outline follows the subject's applicable categories. */
 export function hasSyllabusPage(subject: Subject): boolean {
   return subject.resources.includes("syllabus");
 }

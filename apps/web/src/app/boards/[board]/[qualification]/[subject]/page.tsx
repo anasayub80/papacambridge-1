@@ -47,7 +47,8 @@ export async function generateMetadata({
   const code = found.subject.code ? ` ${found.subject.code}` : "";
   return {
     title: `${found.subject.name}${code} · ${found.board.code} ${found.qualification.name}`,
-    description: `Past papers, notes and study resources for ${found.board.code} ${found.qualification.name} ${found.subject.name}${code}.`,
+    description: `Past papers, solved past papers, topical past papers and study resources for ${found.board.code} ${found.qualification.name} ${found.subject.name}${code}.`,
+    alternates: { canonical: routes.subject(found.board.slug, found.qualification.slug, found.subject.slug) },
   };
 }
 

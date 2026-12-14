@@ -5,7 +5,8 @@ import { Breadcrumbs } from "@/components/discovery/page-intro";
 import { useBoard, useBoardParam } from "@/context/board-provider";
 import type { ExamBoardCandidate } from "@/data/boards";
 import { PACK_ICONS } from "@/components/products/pack-icons";
-import { getProductType, getStoreProducts, type ProductType } from "@/data/products";
+import { getStoreProducts } from "@/data/products";
+import { CATALOG_SECTIONS, getSection, sectionOf, type CatalogSection, type SectionId } from "@/data/resource-catalog";
 import {
   catalogFacets,
   catalogParams,
@@ -18,11 +19,13 @@ import {
   type CatalogQuery,
   type CatalogSort,
 } from "@/lib/commerce/catalog";
+import type { StoreProduct } from "@/lib/commerce/store-product";
 import { routes } from "@/lib/routes";
 import { replaceSearchParams } from "@/lib/url-state";
 import { EmptyState, ModalDialog, useRadioGroup } from "@papacambridge/ui";
 import { Select } from "@papacambridge/ui/select";
-import { ArrowUpDown, ChevronDown, Info, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowUpDown, ChevronDown, ChevronRight, Info, Search, SlidersHorizontal, X } from "lucide-react";
+import Link from "next/link";
 import { OwnedStrip } from "@/components/my-library/owned-strip";
 import { useSearchParams } from "next/navigation";
 import { useId, useMemo, useRef, useState } from "react";
@@ -30,18 +33,23 @@ import { ProductCard } from "./product-card";
 
 /** Cards shown at first; "Show more" adds the same again (6 rows of 4). */
 export const PRODUCTS_PER_PAGE = 24;
+/** Cards each category shows in the all-categories view: one row of four on a wide screen. */
+export const PRODUCTS_PER_SECTION = 4;
 
 const DEFAULT_TITLE = "Products & books";
-const DEFAULT_LEDE = "Predicted, solved, topical and practice papers, yearly products, notes and books for your syllabus.";
+const DEFAULT_LEDE = "Past papers, solved past papers and topical past papers for your syllabus, with predicted and mock papers, notes and books.";
 
-type TypeChoice = ProductType | "all";
+type TypeChoice = SectionId | "all";
 
 /**
- * The shop catalog (storefront redesign, 12 Dec 2026). A compact shopping header (title, one line,
- * search), the categories as a row of covers, then filters beside the results on wide screens or
- * in a Filters sheet below 1061px, selected filters as removable chips, the result count, sort,
- * and a grid of product cards. Everything the shopper chooses is kept in the URL, so refresh, Back
- * and shared links show the same list.
+ * The shop catalog (storefront redesign, 12 Dec 2026; one catalogue by category, owner brief of 14
+ * Dec 2026). A compact shopping header (title, one line, search), the three categories (Past Papers,
+ * Solved Past Papers, Topical Past Papers) as covers with the other products after them, then filters
+ * beside the results on wide screens or in a Filters sheet below 1061px, selected filters as removable
+ * chips, the result count and sort. With no category chosen the results are grouped by category, a
+ * row each with "See all"; a chosen category shows its whole grid. Nothing is grouped as free or
+ * paid. Everything the shopper chooses is kept in the URL, so refresh, Back and shared links show
+ * the same list.
  */
 export function StoreCatalog() {
   const params = useSearchParams();
@@ -80,6 +88,7 @@ function BoardCatalog({ board }: { board: ExamBoardCandidate }) {
   const [query, setQuery] = useState<CatalogQuery>(() => ({ ...readCatalogQuery(params, products), board: board.slug }));
   const [limit, setLimit] = useState(PRODUCTS_PER_PAGE);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const resultsRef = useRef<HTMLElement>(null);
 
   const update = (patch: Parameters<typeof changeQuery>[1], delay = 0) => {
     const next = { ...changeQuery(query, patch), board: board.slug };
@@ -92,11 +101,21 @@ function BoardCatalog({ board }: { board: ExamBoardCandidate }) {
   const facets = useMemo(() => catalogFacets(products, query), [products, query]);
   const matching = useMemo(() => sortCatalog(filterCatalog(products, query), query.sort), [products, query]);
   const boardWithoutPacks = products.length === 0;
-  const shown = matching.slice(0, limit);
-  const type = query.type ? getProductType(query.type) : undefined;
+  // With no category chosen the list is grouped by category, unless no category has more than one
+  // product here (a search for one subject): those few cards read better as one grid, in category order.
+  const grouped = !query.type && new Set(matching.map((product) => sectionOf(product.type).id)).size < matching.length;
+  const listed = !query.type && !grouped && query.sort === "recommended" ? [...matching].sort((a, b) => sectionIndex(a) - sectionIndex(b)) : matching;
+  const shown = listed.slice(0, limit);
+  const type = query.type ? getSection(query.type) : undefined;
   const chips = activeChips(query, facets);
   const filterCount = chips.filter((chip) => chip.key !== "type" && chip.key !== "q").length;
   const sorts = catalogSorts(products);
+  const seeAll = (section: SectionId) => {
+    update({ type: section });
+    // The "See all" button goes away with the grouped view: move to the category's results.
+    resultsRef.current?.focus({ preventScroll: true });
+    resultsRef.current?.scrollIntoView({ block: "start" });
+  };
 
   return (
     <div className="store board-view">
@@ -112,6 +131,7 @@ function BoardCatalog({ board }: { board: ExamBoardCandidate }) {
           <div className="store__intro">
             <h1 className="store__title">{type?.title ?? DEFAULT_TITLE}</h1>
             <p className="store__lede">{type?.description ?? DEFAULT_LEDE}</p>
+            {type ? <ReadOnline section={type} board={board} qualification={query.qualification} /> : null}
           </div>
           <form role="search" className="store__search" onSubmit={(event) => event.preventDefault()}>
             <label htmlFor={searchId} className="sr-only">
@@ -163,7 +183,7 @@ function BoardCatalog({ board }: { board: ExamBoardCandidate }) {
           <FilterPanel facets={facets} query={query} update={update} board={board} />
         </aside>
 
-        <section className="store__main" aria-label="Products">
+        <section className="store__main" aria-label="Products" ref={resultsRef} tabIndex={-1}>
           <div className="store__bar">
             <button type="button" className="btn btn--neutral btn--sm store__filters-btn" onClick={() => setSheetOpen(true)}>
               <SlidersHorizontal width={16} height={16} strokeWidth={2} aria-hidden="true" />
@@ -213,6 +233,8 @@ function BoardCatalog({ board }: { board: ExamBoardCandidate }) {
                 )
               }
             />
+          ) : grouped ? (
+            <CategorySections products={matching} board={board} qualification={query.qualification} onSeeAll={seeAll} />
           ) : (
             <>
               <ul className="sgrid">
@@ -262,6 +284,9 @@ function BoardCatalog({ board }: { board: ExamBoardCandidate }) {
 
 const packCount = (count: number) => (count === 1 ? "1 product" : `${count} products`);
 
+/** A product's place in the catalogue's category order. */
+const sectionIndex = (product: StoreProduct) => CATALOG_SECTIONS.findIndex((section) => section.id === sectionOf(product.type).id);
+
 interface Chip {
   key: "type" | "qualification" | "subject" | "code" | "q";
   label: string;
@@ -270,7 +295,7 @@ interface Chip {
 
 function activeChips(query: CatalogQuery, facets: CatalogFacets): Chip[] {
   const chips: Chip[] = [];
-  if (query.type) chips.push({ key: "type", label: "Category", value: getProductType(query.type).title });
+  if (query.type) chips.push({ key: "type", label: "Category", value: getSection(query.type).title });
   if (query.qualification)
     chips.push({ key: "qualification", label: "Level", value: facets.qualifications.find((q) => q.value === query.qualification)?.label ?? query.qualification });
   if (query.subject) chips.push({ key: "subject", label: "Subject", value: facets.subjects.find((s) => s.value === query.subject)?.label ?? query.subject });
@@ -279,41 +304,132 @@ function activeChips(query: CatalogQuery, facets: CatalogFacets): Chip[] {
   return chips;
 }
 
-/** The categories as a row of small covers: one Tab stop, arrows move and select (a radiogroup). */
+/**
+ * The three categories as small covers, then the other products as a line of smaller choices: one
+ * radiogroup (one Tab stop; arrows move and select), so the order is the same for every student.
+ */
 function CategoryStrip({ facets, value, onChange }: { facets: CatalogFacets; value: TypeChoice; onChange: (next: TypeChoice) => void }) {
   const values: TypeChoice[] = ["all", ...facets.types.map((type) => type.value)];
   const radio = useRadioGroup<TypeChoice>({ values, value, onChange });
+  const main: TypeChoice[] = ["all", ...facets.types.filter((type) => getSection(type.value).main).map((type) => type.value)];
+  const more = facets.types.filter((type) => !getSection(type.value).main);
+  const countOf = (choice: TypeChoice) => (choice === "all" ? facets.allTypes : (facets.types.find((type) => type.value === choice)?.count ?? 0));
+  const labelOf = (choice: TypeChoice) => (choice === "all" ? "All products" : getSection(choice).title);
   return (
     <div role="radiogroup" aria-label="Category" className="scats">
-      {values.map((choice) => {
-        const facet = facets.types.find((type) => type.value === choice);
-        const Icon = choice === "all" ? null : PACK_ICONS[choice];
+      <div className="scats__main">
+        {main.map((choice) => {
+          const art = choice === "all" ? "all" : getSection(choice).types[0]!;
+          const Icon = choice === "all" ? null : PACK_ICONS[getSection(choice).types[0]!];
+          return (
+            <button key={choice} type="button" {...radio(choice)} onClick={() => onChange(choice)} className="scat" aria-label={`${labelOf(choice)}, ${packCount(countOf(choice))}`}>
+              <span className={`scat__art scat__art--${art}`} aria-hidden="true">
+                {choice === "all" ? (
+                  <>
+                    <span className="scat__book scat__book--a" />
+                    <span className="scat__book scat__book--b" />
+                    <span className="scat__book scat__book--c" />
+                  </>
+                ) : (
+                  <span className="scat__book">{Icon ? <Icon width={18} height={18} strokeWidth={2} /> : null}</span>
+                )}
+              </span>
+              <span className="scat__label" aria-hidden="true">{labelOf(choice)}</span>
+              <span className="scat__count pc-tabular" aria-hidden="true">{countOf(choice)}</span>
+            </button>
+          );
+        })}
+      </div>
+      {more.length > 0 ? (
+        <div className="scats__more">
+          <span className="scats__more-k" aria-hidden="true">
+            More products
+          </span>
+          {more.map((facet) => (
+            <button
+              key={facet.value}
+              type="button"
+              {...radio(facet.value)}
+              onClick={() => onChange(facet.value)}
+              className="scats__chip"
+              aria-label={`${facet.label}, ${packCount(facet.count)}`}
+            >
+              <span aria-hidden="true">{facet.label}</span>
+              <span className="scats__chip-n pc-tabular" aria-hidden="true">
+                {facet.count}
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * The all-categories view: one section per category that has products here, in the catalogue's
+ * order, each a row of cards (the same cards as everywhere) with "See all" when it has more.
+ */
+function CategorySections({
+  products,
+  board,
+  qualification,
+  onSeeAll,
+}: {
+  products: readonly StoreProduct[];
+  board: ExamBoardCandidate;
+  qualification: string | undefined;
+  onSeeAll: (section: SectionId) => void;
+}) {
+  return (
+    <div className="scsecs">
+      {CATALOG_SECTIONS.map((section) => {
+        const items = products.filter((product) => sectionOf(product.type).id === section.id);
+        if (items.length === 0) return null;
+        const headingId = `scsec-${section.id}`;
         return (
-          <button
-            key={choice}
-            type="button"
-            {...radio(choice)}
-            onClick={() => onChange(choice)}
-            className="scat"
-            aria-label={`${choice === "all" ? "All products" : facet?.label}, ${packCount(choice === "all" ? facets.allTypes : (facet?.count ?? 0))}`}
-          >
-            <span className={`scat__art scat__art--${choice}`} aria-hidden="true">
-              {choice === "all" ? (
-                <>
-                  <span className="scat__book scat__book--a" />
-                  <span className="scat__book scat__book--b" />
-                  <span className="scat__book scat__book--c" />
-                </>
-              ) : (
-                <span className="scat__book">{Icon ? <Icon width={18} height={18} strokeWidth={2} /> : null}</span>
-              )}
-            </span>
-            <span className="scat__label" aria-hidden="true">{choice === "all" ? "All products" : facet?.label}</span>
-            <span className="scat__count pc-tabular" aria-hidden="true">{choice === "all" ? facets.allTypes : (facet?.count ?? 0)}</span>
-          </button>
+          <section key={section.id} className={`scsec${section.main ? "" : " scsec--more"}`} aria-labelledby={headingId}>
+            <div className="scsec__head">
+              <h2 id={headingId} className="scsec__title">
+                {section.title} <span className="scsec__count pc-tabular">{items.length}</span>
+              </h2>
+              {items.length > 2 ? (
+                <button type="button" className="btn btn--neutral btn--sm scsec__all" onClick={() => onSeeAll(section.id)}>
+                  See all{" "}<span className="sr-only">{packCount(items.length)} in {section.title}</span>
+                </button>
+              ) : null}
+            </div>
+            <p className="scsec__lede">{section.description}</p>
+            <ReadOnline section={section} board={board} qualification={qualification} />
+            <ul className="sgrid scsec__grid">
+              {items.slice(0, PRODUCTS_PER_SECTION).map((product) => (
+                <li key={product.slug}>
+                  <ProductCard product={product} headingLevel={3} />
+                </li>
+              ))}
+            </ul>
+          </section>
         );
       })}
     </div>
+  );
+}
+
+/**
+ * A category's own pages to read online (Past Papers, Topical Past Papers), for the chosen level when
+ * there is one: the same pages everyone reads, whatever they bought.
+ */
+function ReadOnline({ section, board, qualification }: { section: CatalogSection; board: ExamBoardCandidate; qualification: string | undefined }) {
+  if (!section.resource) return null;
+  const href = qualification ? routes.qualificationResource(board.slug, qualification, section.resource) : routes.boardResource(board.slug, section.resource);
+  const label = section.resource === "past-papers" ? "Read question papers and mark schemes online" : "Practise past-paper questions by topic online";
+  return (
+    <p className="scsec__read">
+      <Link href={href} className="link-arrow">
+        {label}
+        <ChevronRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+      </Link>
+    </p>
   );
 }
 

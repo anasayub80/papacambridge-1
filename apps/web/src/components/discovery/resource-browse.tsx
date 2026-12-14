@@ -5,7 +5,7 @@ import { SubjectDirectory, SubjectDirectoryFromUrl } from "@/components/discover
 import { BOARD_SLUGS, getBoardBySlug, isBoardSlug, type BoardSlug } from "@/data/boards";
 import { getBoardTerms, getQualification, getQualifications, getSubjects, type BoardTerms, type Subject } from "@/data/curriculum";
 import { hasPastPapers } from "@/data/past-papers";
-import { hasRevisionNotes, hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
+import { hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
 import { routes, type BrowseResource } from "@/lib/routes";
 import { boardCrumbs } from "@/lib/subject-page";
 import { ArrowLeft, ChevronRight } from "lucide-react";
@@ -17,7 +17,7 @@ import { Suspense } from "react";
 /*
  * A resource chosen before a subject (owner, 12 Dec 2026): the level first, then the subject, then
  * that subject's resource; never the subject page, which would ask what to study again. One flow for
- * past papers, topical papers, revision notes and syllabuses, so they never drift apart. Server only.
+ * past papers, topical papers and syllabuses, so they never drift apart. Server only.
  */
 
 /** "Syllabus" → "Syllabuses", "Specification" → "Specifications", "Programme" → "Programmes". */
@@ -52,15 +52,6 @@ const SPECS: Readonly<Record<BrowseResource, BrowseSpec>> = {
     opens: () => "its past-paper questions by topic",
     note: () =>
       "Prototype: subjects, topics and the questions placed in them are sample data. Which subjects get topical papers is not decided.",
-  },
-  "revision-notes": {
-    name: () => "Revision notes",
-    has: hasRevisionNotes,
-    href: (board, subject) => routes.notes(board, subject.qualificationSlug, subject.slug),
-    about: (terms) => `Notes that follow each ${terms.syllabusTerm.toLowerCase()} topic by topic.`,
-    opens: () => "its revision notes",
-    note: () =>
-      "Prototype: subjects and topics are sample data, and no notes have been written yet. Who writes them and whether they are free is not decided.",
   },
   syllabuses: {
     name: (terms) => pluralTerm(terms.syllabusTerm),

@@ -188,6 +188,7 @@
   .pa-ai--note { gap: var(--space-head-lede); padding: 14px 16px; border-color: var(--line-2); background: var(--gray-50); }
   .pa-ai__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
   .pa-ai__title { color: var(--text); font-size: 16px; line-height: 24px; font-weight: 600; }
+  .pa-ai__via { color: var(--muted); font-size: 13px; line-height: 20px; }
   .pa-ai__label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--muted); font-size: 13px; line-height: 20px; }
   .pa-ai__h { color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; }
   .pa-ai__p { color: var(--text-2); font-size: 15px; line-height: 23px; }
