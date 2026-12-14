@@ -240,7 +240,10 @@
   .sbuy__link { min-height: 36px; padding: 0 2px; font-size: 14px; font-weight: 600; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .sbuy__link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .sbuy__state a { color: var(--accent-text); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
-  .sbuy__main[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+  /* Until every option is chosen: the shared disabled look (as .btn:disabled in site.css), not a faded
+     blue, which left the label unreadable in dark mode. It stays focusable to explain what's missing. */
+  .sbuy__main[aria-disabled="true"], .sbuy__main[aria-disabled="true"]:hover { background: var(--disabled-bg); border-color: var(--disabled-border); color: var(--disabled-text); box-shadow: none; cursor: not-allowed; }
+  .sbuy__main[aria-disabled="true"] svg { transform: none; }
 
   /* The configurator: one fieldset per option group, tiles with real radio buttons or checkboxes */
   .cfg { display: grid; gap: 18px; min-width: 0; margin-top: 6px; scroll-margin-top: calc(var(--header) + 24px); }
