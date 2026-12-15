@@ -1,3 +1,4 @@
+import { COMPILED_PAST_PAPERS_ID, COMPILED_PAST_PAPERS_TITLE } from "./compiled-past-papers";
 import type { SectionId } from "./resource-catalog";
 
 /**
@@ -6,7 +7,7 @@ import type { SectionId } from "./resource-catalog";
  * catalogue; a test keeps the two equal (Batch 4B, owner decision D6).
  */
 export const CATALOG_SECTION_NAMES: readonly { readonly id: SectionId; readonly title: string }[] = [
-  { id: "past-papers", title: "Yearly Past Papers" },
+  { id: COMPILED_PAST_PAPERS_ID, title: COMPILED_PAST_PAPERS_TITLE },
   { id: "solved-papers", title: "Solved Past Papers" },
   { id: "topical-papers", title: "Topical Past Papers" },
   { id: "predicted-papers", title: "Predicted Papers" },

@@ -27,7 +27,7 @@ export type ProductType =
   | "solved-papers"
   | "topical-papers"
   | "practice-papers"
-  | "compiled-yearly"
+  | "compiled-past-papers"
   | "notes-and-books";
 
 const PRODUCT_TYPE_IDS: readonly ProductType[] = [
@@ -35,7 +35,7 @@ const PRODUCT_TYPE_IDS: readonly ProductType[] = [
   "solved-papers",
   "topical-papers",
   "practice-papers",
-  "compiled-yearly",
+  "compiled-past-papers",
   "notes-and-books",
 ];
 
@@ -82,7 +82,7 @@ const PAPER_TYPES: readonly ProductType[] = [
   "solved-papers",
   "topical-papers",
   "practice-papers",
-  "compiled-yearly",
+  "compiled-past-papers",
 ];
 
 function titleFor(type: ProductType, subject: Subject): string {
@@ -104,7 +104,7 @@ function buildPack(board: (typeof EXAM_BOARDS)[number], qualification: Qualifica
           ? ["Exam-style papers for the next series", `One per ${term}, with answers`]
           : type === "practice-papers"
             ? ["Full-length mock papers", "Answer guides"]
-            : type === "compiled-yearly"
+            : type === "compiled-past-papers"
               ? [`Every series ${years}, by ${term}`, "Question papers and mark schemes"]
               : [`Worked solutions for ${years} papers`, `Every ${term}`];
   return {

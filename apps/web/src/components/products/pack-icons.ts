@@ -6,6 +6,6 @@ export const PACK_ICONS: Readonly<Record<string, LucideIcon>> = {
   "solved-papers": PenLine,
   "topical-papers": ListTree,
   "practice-papers": ClipboardCheck,
-  "compiled-yearly": Layers,
+  "compiled-past-papers": Layers,
   "notes-and-books": BookMarked,
 };

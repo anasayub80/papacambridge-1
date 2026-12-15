@@ -784,7 +784,7 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .flimit__lede .tag, .flimit-note .tag { white-space: normal; max-width: 100%; vertical-align: 1px; }
 .flimit .proute__opts { margin-top: 20px; }
 .flimit .proute__opt { background: var(--gray-50); border-color: var(--line-2); }
-/* A product title can be long ("See Mathematics 0580 Compiled Yearly Papers"): the button wraps inside its option. */
+/* A product title can be long ("See Mathematics 0580 Compiled Past Papers"): the button wraps inside its option. */
 .flimit .proute__opt .btn { max-width: 100%; white-space: normal; text-align: center; }
 .flimit__foot { margin-top: 16px; font-size: 15px; line-height: 23px; color: var(--text-2); }
 .flimit__foot a, .flimit .proute__opt p a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }

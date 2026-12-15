@@ -175,9 +175,10 @@ export function PlanCard({ tier, quote, chosen, onChoose }: { tier: StudentPlanT
   return (
     <article className="spc-card" data-plan={tier.id} data-neutral={tier.neutral ? "" : undefined} data-chosen={chosen ? "" : undefined} aria-labelledby={nameId}>
       <div className="spc-card__head">
-        <h3 id={nameId} className="spc-card__title">
+        {/* Level 2: step 1 has no heading of its own (owner, 15 Dec 2026), so the plans sit directly under the page's h1 (QA-47). */}
+        <h2 id={nameId} className="spc-card__title">
           {tier.name}
-        </h3>
+        </h2>
         {tier.tag ? (
           <p className="spc-card__tag">
             {tier.tagIcon === "crown" ? <Crown width={14} height={14} strokeWidth={PLAN_ICON_STROKE} aria-hidden="true" /> : null}

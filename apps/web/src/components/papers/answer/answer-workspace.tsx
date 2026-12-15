@@ -429,10 +429,13 @@ export function PaperAnswerWorkspace({
     </Menu>
   );
 
+  // While saved answers are read, the body already has the workspace's shape: the parts column where
+  // it will be (1061px and wider, by CSS, since `wide` is not known yet) and the answer column at its
+  // own width, so nothing moves or widens when the answers arrive (QA-45).
   if (!hydrated) {
     return (
       <div className="ws pa" aria-busy="true">
-        <header className="ws-head">
+        <header className="ws-head pa-head">
           <Link href={ctx.backHref} className="ws-back" aria-label={`Back to ${ctx.backLabel}`}>
             <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
             <span className="ws-back__text">Back</span>
@@ -442,10 +445,20 @@ export function PaperAnswerWorkspace({
             <p>{ctx.subjectLabel} · Synthetic sample</p>
           </div>
         </header>
-        <div className="pa-loading" role="status">
-          <span className="sr-only">Loading your answers…</span>
-          <Skeleton className="pa-loading__line" />
-          <Skeleton className="pa-loading__page" />
+        <div className="ws-body pa-body">
+          <div className="pa-nav pa-loading__nav" aria-hidden="true">
+            <Skeleton className="pa-loading__line" />
+            <Skeleton className="pa-loading__part" />
+            <Skeleton className="pa-loading__part" />
+            <Skeleton className="pa-loading__part" />
+          </div>
+          <div className="pa-main">
+            <div className="pa-col pa-loading" role="status">
+              <span className="sr-only">Loading your answers…</span>
+              <Skeleton className="pa-loading__line" />
+              <Skeleton className="pa-loading__page" />
+            </div>
+          </div>
         </div>
       </div>
     );

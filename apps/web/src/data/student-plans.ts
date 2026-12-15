@@ -1,4 +1,5 @@
 import type { BoardSlug } from "./boards";
+import { COMPILED_PAST_PAPERS_TITLE } from "./compiled-past-papers";
 import { getQualifications } from "./curriculum";
 import { PLAN_FIXTURE_CREDIT_PACKS, PLAN_FIXTURE_VARIANTS } from "./plan-fixtures";
 import { listNames, PRICING_CURRENCY, type PricingPrice } from "./pricing";
@@ -63,52 +64,49 @@ export type PlanIcon =
   | "brain-circuit";
 
 /**
- * The colour of a benefit's icon, from the product covers (owner, 15 Dec 2026: "use our these color"):
- * each tone is a cover's colour, so a benefit that is a product wears its own cover's colour and the
- * rest take the nearest one. Practice blue: Practice & Mock Papers, practice tools and video. Topical
- * green: Topical Past Papers, marking and grades. Solved navy: solved papers and the AI tools. Predicted
- * red: Predicted Papers. Compiled grey: Yearly Past Papers, exam guidance and access. Notes: Revision
- * Notes, in the Premium Notes cover's navy ink (light) and paper (dark). Each tone is a theme token
- * (`--plan-ic-*`): the cover colour itself in light, a lighter shade of it in dark. The colour follows
- * the icon, so cards, groups, the comparison table and step 2 always agree, and the text beside it
- * always names the benefit (colour never carries the meaning alone).
+ * The colour family of a benefit's icon (owner brief, 15 Dec 2026, after Gemini's mixed-colour feature
+ * icons; brought back the same day in place of the product covers' colours): papers and study tools
+ * blue, video cyan, AI violet, marking, grades and progress teal, Predicted Papers and access amber.
+ * Each tone is a theme token (`--plan-ic-*`), set for both themes. The colour follows the icon, so
+ * cards, the comparison table and step 2 always agree, and the text beside it always names the benefit
+ * (colour never carries the meaning alone).
  */
-export type PlanIconTone = "practice" | "topical" | "solved" | "predicted" | "compiled" | "notes";
+export type PlanIconTone = "paper" | "media" | "ai" | "check" | "addon";
 
 export const PLAN_ICON_TONE: Readonly<Record<PlanIcon, PlanIconTone>> = {
-  "clipboard-list": "practice",
-  "list-checks": "practice",
-  copy: "practice",
-  eye: "practice",
-  "circle-play": "practice",
-  "monitor-play": "practice",
-  zap: "practice",
-  "list-tree": "topical",
-  "check-check": "topical",
-  "file-check": "topical",
-  gauge: "topical",
-  calculator: "topical",
-  keyboard: "practice",
-  highlighter: "practice",
-  "pen-line": "solved",
-  "bot-message-square": "solved",
-  "message-square": "solved",
-  "chart-column": "solved",
-  "phone-call": "solved",
-  mic: "solved",
-  "audio-lines": "solved",
-  sparkles: "solved",
-  "brain-circuit": "solved",
-  "trending-up": "solved",
-  files: "predicted",
-  "file-clock": "predicted",
-  "file-text": "compiled",
-  compass: "compiled",
-  "calendar-days": "compiled",
-  coins: "compiled",
-  layers: "compiled",
-  users: "compiled",
-  "book-open": "notes",
+  "file-text": "paper",
+  "list-tree": "paper",
+  "pen-line": "paper",
+  "clipboard-list": "paper",
+  "book-open": "paper",
+  copy: "paper",
+  eye: "paper",
+  compass: "paper",
+  keyboard: "paper",
+  highlighter: "paper",
+  "circle-play": "media",
+  "monitor-play": "media",
+  zap: "media",
+  "bot-message-square": "ai",
+  "message-square": "ai",
+  "chart-column": "ai",
+  "phone-call": "ai",
+  mic: "ai",
+  "audio-lines": "ai",
+  sparkles: "ai",
+  "trending-up": "ai",
+  "brain-circuit": "ai",
+  "list-checks": "check",
+  "check-check": "check",
+  "file-check": "check",
+  gauge: "check",
+  calculator: "check",
+  users: "check",
+  files: "addon",
+  "file-clock": "addon",
+  coins: "addon",
+  "calendar-days": "addon",
+  layers: "addon",
 };
 
 export interface PlanFeature {
@@ -157,7 +155,8 @@ const GUARDIAN_DASHBOARD: PlanFeature = { name: "Parent / Guardian Dashboard", d
 
 const GO_FEATURES: readonly PlanFeature[] = [
   REVISION_NOTES,
-  { name: "Yearly Past Papers", detail: "Question papers and mark schemes by year, session and paper", icon: "file-text" },
+  // The compiled product, by its one official name (owner, 15 Dec 2026); the matrix called it Yearly Past Papers.
+  { name: COMPILED_PAST_PAPERS_TITLE, detail: "Question papers and mark schemes by year, session and paper", icon: "file-text" },
   { name: "Write Papers Online", detail: "Write your answers directly in your browser", icon: "keyboard" },
   { name: "Full Featured Annotation", detail: "Annotate papers as you work through them", icon: "highlighter" },
   { name: "MCQ Solver", detail: "Solve multiple-choice papers and see why each answer is right", icon: "list-checks" },
@@ -203,7 +202,7 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
   {
     id: "go",
     name: "Go",
-    summary: "Access yearly past papers, write answers online and annotate papers with a Go account.",
+    summary: `Access ${COMPILED_PAST_PAPERS_TITLE}, write answers online and annotate papers with a Go account.`,
     price: usd(49),
     priceUnit: "USD with a Go account",
     billing: null,
@@ -249,7 +248,8 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     name: "Ultra",
     tag: "A* Pass",
     tagIcon: "crown",
-    summary: "Explore yearly past papers and solutions, with 10 years or more of coverage where available.",
+    // "10 years or more" is the compiled papers' coverage; Ultra's own solutions cover 3 years.
+    summary: `Explore ${COMPILED_PAST_PAPERS_TITLE} and solutions, with 10 years or more of coverage where available.`,
     price: usd(199),
     priceUnit: "USD · one-time",
     billing: "one-time",
@@ -674,7 +674,7 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
   {
     id: "included",
     q: "What is included in PapaCambridge Student Plans?",
-    a: "Every plan includes Revision Notes, Yearly Past Papers, Write Papers Online, Full Featured Annotation, the MCQ Solver, Mark My Answers, the Study Assistant, Evaluate and the Parent / Guardian Dashboard. Plus adds the Full Syllabus Video Course and Topical Past Papers. Pro adds Topical Solved Past Papers, Topical Video Solutions, Practice & Mock Papers, AI Instructor 24/7 Calling, higher AI usage limits and one Predicted Paper variant. Ultra adds Yearly Solved Past Papers, Yearly Video Solutions, Ultra AI Reasoning and near-unlimited AI usage.",
+    a: `Every plan includes Revision Notes, ${COMPILED_PAST_PAPERS_TITLE}, Write Papers Online, Full Featured Annotation, the MCQ Solver, Mark My Answers, the Study Assistant, Evaluate and the Parent / Guardian Dashboard. Plus adds the Full Syllabus Video Course and Topical Past Papers. Pro adds Topical Solved Past Papers, Topical Video Solutions, Practice & Mock Papers, AI Instructor 24/7 Calling, higher AI usage limits and one Predicted Paper variant. Ultra adds Yearly Solved Past Papers, Yearly Video Solutions, Ultra AI Reasoning and near-unlimited AI usage.`,
   },
   {
     id: "subscription",

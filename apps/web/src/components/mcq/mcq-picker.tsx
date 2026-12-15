@@ -1,6 +1,6 @@
 "use client";
 
-import { BoardPrompt } from "@/components/board/board-prompt";
+import { BoardPrompt, BoardView } from "@/components/board/board-prompt";
 import { FilterSelect } from "@/components/papers/filter-select";
 import { useBoard, useRecentQualification } from "@/context/board-provider";
 import type { ExamBoardCandidate } from "@/data/boards";
@@ -80,20 +80,25 @@ const matches = (meta: McqPaperMeta, filters: Filters, upTo: number) =>
  * filter with a single value is stated rather than offered. Only the exam board chosen in the header
  * is listed (owner brief, 14 Dec 2026); until one is chosen the picker asks for it. The student's
  * recent qualification is the starting point when it has prepared papers.
+ *
+ * One `board-view` region in every state, as on the shop, courses and search: the remembered board is
+ * read after hydration, so the region keeps one screen of height while it is read and the sections
+ * below (subjects, "Your practice", the note) start below the first view and do not move when the
+ * list arrives (QA-44, the QA-11 rule). A board chosen in its prompt with the keyboard moves focus to
+ * the list's heading (QA-38).
  */
 export function McqPicker({ papers, from }: { papers: readonly McqPaperMeta[]; from?: string | null }) {
-  const { selectedBoard, boardKnown } = useBoard();
-  if (!boardKnown) return <div className="pg__block mq-pick" aria-hidden="true" />;
-  if (!selectedBoard) {
-    return (
-      <BoardPrompt
-        className="pg__block"
-        title="Choose your exam board"
-        lede="Multiple-choice papers are listed for one exam board at a time."
-      />
-    );
-  }
-  return <BoardMcqPicker key={selectedBoard.slug} board={selectedBoard} papers={papers.filter((p) => p.board === selectedBoard.slug)} from={from} />;
+  const { selectedBoard } = useBoard();
+  return (
+    <BoardView className="pg__block">
+      {selectedBoard ? (
+        <BoardMcqPicker key={selectedBoard.slug} board={selectedBoard} papers={papers.filter((p) => p.board === selectedBoard.slug)} from={from} />
+      ) : (
+        // While the board is read the prompt renders its own quiet placeholder.
+        <BoardPrompt title="Choose your exam board" lede="Multiple-choice papers are listed for one exam board at a time." />
+      )}
+    </BoardView>
+  );
 }
 
 function BoardMcqPicker({ board, papers, from }: { board: ExamBoardCandidate; papers: readonly McqPaperMeta[]; from?: string | null }) {

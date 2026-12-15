@@ -13,7 +13,7 @@ const CARD_ART: Record<string, { icon: LucideIcon; preview: PreviewName; w: numb
   "solved-papers": { icon: PACK_ICONS["solved-papers"]!, preview: "compare", w: 140, x: 0, y: 0 },
   "topical-papers": { icon: PACK_ICONS["topical-papers"]!, preview: "resources", w: 150, x: 22, y: 0 },
   "practice-papers": { icon: PACK_ICONS["practice-papers"]!, preview: "compare", w: 160, x: 50, y: 0 },
-  "compiled-yearly": { icon: PACK_ICONS["compiled-yearly"]!, preview: "finder", w: 135, x: 0, y: 0 },
+  "compiled-past-papers": { icon: PACK_ICONS["compiled-past-papers"]!, preview: "finder", w: 135, x: 0, y: 0 },
   "notes-and-books": { icon: PACK_ICONS["notes-and-books"]!, preview: "resources", w: 135, x: 0, y: 0 },
 };
 

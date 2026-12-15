@@ -1,4 +1,5 @@
 import { routes } from "@/lib/routes";
+import { COMPILED_PAST_PAPERS_TITLE } from "./compiled-past-papers";
 import type { ProductType } from "./products";
 import type { CategoryId } from "./resource-catalog";
 import { addonsFor, aiAddon, STUDENT_PLAN_TIERS, type PlanFeature, type PlanIcon, type StudentPlanId, type StudentPlanTier } from "./student-plans";
@@ -88,7 +89,7 @@ const CATEGORIES: readonly { readonly id: string; readonly title: string; readon
     id: "papers",
     title: "Past papers & exam practice",
     icon: "file-text",
-    rows: ["Yearly Past Papers", "Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice & Mock Papers", PREDICTED],
+    rows: [COMPILED_PAST_PAPERS_TITLE, "Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice & Mock Papers", PREDICTED],
   },
   { id: "video", title: "Courses & video solutions", icon: "circle-play", rows: ["Full Syllabus Video Course", "Topical Video Solutions", "Yearly Video Solutions"] },
   {
@@ -126,7 +127,8 @@ const SOLD_AS: Readonly<Record<string, ProductType>> = {
 
 /** Plan benefits that belong to a catalogue category with a free part. */
 const FREE_CATEGORY: Readonly<Record<string, CategoryId>> = {
-  "Yearly Past Papers": "past-papers",
+  // The compiled product's free part is the past papers anyone can read online (the "past-papers" meter).
+  [COMPILED_PAST_PAPERS_TITLE]: "past-papers",
   "Topical Past Papers": "topical-papers",
   "Yearly Solved Past Papers": "solved-papers",
   "Topical Solved Past Papers": "solved-papers",

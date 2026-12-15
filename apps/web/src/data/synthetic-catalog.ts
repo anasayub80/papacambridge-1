@@ -1,5 +1,6 @@
 import { routes } from "@/lib/routes";
 import { EXAM_BOARDS, type BoardSlug } from "./boards";
+import { COMPILED_PAST_PAPERS_ID, COMPILED_PAST_PAPERS_TITLE } from "./compiled-past-papers";
 import { getCourseSummaries } from "./course-list";
 import { getCourseCategory } from "./course-model";
 import { getBoardTerms, getQualifications, getSubjects } from "./curriculum";
@@ -332,12 +333,12 @@ export const EXISTING_PRODUCT_CATEGORIES: readonly SyntheticProductCategory[] = 
     href: routes.products({ type: "practice-papers" }),
   },
   {
-    id: "compiled-yearly",
-    title: "Compiled Yearly Papers",
+    id: COMPILED_PAST_PAPERS_ID,
+    title: COMPILED_PAST_PAPERS_TITLE,
     categoryTag: "Multi-year",
     description: "Multi-year paper bundles organized cleanly by component.",
     formatNote: "Ready-to-study bundles",
-    href: routes.products({ type: "compiled-yearly" }),
+    href: routes.products({ type: COMPILED_PAST_PAPERS_ID }),
   },
   {
     id: "notes-and-books",

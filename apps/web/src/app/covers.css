@@ -16,7 +16,7 @@
 .pcov--solved-papers { --cv: var(--cover-solved); }
 .pcov--topical-papers { --cv: var(--cover-topical); }
 .pcov--practice-papers { --cv: var(--cover-practice); }
-.pcov--compiled-yearly { --cv: var(--cover-compiled); }
+.pcov--compiled-past-papers { --cv: var(--cover-compiled); }
 .pcov--notes-and-books { --cv: var(--cover-notes); --ci: var(--cover-ink-notes); }
 /* Inside the cover, cqi is the cover's width: the face carries the colour, the spine and the type. */
 .pcov__face { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 8cqi 8cqi 7cqi 12cqi; border-radius: inherit; background: var(--cv); color: var(--ci); box-shadow: inset 4.5cqi 0 0 var(--cover-spine); overflow: hidden; }

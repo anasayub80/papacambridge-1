@@ -241,9 +241,17 @@
   .pa-draw__hint { color: var(--muted); font-size: 13px; line-height: 20px; }
   .pa-draw .lpd__hint { display: none; }
 
-  .pa-loading { display: grid; gap: 16px; width: 100%; max-width: 880px; margin: 0 auto; padding: 24px; }
+  /* Loading: the workspace's own body (QA-45). The answer column is a `.pa-col`, so it has the loaded
+     column's width and padding at every size; the parts column shows only where the real one does. */
+  .pa-loading { display: grid; align-content: start; gap: 16px; }
+  .pa-loading__nav { display: none; }
+  .pa-loading__nav .pa-loading__line { width: 70%; }
   .pa-loading__line { width: 40%; height: 24px; border-radius: 8px; }
+  .pa-loading__part { height: 40px; margin-top: 12px; border-radius: var(--radius-md); }
   .pa-loading__page { height: 60vh; border-radius: var(--radius-lg); }
+  @media (min-width: 1061px) {
+    .pa-loading__nav { display: block; }
+  }
 
   .pa-pdf__text { display: inline; }
 

@@ -2,7 +2,7 @@ import { getBoardBySlug, type BoardSlug } from "./boards";
 import { getQualification } from "./curriculum";
 import { PRICING_PATH } from "./pricing";
 import { getProduct, productConfiguration } from "./products";
-import { getSection, type CategoryId } from "./resource-catalog";
+import { categorySection, type CategoryId } from "./resource-catalog";
 import { planLevels } from "./student-plans";
 import { routes } from "@/lib/routes";
 
@@ -30,14 +30,14 @@ export interface FreeAccessOffer {
 }
 
 export function freeAccessOffer(board: BoardSlug, qualification: string, subject: string, category: CategoryId): FreeAccessOffer {
-  const section = getSection(category);
+  const section = categorySection(category);
   const found = getProduct(`${board}-${qualification}-${subject}-${section.types[0]}`);
   // A plan level that is exactly this qualification (as PlanRoute does); CAIE AS & A Level asks on the plans page.
   const levels = planLevels(board).filter((level) => level.qualification === qualification);
   const level = levels.length === 1 ? levels[0]!.id : null;
   const planHref = `${PRICING_PATH}?${new URLSearchParams({ board, ...(level ? { level } : {}) }).toString()}#plans`;
   return {
-    category: { id: category, title: section.title, href: routes.products({ type: category, board, qualification }) },
+    category: { id: category, title: section.title, href: routes.products({ type: section.id, board, qualification }) },
     product: found
       ? { slug: found.slug, title: found.title, href: routes.product(found.slug), buyable: productConfiguration(found.slug) !== null }
       : null,

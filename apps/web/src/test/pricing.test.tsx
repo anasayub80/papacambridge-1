@@ -22,6 +22,7 @@ import {
   type StudentPlanTier,
 } from "@/data/student-plans";
 import { getQualifications } from "@/data/curriculum";
+import { COMPILED_PAST_PAPERS_FORMER_NAMES, COMPILED_PAST_PAPERS_TITLE } from "@/data/compiled-past-papers";
 import { PLAN_ICON_STROKE } from "@/components/pricing/plan-cards";
 import { PLAN_HERO_ID, PlanTitleWords } from "@/components/pricing/plan-configurator";
 import { COMPARE_HEADING_ID, COMPARE_ID, COMPARED_NAMES, planComparison, type ComparisonInputs, type PlanComparison } from "@/data/plan-comparison";
@@ -87,10 +88,10 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
     // The matrix gives Go no billing cadence, so it is never called one-time or recurring.
     expect(STUDENT_PLAN_TIERS.map((tier) => tier.billing)).toEqual([null, "one-time", "one-time", "one-time"]);
     expect(STUDENT_PLAN_TIERS.map((tier) => tier.summary)).toEqual([
-      "Access yearly past papers, write answers online and annotate papers with a Go account.",
+      "Access Compiled Past Papers, write answers online and annotate papers with a Go account.",
       "Revise with topical past papers, a full syllabus video course and revision notes.",
       "Prepare with full-length mock papers and a 24/7 AI instructor on call.",
-      "Explore yearly past papers and solutions, with 10 years or more of coverage where available.",
+      "Explore Compiled Past Papers and solutions, with 10 years or more of coverage where available.",
     ]);
     expect(STUDENT_PLAN_TIERS.map((tier) => tier.predicted)).toEqual(["none", "add-on", "includes-one", "includes-one"]);
     // The approved date stays; the matrix's "30 June 2022" is not used.
@@ -108,7 +109,7 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
     const names = (tier: (typeof STUDENT_PLAN_TIERS)[number]) => tier.features.map((feature) => feature.name);
     expect(names(go!)).toEqual([
       "Revision Notes",
-      "Yearly Past Papers",
+      "Compiled Past Papers",
       "Write Papers Online",
       "Full Featured Annotation",
       "MCQ Solver",
@@ -289,6 +290,21 @@ describe("plans page: step 1, Student Plan", () => {
     expect(read("app/pricing/page.tsx")).not.toMatch(/<BoardView\b/);
   });
 
+  it("names the compiled product only Compiled Past Papers, in the cards, the table, the summaries and the questions (owner, 15 Dec 2026)", () => {
+    expect(COMPILED_PAST_PAPERS_TITLE).toBe("Compiled Past Papers");
+    renderPage("level=igcse");
+    const table = screen.getByRole("table", { name: /feature by feature/ });
+    expect(within(table).getByText("Compiled Past Papers")).toBeInTheDocument();
+    expect(planCards()[0]!.textContent).toContain("Compiled Past Papers");
+    expect(JSON.stringify(PLAN_FAQS)).toContain("Compiled Past Papers");
+    // None of its earlier names, on the page or in the plan data; Yearly Solved Past Papers and Yearly Video Solutions keep theirs.
+    const words = [document.body.textContent!, JSON.stringify([STUDENT_PLAN_TIERS, PLAN_FAQS, planComparison({ freeCategories: ["past-papers"] })])];
+    for (const text of words) {
+      for (const name of COMPILED_PAST_PAPERS_FORMER_NAMES) expect(text.toLowerCase()).not.toContain(name.toLowerCase());
+      expect(text).toContain("Yearly Solved Past Papers");
+    }
+  });
+
   it("chooses a level by default so the plans always show, with no level buttons on the page (owner, 15 Dec 2026)", () => {
     renderPage();
     // The level is chosen from the header's Plans menu, never here.
@@ -344,7 +360,7 @@ describe("plans page: step 1, Student Plan", () => {
   it("shows the four plans by name only, with their prices, benefits and buttons", () => {
     const { container } = renderPage("level=igcse");
     const cards = planCards();
-    expect(cards.map((card) => within(card).getByRole("heading", { level: 3 }).textContent)).toEqual(["Go", "Plus", "Pro", "Ultra"]);
+    expect(cards.map((card) => within(card).getByRole("heading", { level: 2 }).textContent)).toEqual(["Go", "Plus", "Pro", "Ultra"]);
     expect(container.textContent).not.toMatch(/PapaCambridge (Go|Plus|Pro|Ultra)\b/);
     expect(cards.map((card) => card.querySelector(".spc-card__amount")?.textContent)).toEqual(["$49", "$99", "$149", "$199"]);
     // The owner's matrix (15 Dec 2026) states no AI usage multiples, so no label or line under the price says one.
@@ -601,7 +617,7 @@ describe("plans page: comparison table (owner brief, 15 Dec 2026)", () => {
     expect(planComparison(NORMAL).categories.map((category) => [category.title, category.rows.map((row) => row.name)])).toEqual([
       [
         "Past papers & exam practice",
-        ["Yearly Past Papers", "Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice & Mock Papers", "Predicted Papers"],
+        ["Compiled Past Papers", "Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice & Mock Papers", "Predicted Papers"],
       ],
       ["Courses & video solutions", ["Full Syllabus Video Course", "Topical Video Solutions", "Yearly Video Solutions"]],
       [
@@ -639,7 +655,7 @@ describe("plans page: comparison table (owner brief, 15 Dec 2026)", () => {
     expect(rowNamed(planComparison(NORMAL), "Topical Past Papers").cells.go).toEqual({ kind: "free" });
     expect(rowNamed(planComparison({ ...NORMAL, freeCategories: [] }), "Topical Past Papers").cells.go).toEqual({ kind: "none" });
     expect(rowNamed(planComparison(NORMAL), "Topical Solved Past Papers").cells.go).toEqual({ kind: "none" });
-    expect(rowNamed(planComparison(NORMAL), "Yearly Past Papers").cells.go).toEqual({ kind: "included" });
+    expect(rowNamed(planComparison(NORMAL), "Compiled Past Papers").cells.go).toEqual({ kind: "included" });
   });
 
   it("shows Predicted Papers as the plans sell them: one variant in Pro and Ultra, per variant for Plus, bought on its own with Go", () => {
@@ -737,19 +753,22 @@ describe("plans page: wording", () => {
     const toneOf = (row: Element) => [...row.querySelector("svg.spc-ic")!.classList].find((name) => name.startsWith("spc-ic--"));
     renderPage("level=igcse");
     const cardRow = (plan: string, name: string) => [...document.querySelectorAll(`.spc-card[data-plan="${plan}"] .spc-card__list li`)].find((li) => li.querySelector("b")?.firstChild?.textContent === name)!;
-    // The product covers' colours (owner, 15 Dec 2026): a benefit that is a product wears its own cover's colour.
-    expect(toneOf(cardRow("pro", "Practice & Mock Papers"))).toBe("spc-ic--practice");
-    expect(toneOf(cardRow("plus", "Topical Past Papers"))).toBe("spc-ic--topical");
-    expect(toneOf(cardRow("pro", "Topical Solved Past Papers"))).toBe("spc-ic--solved");
-    expect(toneOf(cardRow("ultra", "Yearly Solved Past Papers"))).toBe("spc-ic--solved");
-    expect(toneOf(cardRow("go", "Yearly Past Papers"))).toBe("spc-ic--compiled");
-    expect(toneOf(cardRow("plus", "Revision Notes"))).toBe("spc-ic--notes");
-    expect(toneOf(cardRow("go", "Write Papers Online"))).toBe("spc-ic--practice");
-    expect(toneOf(cardRow("go", "Mark My Answers"))).toBe("spc-ic--topical");
-    expect(toneOf(cardRow("go", "Study Assistant"))).toBe("spc-ic--solved");
-    expect(toneOf(cardRow("ultra", "Ultra AI Reasoning"))).toBe("spc-ic--solved");
-    expect(toneOf(cardRow("go", "Parent / Guardian Dashboard"))).toBe("spc-ic--compiled");
-    // Predicted Papers wear their red in the table (no card lists them since the matrix of 15 Dec 2026).
+    // By kind (Gemini-style mixed colours, brought back in place of the covers' colours, owner, 15 Dec 2026):
+    // papers and study tools blue, video cyan, AI violet, marking, grades and progress teal, Predicted Papers and access amber.
+    for (const [plan, name] of [["go", "Compiled Past Papers"], ["go", "Write Papers Online"], ["go", "Full Featured Annotation"], ["plus", "Topical Past Papers"], ["plus", "Revision Notes"], ["pro", "Practice & Mock Papers"], ["pro", "Topical Solved Past Papers"], ["ultra", "Yearly Solved Past Papers"]] as const) {
+      expect(toneOf(cardRow(plan, name)), name).toBe("spc-ic--paper");
+    }
+    expect(toneOf(cardRow("plus", "Full Syllabus Video Course"))).toBe("spc-ic--media");
+    expect(toneOf(cardRow("pro", "Topical Video Solutions"))).toBe("spc-ic--media");
+    expect(toneOf(cardRow("ultra", "Yearly Video Solutions"))).toBe("spc-ic--media");
+    expect(toneOf(cardRow("go", "Study Assistant"))).toBe("spc-ic--ai");
+    expect(toneOf(cardRow("go", "Evaluate"))).toBe("spc-ic--ai");
+    expect(toneOf(cardRow("pro", "AI Instructor 24/7 Calling"))).toBe("spc-ic--ai");
+    expect(toneOf(cardRow("ultra", "Ultra AI Reasoning"))).toBe("spc-ic--ai");
+    expect(toneOf(cardRow("go", "MCQ Solver"))).toBe("spc-ic--check");
+    expect(toneOf(cardRow("go", "Mark My Answers"))).toBe("spc-ic--check");
+    expect(toneOf(cardRow("go", "Parent / Guardian Dashboard"))).toBe("spc-ic--check");
+    // Predicted Papers wear amber in the table (no card lists them since the matrix of 15 Dec 2026).
     // Every card mixes kinds; no icon is left uncoloured.
     for (const card of planCards()) {
       const tones = new Set([...card.querySelectorAll(".spc-card__list svg")].map((svg) => [...svg.classList].find((name) => name.startsWith("spc-ic--"))));
@@ -773,16 +792,18 @@ describe("plans page: wording", () => {
     expect(css).not.toMatch(/\.spc-card__(title|desc|amount)[^{]*\{[^}]*font-size: (34|17|40)px/);
     // The table's rows read the same colours.
     const table = screen.getByRole("table", { name: /feature by feature/ });
-    expect(toneOf(within(table).getByText("Full Syllabus Video Course").closest("th, td")!)).toBe("spc-ic--practice");
-    expect(toneOf(within(table).getByText("Predicted Papers").closest("th, td")!)).toBe("spc-ic--predicted");
-    expect(toneOf(within(table).getByText("Yearly Past Papers").closest("th, td")!)).toBe("spc-ic--compiled");
+    expect(toneOf(within(table).getByText("Full Syllabus Video Course").closest("th, td")!)).toBe("spc-ic--media");
+    expect(toneOf(within(table).getByText("Predicted Papers").closest("th, td")!)).toBe("spc-ic--addon");
+    expect(toneOf(within(table).getByText("Compiled Past Papers").closest("th, td")!)).toBe("spc-ic--paper");
     // Every icon has a kind, and every kind a token in both themes, never a colour value in the route stylesheet.
     expect(Object.keys(PLAN_ICON_TONE).length).toBeGreaterThan(0);
     const tokens = readFileSync(resolve(SRC, "../../../packages/theme/src/tokens.css"), "utf8");
-    expect(new Set(Object.values(PLAN_ICON_TONE))).toEqual(new Set(["practice", "topical", "solved", "predicted", "compiled", "notes"]));
-    for (const tone of ["practice", "topical", "solved", "predicted", "compiled"]) expect(tokens).toContain(`--plan-ic-${tone}: var(--cover-${tone});`);
-    expect(tokens).toContain("--plan-ic-notes: var(--cover-ink-notes);");
-    expect(tokens).not.toMatch(/--plan-ic-(paper|media|ai|check|addon):/);
+    expect(new Set(Object.values(PLAN_ICON_TONE))).toEqual(new Set(["paper", "media", "ai", "check", "addon"]));
+    // The earlier mixed colours, light then dark; nothing left from the covers' colours.
+    for (const value of ["--plan-ic-paper: var(--accent);", "--plan-ic-media: #0891b2;", "--plan-ic-ai: #7c3aed;", "--plan-ic-check: #0d9488;", "--plan-ic-addon: #d97706;"]) expect(tokens).toContain(value);
+    for (const value of ["--plan-ic-media: #22d3ee;", "--plan-ic-ai: #a78bfa;", "--plan-ic-check: #2dd4bf;", "--plan-ic-addon: #fbbf24;"]) expect(tokens).toContain(value);
+    expect(tokens).not.toMatch(/--plan-ic-(practice|topical|solved|predicted|compiled|notes):/);
+    expect(read("app/pricing/pricing.css")).not.toMatch(/spc-ic--(practice|topical|solved|predicted|compiled|notes)\b/);
     for (const tone of new Set(Object.values(PLAN_ICON_TONE))) {
       expect(tokens.match(new RegExp(`--plan-ic-${tone}:`, "g")) ?? [], tone).toHaveLength(2);
       expect(read("app/pricing/pricing.css")).toContain(`.spc-ic--${tone} { color: var(--plan-ic-${tone}); }`);

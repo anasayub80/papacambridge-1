@@ -419,6 +419,10 @@
   .spc-band .pcfg { gap: 40px; margin-top: 0; }
   .spc-terms { max-width: 640px; color: var(--muted); font-size: 13px; line-height: 20px; }
   .spc-terms a, .spc-foot a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+  /* Links set straight on the plans band read the deep blue, as on the grey band (QA-10): the accent on
+     --plan-band is 4.09:1, under AA for normal text (QA-46). The terms sit on the white summary card
+     and keep the accent; dark mode is unchanged (both tokens are the same neutral). */
+  .spc-foot a { color: var(--accent-deep-text); }
   .spc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 16px; }
   .spc-grid[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1120px; margin-inline: auto; }
   .spc-card { display: grid; grid-template-rows: subgrid; grid-row: span 5; row-gap: 0; min-width: 0; padding: 32px 24px 24px; border: 1px solid var(--line-2); border-radius: 28px; background: var(--card); box-shadow: var(--shadow-ui); }
@@ -477,12 +481,11 @@
      set, stroke and size everywhere, no tile, glow or fill; in the cards, Ultra's groups, the comparison
      table and step 2. */
   .spc-ic { flex: none; }
-  .spc-ic--practice { color: var(--plan-ic-practice); }
-  .spc-ic--topical { color: var(--plan-ic-topical); }
-  .spc-ic--solved { color: var(--plan-ic-solved); }
-  .spc-ic--predicted { color: var(--plan-ic-predicted); }
-  .spc-ic--compiled { color: var(--plan-ic-compiled); }
-  .spc-ic--notes { color: var(--plan-ic-notes); }
+  .spc-ic--paper { color: var(--plan-ic-paper); }
+  .spc-ic--media { color: var(--plan-ic-media); }
+  .spc-ic--ai { color: var(--plan-ic-ai); }
+  .spc-ic--check { color: var(--plan-ic-check); }
+  .spc-ic--addon { color: var(--plan-ic-addon); }
   .spc-card__more { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 48px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line-2); color: var(--accent-text); font-size: calc(16px * var(--plan-type-k)); line-height: 24px; font-weight: 600; letter-spacing: 0; cursor: pointer; }
   .spc-card__more svg { flex: none; transition: transform .25s var(--ease); }
   /* A link down to the comparison table (owner, 15 Dec 2026), not an in-place reveal; the arrow nudges down on hover. */
@@ -502,9 +505,9 @@
   .spc-notes li { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 8px; scroll-margin-top: calc(var(--header) + 16px); }
   .spc-notes__n { color: var(--text-2); font-weight: 600; font-variant-numeric: tabular-nums; }
   .spc-notes b { color: var(--text-2); font-weight: 600; }
-  /* "Compare all features", under the cards: a quiet link down to the table. */
+  /* "Compare all features", under the cards: a quiet link down to the table, in the deep blue on the band (QA-46). */
   .spc-compare { margin-top: 30px; text-align: center; }
-  .spc-compare a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; color: var(--accent-text); font-size: calc(16px * var(--plan-type-k)); line-height: 24px; font-weight: 600; text-decoration: none; }
+  .spc-compare a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; color: var(--accent-deep-text); font-size: calc(16px * var(--plan-type-k)); line-height: 24px; font-weight: 600; text-decoration: none; }
   .spc-compare a:hover { text-decoration: underline; text-underline-offset: 3px; }
   /*
    * "Compare Student Plans" (owner brief, 15 Dec 2026): one card-surface table under the plans, in the

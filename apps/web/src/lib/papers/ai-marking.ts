@@ -326,7 +326,7 @@ export const AI_PURCHASE_SCENARIOS: ReadonlyArray<{ readonly value: AiPurchaseSc
     ? [
         { value: "library", label: "As in My Library (Mathematics 0580 Solved, Papers 2 and 4)" },
         { value: "none", label: "No purchases" },
-        { value: "other-paper", label: "Bought Paper 2 only (Mathematics 0580 Compiled Yearly)" },
+        { value: "other-paper", label: "Bought Paper 2 only (Mathematics 0580 Compiled Past Papers)" },
         { value: "other-subject", label: "Bought another subject only (Accounting 9706)" },
         { value: "two-products", label: "Bought two products (Accounting 9706 and Mathematics 0580)" },
         { value: "expired", label: "Purchase’s access ended" },

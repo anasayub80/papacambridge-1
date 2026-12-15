@@ -75,7 +75,7 @@ describe("recommendations", () => {
   it("fill related products with the same category for related syllabuses only after the syllabus runs out", () => {
     const { pair, related, relatedSameSyllabus } = productPageRecommendations(MATHS_PREDICTED, catalog);
     expect(pair.map((p) => p.type)).toEqual(["solved-papers", "topical-papers", "practice-papers"]);
-    expect(related.slice(0, 2).map((p) => p.type)).toEqual(["compiled-yearly", "notes-and-books"]);
+    expect(related.slice(0, 2).map((p) => p.type)).toEqual(["compiled-past-papers", "notes-and-books"]);
     for (const product of related.slice(2)) {
       expect(product.type).toBe("predicted-papers");
       expect(product.subject.group).toBe(MATHS_PREDICTED.subject.group);
@@ -90,7 +90,7 @@ describe("recommendations", () => {
       exclude,
       isAvailable: (product) => product.type !== "practice-papers",
     });
-    expect(pair.map((p) => p.type)).toEqual(["compiled-yearly", "notes-and-books"]);
+    expect(pair.map((p) => p.type)).toEqual(["compiled-past-papers", "notes-and-books"]);
     // IB has notes only: nothing to pair, so the section is hidden rather than filled at random.
     expect(productPageRecommendations(IB_NOTES, catalog).pair).toEqual([]);
   });
@@ -174,8 +174,8 @@ describe("catalog query", () => {
     const facets = catalogFacets(catalog, { type: "solved-papers", board: "caie", sort: "recommended" });
     // Facets are the catalogue's categories (yearly products count as Past Papers), not product types.
     expect(facets.types.map((t) => t.value)).toEqual(CATALOG_SECTIONS.map((s) => s.id));
-    expect(facets.types.find((t) => t.value === "past-papers")!.count).toBe(
-      catalog.filter((p) => p.board === "caie" && p.type === "compiled-yearly").length,
+    expect(facets.types.find((t) => t.value === "compiled-past-papers")!.count).toBe(
+      catalog.filter((p) => p.board === "caie" && p.type === "compiled-past-papers").length,
     );
     expect(facets.types.find((t) => t.value === "notes-and-books")!.count).toBe(
       catalog.filter((p) => p.board === "caie" && p.type === "notes-and-books").length,
@@ -223,7 +223,7 @@ describe("store products", () => {
     expect(needsOptions(MATHS_NOTES)).toBe(false);
     expect(MATHS_NOTES.purchase).toMatchObject({ kind: "simple", price: { kind: "exact", money: { amount: 2600, currency: "USD" } } });
     // No confirmed price anywhere: listed, but it can't be bought or recommended for buying.
-    const unpriced = bySlug("caie-igcse-physics-0625-compiled-yearly");
+    const unpriced = bySlug("caie-igcse-physics-0625-compiled-past-papers");
     expect(unpriced.purchase).toEqual({ kind: "unavailable", price: { kind: "none" }, reason: "no-price" });
     expect(needsOptions(unpriced)).toBe(false);
     expect(isOrderable(unpriced)).toBe(false);

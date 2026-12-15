@@ -141,7 +141,7 @@ describe("product catalog", () => {
     expect(selectedOption(screen.getByRole("combobox", { name: "Sort by" }))).toBe("Recommended");
     // Everything is listed, by category (unified catalogue, 14 Dec 2026).
     expect(cardHrefs().length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent!.replace(/\s*\d+$/, ""))[0]).toBe("Yearly Past Papers");
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent!.replace(/\s*\d+$/, ""))[0]).toBe("Compiled Past Papers");
   });
 
   it("says when a board has no sample products", () => {
@@ -370,7 +370,7 @@ describe("product page", () => {
     expect(within(group("Variant")).getByText("Unavailable")).toBeInTheDocument();
     view.unmount();
 
-    renderWithProviders(await page("caie-igcse-physics-0625-compiled-yearly"));
+    renderWithProviders(await page("caie-igcse-physics-0625-compiled-past-papers"));
     expect(amount()).toContain("Price not available");
     choose("Years", "5 years");
     // Long option names use the themed dropdown instead of tiles.

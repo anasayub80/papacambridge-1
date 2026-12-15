@@ -34,12 +34,12 @@ export interface Recommendable {
  * practice; notes pair with topic practice; and so on.
  */
 export const COMPLEMENTS: Readonly<Record<ProductType, readonly ProductType[]>> = {
-  "predicted-papers": ["solved-papers", "topical-papers", "practice-papers", "compiled-yearly", "notes-and-books"],
-  "solved-papers": ["topical-papers", "predicted-papers", "practice-papers", "notes-and-books", "compiled-yearly"],
-  "topical-papers": ["solved-papers", "notes-and-books", "predicted-papers", "practice-papers", "compiled-yearly"],
-  "practice-papers": ["solved-papers", "predicted-papers", "topical-papers", "notes-and-books", "compiled-yearly"],
-  "compiled-yearly": ["solved-papers", "topical-papers", "predicted-papers", "practice-papers", "notes-and-books"],
-  "notes-and-books": ["topical-papers", "solved-papers", "predicted-papers", "practice-papers", "compiled-yearly"],
+  "predicted-papers": ["solved-papers", "topical-papers", "practice-papers", "compiled-past-papers", "notes-and-books"],
+  "solved-papers": ["topical-papers", "predicted-papers", "practice-papers", "notes-and-books", "compiled-past-papers"],
+  "topical-papers": ["solved-papers", "notes-and-books", "predicted-papers", "practice-papers", "compiled-past-papers"],
+  "practice-papers": ["solved-papers", "predicted-papers", "topical-papers", "notes-and-books", "compiled-past-papers"],
+  "compiled-past-papers": ["solved-papers", "topical-papers", "predicted-papers", "practice-papers", "notes-and-books"],
+  "notes-and-books": ["topical-papers", "solved-papers", "predicted-papers", "practice-papers", "compiled-past-papers"],
 };
 
 export interface RecommendOptions<T> {

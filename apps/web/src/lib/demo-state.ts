@@ -1,6 +1,7 @@
 import { parseCart, type PrototypeCartItem } from "./cart-model";
 import { parsePlanSnapshot, type DemoPlanSnapshot } from "./plan-checkout";
 import { isDemoEmail } from "@/data/commerce";
+import { currentProductSlug } from "@/data/compiled-past-papers";
 import { createTabStore, parseList, useTabStore } from "./tab-store";
 
 /*
@@ -61,7 +62,8 @@ export function isSignedIn(account: DemoAccount | null): boolean {
 
 export const DEMO_OWNED_KEY = "pc_demo_owned_v1";
 const isString = (value: unknown): value is string => typeof value === "string" && value.length <= 200;
-const parseOwned = (raw: string) => parseList(raw, isString, 50);
+// Products saved before Compiled Past Papers had its name read under today's slug.
+const parseOwned = (raw: string) => parseList(raw, isString, 50).map(currentProductSlug);
 
 export const demoOwnedStore = createTabStore<string[]>(DEMO_OWNED_KEY, parseOwned, (ids) =>
   ids.length ? JSON.stringify(ids) : null,

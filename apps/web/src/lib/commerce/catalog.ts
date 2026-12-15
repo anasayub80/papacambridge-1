@@ -1,4 +1,5 @@
 import { EXAM_BOARDS, isBoardSlug, type BoardSlug } from "@/data/boards";
+import { currentSearchWord } from "@/data/compiled-past-papers";
 import { CATALOG_SECTIONS, readSection, sectionOf, type SectionId } from "@/data/resource-catalog";
 import type { StoreProduct } from "./store-product";
 
@@ -125,9 +126,12 @@ function haystack(product: StoreProduct): string {
   return text;
 }
 
-/** Every word of the search must appear in the pack's title, category, board, level, subject or codes. */
+/**
+ * Every word of the search must appear in the pack's title, category, board, level, subject or codes.
+ * Compiled Past Papers' earlier words ("unsolved", "yearly") are read as today's.
+ */
 export function matchesSearch(product: StoreProduct, q: string | undefined): boolean {
-  const words = q?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
+  const words = q?.toLowerCase().split(/\s+/).filter(Boolean).map(currentSearchWord) ?? [];
   if (words.length === 0) return true;
   const text = haystack(product);
   return words.every((word) => text.includes(word));

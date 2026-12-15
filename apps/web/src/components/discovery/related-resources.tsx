@@ -1,6 +1,6 @@
 import { hasPastPapers } from "@/data/past-papers";
 import { getProduct } from "@/data/products";
-import { getSection, type CategoryId } from "@/data/resource-catalog";
+import { categorySection, type CategoryId } from "@/data/resource-catalog";
 import { hasTopicalPapers } from "@/data/topics";
 import { routes } from "@/lib/routes";
 import { subjectLabel, type ResolvedSubject } from "@/lib/subject-page";
@@ -24,7 +24,7 @@ interface Row {
 export function RelatedResources({ found, current }: { found: ResolvedSubject; current: CategoryId }) {
   const { board, qualification, subject } = found;
   const label = subjectLabel(subject);
-  const product = (category: CategoryId) => getProduct(`${board.slug}-${qualification.slug}-${subject.slug}-${getSection(category).types[0]}`);
+  const product = (category: CategoryId) => getProduct(`${board.slug}-${qualification.slug}-${subject.slug}-${categorySection(category).types[0]}`);
   const own = product(current);
   const solved = product("solved-papers");
   const rows: Row[] = [

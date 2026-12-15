@@ -81,7 +81,7 @@
   .scat__art--solved-papers { --cv: var(--cover-solved); }
   .scat__art--topical-papers { --cv: var(--cover-topical); }
   .scat__art--practice-papers { --cv: var(--cover-practice); }
-  .scat__art--compiled-yearly { --cv: var(--cover-compiled); }
+  .scat__art--compiled-past-papers { --cv: var(--cover-compiled); }
   .scat__art--notes-and-books { --cv: var(--cover-notes); }
   .scat__art--notes-and-books .scat__book { color: var(--cover-ink-notes); }
   .scat__art--all .scat__book { position: absolute; width: 26px; height: 36px; }

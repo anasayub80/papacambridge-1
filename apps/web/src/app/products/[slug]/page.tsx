@@ -11,6 +11,7 @@ import { PLANS_COMPARE_HREF } from "@/data/pricing";
 import { PlanRoute } from "@/components/store/plan-route";
 import { getProduct, getProducts, getProductType, productAiMarking, toConfiguredProduct } from "@/data/products";
 import { sectionOf } from "@/data/resource-catalog";
+import { currentProductAddress } from "@/data/compiled-past-papers";
 import { hasTopicalPapers } from "@/data/topics";
 import { priceSummary } from "@/lib/commerce/configuration";
 import { recommendationPool } from "@/lib/commerce/recommend";
@@ -20,7 +21,7 @@ import { routes } from "@/lib/routes";
 import { Check, ChevronDown, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";
 import "../store.css";
 import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
@@ -47,18 +48,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * The pack's configuration (options, variations, prices) comes from data/products.ts: synthetic
  * fixtures with PC_FIXTURES=1, nothing otherwise until owner-confirmed data is imported, so an
  * ordinary build says the pack can't be bought yet. `?edit=<cart line id>` reopens a cart line's
- * choices ("Edit options" in the cart).
+ * choices ("Edit options" in the cart). A Compiled Past Papers address from before the rename
+ * (`…-compiled-yearly`) moves to today's for good (308), its query kept.
  */
 export default async function ProductPage({ params, searchParams }: Props) {
   const { slug } = await params;
+  const query = await searchParams;
+  const moved = currentProductAddress(slug, query);
+  if (moved) permanentRedirect(moved);
   const found = getProduct(slug);
   if (!found) notFound();
-  const { edit } = await searchParams;
+  const { edit } = query;
 
   const product = toConfiguredProduct(found);
   const config = product.configuration;
   const type = getProductType(found.type);
-  // The catalogue category it is listed in (Compiled Yearly Papers are the Past Papers category).
+  // The catalogue category it is listed in.
   const section = sectionOf(found.type);
   const terms = getBoardTerms(found.board);
   const { subject, qualification } = found;

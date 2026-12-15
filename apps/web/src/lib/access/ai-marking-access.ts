@@ -35,7 +35,7 @@ export const AI_MARKING_FEATURE: PricingFeatureId = "mark-my-answer";
 /** The central switches. Prototype defaults, not decided (PRODUCT §2, "Interactive past papers"). */
 export const AI_MARKING_RULES = {
   /** Product types whose purchase includes AI marking: those that hold whole past papers. */
-  productTypes: ["compiled-yearly", "solved-papers"] as readonly ProductType[],
+  productTypes: ["compiled-past-papers", "solved-papers"] as readonly ProductType[],
   /** A solved pack's "type" values that hold whole papers ("topical" sorts questions by topic). */
   wholePaperTypes: ["yearly", "both"] as readonly string[],
 };

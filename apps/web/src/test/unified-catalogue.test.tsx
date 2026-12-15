@@ -80,15 +80,16 @@ afterEach(() => {
 });
 
 describe("catalogue sections", () => {
-  it("leads with Yearly Past Papers, Solved Past Papers and Topical Past Papers, and gives every product type one section", () => {
-    expect(MAIN_CATEGORIES.map((section) => section.title)).toEqual(["Yearly Past Papers", "Solved Past Papers", "Topical Past Papers"]);
+  it("leads with Compiled Past Papers, Solved Past Papers and Topical Past Papers, and gives every product type one section", () => {
+    expect(MAIN_CATEGORIES.map((section) => section.title)).toEqual(["Compiled Past Papers", "Solved Past Papers", "Topical Past Papers"]);
     expect(CATALOG_SECTIONS.slice(0, 3).map((section) => section.id)).toEqual(MAIN_CATEGORIES.map((section) => section.id));
     // The other products stay reachable, as sections after the three.
     expect(CATALOG_SECTIONS.slice(3).map((section) => section.title)).toEqual(["Predicted Papers", "Practice & Mock Papers", "Premium Notes & Books"]);
     for (const type of PRODUCT_TYPES) expect(CATALOG_SECTIONS.filter((section) => section.types.includes(type.id)), type.id).toHaveLength(1);
-    expect(sectionOf("compiled-yearly").id).toBe("past-papers");
-    // An old link to the yearly products' category opens Past Papers; anything unknown opens everything.
-    expect(readSection("compiled-yearly")).toBe("past-papers");
+    expect(sectionOf("compiled-past-papers").id).toBe("compiled-past-papers");
+    // Old links to the category (its earlier ids) open Compiled Past Papers; anything unknown opens everything.
+    expect(readSection("compiled-yearly")).toBe("compiled-past-papers");
+    expect(readSection("past-papers")).toBe("compiled-past-papers");
     expect(readSection("solved-papers")).toBe("solved-papers");
     expect(readSection("lifetime-deal")).toBeUndefined();
     for (const section of CATALOG_SECTIONS) {
@@ -115,7 +116,7 @@ describe("the products catalogue", () => {
     const titles = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent!.replace(/\s*\d+$/, ""));
     const listed = CATALOG_SECTIONS.filter((section) => getProducts().some((p) => p.board === "caie" && sectionOf(p.type).id === section.id)).map((s) => s.title);
     expect(titles).toEqual(listed);
-    expect(titles.slice(0, 3)).toEqual(["Yearly Past Papers", "Solved Past Papers", "Topical Past Papers"]);
+    expect(titles.slice(0, 3)).toEqual(["Compiled Past Papers", "Solved Past Papers", "Topical Past Papers"]);
     for (const heading of screen.getAllByRole("heading")) expect(heading.textContent).not.toMatch(FREE_OR_PAID_GROUP);
     for (const section of sections()) {
       const title = section.querySelector("h2")!.textContent!.replace(/\s*\d+$/, "");
@@ -152,11 +153,11 @@ describe("the products catalogue", () => {
     expect(types.map((type) => sectionOf(type).id)).toEqual(CATALOG_SECTIONS.map((section) => section.id));
   });
 
-  it("reads an old yearly-products link as Past Papers, linking to the papers to read online", () => {
+  it("reads an old link to the category as Compiled Past Papers, linking to the papers to read online", () => {
     renderCatalog("type=compiled-yearly&board=caie&qualification=igcse", null);
-    expect(screen.getByRole("heading", { level: 1, name: "Yearly Past Papers" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Compiled Past Papers" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Read question papers and mark schemes online" })).toHaveAttribute("href", routes.qualificationResource("caie", "igcse", "past-papers"));
-    for (const href of hrefsIn(document)) expect(href).toMatch(/^\/products\/caie-igcse-.+-compiled-yearly$/);
+    for (const href of hrefsIn(document)) expect(href).toMatch(/^\/products\/caie-igcse-.+-compiled-past-papers$/);
   });
 
   it("lists the selected board's products only, in every section", () => {
@@ -239,10 +240,10 @@ describe("free access limits", () => {
     expect(offer.category).toEqual({ id: "topical-papers", title: "Topical Past Papers", href: "/products?type=topical-papers&board=caie&qualification=igcse" });
     expect(offer.product).toMatchObject({ slug: "caie-igcse-mathematics-0580-topical-papers", href: "/products/caie-igcse-mathematics-0580-topical-papers", buyable: true });
     expect(offer.plan).toEqual({ href: "/pricing?board=caie&level=igcse#plans", names: [], level: "CAIE IGCSE" });
-    // Past Papers' product for a subject is its yearly product.
-    expect(freeAccessOffer("caie", "igcse", "mathematics-0580", "past-papers").product?.slug).toBe(
-      getProduct("caie-igcse-mathematics-0580-compiled-yearly")?.slug ?? undefined,
-    );
+    // Past papers' product for a subject is its Compiled Past Papers, in that category.
+    const papers = freeAccessOffer("caie", "igcse", "mathematics-0580", "past-papers");
+    expect(papers.product?.slug).toBe(getProduct("caie-igcse-mathematics-0580-compiled-past-papers")?.slug ?? undefined);
+    expect(papers.category).toEqual({ id: "past-papers", title: "Compiled Past Papers", href: "/products?type=compiled-past-papers&board=caie&qualification=igcse" });
   });
 });
 
@@ -365,7 +366,8 @@ describe("search metadata", () => {
     const meta = (search: Record<string, string>) => productsMetadata({ searchParams: Promise.resolve(search) } as never);
     expect((await meta({})).alternates?.canonical).toBe("/products");
     expect((await meta({ type: "solved-papers", board: "caie", qualification: "igcse" })).alternates?.canonical).toBe("/products?type=solved-papers");
-    expect((await meta({ type: "compiled-yearly" })).alternates?.canonical).toBe("/products?type=past-papers");
+    expect((await meta({ type: "compiled-yearly" })).alternates?.canonical).toBe("/products?type=compiled-past-papers");
+    expect((await meta({ type: "past-papers" })).alternates?.canonical).toBe("/products?type=compiled-past-papers");
     expect((await meta({ type: "lifetime-deal" })).alternates?.canonical).toBe("/products");
     expect(String((await meta({ type: "topical-papers" })).title)).toBe("Topical Past Papers · Products");
   });

@@ -330,10 +330,10 @@ const MATHS_SOLVED_P4 = {
 } as const;
 
 const MATHS_YEARLY_P2 = {
-  productSlug: "caie-igcse-mathematics-0580-compiled-yearly",
+  productSlug: "caie-igcse-mathematics-0580-compiled-past-papers",
   variationId: "0580-yr-y5-p2-all",
-  title: "Mathematics 0580 Compiled Yearly Papers",
-  type: "compiled-yearly",
+  title: "Mathematics 0580 Compiled Past Papers",
+  type: "compiled-past-papers",
   subjectKey: "caie/igcse/mathematics-0580",
   coverage: { papers: [2], variants: "all", years: LATEST_FIVE },
 } as const;
@@ -341,10 +341,10 @@ const MATHS_YEARLY_P2 = {
 const MATHS_YEARLY_P4 = { ...MATHS_YEARLY_P2, variationId: "0580-yr-y5-p4-all", coverage: { papers: [4], variants: "all", years: LATEST_FIVE } } as const;
 
 const ACCOUNTING_YEARLY_P4 = {
-  productSlug: "caie-as-a-level-accounting-9706-compiled-yearly",
+  productSlug: "caie-as-a-level-accounting-9706-compiled-past-papers",
   variationId: "9706-yr-y5-p4-all",
-  title: "Accounting 9706 Compiled Yearly Papers",
-  type: "compiled-yearly",
+  title: "Accounting 9706 Compiled Past Papers",
+  type: "compiled-past-papers",
   subjectKey: "caie/as-a-level/accounting-9706",
   coverage: { papers: [4], variants: "all", years: LATEST_FIVE },
 } as const;

@@ -1,3 +1,4 @@
+import { withCurrentProductNames } from "@/data/compiled-past-papers";
 import { CART_RULES, currentCurrency } from "@/data/commerce";
 import { createTabStore, isSitePath, parseList } from "@/lib/tab-store";
 
@@ -148,8 +149,9 @@ function inCurrentCurrency(item: PrototypeCartItem): PrototypeCartItem {
   return currency === item.price.currency ? item : { ...item, price: { amount: item.price.amount, currency } };
 }
 
+/** Lines saved before Compiled Past Papers had its name read with today's id, address and name. */
 export function parseCart(raw: string): PrototypeCartItem[] {
-  return parseList(raw, isItem, CART_RULES.maxLines).map(inCurrentCurrency);
+  return parseList(raw, isItem, CART_RULES.maxLines).map(inCurrentCurrency).map(withCurrentProductNames);
 }
 
 export const cartStore = createTabStore<PrototypeCartItem[]>(CART_STORAGE_KEY, parseCart, (items) =>

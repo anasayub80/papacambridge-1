@@ -264,7 +264,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
   });
 
   const m0580Yearly = expand({
-    slug: "caie-igcse-mathematics-0580-compiled-yearly",
+    slug: "caie-igcse-mathematics-0580-compiled-past-papers",
     sku: "0580-yr",
     groups: [
       group("years", "years", "Years", years([5, 7, 10])),
@@ -355,7 +355,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
   });
 
   const a9706Yearly = expand({
-    slug: "caie-as-a-level-accounting-9706-compiled-yearly",
+    slug: "caie-as-a-level-accounting-9706-compiled-past-papers",
     sku: "9706-yr",
     groups: [
       group("years", "years", "Years", years([5, 7, 10])),
@@ -475,7 +475,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
   });
 
   const p0625Yearly = expand({
-    slug: "caie-igcse-physics-0625-compiled-yearly",
+    slug: "caie-igcse-physics-0625-compiled-past-papers",
     sku: "0625-yr",
     groups: [group("years", "years", "Years", years([5, 10])), group("paper", "paper", "Paper", papers([1, 2, 3, 4, 5, 6], false, PHYSICS_PAPERS))],
     axes: { years: ["y5", "y10"], paper: ["p1", "p2", "p3", "p4", "p5", "p6"] },
@@ -614,7 +614,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     "solved-papers": "sol",
     "topical-papers": "top",
     "practice-papers": "prac",
-    "compiled-yearly": "yr",
+    "compiled-past-papers": "yr",
     "notes-and-books": "notes",
   };
   const IB_LEVELS = [v("sl", "Standard Level (SL)", { short: "SL" }), v("hl", "Higher Level (HL)", { short: "HL" })];
@@ -746,7 +746,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
           includes: [`A full mock for each ${term.toLowerCase()} chosen`, "Mark schemes"],
           delivery: FILES_DELIVERY,
         });
-      case "compiled-yearly":
+      case "compiled-past-papers":
         return spec([levelGroup, tierGroup, yearsGroup([5, 10]), partGroup(false), variantGroup], {
           price: (c) => round50((pick({ y5: 700, y10: 1300 }, String(c.years))! + offset) * variantFactor(c) * levelFactor(c)),
           coverage: yearCoverage,

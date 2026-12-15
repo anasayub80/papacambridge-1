@@ -80,9 +80,9 @@ const P42: AnswerPaperRef = INTERACTIVE_PAPERS[0]!;
 const plan = (state: PlanHolding["state"], board: PlanHolding["board"] = "caie", qualification = "igcse"): PlanHolding => ({ state, board, qualification });
 const LATEST_FIVE = { from: 2022, to: 2026 } as const;
 const bought = (fields: Partial<ProductEntitlement> = {}): ProductEntitlement => ({
-  productSlug: "caie-igcse-mathematics-0580-compiled-yearly",
-  title: "Mathematics 0580 Compiled Yearly Papers",
-  type: "compiled-yearly",
+  productSlug: "caie-igcse-mathematics-0580-compiled-past-papers",
+  title: "Mathematics 0580 Compiled Past Papers",
+  type: "compiled-past-papers",
   subjectKey: "caie/igcse/mathematics-0580",
   coverage: { papers: [4], variants: "all", years: LATEST_FIVE },
   state: "active",
@@ -137,7 +137,7 @@ describe("aiMarkingAccess", () => {
     expect(aiMarkingAccess(signedIn([bought({ coverage: { papers: [4], variants: [1, 3], years: LATEST_FIVE } })]), P42).status).toBe("locked");
     expect(aiMarkingAccess(signedIn([bought({ coverage: { papers: [4], variants: "all", years: { from: 2016, to: 2020 } } })]), P42).status).toBe("locked");
     // Another subject's purchase covering its own Paper 4.
-    const accounting = bought({ productSlug: "caie-as-a-level-accounting-9706-compiled-yearly", title: "Accounting 9706", subjectKey: "caie/as-a-level/accounting-9706" });
+    const accounting = bought({ productSlug: "caie-as-a-level-accounting-9706-compiled-past-papers", title: "Accounting 9706", subjectKey: "caie/as-a-level/accounting-9706" });
     expect(aiMarkingAccess(signedIn([accounting]), P42)).toEqual({ status: "locked", reason: "not-bought", product: null });
     // A product type that isn't eligible (prototype default), even for this subject, or one with no whole papers.
     expect(aiMarkingAccess(signedIn([bought({ type: "predicted-papers" })]), P42).status).toBe("locked");
@@ -146,7 +146,7 @@ describe("aiMarkingAccess", () => {
   });
 
   it("opens for every eligible purchase that covers the paper, and leaves the others out", () => {
-    const accounting = bought({ productSlug: "caie-as-a-level-accounting-9706-compiled-yearly", title: "Accounting 9706", subjectKey: "caie/as-a-level/accounting-9706" });
+    const accounting = bought({ productSlug: "caie-as-a-level-accounting-9706-compiled-past-papers", title: "Accounting 9706", subjectKey: "caie/as-a-level/accounting-9706" });
     const solved = bought({ productSlug: "caie-igcse-mathematics-0580-solved-papers", title: "Mathematics 0580 Solved", type: "solved-papers" });
     const yearly = bought();
     expect(aiMarkingAccess(signedIn([accounting, solved, yearly]), P42)).toEqual({
@@ -177,7 +177,7 @@ describe("aiMarkingAccess", () => {
   });
 
   it("leaves the purchase's own resource access as it was", () => {
-    const item = { id: "caie-igcse-mathematics-0580-compiled-yearly", board: "caie", qualification: "igcse", inPlan: true } as const;
+    const item = { id: "caie-igcse-mathematics-0580-compiled-past-papers", board: "caie", qualification: "igcse", inPlan: true } as const;
     expect(resourceAccess({ signedIn: true, owned: [item.id], plan: plan("expired") }, item).state).toBe("owned");
     expect(resourceAccess({ signedIn: true, owned: [item.id], plan: null }, item).state).toBe("owned");
   });
@@ -202,7 +202,7 @@ describe("what a purchase covers", () => {
   });
 
   it("reads a variation's years, paper and variant, and fails closed on what it can't read", () => {
-    const config = productConfiguration("caie-igcse-mathematics-0580-compiled-yearly")!;
+    const config = productConfiguration("caie-igcse-mathematics-0580-compiled-past-papers")!;
     const pick = (id: string) => config.variations.find((variation) => variation.id === id)!;
     expect(variationCoverage(config, pick("0580-yr-y5-p4-all"), 2026)).toEqual({ papers: [4], variants: "all", years: LATEST_FIVE });
     expect(variationCoverage(config, pick("0580-yr-y7-p2-v1"), 2026)).toEqual({ papers: [2], variants: [1], years: { from: 2020, to: 2026 } });
@@ -224,16 +224,16 @@ describe("what a purchase covers", () => {
   });
 
   it("lists the eligible products whose options cover the paper, and only those", () => {
-    expect(AI_MARKING_RULES.productTypes).toEqual(["compiled-yearly", "solved-papers"]);
-    expect(aiMarkingProductsFor(P42).map((product) => product.slug)).toEqual(["caie-igcse-mathematics-0580-solved-papers", "caie-igcse-mathematics-0580-compiled-yearly"]);
+    expect(AI_MARKING_RULES.productTypes).toEqual(["compiled-past-papers", "solved-papers"]);
+    expect(aiMarkingProductsFor(P42).map((product) => product.slug)).toEqual(["caie-igcse-mathematics-0580-solved-papers", "caie-igcse-mathematics-0580-compiled-past-papers"]);
     // The product page names the paper on eligible products only, and says which choices include it.
-    const yearly = productAiMarking(getProduct("caie-igcse-mathematics-0580-compiled-yearly")!)!;
+    const yearly = productAiMarking(getProduct("caie-igcse-mathematics-0580-compiled-past-papers")!)!;
     expect(yearly.papers).toEqual([{ id: INTERACTIVE_PAPERS[0]!.id, label: "May/June 2025 · Paper 4 · Variant 2", href: "/boards/caie/igcse/mathematics-0580/past-papers/2025-mj-42/answer" }]);
     expect(yearly.byVariation["0580-yr-y5-p4-all"]).toEqual(["May/June 2025 · Paper 4 · Variant 2"]);
     expect(yearly.byVariation["0580-yr-y5-p4-v2"]).toBeDefined();
     expect(yearly.byVariation["0580-yr-y5-p4-v1"]).toBeUndefined();
     expect(yearly.byVariation["0580-yr-y5-p2-all"]).toBeUndefined();
-    for (const slug of ["caie-igcse-mathematics-0580-predicted-papers", "caie-igcse-mathematics-0580-topical-papers", "caie-igcse-mathematics-0580-practice-papers", "caie-igcse-physics-0625-compiled-yearly"]) {
+    for (const slug of ["caie-igcse-mathematics-0580-predicted-papers", "caie-igcse-mathematics-0580-topical-papers", "caie-igcse-mathematics-0580-practice-papers", "caie-igcse-physics-0625-compiled-past-papers"]) {
       expect(productAiMarking(getProduct(slug)!)).toBeNull();
     }
   });
@@ -559,7 +559,7 @@ describe("AI Mark Answer in the answer workspace", () => {
     const panel = await within(part1a()).findByRole("region", { name: "AI marking for question 1(a)" });
     await waitFor(() => expect(panel).toHaveAttribute("data-kind", "estimate"));
     // The Accounting purchase covers its own subject only, so only the Maths purchase is named.
-    expect(within(panel).getByText("Included with Mathematics 0580 Compiled Yearly Papers")).toBeInTheDocument();
+    expect(within(panel).getByText("Included with Mathematics 0580 Compiled Past Papers")).toBeInTheDocument();
     expect(panel).not.toHaveTextContent(/Accounting/);
   });
 
@@ -573,7 +573,7 @@ describe("AI Mark Answer in the answer workspace", () => {
   it.each([
     ["signed-out visitors", null, "Sign in to use AI marking"],
     ["students who bought nothing", "none" as const, "AI marking comes with products that include this paper"],
-    ["students who bought another paper of the subject", "other-paper" as const, "Your Mathematics 0580 Compiled Yearly Papers doesn’t include this paper"],
+    ["students who bought another paper of the subject", "other-paper" as const, "Your Mathematics 0580 Compiled Past Papers doesn’t include this paper"],
     ["students who bought another subject only", "other-subject" as const, "AI marking comes with products that include this paper"],
     ["students whose access ended", "expired" as const, "Your access to Mathematics 0580 Solved Past Papers has ended, so AI marking is off for this paper"],
     ["students whose purchase was refunded", "refunded" as const, "Your Mathematics 0580 Solved Past Papers purchase was refunded, so AI marking is off for this paper"],
@@ -590,7 +590,7 @@ describe("AI Mark Answer in the answer workspace", () => {
     const note = await within(part1a()).findByText(title);
     const region = note.closest("section")!;
     expect(within(region).getByRole("link", { name: "See Mathematics 0580 Solved Past Papers" })).toHaveAttribute("href", "/products/caie-igcse-mathematics-0580-solved-papers");
-    expect(within(region).getByRole("link", { name: "See Mathematics 0580 Compiled Yearly Papers" })).toHaveAttribute("href", "/products/caie-igcse-mathematics-0580-compiled-yearly");
+    expect(within(region).getByRole("link", { name: "See Mathematics 0580 Compiled Past Papers" })).toHaveAttribute("href", "/products/caie-igcse-mathematics-0580-compiled-past-papers");
     // No plan route while no plan inclusion names AI marking.
     expect(within(region).queryByRole("link", { name: /Student Plan/ })).toBeNull();
     expect(region).not.toHaveTextContent(/Student Plan/);
@@ -629,7 +629,7 @@ describe("AI marking as an included feature", () => {
   }
 
   it("says so on an eligible product's page, linking the Answer Online paper", () => {
-    renderBuyBox("caie-igcse-mathematics-0580-compiled-yearly");
+    renderBuyBox("caie-igcse-mathematics-0580-compiled-past-papers");
     const fact = screen.getByText(/^AI marking included:/);
     expect(fact).toHaveTextContent(
       "AI marking included: when your chosen papers include May/June 2025 · Paper 4 · Variant 2 on Answer Online, AI Mark Answer gives an AI estimate against its mark scheme, with nothing else to buy or switch on.",
@@ -644,7 +644,7 @@ describe("AI marking as an included feature", () => {
 
   it("claims nothing in a build that can't mark, even where a product's options cover the paper", () => {
     vi.stubEnv("PC_FIXTURES", "0");
-    expect(productAiMarking(getProduct("caie-igcse-mathematics-0580-compiled-yearly")!)).toBeNull();
+    expect(productAiMarking(getProduct("caie-igcse-mathematics-0580-compiled-past-papers")!)).toBeNull();
     const views = ownedProducts({ owner: SAMPLE_OWNER, sample: true, accessState: "free", catalog: buildLibraryCatalog(), from: "/learn/library" });
     const { container } = render(
       <ul>

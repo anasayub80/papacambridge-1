@@ -47,7 +47,7 @@ const SLUGS = {
   accountingPredicted: "caie-as-a-level-accounting-9706-predicted-papers",
   olevelPredicted: "caie-o-level-accounting-7707-predicted-papers",
   olevelNotes: "caie-o-level-accounting-7707-notes-and-books",
-  physicsYearly: "caie-igcse-physics-0625-compiled-yearly",
+  physicsYearly: "caie-igcse-physics-0625-compiled-past-papers",
   edexcelPredicted: "edexcel-gcse-mathematics-1ma1-predicted-papers",
   edexcelUnits: "edexcel-international-a-level-biology-ybi11-topical-papers",
   aqaTopical: "aqa-gcse-mathematics-8300-topical-papers",

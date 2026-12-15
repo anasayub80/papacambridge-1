@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { withCurrentProductNames } from "@/data/compiled-past-papers";
 import { createTabStore, isSitePath, parseList, useTabStore } from "./tab-store";
 
 /*
@@ -73,7 +74,8 @@ function isSaved(value: unknown): value is SavedItem {
   );
 }
 
-export const parseWishlist = (raw: string) => parseList(raw, isSaved, MAX_SAVED);
+/** Entries saved before Compiled Past Papers had its name read with today's id, address and name. */
+export const parseWishlist = (raw: string) => parseList(raw, isSaved, MAX_SAVED).map(withCurrentProductNames);
 
 export const wishlistStore = createTabStore<SavedItem[]>(WISHLIST_STORAGE_KEY, parseWishlist, (items) =>
   items.length ? JSON.stringify(items) : null,
