@@ -409,6 +409,23 @@ describe("plans page: step 2, add-ons beside a live preview", () => {
     expect(preview("Go").querySelector(".spcw-totals__total")).toHaveTextContent("$0");
   });
 
+  it("shows only the plan, its add-ons and the price beside them, not the plan's included features (owner, 15 Dec 2026)", () => {
+    const { unmount } = renderPage("level=igcse&plan=plus&step=add-ons&variants=v1");
+    const sum = preview("Plus");
+    expect(within(sum).getByText("Your plan")).toBeInTheDocument();
+    expect(within(sum).queryByText("Included with your plan")).toBeNull();
+    expect(within(sum).queryByRole("button", { name: /included features/ })).toBeNull();
+    expect(within(sum).queryByText("MCQ Solver")).toBeNull();
+    expect(within(sum).getByText("Your add-ons")).toBeInTheDocument();
+    expect(sum.querySelector(".spcw-totals__total")).not.toBeNull();
+    unmount();
+    // The review still lists what the plan includes.
+    renderPage("level=igcse&plan=plus&step=review&variants=v1");
+    const included = screen.getByRole("region", { name: "Included benefits" });
+    expect(within(included).getByText("Included with your plan")).toBeInTheDocument();
+    expect(within(included).getByText("MCQ Solver")).toBeInTheDocument();
+  });
+
   it("ignores an AI Pro pass or AI credits in the URL: nothing to tick and nothing in the total", () => {
     renderPage("level=igcse&plan=go&step=add-ons&pass=1&credits=c1");
     expect(screen.queryByRole("checkbox", { name: /AI Pro pass/ })).toBeNull();

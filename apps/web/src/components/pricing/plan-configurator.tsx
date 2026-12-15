@@ -627,7 +627,7 @@ function PlanPreview({ board, level, quote }: { board: ExamBoardCandidate; level
           {tier.priceUnit}
         </p>
       </div>
-      <Included tier={tier} />
+      {/* Only the add-ons and the price here (owner, 15 Dec 2026): the plan's benefits are on its card and in the review. */}
       {unlocked.length ? (
         <div className="spcw-group">
           <p className="spcw-group__h">Unlocked through your add-ons</p>
