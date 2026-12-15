@@ -196,7 +196,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
       {
         id: "checkout-demo",
         q: "Can I buy something in this preview?",
-        a: "No. The checkout is a demo: it uses sample amounts in a test currency, takes no payment, creates no order and grants no access. Its confirmation page is labelled as a demo.",
+        a: "No. The checkout is a demo: it uses sample prices in US dollars, takes no payment, creates no order and grants no access. Its confirmation page is labelled as a demo.",
         link: { href: routes.cart(), label: "Open your cart" },
       },
       {

@@ -4,7 +4,8 @@ import { BoardPrompt } from "@/components/board/board-prompt";
 import { useBoard, useBoardParam, useRecentQualification } from "@/context/board-provider";
 import type { BoardSlug, ExamBoardCandidate } from "@/data/boards";
 import { COMPARE_ID } from "@/data/plan-comparison";
-import { PRICING_AVAILABILITY, PRICING_PAYMENT, priceLabel } from "@/data/pricing";
+import { PRICING_AVAILABILITY, PRICING_PAYMENT, priceAmountLabel, priceLabel } from "@/data/pricing";
+import { planCheckoutHref } from "@/lib/plan-checkout";
 import {
   addonsFor,
   addonUnlocks,
@@ -18,6 +19,7 @@ import {
   planLevels,
   planQuote,
   predictedVariants,
+  quoteHasSamplePrices,
   quoteProblemText,
   selectionFromParam,
   selectionToParam,
@@ -316,8 +318,8 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
             </aside>
             <div className="spcw-bar" aria-hidden="true">
               <span className="spcw-bar__total">
-                <span>Total</span>
-                <b className="pc-tabular">{quote.total ? priceLabel(quote.total) : "Not available"}</b>
+                <span>{quoteHasSamplePrices(quote) ? "Demo total" : "Total"}</span>
+                <b className="pc-tabular">{quote.total ? priceAmountLabel(quote.total) : "Not available"}</b>
               </span>
               <button type="button" className="spc-btn" tabIndex={-1} onClick={() => go("review")}>
                 Continue
@@ -427,7 +429,7 @@ function CreditPicker({ packs, selection, onChange }: { packs: readonly CreditPa
           <label key={pack.id} className="pcfg__opt">
             <input type="radio" name={name} checked={selection.credits === pack.id} onChange={() => onChange({ ...selection, credits: pack.id })} />
             <span className="pcfg__opt-name">{pack.label}</span>
-            <span className="pcfg__opt-price">{pack.price.amount === null ? "Price at checkout" : `+ ${priceLabel(pack.price)}`}</span>
+            <span className="pcfg__opt-price">{pack.price.amount === null ? "Price at checkout" : `+ ${priceAmountLabel(pack.price)}`}</span>
           </label>
         ))}
       </div>
@@ -494,7 +496,7 @@ function VariantPicker({
                   onChange={(event) => toggle(variant.id, event.target.checked)}
                 />
                 <span className="pcfg__opt-name">{variant.label}</span>
-                <span className="pcfg__opt-price">{isIncluded ? `Included with ${tier.name}` : `+ ${priceLabel(variant.price)}`}</span>
+                <span className="pcfg__opt-price">{isIncluded ? `Included with ${tier.name}` : `+ ${priceAmountLabel(variant.price)}`}</span>
               </label>
             );
           })}
@@ -528,7 +530,7 @@ function unlockedRows(quote: PlanQuote): readonly string[] {
 
 function lineAmount(line: PlanQuote["lines"][number]): string {
   if (line.included) return "Included";
-  return line.price ? priceLabel(line.price) : "Price at checkout";
+  return line.price ? priceAmountLabel(line.price) : "Price at checkout";
 }
 
 function Included({ tier }: { tier: StudentPlanTier }) {
@@ -556,20 +558,28 @@ function Included({ tier }: { tier: StudentPlanTier }) {
 }
 
 function Totals({ quote }: { quote: PlanQuote }) {
+  const sample = quoteHasSamplePrices(quote);
+  // No charged add-on: "None", never "$0.00" (Batch 5).
+  const addons = quote.lines.some((line) => line.kind !== "plan" && !line.included);
   return (
     <div className="spcw-totals" aria-live="polite">
       <p>
         <span>{quote.tier.name} plan</span>
-        <span className="pc-tabular">{priceLabel(quote.tier.price)}</span>
+        <span className="pc-tabular">{priceAmountLabel(quote.tier.price)}</span>
       </p>
       <p>
         <span>Add-ons</span>
-        <span className="pc-tabular">{quote.addonTotal ? priceLabel(quote.addonTotal) : "Price at checkout"}</span>
+        <span className="pc-tabular">{!addons ? "None" : quote.addonTotal ? priceAmountLabel(quote.addonTotal) : "Price at checkout"}</span>
       </p>
       <p className="spcw-totals__total">
-        <span>Total</span>
-        <span className="pc-tabular">{quote.total ? priceLabel(quote.total) : "Not available"}</span>
+        {/* A total with a sample add-on price is a demo total (fixture environment only, Batch 5). */}
+        <span>
+          {sample ? "Demo total" : "Total"}
+          {sample ? <span className="tag tag--amber">Sample</span> : null}
+        </span>
+        <span className="pc-tabular">{quote.total ? priceAmountLabel(quote.total) : "Not available"}</span>
       </p>
+      {sample ? <p className="pcfg__note">Includes sample add-on prices for this demo. The plan price is the real price.</p> : null}
       {quote.problems.length ? (
         <ul className="pcfg__why">
           {quote.problems.map((problem) => (
@@ -734,7 +744,32 @@ function Review({
             <Totals quote={quote} />
             {/* Go's payment terms aren't in the owner's matrix (15 Dec 2026): no one-time or recurring word for it. */}
             <p className="pcfg__pay">{tier.billing === "one-time" ? `${PRICING_PAYMENT}.` : `${tier.name}’s payment terms are not set yet.`}</p>
-            {paid ? (
+            {paid && process.env.PC_FIXTURES === "1" ? (
+              // Fixture environment only (Batch 5): a demo checkout of this choice. Never a real
+              // payment or a plan: an ordinary build keeps the disabled button below.
+              <>
+                {quote.total && !quote.problems.length ? (
+                  <Link
+                    className="spc-btn"
+                    href={planCheckoutHref({ board: board.slug, level: level.id, plan: tier.id, selection: quote.selection })}
+                  >
+                    Continue to demo checkout
+                  </Link>
+                ) : (
+                  <button type="button" className="spc-btn" disabled>
+                    Continue to demo checkout
+                  </button>
+                )}
+                <p className="pcfg__avail">
+                  Demo only: nothing is charged and no plan is activated.
+                  {quoteHasSamplePrices(quote) ? " Predicted Papers add-on prices are samples." : ""}
+                </p>
+                <p className="spc-terms">
+                  By buying a plan you agree to the <Link href={routes.legal("terms")}>Terms of use</Link>. See how PapaCambridge{" "}
+                  <Link href={routes.legal("privacy")}>handles your data</Link>.
+                </p>
+              </>
+            ) : paid ? (
               <>
                 <button type="button" className="spc-btn" disabled>
                   Proceed to checkout

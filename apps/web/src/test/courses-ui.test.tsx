@@ -38,7 +38,8 @@ const SOLVING = "caie-igcse-mathematics-0580-past-paper-solving";
 const CRASH = "caie-igcse-physics-0625-crash-course";
 const NO_DEMO = "ib-dp-physics-crash-course";
 /** No price, currency, rating or learner count may appear: none is decided. */
-const INVENTED = /[$£€₹]|\b(USD|GBP|EUR|PKR)\b|\brating|\bstars?\b|\d+\s*(students|learners|reviews|enrolled)/i;
+/** No other currency, ratings or counts. US dollars appear only as a labelled sample price (fixture environment, Batch 5). */
+const INVENTED = /[£€₹]|\b(GBP|EUR|PKR|XTS)\b|\brating|\bstars?\b|\d+\s*(students|learners|reviews|enrolled)/i;
 
 const publicDir = resolve(import.meta.dirname, "../../public");
 const COMMAND_WORDS_VTT = readFileSync(resolve(publicDir, "samples/video/command-words.vtt"), "utf8");
@@ -160,6 +161,7 @@ describe("course catalog", () => {
     // Cards never load video and show no invented facts.
     expect(document.querySelector("video")).toBeNull();
     expect(document.body.textContent).not.toMatch(INVENTED);
+    expect(document.body.textContent).not.toMatch(/\$|\bUSD\b/);
   });
 
   it("reads filters from the URL and narrows the board's options", () => {
@@ -235,14 +237,17 @@ describe("course page", () => {
     expect(cta).toBeEnabled();
     expect(cta).toHaveAccessibleDescription(/Demo checkout only.*no access is granted/);
     expect(within(access).getByRole("button", { name: "Save" })).toHaveAttribute("aria-pressed", "false");
-    // Tests run in the fixture environment: a labelled sample amount in the test currency (D2).
-    expect(within(access).getByText("Sample amount").nextElementSibling).toHaveTextContent("XTS 25.00");
+    // Tests run in the fixture environment: a labelled sample price in US dollars (D2, Batch 5).
+    expect(access.querySelector(".cdp__price")).toHaveTextContent("Price Sample$25.0025 US dollars, sample price");
+    expect(access.textContent).not.toMatch(/XTS/);
     expect(within(access).getByText("Lesson counts and durations are sample values.")).toBeInTheDocument();
     expect(within(access).getByRole("link", { name: "Try the lesson player prototype" })).toHaveAttribute(
       "href",
       routes.coursePlayer(SOLVING),
     );
     expect(document.body.textContent).not.toMatch(INVENTED);
+    // The only dollar amount on the page is the labelled sample price.
+    expect(document.body.textContent?.match(/\$\d/g)).toEqual(["$2"]);
     expect(screen.getByText(/Lock icons are display only/)).toBeInTheDocument();
 
     // Related courses: the same subject first.

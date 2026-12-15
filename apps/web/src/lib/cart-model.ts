@@ -1,4 +1,4 @@
-import { CART_RULES } from "@/data/commerce";
+import { CART_RULES, currentCurrency } from "@/data/commerce";
 import { createTabStore, isSitePath, parseList } from "@/lib/tab-store";
 
 /*
@@ -43,7 +43,7 @@ export interface PrototypeCartItem {
   readonly selection?: Readonly<Record<string, readonly string[]>>;
   /** Study packs: the configuration, group by group ("Exam session" → "May/Jun 2027"). */
   readonly summary?: readonly { readonly label: string; readonly value: string }[];
-  /** Study packs: the variation's price when it was added (minor units). */
+  /** Study packs: the variation's sample price when it was added (US cents; XTS before Batch 5, read as USD). */
   readonly price?: { readonly amount: number; readonly currency: string };
   /** Saved before variations (pc_cart_v1): the papers chosen then. Read only, never written. */
   readonly options?: readonly string[];
@@ -138,8 +138,18 @@ function isItem(value: unknown): value is PrototypeCartItem {
   );
 }
 
+/**
+ * A line saved before Batch 5 kept its sample price in the XTS test currency: it reads as US dollars
+ * with the same amount (no conversion), so the old code never shows again.
+ */
+function inCurrentCurrency(item: PrototypeCartItem): PrototypeCartItem {
+  if (!item.price) return item;
+  const currency = currentCurrency(item.price.currency);
+  return currency === item.price.currency ? item : { ...item, price: { amount: item.price.amount, currency } };
+}
+
 export function parseCart(raw: string): PrototypeCartItem[] {
-  return parseList(raw, isItem, CART_RULES.maxLines);
+  return parseList(raw, isItem, CART_RULES.maxLines).map(inCurrentCurrency);
 }
 
 export const cartStore = createTabStore<PrototypeCartItem[]>(CART_STORAGE_KEY, parseCart, (items) =>

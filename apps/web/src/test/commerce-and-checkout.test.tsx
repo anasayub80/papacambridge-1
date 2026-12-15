@@ -3,7 +3,7 @@ import { PRINTED_SAMPLE } from "@/components/cart/cart-scenarios";
 import { CheckoutFlow, DEMO_PROCESSING_MS } from "@/components/checkout/checkout-flow";
 import { DemoConfirmation } from "@/components/checkout/demo-confirmation";
 import { AppProviders } from "@/components/providers";
-import { CART_RULES, demoEmailError, formatSampleAmount, isDemoEmail, SAMPLE_AMOUNTS, SAMPLE_CURRENCY } from "@/data/commerce";
+import { CART_RULES, COMMERCE_CURRENCY, demoEmailError, formatUsd, isDemoEmail, SAMPLE_AMOUNTS, spokenSampleAmount, spokenUsd } from "@/data/commerce";
 import { getPackage } from "@/data/pro-sessions";
 import { getProduct } from "@/data/products";
 import {
@@ -49,7 +49,7 @@ const PACK: PrototypeCartItem = {
     { label: "Variant", value: "Variant 1" },
   ],
   detail: "Latest 3 years · Paper 2 · Variant 1",
-  price: { amount: SAMPLE_AMOUNTS.pack, currency: "XTS" },
+  price: { amount: SAMPLE_AMOUNTS.pack, currency: "USD" },
   title: "Mathematics 0580 Topical Past Papers",
   board: "caie",
   boardCode: "CAIE",
@@ -62,8 +62,8 @@ const PRO_NOV_2027 = proCartLine(getPackage("pro-2027-11")!);
 /** A Pro line saved before Phase 1B.2, when Pro was chosen by length. */
 const LEGACY_PRO: PrototypeCartItem = { id: "pro", kind: "pro", title: "PapaCambridge Pro", boardCode: "", category: "Pro access", duration: "3m" };
 
-/** Real currencies or symbols must never appear: amounts are samples in the ISO test currency. */
-const REAL_MONEY = /[$£€₹¥]|\b(USD|GBP|EUR|PKR|INR|AED)\b/;
+/** Amounts are sample prices in US dollars (Batch 5): no other currency or the retired XTS code may appear. */
+const OTHER_MONEY = /[£€₹¥]|\b(GBP|EUR|PKR|INR|AED|XTS)\b/;
 
 function seed(items: readonly PrototypeCartItem[]) {
   window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
@@ -112,9 +112,14 @@ describe("cart rules", () => {
     ).toEqual([good]);
   });
 
-  it("prices only in the ISO test currency, and never a Pro line", () => {
-    expect(SAMPLE_CURRENCY).toBe("XTS");
-    expect(formatSampleAmount(1000)).toBe("XTS 10.00");
+  it("prices in US dollars, with cents, as samples, and never a Pro line (Batch 5)", () => {
+    expect(COMMERCE_CURRENCY).toBe("USD");
+    expect([500, 1000, 2000, 2500, 1150].map(formatUsd)).toEqual(["$5.00", "$10.00", "$20.00", "$25.00", "$11.50"]);
+    expect(spokenUsd(1000)).toBe("10 US dollars");
+    expect(spokenUsd(1150)).toBe("11 US dollars and 50 cents");
+    expect(spokenUsd(1)).toBe("1 US cent");
+    expect(spokenSampleAmount(2500)).toBe("25 US dollars, sample price");
+    expect(SAMPLE_AMOUNTS).toMatchObject({ printedCopy: 1000, course: 2500 });
     expect(Object.keys(SAMPLE_AMOUNTS)).not.toContain("proPerMonth");
     // Tests run in the fixture environment, where a course has its sample amount (D2).
     expect(sampleSubtotal([PACK, COURSE, PRO_JUNE_2027, { ...PRINTED_SAMPLE, quantity: 2 }])).toBe(
@@ -149,6 +154,11 @@ describe("cart rules", () => {
     const parsed = parseCart(JSON.stringify([PACK, LEGACY_PRO]));
     expect(parsed).toEqual([PACK, LEGACY_PRO]);
     expect(parsed[1]).not.toHaveProperty("sessionPackage");
+    // A line saved before Batch 5 in the XTS test currency reads as US dollars, same amount, and is totalled.
+    const legacy = parseCart(JSON.stringify([{ ...PACK, price: { amount: SAMPLE_AMOUNTS.pack, currency: "XTS" } }]));
+    expect(legacy[0]?.price).toEqual({ amount: SAMPLE_AMOUNTS.pack, currency: "USD" });
+    expect(sampleSubtotal(legacy)).toBe(SAMPLE_AMOUNTS.pack);
+    expect(lineSampleAmount({ ...PACK, price: { amount: 700, currency: "XTS" } })).toBe(700);
   });
 
   it("makes a stable, clearly fake order reference", () => {
@@ -183,7 +193,8 @@ describe("cart page", () => {
 
     const steppers = screen.getAllByRole("button", { name: /Increase quantity|Decrease quantity|More copies|Fewer copies/i });
     expect(steppers.length).toBe(2);
-    expect(document.body.textContent).not.toMatch(REAL_MONEY);
+    expect(document.body.textContent).not.toMatch(OTHER_MONEY);
+    expect(document.body.textContent).toMatch(/\$\d+\.\d{2}/);
   });
 
   it("keeps an old Pro line visible but out of the order, and holds checkout until it is removed (D1)", async () => {
@@ -224,7 +235,7 @@ describe("demo checkout", () => {
   it("asks for sign-in first, collects no payment details and offers the demo account", async () => {
     seed([PACK]);
     const { container } = renderUi(<CheckoutFlow />);
-    const place = await screen.findByRole("button", { name: /Place demo order · XTS 10\.00/ });
+    const place = await screen.findByRole("button", { name: /Place demo order · \$10\.00/ });
     expect(place).toBeDisabled();
     expect(screen.getByText("Payment provider not chosen")).toBeInTheDocument();
     expect(container.querySelector('input[autocomplete^="cc-"], input[name*="card" i], input[id*="card" i]')).toBeNull();

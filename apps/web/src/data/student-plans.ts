@@ -398,7 +398,7 @@ export interface CreditPack {
 /**
  * The AI credit packs on sale. No pack sizes or prices are approved ("shown at checkout" in the
  * pricing reference), so a normal build offers none; the fixture environment loads labelled synthetic
- * packs with test-currency (XTS) prices.
+ * packs with sample US-dollar prices.
  */
 export function creditPacks(): readonly CreditPack[] {
   if (process.env.PC_FIXTURES === "1") return PLAN_FIXTURE_CREDIT_PACKS;
@@ -485,7 +485,7 @@ export interface PredictedVariant {
 /**
  * The predicted-paper variants offered for a board and level, one list for every plan. No variant
  * names or add-on prices are approved yet, so a normal build offers none; the fixture environment
- * loads labelled synthetic variants with test-currency (XTS) prices.
+ * loads labelled synthetic variants with sample US-dollar prices.
  */
 export function predictedVariants(board: BoardSlug, level: string): readonly PredictedVariant[] {
   if (process.env.PC_FIXTURES === "1") return PLAN_FIXTURE_VARIANTS(board, level);
@@ -624,6 +624,14 @@ export function planQuote(
   };
 }
 
+/**
+ * True when the quote charges an add-on whose price is a synthetic sample (fixture environment
+ * only): its total is then a demo total and says so (Batch 5). The plan prices are confirmed.
+ */
+export function quoteHasSamplePrices(quote: PlanQuote): boolean {
+  return quote.lines.some((line) => line.kind !== "plan" && !line.included && Boolean(line.sample));
+}
+
 /** Why a quote has no total, in words for the summary. */
 export function quoteProblemText(problem: QuoteProblem, tier: StudentPlanTier): string {
   switch (problem) {
@@ -632,7 +640,7 @@ export function quoteProblemText(problem: QuoteProblem, tier: StudentPlanTier): 
     case "addon-price-missing":
       return "An add-on price will be confirmed at checkout, so there is no total yet.";
     case "mixed-currency":
-      return "The sample add-on prices use a test currency, so they are not added into one total.";
+      return "An add-on price isn’t in US dollars, so it is not added into one total.";
     case "variant-required":
       return `Choose the Predicted Papers variant ${tier.name} includes.`;
   }

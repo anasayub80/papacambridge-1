@@ -3,6 +3,7 @@
 import { ThemeToggle } from "@/components/header/theme-toggle";
 import { useCart } from "@/context/cart-provider";
 import { safeNextPath } from "@/lib/next-path";
+import { PLAN_CHECKOUT_PATH, planReviewFromSearch } from "@/lib/plan-checkout";
 export { FOCUSED_PATHS, isFocusedPath } from "@/lib/focused-paths";
 import { routes } from "@/lib/routes";
 import { BrandMark } from "@papacambridge/ui";
@@ -21,6 +22,16 @@ function BackLink() {
         <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
         <span className="fs__long">PapaCambridge home</span>
         <span className="fs__short">Home</span>
+      </Link>
+    );
+  }
+  if (pathname === PLAN_CHECKOUT_PATH) {
+    // The Student Plan demo checkout (fixture environment only) came from the plans page, not the cart.
+    return (
+      <Link className="fs__back" href={planReviewFromSearch(search)}>
+        <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
+        <span className="fs__long">Back to plans</span>
+        <span className="fs__short">Plans</span>
       </Link>
     );
   }

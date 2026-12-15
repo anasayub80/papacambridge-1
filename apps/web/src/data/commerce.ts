@@ -1,17 +1,33 @@
+import { PRICING_CURRENCY } from "./pricing";
+
 /*
- * Prototype commerce settings (Phase 1A.7): sample amounts and cart rules for the cart, the demo
- * checkout and the demo confirmation. EVERYTHING HERE IS SYNTHETIC and reversible.
+ * Prototype commerce settings (Phase 1A.7; US dollars since Phase 1A.QA Batch 5, 15 Dec 2026): sample
+ * amounts, cart rules and the one money formatter for the cart, the demo checkout, the confirmation,
+ * product pages, orders and receipts. EVERYTHING HERE IS SYNTHETIC and reversible.
  *
- * Not decided (docs/PRODUCT.md §4): every price and currency, taxes, discounts, how pack options
- * affect a price, course access length, Pro session packages and their prices, refunds, physical
- * products and their fulfilment. Product, course and Pro pages keep saying "Price not set"; only the cart and
- * the demo checkout show these sample amounts, so the order summary can be reviewed. They are in
- * XTS, the ISO 4217 code reserved for testing, so no amount reads as a real price in a real
- * currency. There is no tax, discount or conversion logic, and nothing is ever charged.
+ * Prices are in US dollars (owner, Batch 5). Not decided (docs/PRODUCT.md): every product, course,
+ * printed-copy and Predicted Papers add-on price, taxes, discounts, course access length, refunds,
+ * physical products and their fulfilment. So every amount shown here is a sample in US dollars,
+ * labelled "Sample" on screen and "sample price" to screen readers; only the Student Plan prices are
+ * confirmed (data/student-plans.ts). There is no tax, discount or conversion logic, and nothing is
+ * ever charged.
  */
 
-/** ISO 4217 "XTS": reserved for testing. Change here (and only here) if the owner prefers another label. */
-export const SAMPLE_CURRENCY = "XTS";
+/** The commerce currency (owner, Batch 5): the Student Plans' currency too. */
+export const COMMERCE_CURRENCY = PRICING_CURRENCY;
+
+/**
+ * The ISO test currency the prototype used before Batch 5. Read only: a cart, demo order or sample
+ * snapshot saved with it in this tab is shown in US dollars with the same amount (no conversion).
+ */
+export const LEGACY_SAMPLE_CURRENCY = "XTS";
+
+/**
+ * No product, course or printed-copy price is confirmed, so every commerce amount is a sample (the
+ * fixture environment is the only place one exists). When confirmed prices arrive, they must say so
+ * per price instead of this flag.
+ */
+export const COMMERCE_AMOUNTS_ARE_SAMPLES = true;
 
 /** Flat sample amounts in minor units. Every pack and every course shows the same amount on purpose,
  *  so no amount reads as a decided price. The cart uses the course and printed-copy amounts only in
@@ -39,28 +55,47 @@ export const CART_RULES = {
   maxLines: 50,
 } as const;
 
-export function formatSampleAmount(minor: number): string {
-  const value = (minor / 100).toFixed(2);
-  return `${SAMPLE_CURRENCY} ${value}`;
+/** A currency code as shown now: the legacy test currency reads as US dollars (same amount). */
+export function currentCurrency(code: string): string {
+  return code === LEGACY_SAMPLE_CURRENCY ? COMMERCE_CURRENCY : code;
 }
 
-/** Spoken form for screen readers: "10.00 XTS sample amount" reads better than the code first. */
+const USD = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** "$10.00" from 1000 cents: every cart, checkout, order and receipt amount, always with cents. */
+export function formatUsd(minor: number): string {
+  return USD.format(minor / 100);
+}
+
+/** "10 US dollars", "11 US dollars and 50 cents": what screen readers say, naming the currency. */
+export function spokenUsd(minor: number): string {
+  const whole = Math.floor(Math.abs(minor) / 100);
+  const cents = Math.abs(minor) % 100;
+  const centsText = `${cents} cent${cents === 1 ? "" : "s"}`;
+  if (whole === 0 && cents) return `${cents} US cent${cents === 1 ? "" : "s"}`;
+  const dollars = `${whole.toLocaleString("en-US")} US dollar${whole === 1 ? "" : "s"}`;
+  return cents ? `${dollars} and ${centsText}` : dollars;
+}
+
+/** Spoken form of a sample amount: "10 US dollars, sample price". */
 export function spokenSampleAmount(minor: number): string {
-  return `${(minor / 100).toFixed(2)} ${SAMPLE_CURRENCY}, sample amount`;
+  return `${spokenUsd(minor)}, sample price`;
 }
 
 /**
- * A pack variation's price (minor units of its currency): "XTS 11.50" for the test currency the
- * fixtures use, "$12.50" style otherwise. The one formatter for product prices.
+ * A price in minor units of its currency: "$11.50" in US dollars (and for the legacy test currency),
+ * the currency's own symbol otherwise. The one formatter for product, cart and order prices.
  */
 export function formatMoney(money: { readonly amount: number; readonly currency: string }): string {
-  if (money.currency === SAMPLE_CURRENCY) return formatSampleAmount(money.amount);
-  return new Intl.NumberFormat("en-GB", { style: "currency", currency: money.currency, currencyDisplay: "narrowSymbol" }).format(money.amount / 100);
+  const currency = currentCurrency(money.currency);
+  if (currency === COMMERCE_CURRENCY) return formatUsd(money.amount);
+  return new Intl.NumberFormat("en-US", { style: "currency", currency, currencyDisplay: "narrowSymbol" }).format(money.amount / 100);
 }
 
-/** Spoken form of `formatMoney`: "11.50 XTS, test currency". */
+/** Spoken form of `formatMoney`: "11 US dollars and 50 cents, sample price". */
 export function spokenMoney(money: { readonly amount: number; readonly currency: string }): string {
-  return money.currency === SAMPLE_CURRENCY ? spokenSampleAmount(money.amount) : formatMoney(money);
+  if (currentCurrency(money.currency) !== COMMERCE_CURRENCY) return formatMoney(money);
+  return COMMERCE_AMOUNTS_ARE_SAMPLES ? spokenSampleAmount(money.amount) : spokenUsd(money.amount);
 }
 
 /** Example-only email domains (RFC 2606 / 6761): the demo forms accept nothing else. */

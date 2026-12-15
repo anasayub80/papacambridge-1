@@ -267,7 +267,7 @@ describe("courses can't be bought outside the fixture environment (D2)", () => {
     expect(within(access).queryByRole("button", { name: "Add to cart" })).toBeNull();
     expect(within(access).getByRole("button", { name: "Save" })).toBeInTheDocument();
     expect(within(access).getByText(/no course can be bought yet\. The previews and the curriculum stay open/)).toBeInTheDocument();
-    expect(access.textContent).not.toMatch(/XTS|Not set|Sample amount|Demo checkout/);
+    expect(access.textContent).not.toMatch(/\$|XTS|Not set|Sample amount|Sample price|Demo checkout/);
     expect(screen.getByRole("heading", { level: 2, name: "Course content" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Try the lesson player prototype" })).toBeInTheDocument();
     vi.resetModules();

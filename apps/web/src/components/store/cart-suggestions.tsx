@@ -9,7 +9,7 @@ import { routes } from "@/lib/routes";
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { purchasePriceText } from "./price";
+import { PurchasePrice } from "./price";
 
 /** The drawer keeps checkout in front: two suggestions at most. */
 export const CART_SUGGESTION_LIMIT = 2;
@@ -67,7 +67,7 @@ export function CartSuggestions({ owned, onNavigate }: { owned: readonly string[
                   </Link>
                 </p>
                 <div className="csugg__foot">
-                  <span className="csugg__price pc-tabular">{purchasePriceText(product.purchase)}</span>
+                  <PurchasePrice className="csugg__price pc-tabular" purchase={product.purchase} />
                   {added ? (
                     <button type="button" className="btn btn--neutral btn--sm" aria-disabled="true" aria-label={`Added: ${product.title}`}>
                       <Check width={16} height={16} strokeWidth={2.2} aria-hidden="true" />

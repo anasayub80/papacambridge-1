@@ -4,8 +4,8 @@ import { useCart } from "@/context/cart-provider";
 import { CART_RULES } from "@/data/commerce";
 import { PLANS_COMPARE_HREF, STUDENT_PLANS } from "@/data/pricing";
 import { itemKind, type PrototypeCartItem } from "@/lib/cart-model";
-import { needsReselection, sampleSubtotal } from "@/lib/cart-lines";
-import { formatSampleAmount } from "@/data/commerce";
+import { hasPricedLine, needsReselection, sampleSubtotal } from "@/lib/cart-lines";
+import { formatUsd } from "@/data/commerce";
 import { useOwnedIds } from "@/lib/account/owned-items";
 import { routes } from "@/lib/routes";
 import { useHydrated } from "@/lib/tab-store";
@@ -74,7 +74,8 @@ export function CartContents() {
   // A line that can't be bought as it is (options to choose again, or only to remove) holds checkout.
   const stale = items.some((item) => needsReselection(item));
   const blocked = owns || stale;
-  const total = formatSampleAmount(sampleSubtotal(items));
+  const total = formatUsd(sampleSubtotal(items));
+  const priced = hasPricedLine(items);
 
   if (items.length === 0) {
     return (
@@ -150,9 +151,15 @@ export function CartContents() {
 
           {/* Narrow screens: the total and checkout before the lines (the full summary follows them). */}
           <div className="cartp__quick">
-            <p>
-              <span>Total</span> <b className="pc-tabular">{total}</b> <span className="tag tag--amber">Sample</span>
-            </p>
+            {priced ? (
+              <p>
+                <span>Total</span> <b className="pc-tabular">{total}</b> <span className="tag tag--amber">Sample</span>
+              </p>
+            ) : (
+              <p>
+                <span>Nothing here can be bought yet</span>
+              </p>
+            )}
             {blocked ? null : (
               <Link href={routes.checkout()} className="btn btn--primary btn--md">
                 Checkout
@@ -211,7 +218,7 @@ export function CartContents() {
               Remove the item the demo account already owns to continue. This is a prototype scenario, not a decided rule.
             </p>
           ) : null}
-          <SampleAmountsNote />
+          <SampleAmountsNote priced={priced} />
         </aside>
       </div>
       <p className="sr-only" role="status">

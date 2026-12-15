@@ -2,7 +2,6 @@
 
 import { Amount } from "@/components/cart/order-totals";
 import { useLearner } from "@/components/learner/learner-context";
-import { SAMPLE_CURRENCY } from "@/data/commerce";
 import { displayAccountId } from "@/lib/account/identity";
 import { KIND_LABELS } from "@/lib/account/orders";
 import { formatDay } from "@/lib/calendar-date";
@@ -121,7 +120,7 @@ export function SampleReceipt({ orderId }: { orderId: string }) {
               <dd>Not decided · none shown</dd>
             </div>
             <div className="rcpt__total">
-              <dt>Total ({order.currency ?? SAMPLE_CURRENCY})</dt>
+              <dt>Total (USD)</dt>
               <dd className="pc-tabular">
                 <Amount minor={order.total!} />
               </dd>
@@ -136,7 +135,7 @@ export function SampleReceipt({ orderId }: { orderId: string }) {
             <b>{RECEIPT_DISCLAIMER}</b>
           </p>
           <p>
-            Amounts are sample values in {SAMPLE_CURRENCY}, the ISO currency code reserved for testing. This is not a tax invoice: no
+            Amounts are sample prices in US dollars, as recorded for this sample order. This is not a tax invoice: no
             seller details, tax number or payment details are shown because none exist in this prototype.
           </p>
         </footer>

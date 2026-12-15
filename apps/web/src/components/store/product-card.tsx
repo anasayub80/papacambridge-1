@@ -9,7 +9,7 @@ import { toggleSaved, useWishlist } from "@/lib/wishlist";
 import { Bookmark, BookmarkCheck, Check, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
-import { purchasePriceText } from "./price";
+import { PurchasePrice } from "./price";
 import { ProductCover } from "./product-cover";
 
 /**
@@ -41,7 +41,7 @@ export function ProductCard({ product, headingLevel = 3 }: { product: StoreProdu
           {[product.boardCode, product.qualification.name, product.subject.code].filter(Boolean).join(" · ")}
         </p>
         <div className="scard__buy">
-          <span className="scard__price pc-tabular">{purchasePriceText(product.purchase)}</span>
+          <PurchasePrice className="scard__price pc-tabular" purchase={product.purchase} />
           <CardAction product={product} />
         </div>
       </div>

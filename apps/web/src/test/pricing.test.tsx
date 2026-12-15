@@ -238,8 +238,8 @@ describe("the shared plan price calculation", () => {
     const unpriced = [{ id: "v1", label: "Variant 1", price: { amount: null, currency: null } }];
     expect(planQuote(studentPlan("ultra"), { included: null, added: ["v1"] }, unpriced).problems).toContain("addon-price-missing");
     const test = [
-      { id: "v1", label: "Variant 1", price: { amount: 20, currency: "XTS" } },
-      { id: "v2", label: "Variant 2", price: { amount: 20, currency: "XTS" } },
+      { id: "v1", label: "Variant 1", price: { amount: 20, currency: "GBP" } },
+      { id: "v2", label: "Variant 2", price: { amount: 20, currency: "GBP" } },
     ];
     const mixed = planQuote(studentPlan("ultra"), { included: "v1", added: ["v2"] }, test);
     expect(mixed.total).toBeNull();
@@ -521,7 +521,7 @@ describe("plans page: step 2, add-ons beside a live preview", () => {
     expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=plus&step=review&variants=v1", { scroll: false });
   });
 
-  it("lets Ultra include one variant and add others, with no AI credits on offer, never into a dollar total (PC_FIXTURES=1)", () => {
+  it("lets Ultra include one variant and add others, with no AI credits on offer, into a labelled demo total (PC_FIXTURES=1)", () => {
     vi.stubEnv("PC_FIXTURES", "1");
     {
       renderPage("level=igcse&plan=ultra&step=add-ons&variants=%2Bv1,v3&credits=c1");
@@ -537,8 +537,9 @@ describe("plans page: step 2, add-ons beside a live preview", () => {
       const sum = preview("Ultra");
       expect(sum).toHaveTextContent(/Predicted Papers: Variant 1(Sample)?Included/);
       expect(sum).not.toHaveTextContent("AI credits");
-      // Test-currency samples are never added into the dollar price.
-      expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("Not available");
+      // Sample add-on prices are US dollars (Batch 5): added into a labelled demo total, never a plain total.
+      expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("Demo totalSample$219.00");
+      expect(sum).toHaveTextContent("Includes sample add-on prices for this demo. The plan price is the real price.");
       act(() => {
         fireEvent.click(within(extra).getByRole("checkbox", { name: /Variant 2/ }));
       });

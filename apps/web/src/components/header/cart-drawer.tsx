@@ -3,7 +3,7 @@
 import { CartLine } from "@/components/cart/cart-line";
 import { OrderTotals } from "@/components/cart/order-totals";
 import { CartSuggestions } from "@/components/store/cart-suggestions";
-import { needsReselection } from "@/lib/cart-lines";
+import { hasPricedLine, needsReselection } from "@/lib/cart-lines";
 import { useCart } from "@/context/cart-provider";
 import { CART_RULES } from "@/data/commerce";
 import { useOwnedIds } from "@/lib/account/owned-items";
@@ -15,11 +15,12 @@ import Link from "next/link";
 /**
  * The cart drawer: opens when something is added (or from the header). It says whether the item
  * was added or was already in the cart (updated, never a second copy), lists the lines with their
- * sample amounts, and leads to the cart page and the demo checkout. Below those, it suggests up to two
+ * sample prices in US dollars (printed copies with their quantity), and leads to the demo checkout,
+ * the cart page or back to shopping. Below those, it suggests up to two
  * packs for the same syllabus (never added for you), so checkout stays in front.
  */
 export function CartDrawer() {
-  const { items, isOpen, closeCart, removeItem, lastChange } = useCart();
+  const { items, isOpen, closeCart, removeItem, setQuantity, lastChange } = useCart();
   const owned = useOwnedIds();
   const changed = lastChange ? items.find((item) => item.id === lastChange.id) : undefined;
   const blocked = CART_RULES.ownedItems === "block-checkout" && items.some((item) => owned.includes(item.id));
@@ -32,7 +33,7 @@ export function CartDrawer() {
         if (!next) closeCart();
       }}
       title="Your cart"
-      description="Prototype: sample items and sample amounts, kept in this tab only. Nothing is charged."
+      description="Prototype: sample items with sample prices in US dollars, kept in this tab only. Nothing is charged."
       placement="drawer-right"
     >
       <div className="cdrawer">
@@ -67,6 +68,7 @@ export function CartDrawer() {
                   variant="drawer"
                   owned={owned.includes(item.id)}
                   onRemove={() => removeItem(item.id)}
+                  onQuantity={(quantity) => setQuantity(item.id, quantity)}
                   onNavigate={closeCart}
                 />
               ))}
@@ -93,7 +95,12 @@ export function CartDrawer() {
             <Link href={routes.cart()} onClick={closeCart} className="btn btn--outline btn--block">
               View cart
             </Link>
-            <p className="sample-note">Sample amounts in a test currency. Demo checkout only: no payment is taken.</p>
+            <button type="button" className="cdrawer__continue" onClick={closeCart}>
+              Continue shopping
+            </button>
+            <p className="sample-note">
+              {hasPricedLine(items) ? "Sample prices in US dollars." : "Nothing here has a price yet."} Demo checkout only: no payment is taken.
+            </p>
           </div>
         ) : null}
         {items.length > 0 ? <CartSuggestions owned={owned} onNavigate={closeCart} /> : null}

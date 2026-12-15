@@ -221,7 +221,7 @@ describe("store products", () => {
     expect(needsOptions(MATHS_TOPICAL)).toBe(true);
     expect(MATHS_TOPICAL.purchase.price.kind).toBe("from");
     expect(needsOptions(MATHS_NOTES)).toBe(false);
-    expect(MATHS_NOTES.purchase).toMatchObject({ kind: "simple", price: { kind: "exact", money: { amount: 2600, currency: "XTS" } } });
+    expect(MATHS_NOTES.purchase).toMatchObject({ kind: "simple", price: { kind: "exact", money: { amount: 2600, currency: "USD" } } });
     // No confirmed price anywhere: listed, but it can't be bought or recommended for buying.
     const unpriced = bySlug("caie-igcse-physics-0625-compiled-yearly");
     expect(unpriced.purchase).toEqual({ kind: "unavailable", price: { kind: "none" }, reason: "no-price" });
@@ -231,14 +231,14 @@ describe("store products", () => {
 
   it("make cart lines only for a whole, purchasable variation", () => {
     const line = configuredLine(MATHS_TOPICAL);
-    expect(line).toMatchObject({ kind: "product", productId: MATHS_TOPICAL.slug, configVersion: "fixture-2026-12-12", price: { currency: "XTS" } });
+    expect(line).toMatchObject({ kind: "product", productId: MATHS_TOPICAL.slug, configVersion: "fixture-2026-12-12", price: { currency: "USD" } });
     expect(line.id).toBe(`${MATHS_TOPICAL.slug}~${line.variationId}`);
     expect(line.summary?.map((l) => l.label)).toEqual(["Years", "Paper", "Variant"]);
     expect(() => simpleCartItem(MATHS_TOPICAL)).toThrow();
     const config = productConfiguration(MATHS_TOPICAL.slug)!;
     const discontinued = config.variations.find((v) => v.availability === "discontinued")!;
     expect(() => configuredCartItem(MATHS_TOPICAL, config, discontinued)).toThrow();
-    expect(simpleCartItem(MATHS_NOTES)).toMatchObject({ id: MATHS_NOTES.slug, productId: MATHS_NOTES.slug, price: { amount: 2600, currency: "XTS" } });
+    expect(simpleCartItem(MATHS_NOTES)).toMatchObject({ id: MATHS_NOTES.slug, productId: MATHS_NOTES.slug, price: { amount: 2600, currency: "USD" } });
   });
 
   it("covers differ by category, name the syllabus and are hidden from assistive tech", () => {

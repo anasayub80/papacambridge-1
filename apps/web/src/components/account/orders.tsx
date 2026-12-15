@@ -15,7 +15,7 @@ import {
   type OrderView,
 } from "@/lib/account/orders";
 import { formatDay } from "@/lib/calendar-date";
-import { useDemoOrder } from "@/lib/demo-state";
+import { isPlanOrder, useDemoOrder } from "@/lib/demo-state";
 import { STUDENT_PLAN } from "@/data/pricing";
 import { routes } from "@/lib/routes";
 import { useHydrated } from "@/lib/tab-store";
@@ -244,7 +244,10 @@ function LastDemoCheckout() {
   const demo = useDemoOrder();
   const hydrated = useHydrated();
   if (!hydrated || !demo) return null;
-  const count = demo.items.length;
+  // A Student Plan demo (fixture environment only) has one plan; a cart demo has its lines.
+  const plan = isPlanOrder(demo) ? demo.plan : null;
+  const count = isPlanOrder(demo) ? 1 : demo.items.length;
+  const total = isPlanOrder(demo) ? demo.plan.total : demo.total;
   return (
     <SettingsGroup
       id="ord-demo"
@@ -259,7 +262,8 @@ function LastDemoCheckout() {
           value={demo.ref}
           note={
             <>
-              {formatDay(demo.date)} · {plural(count, "item", "items")} · demo total <Amount minor={demo.total} />
+              {formatDay(demo.date)} · {plan ? `${plan.planName} plan, ${plan.boardCode} ${plan.levelName}` : plural(count, "item", "items")} · demo total{" "}
+              <Amount minor={total} />
             </>
           }
           href={routes.checkoutConfirmation()}

@@ -1,6 +1,6 @@
 "use client";
 
-import { CART_RULES, formatSampleAmount, spokenSampleAmount } from "@/data/commerce";
+import { CART_RULES, formatUsd, spokenSampleAmount } from "@/data/commerce";
 import { itemKind, lineQuantity, type PrototypeCartItem } from "@/lib/cart-model";
 import { PURCHASE_UNAVAILABLE } from "@/lib/commerce/availability";
 import { accessText, contextText, editHref, kindLabel, lineSampleAmount, reselectReason, unavailableLine } from "@/lib/cart-lines";
@@ -163,10 +163,12 @@ export function CartLine({ item, variant = "page", owned = false, onRemove, onSa
       ) : (
         <p className="cline__price">
           <span className="pc-tabular" aria-hidden="true">
-            {formatSampleAmount(amount)}
+            {formatUsd(amount)}
           </span>
-          <span className="sr-only">{spokenSampleAmount(amount)}</span>
-          <small aria-hidden="true">{printed && quantity > 1 ? `${quantity} × ${formatSampleAmount(amount / quantity)} · sample` : "Sample amount"}</small>
+          <span className="sr-only">
+            {printed && quantity > 1 ? `${quantity} copies, ${spokenSampleAmount(amount)}` : spokenSampleAmount(amount)}
+          </span>
+          <small aria-hidden="true">{printed && quantity > 1 ? `${quantity} × ${formatUsd(amount / quantity)} · sample` : "Sample price"}</small>
         </p>
       )}
     </li>

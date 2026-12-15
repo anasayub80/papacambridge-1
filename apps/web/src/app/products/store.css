@@ -34,7 +34,7 @@
   .scard__link:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 4px; }
   .scard__meta { font-size: 14px; line-height: 20px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .scard__buy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: auto; padding-top: 12px; }
-  .scard__price { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-2); }
+  .scard__price { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-2); }
   .scard__act, .scard__state { position: relative; z-index: 2; }
   .scard__act { min-height: 36px; }
   .scard__state { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 100px; background: var(--green-tint); color: var(--green); font-size: 14px; font-weight: 600; cursor: pointer; }

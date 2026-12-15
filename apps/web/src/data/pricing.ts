@@ -90,22 +90,33 @@ export const PLANS_COMPARE_HREF = `${PRICING_PATH}#plans`;
 export interface PricingPrice {
   /** Null while a price is not set: the page then says "Price not set". */
   readonly amount: number | null;
-  /** ISO 4217 code, e.g. "USD" ("XTS" for synthetic test prices). */
+  /** ISO 4217 code: "USD" (the commerce currency since Batch 5, 15 Dec 2026). */
   readonly currency: string | null;
 }
 
-/** "$399", or "£12.50" with pence; whole amounts drop the decimals; test-currency prices say so. */
-export function priceLabel(price: PricingPrice): string {
-  if (price.amount === null || price.currency === null) return "Price not set";
-  const digits = Number.isInteger(price.amount) ? 0 : 2;
-  const text = new Intl.NumberFormat("en-GB", {
+function money(amount: number, currency: string, digits: number): string {
+  return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: price.currency,
+    currency,
     currencyDisplay: "narrowSymbol",
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
-  }).format(price.amount);
-  return price.currency === "XTS" ? `${text.replace(/XTS\s?/, "")} (test currency)` : text;
+  }).format(amount);
+}
+
+/** A plan's headline price: "$149", or "$12.50" with cents only when it has them. */
+export function priceLabel(price: PricingPrice): string {
+  if (price.amount === null || price.currency === null) return "Price not set";
+  return money(price.amount, price.currency, Number.isInteger(price.amount) ? 0 : 2);
+}
+
+/**
+ * A line amount or total in a plan's payment summary, always with cents: "$149.00", "$20.00",
+ * "$169.00", like every cart, checkout and receipt amount (UI_GUIDELINES, Batch 5).
+ */
+export function priceAmountLabel(price: PricingPrice): string {
+  if (price.amount === null || price.currency === null) return "Price not set";
+  return money(price.amount, price.currency, 2);
 }
 
 /** "Go, Plus, Pro and Ultra", or any list of names joined the same way. */

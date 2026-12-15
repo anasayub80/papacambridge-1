@@ -13,8 +13,8 @@ import type { Product, ProductType } from "./products";
  * year ranges, products with two or three packages or none, fixed single-value groups, simple
  * products, a missing price, unavailable and discontinued variations, tiers, units, an SQA exam
  * diet). Every value, price and text here is made up:
- * - Prices are in XTS, the ISO 4217 code reserved for testing, so none reads as a real price.
- *   They are not the reference sites' prices, and bundles ("All papers") have their own amounts.
+ * - Prices are sample amounts in US dollars (Batch 5, 15 Dec 2026), labelled "Sample" wherever they
+ *   show. They are not the reference sites' prices, and bundles ("All papers") have their own amounts.
  * - Package names (Basic / Pro / Premium) are versions of one pack, never Student Plans.
  * - The tables below are expanded into explicit variation records here, the way an importer would
  *   expand an approved rule. The storefront only ever reads the listed variations.
@@ -23,7 +23,7 @@ import type { Product, ProductType } from "./products";
  *   Superseded by the real shop export; never real data.
  */
 
-const XTS = "XTS";
+const USD = "USD";
 const VERSION = "fixture-2026-12-12";
 const SOURCE = { kind: "fixture", note: "Synthetic test fixture: options, prices and wording are made up." } as const;
 
@@ -37,7 +37,7 @@ interface Spec {
   /** The values each group may take; `valid` removes combinations the product does not sell. */
   readonly axes: Readonly<Record<string, readonly (string | readonly string[])[]>>;
   readonly valid?: (combo: Combo) => boolean;
-  /** Minor units of XTS, or null when no price is confirmed. */
+  /** Sample amount in US cents, or null when no price is confirmed. */
   readonly price: (combo: Combo) => number | null;
   readonly availability?: (combo: Combo) => Availability | readonly [Availability, string];
   readonly coverage?: (combo: Combo) => string | undefined;
@@ -60,7 +60,7 @@ function expand(spec: Spec): ProductConfiguration {
     return {
       id: [spec.sku, ...parts].join("-"),
       options: combo,
-      price: price === null ? null : { amount: price, currency: XTS },
+      price: price === null ? null : { amount: price, currency: USD },
       availability: state,
       ...(note ? { availabilityNote: note } : {}),
       ...(coverage ? { coverage } : {}),
@@ -69,7 +69,7 @@ function expand(spec: Spec): ProductConfiguration {
   return {
     productId: spec.slug,
     version: VERSION,
-    currency: XTS,
+    currency: USD,
     groups: spec.groups,
     variations,
     ...(spec.includes ? { includes: spec.includes } : {}),

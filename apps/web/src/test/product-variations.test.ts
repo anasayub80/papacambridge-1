@@ -75,7 +75,7 @@ describe("configuration fixtures", () => {
       expect(validateConfiguration(c), c.productId).toEqual([]);
       expect(getProduct(c.productId), c.productId).toBeDefined();
       expect(c.source.kind).toBe("fixture");
-      expect(c.currency).toBe("XTS");
+      expect(c.currency).toBe("USD");
     }
     expect(new Set(configs.map((c) => getProduct(c.productId)!.board))).toEqual(new Set(["caie", "ib", "edexcel", "aqa", "sqa"]));
     for (const pack of FIXTURE_ONLY_PACKS) expect(getProducts().some((p) => p.board === pack.board && p.type === pack.type)).toBe(true);
@@ -126,7 +126,7 @@ describe("generated test options (owner, 12 Dec 2026: \"Use test options\")", ()
       expect(priced, product.slug).toBeDefined();
       // Chosen one group at a time, in the page's order, like a shopper.
       const result = resolveSelection(c!, pick(c!, selectionOf(c!, priced!)));
-      expect(result, product.slug).toMatchObject({ status: "resolved", purchasable: true, variation: { id: priced!.id, price: { currency: "XTS" } } });
+      expect(result, product.slug).toMatchObject({ status: "resolved", purchasable: true, variation: { id: priced!.id, price: { currency: "USD" } } });
     }
   });
 
@@ -171,8 +171,10 @@ describe("validateConfiguration", () => {
   it("refuses duplicates, made-up values, fractional or foreign prices and plan-like packages", () => {
     expect(validateConfiguration({ ...base, variations: [...base.variations, { ...first, id: "copy" }] }).join(" ")).toMatch(/repeats another variation.s options/);
     expect(validateConfiguration({ ...base, variations: [{ ...first, options: { ...first.options, paper: "p9" } }] }).join(" ")).toMatch(/p9/);
-    expect(validateConfiguration({ ...base, variations: [{ ...first, price: { amount: 9.5, currency: "XTS" } }] }).length).toBeGreaterThan(0);
-    expect(validateConfiguration({ ...base, variations: [{ ...first, price: { amount: 900, currency: "USD" } }] }).length).toBeGreaterThan(0);
+    expect(validateConfiguration({ ...base, variations: [{ ...first, price: { amount: 9.5, currency: "USD" } }] }).length).toBeGreaterThan(0);
+    // A price in another currency than the configuration's (US dollars), the retired test code included.
+    expect(validateConfiguration({ ...base, variations: [{ ...first, price: { amount: 900, currency: "GBP" } }] }).length).toBeGreaterThan(0);
+    expect(validateConfiguration({ ...base, variations: [{ ...first, price: { amount: 900, currency: "XTS" } }] }).length).toBeGreaterThan(0);
     const predicted = config(SLUGS.predicted);
     const plans = predicted.groups.map((g) => (g.attribute === "package" ? { ...g, label: "Plan", values: g.values.map((v) => ({ ...v, id: v.id.replace("pkg-", "") })) } : g));
     expect(validateConfiguration({ ...predicted, groups: plans }).length).toBeGreaterThan(0);
@@ -182,8 +184,8 @@ describe("validateConfiguration", () => {
 
 describe("prices", () => {
   it("say From only when orderable prices differ, exact for one price, and nothing without one", () => {
-    expect(priceSummary(config(SLUGS.topical))).toEqual({ kind: "from", money: { amount: 900, currency: "XTS" } });
-    expect(priceSummary(config(SLUGS.notes))).toEqual({ kind: "exact", money: { amount: 2600, currency: "XTS" } });
+    expect(priceSummary(config(SLUGS.topical))).toEqual({ kind: "from", money: { amount: 900, currency: "USD" } });
+    expect(priceSummary(config(SLUGS.notes))).toEqual({ kind: "exact", money: { amount: 2600, currency: "USD" } });
     expect(priceSummary(config(SLUGS.physicsYearly))).toEqual({ kind: "none" });
     // Unavailable and discontinued variations never set the starting price.
     const c = config(SLUGS.topical);
@@ -247,7 +249,7 @@ describe("option resolver", () => {
     const c = config(SLUGS.topical);
     expect(resolveSelection(c, pick(c, { years: "y3", paper: "p2" }))).toMatchObject({ status: "incomplete", missing: [{ id: "variant" }] });
     const variation = resolved(c, pick(c, { years: "y3", paper: "p2", variant: "v1" }));
-    expect(variation).toMatchObject({ id: "0580-top-y3-p2-v1", price: { amount: 900, currency: "XTS" } });
+    expect(variation).toMatchObject({ id: "0580-top-y3-p2-v1", price: { amount: 900, currency: "USD" } });
     expect(variationSummary(c, variation).map((line) => line.value)).toEqual(["Latest 3 years", "Paper 2", "Variant 1"]);
     // A bundle reads as what it covers; its price is its own record, not a sum.
     const all = resolved(c, pick(c, { years: "y3", paper: "all", variant: "v1" }));
@@ -311,8 +313,10 @@ describe("cart lines for variations", () => {
 
   it("keep their choices, summary, version and price through storage, and refuse malformed ones", () => {
     expect(parseCart(JSON.stringify([a]))).toEqual([a]);
-    expect(parseCart(JSON.stringify([{ ...a, price: { amount: -1, currency: "XTS" } }]))).toEqual([]);
-    expect(parseCart(JSON.stringify([{ ...a, price: { amount: 9.5, currency: "XTS" } }]))).toEqual([]);
+    expect(parseCart(JSON.stringify([{ ...a, price: { amount: -1, currency: "USD" } }]))).toEqual([]);
+    expect(parseCart(JSON.stringify([{ ...a, price: { amount: 9.5, currency: "USD" } }]))).toEqual([]);
+    // A line saved before Batch 5 in the XTS test currency reads as US dollars, same amount (no conversion).
+    expect(parseCart(JSON.stringify([{ ...a, price: { amount: 900, currency: "XTS" } }]))[0]?.price).toEqual({ amount: 900, currency: "USD" });
     expect(parseCart(JSON.stringify([{ ...a, selection: { paper: "p2" } }]))).toEqual([]);
     expect(parseCart(JSON.stringify([{ ...a, variationId: "has spaces" }]))).toEqual([]);
     expect(unitSampleAmount(a)).toBe(900);

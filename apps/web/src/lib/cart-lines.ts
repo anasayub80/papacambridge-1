@@ -1,9 +1,10 @@
 import { isLegacyPackLine, itemKind, lineQuantity, type PrototypeCartItem } from "./cart-model";
 import { editLineHref } from "./commerce/store-product";
-import { SAMPLE_AMOUNTS, SAMPLE_CURRENCY } from "@/data/commerce";
+import { COMMERCE_CURRENCY, currentCurrency, SAMPLE_AMOUNTS } from "@/data/commerce";
 import { PLANS_COMPARE_HREF, STUDENT_PLANS } from "@/data/pricing";
 import type { ProSessionPackage } from "@/data/pro-sessions";
 import { COURSES_ON_SALE, PURCHASE_UNAVAILABLE } from "./commerce/availability";
+import { demoReference } from "./demo-reference";
 
 /**
  * The cart line for a session package: it names the package, never a length or a date to compute.
@@ -81,8 +82,8 @@ export function reselectReason(item: PrototypeCartItem): string | null {
 }
 
 /**
- * Amount for one copy of a line, in minor units: a pack variation's own price (the fixtures use the
- * XTS test currency), sample amounts for courses (fixture environment only) and printed copies (see
+ * Amount for one copy of a line, in US cents: a pack variation's own sample price, sample amounts
+ * for courses (fixture environment only) and printed copies (see
  * `data/commerce.ts`), or null for a line that can't be ordered: it has no amount and is left out of
  * the totals.
  */
@@ -95,8 +96,8 @@ export function unitSampleAmount(item: PrototypeCartItem): number | null {
       return null;
     default:
       if (item.format === "printed") return SAMPLE_AMOUNTS.printedCopy;
-      // The demo cart totals the sample currency only: a real currency waits for real checkout.
-      return isLegacyPackLine(item) || item.price?.currency !== SAMPLE_CURRENCY ? null : item.price.amount;
+      // The demo cart totals US dollars only (a legacy XTS line already reads as USD, lib/cart-model.ts).
+      return isLegacyPackLine(item) || !item.price || currentCurrency(item.price.currency) !== COMMERCE_CURRENCY ? null : item.price.amount;
   }
 }
 
@@ -152,13 +153,10 @@ export const hasPrintedItems = (items: readonly PrototypeCartItem[]) => items.so
 export const hasProItem = (items: readonly PrototypeCartItem[]) => items.some((item) => itemKind(item) === "pro");
 export const hasCourseItem = (items: readonly PrototypeCartItem[]) => items.some((item) => itemKind(item) === "course");
 
-/** A stable demo reference for the same items (screenshots and tests see the same value). */
+/** The demo reference for a cart's lines. */
 export function demoOrderReference(items: readonly PrototypeCartItem[]): string {
-  let hash = 2166136261;
-  for (const char of items.map((item) => `${item.id}:${lineQuantity(item)}:${item.sessionPackage ?? ""}${item.variationId ? `:${item.variationId}` : ""}`).join("|")) {
-    hash ^= char.charCodeAt(0);
-    hash = Math.imul(hash, 16777619);
-  }
-  const code = (hash >>> 0).toString(36).toUpperCase().padStart(7, "0").slice(-7);
-  return `DEMO-${code.slice(0, 3)}-${code.slice(3)}`;
+  return demoReference(items.map((item) => `${item.id}:${lineQuantity(item)}:${item.sessionPackage ?? ""}${item.variationId ? `:${item.variationId}` : ""}`).join("|"));
 }
+
+/** True when at least one line has an amount: otherwise the cart has no total to show (Batch 5). */
+export const hasPricedLine = (items: readonly PrototypeCartItem[]) => items.some((item) => lineSampleAmount(item) !== null);

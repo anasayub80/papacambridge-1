@@ -6,12 +6,12 @@ import type { CreditPack, PredictedVariant } from "./student-plans";
  *
  * Loaded only with PC_FIXTURES=1 (`predictedVariants`, `creditPacks`), so the plans page's add-on pickers and price
  * calculation can be reviewed before the owner approves variant names and add-on prices. The prices
- * use the ISO 4217 test currency XTS, so they can never read as real prices or be added into the
- * plan's US-dollar price. A default build drops this module (`pnpm check:fixtures-bundle`).
+ * are sample amounts in US dollars (Batch 5, 15 Dec 2026): the page labels each one "Sample" and a
+ * total that includes one "Demo total". A default build drops this module (`pnpm check:fixtures-bundle`).
  */
 export const PLAN_FIXTURE_MARKER = "Synthetic test fixture: predicted-paper variants and add-on prices are made up.";
 
-const SAMPLE = (amount: number) => ({ amount, currency: "XTS" });
+const SAMPLE = (amount: number) => ({ amount, currency: "USD" });
 
 /** CAIE papers run in variants 1 to 3; other boards have no sample variants. */
 export function PLAN_FIXTURE_VARIANTS(board: BoardSlug, level: string): readonly PredictedVariant[] {

@@ -1240,6 +1240,8 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .otot__total { padding-top: 12px; border-top: 1px solid var(--line-2); }
 .otot__total dt { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text); }
 .otot__total dd { font-size: 20px; line-height: 28px; font-weight: 600; }
+/* No line can be bought: words, not a $0.00 total (Batch 5). */
+.otot__total--none dd { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-2); max-width: 60%; }
 .otot__notes { display: grid; gap: 8px; font-size: 13px; line-height: 20px; color: var(--muted); }
 
 .qty { display: inline-flex; align-items: center; border: 1px solid var(--control-line); border-radius: 100px; }
@@ -1252,6 +1254,8 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .cdrawer__notice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--green-tint); color: var(--green); font-size: 14px; line-height: 20px; font-weight: 500; }
 .cdrawer__notice svg { flex: none; margin-top: 1px; }
 .cdrawer__foot { display: grid; gap: 12px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line-2); }
+.cdrawer__continue { justify-self: center; min-height: 44px; padding: 0 12px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--text); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.cdrawer__continue:hover { color: var(--accent-deep-text); }
 .clines--drawer { border-top: 0; }
 
 .scen { margin-top: 40px; border: 1px dashed var(--line); border-radius: 16px; }
@@ -1716,5 +1720,5 @@ button.cdp__cover:focus-visible { outline: 2px solid var(--focus); outline-offse
 .csugg__name a { color: inherit; text-decoration: none; }
 .csugg__name a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .csugg__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 4px; }
-.csugg__price { font-size: 13px; line-height: 18px; color: var(--muted); }
+.csugg__price { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; color: var(--muted); }
 .csugg__foot .btn[aria-disabled="true"], .csugg__foot .btn[aria-disabled="true"]:hover { cursor: default; background: var(--card); }

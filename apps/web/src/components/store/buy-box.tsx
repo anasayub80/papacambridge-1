@@ -208,7 +208,7 @@ export function BuyBox({
           <ShieldCheck width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
           <span>
             Demo checkout only: no payment is taken.
-            {config?.source.kind === "fixture" ? " Options and prices here are test data in XTS, a test currency." : ""} The cart and wishlist keep
+            {config?.source.kind === "fixture" ? " Options and prices here are test data: the prices are samples in US dollars." : ""} The cart and wishlist keep
             sample items in this tab only.
           </span>
         </li>

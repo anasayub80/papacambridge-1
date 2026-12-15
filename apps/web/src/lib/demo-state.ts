@@ -1,4 +1,5 @@
 import { parseCart, type PrototypeCartItem } from "./cart-model";
+import { parsePlanSnapshot, type DemoPlanSnapshot } from "./plan-checkout";
 import { isDemoEmail } from "@/data/commerce";
 import { createTabStore, parseList, useTabStore } from "./tab-store";
 
@@ -72,28 +73,44 @@ export function useDemoOwned(): readonly string[] {
 
 /* ---------- Demo order (for the demo confirmation page) ---------- */
 
-export interface DemoOrder {
+/** A demo checkout of the cart's lines. */
+export interface DemoCartOrder {
+  readonly kind?: "cart";
   readonly ref: string;
   readonly items: readonly PrototypeCartItem[];
+  /** US cents (sample prices). */
   readonly total: number;
   /** The prototype's fixed "today" (never the device clock). */
   readonly date: string;
 }
 
+/** A demo checkout of a Student Plan (fixture environment only, Batch 5): no plan is activated. */
+export interface DemoPlanOrder {
+  readonly kind: "plan";
+  readonly ref: string;
+  readonly plan: DemoPlanSnapshot;
+  readonly date: string;
+}
+
+export type DemoOrder = DemoCartOrder | DemoPlanOrder;
+
+export const isPlanOrder = (order: DemoOrder): order is DemoPlanOrder => order.kind === "plan";
+
 export const DEMO_ORDER_KEY = "pc_demo_order_v1";
+
+const DEMO_REF = /^DEMO-[A-Z0-9]{3}-[A-Z0-9]{4}$/;
 
 function parseOrder(raw: string): DemoOrder | null {
   if (!raw) return null;
   try {
     const value = JSON.parse(raw) as Record<string, unknown> | null;
-    if (
-      value &&
-      typeof value.ref === "string" &&
-      /^DEMO-[A-Z0-9]{3}-[A-Z0-9]{4}$/.test(value.ref) &&
-      typeof value.total === "number" &&
-      typeof value.date === "string" &&
-      Array.isArray(value.items)
-    ) {
+    if (!value || typeof value.ref !== "string" || !DEMO_REF.test(value.ref) || typeof value.date !== "string") return null;
+    if (value.kind === "plan") {
+      const plan = parsePlanSnapshot(value.plan);
+      return plan ? { kind: "plan", ref: value.ref, plan, date: value.date } : null;
+    }
+    if ((value.kind === undefined || value.kind === "cart") && typeof value.total === "number" && Array.isArray(value.items)) {
+      // Lines saved before Batch 5 kept XTS sample prices: parseCart reads them as US dollars.
       const items = parseCart(JSON.stringify(value.items));
       return items.length ? { ref: value.ref, items, total: value.total, date: value.date } : null;
     }

@@ -9,9 +9,9 @@
  *   shown for whichever sample Pro state the tab is in.
  *
  * Each line keeps what was ordered as it was then (title, variation, quantity and the sample amount
- * in minor units), so a receipt never recalculates from today's sample amounts. Amounts are in XTS,
- * the ISO 4217 code reserved for testing (data/commerce.ts). The oldest order has no amount on
- * purpose: it stands for a record kept before amounts were, and screens must say so rather than
+ * in minor units), so a receipt never recalculates from today's sample amounts. Amounts are sample
+ * amounts in US dollars (data/commerce.ts; recorded in the XTS test currency before Batch 5, same
+ * amounts). The oldest order has no amount on purpose: it stands for a record kept before amounts were, and screens must say so rather than
  * invent one. The Biology 0610 order's amount differs from today's sample amount on purpose, so
  * the snapshot is visible. No tax, discount, payment method, seller or refund exists.
  *
@@ -105,7 +105,7 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
     receipt: "SMPL-R-1019",
     placedOn: "2026-03-05",
     status: "completed",
-    currency: "XTS",
+    currency: "USD",
     lines: [
       product({
         owned: "owned-predicted",
@@ -124,7 +124,7 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
     receipt: "SMPL-R-1024",
     placedOn: "2026-04-18",
     status: "completed",
-    currency: "XTS",
+    currency: "USD",
     lines: [
       course({
         owned: "owned-crash-edexcel",
@@ -142,7 +142,7 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
     receipt: "SMPL-R-1031",
     placedOn: "2026-08-21",
     status: "completed",
-    currency: "XTS",
+    currency: "USD",
     lines: [
       product({
         owned: "owned-compiled-al",
@@ -161,7 +161,7 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
     receipt: "SMPL-R-1034",
     placedOn: "2026-09-12",
     status: "completed",
-    currency: "XTS",
+    currency: "USD",
     lines: [
       product({
         owned: "owned-notes-ib",
@@ -180,7 +180,7 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
     receipt: "SMPL-R-1036",
     placedOn: "2026-09-30",
     status: "completed",
-    currency: "XTS",
+    currency: "USD",
     lines: [
       product({
         owned: "owned-practice",
@@ -199,7 +199,7 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
     receipt: "SMPL-R-1040",
     placedOn: "2026-10-14",
     status: "completed",
-    currency: "XTS",
+    currency: "USD",
     lines: [
       product({
         owned: "owned-solved",
@@ -218,7 +218,7 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
     receipt: "SMPL-R-1043",
     placedOn: "2026-11-02",
     status: "completed",
-    currency: "XTS",
+    currency: "USD",
     lines: [
       course({
         owned: "owned-course",
@@ -236,7 +236,7 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
     receipt: "SMPL-R-1045",
     placedOn: "2026-11-20",
     status: "completed",
-    currency: "XTS",
+    currency: "USD",
     lines: [
       product({
         owned: "owned-pack",
@@ -255,7 +255,7 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
     receipt: "SMPL-R-1048",
     placedOn: "2026-12-01",
     status: "completed",
-    currency: "XTS",
+    currency: "USD",
     lines: [
       course({
         owned: "owned-crash",
@@ -277,7 +277,7 @@ export const SAMPLE_PASS_ORDERS: readonly SampleOrder[] = process.env.PC_FIXTURE
     receipt: "SMPL-R-1015",
     placedOn: "2026-02-10",
     status: "completed",
-    currency: "XTS",
+    currency: "USD",
     lines: [pro("pro-2026-06", "PapaCambridge Pro, June 2026 session", "May/June 2026")],
   },
   {
@@ -286,7 +286,7 @@ export const SAMPLE_PASS_ORDERS: readonly SampleOrder[] = process.env.PC_FIXTURE
     receipt: "SMPL-R-1039",
     placedOn: "2026-10-01",
     status: "completed",
-    currency: "XTS",
+    currency: "USD",
     lines: [pro("pro-2026-11", "PapaCambridge Pro, November 2026 session", "October/November 2026")],
   },
   {
@@ -295,7 +295,7 @@ export const SAMPLE_PASS_ORDERS: readonly SampleOrder[] = process.env.PC_FIXTURE
     receipt: "SMPL-R-1046",
     placedOn: "2026-11-20",
     status: "completed",
-    currency: "XTS",
+    currency: "USD",
     lines: [pro("pro-2027-06", "PapaCambridge Pro, June 2027 session", "May/June 2027")],
   },
 ] : [];

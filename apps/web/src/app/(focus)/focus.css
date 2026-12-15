@@ -82,6 +82,17 @@
   .cko__terms a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
   .cko__place { min-height: 56px; font-size: 17px; }
   .cko__place[aria-disabled="true"] { cursor: progress; }
+  /* Simulated processing (Batch 5): a turning icon, still when motion is reduced. */
+  .cko__spin { animation: cko-spin .9s linear infinite; }
+  @keyframes cko-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .cko__spin { animation: none; } }
+  /* A Student Plan demo's summary (fixture environment only, Batch 5). */
+  .plines { display: grid; gap: 14px; margin: 0 0 16px; padding: 0 0 16px; list-style: none; border-bottom: 1px solid var(--line-2); }
+  .plines__row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .plines__name { display: grid; justify-items: start; gap: 4px; min-width: 0; font-size: 15px; line-height: 22px; color: var(--text); }
+  .plines__name b { font-weight: 600; }
+  .plines__name small { font-size: 13px; line-height: 20px; color: var(--muted); }
+  .plines__amount { flex: none; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text); }
   .cko__reason { margin-top: 10px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--amber); }
   .cko__status { min-height: 20px; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--text-2); }
   /* Not sticky: the aside lists every line and can be taller than the window. */

@@ -35,10 +35,13 @@ vi.mock("next/navigation", () => ({
 const MATHS = "caie-igcse-mathematics-0580-topical-papers";
 const MATHS_PREDICTED = "caie-igcse-mathematics-0580-predicted-papers";
 const MATHS_NOTES = "caie-igcse-mathematics-0580-notes-and-books";
-/** No real price, currency or Pro length may appear anywhere: amounts are XTS test amounts. */
-const PRICE_LIKE = /[$£€₹]|\b(USD|GBP|EUR|PKR)\b|\/\s*(mo|month|year)\b|\b\d+\s*(day|week|month|year)s?\b/i;
-/** Real currencies only: pages with year ranges ("3 years") as options use this one. */
-const REAL_MONEY = /[$£€₹]|\b(USD|GBP|EUR|PKR)\b|\/\s*(mo|month|year)\b/i;
+/**
+ * Amounts are sample prices in US dollars (Batch 5): no other currency, the retired XTS test code,
+ * a recurring price or a Pro length may appear anywhere.
+ */
+const PRICE_LIKE = /[£€₹]|\b(GBP|EUR|PKR|XTS)\b|\/\s*(mo|month|year)\b|\b\d+\s*(day|week|month|year)s?\b/i;
+/** Other currencies only: pages with year ranges ("3 years") as options use this one. */
+const REAL_MONEY = /[£€₹]|\b(GBP|EUR|PKR|XTS)\b|\/\s*(mo|month|year)\b/i;
 
 /** The cart line for a pack's first orderable variation, or the pack itself when it has no options (fixtures). */
 function packLine(slug: string) {
@@ -113,10 +116,11 @@ describe("product catalog", () => {
     // Every card has a price line: the confirmed starting price, or why it can't be bought yet.
     const prices = Array.from(document.querySelectorAll(".sgrid .scard__price")).map((el) => el.textContent!);
     expect(prices).toHaveLength(hrefs.length);
-    for (const price of prices) expect(price).toMatch(/^(From )?XTS \d+\.\d{2}$|^Not available to buy yet$/);
+    // A sample price carries its "Sample" label; screen readers hear "… US dollars, sample price".
+    for (const price of prices) expect(price).toMatch(/^(From )?\$\d+\.\d{2}(From )?\d+ US dollars( and \d+ cents)?, sample priceSample$|^Not available to buy yet$/);
     // Every sample pack has test options in the fixture environment (owner, 12 Dec 2026), and a
     // topical pack's prices depend on its options.
-    expect(prices.every((price) => price.startsWith("From XTS "))).toBe(true);
+    expect(prices.every((price) => price.startsWith("From $"))).toBe(true);
     expect(document.body.textContent).not.toMatch(PRICE_LIKE);
   });
 
@@ -221,7 +225,7 @@ describe("product catalog", () => {
     const notes = getProducts().find((p) => p.subject.code === "0580" && p.type === "notes-and-books")!;
     fireEvent.click(screen.getByRole("button", { name: `Add to cart: ${notes.title}` }));
     await waitFor(() => expect(storedCart().map((line) => line.id)).toEqual([notes.slug]));
-    expect(storedCart()[0]).toMatchObject({ productId: notes.slug, price: { amount: 2600, currency: "XTS" } });
+    expect(storedCart()[0]).toMatchObject({ productId: notes.slug, price: { amount: 2600, currency: "USD" } });
     expect(screen.getByRole("button", { name: `In cart: view your cart with ${notes.title}` })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: `Save ${notes.title}` }));
     expect(screen.getByRole("button", { name: `Save ${notes.title}` })).toHaveAttribute("aria-pressed", "true");
@@ -241,8 +245,8 @@ describe("product page", () => {
     renderWithProviders(await page(MATHS));
     expect(screen.getByRole("heading", { level: 1, name: "Mathematics 0580 Topical Past Papers" })).toBeInTheDocument();
     expect(screen.getByText("Sample product")).toBeInTheDocument();
-    // "From" only because the variations really differ in price; the lowest orderable one is 9.00.
-    expect(amount()).toBe("From XTS 9.00From 9.00 XTS, sample amount");
+    // "From" only because the variations really differ in price; the lowest orderable one is $9.00.
+    expect(amount()).toBe("From $9.00From 9 US dollars, sample price");
     expect(screen.getByText("Choose years, paper and variant to see the exact price.")).toBeInTheDocument();
     for (const name of ["Years", "Paper", "Variant"]) {
       for (const box of within(group(name)).getAllByRole("radio")) expect(box).not.toBeChecked();
@@ -302,7 +306,7 @@ describe("product page", () => {
     choose("Years", "3 years");
     choose("Paper", "Paper 2");
     choose("Variant", "Variant 1");
-    expect(amount()).toBe("XTS 9.009.00 XTS, sample amount");
+    expect(amount()).toBe("$9.009 US dollars, sample price");
     expect(within(screen.getByRole("region", { name: "Your selection" })).getByText("Latest 3 years")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Add to cart" }));
     expect(storedCart()).toEqual([
@@ -313,7 +317,7 @@ describe("product page", () => {
         configVersion: "fixture-2026-12-12",
         selection: { years: ["y3"], paper: ["p2"], variant: ["v1"] },
         detail: "Latest 3 years · Paper 2 · Variant 1",
-        price: { amount: 900, currency: "XTS" },
+        price: { amount: 900, currency: "USD" },
         href: `/products/${MATHS}`,
       }),
     ]);
@@ -353,7 +357,7 @@ describe("product page", () => {
     expect(within(detail).getByText("Worked answers to every question")).toBeInTheDocument();
     expect(within(detail).getByText("For Mathematics 0580 Predicted Papers · Feb/Mar 2027 · Variant 2")).toBeInTheDocument();
     expect(within(detail).getByText(/It is not a Student Plan/)).toBeInTheDocument();
-    expect(amount()).toBe("XTS 16.5016.50 XTS, sample amount");
+    expect(amount()).toBe("$16.5016 US dollars and 50 cents, sample price");
   });
 
   it("never lets an unavailable, discontinued or unpriced variation be bought", async () => {
@@ -463,7 +467,7 @@ describe("product page", () => {
     fireEvent.click(within(pairing).getByRole("checkbox", { name: `Add ${solved.title}` }));
     fireEvent.click(within(pairing).getByRole("checkbox", { name: `Add ${notes.title}` }));
     expect(within(pairing).getByText("2 products selected")).toBeInTheDocument();
-    expect(within(pairing).getByText(/So far/)).toHaveTextContent("So far XTS 26.0026.00 XTS, sample amount · 1 product still needs options");
+    expect(within(pairing).getByText(/So far/)).toHaveTextContent("So far $26.0026 US dollars, sample price · 1 product still needs options");
     fireEvent.click(within(pairing).getByRole("button", { name: "Add 2 to cart" }));
     expect(within(pairing).getByText("Finish the options for 1 product before adding. Nothing was added.")).toBeInTheDocument();
     expect(storedCart()).toEqual([]);
@@ -475,7 +479,7 @@ describe("product page", () => {
     pick("Paper", "Paper 1");
     pick("Variant", "Variant 1");
     pick("Package", /^Basic/);
-    expect(within(pairing).getByText(/^Total/)).toHaveTextContent("Total XTS 36.0036.00 XTS, sample amount");
+    expect(within(pairing).getByText(/^Total/)).toHaveTextContent("Total $36.0036 US dollars, sample price");
     fireEvent.click(within(pairing).getByRole("button", { name: "Add 2 to cart" }));
     expect(storedCart().map((line) => line.productId).sort()).toEqual([notes.slug, solved.slug].sort());
     expect(storedCart().find((line) => line.productId === solved.slug)!.selection).toEqual({
@@ -580,7 +584,7 @@ describe("cart", () => {
     );
     const summary = await screen.findByRole("complementary", { name: "Order summary" });
     expect(within(summary).getByText("Not decided")).toBeInTheDocument();
-    expect(within(summary).getAllByText(/^XTS \d+\.\d{2}$/).length).toBeGreaterThan(0);
+    expect(within(summary).getAllByText(/^\$\d+\.\d{2}$/).length).toBeGreaterThan(0);
     expect(within(summary).getByRole("link", { name: "Proceed to checkout" })).toHaveAttribute("href", "/checkout");
     expect(document.body.textContent).not.toMatch(PRICE_LIKE);
 

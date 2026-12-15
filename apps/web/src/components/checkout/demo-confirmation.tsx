@@ -2,15 +2,16 @@
 
 import { CartLine } from "@/components/cart/cart-line";
 import { OrderTotals } from "@/components/cart/order-totals";
+import { PlanOrderSummary } from "@/components/checkout/checkout-flow";
 import { formatDay } from "@/lib/calendar-date";
-import { STUDENT_PLANS } from "@/data/pricing";
+import { PRICING_PATH, STUDENT_PLANS } from "@/data/pricing";
 import { itemKind } from "@/lib/cart-model";
 import { useArrivalFocus } from "@/lib/arrival-focus";
-import { useDemoOrder } from "@/lib/demo-state";
+import { isPlanOrder, useDemoOrder, type DemoPlanOrder } from "@/lib/demo-state";
 import { routes } from "@/lib/routes";
 import { useHydrated } from "@/lib/tab-store";
 import { EmptyState } from "@papacambridge/ui";
-import { ArrowRight, CircleCheck, Library, MonitorPlay, Receipt } from "lucide-react";
+import { ArrowRight, CircleCheck, Library, MonitorPlay, Receipt, Sparkles } from "lucide-react";
 import Link from "next/link";
 
 const TITLE_ID = "cko-title";
@@ -52,6 +53,8 @@ export function DemoConfirmation() {
       </div>
     );
   }
+
+  if (isPlanOrder(order)) return <PlanConfirmation order={order} />;
 
   const courses = order.items.filter((item) => itemKind(item) === "course");
   // A demo order placed before Pro passes were retired (D1) can still be in this tab.
@@ -162,6 +165,89 @@ export function DemoConfirmation() {
                 </div>
               </li>
             ) : null}
+          </ul>
+
+          <div className="ocf__more">
+            <h2 className="ocf__more-h">Continue exploring</h2>
+            <div className="ph__ctas">
+              <Link className="btn btn--primary" href={routes.boards()}>
+                Past papers by board
+              </Link>
+              <Link className="btn btn--outline" href={routes.products()}>
+                Products
+              </Link>
+              <Link className="btn btn--outline" href={routes.courses()}>
+                Courses
+              </Link>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A Student Plan demo's confirmation (fixture environment only, Batch 5). It says plainly that no
+ * payment was taken and no plan was activated: nothing is written to the account, My Library, the
+ * order history or any access state.
+ */
+function PlanConfirmation({ order }: { order: DemoPlanOrder }) {
+  const { plan } = order;
+  const variants = plan.lines.filter((line) => line.kind !== "plan").length;
+  return (
+    <div className="ocf">
+      <div className="ocf__head">
+        <p className="ocf__tags">
+          <span className="tag tag--amber">Demo order · not a real purchase</span>
+        </p>
+        <CircleCheck className="ocf__icon" width={44} height={44} strokeWidth={1.6} aria-hidden="true" />
+        <h1 className="cko__h1" id={TITLE_ID} tabIndex={-1}>
+          Demo order complete
+        </h1>
+        <p className="cko__lede">
+          This shows what a Student Plan confirmation could look like. <b>No payment was taken</b> and{" "}
+          <b>no Student Plan has been activated</b>: nothing changes in your account.
+        </p>
+        <dl className="ocf__ref">
+          <div>
+            <dt>Demo reference</dt>
+            <dd className="pc-tabular">{order.ref}</dd>
+          </div>
+          <div>
+            <dt>Date</dt>
+            <dd>{formatDay(order.date)} (sample)</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div className="ocf__grid">
+        <section aria-labelledby="ocf-items-h" className="ocf__items">
+          <h2 className="pg-h2" id="ocf-items-h">
+            In this demo order
+          </h2>
+          <PlanOrderSummary plan={plan} />
+        </section>
+
+        <section aria-labelledby="ocf-next-h" className="ocf__next">
+          <h2 className="pg-h2" id="ocf-next-h">
+            What happens next
+          </h2>
+          <ul className="ocf__steps">
+            <li className="ocf__lib">
+              <Sparkles width={22} height={22} strokeWidth={1.8} aria-hidden="true" />
+              <div>
+                <p className="ocf__step-h">No plan is activated</p>
+                <p>
+                  A demo plan order isn&rsquo;t added to your account, My Library or your order history, and it gives no access
+                  to {plan.planName}&rsquo;s features{variants ? " or to any Predicted Papers variant" : ""}.
+                </p>
+                <Link className="link-arrow" href={PRICING_PATH}>
+                  Back to {STUDENT_PLANS}
+                  <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                </Link>
+              </div>
+            </li>
           </ul>
 
           <div className="ocf__more">

@@ -1,9 +1,9 @@
 "use client";
 
 import { COMPARE_HEADING_ID, COMPARE_ID } from "@/data/plan-comparison";
-import { priceLabel } from "@/data/pricing";
+import { priceAmountLabel, priceLabel } from "@/data/pricing";
 import type { PlanFeature, PlanIcon, PlanQuote, StudentPlanTier } from "@/data/student-plans";
-import { PLAN_ICON_TONE, PLAN_NOTES } from "@/data/student-plans";
+import { PLAN_ICON_TONE, PLAN_NOTES, quoteHasSamplePrices } from "@/data/student-plans";
 import {
   ArrowDown,
   AudioLines,
@@ -211,7 +211,11 @@ export function PlanCard({ tier, quote, chosen, onChoose }: { tier: StudentPlanT
         </button>
         {chosen && quote.lines.length > 1 ? (
           <p className="spc-card__total" aria-live="polite">
-            {quote.total ? `${priceLabel(quote.total)} with your add-ons` : "Add-ons chosen"}
+            {quote.total
+              ? quoteHasSamplePrices(quote)
+                ? `Demo total ${priceAmountLabel(quote.total)} with sample add-on prices`
+                : `${priceAmountLabel(quote.total)} with your add-ons`
+              : "Add-ons chosen"}
           </p>
         ) : null}
       </div>

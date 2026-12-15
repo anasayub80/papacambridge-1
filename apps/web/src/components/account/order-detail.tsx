@@ -3,7 +3,6 @@
 import { Amount } from "@/components/cart/order-totals";
 import { useLearner } from "@/components/learner/learner-context";
 import { PageHead, SampleFootnote } from "@/components/learner/parts";
-import { SAMPLE_CURRENCY } from "@/data/commerce";
 import { displayAccountId } from "@/lib/account/identity";
 import { KIND_LABELS, LINE_ACCESS_LABELS, LINE_ACCESS_TAGS, type OrderLineView, type OrderView } from "@/lib/account/orders";
 import { formatDay } from "@/lib/calendar-date";
@@ -130,8 +129,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
               </div>
             </dl>
             <AccountNote>
-              Sample amounts in {order.currency ?? SAMPLE_CURRENCY}, the currency code reserved for testing, as recorded when the order
-              was placed: today&rsquo;s sample amounts can differ. One-time payment; nothing renews automatically.
+              Sample prices in US dollars, as recorded when the order was placed: today&rsquo;s sample prices can differ. One-time payment; nothing renews automatically.
             </AccountNote>
           </>
         ) : (

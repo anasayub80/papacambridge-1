@@ -23,7 +23,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
 import { COURSES_ON_SALE, PURCHASE_UNAVAILABLE } from "@/lib/commerce/availability";
-import { formatSampleAmount, SAMPLE_AMOUNTS } from "@/data/commerce";
+import { formatUsd, SAMPLE_AMOUNTS, spokenSampleAmount } from "@/data/commerce";
 
 type Props = PageProps<"/courses/[course]">;
 
@@ -148,8 +148,13 @@ export default async function CoursePage({ params }: Props) {
                   {/* Courses can be bought only in the fixture environment, at a labelled sample amount (Batch 4B, D2). */}
                   {COURSES_ON_SALE ? (
                     <p className="cdp__price">
-                      <span>Sample amount</span>
-                      <b>{formatSampleAmount(SAMPLE_AMOUNTS.course)}</b>
+                      <span>
+                        Price <span className="tag tag--amber">Sample</span>
+                      </span>
+                      <b>
+                        <span aria-hidden="true">{formatUsd(SAMPLE_AMOUNTS.course)}</span>
+                        <span className="sr-only">{spokenSampleAmount(SAMPLE_AMOUNTS.course)}</span>
+                      </b>
                     </p>
                   ) : (
                     <p className="cdp__price">
@@ -170,7 +175,7 @@ export default async function CoursePage({ params }: Props) {
                   />
                   <p id="access-why" className="cdp__why">
                     {COURSES_ON_SALE
-                      ? "Demo checkout only: the amount is a sample in the test currency (XTS), course prices and access aren’t decided, so nothing is charged and no access is granted."
+                      ? "Demo checkout only: the price is a sample in US dollars, course prices and access aren’t decided, so nothing is charged and no access is granted."
                       : "Course prices and access aren’t decided, so no course can be bought yet. The previews and the curriculum stay open."}{" "}
                     Whether a <Link href={planHref()}>{STUDENT_PLAN}</Link> includes courses is not decided either.
                   </p>

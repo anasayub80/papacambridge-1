@@ -176,7 +176,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 : "You can buy this product on its own, with or without a Student Plan. "}
               (<Link href={PLANS_COMPARE_HREF}>See the Student Plans</Link>.) A product you buy stays in My Library.
             </p>
-            <p>Demo checkout only: the cart and demo checkout show sample amounts in a test currency, and nothing is charged.</p>
+            <p>Demo checkout only: the cart and demo checkout show sample prices in US dollars, and nothing is charged.</p>
           </InfoSection>
         </section>
 
@@ -189,7 +189,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
       <PrototypeNote>
         {fixture
-          ? "Prototype: this product's options, prices (in the XTS test currency), availability and package contents are a synthetic test fixture, not PapaCambridge's catalog. "
+          ? "Prototype: this product's options, sample prices (in US dollars), availability and package contents are a synthetic test fixture, not PapaCambridge's catalog. "
           : "Prototype: this product and its cover are sample data, and its options and prices aren't published yet. "}
         Recommendations follow the product&rsquo;s syllabus and category only.
       </PrototypeNote>

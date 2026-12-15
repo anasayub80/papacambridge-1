@@ -338,7 +338,8 @@ describe("orders (1B.10C)", () => {
     renderPortal(<OrderDetail orderId="so-1019" />, "/learn/settings/orders/so-1019");
     expect(await screen.findByRole("heading", { level: 1, name: "Order SMPL-1019" })).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /Sample receipt|SMPL-R-1019/ })[0]).toHaveAttribute("href", "/learn/settings/orders/so-1019/receipt");
-    expect(document.body.textContent).toMatch(/today.s sample amounts can differ/);
+    expect(document.body.textContent).toMatch(/Sample prices in US dollars, as recorded when the order was placed: today.s sample prices can differ/);
+    expect(document.body.textContent).not.toMatch(/XTS/);
     expect(document.body.textContent).toMatch(/Discounts\s*None/);
   });
 
@@ -387,7 +388,9 @@ describe("sample receipts (1B.10D)", () => {
     expect(screen.getAllByText(RECEIPT_DISCLAIMER).length).toBeGreaterThanOrEqual(2);
     const text = document.body.textContent ?? "";
     expect(text).toMatch(/SMPL-R-1024/);
-    expect(text).toMatch(/Total \(XTS\)/);
+    expect(text).toMatch(/Total \(USD\)/);
+    expect(text).toMatch(/Amounts are sample prices in US dollars/);
+    expect(text).not.toMatch(/XTS|reserved for testing/);
     expect(text).not.toMatch(/\bVAT\b|Tax (number|ID):|\bVisa\b|Mastercard|card ending|IBAN|registered office/);
     expect(screen.getByRole("button", { name: "Print sample receipt" })).toBeInTheDocument();
   });
