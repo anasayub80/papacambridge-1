@@ -2,7 +2,7 @@ import { routes } from "@/lib/routes";
 import { COMPILED_PAST_PAPERS_TITLE } from "./compiled-past-papers";
 import type { ProductType } from "./products";
 import type { CategoryId } from "./resource-catalog";
-import { addonsFor, aiAddon, STUDENT_PLAN_TIERS, type PlanFeature, type PlanIcon, type StudentPlanId, type StudentPlanTier } from "./student-plans";
+import { addonsFor, aiAddon, STUDENT_PLAN_TIERS, type BenefitIconId, type PlanFeature, type PlanIcon, type StudentPlanId, type StudentPlanTier } from "./student-plans";
 import { priceLabel } from "./pricing";
 
 /*
@@ -45,7 +45,8 @@ export interface ComparisonRow {
   readonly id: string;
   readonly name: string;
   readonly detail: string;
-  readonly icon: PlanIcon;
+  /** The benefit's icon; a shop category's own glyph and colour where the row is one (owner, 15 Dec 2026). */
+  readonly icon: BenefitIconId;
   /** The footnote (`PLAN_NOTES`) the row refers to. */
   readonly note?: number;
   /** Where the feature is also sold on its own, as products. */
@@ -162,14 +163,14 @@ function benefitRow(name: string, inputs: ComparisonInputs): ComparisonRow {
   };
 }
 
-/** Predicted Papers: one chosen variant in Pro and Ultra, an add-on with Plus, sold on its own otherwise. */
+/** Predicted Papers as each plan offers them: an add-on per variant (every plan since 15 Dec 2026), one chosen variant included, or sold on its own. */
 function predictedRow(): ComparisonRow {
   const variants = aiAddon("predicted-variants");
   return {
     id: PREDICTED,
     name: "Predicted Papers",
     detail: variants.summary,
-    icon: "file-clock",
+    icon: "predicted-papers",
     note: 2,
     soldAs: soldAs(PREDICTED),
     cells: cellsFor((tier) => {

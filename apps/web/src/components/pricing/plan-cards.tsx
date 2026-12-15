@@ -2,7 +2,9 @@
 
 import { COMPARE_HEADING_ID, COMPARE_ID } from "@/data/plan-comparison";
 import { priceAmountLabel, priceLabel } from "@/data/pricing";
-import type { PlanFeature, PlanIcon, PlanQuote, StudentPlanTier } from "@/data/student-plans";
+import { PACK_ICONS } from "@/components/products/pack-icons";
+import type { ProductType } from "@/data/products";
+import type { BenefitIconId, PlanFeature, PlanIcon, PlanQuote, StudentPlanTier } from "@/data/student-plans";
 import { PLAN_ICON_TONE, PLAN_NOTES, quoteHasSamplePrices } from "@/data/student-plans";
 import {
   ArrowDown,
@@ -99,9 +101,17 @@ export const PLAN_ICON_STROKE = 2.25;
 
 /**
  * A benefit's small bare icon, coloured by its kind (`PLAN_ICON_TONE`, owner brief 15 Dec 2026): one
- * outline set, one stroke and size, no tile behind it; decorative, as the text beside it names it.
+ * outline set, one stroke and size, no tile behind it; decorative, as the text beside it names it. A
+ * benefit that is a shop category takes that category's glyph (`PACK_ICONS`) and cover colour
+ * (`.cover-mark--*` in app/covers.css), as the shop's own tiles and covers do (owner, 15 Dec 2026).
  */
-export function BenefitIcon({ icon, size = 18 }: { icon: PlanIcon; size?: number }) {
+const isCategory = (icon: BenefitIconId): icon is ProductType => Object.hasOwn(PACK_ICONS, icon);
+
+export function BenefitIcon({ icon, size = 18 }: { icon: BenefitIconId; size?: number }) {
+  if (isCategory(icon)) {
+    const Category = PACK_ICONS[icon]!;
+    return <Category width={size} height={size} strokeWidth={PLAN_ICON_STROKE} className={`spc-ic cover-mark--${icon}`} data-category={icon} aria-hidden="true" />;
+  }
   const Icon = ICONS[icon];
   return <Icon width={size} height={size} strokeWidth={PLAN_ICON_STROKE} className={`spc-ic spc-ic--${PLAN_ICON_TONE[icon]}`} aria-hidden="true" />;
 }

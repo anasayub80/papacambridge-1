@@ -264,8 +264,9 @@ describe("product page", () => {
   it("offers Predicted Papers two ways, a Student Plan or on its own, and keeps other products out of the plans (owner brief, 14 Dec 2026)", async () => {
     renderWithProviders(await page("caie-igcse-mathematics-0580-predicted-papers"));
     const route = screen.getByRole("region", { name: "Two ways to get Mathematics 0580 Predicted Papers" });
-    expect(within(route).getByText(/Pro \(\$149\) and Ultra \(\$199\) include Predicted Papers in one variant you choose/)).toBeInTheDocument();
-    expect(within(route).getByText(/With Plus they are an add-on/)).toBeInTheDocument();
+    // An add-on with every plan since the owner's change of 15 Dec 2026, in the plans' own words.
+    expect(within(route).getByText("Predicted Papers are an add-on with every plan, each variant priced on its own.")).toBeInTheDocument();
+    expect(route).not.toHaveTextContent(/include Predicted Papers in one variant|1 variant/);
     expect(within(route).getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing?board=caie&level=igcse#plans");
     expect(within(route).getByRole("link", { name: "Choose options" })).toHaveAttribute("href", "#options");
     expect(document.getElementById("options")).not.toBeNull();

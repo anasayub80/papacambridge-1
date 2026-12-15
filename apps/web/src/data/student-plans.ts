@@ -3,6 +3,7 @@ import { COMPILED_PAST_PAPERS_TITLE } from "./compiled-past-papers";
 import { getQualifications } from "./curriculum";
 import { PLAN_FIXTURE_CREDIT_PACKS, PLAN_FIXTURE_VARIANTS } from "./plan-fixtures";
 import { listNames, PRICING_CURRENCY, type PricingPrice } from "./pricing";
+import type { ProductType } from "./products";
 
 /*
  * Student Plans: four level-based plans, chosen in the order board → level → plan → Predicted Papers
@@ -14,9 +15,10 @@ import { listNames, PRICING_CURRENCY, type PricingPrice } from "./pricing";
  * Plans, prices and benefits come from the owner's updated plan matrix (brief, 15 Dec 2026): Go $49
  * "with a Go account" (no billing cadence given), Plus $99, Pro $149 and Ultra $199 as one-time
  * payments with no automatic renewal, for one exam board and one level, until 30 June 2027 (the
- * approved date; the matrix's "30 June 2022" is not used). Predicted Papers keep their rules: Go has
- * none, Plus offers them as an add-on, and Pro and Ultra include one chosen variant. The variant
- * names and add-on prices, and the AI credit pack prices, are not set. No AI usage quota is set: the
+ * approved date; the matrix's "30 June 2022" is not used). Predicted Papers are an add-on in all four
+ * plans (owner, 15 Dec 2026: "this will be addons in all plans"): no plan includes a variant, and every
+ * variant chosen is charged. The variant names and add-on prices, and the AI credit pack prices, are
+ * not set. No AI usage quota is set: the
  * matrix says only "higher" (Pro) and "near-unlimited" (Ultra).
  *
  * UI only: nothing here sells, grants or checks access.
@@ -24,7 +26,11 @@ import { listNames, PRICING_CURRENCY, type PricingPrice } from "./pricing";
 
 export type StudentPlanId = "go" | "plus" | "pro" | "ultra";
 
-/** How a plan offers Predicted Papers: not at all, as a paid add-on per variant, or one chosen variant included. */
+/**
+ * How a plan offers Predicted Papers: not at all, as a paid add-on per variant, or one chosen variant
+ * included. Every plan is "add-on" since the owner's change of 15 Dec 2026; the other two stay in the
+ * model, and the page, the summary and checkout still handle them, should a plan offer them again.
+ */
 export type PredictedOffer = "none" | "add-on" | "includes-one";
 
 /** A Lucide icon the plan cards draw beside a benefit (`components/pricing/plan-cards.tsx` maps them). */
@@ -109,10 +115,18 @@ export const PLAN_ICON_TONE: Readonly<Record<PlanIcon, PlanIconTone>> = {
   layers: "addon",
 };
 
+/**
+ * A benefit's icon: one of the plans page's own (`PlanIcon`, coloured by kind), or, for a benefit that is
+ * a shop category, that category (owner, 15 Dec 2026: "all icons in our pricing page which are product
+ * categories have those product color icon"). A category is drawn as the shop draws it: its glyph from
+ * `PACK_ICONS` and its cover colour (`--cover-mark-*` in the theme), never a copy of either here.
+ */
+export type BenefitIconId = PlanIcon | ProductType;
+
 export interface PlanFeature {
   readonly name: string;
   readonly detail: string;
-  readonly icon: PlanIcon;
+  readonly icon: BenefitIconId;
   /** The footnote (`PLAN_NOTES`) the benefit refers to. */
   readonly note?: number;
 }
@@ -148,7 +162,7 @@ export interface StudentPlanTier {
 
 /* Benefits that appear on more than one card, written once (owner's matrix, 15 Dec 2026). */
 // "Revision Notes" is the plans' name for Premium Notes & Books, the one notes product (owner, 14 Dec 2026).
-const REVISION_NOTES: PlanFeature = { name: "Revision Notes", detail: "Revise topic by topic with notes that follow your syllabus", icon: "book-open" };
+const REVISION_NOTES: PlanFeature = { name: "Revision Notes", detail: "Revise topic by topic with notes that follow your syllabus", icon: "notes-and-books" };
 const MARK_MY_ANSWERS: PlanFeature = { name: "Mark My Answers", detail: "Full papers and individual answers marked automatically, with feedback", icon: "check-check" };
 const STUDY_ASSISTANT: PlanFeature = { name: "Study Assistant", detail: "Ask questions about your syllabus and get written answers", icon: "bot-message-square" };
 const GUARDIAN_DASHBOARD: PlanFeature = { name: "Parent / Guardian Dashboard", detail: "Buy and manage your child’s plan and track their study progress", icon: "users" };
@@ -156,7 +170,7 @@ const GUARDIAN_DASHBOARD: PlanFeature = { name: "Parent / Guardian Dashboard", d
 const GO_FEATURES: readonly PlanFeature[] = [
   REVISION_NOTES,
   // The compiled product, by its one official name (owner, 15 Dec 2026); the matrix called it Yearly Past Papers.
-  { name: COMPILED_PAST_PAPERS_TITLE, detail: "Question papers and mark schemes by year, session and paper", icon: "file-text" },
+  { name: COMPILED_PAST_PAPERS_TITLE, detail: "Question papers and mark schemes by year, session and paper", icon: "compiled-past-papers" },
   { name: "Write Papers Online", detail: "Write your answers directly in your browser", icon: "keyboard" },
   { name: "Full Featured Annotation", detail: "Annotate papers as you work through them", icon: "highlighter" },
   { name: "MCQ Solver", detail: "Solve multiple-choice papers and see why each answer is right", icon: "list-checks" },
@@ -168,7 +182,7 @@ const GO_FEATURES: readonly PlanFeature[] = [
 
 const PLUS_FEATURES: readonly PlanFeature[] = [
   { name: "Full Syllabus Video Course", detail: "Watch video lessons that cover the full syllabus", icon: "monitor-play" },
-  { name: "Topical Past Papers", detail: "Practice past questions grouped by syllabus topic", icon: "list-tree" },
+  { name: "Topical Past Papers", detail: "Practice past questions grouped by syllabus topic", icon: "topical-papers" },
   REVISION_NOTES,
   MARK_MY_ANSWERS,
   STUDY_ASSISTANT,
@@ -176,16 +190,16 @@ const PLUS_FEATURES: readonly PlanFeature[] = [
 ];
 
 const PRO_FEATURES: readonly PlanFeature[] = [
-  { name: "Topical Solved Past Papers", detail: "3 years of written solutions, grouped by syllabus topic", icon: "pen-line" },
+  { name: "Topical Solved Past Papers", detail: "3 years of written solutions, grouped by syllabus topic", icon: "solved-papers" },
   { name: "Topical Video Solutions", detail: "3 years of video walkthroughs, grouped by syllabus topic", icon: "circle-play" },
-  { name: "Practice & Mock Papers", detail: "Full-length mock papers with structured answer guides", icon: "clipboard-list" },
+  { name: "Practice & Mock Papers", detail: "Full-length mock papers with structured answer guides", icon: "practice-papers" },
   { name: "AI Instructor 24/7 Calling", detail: "Call an AI instructor at any hour for a guided lesson", icon: "phone-call", note: 4 },
   { name: "Higher AI Usage Limits", detail: "Use AI marking and study tools more often than on Plus", icon: "trending-up", note: 1 },
   GUARDIAN_DASHBOARD,
 ];
 
 const ULTRA_FEATURES: readonly PlanFeature[] = [
-  { name: "Yearly Solved Past Papers", detail: "3 years of full past papers with written solutions", icon: "pen-line" },
+  { name: "Yearly Solved Past Papers", detail: "3 years of full past papers with written solutions", icon: "solved-papers" },
   { name: "Yearly Video Solutions", detail: "3 years of video walkthroughs for full past papers", icon: "circle-play" },
   { name: "Ultra AI Reasoning", detail: "Top-tier AI models work through complex questions step by step", icon: "brain-circuit", note: 4 },
   { name: "Near-Unlimited AI Usage", detail: "Use AI study and marking tools freely, even during intensive revision", icon: "sparkles", note: 1 },
@@ -207,7 +221,7 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     priceUnit: "USD with a Go account",
     billing: null,
     neutral: true,
-    predicted: "none",
+    predicted: "add-on",
     cta: "Get started",
     listHeading: "Includes",
     features: GO_FEATURES,
@@ -237,7 +251,7 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     price: usd(149),
     priceUnit: "USD · one-time",
     billing: "one-time",
-    predicted: "includes-one",
+    predicted: "add-on",
     cta: "Get started",
     listHeading: "Everything in Plus and more",
     features: PRO_FEATURES,
@@ -253,7 +267,7 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     price: usd(199),
     priceUnit: "USD · one-time",
     billing: "one-time",
-    predicted: "includes-one",
+    predicted: "add-on",
     cta: "Get started",
     listHeading: "Everything in Pro and more",
     features: ULTRA_FEATURES,
@@ -352,8 +366,8 @@ export const AI_ADDONS: readonly AiAddon[] = [
   },
   {
     id: "predicted-variants",
-    // Go has no Predicted Papers in a plan; they can still be bought one at a time as products.
-    plans: ["plus", "pro", "ultra"],
+    // An add-on in all four plans (owner, 15 Dec 2026); they can also be bought one at a time as products.
+    plans: ["go", "plus", "pro", "ultra"],
     eyebrow: "Add-on",
     title: "Predicted Paper variants",
     summary: "Exam-style practice for the upcoming session, one variant at a time.",
@@ -363,15 +377,29 @@ export const AI_ADDONS: readonly AiAddon[] = [
     priceNote: "Each variant is priced on its own",
     cta: "Choose a variant",
     listHeading: "With your plan:",
-    features: [
-      { name: "Plus", detail: "Buy any variant as an add-on", icon: "files", note: 2 },
-      { name: "Pro and Ultra", detail: "One variant included; buy more separately", icon: "file-clock", note: 2 },
-    ],
+    features: [{ name: "Every plan", detail: "Go, Plus, Pro and Ultra: add any variant, each priced on its own", icon: "predicted-papers", note: 2 }],
   },
 ];
 
 export function aiAddon(id: AiAddonId): AiAddon {
   return AI_ADDONS.find((addon) => addon.id === id)!;
+}
+
+/**
+ * How the plans offer Predicted Papers, in a sentence built from the plans' own data, for pages outside
+ * the plans page (the home page's plans band, predicted-paper product pages), so they never disagree.
+ */
+export function predictedPapersInPlans(): string {
+  const named = (offer: PredictedOffer) => STUDENT_PLAN_TIERS.filter((tier) => tier.predicted === offer).map((tier) => tier.name);
+  const addOn = named("add-on");
+  if (addOn.length === STUDENT_PLAN_TIERS.length) return "Predicted Papers are an add-on with every plan, each variant priced on its own.";
+  const one = named("includes-one");
+  return [
+    one.length ? `${listNames(one)} include one Predicted Paper variant you choose.` : "",
+    addOn.length ? `With ${listNames(addOn)}, Predicted Papers are an add-on.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /** The add-ons offered with a plan, in their order. */
@@ -424,7 +452,7 @@ export const PLAN_NOTES: readonly PlanNote[] = [
   {
     n: 2,
     label: "Predicted Papers",
-    text: "Exam-style practice papers written for upcoming sessions. They are not real exam papers. Pro and Ultra include one variant you choose; any further variant is priced on its own.",
+    text: "Exam-style practice papers written for upcoming sessions. They are not real exam papers. Every plan can add them, one or more variants, each priced on its own; no plan includes a variant.",
   },
   {
     n: 3,
@@ -511,8 +539,9 @@ export const NO_ADDONS: AddonSelection = { included: null, added: [], pass: fals
 
 /**
  * A valid selection for a plan: unknown and repeated variants dropped, the included variant never
- * also charged, no included variant on a plan that only sells add-ons (it becomes a paid one), and
- * nothing on a plan without Predicted Papers (Go).
+ * also charged, no included variant on a plan that only sells add-ons (it becomes a paid one, so a
+ * link from before 15 Dec 2026 with Pro's or Ultra's included variant now charges it), and nothing on
+ * a plan without Predicted Papers.
  */
 export function normalizeSelection(
   tier: StudentPlanTier,
@@ -570,9 +599,9 @@ function sum(prices: readonly (PricingPrice | null)[]): { total: PricingPrice | 
 
 /**
  * The one price calculation for the plan card, the configurator, the purchase summary and the cart:
- * Plus costs the plan price plus every chosen variant's add-on price; Pro and Ultra cost their price
- * plus the additional variants only, their one included variant is never charged again. Go has no
- * Predicted Papers.
+ * a plan that offers Predicted Papers as an add-on (all four since 15 Dec 2026) costs its price plus
+ * every chosen variant's add-on price; a plan that included one variant would charge only the
+ * additional ones, and a plan without Predicted Papers none.
  */
 export function planQuote(
   tier: StudentPlanTier,
@@ -674,7 +703,7 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
   {
     id: "included",
     q: "What is included in PapaCambridge Student Plans?",
-    a: `Every plan includes Revision Notes, ${COMPILED_PAST_PAPERS_TITLE}, Write Papers Online, Full Featured Annotation, the MCQ Solver, Mark My Answers, the Study Assistant, Evaluate and the Parent / Guardian Dashboard. Plus adds the Full Syllabus Video Course and Topical Past Papers. Pro adds Topical Solved Past Papers, Topical Video Solutions, Practice & Mock Papers, AI Instructor 24/7 Calling, higher AI usage limits and one Predicted Paper variant. Ultra adds Yearly Solved Past Papers, Yearly Video Solutions, Ultra AI Reasoning and near-unlimited AI usage.`,
+    a: `Every plan includes Revision Notes, ${COMPILED_PAST_PAPERS_TITLE}, Write Papers Online, Full Featured Annotation, the MCQ Solver, Mark My Answers, the Study Assistant, Evaluate and the Parent / Guardian Dashboard. Plus adds the Full Syllabus Video Course and Topical Past Papers. Pro adds Topical Solved Past Papers, Topical Video Solutions, Practice & Mock Papers, AI Instructor 24/7 Calling and higher AI usage limits. Ultra adds Yearly Solved Past Papers, Yearly Video Solutions, Ultra AI Reasoning and near-unlimited AI usage.`,
   },
   {
     id: "subscription",
@@ -690,7 +719,7 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
   {
     id: "predicted",
     q: "How do Predicted Papers work with a plan?",
-    a: "Pro and Ultra include Predicted Papers in one variant you choose. With Plus, Predicted Papers are an optional add-on. Go does not include Predicted Papers. With Plus, Pro or Ultra you can add more variants, each priced on its own.",
+    a: "Predicted Papers are an optional add-on with every plan, Go, Plus, Pro and Ultra. Choose one or more variants in step 2; each is priced on its own, and no plan includes a variant. They can also be bought one at a time without a plan.",
   },
   {
     id: "ai-usage",

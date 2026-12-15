@@ -188,6 +188,16 @@
   --cover-pages: #f1f3f4;
   --cover-cast: rgba(32, 33, 36, .26);
   --cover-edge: rgba(0, 0, 0, .06);
+  /* A category's colour as a bare icon on the page, outside its cover (the plans page's benefit icons, owner,
+     15 Dec 2026; `.cover-mark--*` in apps/web/src/app/covers.css): the cover colour itself, at least 3:1
+     on the card. The cream notes cover would vanish on white, so notes take its navy ink, the colour the
+     shop draws the notes icon in. */
+  --cover-mark-predicted: var(--cover-predicted);
+  --cover-mark-solved: var(--cover-solved);
+  --cover-mark-topical: var(--cover-topical);
+  --cover-mark-practice: var(--cover-practice);
+  --cover-mark-compiled: var(--cover-compiled);
+  --cover-mark-notes: var(--cover-ink-notes);
 
   /* Video player (courses): controls sit over the picture, so they stay light-on-dark in both
      themes. The progress fill is the dark theme's accent, which holds 3:1 on the bar. */
@@ -332,6 +342,14 @@
   --pdf-desk: #0f0f0f;
   --cover-cast: rgba(0, 0, 0, .6);
   --cover-edge: rgba(255, 255, 255, .14);
+  /* Every cover colour is under 3:1 on the dark card, so the same hues lighter (6:1 or more); notes take
+     the cream cover itself. */
+  --cover-mark-predicted: #f47175;
+  --cover-mark-solved: #aaa6f2;
+  --cover-mark-topical: #69d39a;
+  --cover-mark-practice: #7bb2f4;
+  --cover-mark-compiled: #c0c5c8;
+  --cover-mark-notes: var(--cover-notes);
 
   --primary: #ececec;
   --primary-ink: #171717;

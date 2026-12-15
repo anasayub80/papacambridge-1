@@ -18,6 +18,14 @@
 .pcov--practice-papers { --cv: var(--cover-practice); }
 .pcov--compiled-past-papers { --cv: var(--cover-compiled); }
 .pcov--notes-and-books { --cv: var(--cover-notes); --ci: var(--cover-ink-notes); }
+/* A category's colour on a bare icon outside its cover, such as the plans page's benefit icons (owner,
+   15 Dec 2026): the `--cover-mark-*` tokens, the cover colours themselves or the same hues made legible. */
+.cover-mark--predicted-papers { color: var(--cover-mark-predicted); }
+.cover-mark--solved-papers { color: var(--cover-mark-solved); }
+.cover-mark--topical-papers { color: var(--cover-mark-topical); }
+.cover-mark--practice-papers { color: var(--cover-mark-practice); }
+.cover-mark--compiled-past-papers { color: var(--cover-mark-compiled); }
+.cover-mark--notes-and-books { color: var(--cover-mark-notes); }
 /* Inside the cover, cqi is the cover's width: the face carries the colour, the spine and the type. */
 .pcov__face { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 8cqi 8cqi 7cqi 12cqi; border-radius: inherit; background: var(--cv); color: var(--ci); box-shadow: inset 4.5cqi 0 0 var(--cover-spine); overflow: hidden; }
 .pcov__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4cqi; }

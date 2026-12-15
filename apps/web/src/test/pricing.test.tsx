@@ -24,9 +24,12 @@ import {
 import { getQualifications } from "@/data/curriculum";
 import { COMPILED_PAST_PAPERS_FORMER_NAMES, COMPILED_PAST_PAPERS_TITLE } from "@/data/compiled-past-papers";
 import { PLAN_ICON_STROKE } from "@/components/pricing/plan-cards";
+import { PACK_ICONS } from "@/components/products/pack-icons";
+import type { ProductType } from "@/data/products";
 import { PLAN_HERO_ID, PlanTitleWords } from "@/components/pricing/plan-configurator";
 import { COMPARE_HEADING_ID, COMPARE_ID, COMPARED_NAMES, planComparison, type ComparisonInputs, type PlanComparison } from "@/data/plan-comparison";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { createElement } from "react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -68,6 +71,8 @@ const VARIANTS: readonly PredictedVariant[] = [
 const priced = (tier: StudentPlanTier, amount: number | null): StudentPlanTier => ({ ...tier, price: amount === null ? { amount: null, currency: null } : usd(amount) });
 /** The four plan cards (the AI add-ons tab has its own cards). */
 const planCards = () => [...document.querySelectorAll<HTMLElement>(".spc-card[data-plan]")];
+/** A copy of a plan offering Predicted Papers another way: no plan includes a variant since 15 Dec 2026, but the calculation still handles it. */
+const offering = (tier: StudentPlanTier, predicted: StudentPlanTier["predicted"]): StudentPlanTier => ({ ...tier, predicted });
 
 function renderPage(search = "", board: string | null = "caie") {
   nav.search = new URLSearchParams(search);
@@ -93,7 +98,10 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
       "Prepare with full-length mock papers and a 24/7 AI instructor on call.",
       "Explore Compiled Past Papers and solutions, with 10 years or more of coverage where available.",
     ]);
-    expect(STUDENT_PLAN_TIERS.map((tier) => tier.predicted)).toEqual(["none", "add-on", "includes-one", "includes-one"]);
+    // Predicted Papers are an add-on in all four plans (owner, 15 Dec 2026: "this will be addons in all plans").
+    expect(STUDENT_PLAN_TIERS.map((tier) => tier.predicted)).toEqual(["add-on", "add-on", "add-on", "add-on"]);
+    expect(PLAN_NOTES.find((note) => note.n === 2)!.text).toContain("Every plan can add them, one or more variants, each priced on its own; no plan includes a variant.");
+    expect(JSON.stringify([PLAN_FAQS, PLAN_NOTES, AI_ADDONS])).not.toMatch(/one Predicted Paper variant|in one variant|One variant included|1 variant/);
     // The approved date stays; the matrix's "30 June 2022" is not used.
     expect(PLAN_ACCESS_UNTIL).toBe("30 June 2027");
     expect(read("data/student-plans.ts").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "")).not.toMatch(/2022|Free forever|aiMultiple|\b(2|5|10)x\b/);
@@ -150,9 +158,8 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
     expect(AI_ADDONS.map((addon) => addon.title)).toEqual(["AI Pro pass", "AI credits", "Predicted Paper variants"]);
     expect(AI_ADDONS.map((addon) => addon.price)).toEqual([usd(19), null, null]);
     expect(STUDENT_PLAN_IDS).not.toContain("ai-pro-pass");
-    // Owner, 15 Dec 2026: step 2 offers paper variants only. Variants go with Plus, Pro and Ultra; Go has none.
-    expect(addonsFor(studentPlan("go"))).toEqual([]);
-    for (const id of ["plus", "pro", "ultra"] as const) expect(addonsFor(studentPlan(id)).map((addon) => addon.id)).toEqual(["predicted-variants"]);
+    // Owner, 15 Dec 2026: step 2 offers paper variants only, and they go with every plan, Go too.
+    for (const id of STUDENT_PLAN_IDS) expect(addonsFor(studentPlan(id)).map((addon) => addon.id)).toEqual(["predicted-variants"]);
     expect(AI_ADDONS.filter((addon) => addon.id !== "predicted-variants").every((addon) => addon.plans.length === 0)).toBe(true);
     expect(creditPacks()).toEqual([]);
   });
@@ -170,8 +177,22 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
 });
 
 describe("the shared plan price calculation", () => {
-  it("charges Pro and Ultra their price plus additional variants only: the included variant is never charged", () => {
-    const ultra = studentPlan("ultra");
+  it("charges every plan its price plus every chosen variant: no plan includes one (owner, 15 Dec 2026)", () => {
+    for (const [id, amount] of [["go", 49], ["plus", 99], ["pro", 149], ["ultra", 199]] as const) {
+      const quote = planQuote(studentPlan(id), { included: null, added: ["v2", "v3"] }, VARIANTS);
+      expect(quote.total, id).toEqual(usd(amount + 55));
+      expect(quote.addonTotal, id).toEqual(usd(55));
+      expect(quote.lines.some((line) => line.included), id).toBe(false);
+      expect(quote.problems, id).toEqual([]);
+    }
+    // A link from before the change, with Pro's or Ultra's "included" variant: it is now a paid one.
+    const old = planQuote(studentPlan("ultra"), selectionFromParam("+v1,v3"), VARIANTS);
+    expect(old.selection).toMatchObject({ included: null, added: ["v1", "v3"] });
+    expect(old.total).toEqual(usd(254));
+  });
+
+  it("would charge a plan that included a variant only for the additional ones", () => {
+    const ultra = offering(studentPlan("ultra"), "includes-one");
     const quote = planQuote(ultra, { included: "v1", added: ["v2", "v3"] }, VARIANTS);
     expect(quote.total).toEqual(usd(254));
     expect(quote.addonTotal).toEqual(usd(55));
@@ -183,21 +204,28 @@ describe("the shared plan price calculation", () => {
       ["Predicted Papers: Variant 3", false, usd(30)],
     ]);
     expect(planQuote(ultra, { included: "v2", added: [] }, VARIANTS).total).toEqual(usd(199));
-    expect(planQuote(studentPlan("pro"), { included: "v2", added: ["v3"] }, VARIANTS).total).toEqual(usd(179));
+    expect(planQuote(offering(studentPlan("pro"), "includes-one"), { included: "v2", added: ["v3"] }, VARIANTS).total).toEqual(usd(179));
   });
 
   it("never selects or charges a variant twice", () => {
-    const quote = planQuote(studentPlan("ultra"), { included: "v1", added: ["v1", "v2", "v2", "nope"] }, VARIANTS);
-    expect(quote.selection).toMatchObject({ included: "v1", added: ["v2"] });
-    expect(quote.total).toEqual(usd(224));
+    const quote = planQuote(studentPlan("ultra"), { included: null, added: ["v1", "v1", "v2", "v2", "nope"] }, VARIANTS);
+    expect(quote.selection).toMatchObject({ included: null, added: ["v1", "v2"] });
+    expect(quote.total).toEqual(usd(249));
+    const withOne = planQuote(offering(studentPlan("ultra"), "includes-one"), { included: "v1", added: ["v1", "v2", "v2", "nope"] }, VARIANTS);
+    expect(withOne.selection).toMatchObject({ included: "v1", added: ["v2"] });
+    expect(withOne.total).toEqual(usd(224));
   });
 
-  it("asks Pro and Ultra for their included variant before giving a total, when variants are offered", () => {
-    for (const id of ["pro", "ultra"] as const) {
-      const quote = planQuote(studentPlan(id), { included: null, added: ["v2"] }, VARIANTS);
-      expect(quote.total, id).toBeNull();
-      expect(quote.problems).toEqual(["variant-required"]);
+  it("asks for no included variant before a total, since no plan includes one", () => {
+    for (const tier of STUDENT_PLAN_TIERS) {
+      const quote = planQuote(tier, NO_ADDONS, VARIANTS);
+      expect(quote.problems, tier.id).toEqual([]);
+      expect(quote.total, tier.id).toEqual(tier.price);
     }
+    // A plan that included one would ask for it first.
+    const withOne = planQuote(offering(studentPlan("pro"), "includes-one"), { included: null, added: ["v2"] }, VARIANTS);
+    expect(withOne.total).toBeNull();
+    expect(withOne.problems).toEqual(["variant-required"]);
     // With no variants offered (a normal build today), the total is the plan price.
     expect(planQuote(studentPlan("ultra"), NO_ADDONS, []).total).toEqual(usd(199));
   });
@@ -212,11 +240,15 @@ describe("the shared plan price calculation", () => {
     expect(quote.lines.some((line) => line.included)).toBe(false);
   });
 
-  it("gives Go no Predicted Papers, and totals its $49 alone", () => {
+  it("adds variants to Go like any plan, and totals its $49 alone without one", () => {
+    expect(planQuote(studentPlan("go"), NO_ADDONS, VARIANTS).total).toEqual(usd(49));
     const quote = planQuote(studentPlan("go"), { included: "v1", added: ["v3"] }, VARIANTS);
-    expect(quote.selection).toEqual(NO_ADDONS);
-    expect(quote.lines).toHaveLength(1);
-    expect(quote.total).toEqual(usd(49));
+    expect(quote.selection).toMatchObject({ included: null, added: ["v1", "v3"] });
+    expect(quote.total).toEqual(usd(104));
+    // A plan without Predicted Papers would take none.
+    const without = planQuote(offering(studentPlan("go"), "none"), { included: "v1", added: ["v3"] }, VARIANTS);
+    expect(without.selection).toEqual(NO_ADDONS);
+    expect(without.total).toEqual(usd(49));
   });
 
   it("never charges the AI Pro pass or AI credits with any plan, even when asked to (owner, 15 Dec 2026)", () => {
@@ -479,12 +511,13 @@ describe("plans page: step 1, Student Plan", () => {
 describe("plans page: step 2, add-ons beside a live preview", () => {
   const preview = (name: string) => screen.getByRole("complementary", { name: `Your ${name} plan` });
 
-  it("offers Go no add-ons: paper variants are the only add-on, and Go has none (owner, 15 Dec 2026)", () => {
+  it("offers Go the Predicted Paper variants like every plan, and nothing else (owner, 15 Dec 2026)", () => {
     renderPage("level=igcse&plan=go&step=add-ons");
     expect(screen.getByRole("heading", { level: 2, name: "Add-ons for Go" })).toBeInTheDocument();
-    expect(screen.getByText("There are no add-ons for Go. Continue to review your plan.")).toBeInTheDocument();
-    for (const name of ["AI Pro pass", "AI credits", "Predicted Paper variants"]) expect(screen.queryByRole("region", { name })).toBeNull();
-    expect(screen.getByText(/Predicted Papers aren’t part of Go/)).toBeInTheDocument();
+    expect(screen.getByText("All optional. Choose any you want, or skip them and continue.")).toBeInTheDocument();
+    for (const name of ["AI Pro pass", "AI credits"]) expect(screen.queryByRole("region", { name })).toBeNull();
+    expect(screen.getByRole("region", { name: "Predicted Paper variants" })).toHaveTextContent("Each variant is priced on its own.");
+    expect(screen.queryByText(/Predicted Papers aren’t part of Go/)).toBeNull();
     expect(within(preview("Go")).getByText("No add-ons chosen.")).toBeInTheDocument();
     expect(preview("Go").querySelector(".spcw-totals__total")).toHaveTextContent("$49");
   });
@@ -516,11 +549,13 @@ describe("plans page: step 2, add-ons beside a live preview", () => {
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("$49");
   });
 
-  it("offers Pro and Ultra only paper variants, and says Pro includes one variant", () => {
+  it("offers Pro and Ultra only paper variants, each priced on its own, with none included", () => {
     renderPage("level=igcse&plan=pro&step=add-ons&pass=1");
     expect(screen.queryByRole("region", { name: "AI Pro pass" })).toBeNull();
     expect(screen.queryByRole("region", { name: "AI credits" })).toBeNull();
-    expect(screen.getByRole("region", { name: "Predicted Paper variants" })).toHaveTextContent("Pro includes 1 variant you choose, at no extra charge");
+    const predicted = screen.getByRole("region", { name: "Predicted Paper variants" });
+    expect(predicted).toHaveTextContent("Each variant is priced on its own.");
+    expect(predicted).not.toHaveTextContent(/includes 1 variant|at no extra charge|Included/);
     const sum = preview("Pro");
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("$149");
     expect(within(sum).queryByText("Unlocked through your add-ons")).toBeNull();
@@ -537,30 +572,32 @@ describe("plans page: step 2, add-ons beside a live preview", () => {
     expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=plus&step=review&variants=v1", { scroll: false });
   });
 
-  it("lets Ultra include one variant and add others, with no AI credits on offer, into a labelled demo total (PC_FIXTURES=1)", () => {
+  it("charges Ultra for every variant it adds, an old included one too, with no AI credits on offer, in a labelled demo total (PC_FIXTURES=1)", () => {
     vi.stubEnv("PC_FIXTURES", "1");
     {
+      // A link from before 15 Dec 2026 marks Variant 1 as Ultra's included one ("+v1"): it is now a paid add-on.
       renderPage("level=igcse&plan=ultra&step=add-ons&variants=%2Bv1,v3&credits=c1");
       const predicted = screen.getByRole("region", { name: "Predicted Paper variants" });
-      const included = within(predicted).getByRole("group", { name: "Included variant · choose one" });
-      expect(within(included).getByRole("radio", { name: /Variant 1/ })).toBeChecked();
-      const extra = within(predicted).getByRole("group", { name: "Additional variants · optional" });
-      expect(within(extra).getByRole("checkbox", { name: /Variant 1/ })).toBeDisabled();
+      expect(within(predicted).queryByRole("group", { name: "Included variant · choose one" })).toBeNull();
+      const extra = within(predicted).getByRole("group", { name: "Add Predicted Papers · optional" });
+      expect(within(extra).getByRole("checkbox", { name: /Variant 1/ })).toBeChecked();
+      expect(within(extra).getByRole("checkbox", { name: /Variant 1/ })).toBeEnabled();
       expect(within(extra).getByRole("checkbox", { name: /Variant 3/ })).toBeChecked();
-      expect(within(predicted).getByRole("status")).toHaveTextContent("2 variants chosen · 1 included");
+      expect(within(predicted).getByRole("status")).toHaveTextContent(/^2 variants chosen$/);
       // Sample credit packs exist in this build, but credits are not an add-on here (owner, 15 Dec 2026).
       expect(screen.queryByRole("group", { name: "AI credits · optional" })).toBeNull();
       const sum = preview("Ultra");
-      expect(sum).toHaveTextContent(/Predicted Papers: Variant 1(Sample)?Included/);
+      expect(sum).not.toHaveTextContent(/Included/);
       expect(sum).not.toHaveTextContent("AI credits");
       // Sample add-on prices are US dollars (Batch 5): added into a labelled demo total, never a plain total.
-      expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("Demo totalSample$219.00");
+      // $199 and two $20 sample variants: Variant 1 is charged now, where it was free before.
+      expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("Demo totalSample$239.00");
       expect(sum).toHaveTextContent("Includes sample add-on prices for this demo. The plan price is the real price.");
       act(() => {
         fireEvent.click(within(extra).getByRole("checkbox", { name: /Variant 2/ }));
       });
-      // The first change drops the leftover credits from the URL.
-      expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=ultra&step=add-ons&variants=%2Bv1%2Cv3%2Cv2", { scroll: false });
+      // The first change drops the leftover credits from the URL, and writes Variant 1 as a paid one.
+      expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=ultra&step=add-ons&variants=v1%2Cv3%2Cv2", { scroll: false });
     }
   });
 });
@@ -658,13 +695,11 @@ describe("plans page: comparison table (owner brief, 15 Dec 2026)", () => {
     expect(rowNamed(planComparison(NORMAL), "Compiled Past Papers").cells.go).toEqual({ kind: "included" });
   });
 
-  it("shows Predicted Papers as the plans sell them: one variant in Pro and Ultra, per variant for Plus, bought on its own with Go", () => {
-    const cells = rowNamed(planComparison(NORMAL), "Predicted Papers").cells;
-    expect(cells.go.kind).toBe("buy");
-    expect(cells.go.kind === "buy" && cells.go.href).toMatch(/predicted-papers/);
-    expect(cells.plus).toEqual({ kind: "add-on", label: "Per variant" });
-    expect(cells.pro).toEqual({ kind: "included", label: "1 variant", more: "More as add-ons" });
-    expect(cells.ultra).toEqual(cells.pro);
+  it("shows Predicted Papers as an add-on per variant in all four plans, included in none (owner, 15 Dec 2026)", () => {
+    const row = rowNamed(planComparison(NORMAL), "Predicted Papers");
+    for (const id of STUDENT_PLAN_IDS) expect(row.cells[id], id).toEqual({ kind: "add-on", label: "Per variant" });
+    // Still sold on its own, from the row's own link.
+    expect(row.soldAs?.href).toMatch(/predicted-papers/);
   });
 
   it("sits under the plans, with the same prices and the board and level, and folds a category away", () => {
@@ -701,7 +736,10 @@ describe("plans page: comparison table (owner brief, 15 Dec 2026)", () => {
     const mock = within(table).getByText("Practice & Mock Papers").closest("tr")!;
     const cells = within(mock).getAllByRole("cell");
     expect(cells.map((cell) => cell.textContent)).toEqual(["–Not included", "–Not included", "Included", "Included"]);
-    expect(within(table).getAllByText("Buy individually")[0]!.closest("a")).toHaveAttribute("href", expect.stringMatching(/predicted-papers/));
+    const predicted = within(table).getByText("Predicted Papers").closest("tr")!;
+    expect(within(predicted).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(Array(4).fill(expect.stringMatching(/^Add-on/)));
+    expect(within(predicted).queryByText(/Buy individually|1 variant|Included/)).toBeNull();
+    expect(within(predicted).getByRole("link", { name: /Also sold on its own/ })).toHaveAttribute("href", expect.stringMatching(/predicted-papers/));
     expect(within(table).queryByText("AI answer marking")).toBeNull();
     // Every plan column heads with the plan's own price and payment words, Go's $49 too.
     const headers = within(table).getAllByRole("columnheader").slice(1);
@@ -755,7 +793,8 @@ describe("plans page: wording", () => {
     const cardRow = (plan: string, name: string) => [...document.querySelectorAll(`.spc-card[data-plan="${plan}"] .spc-card__list li`)].find((li) => li.querySelector("b")?.firstChild?.textContent === name)!;
     // By kind (Gemini-style mixed colours, brought back in place of the covers' colours, owner, 15 Dec 2026):
     // papers and study tools blue, video cyan, AI violet, marking, grades and progress teal, Predicted Papers and access amber.
-    for (const [plan, name] of [["go", "Compiled Past Papers"], ["go", "Write Papers Online"], ["go", "Full Featured Annotation"], ["plus", "Topical Past Papers"], ["plus", "Revision Notes"], ["pro", "Practice & Mock Papers"], ["pro", "Topical Solved Past Papers"], ["ultra", "Yearly Solved Past Papers"]] as const) {
+    // The benefits that are shop categories take the category's own icon and colour instead (tested below).
+    for (const [plan, name] of [["go", "Write Papers Online"], ["go", "Full Featured Annotation"]] as const) {
       expect(toneOf(cardRow(plan, name)), name).toBe("spc-ic--paper");
     }
     expect(toneOf(cardRow("plus", "Full Syllabus Video Course"))).toBe("spc-ic--media");
@@ -768,10 +807,9 @@ describe("plans page: wording", () => {
     expect(toneOf(cardRow("go", "MCQ Solver"))).toBe("spc-ic--check");
     expect(toneOf(cardRow("go", "Mark My Answers"))).toBe("spc-ic--check");
     expect(toneOf(cardRow("go", "Parent / Guardian Dashboard"))).toBe("spc-ic--check");
-    // Predicted Papers wear amber in the table (no card lists them since the matrix of 15 Dec 2026).
-    // Every card mixes kinds; no icon is left uncoloured.
+    // Every card mixes kinds; no icon is left uncoloured (a kind's colour, or a shop category's).
     for (const card of planCards()) {
-      const tones = new Set([...card.querySelectorAll(".spc-card__list svg")].map((svg) => [...svg.classList].find((name) => name.startsWith("spc-ic--"))));
+      const tones = new Set([...card.querySelectorAll(".spc-card__list svg")].map((svg) => [...svg.classList].find((name) => name.startsWith("spc-ic--") || name.startsWith("cover-mark--"))));
       expect(tones.has(undefined), card.dataset.plan).toBe(false);
       expect(tones.size, card.dataset.plan).toBeGreaterThanOrEqual(2);
     }
@@ -793,8 +831,7 @@ describe("plans page: wording", () => {
     // The table's rows read the same colours.
     const table = screen.getByRole("table", { name: /feature by feature/ });
     expect(toneOf(within(table).getByText("Full Syllabus Video Course").closest("th, td")!)).toBe("spc-ic--media");
-    expect(toneOf(within(table).getByText("Predicted Papers").closest("th, td")!)).toBe("spc-ic--addon");
-    expect(toneOf(within(table).getByText("Compiled Past Papers").closest("th, td")!)).toBe("spc-ic--paper");
+    expect(toneOf(within(table).getByText("Write Papers Online").closest("th, td")!)).toBe("spc-ic--paper");
     // Every icon has a kind, and every kind a token in both themes, never a colour value in the route stylesheet.
     expect(Object.keys(PLAN_ICON_TONE).length).toBeGreaterThan(0);
     const tokens = readFileSync(resolve(SRC, "../../../packages/theme/src/tokens.css"), "utf8");
@@ -808,6 +845,82 @@ describe("plans page: wording", () => {
       expect(tokens.match(new RegExp(`--plan-ic-${tone}:`, "g")) ?? [], tone).toHaveLength(2);
       expect(read("app/pricing/pricing.css")).toContain(`.spc-ic--${tone} { color: var(--plan-ic-${tone}); }`);
     }
+  });
+
+  it("draws every benefit that is a shop category with the shop's own icon and cover colour, in the cards and the table (owner, 15 Dec 2026)", () => {
+    // The owner: "all icons in our pricing page which are product categories have those product color icon".
+    const shopGlyph = (type: ProductType) => {
+      const { container, unmount } = render(createElement(PACK_ICONS[type]!));
+      const glyph = container.querySelector("svg")!.innerHTML;
+      unmount();
+      return glyph;
+    };
+    const expectCategory = (svg: Element | null, type: ProductType, where: string) => {
+      expect(svg, where).not.toBeNull();
+      expect(svg!.getAttribute("data-category"), where).toBe(type);
+      expect([...svg!.classList], where).toContain(`cover-mark--${type}`);
+      expect([...svg!.classList].some((name) => name.startsWith("spc-ic--")), where).toBe(false);
+      expect(svg!.innerHTML, where).toBe(shopGlyph(type));
+    };
+    const CATEGORY_BENEFITS: readonly (readonly [string, ProductType])[] = [
+      [COMPILED_PAST_PAPERS_TITLE, "compiled-past-papers"],
+      ["Topical Past Papers", "topical-papers"],
+      ["Topical Solved Past Papers", "solved-papers"],
+      ["Yearly Solved Past Papers", "solved-papers"],
+      ["Practice & Mock Papers", "practice-papers"],
+      // "Revision Notes" is the plans' name for Premium Notes & Books (owner, 14 Dec 2026).
+      ["Revision Notes", "notes-and-books"],
+    ];
+    renderPage("level=igcse");
+    // The cards: every card that lists one of these benefits.
+    let seen = 0;
+    for (const card of planCards()) {
+      for (const li of card.querySelectorAll(".spc-card__list li")) {
+        const name = li.querySelector("b")?.firstChild?.textContent ?? "";
+        const type = CATEGORY_BENEFITS.find(([benefit]) => benefit === name)?.[1];
+        if (type) {
+          expectCategory(li.querySelector("svg"), type, `${card.dataset.plan} ${name}`);
+          seen += 1;
+        } else {
+          expect(li.querySelector("svg")!.hasAttribute("data-category"), name).toBe(false);
+        }
+      }
+    }
+    expect(seen).toBe(7); // Revision Notes on Go and Plus, the other five once each
+    // The table: the same rows, and Predicted Papers.
+    const table = screen.getByRole("table", { name: /feature by feature/ });
+    for (const [name, type] of [...CATEGORY_BENEFITS, ["Predicted Papers", "predicted-papers"] as const]) {
+      expectCategory(within(table).getByText(name).closest("th")!.querySelector("svg"), type, `table ${name}`);
+    }
+    // A row sold on its own as a product is drawn as that product's category.
+    for (const row of planComparison({ freeCategories: [] }).categories.flatMap((category) => category.rows)) {
+      if (row.soldAs) expect(row.icon, row.name).toBe(row.soldAs.type);
+    }
+    // The colours: one class per category, beside the covers' own, reading the theme's `--cover-mark-*`.
+    const covers = read("app/covers.css");
+    const tokens = readFileSync(resolve(SRC, "../../../packages/theme/src/tokens.css"), "utf8");
+    const short = (type: string) => (type === "notes-and-books" ? "notes" : type.replace(/-past-papers$|-papers$/, ""));
+    const [light, dark] = [tokens.slice(0, tokens.indexOf('[data-theme="dark"]')), tokens.slice(tokens.indexOf('[data-theme="dark"]'))];
+    const hex = (block: string, name: string): string => {
+      const value = block.match(new RegExp(`${name}: ([^;]+);`))?.[1] ?? light.match(new RegExp(`${name}: ([^;]+);`))![1]!;
+      const ref = value.match(/^var\((--[a-z-]+)\)$/);
+      return ref ? hex(block, ref[1]!) : value;
+    };
+    const lum = (value: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const ratio = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+    for (const type of Object.keys(PACK_ICONS)) {
+      expect(covers, type).toContain(`.cover-mark--${type} { color: var(--cover-mark-${short(type)}); }`);
+      // Light: the cover colour itself (notes: the cover's navy ink); dark: the same hue lighter (notes: the cream cover).
+      expect(light, type).toContain(`--cover-mark-${short(type)}: var(--cover-${type === "notes-and-books" ? "ink-notes" : short(type)});`);
+      expect(ratio(hex(light, `--cover-mark-${short(type)}`), hex(light, "--card")), `light ${type}`).toBeGreaterThanOrEqual(3);
+      expect(ratio(hex(dark, `--cover-mark-${short(type)}`), hex(dark, "--card")), `dark ${type}`).toBeGreaterThanOrEqual(3);
+    }
+    expect(dark).toContain("--cover-mark-notes: var(--cover-notes);");
+    // No second copy of the categories' glyphs or colours in the plans' own data or stylesheet.
+    expect(read("app/pricing/pricing.css")).not.toMatch(/cover-mark|--cover-/);
   });
 
   it("keeps colours in theme tokens: no colour values in the route stylesheet", () => {

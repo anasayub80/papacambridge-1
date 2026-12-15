@@ -7,7 +7,7 @@ import { ArrowRight, Check, ChevronRight, GraduationCap } from "lucide-react";
 import Link from "next/link";
 import { CourseShowcase } from "./course-showcase";
 import { PRICING_PATH, STUDENT_PLANS, priceLabel } from "@/data/pricing";
-import { STUDENT_PLAN_TIERS } from "@/data/student-plans";
+import { predictedPapersInPlans, STUDENT_PLAN_TIERS } from "@/data/student-plans";
 import { ProVisual } from "./pro-visual";
 
 /** In-page anchors, in page order. */
@@ -88,18 +88,13 @@ export function ProBand() {
                   <Check width={20} height={20} strokeWidth={2.4} aria-hidden="true" />
                   <span>
                     {tier.name}
-                    {tier.price.amount !== null ? ` · ${priceLabel(tier.price)}` : ""}
-                    {tier.predicted === "includes-one"
-                      ? ": includes Predicted Papers in one variant"
-                      : tier.predicted === "add-on"
-                        ? ": Predicted Papers as an add-on"
-                        : ` ${tier.priceUnit.replace(/^USD /, "")}`}
+                    {tier.price.amount !== null ? ` · ${priceLabel(tier.price)}` : ""} {tier.priceUnit.replace(/^USD /, "")}
                   </span>
                 </li>
               ))}
             </ul>
             <p className="sample-note">
-              Past papers, the reader and the MCQ solver stay free. No plan can be bought in this preview yet.
+              {predictedPapersInPlans()} Past papers, the reader and the MCQ solver stay free. No plan can be bought in this preview yet.
             </p>
             <div className="ph__ctas">
               <Link className="btn btn--primary" href={PRICING_PATH}>
