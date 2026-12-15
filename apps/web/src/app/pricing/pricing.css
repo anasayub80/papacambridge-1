@@ -266,8 +266,6 @@
   .pcfg__step { display: grid; gap: 20px; scroll-margin-top: calc(var(--header) + 16px); }
   .pcfg__h { display: flex; align-items: center; gap: 12px; font-size: 26px; line-height: 34px; font-weight: 600; letter-spacing: -.3px; }
   .pcfg__n { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 50%; color: var(--text-2); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .pcfg__levels { display: flex; flex-wrap: wrap; gap: 10px; }
-  .pcfg__level { padding: 0 18px; }
   .pcfg__wait { color: var(--muted); font-size: 15px; line-height: 22px; text-align: center; }
   .pcfg__plans { margin-top: 0; }
   .pcfg__pred, .pcfg__incl { margin-top: 16px; color: var(--text-2); font-size: 14px; line-height: 21px; }
@@ -335,7 +333,7 @@
   .spcw-addon__rule { color: var(--text-2); font-size: 15px; line-height: 22px; }
   .spcw-addon__feats { display: flex; flex-wrap: wrap; gap: 8px 18px; }
   .spcw-addon__feats li { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 14px; line-height: 20px; }
-  .spcw-addon__feats svg { flex: none; color: var(--accent); }
+  .spcw-addon__feats svg { flex: none; }
   .spcw-check { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 500; cursor: pointer; transition: border-color .2s var(--ease), background-color .2s var(--ease); }
   .spcw-check:has(input:checked) { border-color: var(--accent); background: var(--accent-tint); }
   .spcw-check:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -409,23 +407,33 @@
   .spc-pick__board { color: var(--text-2); font-size: 15px; line-height: 22px; }
   .spc-pick__board b { color: var(--text); font-weight: 600; }
   .spc-pick__hint { display: block; color: var(--muted); font-size: 13px; line-height: 20px; }
-  .spc-pick .pcfg__levels { justify-content: center; }
   .spc-terms { max-width: 640px; color: var(--muted); font-size: 13px; line-height: 20px; }
   .spc-terms a, .spc-foot a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
   .spc-panel__title { margin-bottom: 20px; font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -.2px; text-align: center; }
   .spc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 16px; }
   .spc-grid[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1120px; margin-inline: auto; }
-  .spc-card { display: grid; grid-template-rows: subgrid; grid-row: span 6; row-gap: 0; min-width: 0; padding: 32px 28px 22px; border-radius: 28px; background: var(--card); box-shadow: var(--shadow-ui); }
-  .spc-card[data-chosen] { box-shadow: 0 0 0 2px var(--accent); }
-  /* Pro and Ultra stand out (owner, 14 Dec 2026): a gradient ring and a soft wash, 2px less padding
-     so their content lines up with Go and Plus. */
-  .spc-card[data-plan="pro"], .spc-card[data-plan="ultra"] { padding: 30px 26px 20px; border: 2px solid transparent; box-shadow: var(--plan-lift); }
-  .spc-card[data-plan="pro"] { background: var(--plan-pro-wash) padding-box, var(--plan-pro-ring) border-box; }
-  .spc-card[data-plan="ultra"] { background: var(--plan-ultra-wash) padding-box, var(--plan-ultra-ring) border-box; }
-  .spc-card[data-plan="pro"][data-chosen], .spc-card[data-plan="ultra"][data-chosen] { box-shadow: 0 0 0 2px var(--plan-band), 0 0 0 4px var(--accent), var(--plan-lift); }
-  .spc-card__eyebrow { color: var(--accent-text); font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: .2px; }
-  .spc-card[data-free] .spc-card__eyebrow { color: var(--muted); }
-  .spc-card__title { margin-top: 6px; color: var(--text); font-size: 30px; line-height: 38px; font-weight: 500; letter-spacing: -.6px; }
+  .spc-card { display: grid; grid-template-rows: subgrid; grid-row: span 6; row-gap: 0; min-width: 0; padding: 31px 27px 21px; border: 1px solid var(--line-2); border-radius: 28px; background: var(--card); box-shadow: var(--shadow-ui); }
+  /* A chosen card is marked by its "Chosen" button only, no ring (owner, 15 Dec 2026). */
+  /* Ultra (owner brief, 15 Dec 2026): the same surface, layout and type as the other cards, singled out
+     only by its border: a 2.5px deep-blue ring with a bright cyan highlight that travels round it once every
+     4s (owner, 15 Dec 2026: "a little thicker", and the earlier even blend didn't read as moving). The ring is
+     a masked pseudo-element over the card's own 1px border, so nothing moves or reflows; only its gradient
+     angle animates. Without @property support, or with reduced motion, the ring stays still with the
+     highlight in one place. The mask's "black" is opacity only, never a painted colour: it cuts the ring out
+     of the pseudo-element. */
+  @property --spc-ring-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  .spc-card[data-plan="ultra"] { position: relative; border-color: transparent; }
+  .spc-card[data-plan="ultra"]::before { content: ""; position: absolute; inset: -1px; z-index: 0; padding: 2.5px; border-radius: inherit; background: conic-gradient(from var(--spc-ring-angle), var(--plan-ultra-ring-4) 0deg, var(--plan-ultra-ring-4) 150deg, var(--plan-ultra-ring-3) 230deg, var(--plan-ultra-ring-2) 290deg, var(--plan-ultra-ring-1) 336deg, var(--plan-ultra-ring-4) 360deg); -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0); -webkit-mask-composite: xor; mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0); pointer-events: none; animation: spc-ring 4s linear infinite; }
+  @keyframes spc-ring { to { --spc-ring-angle: 360deg; } }
+  /* The label: neutral on Go, a light blue tint on the paid plans. */
+  .spc-card__eyebrow { justify-self: start; align-self: start; display: inline-flex; align-items: center; min-height: 26px; padding: 3px 11px; border-radius: 999px; background: var(--plan-chip-bg); color: var(--plan-chip-ink); font-size: 12.5px; line-height: 20px; font-weight: 600; letter-spacing: .2px; }
+  .spc-card[data-free] .spc-card__eyebrow { background: var(--gray-100); color: var(--text-2); }
+  /* Pro's "Popular" tag (owner, 15 Dec 2026): a solid accent pill at the right of the title row, where
+     the short plan names leave room at every width, so it never wraps or shifts the other cards. */
+  .spc-card__head { display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 12px; }
+  .spc-card__head .spc-card__title { margin-top: 0; }
+  .spc-card__tag { flex: none; margin-left: auto; display: inline-flex; align-items: center; min-height: 26px; padding: 3px 11px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12.5px; line-height: 20px; font-weight: 700; letter-spacing: .2px; }
+  .spc-card__title { margin-top: 12px; color: var(--text); font-size: 30px; line-height: 38px; font-weight: 500; letter-spacing: -.6px; }
   .spc-card__desc { margin-top: 12px; color: var(--muted); font-size: 16px; line-height: 25px; }
   .spc-card__pricebox { margin-top: 28px; }
   .spc-card__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
@@ -443,15 +451,33 @@
   .spc-btn--outline:hover { background: var(--gray-50); box-shadow: none; }
   .spc-card__total, .spc-card__status { margin-top: 10px; color: var(--accent-text); font-size: 14px; line-height: 20px; font-weight: 600; }
   .spc-card__status:empty { display: none; }
-  .spc-card__benefits { display: flex; flex-direction: column; margin-top: 28px; }
+  .spc-card__benefits { display: flex; flex-direction: column; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line-2); }
   .spc-card__lead { display: flex; align-items: center; gap: 12px; color: var(--text); font-size: 16px; line-height: 24px; font-weight: 500; }
   .spc-card__lead svg { flex: none; color: var(--accent); }
   .spc-card__list { display: grid; gap: 18px; margin: 20px 0 24px; }
   .spc-card__list li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 14px; align-items: start; }
   .spc-card__list li[hidden] { display: none; }
-  .spc-card__list li > svg { margin-top: 1px; color: var(--accent); }
+  .spc-card__list li > svg { margin-top: 1px; }
   .spc-card__list b { display: block; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 500; }
   .spc-card__list b + span { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; line-height: 20px; }
+  /* Ultra's summary of what it inherits: a small heading, then one line per group, opened into rows. */
+  .spc-card__inherited { margin: -6px 0 22px; padding-top: 18px; border-top: 1px solid var(--line-2); }
+  .spc-card__sublead { color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: .1px; }
+  .spc-card__groups { display: grid; gap: 10px; margin-top: 12px; }
+  .spc-card__groups > li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .spc-card__groups > li > svg { margin-top: 1px; }
+  /* Benefit icons, coloured by their kind (owner brief, 15 Dec 2026; `PLAN_ICON_TONE`): the same outline
+     set, stroke and size everywhere, no tile, glow or fill; in the cards, Ultra's groups, the comparison
+     table and step 2. */
+  .spc-ic { flex: none; }
+  .spc-ic--paper { color: var(--plan-ic-paper); }
+  .spc-ic--media { color: var(--plan-ic-media); }
+  .spc-ic--ai { color: var(--plan-ic-ai); }
+  .spc-ic--check { color: var(--plan-ic-check); }
+  .spc-ic--addon { color: var(--plan-ic-addon); }
+  .spc-card__groups b { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 500; }
+  .spc-card__count { flex: none; min-width: 26px; padding: 0 8px; border-radius: 999px; background: var(--line-2); color: var(--text-2); font-size: 12.5px; line-height: 20px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+  .spc-card__list--nested { gap: 12px; margin: 10px 0 6px; }
   .spc-card__list li[data-extra]:not([hidden]) { animation: spc-in .3s var(--ease) both; }
   @keyframes spc-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
   .spc-card__more { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 48px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line-2); color: var(--accent-text); font-size: 15px; line-height: 22px; font-weight: 500; cursor: pointer; }
@@ -466,6 +492,104 @@
   .spc-notes { display: grid; gap: 8px; max-width: 960px; margin: 0 auto; color: var(--muted); font-size: 12.5px; line-height: 19px; }
   .spc-notes li { scroll-margin-top: calc(var(--header) + 16px); }
   .spc-notes b { color: var(--text-2); font-weight: 600; }
+  /* "Compare all features", under the cards: a quiet link down to the table. */
+  .spc-compare { margin-top: 24px; text-align: center; }
+  .spc-compare a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; color: var(--accent-text); font-size: 15px; line-height: 22px; font-weight: 600; text-decoration: none; }
+  .spc-compare a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  /*
+   * "Compare Student Plans" (owner brief, 15 Dec 2026): one card-surface table under the plans, in the
+   * theme's neutral lines and blue accent only. Wide screens show all five columns and the plan row sticks
+   * to the top while the page scrolls; below 900px the box scrolls sideways and the feature column stays.
+   */
+  /* The comparison's own band: the page background (white, black in dark), not the plans band (owner, 15 Dec 2026). */
+  .spc-cmp-band { padding: 88px 0 96px; background: var(--bg); }
+  .spc-cmp { scroll-margin-top: 16px; }
+  .spc-cmp__intro { max-width: 720px; margin: 0 auto 28px; text-align: center; }
+  .spc-cmp__title { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -.4px; outline: none; }
+  .spc-cmp__lede { margin-top: 8px; color: var(--muted); font-size: 16px; line-height: 24px; }
+  .spc-cmp__context { margin-top: 10px; color: var(--text-2); font-size: 14px; line-height: 20px; }
+  .spc-cmp__context b { color: var(--text); font-weight: 600; }
+  /* `overflow: clip` rounds the corners without making a scroll box, so the plan row can still stick. */
+  .spc-cmp__scroll { overflow: clip; border: 1px solid var(--line-2); border-radius: 28px; background: var(--card); box-shadow: var(--shadow-ui); }
+  .spc-cmp__scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .spc-cmp__table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+  .spc-cmp__col-feature { width: 34%; }
+  .spc-cmp__table th, .spc-cmp__table td { padding: 16px 14px; border-bottom: 1px solid var(--line-2); text-align: center; vertical-align: middle; }
+  .spc-cmp__table thead th { position: sticky; top: 0; z-index: 2; padding: 22px 14px 18px; border-bottom-color: var(--line); background: var(--card); vertical-align: bottom; }
+  .spc-cmp__table thead th:first-child { border-top-left-radius: 28px; }
+  .spc-cmp__table thead th:last-child { border-top-right-radius: 28px; }
+  .spc-cmp__table .spc-cmp__corner { padding-left: 28px; color: var(--muted); font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: .2px; text-align: left; }
+  .spc-cmp__plan { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--text); font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.2px; }
+  .spc-cmp__tag { display: inline-flex; align-items: center; min-height: 22px; padding: 1px 9px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 11.5px; line-height: 20px; font-weight: 700; letter-spacing: .2px; }
+  .spc-cmp__price { display: block; margin-top: 4px; color: var(--muted); font-size: 12.5px; line-height: 18px; font-weight: 500; }
+  .spc-cmp__price b { color: var(--text); font-size: 15px; font-weight: 600; }
+  /* A category: its header row opens and closes its rows. */
+  .spc-cmp__table .spc-cmp__cat th { padding: 0; text-align: left; }
+  .spc-cmp__cat button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 14px 28px; border: 0; background: var(--gray-50); color: var(--text); font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; text-align: left; cursor: pointer; }
+  /* The category's icon keeps its benefit colour (.spc-ic); the chevron stays neutral. */
+  .spc-cmp__cat button:hover { background: var(--hover); }
+  .spc-cmp__cat button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .spc-cmp__chev { margin-left: auto; color: var(--muted); transition: transform .2s ease; }
+  .spc-cmp__group:not([data-open]) .spc-cmp__chev { transform: rotate(-90deg); }
+  .spc-cmp__group:last-of-type tr:last-child > * { border-bottom: 0; }
+  .spc-cmp__group:last-of-type:not([data-open]) .spc-cmp__cat button { border-radius: 0 0 28px 28px; }
+  .spc-cmp__table tbody tr:not(.spc-cmp__cat):hover > * { background: var(--gray-50); }
+  /* The feature: icon, name (and its footnote), what it is, and where it is also sold on its own. */
+  .spc-cmp__table tbody th[scope="row"] { padding-left: 28px; background: var(--card); text-align: left; font-weight: 400; }
+  .spc-cmp__feat { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .spc-cmp__feat > svg { margin-top: 2px; }
+  .spc-cmp__feat b { display: block; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 500; }
+  .spc-cmp__feat b + span { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 19px; }
+  .spc-cmp__sold { display: inline-block; margin-top: 4px; color: var(--accent-text); font-size: 12.5px; line-height: 18px; font-weight: 600; text-decoration: none; }
+  .spc-cmp__sold:hover, .spc-cmp__buy:hover { text-decoration: underline; text-underline-offset: 3px; }
+  /* A plan's answer: a blue check, a level, an add-on badge, a link, or a quiet dash. */
+  .spc-cmp__yes { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; color: var(--accent); }
+  .spc-cmp__label { color: var(--text); font-size: 13.5px; line-height: 20px; font-weight: 600; }
+  .spc-cmp__yes small, .spc-cmp__addon small { color: var(--muted); font-size: 12px; line-height: 17px; }
+  .spc-cmp__amount { color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
+  .spc-cmp__addon { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+  .spc-cmp__badge { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-2); font-size: 12px; line-height: 18px; font-weight: 600; }
+  .spc-cmp__buy { color: var(--accent-text); font-size: 13px; line-height: 19px; font-weight: 600; text-decoration: none; }
+  .spc-cmp__muted { color: var(--text-2); font-size: 13px; line-height: 19px; font-weight: 500; }
+  .spc-cmp__none { color: var(--muted); font-size: 18px; line-height: 20px; }
+  @media (max-width: 1060px) {
+    .spc-cmp__table th:not(.spc-cmp__cat th), .spc-cmp__table td { padding-inline: 10px; }
+    .spc-cmp__plan { font-size: 18px; line-height: 26px; }
+  }
+  /* The scroll hint shows only where the table is wider than its box: below 720px (measured, 15 Dec 2026). */
+  .spc-cmp__hint { display: none; }
+  @media (max-width: 719px) {
+    .spc-cmp__hint { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: 0 4px 8px; color: var(--muted); font-size: 12.5px; line-height: 18px; }
+  }
+  /* Narrow screens: the box scrolls sideways and the feature column stays in view. */
+  @media (max-width: 900px) {
+    .spc-cmp-band { padding: 64px 0 72px; }
+    /* `position: relative` keeps the cells' screen-reader-only labels inside the scrolling box, so they never widen the page. */
+    .spc-cmp__scroll { position: relative; overflow-x: auto; overscroll-behavior-x: contain; border-radius: 20px; }
+    .spc-cmp__table { width: auto; min-width: 100%; table-layout: auto; }
+    .spc-cmp__col-feature { width: auto; }
+    .spc-cmp__table thead th { position: static; min-width: 116px; }
+    .spc-cmp__table thead th:first-child { border-top-left-radius: 20px; }
+    .spc-cmp__table thead th:last-child { border-top-right-radius: 20px; }
+    .spc-cmp__table thead th:first-child, .spc-cmp__table tbody th[scope="row"] { position: sticky; left: 0; z-index: 1; width: 200px; min-width: 200px; max-width: 200px; padding-left: 16px; border-right: 1px solid var(--line-2); background: var(--card); }
+    .spc-cmp__table td { min-width: 116px; }
+    .spc-cmp__cat button { position: sticky; left: 0; width: auto; max-width: calc(100vw - 2 * var(--gutter)); padding-inline: 16px; background: none; }
+    .spc-cmp__cat th { background: var(--gray-50); }
+    .spc-cmp__group:last-of-type:not([data-open]) .spc-cmp__cat th { border-radius: 0 0 20px 20px; }
+  }
+  @media (max-width: 480px) {
+    .spc-cmp__title { font-size: 24px; line-height: 32px; }
+    .spc-cmp__lede { font-size: 15px; line-height: 22px; }
+    .spc-cmp__table thead th:first-child, .spc-cmp__table tbody th[scope="row"] { width: 156px; min-width: 156px; max-width: 156px; padding-left: 12px; padding-right: 10px; }
+    .spc-cmp__feat { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .spc-cmp__feat > svg { display: none; }
+    .spc-cmp__feat b { font-size: 14px; line-height: 20px; }
+    .spc-cmp__feat b + span { font-size: 12px; line-height: 17px; }
+    .spc-cmp__table thead th, .spc-cmp__table td { min-width: 104px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spc-cmp__chev { transition: none; }
+  }
   /* Two cards per row: each card lays out on its own, its benefits link at the bottom. */
   @media (max-width: 1180px) {
     .spc-grid, .spc-grid[data-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
@@ -475,8 +599,7 @@
   @media (max-width: 720px) {
     .spc-band { margin-top: 44px; padding: 36px 0 56px; }
     .spc-grid, .spc-grid[data-count="3"] { grid-template-columns: minmax(0, 1fr); max-width: 560px; margin-inline: auto; }
-    .spc-card { padding: 28px 20px 18px; border-radius: 24px; }
-    .spc-card[data-plan="pro"], .spc-card[data-plan="ultra"] { padding: 26px 18px 16px; }
+    .spc-card { padding: 27px 19px 17px; border-radius: 24px; }
     .spc-card__title { font-size: 26px; line-height: 34px; }
     .spc-card__amount { font-size: 40px; line-height: 48px; }
   }
@@ -484,6 +607,7 @@
     .spc-card__list li[data-extra]:not([hidden]) { animation: none; }
     .spc-btn, .spc-card__more svg, .spcw-addon { transition: none; }
     .spcw-panel { animation: none; }
+    .spc-card[data-plan="ultra"]::before { animation: none; }
   }
   /* Four cards fit side by side from 1181px; two by two down to 901px. */
   @media (max-width: 1180px) and (min-width: 901px) {

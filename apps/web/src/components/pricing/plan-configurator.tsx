@@ -1,9 +1,9 @@
 "use client";
 
 import { BoardPrompt } from "@/components/board/board-prompt";
-import { BoardCheck } from "@/components/header/board-check";
 import { useBoard, useBoardParam, useRecentQualification } from "@/context/board-provider";
-import type { ExamBoardCandidate } from "@/data/boards";
+import type { BoardSlug, ExamBoardCandidate } from "@/data/boards";
+import { COMPARE_HEADING_ID, COMPARE_ID } from "@/data/plan-comparison";
 import { PRICING_AVAILABILITY, PRICING_PAYMENT, priceLabel } from "@/data/pricing";
 import {
   addonsFor,
@@ -31,18 +31,19 @@ import {
   type StudentPlanTier,
 } from "@/data/student-plans";
 import { routes } from "@/lib/routes";
-import { useRadioGroup } from "@papacambridge/ui";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { BenefitIcon, PlanCard, PlanNotes } from "./plan-cards";
 
 /*
- * The plans page's purchase journey (owner briefs, 14 Dec 2026): the board (the header's) and level
- * (always one chosen, by default the last browsed or the board's first), then three steps, 1 Student Plan → 2 Add-ons → 3 Review & checkout. The add-ons (AI Pro pass, AI
- * credits, Predicted Paper variants) are offered inside the journey for the chosen plan only, beside
- * a live preview of the plan and its price; there is no separate add-ons tab or page. Every figure
+ * The plans page's purchase journey (owner briefs, 14 Dec 2026): the board (the header's board
+ * button) and level (the header's Plans menu since 15 Dec 2026; always one chosen, by default the
+ * last browsed or the board's first), then three steps, 1 Student Plan → 2 Add-ons → 3 Review &
+ * checkout. The add-ons are Predicted Paper variants only (owner, 15 Dec 2026: no AI Pro pass or AI
+ * credits here), offered inside the journey for the chosen plan, beside a live preview of the plan
+ * and its price; there is no separate add-ons tab or page. Every figure
  * comes from `data/student-plans.ts` and its one calculation (`planQuote`), shared by the cards, the
  * preview and the review. The choices live in the URL (`?level=&plan=&step=&variants=&pass=&credits=`),
  * so Back, refresh and a shared link keep them; changing the board or level clears them.
@@ -82,6 +83,16 @@ export function PlanConfigurator() {
     );
   }
   return <BoardPlans key={selectedBoard.slug} board={selectedBoard} />;
+}
+
+/** "Compare all features": a smooth scroll to the table under the plans, unless motion is reduced, then focus on its heading. */
+function jumpToComparison(event: MouseEvent<HTMLAnchorElement>) {
+  const target = document.getElementById(COMPARE_ID);
+  if (!target) return;
+  event.preventDefault();
+  const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" });
+  document.getElementById(COMPARE_HEADING_ID)?.focus({ preventScroll: true });
 }
 
 /* ---------- Steps ---------- */
@@ -129,18 +140,27 @@ function Stepper({ current, canLeavePlan, onGo }: { current: StepId; canLeavePla
   );
 }
 
-function BoardPlans({ board }: { board: ExamBoardCandidate }) {
-  const { params, update } = useChoices();
-  const levels = planLevels(board.slug);
-  // A level is always chosen, so the plans always show (owner, 14 Dec 2026): the URL's, else the level
-  // the student last browsed on this board, else the board's first level. Only a change is written to the URL.
-  const recent = useRecentQualification(board.slug);
-  const level =
-    planLevel(board.slug, params.get("level")) ??
+/**
+ * The level the plans are shown for. One is always chosen, so the plans always show (owner, 14 Dec
+ * 2026): the URL's, else the level the student last browsed on this board, else the board's first.
+ * Only a change is written to the URL. The comparison table names the same level.
+ */
+export function usePlanLevel(board: BoardSlug): PlanLevel | null {
+  const params = useSearchParams();
+  const levels = planLevels(board);
+  const recent = useRecentQualification(board);
+  return (
+    planLevel(board, params.get("level")) ??
     levels.find((entry) => entry.id === recent) ??
     levels.find((entry) => entry.qualification === recent) ??
     levels[0] ??
-    null;
+    null
+  );
+}
+
+function BoardPlans({ board }: { board: ExamBoardCandidate }) {
+  const { params, update } = useChoices();
+  const level = usePlanLevel(board.slug);
   const planParam = params.get("plan");
   const tier = level && isStudentPlanId(planParam) ? studentPlan(planParam) : null;
   const stepParam = params.get("step");
@@ -184,16 +204,12 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
               <h2 id={headingId} tabIndex={-1} className="spcw-h">
                 Choose your Student Plan
               </h2>
+              {/* The level is chosen from the header's Plans menu, not here (owner, 15 Dec 2026). */}
               <div className="spc-pick">
                 <p className="spc-pick__board">
                   Plans for <b>{board.code}</b>
-                  <span className="spc-pick__hint">Change the exam board from the board button in the header.</span>
+                  <span className="spc-pick__hint">Change the exam board with the board button, and the level from the Plans menu, in the header.</span>
                 </p>
-                <LevelPicker
-                  levels={levels}
-                  value={level?.id ?? null}
-                  onChange={(id) => update({ level: id, plan: null, step: null, variants: null, pass: null, credits: null })}
-                />
               </div>
               <p className="spc-terms">
                 One payment per exam session. No automatic renewal. By buying a plan you agree to the{" "}
@@ -214,6 +230,12 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
                     />
                   ))}
                 </div>
+                <p className="spc-compare">
+                  <a href={`#${COMPARE_ID}`} onClick={jumpToComparison}>
+                    Compare all features
+                    <ArrowDown width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                  </a>
+                </p>
                 <p className="spc-foot">
                   Student Plans are sold for one exam board and one level at a time ({board.code} {level.name} here), and cover that level until the end of
                   its exam session. Prices are in US dollars. Past papers and MCQ practice stay free, with or without a plan. Products such as solved and
@@ -232,7 +254,11 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
               <h2 id={headingId} tabIndex={-1} className="spcw-h">
                 Add-ons for {tier.name}
               </h2>
-              <p className="spcw-lede">All optional. Choose any you want, or skip them and continue.</p>
+              <p className="spcw-lede">
+                {addonsFor(tier).length > 0
+                  ? "All optional. Choose any you want, or skip them and continue."
+                  : `There are no add-ons for ${tier.name}. Continue to review your plan.`}
+              </p>
               <div className="spcw-addons">
                 {addonsFor(tier).map((addon) => (
                   <AddonOption key={addon.id} addon={addon} tier={tier} quote={quote} variants={variants} packs={packs} onChange={writeSelection} />
@@ -275,20 +301,6 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
       </div>
 
       <PlanNotes />
-    </div>
-  );
-}
-
-function LevelPicker({ levels, value, onChange }: { levels: readonly PlanLevel[]; value: string | null; onChange: (id: string) => void }) {
-  const radio = useRadioGroup({ values: levels.map((level) => level.id), value, onChange });
-  return (
-    <div className="pcfg__levels" role="radiogroup" aria-label="Level">
-      {levels.map((level) => (
-        <button key={level.id} type="button" className="bchip pcfg__level" {...radio(level.id)} onClick={() => onChange(level.id)}>
-          {level.name}
-          {level.id === value ? <BoardCheck /> : null}
-        </button>
-      ))}
     </div>
   );
 }

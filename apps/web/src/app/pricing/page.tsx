@@ -1,7 +1,11 @@
+import { PlanComparisonTable } from "@/components/pricing/plan-comparison";
 import { PlanConfigurator } from "@/components/pricing/plan-configurator";
 import { PricingFaq } from "@/components/pricing/pricing-faq";
-import { listNames, STUDENT_PLANS } from "@/data/pricing";
+import { planComparison } from "@/data/plan-comparison";
+import { listNames, STUDENT_PLANS, tiersIncluding } from "@/data/pricing";
 import { STUDENT_PLAN_TIERS } from "@/data/student-plans";
+import { AI_MARKING_FEATURE, aiMarkingOffered } from "@/lib/access/ai-marking-access";
+import { FREE_METERS } from "@/lib/access/free-limits";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import "./pricing.css";
@@ -15,12 +19,21 @@ export const metadata: Metadata = {
 
 /*
  * The plans page (owner briefs, 14 Dec 2026): the hero, then on a pale band the three-step journey,
- * 1 Student Plan (board from the header, level, then Go, Plus, Pro and Ultra) → 2 Add-ons (AI Pro pass,
- * AI credits, Predicted Paper variants, beside a live preview of the plan and its price) → 3 Review &
- * checkout, then the questions band (the owner removed the free-resources card, 14 Dec 2026). Every
- * figure and benefit comes from `data/student-plans.ts`. UI only: nothing can be bought.
+ * 1 Student Plan (board and level from the header, then Go, Plus, Pro and Ultra) → 2 Add-ons (Predicted
+ * Paper variants only, owner 15 Dec 2026, beside a live preview of the plan and its price) → 3 Review &
+ * checkout, then "Compare Student Plans" (owner brief, 15 Dec 2026), then the questions band (the owner
+ * removed the free-resources card, 14 Dec 2026). Every figure and benefit comes from
+ * `data/student-plans.ts`. The comparison is worked out here, on the server, so it is in the page's HTML
+ * and the browser never loads the free-limit or AI-marking rules. UI only: nothing can be bought.
  */
 export default function PricingPage() {
+  const comparison = planComparison({
+    freeCategories: Object.values(FREE_METERS)
+      .filter((meter) => meter.counts !== null)
+      .map((meter) => meter.id),
+    aiMarkingOffered: aiMarkingOffered(),
+    aiMarkingPlans: tiersIncluding(AI_MARKING_FEATURE).map((plan) => plan.id),
+  });
   return (
     <div className="prc">
       <section className="prc-hero" aria-labelledby="prc-heading">
@@ -38,6 +51,12 @@ export default function PricingPage() {
           </Suspense>
         </div>
       </section>
+      {/* The comparison sits on the page's own background, like the other sections, not on the plans band (owner, 15 Dec 2026). */}
+      <div className="spc-cmp-band">
+        <div className="wrap">
+          <PlanComparisonTable comparison={comparison} />
+        </div>
+      </div>
 
       <PricingFaq />
     </div>

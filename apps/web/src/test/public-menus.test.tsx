@@ -33,15 +33,22 @@ const links = (menu: ReturnType<typeof navMenus>[number]) =>
   menu.groups.flatMap((group) => [...group.items, ...(group.more ? [group.more] : [])]);
 
 // Owner brief, 14 Dec 2026: "Others" is now "More", before Plans, and Plans is last.
+// Owner, 15 Dec 2026: Plans is a menu of the board's levels too, so all five are menus.
 const NAV_LABELS = ["Past Papers", "Predicted Papers", "Courses", "More", "Plans"];
-const MENU_LABELS = ["Past Papers", "Predicted Papers", "Courses", "More"];
+const CAIE_PLAN_LEVELS = ["O Level", "IGCSE", "AS Level", "A Level", "Both AS & A Level"];
 
 describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 2026)", () => {
-  it("has the owner's order: four menus, then Student Plans last as a plain link to the plans page", () => {
+  it("has the owner's order: four menus, then Plans last as a menu of the board's plan levels", () => {
     expect(NAV_ORDER).toEqual(["papers", "predicted", "courses", "resources", "plans"]);
     expect(STUDENT_PLANS_LINK).toEqual({ id: "plans", label: "Plans", href: "/pricing" });
     const menus = navMenus(getBoardBySlug("caie"), "/boards/caie/igcse");
-    expect(menus.map((menu) => menu.label)).toEqual(MENU_LABELS);
+    expect(menus.map((menu) => menu.label)).toEqual(NAV_LABELS);
+    // The level is chosen here, not on the plans page (owner, 15 Dec 2026): CAIE's five, each opening its plans.
+    const plans = menus.find((menu) => menu.id === "plans")!;
+    expect(plans.groups[0]!.label).toBe("By level · CAIE");
+    expect(plans.groups[0]!.items).toEqual(
+      ["o-level", "igcse", "as-level", "a-level", "as-and-a-level"].map((level, i) => ({ label: CAIE_PLAN_LEVELS[i], href: `/pricing?board=caie&level=${level}` })),
+    );
     const items = (id: string) => menus.find((menu) => menu.id === id)!.groups.flatMap((group) => group.items.map((item) => item.label));
     // The three resource categories, with no Free or Student Plan groups (owner brief, 14 Dec 2026, "Unified catalogue").
     expect(items("papers")).toEqual(["Past Papers", "Solved Past Papers", "Topical Past Papers"]);
@@ -114,6 +121,13 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     expect(menus.find((menu) => menu.id === "predicted")!.groups[0]!.items).toEqual([
       { label: "Choose your exam board", sub: "Predicted papers are listed by board", href: "/boards" },
     ]);
+    // The plans page asks for the board first; no level is offered for a board not chosen.
+    expect(menus.find((menu) => menu.id === "plans")!.groups[0]!.items).toEqual([
+      { label: "Choose your exam board", sub: "Plans are sold for one board and level", href: "/pricing" },
+    ]);
+    // Another board lists its own levels only.
+    const edexcel = navMenus(getBoardBySlug("edexcel")).find((menu) => menu.id === "plans")!;
+    for (const link of links(edexcel)) expect(link.href, link.label).toMatch(/^\/pricing\?board=edexcel&level=/);
   });
 
   it("marks the section a page belongs to", () => {
@@ -154,33 +168,36 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     expect(publicSection("/search")).toBeNull();
   });
 
-  it("shows the four menus as buttons and Student Plans as a link, in order, underlining the current one", () => {
+  it("shows the five menus as buttons, Plans last, in order, underlining the current one", () => {
     renderHeader("/boards/caie/timetables");
     const primary = screen.getByRole("navigation", { name: "Primary navigation" });
     const items = [...primary.querySelectorAll(":scope > ul > li > :first-child")];
     expect(items.map((item) => item.textContent)).toEqual(NAV_LABELS);
-    for (const label of MENU_LABELS) expect(within(primary).getByRole("button", { name: label })).toBeInTheDocument();
-    expect(within(primary).queryByRole("button", { name: /Exam Boards|Plans/ })).toBeNull();
+    for (const label of NAV_LABELS) expect(within(primary).getByRole("button", { name: label })).toBeInTheDocument();
+    expect(within(primary).queryByRole("button", { name: /Exam Boards/ })).toBeNull();
     expect(within(primary).queryByRole("link", { name: /PapaCambridge Pro/ })).toBeNull();
     expect(within(primary).getByRole("button", { name: "More" })).toHaveAttribute("aria-current", "true");
     expect(within(primary).getByRole("button", { name: "Past Papers" })).not.toHaveAttribute("aria-current");
   });
 
-  it("sends Student Plans straight to the plans page: no menu, no chevron, a gradient icon, current on /pricing", () => {
+  it("opens Plans as a menu of the board's levels, with the gradient icon, current on /pricing (owner, 15 Dec 2026)", () => {
     renderHeader("/pricing");
     const primary = screen.getByRole("navigation", { name: "Primary navigation" });
-    const plans = within(primary).getByRole("link", { name: "Plans" });
-    expect(plans).toHaveAttribute("href", "/pricing");
-    expect(plans).toHaveAttribute("aria-current", "page");
-    expect(plans).not.toHaveAttribute("aria-expanded");
-    // One decorative icon filled with the Tickring gradient tokens; no chevron.
+    const plans = within(primary).getByRole("button", { name: "Plans" });
+    expect(plans).toHaveAttribute("aria-current", "true");
+    expect(plans).toHaveAttribute("aria-expanded", "false");
+    // The decorative sparkle filled with the Tickring gradient tokens, then the chevron.
     const icons = plans.querySelectorAll("svg");
-    expect(icons).toHaveLength(1);
+    expect(icons).toHaveLength(2);
     expect(icons[0]).toHaveAttribute("aria-hidden", "true");
     expect(icons[0]!.querySelectorAll("stop")).toHaveLength(4);
     expect(icons[0]!.innerHTML).toContain("var(--plans-grad-1)");
     fireEvent.click(plans);
-    expect(screen.queryByRole("group", { name: "Plans" })).toBeNull();
+    expect(plans).toHaveAttribute("aria-expanded", "true");
+    const panel = screen.getByRole("group", { name: "Plans" });
+    expect(within(panel).getByText("By level · CAIE")).toBeInTheDocument();
+    expect(within(panel).getAllByRole("link").map((link) => link.textContent)).toEqual(CAIE_PLAN_LEVELS);
+    expect(within(panel).getByRole("link", { name: "IGCSE" })).toHaveAttribute("href", "/pricing?board=caie&level=igcse");
     // The header never shows plan prices: they live on the plans page.
     expect(document.querySelector("header")!.textContent).not.toMatch(/\$\d/);
   });
@@ -229,7 +246,7 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     const courses = within(primary).getByRole("button", { name: "Courses" });
     expect(courses).toHaveAttribute("aria-expanded", "true");
     within(screen.getByRole("group", { name: "Courses" })).getByRole("link", { name: "All CAIE courses" }).focus();
-    act(() => within(primary).getByRole("link", { name: "Plans" }).focus());
+    act(() => within(primary).getByRole("button", { name: "Plans" }).focus());
     expect(courses).toHaveAttribute("aria-expanded", "false");
     expect(document.querySelector("header")).not.toHaveClass("is-switching");
   });
@@ -246,7 +263,11 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     expect(account.querySelector("summary")!.textContent).toBe("Sign in");
     expect(within(account as HTMLElement).getByRole("link", { name: "Sign in" })).toBeInTheDocument();
     expect(document.querySelector(".lbb, [class*=bottom-nav], [class*=tabbar]")).toBeNull();
-    expect(within(nav).getByRole("link", { name: "Plans" })).toHaveAttribute("href", "/pricing");
+    // Plans is a menu here too: the board's levels, each opening its plans.
+    const plans = nav.querySelector<HTMLElement>("details.mnav__menu--plans")!;
+    expect(plans.querySelector(".plans-ic")).not.toBeNull();
+    expect(within(plans).getAllByRole("link").map((link) => link.textContent)).toEqual(CAIE_PLAN_LEVELS);
+    expect(within(plans).getByRole("link", { name: "Both AS & A Level" })).toHaveAttribute("href", "/pricing?board=caie&level=as-and-a-level");
     expect(within(dialog).getByRole("link", { name: /^Practice & Mock Papers/ })).toHaveAttribute("href", "/products?type=practice-papers&board=caie");
     expect(within(dialog).getByRole("link", { name: /^Grade Thresholds/ })).toHaveAttribute("href", "/preview/grade-thresholds");
     expect(within(dialog).getByRole("link", { name: /^MCQ Practice/ })).toHaveAttribute("href", "/mcq");

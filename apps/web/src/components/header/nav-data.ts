@@ -2,24 +2,30 @@ import type { BoardSlug, ExamBoardCandidate } from "@/data/boards";
 import { YEARLY_PAST_PAPER_COURSES } from "@/data/course-model";
 import { getQualifications, getSubjects } from "@/data/curriculum";
 import { PRICING_PATH } from "@/data/pricing";
+import { planLevels } from "@/data/student-plans";
 import { routes } from "@/lib/routes";
 
 /** `sub` is a muted line under the label. */
 export type NavLink = { label: string; href: string; sub?: string };
 /** A column: an optional heading (a link when `href` is set), its links and an "All …" link. */
 export type NavGroup = { label?: string; href?: string; items: NavLink[]; more?: NavLink };
-export type NavMenuId = "papers" | "predicted" | "courses" | "resources";
+export type NavMenuId = "papers" | "predicted" | "courses" | "resources" | "plans";
 export type NavMenu = { id: NavMenuId; label: string; groups: NavGroup[] };
 
 /**
  * The header's order (owner, 14 Dec 2026): Past Papers, Predicted Papers, Courses, More, then Plans
- * last, in the header and the phone menu alike. Plans is a plain link to the plans page (no menu),
- * with the gradient plans icon; "More" replaces "Others" (12 Dec 2026 label). The rest of the site
- * still says Student Plans.
+ * last, in the header and the phone menu alike, with the gradient plans icon; "More" replaces
+ * "Others" (12 Dec 2026 label). Plans is a menu of the chosen board's levels (owner, 15 Dec 2026: the
+ * level is chosen here, no longer on the plans page). The rest of the site still says Student Plans.
  */
 export const NAV_ORDER = ["papers", "predicted", "courses", "resources", "plans"] as const;
 export type NavEntryId = (typeof NAV_ORDER)[number];
 export const STUDENT_PLANS_LINK = { id: "plans", label: "Plans", href: PRICING_PATH } as const;
+
+/** The plans page for one board and level: the header's Plans menu links here. */
+export function plansLevelHref(board: BoardSlug, level: string): string {
+  return `${PRICING_PATH}?${new URLSearchParams({ board, level }).toString()}`;
+}
 
 /** The owner's order for CAIE's predicted-paper levels (owner's menu, 12 Dec 2026). */
 const PREDICTED_ORDER: Partial<Record<BoardSlug, readonly string[]>> = { caie: ["as-a-level", "o-level", "igcse"] };
@@ -139,6 +145,21 @@ export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: stri
             { label: "Premium Notes & Books", sub: "Revision notes and coursebooks", href: routes.products({ type: "notes-and-books", board: slug }) },
           ],
           more: { label: board ? `All ${board.code} products` : "All products", href: routes.products({ board: slug }) },
+        },
+      ],
+    },
+    {
+      // Student Plans are sold by board and level, and the level is chosen here (owner, 15 Dec 2026):
+      // the board's plan levels (CAIE: O Level, IGCSE, AS Level, A Level, Both AS & A Level), each opening
+      // the plans for that level. Without a board, the plans page asks for one first.
+      id: "plans",
+      label: STUDENT_PLANS_LINK.label,
+      groups: [
+        {
+          label: at("By level"),
+          items: slug
+            ? planLevels(slug).map((level) => ({ label: level.name, href: plansLevelHref(slug, level.id) }))
+            : [{ label: "Choose your exam board", sub: "Plans are sold for one board and level", href: PRICING_PATH }],
         },
       ],
     },

@@ -74,7 +74,7 @@
   --accent-grad: linear-gradient(90deg, #38b6ff, #0070f3);
   /* The Plans icon's fill, the only other gradient (owner brief, 14 Dec 2026): Tickring's brand stops
      (reference `34c241e`, components/icons.tsx BRAND_STOPS, its bare gradient icon), the same in both
-     themes as on Tickring. Used on that one bare icon only, never on surfaces or text. */
+     themes as on Tickring. Used on that one bare icon, and as the stops of the Ultra plan card's thin border; never on surfaces or text. */
   --plans-grad-1: #02d4fc;
   --plans-grad-2: #21a7fc;
   --plans-grad-3: #006cfc;
@@ -87,14 +87,24 @@
   --plan-cta-grad: linear-gradient(90deg, #004fc4, #0070f3);
   --plan-cta-grad-hover: linear-gradient(90deg, #00449f, #005bc5);
   --plan-cta-ink: #ffffff;
-  /* Pro and Ultra highlight (owner, 14 Dec 2026, "highlight the Pro & Ultra as gradient", in our own
-     blues): a 2px gradient ring and a soft wash that fades into the card. Pro uses the accent blues;
-     Ultra the Plans icon's cyan-to-royal stops. The washes are opaque so the ring never shows through. */
-  --plan-pro-ring: linear-gradient(160deg, #7cc8ff, #0070f3 55%, #004fc4);
-  --plan-pro-wash: linear-gradient(180deg, #e3f0ff 0%, #f2f8ff 30%, #ffffff 62%);
-  --plan-ultra-ring: linear-gradient(160deg, #02d4fc, #21a7fc 30%, #006cfc 65%, #0042d4);
-  --plan-ultra-wash: linear-gradient(180deg, #d7f4ff 0%, #e4eeff 32%, #ffffff 66%);
-  --plan-lift: 0 14px 34px rgba(0, 92, 214, .14), 0 2px 6px rgba(60, 64, 67, .10);
+  /* Plan cards (owner brief, 15 Dec 2026: every card on the normal theme surface with a neutral border;
+     Ultra stands out by a thin animated blue-to-cyan gradient border alone). The label tint for the paid
+     plans, and the four stops Ultra's border turns through (the brand's Plans icon blues and cyan). */
+  --plan-chip-bg: #eaf4ff;
+  --plan-chip-ink: #004ca8;
+  --plan-ultra-ring-1: var(--plans-grad-1);
+  --plan-ultra-ring-2: var(--plans-grad-2);
+  --plan-ultra-ring-3: var(--plans-grad-3);
+  --plan-ultra-ring-4: var(--plans-grad-4);
+  /* Benefit icon colours (owner brief, 15 Dec 2026, after Gemini's mixed-colour feature icons), one per
+     kind of benefit (`PLAN_ICON_TONE` in apps/web/src/data/student-plans.ts): papers and study tools,
+     video, AI, marking and grades, Predicted Papers and access. Icons only, never text or surfaces;
+     each is at least 3:1 on the card in its theme. */
+  --plan-ic-paper: var(--accent);
+  --plan-ic-media: #0891b2;
+  --plan-ic-ai: #7c3aed;
+  --plan-ic-check: #0d9488;
+  --plan-ic-addon: #d97706;
 
   /* Secondary navy */
   --secondary: #14114d;
@@ -285,11 +295,17 @@
   --plan-cta-grad: linear-gradient(90deg, #2b95ff, #5cb8ff);
   --plan-cta-grad-hover: linear-gradient(90deg, #5cb8ff, #80c8ff);
   --plan-cta-ink: #041529;
-  --plan-pro-ring: linear-gradient(160deg, #8fd0ff, #38a3ff 55%, #0070f3);
-  --plan-pro-wash: linear-gradient(180deg, #0f2740 0%, #141e2b 34%, #171717 66%);
-  --plan-ultra-ring: linear-gradient(160deg, #38e1ff, #21a7fc 30%, #2b7dff 65%, #3a5bff);
-  --plan-ultra-wash: linear-gradient(180deg, #072f42 0%, #0f1f3e 34%, #171717 70%);
-  --plan-lift: 0 14px 34px rgba(0, 0, 0, .55);
+  --plan-chip-bg: #10243a;
+  --plan-chip-ink: #9fd0ff;
+  --plan-ultra-ring-1: #38e1ff;
+  --plan-ultra-ring-2: #21a7fc;
+  --plan-ultra-ring-3: #2b8cff;
+  --plan-ultra-ring-4: #4f7bff;
+  --plan-ic-paper: var(--accent);
+  --plan-ic-media: #22d3ee;
+  --plan-ic-ai: #a78bfa;
+  --plan-ic-check: #2dd4bf;
+  --plan-ic-addon: #fbbf24;
 
   --secondary: #252275;
   --secondary-ink: #ffffff;

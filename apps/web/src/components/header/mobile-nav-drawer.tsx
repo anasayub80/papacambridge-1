@@ -12,7 +12,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BoardCheck } from "./board-check";
 import { MenuLinkText } from "./menu-link-text";
-import { NAV_ORDER, STUDENT_PLANS_LINK, navMenus, publicSection } from "./nav-data";
+import { NAV_ORDER, navMenus } from "./nav-data";
 import { PlansIcon } from "./plans-icon";
 import { PROFILE_GROUPS } from "./profile-menu";
 
@@ -50,13 +50,18 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
   const close = () => onOpenChange(false);
   const menus = navMenus(selectedBoard, pastPapersHref);
 
-  const plansCurrent = publicSection(pathname) === "plans";
-
-  // The same menus and groups as the header; Student Plans is a plain link, as in the header.
+  // The same menus and groups as the header, Plans (the board's levels) last with its sparkle.
   const details = (menu: (typeof menus)[number]) => (
     <details key={menu.id} className={`mnav__menu mnav__menu--${menu.id}`}>
       <summary>
-        {menu.label}
+        {menu.id === "plans" ? (
+          <span className="mnav__plans">
+            <PlansIcon size={22} />
+            {menu.label}
+          </span>
+        ) : (
+          menu.label
+        )}
         <ChevronDown width={20} height={20} strokeWidth={2} aria-hidden="true" />
       </summary>
       {menu.groups.map((group) => (
@@ -121,20 +126,6 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
 
       <nav className="mnav__body" aria-label="Mobile primary navigation">
         {NAV_ORDER.map((id) => {
-          if (id === "plans") {
-            return (
-              <Link
-                key={id}
-                className="mnav__top mnav__plans"
-                href={STUDENT_PLANS_LINK.href}
-                aria-current={plansCurrent ? "page" : undefined}
-                onClick={close}
-              >
-                <PlansIcon size={22} />
-                {STUDENT_PLANS_LINK.label}
-              </Link>
-            );
-          }
           const menu = menus.find((m) => m.id === id);
           return menu ? details(menu) : null;
         })}

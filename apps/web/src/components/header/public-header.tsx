@@ -13,7 +13,7 @@ import { BoardSelector } from "./board-selector";
 import { CartDrawer } from "./cart-drawer";
 import { MobileNavDrawer } from "./mobile-nav-drawer";
 import { MenuLinkText } from "./menu-link-text";
-import { NAV_ORDER, STUDENT_PLANS_LINK, navMenus, publicSection, type NavMenu, type NavMenuId } from "./nav-data";
+import { NAV_ORDER, navMenus, publicSection, type NavMenu, type NavMenuId } from "./nav-data";
 import { PlansIcon } from "./plans-icon";
 import { ProfileMenu } from "./profile-menu";
 import { ThemeToggle } from "./theme-toggle";
@@ -131,7 +131,6 @@ export function PublicHeader() {
     </div>
   );
   const cartLabel = `Open cart (${count} ${count === 1 ? "item" : "items"})`;
-  const plansCurrent = section === "plans";
 
   return (
     <>
@@ -147,23 +146,7 @@ export function PublicHeader() {
           <nav className="gh__nav" aria-label="Primary navigation">
             <ul>
               {NAV_ORDER.map((id) => {
-                if (id === "plans") {
-                  // Student Plans is a plain link to the plans page: no menu, no chevron.
-                  return (
-                    <li key={id}>
-                      <Link
-                        className={`gh__link gh__plans${plansCurrent ? " is-current" : ""}`}
-                        href={STUDENT_PLANS_LINK.href}
-                        aria-current={plansCurrent ? (pathname === STUDENT_PLANS_LINK.href ? "page" : "true") : undefined}
-                        onMouseEnter={() => hoverOpen(null)}
-                        onClick={close}
-                      >
-                        <PlansIcon />
-                        {STUDENT_PLANS_LINK.label}
-                      </Link>
-                    </li>
-                  );
-                }
+                // Plans is a menu too (owner, 15 Dec 2026): the board's levels, with the gradient sparkle.
                 const menu = menus.find((m) => m.id === id);
                 if (!menu) return null;
                 const isOpen = open === menu.id;
@@ -180,13 +163,14 @@ export function PublicHeader() {
                       ref={(el) => {
                         triggers.current[menu.id] = el;
                       }}
-                      className={`gh__link${isOpen ? " is-open" : ""}${current ? " is-current" : ""}`}
+                      className={`gh__link${menu.id === "plans" ? " gh__plans" : ""}${isOpen ? " is-open" : ""}${current ? " is-current" : ""}`}
                       aria-current={current ? "true" : undefined}
                       aria-expanded={isOpen}
                       aria-controls={`gh-menu-${menu.id}`}
                       onClick={() => show(isOpen ? null : menu.id)}
                       onMouseEnter={() => hoverOpen(menu.id)}
                     >
+                      {menu.id === "plans" ? <PlansIcon /> : null}
                       {menu.label}
                       <ChevronDown width={20} height={20} strokeWidth={2} aria-hidden="true" />
                     </button>

@@ -5,9 +5,12 @@ import {
   addonsFor,
   AI_ADDONS,
   creditPacks,
+  inheritedGroups,
   NO_ADDONS,
   PLAN_ACCESS_UNTIL,
   PLAN_FAQS,
+  PLAN_ICON_TONE,
+  PLAN_NOTES,
   planLevels,
   planQuote,
   predictedVariants,
@@ -16,10 +19,12 @@ import {
   STUDENT_PLAN_IDS,
   STUDENT_PLAN_TIERS,
   studentPlan,
+  ungroupedInherited,
   type PredictedVariant,
   type StudentPlanTier,
 } from "@/data/student-plans";
 import { getQualifications } from "@/data/curriculum";
+import { COMPARE_HEADING_ID, COMPARE_ID, COMPARED_NAMES, planComparison, type ComparisonInputs, type PlanComparison } from "@/data/plan-comparison";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -102,14 +107,14 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
     expect(STUDENT_PLAN_TIERS.map((tier) => tier.listHeading)).toEqual(["What’s included:", "Everything in Go and:", "Everything in Plus and:", "Everything in Pro and:"]);
   });
 
-  it("keeps the three AI add-ons apart from the plans, with no credit or variant price invented", () => {
+  it("offers paper variants as the only add-on, never the AI Pro pass or AI credits, with no price invented", () => {
     expect(AI_ADDONS.map((addon) => addon.title)).toEqual(["AI Pro pass", "AI credits", "Predicted Paper variants"]);
     expect(AI_ADDONS.map((addon) => addon.price)).toEqual([usd(19), null, null]);
     expect(STUDENT_PLAN_IDS).not.toContain("ai-pro-pass");
-    // Offered with: the pass only where AI isn't included; credits with every plan; variants not with Go.
-    expect(addonsFor(studentPlan("go")).map((addon) => addon.id)).toEqual(["ai-pro-pass", "ai-credits"]);
-    expect(addonsFor(studentPlan("plus")).map((addon) => addon.id)).toEqual(["ai-pro-pass", "ai-credits", "predicted-variants"]);
-    for (const id of ["pro", "ultra"] as const) expect(addonsFor(studentPlan(id)).map((addon) => addon.id)).toEqual(["ai-credits", "predicted-variants"]);
+    // Owner, 15 Dec 2026: step 2 offers paper variants only. Variants go with Plus, Pro and Ultra; Go has none.
+    expect(addonsFor(studentPlan("go"))).toEqual([]);
+    for (const id of ["plus", "pro", "ultra"] as const) expect(addonsFor(studentPlan(id)).map((addon) => addon.id)).toEqual(["predicted-variants"]);
+    expect(AI_ADDONS.filter((addon) => addon.id !== "predicted-variants").every((addon) => addon.plans.length === 0)).toBe(true);
     expect(creditPacks()).toEqual([]);
   });
 
@@ -175,31 +180,17 @@ describe("the shared plan price calculation", () => {
     expect(quote.total).toEqual(usd(0));
   });
 
-  it("adds the AI Pro pass ($19) to Go and Plus only, never to Pro or Ultra, which include its features", () => {
-    const go = planQuote(studentPlan("go"), { ...NO_ADDONS, pass: true }, []);
-    expect(go.lines.map((line) => [line.kind, line.label, line.price])).toEqual([
-      ["plan", "Go plan", usd(0)],
-      ["pass", "AI Pro pass", usd(19)],
-    ]);
-    expect(go.total).toEqual(usd(19));
-    expect(planQuote(studentPlan("plus"), { included: null, added: ["v1"], pass: true }, VARIANTS).total).toEqual(usd(143));
-    for (const id of ["pro", "ultra"] as const) {
-      const quote = planQuote(studentPlan(id), { ...NO_ADDONS, pass: true }, []);
-      expect(quote.selection.pass, id).toBe(false);
-      expect(quote.lines.some((line) => line.kind === "pass")).toBe(false);
-    }
-  });
-
-  it("adds a chosen AI credit option at its own price, and ignores one that isn't offered", () => {
+  it("never charges the AI Pro pass or AI credits with any plan, even when asked to (owner, 15 Dec 2026)", () => {
     const packs = [{ id: "c1", label: "Credits A", price: usd(7.5) }];
-    const quote = planQuote(studentPlan("go"), { ...NO_ADDONS, pass: true, credits: "c1" }, [], packs);
-    expect(quote.lines.at(-1)).toMatchObject({ kind: "credits", label: "AI credits: Credits A", price: usd(7.5) });
-    expect(quote.total).toEqual(usd(26.5));
-    expect(planQuote(studentPlan("ultra"), { ...NO_ADDONS, credits: "c9" }, [], packs).selection.credits).toBeNull();
-    // An unpriced option is "confirmed at checkout": no total is invented.
-    const unpriced = planQuote(studentPlan("plus"), { ...NO_ADDONS, credits: "c1" }, [], [{ id: "c1", label: "Credits A", price: { amount: null, currency: null } }]);
-    expect(unpriced.total).toBeNull();
-    expect(unpriced.problems).toContain("addon-price-missing");
+    for (const tier of STUDENT_PLAN_TIERS) {
+      const quote = planQuote(tier, { ...NO_ADDONS, pass: true, credits: "c1" }, [], packs);
+      expect(quote.selection.pass, tier.id).toBe(false);
+      expect(quote.selection.credits, tier.id).toBeNull();
+      expect(quote.lines.map((line) => line.kind)).toEqual(["plan"]);
+      expect(quote.total).toEqual(tier.price);
+    }
+    // Plus with one variant: the plan and the variant only.
+    expect(planQuote(studentPlan("plus"), { included: null, added: ["v1"], pass: true, credits: "c1" }, VARIANTS, packs).total).toEqual(usd(124));
   });
 
   it("shows no total while a price is missing or the currencies differ, never a misleading figure", () => {
@@ -242,22 +233,21 @@ describe("plans page: step 1, Student Plan", () => {
     expect(planCards()).toHaveLength(0);
   });
 
-  it("chooses a level by default so the plans always show, and keeps a change in the URL", () => {
+  it("chooses a level by default so the plans always show, with no level buttons on the page (owner, 15 Dec 2026)", () => {
     renderPage();
-    const levels = screen.getByRole("radiogroup", { name: "Level" });
-    expect(within(levels).getAllByRole("radio").map((radio) => radio.textContent)).toEqual(["O Level", "IGCSE", "AS Level", "A Level", "Both AS & A Level"]);
-    // The board's first level, with no URL written until the student changes it.
-    expect(within(levels).getByRole("radio", { name: "O Level" })).toHaveAttribute("aria-checked", "true");
+    // The level is chosen from the header's Plans menu, never here.
+    expect(screen.queryByRole("radiogroup", { name: "Level" })).toBeNull();
+    expect(screen.queryByRole("radio")).toBeNull();
+    // The board's first level, with no URL written.
+    expect(screen.getByText("O Level plans")).toBeInTheDocument();
     expect(planCards()).toHaveLength(4);
     expect(nav.replace).not.toHaveBeenCalled();
-    fireEvent.click(within(levels).getByRole("radio", { name: "IGCSE" }));
-    expect(nav.replace).toHaveBeenCalledWith("/pricing?level=igcse", { scroll: false });
+    expect(screen.getByText(/the level from the Plans menu, in the header/)).toBeInTheDocument();
   });
 
   it("opens on the level the student last browsed on the board", () => {
     window.localStorage.setItem("pc_recent_qualifications", JSON.stringify({ caie: "igcse" }));
     renderPage();
-    expect(screen.getByRole("radio", { name: "IGCSE" })).toHaveAttribute("aria-checked", "true");
     expect(screen.getByText("IGCSE plans")).toBeInTheDocument();
     window.localStorage.removeItem("pc_recent_qualifications");
   });
@@ -268,9 +258,9 @@ describe("plans page: step 1, Student Plan", () => {
     expect(within(steps).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["1Student Plan", "2Add-ons", "3Review & checkout"]);
     expect(within(steps).getByText("Student Plan").closest("[aria-current]")).toHaveAttribute("aria-current", "step");
     expect(within(steps).queryAllByRole("button")).toHaveLength(0);
-    // No add-ons tab or add-on cards beside the plans (owner brief, 14 Dec 2026).
+    // No add-ons tab or add-on cards beside the plans (owner brief, 14 Dec 2026). The comparison table below names the pass.
     expect(screen.queryByRole("tab")).toBeNull();
-    expect(screen.queryByText("AI Pro pass")).toBeNull();
+    expect(within(document.querySelector<HTMLElement>(".spcw")!).queryByText("AI Pro pass")).toBeNull();
   });
 
   it("shows the four plans by name only, with their prices, benefits and buttons", () => {
@@ -279,6 +269,9 @@ describe("plans page: step 1, Student Plan", () => {
     expect(cards.map((card) => within(card).getByRole("heading", { level: 3 }).textContent)).toEqual(["Go", "Plus", "Pro", "Ultra"]);
     expect(container.textContent).not.toMatch(/PapaCambridge (Go|Plus|Pro|Ultra)\b/);
     expect(cards.map((card) => card.querySelector(".spc-card__amount")?.textContent)).toEqual(["$0", "$99", "$149", "$199"]);
+    // The labels name the level of AI usage, not the multiple (owner, 15 Dec 2026); the figures stay in the AI usage lines.
+    expect(cards.map((card) => card.querySelector(".spc-card__eyebrow")?.textContent)).toEqual(["Free forever", "Limited AI usage", "High AI usage", "Highest AI usage"]);
+    expect(planCards().some((card) => /Includes \d+x/.test(card.textContent ?? ""))).toBe(false);
     expect(cards[0]).toHaveTextContent("USD with a free account");
     for (const card of cards.slice(1)) expect(card).toHaveTextContent("USD · one-time");
     expect(cards[1]).toHaveTextContent("Everything in Go and:");
@@ -306,50 +299,79 @@ describe("plans page: step 1, Student Plan", () => {
     expect(hiddenRow).toBeVisible();
     expect(within(go!).getByRole("button", { name: "See fewer benefits: Go" })).toHaveAttribute("aria-expanded", "true");
     expect(within(plus!).getByRole("button", { name: "See more benefits: Plus" })).toHaveAttribute("aria-expanded", "false");
-    expect(within(ultra!).queryByRole("button", { name: /benefits/ })).toBeNull();
+    expect(within(ultra!).getByRole("button", { name: "See more benefits: Ultra" })).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("clears the plan, step and add-ons when the level changes", () => {
-    renderPage("level=igcse&plan=ultra&variants=%2Bv1");
-    fireEvent.click(screen.getByRole("radio", { name: "O Level" }));
-    expect(nav.replace).toHaveBeenCalledWith("/pricing?level=o-level", { scroll: false });
+  it("tags Pro alone as Popular, from the plan data (owner, 15 Dec 2026), and marks a chosen card by its button", () => {
+    renderPage("level=igcse&plan=plus");
+    const cards = planCards();
+    expect(STUDENT_PLAN_TIERS.filter((tier) => tier.tag).map((tier) => [tier.id, tier.tag])).toEqual([["pro", "Popular"]]);
+    expect(within(cards[2]!).getByText("Popular")).toBeInTheDocument();
+    for (const card of [cards[0]!, cards[1]!, cards[3]!]) expect(within(card).queryByText("Popular")).toBeNull();
+    expect(within(cards[1]!).getByRole("button", { name: /Chosen/ })).toBeInTheDocument();
+    expect(read("app/pricing/pricing.css")).not.toMatch(/\.spc-card\[data-chosen\]\s*\{/);
+  });
+
+  it("sums up what Ultra inherits in groups, from the lower plans' own benefits, and opens them into rows", () => {
+    renderPage("level=igcse");
+    const ultra = planCards()[3]!;
+    expect(within(ultra).getByText("Everything in Pro, Plus & Go")).toBeInTheDocument();
+    const groups = inheritedGroups(studentPlan("ultra"));
+    expect(groups.map((group) => group.title)).toEqual(["Past and solved papers", "Practice and mock papers", "AI learning and marking", "Video solutions and courses", "Study resources"]);
+    // Only the lower plans' benefits, each once: no terms, no AI usage rows, and Pro's included variant rather than Plus's add-on.
+    const names = groups.flatMap((group) => group.features.map((feature) => feature.name));
+    expect(new Set(names).size).toBe(names.length);
+    const lower = ["go", "plus", "pro"].flatMap((id) => studentPlan(id as "go").features.map((feature) => feature.name));
+    for (const name of names) expect(lower).toContain(name);
+    expect(names).toContain("1 Predicted Paper variant included");
+    expect(names).not.toContain("Predicted Papers as an add-on");
+    expect(names.some((name) => /AI usage$|^Until |^Free with/.test(name))).toBe(false);
+    expect(ungroupedInherited(studentPlan("ultra"))).toEqual([]);
+    // Ultra's own benefits stay apart from the summary; the summary shows counts until opened.
+    expect(within(ultra).getByText("Past and solved papers").closest("b")!.textContent).toBe("Past and solved papers3 benefits");
+    expect(within(ultra).queryByText("Topical Solved Papers")).toBeNull();
+    fireEvent.click(within(ultra).getByRole("button", { name: "See more benefits: Ultra" }));
+    expect(within(ultra).getByText("Topical Solved Papers")).toBeVisible();
+    expect(within(ultra).getByRole("button", { name: "See fewer benefits: Ultra" })).toHaveAttribute("aria-expanded", "true");
+    // No other card sums up its inheritance.
+    for (const card of planCards().slice(0, 3)) expect(within(card).queryByText(/^Everything in .+ & /)).toBeNull();
+  });
+
+  it("shows the plans for the level in the URL, as the header's Plans menu links them", () => {
+    renderPage("level=as-level");
+    expect(screen.getByText("AS Level plans")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "AS Level plans" })).toBeInTheDocument();
+    expect(planCards()).toHaveLength(4);
   });
 });
 
 describe("plans page: step 2, add-ons beside a live preview", () => {
   const preview = (name: string) => screen.getByRole("complementary", { name: `Your ${name} plan` });
 
-  it("offers Go the AI Pro pass and AI credits, and no Predicted Papers", () => {
+  it("offers Go no add-ons: paper variants are the only add-on, and Go has none (owner, 15 Dec 2026)", () => {
     renderPage("level=igcse&plan=go&step=add-ons");
     expect(screen.getByRole("heading", { level: 2, name: "Add-ons for Go" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "AI Pro pass" })).toHaveTextContent("$19 USD · per session");
-    expect(screen.getByRole("region", { name: "AI credits" })).toHaveTextContent("Credit amounts and their prices aren’t set yet");
-    expect(screen.queryByRole("region", { name: "Predicted Paper variants" })).toBeNull();
-    // Nothing is added on its own: Go alone is $0.
+    expect(screen.getByText("There are no add-ons for Go. Continue to review your plan.")).toBeInTheDocument();
+    for (const name of ["AI Pro pass", "AI credits", "Predicted Paper variants"]) expect(screen.queryByRole("region", { name })).toBeNull();
+    expect(screen.getByText(/Predicted Papers aren’t part of Go/)).toBeInTheDocument();
     expect(within(preview("Go")).getByText("No add-ons chosen.")).toBeInTheDocument();
     expect(preview("Go").querySelector(".spcw-totals__total")).toHaveTextContent("$0");
   });
 
-  it("adds the AI Pro pass to the preview and total, and takes it off again", () => {
-    renderPage("level=igcse&plan=go&step=add-ons");
-    fireEvent.click(screen.getByRole("checkbox", { name: "Add the AI Pro pass to Go" }));
-    expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=go&step=add-ons&pass=1", { scroll: false });
-  });
-
-  it("shows the pass's features as unlocked and the $19 in the total once chosen", () => {
-    renderPage("level=igcse&plan=go&step=add-ons&pass=1");
-    expect(screen.getByRole("checkbox", { name: "Add the AI Pro pass to Go" })).toBeChecked();
+  it("ignores an AI Pro pass or AI credits in the URL: nothing to tick and nothing in the total", () => {
+    renderPage("level=igcse&plan=go&step=add-ons&pass=1&credits=c1");
+    expect(screen.queryByRole("checkbox", { name: /AI Pro pass/ })).toBeNull();
+    expect(screen.queryByRole("group", { name: "AI credits · optional" })).toBeNull();
     const sum = preview("Go");
-    expect(within(sum).getByText("Unlocked through your add-ons")).toBeInTheDocument();
-    expect(within(sum).getByText("Study Assistant")).toBeInTheDocument();
-    expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("$19");
-    fireEvent.click(screen.getByRole("checkbox", { name: "Add the AI Pro pass to Go" }));
-    expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=go&step=add-ons", { scroll: false });
+    expect(within(sum).queryByText("Unlocked through your add-ons")).toBeNull();
+    expect(sum).not.toHaveTextContent(/AI Pro pass|AI credits/);
+    expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("$0");
   });
 
-  it("never offers the AI Pro pass with Pro or Ultra, and says Pro includes one variant", () => {
+  it("offers Pro and Ultra only paper variants, and says Pro includes one variant", () => {
     renderPage("level=igcse&plan=pro&step=add-ons&pass=1");
     expect(screen.queryByRole("region", { name: "AI Pro pass" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "AI credits" })).toBeNull();
     expect(screen.getByRole("region", { name: "Predicted Paper variants" })).toHaveTextContent("Pro includes 1 variant you choose, at no extra charge");
     const sum = preview("Pro");
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("$149");
@@ -357,17 +379,17 @@ describe("plans page: step 2, add-ons beside a live preview", () => {
   });
 
   it("goes back to the plans and on to the review, keeping every choice", () => {
-    renderPage("level=igcse&plan=plus&step=add-ons&pass=1");
+    renderPage("level=igcse&plan=plus&step=add-ons&variants=v1");
     fireEvent.click(screen.getByRole("button", { name: "Continue to review" }));
-    expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=plus&step=review&pass=1", { scroll: false });
+    expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=plus&step=review&variants=v1", { scroll: false });
     fireEvent.click(screen.getByRole("button", { name: "Change plan" }));
-    expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=plus&pass=1", { scroll: false });
+    expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=plus&variants=v1", { scroll: false });
     const steps = screen.getByRole("navigation", { name: "Plan steps" });
     fireEvent.click(within(steps).getByRole("button", { name: /Review & checkout/ }));
-    expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=plus&step=review&pass=1", { scroll: false });
+    expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=plus&step=review&variants=v1", { scroll: false });
   });
 
-  it("lets Ultra include one variant and add others, and adds sample credits, never into a dollar total (PC_FIXTURES=1)", () => {
+  it("lets Ultra include one variant and add others, with no AI credits on offer, never into a dollar total (PC_FIXTURES=1)", () => {
     vi.stubEnv("PC_FIXTURES", "1");
     {
       renderPage("level=igcse&plan=ultra&step=add-ons&variants=%2Bv1,v3&credits=c1");
@@ -378,32 +400,33 @@ describe("plans page: step 2, add-ons beside a live preview", () => {
       expect(within(extra).getByRole("checkbox", { name: /Variant 1/ })).toBeDisabled();
       expect(within(extra).getByRole("checkbox", { name: /Variant 3/ })).toBeChecked();
       expect(within(predicted).getByRole("status")).toHaveTextContent("2 variants chosen · 1 included");
-      const credits = screen.getByRole("group", { name: "AI credits · optional" });
-      expect(within(credits).getByRole("radio", { name: /Sample credits A/ })).toBeChecked();
+      // Sample credit packs exist in this build, but credits are not an add-on here (owner, 15 Dec 2026).
+      expect(screen.queryByRole("group", { name: "AI credits · optional" })).toBeNull();
       const sum = preview("Ultra");
       expect(sum).toHaveTextContent(/Predicted Papers: Variant 1(Sample)?Included/);
-      expect(sum).toHaveTextContent("AI credits: Sample credits A");
+      expect(sum).not.toHaveTextContent("AI credits");
       // Test-currency samples are never added into the dollar price.
       expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("Not available");
       act(() => {
         fireEvent.click(within(extra).getByRole("checkbox", { name: /Variant 2/ }));
       });
-      expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=ultra&step=add-ons&variants=%2Bv1%2Cv3%2Cv2&credits=c1", { scroll: false });
+      // The first change drops the leftover credits from the URL.
+      expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=ultra&step=add-ons&variants=%2Bv1%2Cv3%2Cv2", { scroll: false });
     }
   });
 });
 
 describe("plans page: step 3, review & checkout", () => {
   it("reviews a paid plan with its board, level, access and add-ons, and starts no checkout", () => {
+    // An AI Pro pass left in the URL is never reviewed or charged (owner, 15 Dec 2026).
     const { container } = renderPage("level=as-and-a-level&plan=plus&step=review&pass=1");
     expect(screen.getByRole("heading", { level: 2, name: "Review your order" })).toBeInTheDocument();
     const plan = screen.getByRole("region", { name: "Student Plan" });
     for (const text of ["Plus", "CAIE", "Both AS & A Level", "$99 USD · one-time", "Until 30 June 2027, no automatic renewal"]) expect(plan).toHaveTextContent(text);
     const addons = screen.getByRole("region", { name: "Add-ons" });
-    expect(addons).toHaveTextContent("AI Pro pass");
-    expect(addons).toHaveTextContent("Study Assistant, Evaluate");
+    expect(addons).not.toHaveTextContent(/AI Pro pass|AI credits/);
     const pay = screen.getByRole("complementary", { name: "Payment summary" });
-    expect(pay.querySelector(".spcw-totals__total")).toHaveTextContent("$118");
+    expect(pay.querySelector(".spcw-totals__total")).toHaveTextContent("$99");
     expect(within(pay).getByRole("button", { name: "Proceed to checkout" })).toBeDisabled();
     expect(pay).toHaveTextContent(PRICING_AVAILABILITY);
     expect(container.textContent).toContain(PRICING_PAYMENT);
@@ -425,6 +448,112 @@ describe("plans page: step 3, review & checkout", () => {
   });
 });
 
+describe("plans page: comparison table (owner brief, 15 Dec 2026)", () => {
+  /** A normal build: Topical Past Papers has a free part, AI marking isn't offered and no plan includes it. */
+  const NORMAL: ComparisonInputs = { freeCategories: ["topical-papers"], aiMarkingOffered: false, aiMarkingPlans: [] };
+  const rowsOf = (comparison: PlanComparison) => comparison.categories.flatMap((category) => category.rows);
+  const rowNamed = (comparison: PlanComparison, name: string) => rowsOf(comparison).find((row) => row.name === name)!;
+
+  it("compares every benefit the plans include, each once, and adds none", () => {
+    expect(new Set(COMPARED_NAMES).size).toBe(COMPARED_NAMES.length);
+    expect([...COMPARED_NAMES].sort()).toEqual([...new Set(STUDENT_PLAN_TIERS.flatMap((tier) => tier.includes))].sort());
+    expect(planComparison(NORMAL).categories.map((category) => category.title)).toEqual([
+      "Past papers & exam practice",
+      "Courses & video solutions",
+      "Study resources",
+      "AI tools",
+      "Access & payment",
+    ]);
+  });
+
+  it("marks a benefit included exactly where the plan includes it, and shows no AI Pro pass or AI credits add-on", () => {
+    const comparison = planComparison(NORMAL);
+    for (const name of COMPARED_NAMES) {
+      for (const tier of STUDENT_PLAN_TIERS) {
+        expect(rowNamed(comparison, name).cells[tier.id].kind === "included", `${name} on ${tier.name}`).toBe(tier.includes.includes(name));
+      }
+    }
+    // The plans journey sells paper variants only (owner, 15 Dec 2026): the AI tools Go and Plus lack
+    // are not shown as an AI Pro pass add-on, and there is no AI credits row.
+    for (const name of AI_ADDONS.find((addon) => addon.id === "ai-pro-pass")!.features.map((feature) => feature.name)) {
+      const cells = rowNamed(comparison, name).cells;
+      expect([cells.go.kind, cells.plus.kind], name).not.toContain("add-on");
+      expect([cells.pro.kind, cells.ultra.kind]).toEqual(["included", "included"]);
+    }
+    expect(JSON.stringify(comparison)).not.toMatch(/AI Pro pass|AI credits/);
+    expect(rowsOf(comparison).some((row) => row.id === "ai-credits")).toBe(false);
+    expect(rowNamed(comparison, "Practice & Mock Papers").cells.go).toEqual({ kind: "none" });
+  });
+
+  it("shows Go's limited free access only where the catalogue has a free part, never as included", () => {
+    expect(rowNamed(planComparison(NORMAL), "Topical Past Papers").cells.go).toEqual({ kind: "free" });
+    expect(rowNamed(planComparison({ ...NORMAL, freeCategories: [] }), "Topical Past Papers").cells.go).toEqual({ kind: "none" });
+    expect(rowNamed(planComparison(NORMAL), "Topical Solved Papers").cells.go).toEqual({ kind: "none" });
+    expect(rowNamed(planComparison(NORMAL), "Yearly Past Papers").cells.go).toEqual({ kind: "included" });
+  });
+
+  it("shows Predicted Papers as the plans sell them: one variant in Pro and Ultra, per variant for Plus, bought on its own with Go", () => {
+    const cells = rowNamed(planComparison(NORMAL), "Predicted Papers").cells;
+    expect(cells.go.kind).toBe("buy");
+    expect(cells.go.kind === "buy" && cells.go.href).toMatch(/predicted-papers/);
+    expect(cells.plus).toEqual({ kind: "add-on", label: "Per variant" });
+    expect(cells.pro).toEqual({ kind: "included", label: "1 variant", more: "More as add-ons" });
+    expect(cells.ultra).toEqual(cells.pro);
+  });
+
+  it("lists AI marking only where it is offered, and then as part of a bought product, never a plan", () => {
+    expect(rowsOf(planComparison(NORMAL)).some((row) => row.name === "AI answer marking")).toBe(false);
+    const cells = rowNamed(planComparison({ ...NORMAL, aiMarkingOffered: true }), "AI answer marking").cells;
+    expect(Object.values(cells)).toEqual(Array(4).fill({ kind: "product" }));
+  });
+
+  it("sits under the plans, with the same prices and the board and level, and folds a category away", () => {
+    renderPage("level=igcse");
+    expect(screen.getByRole("heading", { level: 2, name: "Compare Student Plans" })).toHaveAttribute("id", COMPARE_HEADING_ID);
+    expect(screen.getByText(/^Comparing /)).toHaveTextContent("Comparing CAIE IGCSE plans");
+    const table = screen.getByRole("table", { name: /feature by feature/ });
+    const headers = within(table).getAllByRole("columnheader");
+    expect(headers).toHaveLength(5);
+    expect(headers.slice(1).map((header) => header.querySelector(".spc-cmp__price b")?.textContent)).toEqual(
+      planCards().map((card) => card.querySelector(".spc-card__amount")?.textContent),
+    );
+    expect(within(headers[3]!).getByText("Popular")).toBeInTheDocument();
+    // The link under the plans points at the table.
+    expect(screen.getByRole("link", { name: "Compare all features" })).toHaveAttribute("href", `#${COMPARE_ID}`);
+    expect(document.getElementById(COMPARE_ID)).toContainElement(table);
+    // Every category starts open and folds on its own.
+    const toggle = within(table).getByRole("button", { name: "Study resources" });
+    const row = within(table).getByText("MCQ Solver").closest("tr")!;
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(row).toBeVisible();
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(row).not.toBeVisible();
+    for (const id of toggle.getAttribute("aria-controls")!.split(" ")) expect(document.getElementById(id)).toHaveAttribute("hidden");
+    expect(within(table).getByRole("button", { name: "AI tools" })).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(toggle);
+    expect(row).toBeVisible();
+  });
+
+  it("names every cell for screen readers, and says plainly what isn't included", () => {
+    renderPage("level=igcse");
+    const table = screen.getByRole("table", { name: /feature by feature/ });
+    const mock = within(table).getByText("Practice & Mock Papers").closest("tr")!;
+    const cells = within(mock).getAllByRole("cell");
+    expect(cells.map((cell) => cell.textContent)).toEqual(["–Not included", "–Not included", "Included", "Included"]);
+    expect(within(table).getAllByText("Buy individually")[0]!.closest("a")).toHaveAttribute("href", expect.stringMatching(/predicted-papers/));
+    expect(within(table).queryByText("AI answer marking")).toBeNull();
+  });
+
+  it("shows AI marking as part of a bought product in the sample build (PC_FIXTURES=1)", () => {
+    vi.stubEnv("PC_FIXTURES", "1");
+    renderPage("level=igcse");
+    const table = screen.getByRole("table", { name: /feature by feature/ });
+    const marking = within(table).getByText("AI answer marking").closest("tr")!;
+    expect(within(marking).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(Array(4).fill("With a bought product"));
+  });
+});
+
 describe("plans page: wording", () => {
   it("answers from the pricing reference, with honest wording and metadata", () => {
     const { container } = renderPage("level=igcse&plan=ultra");
@@ -438,6 +567,47 @@ describe("plans page: wording", () => {
     expect(metadata.description).toMatch(/Go, Plus, Pro and Ultra/);
     expect(metadata.description).not.toMatch(OLD_PLANS);
     expect(metadata).not.toHaveProperty("robots");
+  });
+
+  it("never mentions the AI Pro pass or AI credits: not in the notes, the questions or anywhere on the page (owner, 15 Dec 2026)", () => {
+    const NOT_SOLD = /AI Pro pass|AI credits|\bcredits?\b/i;
+    expect(JSON.stringify(PLAN_NOTES)).not.toMatch(NOT_SOLD);
+    expect(JSON.stringify(PLAN_FAQS)).not.toMatch(NOT_SOLD);
+    expect(PLAN_FAQS.some((faq) => faq.id === "ai-pro-pass")).toBe(false);
+    for (const query of ["level=igcse", "level=igcse&plan=go&step=add-ons&pass=1&credits=c1", "level=igcse&plan=plus&step=review&pass=1"]) {
+      const { container, unmount } = renderPage(query);
+      expect(container.textContent, query).not.toMatch(NOT_SOLD);
+      unmount();
+    }
+  });
+
+  it("colours each benefit icon by its kind, the same in the cards, Ultra's groups, the table and step 2 (owner brief, 15 Dec 2026)", () => {
+    const toneOf = (row: Element) => [...row.querySelector("svg.spc-ic")!.classList].find((name) => name.startsWith("spc-ic--"));
+    renderPage("level=igcse");
+    const cardRow = (plan: string, name: string) => [...document.querySelectorAll(`.spc-card[data-plan="${plan}"] .spc-card__list li`)].find((li) => li.querySelector("b")?.firstChild?.textContent === name)!;
+    expect(toneOf(cardRow("go", "Yearly Past Papers"))).toBe("spc-ic--paper");
+    expect(toneOf(cardRow("go", "Mark My Answer"))).toBe("spc-ic--check");
+    expect(toneOf(cardRow("plus", "Crash Courses"))).toBe("spc-ic--media");
+    expect(toneOf(cardRow("plus", "Predicted Papers as an add-on"))).toBe("spc-ic--addon");
+    expect(toneOf(cardRow("pro", "Study Assistant"))).toBe("spc-ic--ai");
+    // Every card mixes kinds; no icon is left uncoloured.
+    for (const card of planCards()) {
+      const tones = new Set([...card.querySelectorAll(".spc-card__list svg")].map((svg) => [...svg.classList].find((name) => name.startsWith("spc-ic--"))));
+      expect(tones.has(undefined), card.dataset.plan).toBe(false);
+      expect(tones.size, card.dataset.plan).toBeGreaterThanOrEqual(3);
+    }
+    // Ultra's groups and the table's rows read the same colours.
+    const group = [...document.querySelectorAll(".spc-card__groups > li")].find((li) => li.textContent?.startsWith("AI learning and marking"))!;
+    expect(toneOf(group)).toBe("spc-ic--ai");
+    const table = screen.getByRole("table", { name: /feature by feature/ });
+    expect(toneOf(within(table).getByText("Crash Courses").closest("th, td")!)).toBe("spc-ic--media");
+    // Every icon has a kind, and every kind a token in both themes, never a colour value in the route stylesheet.
+    expect(Object.keys(PLAN_ICON_TONE).length).toBeGreaterThan(0);
+    const tokens = readFileSync(resolve(SRC, "../../../packages/theme/src/tokens.css"), "utf8");
+    for (const tone of new Set(Object.values(PLAN_ICON_TONE))) {
+      expect(tokens.match(new RegExp(`--plan-ic-${tone}:`, "g")) ?? [], tone).toHaveLength(2);
+      expect(read("app/pricing/pricing.css")).toContain(`.spc-ic--${tone} { color: var(--plan-ic-${tone}); }`);
+    }
   });
 
   it("keeps colours in theme tokens: no colour values in the route stylesheet", () => {

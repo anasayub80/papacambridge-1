@@ -82,12 +82,14 @@
 .gh__cta:hover { background: var(--accent-hover); border-color: var(--accent-hover); box-shadow: 0 1px 4px rgba(60, 64, 67, .25); }
 .gh__burger { display: none; width: 40px; height: 40px; border-radius: 50%; place-items: center; color: var(--text); margin-right: -8px; cursor: pointer; }
 .gh__burger:hover { background: var(--gray-100); }
-/* Plans, last in the nav (owner, 14 Dec 2026): the bare gradient sparkle beside the label, never a tile. */
-.gh__plans { gap: 6px; }
-.gh__link.gh__plans svg { margin-right: 0; transition: transform .3s var(--ease); }
+/* Plans, last in the nav (owner, 14 Dec 2026): the bare gradient sparkle beside the label, never a tile.
+   A menu of the board's levels since 15 Dec 2026, so it has the chevron too; only the chevron turns. */
+.gh__link.gh__plans .plans-ic { margin-right: 2px; transition: transform .3s var(--ease); }
 .gh__plans:hover .plans-ic { transform: rotate(12deg) scale(1.06); }
+.gh__link.is-open .plans-ic { transform: none; }
 .plans-ic { flex: none; display: block; }
 .mnav__plans { display: flex; align-items: center; gap: 8px; }
+.mnav__body details[open] summary .plans-ic { transform: none; }
 @media (prefers-reduced-motion: reduce) { .gh__plans:hover .plans-ic { transform: none; } }
 /* The profile icon replaces "My learning" (owner, 14 Dec 2026): the header's icon button, at every width. */
 .ghm__who { display: grid; gap: 2px; padding: 4px 2px; text-transform: none; letter-spacing: 0; font-weight: 400; }
