@@ -49,9 +49,16 @@ export default function PricingPage() {
       </section>
       <section className="spc-band prc-hero__plans" id="plans" aria-label={STUDENT_PLANS}>
         <div className="wrap">
-          <Suspense fallback={<div className="pcfg pcfg--pending" aria-hidden="true" />}>
-            <PlanConfigurator />
-          </Suspense>
+          {/* The board is only known in the browser, so the server sends a placeholder where the plans go. The
+              plans keep one screen of height in every state, like the shop, courses and search (QA-11), so the
+              comparison below starts under the fold and never moves into or out of view when the plans replace
+              the placeholder (QA-42). A plain element: a board-reading wrapper here makes React hydrate the
+              plans with the browser's board and fail to match the server's placeholder. */}
+          <div className="spc-plans-view">
+            <Suspense fallback={<div className="pcfg pcfg--pending" aria-hidden="true" />}>
+              <PlanConfigurator />
+            </Suspense>
+          </div>
         </div>
       </section>
       {/* The comparison sits on the page's own background, like the other sections, not on the plans band (owner, 15 Dec 2026). */}

@@ -271,6 +271,24 @@ describe("plans page: step 1, Student Plan", () => {
     expect(planCards()).toHaveLength(0);
   });
 
+  it("keeps the plans one screen tall in every state, so the comparison below never moves while the board is read (QA-42)", () => {
+    // With a board: the cards, inside the one-screen box under the band.
+    const first = renderPage("level=igcse");
+    const view = () => document.querySelector("#plans > .wrap > .spc-plans-view");
+    expect(view()).not.toBeNull();
+    expect(view()!.querySelectorAll(".spc-card")).toHaveLength(4);
+    first.unmount();
+    // Without one: the prompt, in the same box.
+    window.localStorage.removeItem("pc_selected_board");
+    renderPage("", null);
+    expect(view()!.querySelector(".bprompt")).not.toBeNull();
+    // At least one screen, and the prompt's top margin stays inside it, so the band's content never moves.
+    expect(read("app/pricing/pricing.css")).toContain(".spc-plans-view { display: flow-root; min-height: 100vh; min-height: 100svh; }");
+    // A plain element: a wrapper that reads the board (BoardView) makes the plans hydrate with the browser's
+    // board and fail to match the server's placeholder.
+    expect(read("app/pricing/page.tsx")).not.toMatch(/<BoardView\b/);
+  });
+
   it("chooses a level by default so the plans always show, with no level buttons on the page (owner, 15 Dec 2026)", () => {
     renderPage();
     // The level is chosen from the header's Plans menu, never here.
