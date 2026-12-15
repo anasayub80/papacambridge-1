@@ -24,6 +24,8 @@
   /* ---------- Hero: centred headline and the starting price ---------- */
   .prc-hero { padding: 88px 0 0; }
   .prc-hero__title { max-width: 1200px; margin: 0 auto; font-size: 76px; line-height: 84px; font-weight: 600; letter-spacing: -2px; text-align: center; text-wrap: balance; }
+  .prc-hero__title:focus { outline: none; }
+  .prc-nowrap { white-space: nowrap; }
   .prc-hero__sub { margin-top: 20px; color: var(--text-2); font-size: 18px; line-height: 28px; text-align: center; }
   .prc-hero__plans { scroll-margin-top: calc(var(--header) + 16px); }
 
@@ -328,7 +330,8 @@
   .spcw-h:focus { outline: none; }
   .spcw-cols .spcw-h, .spcw-review > .spcw-h { text-align: left; }
   .spcw-review > .spcw-h { margin-bottom: 24px; }
-  .spcw-plans { margin-top: 32px; }
+  /* Step 1 starts with the cards: the hero names the level, so no heading sits between them and the steps. */
+  .spcw-plans { margin-top: 0; }
   .spcw-cols { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px 32px; align-items: start; }
   .spcw-lede { margin-top: 6px; color: var(--muted); font-size: 15px; line-height: 22px; }
   .spcw-addons { display: grid; gap: 16px; margin-top: 24px; }
@@ -412,8 +415,6 @@
   .spc-band .pcfg { gap: 40px; margin-top: 0; }
   .spc-terms { max-width: 640px; color: var(--muted); font-size: 13px; line-height: 20px; }
   .spc-terms a, .spc-foot a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
-  .spc-panel__title { margin-bottom: 20px; font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -.2px; text-align: center; scroll-margin-top: calc(var(--header) + 16px); }
-  .spc-panel__title:focus { outline: none; }
   .spc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 16px; }
   .spc-grid[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1120px; margin-inline: auto; }
   .spc-card { display: grid; grid-template-rows: subgrid; grid-row: span 6; row-gap: 0; min-width: 0; padding: 32px 24px 24px; border: 1px solid var(--line-2); border-radius: 28px; background: var(--card); box-shadow: var(--shadow-ui); }
@@ -436,13 +437,11 @@
      the short plan names leave room at every width, so it never wraps or shifts the other cards. */
   .spc-card__head { display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 12px; }
   .spc-card__head .spc-card__title { margin-top: 0; }
-  .spc-card__tag { flex: none; margin-left: auto; display: inline-flex; align-items: center; min-height: 26px; padding: 3px 11px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 13px; line-height: 20px; font-weight: 700; letter-spacing: .2px; }
+  .spc-card__tag { flex: none; margin-left: auto; display: inline-flex; align-items: center; min-height: 26px; padding: 3px 11px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 13px; line-height: 20px; font-weight: 700; letter-spacing: .2px; gap: 4px; }
+  /* Ultra's "A* Pass" is drawn exactly as Pro's "Popular", with its crown before the words (owner, 15 Dec 2026). */
+  .spc-card__tag svg, .spc-cmp__tag svg { flex: none; }
   /* Ultra's "A* Pass" (owner, 15 Dec 2026: more prominent than Pro's "Popular"): larger and bolder, a
      deep-blue gradient with a crown, a soft glow and a slow sheen that echoes Ultra's moving border. */
-  .spc-card__tag[data-style="flagship"], .spc-cmp__tag[data-style="flagship"] { gap: 5px; background: var(--plan-tag-grad); background-size: 200% 100%; color: var(--plan-tag-ink); box-shadow: 0 8px 22px -6px var(--plan-tag-glow); animation: spc-tag-sheen 4s linear infinite; }
-  .spc-card__tag[data-style="flagship"] { gap: 6px; min-height: 34px; padding: 5px 15px 5px 12px; font-size: 14.5px; line-height: 24px; font-weight: 800; letter-spacing: .3px; }
-  .spc-card__tag[data-style="flagship"] svg, .spc-cmp__tag[data-style="flagship"] svg { flex: none; color: var(--plan-tag-crown); }
-  @keyframes spc-tag-sheen { from { background-position: 0% 0; } to { background-position: -200% 0; } }
   /* Card type: Gemini's sizes × --plan-type-k (see the top of this file). Gemini: titles 32/500, descriptions 16/400, prices
      36/500, "per month" 16/400, buttons 18/500, benefits 16/500, "See more benefits" 16/500; on phones titles 28 and buttons 16. */
   .spc-card__title { margin-top: 12px; color: var(--text); font-size: calc(32px * var(--plan-type-k)); line-height: 38.4px; font-weight: 600; letter-spacing: -.3px; }
@@ -489,16 +488,21 @@
   .spc-card__more:hover { text-decoration: underline; text-underline-offset: 4px; }
   .spc-card__more:hover svg { transform: translateY(2px); }
   .spc-card__more:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
-  .spc-sup { margin-left: 2px; font-size: 11px; line-height: 0; font-weight: 500; vertical-align: super; }
+  /* The text around the cards follows Gemini's (measured 15 Dec 2026), in Plus Jakarta Sans (× --plan-type-k, its 400 at 480, 500 at
+     600): footnote marks .8em at the top of the line, 2px up; "Compare all features" as its "See more benefits" (16/500), its words
+     40px under the cards; the paragraph as the line under its cards (14/400 on 19.6, grey, centred); the notes as its numbered
+     footnotes (the number in its own column, 12px apart), at that paragraph's size so they never outweigh the cards. */
+  .spc-sup { position: relative; top: -2px; margin-left: 2px; font-size: .8em; line-height: 1.4; font-weight: 600; vertical-align: top; }
   .spc-sup a { color: inherit; }
-  .spc-foot { max-width: 860px; margin: 28px auto 0; color: var(--muted); font-size: 13px; line-height: 20px; text-align: center; }
+  .spc-foot { max-width: 1092px; margin: 12px auto 0; color: var(--muted); font-size: calc(14px * var(--plan-type-k)); line-height: 19.6px; font-weight: 480; text-align: center; }
   .spc-after { display: grid; gap: 40px; margin-top: 56px; }
-  .spc-notes { display: grid; gap: 8px; max-width: 960px; margin: 0 auto; color: var(--muted); font-size: 12.5px; line-height: 19px; }
-  .spc-notes li { scroll-margin-top: calc(var(--header) + 16px); }
+  .spc-notes { display: grid; gap: 12px; width: 100%; max-width: 1092px; margin: 0 auto; color: var(--muted); font-size: calc(14px * var(--plan-type-k)); line-height: 19.6px; font-weight: 480; }
+  .spc-notes li { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 8px; scroll-margin-top: calc(var(--header) + 16px); }
+  .spc-notes__n { color: var(--text-2); font-weight: 600; font-variant-numeric: tabular-nums; }
   .spc-notes b { color: var(--text-2); font-weight: 600; }
   /* "Compare all features", under the cards: a quiet link down to the table. */
-  .spc-compare { margin-top: 24px; text-align: center; }
-  .spc-compare a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; color: var(--accent-text); font-size: 15px; line-height: 22px; font-weight: 600; text-decoration: none; }
+  .spc-compare { margin-top: 30px; text-align: center; }
+  .spc-compare a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; color: var(--accent-text); font-size: calc(16px * var(--plan-type-k)); line-height: 24px; font-weight: 600; text-decoration: none; }
   .spc-compare a:hover { text-decoration: underline; text-underline-offset: 3px; }
   /*
    * "Compare Student Plans" (owner brief, 15 Dec 2026): one card-surface table under the plans, in the
@@ -524,7 +528,7 @@
   .spc-cmp__table thead th:last-child { border-top-right-radius: 28px; }
   .spc-cmp__table .spc-cmp__corner { padding-left: 28px; color: var(--muted); font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: .2px; text-align: left; }
   .spc-cmp__plan { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--text); font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.2px; }
-  .spc-cmp__tag { display: inline-flex; align-items: center; min-height: 22px; padding: 1px 9px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 11.5px; line-height: 20px; font-weight: 700; letter-spacing: .2px; }
+  .spc-cmp__tag { display: inline-flex; align-items: center; min-height: 22px; padding: 1px 9px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 11.5px; line-height: 20px; font-weight: 700; letter-spacing: .2px; gap: 3px; }
   .spc-cmp__price { display: block; margin-top: 4px; color: var(--muted); font-size: 12.5px; line-height: 18px; font-weight: 500; }
   .spc-cmp__price b { color: var(--text); font-size: 15px; font-weight: 600; }
   /* A category: its header row opens and closes its rows. */
@@ -612,7 +616,6 @@
     .spc-btn, .spc-card__more svg, .spcw-addon { transition: none; }
     .spcw-panel { animation: none; }
     .spc-card[data-plan="ultra"]::before { animation: none; }
-    .spc-card__tag[data-style="flagship"], .spc-cmp__tag[data-style="flagship"] { animation: none; }
   }
   /* Four cards fit side by side from 1181px; two by two down to 901px. */
   @media (max-width: 1180px) and (min-width: 901px) {

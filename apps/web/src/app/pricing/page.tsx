@@ -1,5 +1,5 @@
 import { PlanComparisonTable } from "@/components/pricing/plan-comparison";
-import { PlanConfigurator } from "@/components/pricing/plan-configurator";
+import { PLAN_HERO_ID, PlanConfigurator, PlanHeroTitle, PlanTitleWords } from "@/components/pricing/plan-configurator";
 import { PricingFaq } from "@/components/pricing/pricing-faq";
 import { planComparison } from "@/data/plan-comparison";
 import { listNames, STUDENT_PLANS, tiersIncluding } from "@/data/pricing";
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 /*
- * The plans page (owner briefs, 14 Dec 2026): the hero, then on a pale band the three-step journey,
+ * The plans page (owner briefs, 14 Dec 2026): the hero (its title names the level, "IGCSE plans"), then on a pale band the three-step journey,
  * 1 Student Plan (board and level from the header, then Go, Plus, Pro and Ultra) → 2 Add-ons (Predicted
  * Paper variants only, owner 15 Dec 2026, beside a live preview of the plan and its price) → 3 Review &
  * checkout, then "Compare Student Plans" (owner brief, 15 Dec 2026), then the questions band (the owner
@@ -36,10 +36,13 @@ export default function PricingPage() {
   });
   return (
     <div className="prc">
-      <section className="prc-hero" aria-labelledby="prc-heading">
+      <section className="prc-hero" aria-labelledby={PLAN_HERO_ID}>
         <div className="wrap">
-          <h1 id="prc-heading" className="prc-hero__title">
-            Get more out of <span className="prc-accent">every subject</span>
+          {/* Names the level the plans below are for (owner, 15 Dec 2026): "Both AS & A Level plans". */}
+          <h1 id={PLAN_HERO_ID} className="prc-hero__title" tabIndex={-1}>
+            <Suspense fallback={<PlanTitleWords />}>
+              <PlanHeroTitle />
+            </Suspense>
           </h1>
           <p className="prc-hero__sub">Choose the Student Plan that is right for your exams: {NAMES}.</p>
         </div>

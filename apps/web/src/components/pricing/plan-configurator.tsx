@@ -34,7 +34,7 @@ import { routes } from "@/lib/routes";
 import { ArrowDown, ArrowLeft, ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { BenefitIcon, jumpToComparison, PlanCard, PlanNotes } from "./plan-cards";
 
 /*
@@ -130,6 +130,61 @@ function Stepper({ current, canLeavePlan, onGo }: { current: StepId; canLeavePla
   );
 }
 
+const subscribeNever = () => () => {};
+/** False while the server renders and the page hydrates, true after: what uses it never takes part in hydration. */
+export function useHydrated() {
+  return useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+}
+
+/** The plans page's `h1`, in the hero; step 1's focus target, since it names the plans below. */
+export const PLAN_HERO_ID = "prc-heading";
+
+/**
+ * The hero title's words: "{level} plans", the level in the accent colour; "Student plans" before a level
+ * is known. "Level" keeps the word before it on its line, so a phone reads "Both AS & / A Level plans".
+ */
+export function PlanTitleWords({ level }: { level?: string }) {
+  const name = level ?? "Student";
+  const split = /^(.*?)(\S+ Level)(.*)$/.exec(name);
+  return (
+    <>
+      <span className="prc-accent">
+        {split ? (
+          <>
+            {split[1]}
+            <span className="prc-nowrap">{split[2]}</span>
+            {split[3]}
+          </>
+        ) : (
+          name
+        )}
+      </span>{" "}
+      plans
+    </>
+  );
+}
+
+/**
+ * The hero title names the level the cards are for ("Both AS & A Level plans"; owner, 15 Dec 2026), in
+ * place of a heading above the cards, so the level is named once. The board is only known in the
+ * browser, so the server's HTML reads "Student plans" and the level follows once the page has hydrated.
+ */
+export function PlanHeroTitle() {
+  const hydrated = useHydrated();
+  const { selectedBoard, boardKnown } = useBoard();
+  if (!hydrated || !boardKnown || !selectedBoard) return <PlanTitleWords />;
+  return <HeroLevel board={selectedBoard.slug} />;
+}
+
+function HeroLevel({ board }: { board: BoardSlug }) {
+  const level = usePlanLevel(board);
+  return <PlanTitleWords level={level?.name} />;
+}
+
 /**
  * The level the plans are shown for. One is always chosen, so the plans always show (owner, 14 Dec
  * 2026): the URL's, else the level the student last browsed on this board, else the board's first.
@@ -173,7 +228,7 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
     const box = top.current;
     const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (box && box.getBoundingClientRect().top < 0) box.scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" });
-    document.getElementById(headingId)?.focus({ preventScroll: true });
+    document.getElementById(step === "plan" ? PLAN_HERO_ID : headingId)?.focus({ preventScroll: true });
   }, [step, headingId]);
 
   const go = (next: StepId, change: Update = {}) => {
@@ -190,13 +245,10 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
       <div className="spcw-panel" key={step}>
         {step === "plan" ? (
           <>
-            {/* No "Choose your Student Plan" block (owner, 15 Dec 2026): the level's title leads, the board and level
-                come from the header, and the terms sit with the payment summary in step 3. */}
+            {/* No "Choose your Student Plan" block and no level heading here (owner, 15 Dec 2026): the hero's title names
+                the level, the board and level come from the header, and the terms sit with the payment summary in step 3. */}
             {level ? (
-              <section aria-labelledby={headingId} className="spcw-plans">
-                <h2 id={headingId} tabIndex={-1} className="spc-panel__title">
-                  {level.name} plans
-                </h2>
+              <div className="spcw-plans">
                 <div className="spc-grid" data-count={STUDENT_PLAN_TIERS.length}>
                   {STUDENT_PLAN_TIERS.map((entry) => (
                     <PlanCard
@@ -219,7 +271,7 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
                   its exam session. Prices are in US dollars. Past papers and MCQ practice stay free, with or without a plan. Products such as solved and
                   predicted papers can also be <Link href={routes.products()}>bought one at a time</Link>.
                 </p>
-              </section>
+              </div>
             ) : (
               <p className="pcfg__wait">No Student Plans are listed for {board.code} yet.</p>
             )}

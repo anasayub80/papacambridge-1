@@ -23,6 +23,7 @@ import {
 } from "@/data/student-plans";
 import { getQualifications } from "@/data/curriculum";
 import { PLAN_ICON_STROKE, VISIBLE_BENEFITS } from "@/components/pricing/plan-cards";
+import { PLAN_HERO_ID, PlanTitleWords } from "@/components/pricing/plan-configurator";
 import { COMPARE_HEADING_ID, COMPARE_ID, COMPARED_NAMES, planComparison, type ComparisonInputs, type PlanComparison } from "@/data/plan-comparison";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
@@ -237,16 +238,23 @@ describe("plans page: step 1, Student Plan", () => {
     // The level is chosen from the header's Plans menu, never here.
     expect(screen.queryByRole("radiogroup", { name: "Level" })).toBeNull();
     expect(screen.queryByRole("radio")).toBeNull();
-    // The board's first level, with no URL written.
-    expect(screen.getByText("O Level plans")).toBeInTheDocument();
+    // The board's first level, with no URL written, named by the hero's title.
+    expect(screen.getByRole("heading", { level: 1, name: "O Level plans" })).toBeInTheDocument();
     expect(planCards()).toHaveLength(4);
     expect(nav.replace).not.toHaveBeenCalled();
-    // No "Choose your Student Plan" block (owner, 15 Dec 2026): the level's title is the section's heading.
+    // No "Choose your Student Plan" block, and the level is named once (owner, 15 Dec 2026): the hero's title, not a heading above the cards.
     expect(screen.queryByText("Choose your Student Plan")).toBeNull();
     expect(screen.queryByText(/^Plans for /)).toBeNull();
     expect(screen.queryByText(/the level from the Plans menu, in the header/)).toBeNull();
-    expect(screen.getByRole("heading", { level: 2, name: "O Level plans" })).toBe(screen.getByRole("region", { name: "O Level plans" }).querySelector("h2"));
-    expect(read("app/pricing/pricing.css")).not.toMatch(/\.spc-(top|pick)\b/);
+    expect(screen.queryByText("Get more out of")).toBeNull();
+    const hero = screen.getByRole("heading", { level: 1 });
+    expect(hero).toHaveAttribute("id", PLAN_HERO_ID);
+    expect(hero.querySelector(".prc-accent")).toHaveTextContent(/^O Level$/);
+    expect(screen.getAllByRole("heading").filter((heading) => /O Level plans/.test(heading.textContent ?? ""))).toEqual([hero]);
+    expect(read("app/pricing/pricing.css")).not.toMatch(/\.spc-(top|pick|panel__title)\b/);
+    // Before the board is known (the server's HTML), the title reads "Student plans".
+    const { container } = render(<h1><PlanTitleWords /></h1>);
+    expect(container).toHaveTextContent(/^Student plans$/);
   });
 
   it("keeps the terms with the payment summary, where a plan is bought (owner, 15 Dec 2026)", () => {
@@ -262,7 +270,7 @@ describe("plans page: step 1, Student Plan", () => {
   it("opens on the level the student last browsed on the board", () => {
     window.localStorage.setItem("pc_recent_qualifications", JSON.stringify({ caie: "igcse" }));
     renderPage();
-    expect(screen.getByText("IGCSE plans")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "IGCSE plans" })).toBeInTheDocument();
     window.localStorage.removeItem("pc_recent_qualifications");
   });
 
@@ -322,26 +330,53 @@ describe("plans page: step 1, Student Plan", () => {
     expect(document.activeElement).toBe(document.getElementById(COMPARE_HEADING_ID));
   });
 
-  it("tags Pro as Popular and Ultra as A* Pass, the larger flagship tag, from the plan data (owner, 15 Dec 2026), and marks a chosen card by its button", () => {
+  it("tags Pro as Popular and Ultra as A* Pass, drawn alike but for Ultra's crown (owner, 15 Dec 2026), and marks a chosen card by its button", () => {
     renderPage("level=igcse&plan=plus");
     const cards = planCards();
-    expect(STUDENT_PLAN_TIERS.filter((tier) => tier.tag).map((tier) => [tier.id, tier.tag, tier.tagStyle])).toEqual([
+    expect(STUDENT_PLAN_TIERS.filter((tier) => tier.tag).map((tier) => [tier.id, tier.tag, tier.tagIcon])).toEqual([
       ["pro", "Popular", undefined],
-      ["ultra", "A* Pass", "flagship"],
+      ["ultra", "A* Pass", "crown"],
     ]);
-    expect(within(cards[2]!).getByText("Popular")).not.toHaveAttribute("data-style");
-    const flagship = within(cards[3]!).getByText("A* Pass");
-    expect(flagship).toHaveAttribute("data-style", "flagship");
-    expect(flagship.querySelector("svg.lucide-crown")).not.toBeNull();
+    const popular = within(cards[2]!).getByText("Popular");
+    const pass = within(cards[3]!).getByText("A* Pass");
+    // One class and no style of its own: the same colour, size, weight, padding and radius as Popular; only the crown differs.
+    for (const tag of [popular, pass]) {
+      expect(tag.className).toBe("spc-card__tag");
+      expect(tag).not.toHaveAttribute("data-style");
+    }
+    expect(popular.querySelector("svg")).toBeNull();
+    expect(pass.querySelector("svg.lucide-crown")).not.toBeNull();
     for (const card of [cards[0]!, cards[1]!]) expect(card.querySelector(".spc-card__tag")).toBeNull();
-    // The comparison table's Ultra column carries the same tag.
-    const ultraHead = screen.getByRole("table", { name: /feature by feature/ }).querySelector('th[data-plan="ultra"]')!;
-    expect(within(ultraHead as HTMLElement).getByText("A* Pass")).toHaveAttribute("data-style", "flagship");
-    // Its gradient, ink and glow are theme tokens in both themes; the route stylesheet holds no colour value.
+    // The comparison table's Ultra column carries the same tag, as its Pro column carries Popular.
+    const table = screen.getByRole("table", { name: /feature by feature/ });
+    const tableTag = within(table.querySelector('th[data-plan="ultra"]') as HTMLElement).getByText("A* Pass");
+    expect(tableTag.className).toBe(within(table.querySelector('th[data-plan="pro"]') as HTMLElement).getByText("Popular").className);
+    expect(tableTag.querySelector("svg.lucide-crown")).not.toBeNull();
+    // The earlier larger gradient tag is gone, with its tokens.
     const tokens = readFileSync(resolve(SRC, "../../../packages/theme/src/tokens.css"), "utf8");
-    for (const token of ["--plan-tag-grad:", "--plan-tag-ink:", "--plan-tag-crown:", "--plan-tag-glow:"]) expect(tokens.split(token).length - 1, token).toBe(2);
+    expect(tokens).not.toMatch(/--plan-tag-/);
+    expect(read("app/pricing/pricing.css")).not.toMatch(/flagship|spc-tag-sheen/);
     expect(within(cards[1]!).getByRole("button", { name: /Chosen/ })).toBeInTheDocument();
     expect(read("app/pricing/pricing.css")).not.toMatch(/\.spc-card\[data-chosen\]\s*\{/);
+  });
+
+  it("sets the marks, notes and line under the cards in Gemini's type, keeping every note (owner, 15 Dec 2026)", () => {
+    renderPage("level=igcse");
+    // Every note stays, numbered in its own column, with its label and words.
+    const notes = screen.getByRole("list", { name: "Notes" });
+    const items = within(notes).getAllByRole("listitem");
+    expect(items).toHaveLength(PLAN_NOTES.length);
+    PLAN_NOTES.forEach((note, index) => {
+      expect(items[index]).toHaveAttribute("id", `plan-note-${note.n}`);
+      expect(items[index]!.querySelector(".spc-notes__n")).toHaveTextContent(`${note.n}.`);
+      expect(items[index]).toHaveTextContent(`${note.label}: ${note.text}`);
+    });
+    // A benefit's mark still links to its note.
+    expect(within(planCards()[1]!).getAllByRole("link", { name: "Note 1" })[0]).toHaveAttribute("href", "#plan-note-1");
+    const css = read("app/pricing/pricing.css");
+    expect(css).toContain(".spc-sup { position: relative; top: -2px; margin-left: 2px; font-size: .8em; line-height: 1.4; font-weight: 600; vertical-align: top; }");
+    expect(css).toMatch(/\.spc-foot \{[^}]*font-size: calc\(14px \* var\(--plan-type-k\)\); line-height: 19\.6px; font-weight: 480; text-align: center;/);
+    expect(css).toMatch(/\.spc-notes \{[^}]*gap: 12px;[^}]*font-size: calc\(14px \* var\(--plan-type-k\)\); line-height: 19\.6px;/);
   });
 
   it("shows only Ultra's own benefits on its card, with no summary of the lower plans (owner, 15 Dec 2026)", () => {
@@ -355,7 +390,7 @@ describe("plans page: step 1, Student Plan", () => {
 
   it("shows the plans for the level in the URL, as the header's Plans menu links them", () => {
     renderPage("level=as-level");
-    expect(screen.getByText("AS Level plans")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "AS Level plans" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "AS Level plans" })).toBeInTheDocument();
     expect(planCards()).toHaveLength(4);
   });

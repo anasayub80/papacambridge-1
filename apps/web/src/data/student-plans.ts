@@ -112,8 +112,8 @@ export interface StudentPlanTier {
   readonly eyebrow: string;
   /** A short tag beside the name (Pro's "Popular" and Ultra's "A* Pass", on the owner's requests, 15 Dec 2026). */
   readonly tag?: string;
-  /** "flagship": the tag drawn larger, in a gradient with a crown (Ultra's, owner 15 Dec 2026: more prominent than Popular). */
-  readonly tagStyle?: "flagship";
+  /** An icon before the tag's words; otherwise every tag looks like Popular (Ultra's crown, owner 15 Dec 2026). */
+  readonly tagIcon?: "crown";
   readonly summary: string;
   readonly price: PricingPrice;
   /** Beside the price ("USD · one-time"). */
@@ -245,7 +245,7 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     name: "Ultra",
     eyebrow: "Highest AI usage",
     tag: "A* Pass",
-    tagStyle: "flagship",
+    tagIcon: "crown",
     summary: "Unlock the highest level of access to every paper, every solution and every AI tool.",
     price: usd(199),
     priceUnit: "USD · one-time",

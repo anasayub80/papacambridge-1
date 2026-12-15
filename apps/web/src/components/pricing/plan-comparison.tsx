@@ -5,9 +5,9 @@ import type { ExamBoardCandidate } from "@/data/boards";
 import { COMPARE_HEADING_ID, COMPARE_ID, type ComparisonCell, type ComparisonRow, type PlanComparison } from "@/data/plan-comparison";
 import { ArrowRight, Check, ChevronDown, Crown } from "lucide-react";
 import Link from "next/link";
-import { Suspense, useId, useState, useSyncExternalStore } from "react";
+import { Suspense, useId, useState } from "react";
 import { BenefitIcon, Note } from "./plan-cards";
-import { usePlanLevel } from "./plan-configurator";
+import { useHydrated, usePlanLevel } from "./plan-configurator";
 
 /*
  * "Compare Student Plans" (owner brief, 15 Dec 2026): under the plan cards, every feature of Go, Plus,
@@ -65,8 +65,8 @@ export function PlanComparisonTable({ comparison }: { comparison: PlanComparison
                   <span className="spc-cmp__plan">
                     {plan.name}
                     {plan.tag ? (
-                      <span className="spc-cmp__tag" data-style={plan.tagStyle}>
-                        {plan.tagStyle === "flagship" ? <Crown width={12} height={12} aria-hidden="true" /> : null}
+                      <span className="spc-cmp__tag">
+                        {plan.tagIcon === "crown" ? <Crown width={11} height={11} aria-hidden="true" /> : null}
                         {plan.tag}
                       </span>
                     ) : null}
@@ -172,16 +172,6 @@ function Cell({ cell }: { cell: ComparisonCell }) {
         </span>
       );
   }
-}
-
-const subscribeNever = () => () => {};
-/** False while the server renders and the page hydrates, true after: the caption never takes part in hydration. */
-function useHydrated() {
-  return useSyncExternalStore(
-    subscribeNever,
-    () => true,
-    () => false,
-  );
 }
 
 /**

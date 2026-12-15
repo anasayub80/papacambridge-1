@@ -96,12 +96,6 @@
   --plan-ultra-ring-2: var(--plans-grad-2);
   --plan-ultra-ring-3: var(--plans-grad-3);
   --plan-ultra-ring-4: var(--plans-grad-4);
-  /* Ultra's "A* Pass" tag (owner, 15 Dec 2026: more prominent than Pro's "Popular"): a deep-blue
-     gradient that repeats, so its slow sheen loops, with white text at 4.6:1 or more on every stop. */
-  --plan-tag-grad: linear-gradient(90deg, #0042d4, #006cfc 50%, #0042d4);
-  --plan-tag-ink: #ffffff;
-  --plan-tag-crown: #8be9ff;
-  --plan-tag-glow: rgba(0, 66, 212, .55);
   /* Benefit icon colours (owner brief, 15 Dec 2026, after Gemini's mixed-colour feature icons), one per
      kind of benefit (`PLAN_ICON_TONE` in apps/web/src/data/student-plans.ts): papers and study tools,
      video, AI, marking and grades, Predicted Papers and access. Icons only, never text or surfaces;
@@ -307,10 +301,6 @@
   --plan-ultra-ring-2: #21a7fc;
   --plan-ultra-ring-3: #2b8cff;
   --plan-ultra-ring-4: #4f7bff;
-  --plan-tag-grad: linear-gradient(90deg, #2b8cff, #38e1ff 50%, #2b8cff);
-  --plan-tag-ink: #041529;
-  --plan-tag-crown: #041529;
-  --plan-tag-glow: rgba(56, 225, 255, .4);
   --plan-ic-paper: var(--accent);
   --plan-ic-media: #22d3ee;
   --plan-ic-ai: #a78bfa;

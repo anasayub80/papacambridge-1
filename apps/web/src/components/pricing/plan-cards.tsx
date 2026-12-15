@@ -176,8 +176,8 @@ export function PlanCard({ tier, quote, chosen, onChoose }: { tier: StudentPlanT
           {tier.name}
         </h3>
         {tier.tag ? (
-          <p className="spc-card__tag" data-style={tier.tagStyle}>
-            {tier.tagStyle === "flagship" ? <Crown width={17} height={17} strokeWidth={PLAN_ICON_STROKE} aria-hidden="true" /> : null}
+          <p className="spc-card__tag">
+            {tier.tagIcon === "crown" ? <Crown width={14} height={14} strokeWidth={PLAN_ICON_STROKE} aria-hidden="true" /> : null}
             {tier.tag}
           </p>
         ) : null}
@@ -227,7 +227,10 @@ export function PlanNotes() {
     <ol className="spc-notes" aria-label="Notes">
       {PLAN_NOTES.map((note) => (
         <li key={note.n} id={`plan-note-${note.n}`}>
-          <sup>{note.n}</sup> <b>{note.label}:</b> {note.text}
+          <span className="spc-notes__n">{note.n}.</span>
+          <p>
+            <b>{note.label}:</b> {note.text}
+          </p>
         </li>
       ))}
     </ol>
