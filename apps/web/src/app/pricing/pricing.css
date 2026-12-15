@@ -13,6 +13,11 @@
   /* Every Lucide icon on the plans page draws with one thicker stroke (owner, 15 Dec 2026: "icons should
      be thick everywhere in this page"); `PLAN_ICON_STROKE` in plan-cards.tsx holds the same width. */
   .prc svg.lucide { stroke-width: 2.25; }
+  /* The plan text matches Gemini's cards letter for letter (owner, 15 Dec 2026: "match Gemini"). Measured on gemini.google:
+     Plus Jakarta Sans's capitals are 0.745em tall against Google Sans's 0.716em, so each size is Gemini's px × .961; its strokes are
+     thinner at one weight, so Gemini's 500 is drawn at 600 and its 400 at 480 (same stroke width per letter); line heights are
+     Gemini's px, since the letters now match. */
+  .prc { --plan-type-k: .961; }
   .prc-accent { color: var(--accent-text); }
   .prc-nowrap { white-space: nowrap; }
 
@@ -438,35 +443,35 @@
   .spc-card__tag[data-style="flagship"] { gap: 6px; min-height: 34px; padding: 5px 15px 5px 12px; font-size: 14.5px; line-height: 24px; font-weight: 800; letter-spacing: .3px; }
   .spc-card__tag[data-style="flagship"] svg, .spc-cmp__tag[data-style="flagship"] svg { flex: none; color: var(--plan-tag-crown); }
   @keyframes spc-tag-sheen { from { background-position: 0% 0; } to { background-position: -200% 0; } }
-  /* Card type after Gemini's cards (owner brief, 15 Dec 2026), sized up for its screenshot and for Plus Jakarta Sans, which draws
-     about 4% larger than Google Sans at one size: titles 34, descriptions 17, prices 40, buttons 19, benefits 17 with 15 details. */
-  .spc-card__title { margin-top: 12px; color: var(--text); font-size: 34px; line-height: 40px; font-weight: 500; letter-spacing: -.5px; }
-  .spc-card__desc { margin-top: 12px; color: var(--muted); font-size: 17px; line-height: 26px; }
+  /* Card type: Gemini's sizes × --plan-type-k (see the top of this file). Gemini: titles 32/500, descriptions 16/400, prices
+     36/500, "per month" 16/400, buttons 18/500, benefits 16/500, "See more benefits" 16/500; on phones titles 28 and buttons 16. */
+  .spc-card__title { margin-top: 12px; color: var(--text); font-size: calc(32px * var(--plan-type-k)); line-height: 38.4px; font-weight: 600; letter-spacing: -.3px; }
+  .spc-card__desc { margin-top: 12px; color: var(--muted); font-size: calc(16px * var(--plan-type-k)); line-height: 23.2px; font-weight: 480; letter-spacing: -.15px; }
   .spc-card__pricebox { margin-top: 28px; }
   .spc-card__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
-  .spc-card__amount { background: var(--plan-price-grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+  .spc-card__amount { background: var(--plan-price-grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: calc(36px * var(--plan-type-k)); line-height: 39.6px; font-weight: 600; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
   .spc-card[data-free] .spc-card__amount { background: none; color: var(--text); }
-  .spc-card__price[data-text] .spc-card__amount { font-size: 30px; line-height: 48px; letter-spacing: -.7px; }
-  .spc-card__unit { color: var(--text-2); font-size: 15px; line-height: 22px; }
-  .spc-card__note { margin-top: 6px; color: var(--muted); font-size: 15px; line-height: 22px; }
+  .spc-card__price[data-text] .spc-card__amount { font-size: calc(27px * var(--plan-type-k)); letter-spacing: -.6px; }
+  .spc-card__unit { color: var(--text-2); font-size: calc(16px * var(--plan-type-k)); line-height: 21.6px; font-weight: 480; letter-spacing: -.4px; }
+  .spc-card__note { margin-top: 6px; color: var(--muted); font-size: calc(15px * var(--plan-type-k)); line-height: 21px; font-weight: 480; letter-spacing: -.15px; }
   .spc-card__cta { margin-top: 24px; }
-  .spc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 0 24px; border: 1px solid transparent; border-radius: 999px; background: var(--plan-cta-grad); color: var(--plan-cta-ink); font-size: 19px; line-height: 26px; font-weight: 500; cursor: pointer; transition: box-shadow .2s var(--ease), background .2s var(--ease), transform .2s var(--ease); }
+  .spc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 0 24px; border: 1px solid transparent; border-radius: 999px; background: var(--plan-cta-grad); color: var(--plan-cta-ink); font-size: calc(18px * var(--plan-type-k)); line-height: 27px; font-weight: 600; letter-spacing: .2px; cursor: pointer; transition: box-shadow .2s var(--ease), background .2s var(--ease), transform .2s var(--ease); }
   .spc-btn:hover { background: var(--plan-cta-grad-hover); box-shadow: var(--shadow-1); }
   .spc-btn:active { transform: scale(.99); }
   .spc-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
   .spc-btn--outline { border-color: var(--text-2); background: var(--card); color: var(--text); }
   .spc-btn--outline:hover { background: var(--gray-50); box-shadow: none; }
-  .spc-card__total, .spc-card__status { margin-top: 10px; color: var(--accent-text); font-size: 15px; line-height: 22px; font-weight: 600; }
+  .spc-card__total, .spc-card__status { margin-top: 10px; color: var(--accent-text); font-size: calc(15px * var(--plan-type-k)); line-height: 21px; font-weight: 600; }
   .spc-card__status:empty { display: none; }
   .spc-card__benefits { display: flex; flex-direction: column; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line-2); }
-  .spc-card__lead { display: flex; align-items: center; gap: 12px; color: var(--text); font-size: 17px; line-height: 24px; font-weight: 500; }
+  .spc-card__lead { display: flex; align-items: center; gap: 12px; color: var(--text); font-size: calc(16px * var(--plan-type-k)); line-height: 22.4px; font-weight: 600; letter-spacing: 0; }
   .spc-card__lead svg { flex: none; color: var(--accent); }
   .spc-card__list { display: grid; gap: 20px; margin: 22px 0 24px; }
   .spc-card__list li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 14px; align-items: start; }
   .spc-card__list li[hidden] { display: none; }
-  .spc-card__list li > svg { margin-top: 2px; }
-  .spc-card__list b { display: block; color: var(--text); font-size: 17px; line-height: 24px; font-weight: 500; }
-  .spc-card__list b + span { display: block; margin-top: 3px; color: var(--muted); font-size: 15px; line-height: 22px; }
+  .spc-card__list li > svg { margin-top: 1px; }
+  .spc-card__list b { display: block; color: var(--text); font-size: calc(16px * var(--plan-type-k)); line-height: 22.4px; font-weight: 600; letter-spacing: 0; }
+  .spc-card__list b + span { display: block; margin-top: 3px; color: var(--muted); font-size: calc(15px * var(--plan-type-k)); line-height: 21px; font-weight: 480; letter-spacing: -.15px; }
   /* Ultra's summary of what it inherits: a small heading, then one line per group, opened into rows. */
   /* Benefit icons, coloured by their kind (owner brief, 15 Dec 2026; `PLAN_ICON_TONE`): the same outline
      set, stroke and size everywhere, no tile, glow or fill; in the cards, Ultra's groups, the comparison
@@ -477,7 +482,7 @@
   .spc-ic--ai { color: var(--plan-ic-ai); }
   .spc-ic--check { color: var(--plan-ic-check); }
   .spc-ic--addon { color: var(--plan-ic-addon); }
-  .spc-card__more { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 48px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line-2); color: var(--accent-text); font-size: 17px; line-height: 24px; font-weight: 500; cursor: pointer; }
+  .spc-card__more { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 48px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line-2); color: var(--accent-text); font-size: calc(16px * var(--plan-type-k)); line-height: 24px; font-weight: 600; letter-spacing: 0; cursor: pointer; }
   .spc-card__more svg { flex: none; transition: transform .25s var(--ease); }
   /* A link down to the comparison table (owner, 15 Dec 2026), not an in-place reveal; the arrow nudges down on hover. */
   .spc-card__more { text-decoration: none; }
@@ -599,12 +604,9 @@
     .spc-band { margin-top: 44px; padding: 36px 0 56px; }
     .spc-grid, .spc-grid[data-count="3"] { grid-template-columns: minmax(0, 1fr); max-width: 560px; margin-inline: auto; }
     .spc-card { padding: 28px 20px 20px; border-radius: 24px; }
-    /* One step down on phones, keeping the same hierarchy. */
-    .spc-card__title { font-size: 30px; line-height: 36px; }
-    .spc-card__desc { font-size: 16px; line-height: 25px; }
-    .spc-card__amount { font-size: 36px; line-height: 44px; }
-    .spc-btn { font-size: 18px; }
-    .spc-card__lead, .spc-card__list b, .spc-card__more { font-size: 16px; }
+    /* As Gemini on phones: only the title (28) and the button label (16) step down. */
+    .spc-card__title { font-size: calc(28px * var(--plan-type-k)); line-height: 33.6px; letter-spacing: -.27px; }
+    .spc-btn { font-size: calc(16px * var(--plan-type-k)); line-height: 24px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .spc-btn, .spc-card__more svg, .spcw-addon { transition: none; }
