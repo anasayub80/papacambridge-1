@@ -2,19 +2,21 @@ import { PlanComparisonTable } from "@/components/pricing/plan-comparison";
 import { PLAN_HERO_ID, PlanConfigurator, PlanHeroTitle, PlanTitleWords } from "@/components/pricing/plan-configurator";
 import { PricingFaq } from "@/components/pricing/pricing-faq";
 import { planComparison } from "@/data/plan-comparison";
-import { listNames, STUDENT_PLANS, tiersIncluding } from "@/data/pricing";
+import { listNames, priceLabel, STUDENT_PLANS } from "@/data/pricing";
 import { STUDENT_PLAN_TIERS } from "@/data/student-plans";
-import { AI_MARKING_FEATURE, aiMarkingOffered } from "@/lib/access/ai-marking-access";
 import { FREE_METERS } from "@/lib/access/free-limits";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import "./pricing.css";
 
 const NAMES = listNames(STUDENT_PLAN_TIERS.map((tier) => tier.name));
+const GO = STUDENT_PLAN_TIERS[0]!;
+const ONE_TIME = listNames(STUDENT_PLAN_TIERS.filter((tier) => tier.billing === "one-time").map((tier) => tier.name));
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: `${STUDENT_PLANS} for your exam board and level: ${NAMES}. Go is free with an account; Plus, Pro and Ultra are one-time payments with no automatic renewal. Choose a plan, then optional add-ons.`,
+  // Go's price only, no billing word: the owner's matrix (15 Dec 2026) gives none for it.
+  description: `${STUDENT_PLANS} for your exam board and level: ${NAMES}. ${GO.name} is ${priceLabel(GO.price)}; ${ONE_TIME} are one-time payments with no automatic renewal. Choose a plan, then optional add-ons.`,
 };
 
 /*
@@ -24,15 +26,13 @@ export const metadata: Metadata = {
  * checkout, then "Compare Student Plans" (owner brief, 15 Dec 2026), then the questions band (the owner
  * removed the free-resources card, 14 Dec 2026). Every figure and benefit comes from
  * `data/student-plans.ts`. The comparison is worked out here, on the server, so it is in the page's HTML
- * and the browser never loads the free-limit or AI-marking rules. UI only: nothing can be bought.
+ * and the browser never loads the free-limit rules. UI only: nothing can be bought.
  */
 export default function PricingPage() {
   const comparison = planComparison({
     freeCategories: Object.values(FREE_METERS)
       .filter((meter) => meter.counts !== null)
       .map((meter) => meter.id),
-    aiMarkingOffered: aiMarkingOffered(),
-    aiMarkingPlans: tiersIncluding(AI_MARKING_FEATURE).map((plan) => plan.id),
   });
   return (
     <div className="prc">

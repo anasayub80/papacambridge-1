@@ -10,11 +10,13 @@ import { PRICING_CURRENCY, type PricingPrice } from "./pricing";
  * and the price calculation; the plans page, its summary and any future cart line read these and
  * never hold an amount or a benefit themselves.
  *
- * Plans, prices and benefits come from the owner's pricing reference (`papacambridge-pricing.html`,
- * pricing redesign brief, 14 Dec 2026): Go free, Plus $99, Pro $149 and Ultra $199, one-time
- * payments with no automatic renewal, for one exam board and one level, until 30 June 2027. Go has no
- * Predicted Papers, Plus offers them as an add-on, and Pro and Ultra include one chosen variant. The
- * variant names and add-on prices, and the AI credit pack prices, are not set.
+ * Plans, prices and benefits come from the owner's updated plan matrix (brief, 15 Dec 2026): Go $49
+ * "with a Go account" (no billing cadence given), Plus $99, Pro $149 and Ultra $199 as one-time
+ * payments with no automatic renewal, for one exam board and one level, until 30 June 2027 (the
+ * approved date; the matrix's "30 June 2022" is not used). Predicted Papers keep their rules: Go has
+ * none, Plus offers them as an add-on, and Pro and Ultra include one chosen variant. The variant
+ * names and add-on prices, and the AI credit pack prices, are not set. No AI usage quota is set: the
+ * matrix says only "higher" (Pro) and "near-unlimited" (Ultra).
  *
  * UI only: nothing here sells, grants or checks access.
  */
@@ -54,47 +56,59 @@ export type PlanIcon =
   | "monitor-play"
   | "bot-message-square"
   | "sparkles"
-  | "files";
+  | "files"
+  | "keyboard"
+  | "highlighter"
+  | "users"
+  | "brain-circuit";
 
 /**
- * The colour family of a benefit's icon (owner brief, 15 Dec 2026, after Gemini's mixed-colour
- * feature icons): papers and study tools blue, video cyan, AI violet, marking and grades teal,
- * Predicted Papers and access amber. Each tone is a theme token (`--plan-ic-*`), set for both themes.
- * The colour follows the icon, so cards, groups, the comparison table and step 2 always agree, and the
- * text beside it always names the benefit (colour never carries the meaning alone).
+ * The colour of a benefit's icon, from the product covers (owner, 15 Dec 2026: "use our these color"):
+ * each tone is a cover's colour, so a benefit that is a product wears its own cover's colour and the
+ * rest take the nearest one. Practice blue: Practice & Mock Papers, practice tools and video. Topical
+ * green: Topical Past Papers, marking and grades. Solved navy: solved papers and the AI tools. Predicted
+ * red: Predicted Papers. Compiled grey: Yearly Past Papers, exam guidance and access. Notes: Revision
+ * Notes, in the Premium Notes cover's navy ink (light) and paper (dark). Each tone is a theme token
+ * (`--plan-ic-*`): the cover colour itself in light, a lighter shade of it in dark. The colour follows
+ * the icon, so cards, groups, the comparison table and step 2 always agree, and the text beside it
+ * always names the benefit (colour never carries the meaning alone).
  */
-export type PlanIconTone = "paper" | "media" | "ai" | "check" | "addon";
+export type PlanIconTone = "practice" | "topical" | "solved" | "predicted" | "compiled" | "notes";
 
 export const PLAN_ICON_TONE: Readonly<Record<PlanIcon, PlanIconTone>> = {
-  "file-text": "paper",
-  "list-tree": "paper",
-  "pen-line": "paper",
-  "clipboard-list": "paper",
-  "book-open": "paper",
-  copy: "paper",
-  eye: "paper",
-  compass: "paper",
-  "circle-play": "media",
-  "monitor-play": "media",
-  zap: "media",
-  "bot-message-square": "ai",
-  "message-square": "ai",
-  "chart-column": "ai",
-  "phone-call": "ai",
-  mic: "ai",
-  "audio-lines": "ai",
-  sparkles: "ai",
-  "trending-up": "ai",
-  "list-checks": "check",
-  "check-check": "check",
-  "file-check": "check",
-  gauge: "check",
-  calculator: "check",
-  files: "addon",
-  "file-clock": "addon",
-  coins: "addon",
-  "calendar-days": "addon",
-  layers: "addon",
+  "clipboard-list": "practice",
+  "list-checks": "practice",
+  copy: "practice",
+  eye: "practice",
+  "circle-play": "practice",
+  "monitor-play": "practice",
+  zap: "practice",
+  "list-tree": "topical",
+  "check-check": "topical",
+  "file-check": "topical",
+  gauge: "topical",
+  calculator: "topical",
+  keyboard: "practice",
+  highlighter: "practice",
+  "pen-line": "solved",
+  "bot-message-square": "solved",
+  "message-square": "solved",
+  "chart-column": "solved",
+  "phone-call": "solved",
+  mic: "solved",
+  "audio-lines": "solved",
+  sparkles: "solved",
+  "brain-circuit": "solved",
+  "trending-up": "solved",
+  files: "predicted",
+  "file-clock": "predicted",
+  "file-text": "compiled",
+  compass: "compiled",
+  "calendar-days": "compiled",
+  coins: "compiled",
+  layers: "compiled",
+  users: "compiled",
+  "book-open": "notes",
 };
 
 export interface PlanFeature {
@@ -109,7 +123,6 @@ export interface StudentPlanTier {
   readonly id: StudentPlanId;
   /** The plan's name, on its card and everywhere else ("Plus"; the owner asked for the name only, 14 Dec 2026). */
   readonly name: string;
-  readonly eyebrow: string;
   /** A short tag beside the name (Pro's "Popular" and Ultra's "A* Pass", on the owner's requests, 15 Dec 2026). */
   readonly tag?: string;
   /** An icon before the tag's words; otherwise every tag looks like Popular (Ultra's crown, owner 15 Dec 2026). */
@@ -118,77 +131,70 @@ export interface StudentPlanTier {
   readonly price: PricingPrice;
   /** Beside the price ("USD · one-time"). */
   readonly priceUnit: string;
-  /** AI usage measured against Go's (Go = 1). */
-  readonly aiMultiple: 1 | 2 | 5 | 10;
-  /** Under the price ("Get 2x higher AI usage than Go"); footnote 1. */
-  readonly aiLine: string;
+  /**
+   * How the plan is paid: "one-time" (no automatic renewal), or null where the owner hasn't said
+   * (Go, $49 "with a Go account": no one-time or recurring label is shown for it).
+   */
+  readonly billing: "one-time" | null;
+  /** Drawn neutral (dark price, outlined button) as the entry plan, whatever it costs (Go). */
+  readonly neutral?: boolean;
   readonly predicted: PredictedOffer;
   readonly cta: string;
-  /** Above the benefits ("What’s included:", "Everything in Go and:"). */
+  /** Above the benefits ("Includes", "Everything in Plus and more"). */
   readonly listHeading: string;
-  /** What the plan adds to the plan below it (Go: everything it includes). */
+  /** The benefits the plan's card lists, all of them, in the owner's order (some repeat a lower plan's). */
   readonly features: readonly PlanFeature[];
-  /** Every benefit the plan includes, its own and those of the plans below it. */
+  /** Every benefit the plan includes, its own and those of the plans below it, each once. */
   readonly includes: readonly string[];
 }
 
-const ACCESS_UNTIL: PlanFeature = {
-  name: "Until 30 June 2027",
-  detail: "For one exam board and level, with no automatic renewal",
-  icon: "calendar-days",
-  note: 3,
-};
+/* Benefits that appear on more than one card, written once (owner's matrix, 15 Dec 2026). */
+// "Revision Notes" is the plans' name for Premium Notes & Books, the one notes product (owner, 14 Dec 2026).
+const REVISION_NOTES: PlanFeature = { name: "Revision Notes", detail: "Revise topic by topic with notes that follow your syllabus", icon: "book-open" };
+const MARK_MY_ANSWERS: PlanFeature = { name: "Mark My Answers", detail: "Full papers and individual answers marked automatically, with feedback", icon: "check-check" };
+const STUDY_ASSISTANT: PlanFeature = { name: "Study Assistant", detail: "Ask questions about your syllabus and get written answers", icon: "bot-message-square" };
+const GUARDIAN_DASHBOARD: PlanFeature = { name: "Parent / Guardian Dashboard", detail: "Buy and manage your child’s plan and track their study progress", icon: "users" };
 
 const GO_FEATURES: readonly PlanFeature[] = [
-  { name: "MCQ Solver", detail: "Solve multiple-choice papers and see why each answer is right", icon: "list-checks" },
-  { name: "Mark My Answer", detail: "Compare your answer with the mark scheme, point by point", icon: "check-check" },
-  { name: "Flash Cards", detail: "Quick-fire cards for key terms and definitions in every topic", icon: "copy" },
-  { name: "Flash Reveal", detail: "Show the answer on any card when you are ready to check", icon: "eye" },
-  { name: "Exam Guide", detail: "How each paper is set out and what examiners look for", icon: "compass" },
-  { name: "Grade Thresholds", detail: "The marks needed for each grade in past sessions", icon: "gauge" },
-  { name: "Grading Calculator", detail: "Turn your practice score into the grade it would earn", icon: "calculator" },
+  REVISION_NOTES,
   { name: "Yearly Past Papers", detail: "Question papers and mark schemes by year, session and paper", icon: "file-text" },
-  { name: "Standard AI usage", detail: "The base AI limit across your practice tools", icon: "sparkles", note: 1 },
-  { name: "Free with a PapaCambridge account", detail: "No payment needed", icon: "calendar-days" },
+  { name: "Write Papers Online", detail: "Write your answers directly in your browser", icon: "keyboard" },
+  { name: "Full Featured Annotation", detail: "Annotate papers as you work through them", icon: "highlighter" },
+  { name: "MCQ Solver", detail: "Solve multiple-choice papers and see why each answer is right", icon: "list-checks" },
+  MARK_MY_ANSWERS,
+  STUDY_ASSISTANT,
+  { name: "Evaluate", detail: "Track your progress, gaps and what to revise next", icon: "chart-column" },
+  GUARDIAN_DASHBOARD,
 ];
 
 const PLUS_FEATURES: readonly PlanFeature[] = [
-  // "Revision Notes" is the plans' name for Premium Notes, the one notes product (owner, 14 Dec 2026).
-  { name: "Revision Notes", detail: "Concise topic-by-topic notes that follow your syllabus", icon: "book-open" },
-  { name: "Crash Courses", detail: "Short video courses that recap the syllabus before the exam", icon: "monitor-play" },
-  { name: "Topical Past Papers", detail: "Past questions from every session, grouped by syllabus topic", icon: "list-tree" },
-  { name: "Topical Solved Papers", detail: "Worked solutions to every topical question", icon: "pen-line" },
-  { name: "Topical Video Solutions", detail: "Watch topical questions solved step by step", icon: "circle-play" },
-  { name: "Predicted Papers as an add-on", detail: "Exam-style papers for the upcoming session, bought per variant", icon: "files", note: 2 },
-  { name: "2x AI usage", detail: "Double Go’s AI limits across your practice tools", icon: "sparkles", note: 1 },
-  ACCESS_UNTIL,
+  { name: "Full Syllabus Video Course", detail: "Watch video lessons that cover the full syllabus", icon: "monitor-play" },
+  { name: "Topical Past Papers", detail: "Practice past questions grouped by syllabus topic", icon: "list-tree" },
+  REVISION_NOTES,
+  MARK_MY_ANSWERS,
+  STUDY_ASSISTANT,
+  GUARDIAN_DASHBOARD,
 ];
 
 const PRO_FEATURES: readonly PlanFeature[] = [
+  { name: "Topical Solved Past Papers", detail: "3 years of written solutions, grouped by syllabus topic", icon: "pen-line" },
+  { name: "Topical Video Solutions", detail: "3 years of video walkthroughs, grouped by syllabus topic", icon: "circle-play" },
   { name: "Practice & Mock Papers", detail: "Full-length mock papers with structured answer guides", icon: "clipboard-list" },
-  { name: "Answer Paper Checking", detail: "Get a full written answer paper checked against the mark scheme", icon: "file-check" },
-  { name: "1 Predicted Paper variant included", detail: "Choose your variant; buy more separately", icon: "file-clock", note: 2 },
-  { name: "Study Assistant", detail: "Ask anything about your syllabus and get a written answer", icon: "bot-message-square" },
-  { name: "Evaluate", detail: "See your strengths and gaps by topic, and what to revise next", icon: "chart-column" },
   { name: "AI Instructor 24/7 Calling", detail: "Call an AI instructor at any hour for a guided lesson", icon: "phone-call", note: 4 },
-  { name: "AI Voice Calling", detail: "Ask quick questions by voice, hands-free", icon: "mic" },
-  { name: "AI Speak", detail: "Talk a topic through out loud and hear it explained back", icon: "audio-lines" },
-  { name: "5x AI usage", detail: "Five times Go’s AI limits across every AI tool", icon: "sparkles", note: 1 },
-  ACCESS_UNTIL,
+  { name: "Higher AI Usage Limits", detail: "Use AI marking and study tools more often than on Plus", icon: "trending-up", note: 1 },
+  GUARDIAN_DASHBOARD,
 ];
 
 const ULTRA_FEATURES: readonly PlanFeature[] = [
-  { name: "Yearly Solved Past Papers", detail: "Every year’s papers solved step by step to the mark scheme", icon: "pen-line" },
-  { name: "Yearly Video Solutions", detail: "Complete past papers worked through on video", icon: "circle-play" },
-  { name: "10x AI usage", detail: "Ten times Go’s AI limits, double Pro’s", icon: "sparkles", note: 1 },
-  ACCESS_UNTIL,
+  { name: "Yearly Solved Past Papers", detail: "3 years of full past papers with written solutions", icon: "pen-line" },
+  { name: "Yearly Video Solutions", detail: "3 years of video walkthroughs for full past papers", icon: "circle-play" },
+  { name: "Ultra AI Reasoning", detail: "Top-tier AI models work through complex questions step by step", icon: "brain-circuit", note: 4 },
+  { name: "Near-Unlimited AI Usage", detail: "Use AI study and marking tools freely, even during intensive revision", icon: "sparkles", note: 1 },
+  GUARDIAN_DASHBOARD,
 ];
 
-/** Benefit names that only describe the plan's terms, not something it includes. */
-const TERMS = new Set([ACCESS_UNTIL.name, "Free with a PapaCambridge account"]);
-/** What a plan includes, by name: no terms, no AI usage (`aiMultiple`) and no Predicted Papers (`predicted`). */
-const own = (features: readonly PlanFeature[]) =>
-  features.map((feature) => feature.name).filter((name) => !TERMS.has(name) && !/AI usage$/.test(name) && !/Predicted Paper/.test(name));
+/** A plan's benefits by name, with those of the plans below it, each once (lowest plan's order first). */
+const upTo = (...lists: readonly (readonly PlanFeature[])[]) => [...new Set(lists.flat().map((feature) => feature.name))];
 
 const usd = (amount: number): PricingPrice => ({ amount, currency: PRICING_CURRENCY });
 
@@ -197,65 +203,61 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
   {
     id: "go",
     name: "Go",
-    eyebrow: "Free forever",
-    summary: "Get everyday practice tools for every subject, free with a PapaCambridge account.",
-    price: usd(0),
-    priceUnit: "USD with a free account",
-    aiMultiple: 1,
-    aiLine: "Standard AI usage",
+    summary: "Access yearly past papers, write answers online and annotate papers with a Go account.",
+    price: usd(49),
+    priceUnit: "USD with a Go account",
+    billing: null,
+    neutral: true,
     predicted: "none",
     cta: "Get started",
-    listHeading: "What’s included:",
+    listHeading: "Includes",
     features: GO_FEATURES,
-    includes: own(GO_FEATURES),
+    includes: upTo(GO_FEATURES),
   },
   {
     id: "plus",
     name: "Plus",
-    eyebrow: "Limited AI usage",
-    summary: "Get more access to notes, crash courses and topical practice to revise topic by topic.",
+    // The matrix says "topical solved papers" here, but lists Topical Solved Past Papers under Pro; the
+    // benefit stays in Pro and this line names Plus's own Topical Past Papers until the owner says.
+    summary: "Revise with topical past papers, a full syllabus video course and revision notes.",
     price: usd(99),
     priceUnit: "USD · one-time",
-    aiMultiple: 2,
-    aiLine: "Get 2x higher AI usage than Go",
+    billing: "one-time",
     predicted: "add-on",
     cta: "Get started",
-    listHeading: "Everything in Go and:",
+    // The matrix reads "Everything in Free and more"; there is no Free plan, so Go, the plan below.
+    listHeading: "Everything in Go and more",
     features: PLUS_FEATURES,
-    includes: [...own(GO_FEATURES), ...own(PLUS_FEATURES)],
+    includes: upTo(GO_FEATURES, PLUS_FEATURES),
   },
   {
     id: "pro",
     name: "Pro",
-    eyebrow: "High AI usage",
     tag: "Popular",
-    summary: "Get higher access to AI marking, mock papers and your own 24/7 AI instructor.",
+    summary: "Prepare with full-length mock papers and a 24/7 AI instructor on call.",
     price: usd(149),
     priceUnit: "USD · one-time",
-    aiMultiple: 5,
-    aiLine: "Get 5x higher AI usage than Go",
+    billing: "one-time",
     predicted: "includes-one",
     cta: "Get started",
-    listHeading: "Everything in Plus and:",
+    listHeading: "Everything in Plus and more",
     features: PRO_FEATURES,
-    includes: [...own(GO_FEATURES), ...own(PLUS_FEATURES), ...own(PRO_FEATURES)],
+    includes: upTo(GO_FEATURES, PLUS_FEATURES, PRO_FEATURES),
   },
   {
     id: "ultra",
     name: "Ultra",
-    eyebrow: "Highest AI usage",
     tag: "A* Pass",
     tagIcon: "crown",
-    summary: "Unlock the highest level of access to every paper, every solution and every AI tool.",
+    summary: "Explore yearly past papers and solutions, with 10 years or more of coverage where available.",
     price: usd(199),
     priceUnit: "USD · one-time",
-    aiMultiple: 10,
-    aiLine: "Get 10x higher AI usage than Go",
+    billing: "one-time",
     predicted: "includes-one",
     cta: "Get started",
-    listHeading: "Everything in Pro and:",
+    listHeading: "Everything in Pro and more",
     features: ULTRA_FEATURES,
-    includes: [...own(GO_FEATURES), ...own(PLUS_FEATURES), ...own(PRO_FEATURES), ...own(ULTRA_FEATURES)],
+    includes: upTo(GO_FEATURES, PLUS_FEATURES, PRO_FEATURES, ULTRA_FEATURES),
   },
 ];
 
@@ -269,12 +271,12 @@ export function studentPlan(id: StudentPlanId): StudentPlanTier {
   return STUDENT_PLAN_TIERS.find((tier) => tier.id === id)!;
 }
 
-/** Whether a plan is paid for (Go is free with an account and is never bought). */
+/** Whether a plan costs anything (every plan since the owner's matrix of 15 Dec 2026, Go $49 too). */
 export function isPaidPlan(tier: StudentPlanTier): boolean {
   return (tier.price.amount ?? 0) > 0;
 }
 
-/** When the paid plans' access ends (owner's pricing reference, 14 Dec 2026). */
+/** When the one-time plans' access ends (owner's pricing reference, 14 Dec 2026; kept on 15 Dec 2026). */
 export const PLAN_ACCESS_UNTIL = "30 June 2027";
 
 /* ---------- Add-ons (step 2 of the plans journey, never one of the four plans) ---------- */
@@ -318,7 +320,14 @@ export const AI_ADDONS: readonly AiAddon[] = [
     priceNote: "Add it to Go or Plus",
     cta: "Add to my plan",
     listHeading: "Unlocks:",
-    features: PRO_FEATURES.filter((feature) => ["Study Assistant", "Evaluate", "AI Instructor 24/7 Calling", "AI Voice Calling", "AI Speak"].includes(feature.name)),
+    // As the pass was described (14 Dec 2026); not shown anywhere while no plan offers it.
+    features: [
+      { name: "Study Assistant", detail: "Ask anything about your syllabus and get a written answer", icon: "bot-message-square" },
+      { name: "Evaluate", detail: "See your strengths and gaps by topic, and what to revise next", icon: "chart-column" },
+      { name: "AI Instructor 24/7 Calling", detail: "Call an AI instructor at any hour for a guided lesson", icon: "phone-call", note: 4 },
+      { name: "AI Voice Calling", detail: "Ask quick questions by voice, hands-free", icon: "mic" },
+      { name: "AI Speak", detail: "Talk a topic through out loud and hear it explained back", icon: "audio-lines" },
+    ],
   },
   {
     id: "ai-credits",
@@ -405,8 +414,9 @@ export const PLAN_NOTES: readonly PlanNote[] = [
   {
     n: 1,
     label: "AI usage limits",
-    // No AI Pro pass or AI credits here: neither is sold on the plans page (owner, 15 Dec 2026).
-    text: "Usage multiples (2x, 5x, 10x) are measured against the Go plan’s AI usage limit.",
+    // No AI Pro pass or AI credits here: neither is sold on the plans page (owner, 15 Dec 2026). No
+    // multiples or quotas either: the owner's matrix of 15 Dec 2026 states none.
+    text: "Every plan has a limit on how much you can use PapaCambridge AI. Pro’s limit is higher than Plus’s, and Ultra’s is the highest: near-unlimited, not unlimited.",
   },
   {
     n: 2,
@@ -421,7 +431,7 @@ export const PLAN_NOTES: readonly PlanNote[] = [
   {
     n: 4,
     label: "PapaCambridge AI",
-    text: "AI Instructor 24/7 Calling, AI Voice Calling and AI Speak give AI-generated help. Check answers against your syllabus and mark schemes.",
+    text: "Study Assistant, Mark My Answers, AI Instructor 24/7 Calling and Ultra AI Reasoning give AI-generated help and estimated marks. Check answers against your syllabus and mark schemes.",
   },
 ];
 
@@ -652,12 +662,13 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
   {
     id: "included",
     q: "What is included in PapaCambridge Student Plans?",
-    a: "Every plan includes the free practice tools: MCQ Solver, Mark My Answer, Flash Cards with Flash Reveal, the Exam Guide, Grade Thresholds and the Grading Calculator. Plus adds Revision Notes, Crash Courses and topical papers, solutions and videos. Pro adds Practice & Mock Papers, Answer Paper Checking, one Predicted Paper variant and the full set of PapaCambridge AI tools. Ultra adds Yearly Solved Past Papers, Yearly Video Solutions and the highest AI usage.",
+    a: "Every plan includes Revision Notes, Yearly Past Papers, Write Papers Online, Full Featured Annotation, the MCQ Solver, Mark My Answers, the Study Assistant, Evaluate and the Parent / Guardian Dashboard. Plus adds the Full Syllabus Video Course and Topical Past Papers. Pro adds Topical Solved Past Papers, Topical Video Solutions, Practice & Mock Papers, AI Instructor 24/7 Calling, higher AI usage limits and one Predicted Paper variant. Ultra adds Yearly Solved Past Papers, Yearly Video Solutions, Ultra AI Reasoning and near-unlimited AI usage.",
   },
   {
     id: "subscription",
     q: "Is this a subscription?",
-    a: "No. Each paid Student Plan is a single one-time payment for one exam session. It does not renew automatically, so you are never charged again unless you choose a new plan.",
+    // Go's payment terms are not given in the owner's matrix (15 Dec 2026), so it is named apart.
+    a: "No. Plus, Pro and Ultra are each a single one-time payment for one exam session. They do not renew automatically, so you are never charged again unless you choose a new plan. Go’s payment terms are not set yet.",
   },
   {
     id: "level",
@@ -671,9 +682,10 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
   },
   {
     id: "ai-usage",
-    q: "What do 2x, 5x and 10x AI usage mean?",
-    // The AI credits sentence and the "What is the AI Pro pass?" question were removed (owner, 15 Dec 2026).
-    a: "Every plan has a limit on how much you can use PapaCambridge AI. Plus gives you twice the usage of Go, Pro five times, and Ultra ten times.",
+    q: "What do higher and near-unlimited AI usage mean?",
+    // The AI credits sentence and the "What is the AI Pro pass?" question were removed (owner, 15 Dec 2026);
+    // the 2x, 5x and 10x multiples went with the matrix of 15 Dec 2026, which sets no quotas.
+    a: "Every plan has a limit on how much you can use PapaCambridge AI. Pro lets you use AI marking and study tools more often than Plus, and Ultra’s near-unlimited usage is the highest, though not unlimited. The exact limits are not set yet.",
   },
   {
     id: "separately",

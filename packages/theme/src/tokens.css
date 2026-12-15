@@ -88,23 +88,22 @@
   --plan-cta-grad-hover: linear-gradient(90deg, #00449f, #005bc5);
   --plan-cta-ink: #ffffff;
   /* Plan cards (owner brief, 15 Dec 2026: every card on the normal theme surface with a neutral border;
-     Ultra stands out by a thin animated blue-to-cyan gradient border alone). The label tint for the paid
-     plans, and the four stops Ultra's border turns through (the brand's Plans icon blues and cyan). */
-  --plan-chip-bg: #eaf4ff;
-  --plan-chip-ink: #004ca8;
+     Ultra stands out by a thin animated blue-to-cyan gradient border alone). The four stops Ultra's
+     border turns through (the brand's Plans icon blues and cyan). */
   --plan-ultra-ring-1: var(--plans-grad-1);
   --plan-ultra-ring-2: var(--plans-grad-2);
   --plan-ultra-ring-3: var(--plans-grad-3);
   --plan-ultra-ring-4: var(--plans-grad-4);
-  /* Benefit icon colours (owner brief, 15 Dec 2026, after Gemini's mixed-colour feature icons), one per
-     kind of benefit (`PLAN_ICON_TONE` in apps/web/src/data/student-plans.ts): papers and study tools,
-     video, AI, marking and grades, Predicted Papers and access. Icons only, never text or surfaces;
-     each is at least 3:1 on the card in its theme. */
-  --plan-ic-paper: var(--accent);
-  --plan-ic-media: #0891b2;
-  --plan-ic-ai: #7c3aed;
-  --plan-ic-check: #0d9488;
-  --plan-ic-addon: #d97706;
+  /* Benefit icon colours: the product covers' colours (owner, 15 Dec 2026), one per tone
+     (`PLAN_ICON_TONE` in apps/web/src/data/student-plans.ts). Light uses each cover colour itself;
+     notes use the Premium Notes cover's navy ink. Icons only, never text or surfaces; each is at
+     least 6:1 on the card in its theme. */
+  --plan-ic-practice: var(--cover-practice);
+  --plan-ic-topical: var(--cover-topical);
+  --plan-ic-solved: var(--cover-solved);
+  --plan-ic-predicted: var(--cover-predicted);
+  --plan-ic-compiled: var(--cover-compiled);
+  --plan-ic-notes: var(--cover-ink-notes);
 
   /* Secondary navy */
   --secondary: #14114d;
@@ -295,17 +294,17 @@
   --plan-cta-grad: linear-gradient(90deg, #2b95ff, #5cb8ff);
   --plan-cta-grad-hover: linear-gradient(90deg, #5cb8ff, #80c8ff);
   --plan-cta-ink: #041529;
-  --plan-chip-bg: #10243a;
-  --plan-chip-ink: #9fd0ff;
   --plan-ultra-ring-1: #38e1ff;
   --plan-ultra-ring-2: #21a7fc;
   --plan-ultra-ring-3: #2b8cff;
   --plan-ultra-ring-4: #4f7bff;
-  --plan-ic-paper: var(--accent);
-  --plan-ic-media: #22d3ee;
-  --plan-ic-ai: #a78bfa;
-  --plan-ic-check: #2dd4bf;
-  --plan-ic-addon: #fbbf24;
+  /* The same cover colours, lighter on the dark card (same hue); notes take the notes cover's paper. */
+  --plan-ic-practice: #7bb2f4;
+  --plan-ic-topical: #69d39a;
+  --plan-ic-solved: #aaa6f2;
+  --plan-ic-predicted: #f47175;
+  --plan-ic-compiled: #c0c5c8;
+  --plan-ic-notes: #e3d3b5;
 
   --secondary: #252275;
   --secondary-ink: #ffffff;

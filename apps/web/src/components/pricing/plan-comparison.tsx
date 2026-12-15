@@ -145,8 +145,6 @@ function Cell({ cell }: { cell: ComparisonCell }) {
           {cell.more ? <small>{cell.more}</small> : null}
         </span>
       );
-    case "amount":
-      return <span className="spc-cmp__amount">{cell.label}</span>;
     case "add-on":
       return (
         <span className="spc-cmp__addon">
@@ -162,8 +160,6 @@ function Cell({ cell }: { cell: ComparisonCell }) {
       );
     case "free":
       return <span className="spc-cmp__muted">Limited free</span>;
-    case "product":
-      return <span className="spc-cmp__muted">With a bought product</span>;
     case "none":
       return (
         <span className="spc-cmp__none">

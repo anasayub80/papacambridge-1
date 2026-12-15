@@ -511,10 +511,10 @@ function VariantPicker({
 
 const PREVIEW_INCLUDED = 5;
 
-/** What the plan includes: benefits, Predicted Papers and AI usage, without terms. */
+/** What the plan includes: its benefits, and the Predicted Paper variant Pro and Ultra include. */
 function includedRows(tier: StudentPlanTier): readonly string[] {
   const predicted = tier.predicted === "includes-one" ? ["1 Predicted Paper variant"] : [];
-  return [...tier.includes, ...predicted, tier.aiMultiple === 1 ? "Standard AI usage" : `${tier.aiMultiple}x AI usage`];
+  return [...tier.includes, ...predicted];
 }
 
 /** What the chosen add-ons unlock beyond the plan (never a benefit the plan already has). */
@@ -621,7 +621,7 @@ function PlanPreview({ board, level, quote }: { board: ExamBoardCandidate; level
           {board.code} · {level.name}
         </p>
         <p className="spcw-sum__base">
-          <span className="spcw-sum__amount" data-free={isPaidPlan(tier) ? undefined : ""}>
+          <span className="spcw-sum__amount" data-neutral={tier.neutral ? "" : undefined}>
             {priceLabel(tier.price)}
           </span>{" "}
           {tier.priceUnit}
@@ -703,7 +703,13 @@ function Review({
               </div>
               <div>
                 <dt>Access</dt>
-                <dd>{isPaidPlan(tier) ? `Until ${PLAN_ACCESS_UNTIL}, no automatic renewal` : "Free with a PapaCambridge account"}</dd>
+                <dd>
+                  {tier.billing === "one-time"
+                    ? `Until ${PLAN_ACCESS_UNTIL}, no automatic renewal`
+                    : isPaidPlan(tier)
+                      ? "Not set yet"
+                      : "Free with a PapaCambridge account"}
+                </dd>
               </div>
             </dl>
           </section>
@@ -725,7 +731,8 @@ function Review({
           <div className="spcw-sum">
             <p className="spcw-sum__eyebrow">Payment summary</p>
             <Totals quote={quote} />
-            <p className="pcfg__pay">{PRICING_PAYMENT}.</p>
+            {/* Go's payment terms aren't in the owner's matrix (15 Dec 2026): no one-time or recurring word for it. */}
+            <p className="pcfg__pay">{tier.billing === "one-time" ? `${PRICING_PAYMENT}.` : `${tier.name}’s payment terms are not set yet.`}</p>
             {paid ? (
               <>
                 <button type="button" className="spc-btn" disabled>

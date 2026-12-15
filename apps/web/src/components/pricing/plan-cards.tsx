@@ -3,13 +3,14 @@
 import { COMPARE_HEADING_ID, COMPARE_ID } from "@/data/plan-comparison";
 import { priceLabel } from "@/data/pricing";
 import type { PlanFeature, PlanIcon, PlanQuote, StudentPlanTier } from "@/data/student-plans";
-import { isPaidPlan, PLAN_ICON_TONE, PLAN_NOTES } from "@/data/student-plans";
+import { PLAN_ICON_TONE, PLAN_NOTES } from "@/data/student-plans";
 import {
   ArrowDown,
   AudioLines,
   BadgeCheck,
   BookOpen,
   BotMessageSquare,
+  BrainCircuit,
   Calculator,
   CalendarDays,
   ChartColumn,
@@ -27,6 +28,8 @@ import {
   FileText,
   Files,
   Gauge,
+  Highlighter,
+  Keyboard,
   Layers,
   ListChecks,
   ListTree,
@@ -37,6 +40,7 @@ import {
   PhoneCall,
   Sparkles,
   TrendingUp,
+  Users,
   Zap,
   type LucideIcon,
 } from "lucide-react";
@@ -81,6 +85,10 @@ const ICONS: Record<PlanIcon, LucideIcon> = {
   "bot-message-square": BotMessageSquare,
   sparkles: Sparkles,
   files: Files,
+  keyboard: Keyboard,
+  highlighter: Highlighter,
+  users: Users,
+  "brain-circuit": BrainCircuit,
 };
 
 /**
@@ -97,9 +105,6 @@ export function BenefitIcon({ icon, size = 18 }: { icon: PlanIcon; size?: number
   const Icon = ICONS[icon];
   return <Icon width={size} height={size} strokeWidth={PLAN_ICON_STROKE} className={`spc-ic spc-ic--${PLAN_ICON_TONE[icon]}`} aria-hidden="true" />;
 }
-
-/** Benefits a card lists; "See more benefits" goes to the comparison table for the rest. */
-export const VISIBLE_BENEFITS = 6;
 
 /**
  * A smooth scroll to "Compare Student Plans" under the plans ("Compare all features" and each card's
@@ -142,8 +147,8 @@ function Row({ feature }: { feature: PlanFeature }) {
 }
 
 /**
- * A card's first benefits, then "See more benefits", a link down to the comparison table that lists
- * every benefit of every plan (owner, 15 Dec 2026), on every card.
+ * Every benefit the plan lists (owner, 15 Dec 2026: none hidden behind the table), then "See more
+ * benefits", a link down to the comparison table that compares every benefit of every plan.
  */
 function Benefits({ tier }: { tier: StudentPlanTier }) {
   return (
@@ -153,7 +158,7 @@ function Benefits({ tier }: { tier: StudentPlanTier }) {
         {tier.listHeading}
       </p>
       <ul className="spc-card__list">
-        {tier.features.slice(0, VISIBLE_BENEFITS).map((feature) => (
+        {tier.features.map((feature) => (
           <Row key={feature.name} feature={feature} />
         ))}
       </ul>
@@ -167,10 +172,8 @@ function Benefits({ tier }: { tier: StudentPlanTier }) {
 
 export function PlanCard({ tier, quote, chosen, onChoose }: { tier: StudentPlanTier; quote: PlanQuote; chosen: boolean; onChoose: () => void }) {
   const nameId = useId();
-  const paid = isPaidPlan(tier);
   return (
-    <article className="spc-card" data-plan={tier.id} data-free={paid ? undefined : ""} data-chosen={chosen ? "" : undefined} aria-labelledby={nameId}>
-      <p className="spc-card__eyebrow">{tier.eyebrow}</p>
+    <article className="spc-card" data-plan={tier.id} data-neutral={tier.neutral ? "" : undefined} data-chosen={chosen ? "" : undefined} aria-labelledby={nameId}>
       <div className="spc-card__head">
         <h3 id={nameId} className="spc-card__title">
           {tier.name}
@@ -188,15 +191,11 @@ export function PlanCard({ tier, quote, chosen, onChoose }: { tier: StudentPlanT
           <span className="spc-card__amount">{priceLabel(tier.price)}</span>
           <span className="spc-card__unit">{tier.priceUnit}</span>
         </p>
-        <p className="spc-card__note">
-          {tier.aiLine}
-          <Note n={1} />
-        </p>
       </div>
       <div className="spc-card__cta">
         <button
           type="button"
-          className={`spc-btn${paid ? "" : " spc-btn--outline"}`}
+          className={`spc-btn${tier.neutral ? " spc-btn--outline" : ""}`}
           aria-pressed={chosen}
           aria-label={`${chosen ? "Chosen" : tier.cta}: ${tier.name}`}
           onClick={onChoose}

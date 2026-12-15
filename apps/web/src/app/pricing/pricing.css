@@ -365,7 +365,7 @@
   .spcw-sum__for { color: var(--muted); font-size: 14px; line-height: 20px; }
   .spcw-sum__base { margin-top: 8px; color: var(--text-2); font-size: 14px; line-height: 22px; }
   .spcw-sum__amount { background: var(--plan-price-grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 32px; line-height: 40px; font-weight: 500; letter-spacing: -.8px; font-variant-numeric: tabular-nums; }
-  .spcw-sum__amount[data-free] { background: none; color: var(--text); }
+  .spcw-sum__amount[data-neutral] { background: none; color: var(--text); }
   .spcw-group { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line-2); }
   .spcw-group__h { color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
   .spcw-ticks { display: grid; gap: 8px; }
@@ -417,7 +417,7 @@
   .spc-terms a, .spc-foot a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
   .spc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 16px; }
   .spc-grid[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1120px; margin-inline: auto; }
-  .spc-card { display: grid; grid-template-rows: subgrid; grid-row: span 6; row-gap: 0; min-width: 0; padding: 32px 24px 24px; border: 1px solid var(--line-2); border-radius: 28px; background: var(--card); box-shadow: var(--shadow-ui); }
+  .spc-card { display: grid; grid-template-rows: subgrid; grid-row: span 5; row-gap: 0; min-width: 0; padding: 32px 24px 24px; border: 1px solid var(--line-2); border-radius: 28px; background: var(--card); box-shadow: var(--shadow-ui); }
   /* A chosen card is marked by its "Chosen" button only, no ring (owner, 15 Dec 2026). */
   /* Ultra (owner brief, 15 Dec 2026): the same surface, layout and type as the other cards, singled out
      only by its border: a 2.5px deep-blue ring with a bright cyan highlight that travels round it once every
@@ -430,12 +430,9 @@
   .spc-card[data-plan="ultra"] { position: relative; border-color: transparent; }
   .spc-card[data-plan="ultra"]::before { content: ""; position: absolute; inset: -1px; z-index: 0; padding: 2.5px; border-radius: inherit; background: conic-gradient(from var(--spc-ring-angle), var(--plan-ultra-ring-4) 0deg, var(--plan-ultra-ring-4) 150deg, var(--plan-ultra-ring-3) 230deg, var(--plan-ultra-ring-2) 290deg, var(--plan-ultra-ring-1) 336deg, var(--plan-ultra-ring-4) 360deg); -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0); -webkit-mask-composite: xor; mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0); pointer-events: none; animation: spc-ring 4s linear infinite; }
   @keyframes spc-ring { to { --spc-ring-angle: 360deg; } }
-  /* The label: neutral on Go, a light blue tint on the paid plans. */
-  .spc-card__eyebrow { justify-self: start; align-self: start; display: inline-flex; align-items: center; min-height: 26px; padding: 3px 11px; border-radius: 999px; background: var(--plan-chip-bg); color: var(--plan-chip-ink); font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: .2px; }
-  .spc-card[data-free] .spc-card__eyebrow { background: var(--gray-100); color: var(--text-2); }
   /* Pro's "Popular" tag (owner, 15 Dec 2026): a solid accent pill at the right of the title row, where
      the short plan names leave room at every width, so it never wraps or shifts the other cards. */
-  .spc-card__head { display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 12px; }
+  .spc-card__head { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .spc-card__head .spc-card__title { margin-top: 0; }
   .spc-card__tag { flex: none; margin-left: auto; display: inline-flex; align-items: center; min-height: 26px; padding: 3px 11px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 13px; line-height: 20px; font-weight: 700; letter-spacing: .2px; gap: 4px; }
   /* Ultra's "A* Pass" is drawn exactly as Pro's "Popular", with its crown before the words (owner, 15 Dec 2026). */
@@ -449,10 +446,10 @@
   .spc-card__pricebox { margin-top: 28px; }
   .spc-card__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
   .spc-card__amount { background: var(--plan-price-grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: calc(36px * var(--plan-type-k)); line-height: 39.6px; font-weight: 600; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
-  .spc-card[data-free] .spc-card__amount { background: none; color: var(--text); }
+  /* Go is drawn neutral as the entry plan (dark price, outlined button), whatever it costs. */
+  .spc-card[data-neutral] .spc-card__amount { background: none; color: var(--text); }
   .spc-card__price[data-text] .spc-card__amount { font-size: calc(27px * var(--plan-type-k)); letter-spacing: -.6px; }
   .spc-card__unit { color: var(--text-2); font-size: calc(16px * var(--plan-type-k)); line-height: 21.6px; font-weight: 480; letter-spacing: -.4px; }
-  .spc-card__note { margin-top: 6px; color: var(--muted); font-size: calc(15px * var(--plan-type-k)); line-height: 21px; font-weight: 480; letter-spacing: -.15px; }
   .spc-card__cta { margin-top: 24px; }
   .spc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 0 24px; border: 1px solid transparent; border-radius: 999px; background: var(--plan-cta-grad); color: var(--plan-cta-ink); font-size: calc(18px * var(--plan-type-k)); line-height: 27px; font-weight: 600; letter-spacing: .2px; cursor: pointer; transition: box-shadow .2s var(--ease), background .2s var(--ease), transform .2s var(--ease); }
   .spc-btn:hover { background: var(--plan-cta-grad-hover); box-shadow: var(--shadow-1); }
@@ -476,11 +473,12 @@
      set, stroke and size everywhere, no tile, glow or fill; in the cards, Ultra's groups, the comparison
      table and step 2. */
   .spc-ic { flex: none; }
-  .spc-ic--paper { color: var(--plan-ic-paper); }
-  .spc-ic--media { color: var(--plan-ic-media); }
-  .spc-ic--ai { color: var(--plan-ic-ai); }
-  .spc-ic--check { color: var(--plan-ic-check); }
-  .spc-ic--addon { color: var(--plan-ic-addon); }
+  .spc-ic--practice { color: var(--plan-ic-practice); }
+  .spc-ic--topical { color: var(--plan-ic-topical); }
+  .spc-ic--solved { color: var(--plan-ic-solved); }
+  .spc-ic--predicted { color: var(--plan-ic-predicted); }
+  .spc-ic--compiled { color: var(--plan-ic-compiled); }
+  .spc-ic--notes { color: var(--plan-ic-notes); }
   .spc-card__more { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 48px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line-2); color: var(--accent-text); font-size: calc(16px * var(--plan-type-k)); line-height: 24px; font-weight: 600; letter-spacing: 0; cursor: pointer; }
   .spc-card__more svg { flex: none; transition: transform .25s var(--ease); }
   /* A link down to the comparison table (owner, 15 Dec 2026), not an in-place reveal; the arrow nudges down on hover. */
@@ -554,7 +552,6 @@
   .spc-cmp__yes { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; color: var(--accent); }
   .spc-cmp__label { color: var(--text); font-size: 13.5px; line-height: 20px; font-weight: 600; }
   .spc-cmp__yes small, .spc-cmp__addon small { color: var(--muted); font-size: 12px; line-height: 17px; }
-  .spc-cmp__amount { color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
   .spc-cmp__addon { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
   .spc-cmp__badge { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-2); font-size: 12px; line-height: 18px; font-weight: 600; }
   .spc-cmp__buy { color: var(--accent-text); font-size: 13px; line-height: 19px; font-weight: 600; text-decoration: none; }
