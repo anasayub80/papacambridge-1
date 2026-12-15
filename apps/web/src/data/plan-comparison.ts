@@ -78,6 +78,7 @@ export interface ComparisonPlan {
   readonly price: string;
   readonly unit: string;
   readonly tag?: string;
+  readonly tagStyle?: "flagship";
 }
 
 export interface ComparisonInputs {
@@ -254,7 +255,7 @@ function specialRow(id: string, inputs: ComparisonInputs): ComparisonRow | null 
 export function planComparison(inputs: ComparisonInputs): PlanComparison {
   const special = new Set([PREDICTED, AI_USAGE, AI_CREDITS, AI_MARKING, PAYMENT, ACCESS]);
   return {
-    plans: STUDENT_PLAN_TIERS.map((tier) => ({ id: tier.id, name: tier.name, price: priceLabel(tier.price), unit: tier.priceUnit, tag: tier.tag })),
+    plans: STUDENT_PLAN_TIERS.map((tier) => ({ id: tier.id, name: tier.name, price: priceLabel(tier.price), unit: tier.priceUnit, tag: tier.tag, tagStyle: tier.tagStyle })),
     categories: CATEGORIES.map((category) => ({
       id: category.id,
       title: category.title,

@@ -3,7 +3,7 @@
 import { useBoard } from "@/context/board-provider";
 import type { ExamBoardCandidate } from "@/data/boards";
 import { COMPARE_HEADING_ID, COMPARE_ID, type ComparisonCell, type ComparisonRow, type PlanComparison } from "@/data/plan-comparison";
-import { ArrowRight, Check, ChevronDown } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Crown } from "lucide-react";
 import Link from "next/link";
 import { Suspense, useId, useState, useSyncExternalStore } from "react";
 import { BenefitIcon, Note } from "./plan-cards";
@@ -64,7 +64,12 @@ export function PlanComparisonTable({ comparison }: { comparison: PlanComparison
                 <th key={plan.id} scope="col" data-plan={plan.id}>
                   <span className="spc-cmp__plan">
                     {plan.name}
-                    {plan.tag ? <span className="spc-cmp__tag">{plan.tag}</span> : null}
+                    {plan.tag ? (
+                      <span className="spc-cmp__tag" data-style={plan.tagStyle}>
+                        {plan.tagStyle === "flagship" ? <Crown width={12} height={12} aria-hidden="true" /> : null}
+                        {plan.tag}
+                      </span>
+                    ) : null}
                   </span>
                   <span className="spc-cmp__price">
                     <b>{plan.price}</b> {plan.unit}

@@ -5,7 +5,6 @@ import {
   addonsFor,
   AI_ADDONS,
   creditPacks,
-  inheritedGroups,
   NO_ADDONS,
   PLAN_ACCESS_UNTIL,
   PLAN_FAQS,
@@ -19,11 +18,11 @@ import {
   STUDENT_PLAN_IDS,
   STUDENT_PLAN_TIERS,
   studentPlan,
-  ungroupedInherited,
   type PredictedVariant,
   type StudentPlanTier,
 } from "@/data/student-plans";
 import { getQualifications } from "@/data/curriculum";
+import { PLAN_ICON_STROKE, VISIBLE_BENEFITS } from "@/components/pricing/plan-cards";
 import { COMPARE_HEADING_ID, COMPARE_ID, COMPARED_NAMES, planComparison, type ComparisonInputs, type PlanComparison } from "@/data/plan-comparison";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
@@ -242,7 +241,22 @@ describe("plans page: step 1, Student Plan", () => {
     expect(screen.getByText("O Level plans")).toBeInTheDocument();
     expect(planCards()).toHaveLength(4);
     expect(nav.replace).not.toHaveBeenCalled();
-    expect(screen.getByText(/the level from the Plans menu, in the header/)).toBeInTheDocument();
+    // No "Choose your Student Plan" block (owner, 15 Dec 2026): the level's title is the section's heading.
+    expect(screen.queryByText("Choose your Student Plan")).toBeNull();
+    expect(screen.queryByText(/^Plans for /)).toBeNull();
+    expect(screen.queryByText(/the level from the Plans menu, in the header/)).toBeNull();
+    expect(screen.getByRole("heading", { level: 2, name: "O Level plans" })).toBe(screen.getByRole("region", { name: "O Level plans" }).querySelector("h2"));
+    expect(read("app/pricing/pricing.css")).not.toMatch(/\.spc-(top|pick)\b/);
+  });
+
+  it("keeps the terms with the payment summary, where a plan is bought (owner, 15 Dec 2026)", () => {
+    const { unmount } = renderPage("level=igcse");
+    expect(screen.queryByRole("link", { name: "Terms of use" })).toBeNull();
+    unmount();
+    renderPage("level=igcse&plan=plus&step=review");
+    const summary = screen.getByRole("complementary", { name: "Payment summary" });
+    expect(within(summary).getByRole("link", { name: "Terms of use" })).toHaveAttribute("href", "/legal/terms");
+    expect(within(summary).getByRole("link", { name: "handles your data" })).toHaveAttribute("href", "/legal/privacy");
   });
 
   it("opens on the level the student last browsed on the board", () => {
@@ -288,53 +302,55 @@ describe("plans page: step 1, Student Plan", () => {
     expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=go&step=add-ons", { scroll: false });
   });
 
-  it("reveals each card's further benefits on its own, and offers no link where there are none", () => {
+  it("lists each card's first benefits, and links See more benefits on every card to the comparison table (owner, 15 Dec 2026)", () => {
     renderPage("level=igcse");
-    const [go, plus, , ultra] = planCards();
-    const hiddenRow = within(go!).getByText("Yearly Past Papers").closest("li")!;
-    expect(hiddenRow).not.toBeVisible();
-    const more = within(go!).getByRole("button", { name: "See more benefits: Go" });
-    expect(more).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(more);
-    expect(hiddenRow).toBeVisible();
-    expect(within(go!).getByRole("button", { name: "See fewer benefits: Go" })).toHaveAttribute("aria-expanded", "true");
-    expect(within(plus!).getByRole("button", { name: "See more benefits: Plus" })).toHaveAttribute("aria-expanded", "false");
-    expect(within(ultra!).getByRole("button", { name: "See more benefits: Ultra" })).toHaveAttribute("aria-expanded", "false");
+    for (const card of planCards()) {
+      const tier = studentPlan(card.dataset.plan as StudentPlanTier["id"]);
+      expect(card.querySelectorAll(".spc-card__list > li"), tier.id).toHaveLength(Math.min(tier.features.length, VISIBLE_BENEFITS));
+      const link = within(card).getByRole("link", { name: `See more benefits: ${tier.name}` });
+      expect(link).toHaveAttribute("href", `#${COMPARE_ID}`);
+      expect(link).not.toHaveAttribute("aria-expanded");
+    }
+    // The rest of a plan's benefits are in the table, not revealed in the card.
+    expect(within(planCards()[0]!).queryByText("Yearly Past Papers")).toBeNull();
+    expect(screen.queryByRole("button", { name: /See (more|fewer) benefits/ })).toBeNull();
+    // The link scrolls to the table and moves focus to its heading.
+    const scrollIntoView = vi.fn();
+    document.getElementById(COMPARE_ID)!.scrollIntoView = scrollIntoView;
+    fireEvent.click(within(planCards()[3]!).getByRole("link", { name: "See more benefits: Ultra" }));
+    expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: "start" }));
+    expect(document.activeElement).toBe(document.getElementById(COMPARE_HEADING_ID));
   });
 
-  it("tags Pro alone as Popular, from the plan data (owner, 15 Dec 2026), and marks a chosen card by its button", () => {
+  it("tags Pro as Popular and Ultra as A* Pass, the larger flagship tag, from the plan data (owner, 15 Dec 2026), and marks a chosen card by its button", () => {
     renderPage("level=igcse&plan=plus");
     const cards = planCards();
-    expect(STUDENT_PLAN_TIERS.filter((tier) => tier.tag).map((tier) => [tier.id, tier.tag])).toEqual([["pro", "Popular"]]);
-    expect(within(cards[2]!).getByText("Popular")).toBeInTheDocument();
-    for (const card of [cards[0]!, cards[1]!, cards[3]!]) expect(within(card).queryByText("Popular")).toBeNull();
+    expect(STUDENT_PLAN_TIERS.filter((tier) => tier.tag).map((tier) => [tier.id, tier.tag, tier.tagStyle])).toEqual([
+      ["pro", "Popular", undefined],
+      ["ultra", "A* Pass", "flagship"],
+    ]);
+    expect(within(cards[2]!).getByText("Popular")).not.toHaveAttribute("data-style");
+    const flagship = within(cards[3]!).getByText("A* Pass");
+    expect(flagship).toHaveAttribute("data-style", "flagship");
+    expect(flagship.querySelector("svg.lucide-crown")).not.toBeNull();
+    for (const card of [cards[0]!, cards[1]!]) expect(card.querySelector(".spc-card__tag")).toBeNull();
+    // The comparison table's Ultra column carries the same tag.
+    const ultraHead = screen.getByRole("table", { name: /feature by feature/ }).querySelector('th[data-plan="ultra"]')!;
+    expect(within(ultraHead as HTMLElement).getByText("A* Pass")).toHaveAttribute("data-style", "flagship");
+    // Its gradient, ink and glow are theme tokens in both themes; the route stylesheet holds no colour value.
+    const tokens = readFileSync(resolve(SRC, "../../../packages/theme/src/tokens.css"), "utf8");
+    for (const token of ["--plan-tag-grad:", "--plan-tag-ink:", "--plan-tag-crown:", "--plan-tag-glow:"]) expect(tokens.split(token).length - 1, token).toBe(2);
     expect(within(cards[1]!).getByRole("button", { name: /Chosen/ })).toBeInTheDocument();
     expect(read("app/pricing/pricing.css")).not.toMatch(/\.spc-card\[data-chosen\]\s*\{/);
   });
 
-  it("sums up what Ultra inherits in groups, from the lower plans' own benefits, and opens them into rows", () => {
+  it("shows only Ultra's own benefits on its card, with no summary of the lower plans (owner, 15 Dec 2026)", () => {
     renderPage("level=igcse");
     const ultra = planCards()[3]!;
-    expect(within(ultra).getByText("Everything in Pro, Plus & Go")).toBeInTheDocument();
-    const groups = inheritedGroups(studentPlan("ultra"));
-    expect(groups.map((group) => group.title)).toEqual(["Past and solved papers", "Practice and mock papers", "AI learning and marking", "Video solutions and courses", "Study resources"]);
-    // Only the lower plans' benefits, each once: no terms, no AI usage rows, and Pro's included variant rather than Plus's add-on.
-    const names = groups.flatMap((group) => group.features.map((feature) => feature.name));
-    expect(new Set(names).size).toBe(names.length);
-    const lower = ["go", "plus", "pro"].flatMap((id) => studentPlan(id as "go").features.map((feature) => feature.name));
-    for (const name of names) expect(lower).toContain(name);
-    expect(names).toContain("1 Predicted Paper variant included");
-    expect(names).not.toContain("Predicted Papers as an add-on");
-    expect(names.some((name) => /AI usage$|^Until |^Free with/.test(name))).toBe(false);
-    expect(ungroupedInherited(studentPlan("ultra"))).toEqual([]);
-    // Ultra's own benefits stay apart from the summary; the summary shows counts until opened.
-    expect(within(ultra).getByText("Past and solved papers").closest("b")!.textContent).toBe("Past and solved papers3 benefits");
-    expect(within(ultra).queryByText("Topical Solved Papers")).toBeNull();
-    fireEvent.click(within(ultra).getByRole("button", { name: "See more benefits: Ultra" }));
-    expect(within(ultra).getByText("Topical Solved Papers")).toBeVisible();
-    expect(within(ultra).getByRole("button", { name: "See fewer benefits: Ultra" })).toHaveAttribute("aria-expanded", "true");
-    // No other card sums up its inheritance.
-    for (const card of planCards().slice(0, 3)) expect(within(card).queryByText(/^Everything in .+ & /)).toBeNull();
+    expect(within(ultra).getByText("Everything in Pro and:")).toBeInTheDocument();
+    expect(within(ultra).queryByText(/^Everything in Pro, Plus & Go/)).toBeNull();
+    expect(ultra.querySelectorAll(".spc-card__list > li")).toHaveLength(studentPlan("ultra").features.length);
+    expect(read("app/pricing/pricing.css")).not.toMatch(/spc-card__(groups|inherited|count)/);
   });
 
   it("shows the plans for the level in the URL, as the header's Plans menu links them", () => {
@@ -581,11 +597,11 @@ describe("plans page: wording", () => {
     }
   });
 
-  it("colours each benefit icon by its kind, the same in the cards, Ultra's groups, the table and step 2 (owner brief, 15 Dec 2026)", () => {
+  it("colours each benefit icon by its kind, the same in the cards, the table and step 2, with one thick stroke (owner briefs, 15 Dec 2026)", () => {
     const toneOf = (row: Element) => [...row.querySelector("svg.spc-ic")!.classList].find((name) => name.startsWith("spc-ic--"));
     renderPage("level=igcse");
     const cardRow = (plan: string, name: string) => [...document.querySelectorAll(`.spc-card[data-plan="${plan}"] .spc-card__list li`)].find((li) => li.querySelector("b")?.firstChild?.textContent === name)!;
-    expect(toneOf(cardRow("go", "Yearly Past Papers"))).toBe("spc-ic--paper");
+    expect(toneOf(cardRow("go", "Flash Cards"))).toBe("spc-ic--paper");
     expect(toneOf(cardRow("go", "Mark My Answer"))).toBe("spc-ic--check");
     expect(toneOf(cardRow("plus", "Crash Courses"))).toBe("spc-ic--media");
     expect(toneOf(cardRow("plus", "Predicted Papers as an add-on"))).toBe("spc-ic--addon");
@@ -594,11 +610,12 @@ describe("plans page: wording", () => {
     for (const card of planCards()) {
       const tones = new Set([...card.querySelectorAll(".spc-card__list svg")].map((svg) => [...svg.classList].find((name) => name.startsWith("spc-ic--"))));
       expect(tones.has(undefined), card.dataset.plan).toBe(false);
-      expect(tones.size, card.dataset.plan).toBeGreaterThanOrEqual(3);
+      expect(tones.size, card.dataset.plan).toBeGreaterThanOrEqual(2);
     }
-    // Ultra's groups and the table's rows read the same colours.
-    const group = [...document.querySelectorAll(".spc-card__groups > li")].find((li) => li.textContent?.startsWith("AI learning and marking"))!;
-    expect(toneOf(group)).toBe("spc-ic--ai");
+    // Every icon on the page draws with one thicker stroke: the cards' own icons say so, and the route stylesheet sets it for the rest.
+    for (const svg of document.querySelectorAll(".spc-card svg")) expect(svg.getAttribute("stroke-width")).toBe(String(PLAN_ICON_STROKE));
+    expect(read("app/pricing/pricing.css")).toContain(`.prc svg.lucide { stroke-width: ${PLAN_ICON_STROKE}; }`);
+    // The table's rows read the same colours.
     const table = screen.getByRole("table", { name: /feature by feature/ });
     expect(toneOf(within(table).getByText("Crash Courses").closest("th, td")!)).toBe("spc-ic--media");
     // Every icon has a kind, and every kind a token in both themes, never a colour value in the route stylesheet.

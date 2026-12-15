@@ -1,8 +1,9 @@
 "use client";
 
+import { COMPARE_HEADING_ID, COMPARE_ID } from "@/data/plan-comparison";
 import { priceLabel } from "@/data/pricing";
-import type { BenefitGroup, PlanFeature, PlanIcon, PlanQuote, StudentPlanTier } from "@/data/student-plans";
-import { inheritedGroups, inheritedHeading, isPaidPlan, PLAN_ICON_TONE, PLAN_NOTES } from "@/data/student-plans";
+import type { PlanFeature, PlanIcon, PlanQuote, StudentPlanTier } from "@/data/student-plans";
+import { isPaidPlan, PLAN_ICON_TONE, PLAN_NOTES } from "@/data/student-plans";
 import {
   ArrowDown,
   AudioLines,
@@ -16,6 +17,7 @@ import {
   CircleCheck,
   CirclePlay,
   ClipboardList,
+  Crown,
   Coins,
   Compass,
   Copy,
@@ -38,13 +40,13 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, type MouseEvent } from "react";
 
 /*
  * The Student Plan cards (pricing redesign brief, 14 Dec 2026), drawn after the Gemini pricing cards:
  * the plan's name (the name only, owner 14 Dec 2026), description, price, a pill button, an
- * "Everything in … and:" heading with a badge icon, the benefits with small bare icons, and "See more
- * benefits" under a divider. Every card spans the same subgrid rows, so prices, buttons and the bottom
+ * "Everything in … and:" heading with a badge icon, the first benefits with small bare icons, and "See
+ * more benefits" under a divider, which goes to the comparison table below (owner, 15 Dec 2026). Every card spans the same subgrid rows, so prices, buttons and the bottom
  * links line up. Text and figures come from `data/student-plans.ts`; colours and gradients from the
  * theme's `--plan-*` tokens. The add-ons are chosen in the plans page's second step, not as cards.
  */
@@ -82,16 +84,35 @@ const ICONS: Record<PlanIcon, LucideIcon> = {
 };
 
 /**
+ * The plans page's icon stroke (owner, 15 Dec 2026: "icons should be thick everywhere in this page").
+ * `pricing.css` sets the same width on every Lucide icon in the page, so icons drawn elsewhere match.
+ */
+export const PLAN_ICON_STROKE = 2.25;
+
+/**
  * A benefit's small bare icon, coloured by its kind (`PLAN_ICON_TONE`, owner brief 15 Dec 2026): one
  * outline set, one stroke and size, no tile behind it; decorative, as the text beside it names it.
  */
 export function BenefitIcon({ icon, size = 18 }: { icon: PlanIcon; size?: number }) {
   const Icon = ICONS[icon];
-  return <Icon width={size} height={size} strokeWidth={1.8} className={`spc-ic spc-ic--${PLAN_ICON_TONE[icon]}`} aria-hidden="true" />;
+  return <Icon width={size} height={size} strokeWidth={PLAN_ICON_STROKE} className={`spc-ic spc-ic--${PLAN_ICON_TONE[icon]}`} aria-hidden="true" />;
 }
 
-/** Benefits shown before "See more benefits"; the rest are revealed in place. */
+/** Benefits a card lists; "See more benefits" goes to the comparison table for the rest. */
 export const VISIBLE_BENEFITS = 6;
+
+/**
+ * A smooth scroll to "Compare Student Plans" under the plans ("Compare all features" and each card's
+ * "See more benefits"), unless motion is reduced, then focus on its heading.
+ */
+export function jumpToComparison(event: MouseEvent<HTMLAnchorElement>) {
+  const target = document.getElementById(COMPARE_ID);
+  if (!target) return;
+  event.preventDefault();
+  const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" });
+  document.getElementById(COMPARE_HEADING_ID)?.focus({ preventScroll: true });
+}
 
 /** A benefit's footnote mark, linking to its note under the plans (`PlanNotes`). */
 export function Note({ n }: { n?: number }) {
@@ -105,9 +126,9 @@ export function Note({ n }: { n?: number }) {
   );
 }
 
-function Row({ feature, extra, open }: { feature: PlanFeature; extra?: boolean; open?: boolean }) {
+function Row({ feature }: { feature: PlanFeature }) {
   return (
-    <li hidden={extra && !open} data-extra={extra ? "" : undefined}>
+    <li>
       <BenefitIcon icon={feature.icon} size={20} />
       <span>
         <b>
@@ -121,73 +142,25 @@ function Row({ feature, extra, open }: { feature: PlanFeature; extra?: boolean; 
 }
 
 /**
- * The lower plans' benefits, summed up in groups (Ultra; owner brief, 15 Dec 2026): one line per group
- * with how many benefits it holds, opened by "See more benefits" into the full rows.
+ * A card's first benefits, then "See more benefits", a link down to the comparison table that lists
+ * every benefit of every plan (owner, 15 Dec 2026), on every card.
  */
-function Inherited({ heading, groups, open, id }: { heading: string; groups: readonly BenefitGroup[]; open: boolean; id: string }) {
-  return (
-    <div className="spc-card__inherited" id={id}>
-      <p className="spc-card__sublead">{heading}</p>
-      <ul className="spc-card__groups">
-        {groups.map((group) => {
-          return (
-            <li key={group.title}>
-              <BenefitIcon icon={group.icon} size={20} />
-              <span>
-                <b>
-                  {group.title}
-                  <span className="spc-card__count">
-                    {group.features.length}
-                    <span className="sr-only"> {group.features.length === 1 ? "benefit" : "benefits"}</span>
-                  </span>
-                </b>
-                {open ? (
-                  <ul className="spc-card__list spc-card__list--nested">
-                    {group.features.map((feature) => (
-                      <Row key={feature.name} feature={feature} />
-                    ))}
-                  </ul>
-                ) : null}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
 function Benefits({ tier }: { tier: StudentPlanTier }) {
-  const [open, setOpen] = useState(false);
-  const listId = useId();
-  const inheritedId = useId();
-  const groups = tier.summarizesInherited ? inheritedGroups(tier) : [];
-  const more = tier.features.length > VISIBLE_BENEFITS || groups.length > 0;
   return (
     <div className="spc-card__benefits">
       <p className="spc-card__lead">
-        <BadgeCheck width={20} height={20} strokeWidth={1.8} aria-hidden="true" />
+        <BadgeCheck width={20} height={20} strokeWidth={PLAN_ICON_STROKE} aria-hidden="true" />
         {tier.listHeading}
       </p>
-      <ul className="spc-card__list" id={listId}>
-        {tier.features.map((feature, index) => (
-          <Row key={feature.name} feature={feature} extra={index >= VISIBLE_BENEFITS} open={open} />
+      <ul className="spc-card__list">
+        {tier.features.slice(0, VISIBLE_BENEFITS).map((feature) => (
+          <Row key={feature.name} feature={feature} />
         ))}
       </ul>
-      {groups.length > 0 ? <Inherited heading={inheritedHeading(tier)} groups={groups} open={open} id={inheritedId} /> : null}
-      {more ? (
-        <button
-          type="button"
-          className="spc-card__more"
-          aria-expanded={open}
-          aria-controls={groups.length > 0 ? `${listId} ${inheritedId}` : listId}
-          aria-label={`${open ? "See fewer benefits" : "See more benefits"}: ${tier.name}`}
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? "See fewer benefits" : "See more benefits"}
-          <ArrowDown width={16} height={16} strokeWidth={2} aria-hidden="true" />
-        </button>
-      ) : null}
+      <a className="spc-card__more" href={`#${COMPARE_ID}`} aria-label={`See more benefits: ${tier.name}`} onClick={jumpToComparison}>
+        See more benefits
+        <ArrowDown width={16} height={16} strokeWidth={PLAN_ICON_STROKE} aria-hidden="true" />
+      </a>
     </div>
   );
 }
@@ -202,7 +175,12 @@ export function PlanCard({ tier, quote, chosen, onChoose }: { tier: StudentPlanT
         <h3 id={nameId} className="spc-card__title">
           {tier.name}
         </h3>
-        {tier.tag ? <p className="spc-card__tag">{tier.tag}</p> : null}
+        {tier.tag ? (
+          <p className="spc-card__tag" data-style={tier.tagStyle}>
+            {tier.tagStyle === "flagship" ? <Crown width={17} height={17} strokeWidth={PLAN_ICON_STROKE} aria-hidden="true" /> : null}
+            {tier.tag}
+          </p>
+        ) : null}
       </div>
       <p className="spc-card__desc">{tier.summary}</p>
       <div className="spc-card__pricebox">
@@ -225,7 +203,7 @@ export function PlanCard({ tier, quote, chosen, onChoose }: { tier: StudentPlanT
         >
           {chosen ? (
             <>
-              <CircleCheck width={18} height={18} strokeWidth={2} aria-hidden="true" />
+              <CircleCheck width={18} height={18} strokeWidth={PLAN_ICON_STROKE} aria-hidden="true" />
               Chosen
             </>
           ) : (

@@ -110,8 +110,10 @@ export interface StudentPlanTier {
   /** The plan's name, on its card and everywhere else ("Plus"; the owner asked for the name only, 14 Dec 2026). */
   readonly name: string;
   readonly eyebrow: string;
-  /** A short tag beside the label (Pro's "Popular", on the owner's request, 15 Dec 2026). */
+  /** A short tag beside the name (Pro's "Popular" and Ultra's "A* Pass", on the owner's requests, 15 Dec 2026). */
   readonly tag?: string;
+  /** "flagship": the tag drawn larger, in a gradient with a crown (Ultra's, owner 15 Dec 2026: more prominent than Popular). */
+  readonly tagStyle?: "flagship";
   readonly summary: string;
   readonly price: PricingPrice;
   /** Beside the price ("USD · one-time"). */
@@ -128,8 +130,6 @@ export interface StudentPlanTier {
   readonly features: readonly PlanFeature[];
   /** Every benefit the plan includes, its own and those of the plans below it. */
   readonly includes: readonly string[];
-  /** Whether its card also sums up, in groups, what it inherits from the plans below (Ultra only; owner, 15 Dec 2026). */
-  readonly summarizesInherited?: boolean;
 }
 
 const ACCESS_UNTIL: PlanFeature = {
@@ -244,6 +244,8 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     id: "ultra",
     name: "Ultra",
     eyebrow: "Highest AI usage",
+    tag: "A* Pass",
+    tagStyle: "flagship",
     summary: "Unlock the highest level of access to every paper, every solution and every AI tool.",
     price: usd(199),
     priceUnit: "USD · one-time",
@@ -254,68 +256,8 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     listHeading: "Everything in Pro and:",
     features: ULTRA_FEATURES,
     includes: [...own(GO_FEATURES), ...own(PLUS_FEATURES), ...own(PRO_FEATURES), ...own(ULTRA_FEATURES)],
-    summarizesInherited: true,
   },
 ];
-
-/*
- * What a plan inherits, summed up in groups (owner brief, 15 Dec 2026: Ultra's card shows its own
- * benefits, then the lower plans' in a compact summary that expands to the full list). The groups only
- * sort benefits that already exist; every inherited benefit is in exactly one (a test checks).
- */
-export interface BenefitGroup {
-  readonly title: string;
-  readonly icon: PlanIcon;
-  readonly features: readonly PlanFeature[];
-}
-
-const BENEFIT_GROUPS: readonly { readonly title: string; readonly icon: PlanIcon; readonly names: readonly string[] }[] = [
-  { title: "Past and solved papers", icon: "file-text", names: ["Yearly Past Papers", "Topical Past Papers", "Topical Solved Papers"] },
-  { title: "Practice and mock papers", icon: "clipboard-list", names: ["Practice & Mock Papers", "Answer Paper Checking", "1 Predicted Paper variant included", "Predicted Papers as an add-on"] },
-  { title: "AI learning and marking", icon: "bot-message-square", names: ["Mark My Answer", "Study Assistant", "Evaluate", "AI Instructor 24/7 Calling", "AI Voice Calling", "AI Speak"] },
-  { title: "Video solutions and courses", icon: "circle-play", names: ["Topical Video Solutions", "Crash Courses"] },
-  { title: "Study resources", icon: "book-open", names: ["Revision Notes", "MCQ Solver", "Flash Cards", "Flash Reveal", "Exam Guide", "Grade Thresholds", "Grading Calculator"] },
-];
-
-/** The plans below this one, nearest first ("Pro, Plus & Go" for Ultra). */
-export function plansBelow(tier: StudentPlanTier): readonly StudentPlanTier[] {
-  return STUDENT_PLAN_TIERS.slice(0, STUDENT_PLAN_TIERS.indexOf(tier)).reverse();
-}
-
-/** "Everything in Pro, Plus & Go". */
-export function inheritedHeading(tier: StudentPlanTier): string {
-  const names = plansBelow(tier).map((below) => below.name);
-  return `Everything in ${names.length > 1 ? `${names.slice(0, -1).join(", ")} & ${names[names.length - 1]}` : names[0] ?? ""}`;
-}
-
-/**
- * The lower plans' benefits this plan keeps, in their groups: never the terms, AI usage rows (the plan
- * states its own) or a Predicted Papers line that does not match this plan's offer.
- */
-export function inheritedGroups(tier: StudentPlanTier): readonly BenefitGroup[] {
-  const predicted = tier.predicted === "includes-one" ? "1 Predicted Paper variant included" : tier.predicted === "add-on" ? "Predicted Papers as an add-on" : null;
-  const seen = new Set<string>();
-  const kept = [...plansBelow(tier)].reverse().flatMap((below) => below.features).filter((feature) => {
-    if (seen.has(feature.name) || TERMS.has(feature.name) || /AI usage$/.test(feature.name)) return false;
-    if (/Predicted Paper/.test(feature.name) && feature.name !== predicted) return false;
-    seen.add(feature.name);
-    return true;
-  });
-  return BENEFIT_GROUPS.map((group) => ({
-    title: group.title,
-    icon: group.icon,
-    features: group.names.flatMap((name) => kept.filter((feature) => feature.name === name)),
-  })).filter((group) => group.features.length > 0);
-}
-
-/** Inherited benefits no group holds (none expected; a test keeps it that way). */
-export function ungroupedInherited(tier: StudentPlanTier): readonly string[] {
-  const grouped = new Set(BENEFIT_GROUPS.flatMap((group) => group.names));
-  return plansBelow(tier)
-    .flatMap((below) => below.features)
-    .map((feature) => feature.name)
-    .filter((name) => !TERMS.has(name) && !/AI usage$/.test(name) && !grouped.has(name));
-}
 
 export const STUDENT_PLAN_IDS: readonly StudentPlanId[] = STUDENT_PLAN_TIERS.map((tier) => tier.id);
 

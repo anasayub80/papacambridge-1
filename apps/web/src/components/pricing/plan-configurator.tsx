@@ -3,7 +3,7 @@
 import { BoardPrompt } from "@/components/board/board-prompt";
 import { useBoard, useBoardParam, useRecentQualification } from "@/context/board-provider";
 import type { BoardSlug, ExamBoardCandidate } from "@/data/boards";
-import { COMPARE_HEADING_ID, COMPARE_ID } from "@/data/plan-comparison";
+import { COMPARE_ID } from "@/data/plan-comparison";
 import { PRICING_AVAILABILITY, PRICING_PAYMENT, priceLabel } from "@/data/pricing";
 import {
   addonsFor,
@@ -34,8 +34,8 @@ import { routes } from "@/lib/routes";
 import { ArrowDown, ArrowLeft, ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
-import { BenefitIcon, PlanCard, PlanNotes } from "./plan-cards";
+import { useEffect, useId, useRef, useState } from "react";
+import { BenefitIcon, jumpToComparison, PlanCard, PlanNotes } from "./plan-cards";
 
 /*
  * The plans page's purchase journey (owner briefs, 14 Dec 2026): the board (the header's board
@@ -83,16 +83,6 @@ export function PlanConfigurator() {
     );
   }
   return <BoardPlans key={selectedBoard.slug} board={selectedBoard} />;
-}
-
-/** "Compare all features": a smooth scroll to the table under the plans, unless motion is reduced, then focus on its heading. */
-function jumpToComparison(event: MouseEvent<HTMLAnchorElement>) {
-  const target = document.getElementById(COMPARE_ID);
-  if (!target) return;
-  event.preventDefault();
-  const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  target.scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" });
-  document.getElementById(COMPARE_HEADING_ID)?.focus({ preventScroll: true });
 }
 
 /* ---------- Steps ---------- */
@@ -200,25 +190,13 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
       <div className="spcw-panel" key={step}>
         {step === "plan" ? (
           <>
-            <div className="spc-top">
-              <h2 id={headingId} tabIndex={-1} className="spcw-h">
-                Choose your Student Plan
-              </h2>
-              {/* The level is chosen from the header's Plans menu, not here (owner, 15 Dec 2026). */}
-              <div className="spc-pick">
-                <p className="spc-pick__board">
-                  Plans for <b>{board.code}</b>
-                  <span className="spc-pick__hint">Change the exam board with the board button, and the level from the Plans menu, in the header.</span>
-                </p>
-              </div>
-              <p className="spc-terms">
-                One payment per exam session. No automatic renewal. By buying a plan you agree to the{" "}
-                <Link href={routes.legal("terms")}>Terms of use</Link>. See how PapaCambridge <Link href={routes.legal("privacy")}>handles your data</Link>.
-              </p>
-            </div>
+            {/* No "Choose your Student Plan" block (owner, 15 Dec 2026): the level's title leads, the board and level
+                come from the header, and the terms sit with the payment summary in step 3. */}
             {level ? (
-              <section aria-label={`${level.name} plans`} className="spcw-plans">
-                <p className="spc-panel__title">{level.name} plans</p>
+              <section aria-labelledby={headingId} className="spcw-plans">
+                <h2 id={headingId} tabIndex={-1} className="spc-panel__title">
+                  {level.name} plans
+                </h2>
                 <div className="spc-grid" data-count={STUDENT_PLAN_TIERS.length}>
                   {STUDENT_PLAN_TIERS.map((entry) => (
                     <PlanCard
@@ -702,6 +680,10 @@ function Review({
                   Proceed to checkout
                 </button>
                 <p className="pcfg__avail">{PRICING_AVAILABILITY} Checkout isn&rsquo;t connected, so nothing is charged.</p>
+                <p className="spc-terms">
+                  By buying a plan you agree to the <Link href={routes.legal("terms")}>Terms of use</Link>. See how PapaCambridge{" "}
+                  <Link href={routes.legal("privacy")}>handles your data</Link>.
+                </p>
               </>
             ) : (
               <Link className="spc-btn" href={routes.signUp("/learn")}>
