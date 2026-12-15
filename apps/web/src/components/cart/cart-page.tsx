@@ -2,6 +2,7 @@
 
 import { useCart } from "@/context/cart-provider";
 import { CART_RULES } from "@/data/commerce";
+import { PLANS_COMPARE_HREF, STUDENT_PLANS } from "@/data/pricing";
 import { itemKind, type PrototypeCartItem } from "@/lib/cart-model";
 import { needsReselection, sampleSubtotal } from "@/lib/cart-lines";
 import { formatSampleAmount } from "@/data/commerce";
@@ -22,7 +23,7 @@ export function continueShoppingHref(items: readonly PrototypeCartItem[]): strin
   const last = items[items.length - 1];
   if (!last) return routes.products();
   const kind = itemKind(last);
-  return kind === "course" ? routes.courses() : kind === "pro" ? routes.pro() : routes.products();
+  return kind === "course" ? routes.courses() : kind === "pro" ? PLANS_COMPARE_HREF : routes.products();
 }
 
 /** The item's wishlist record, for "Save for later". */
@@ -70,7 +71,7 @@ export function CartContents() {
 
   const ownedIds = new Set(owned);
   const owns = CART_RULES.ownedItems === "block-checkout" && items.some((item) => ownedIds.has(item.id));
-  // A Pro line saved with a duration, or whose session is no longer on sale, must be chosen again.
+  // A line that can't be bought as it is (options to choose again, or only to remove) holds checkout.
   const stale = items.some((item) => needsReselection(item));
   const blocked = owns || stale;
   const total = formatSampleAmount(sampleSubtotal(items));
@@ -82,7 +83,7 @@ export function CartContents() {
           <EmptyState
             icon={<ShoppingBag className="h-6 w-6" strokeWidth={1.75} />}
             title="Your cart is empty"
-            description="Add a product, a course or Pro access to see how the cart and demo checkout work. Nothing is kept after you close this tab."
+            description="Add a product or a course to see how the cart and demo checkout work. Nothing is kept after you close this tab."
             action={
               <>
                 <Link href={routes.products()} className="btn btn--outline btn--sm">
@@ -91,8 +92,8 @@ export function CartContents() {
                 <Link href={routes.courses()} className="btn btn--neutral btn--sm">
                   Explore courses
                 </Link>
-                <Link href={routes.pro()} className="btn btn--neutral btn--sm">
-                  See Pro
+                <Link href={PLANS_COMPARE_HREF} className="btn btn--neutral btn--sm">
+                  See {STUDENT_PLANS}
                 </Link>
               </>
             }
@@ -202,15 +203,15 @@ export function CartContents() {
           {checkout}
           {stale ? (
             <p id="cart-blocked" className="cartp__blocked" role="note">
-              Choose an exam session for the Pro line to continue. Pro is sold by exam session, and a line saved before,
-              or for a session no longer on sale, is never changed for you.
+              Some lines in your cart can&rsquo;t be bought as they are. Update or remove them to continue: nothing in them
+              is changed for you.
             </p>
           ) : owns ? (
             <p id="cart-blocked" className="cartp__blocked" role="note">
               Remove the item the demo account already owns to continue. This is a prototype scenario, not a decided rule.
             </p>
           ) : null}
-          <SampleAmountsNote items={items} />
+          <SampleAmountsNote />
         </aside>
       </div>
       <p className="sr-only" role="status">

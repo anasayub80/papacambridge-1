@@ -16,7 +16,6 @@ import { LearnerProPage } from "@/components/learner/account-pages";
 import { LearnerShell } from "@/components/learner/learner-shell";
 import { AppProviders } from "@/components/providers";
 import { BOARD_SLUGS } from "@/data/boards";
-import { PRO_SAMPLE_AMOUNTS } from "@/data/commerce";
 import { getQualifications, getSubject, getSubjects } from "@/data/curriculum";
 import { FEATURE_RULES, PRO_BENEFIT_IDS, PRO_BENEFITS, toolBadges } from "@/data/learner-access";
 import { topicLearningSummary } from "@/data/learning/registry";
@@ -162,14 +161,13 @@ describe("Pro session packages", () => {
     expect(() => definePackages([{ ...CONFIG, accessUntil: "2030-06-31" }])).toThrow(/Invalid Pro session packages/);
   });
 
-  it("configures each sample package by session, with no price, all four benefits and a sample amount", () => {
+  it("configures each sample package by session, with no price and all four benefits", () => {
     expect(PRO_PACKAGES.map((pkg) => pkg.id)).toEqual(["pro-2026-06", "pro-2026-11", "pro-2027-06", "pro-2027-11", "pro-2028-06"]);
     for (const pkg of PRO_PACKAGES) {
       expect(validatePackage(pkg), pkg.id).toEqual([]);
       expect(pkg.price, pkg.id).toBeNull();
       expect(pkg.coverage, pkg.id).toBeNull();
       expect(pkg.features, pkg.id).toEqual(PRO_BENEFIT_IDS);
-      expect(PRO_SAMPLE_AMOUNTS[pkg.id], pkg.id).toEqual(expect.any(Number));
       expect(pkg).not.toHaveProperty("months");
     }
   });

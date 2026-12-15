@@ -1,6 +1,6 @@
 "use client";
 
-import { BoardPrompt } from "@/components/board/board-prompt";
+import { BoardPrompt, BoardView } from "@/components/board/board-prompt";
 import { useBoard, useBoardParam } from "@/context/board-provider";
 import type { ExamBoardCandidate } from "@/data/boards";
 import type { SearchableItem } from "@/data/synthetic-catalog";
@@ -54,13 +54,13 @@ export function SearchResults() {
   // `board-view` keeps one screen of height while the board is read (the prompt shows a quiet
   // placeholder then), so the footer never moves when the results arrive (QA-11).
   return (
-    <div className="board-view">
+    <BoardView>
       {selectedBoard ? (
         <BoardResults key={selectedBoard.slug} board={selectedBoard} />
       ) : (
         <BoardPrompt title="Choose your exam board to search" lede="Search covers one exam board at a time." />
       )}
-    </div>
+    </BoardView>
   );
 }
 

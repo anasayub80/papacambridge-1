@@ -109,7 +109,7 @@ describe("wishlist", () => {
 
   it("lists, adds a course to the cart, and removes with focus kept in the list", async () => {
     window.sessionStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify([SAVED_COURSE, SAVED_PACK]));
-    renderUi(<WishlistContents />);
+    renderUi(<WishlistContents purchasable={{ [SAVED_PACK.id]: "configurable" }} />);
     expect(await screen.findByRole("heading", { level: 2, name: /CAIE/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: `Choose papers for ${SAVED_PACK.title}` })).toHaveAttribute("href", `${SAVED_PACK.href}#options`);
     fireEvent.click(screen.getByRole("button", { name: `Add ${SAVED_COURSE.title} to cart` }));
@@ -131,7 +131,7 @@ describe("help centre", () => {
       "past-paper-viewer",
       "study-packs",
       "courses",
-      "pro",
+      "plans",
       "account",
       "orders",
     ]);
@@ -145,11 +145,14 @@ describe("help centre", () => {
 
   it("opens an answer with its button", () => {
     renderUi(<HelpPage />);
-    const question = screen.getByRole("button", { name: "Does Pro renew automatically?" });
+    const question = screen.getByRole("button", { name: "Do Student Plans renew automatically?" });
     expect(question).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(question);
     expect(question).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText(/exam-session pass\. It lasts until that session's date and never renews/)).toBeVisible();
+    expect(screen.getByText(/Plus, Pro and Ultra are one-time payments for one exam board and one level, with access until 30 June 2027/)).toBeVisible();
+    // The retired Pro pass is not offered in help (D1).
+    expect(screen.queryByRole("heading", { name: "PapaCambridge Pro" })).toBeNull();
+    expect(document.querySelector('a[href="/pro"], a[href^="/pro?"], a[href^="/pro#"]')).toBeNull();
   });
 });
 

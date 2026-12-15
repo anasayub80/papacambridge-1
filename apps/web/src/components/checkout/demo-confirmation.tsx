@@ -3,7 +3,7 @@
 import { CartLine } from "@/components/cart/cart-line";
 import { OrderTotals } from "@/components/cart/order-totals";
 import { formatDay } from "@/lib/calendar-date";
-import { proLineState } from "@/lib/cart-lines";
+import { STUDENT_PLANS } from "@/data/pricing";
 import { itemKind } from "@/lib/cart-model";
 import { useArrivalFocus } from "@/lib/arrival-focus";
 import { useDemoOrder } from "@/lib/demo-state";
@@ -54,9 +54,8 @@ export function DemoConfirmation() {
   }
 
   const courses = order.items.filter((item) => itemKind(item) === "course");
+  // A demo order placed before Pro passes were retired (D1) can still be in this tab.
   const hasPro = order.items.some((item) => itemKind(item) === "pro");
-  const proState = order.items.map((item) => proLineState(item, order.date)).find((state) => state?.status === "ok" || state?.status === "not-on-sale");
-  const proPackage = proState && "pkg" in proState ? proState.pkg : null;
   const hasPacks = order.items.some((item) => itemKind(item) === "product");
 
   return (
@@ -142,10 +141,7 @@ export function DemoConfirmation() {
                 <div>
                   <p className="ocf__step-h">PapaCambridge Pro</p>
                   <p>
-                    {proPackage
-                      ? `${proPackage.name}: access would run until ${formatDay(proPackage.accessUntil)}, that day included, and never renew. `
-                      : ""}
-                    Pro isn&rsquo;t switched on.
+                    Pro isn&rsquo;t switched on. Exam-session passes are no longer offered: the {STUDENT_PLANS} replace them.
                     {process.env.PC_FIXTURES === "1" ? " See how active, ending and expired access would look." : ""}
                   </p>
                   {process.env.PC_FIXTURES === "1" ? (

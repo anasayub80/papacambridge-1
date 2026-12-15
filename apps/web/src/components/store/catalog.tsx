@@ -1,6 +1,6 @@
 "use client";
 
-import { BoardPrompt } from "@/components/board/board-prompt";
+import { BoardPrompt, BoardView } from "@/components/board/board-prompt";
 import { Breadcrumbs } from "@/components/discovery/page-intro";
 import { useBoard, useBoardParam } from "@/context/board-provider";
 import type { ExamBoardCandidate } from "@/data/boards";
@@ -55,24 +55,28 @@ export function StoreCatalog() {
   const params = useSearchParams();
   useBoardParam(params.get("board"));
   const { selectedBoard } = useBoard();
-  if (!selectedBoard) {
-    // `board-view` keeps one screen of height while the board is read, so the footer is not in the
-    // first view and does not move when the catalog or the prompt arrives (QA-11).
-    return (
-      <div className="store board-view">
-        <header className="store__head">
-          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Products" }]} />
-          <div className="store__intro">
-            <h1 className="store__title">{DEFAULT_TITLE}</h1>
-            <p className="store__lede">{DEFAULT_LEDE}</p>
-          </div>
-        </header>
-        <BoardPrompt lede="The shop lists one exam board’s products at a time." />
-      </div>
-    );
-  }
-  // Re-mounted per board: the level, subject and code chosen for one board never carry over.
-  return <BoardCatalog key={selectedBoard.slug} board={selectedBoard} />;
+  // One `board-view` region in every state: it keeps one screen of height while the board is read, so
+  // the footer is not in the first view and does not move when the catalog or the prompt arrives
+  // (QA-11), and it moves focus to the catalog when a board is chosen in its prompt (QA-38).
+  return (
+    <BoardView className="store">
+      {selectedBoard ? (
+        // Re-mounted per board: the level, subject and code chosen for one board never carry over.
+        <BoardCatalog key={selectedBoard.slug} board={selectedBoard} />
+      ) : (
+        <>
+          <header className="store__head">
+            <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Products" }]} />
+            <div className="store__intro">
+              <h1 className="store__title">{DEFAULT_TITLE}</h1>
+              <p className="store__lede">{DEFAULT_LEDE}</p>
+            </div>
+          </header>
+          <BoardPrompt lede="The shop lists one exam board’s products at a time." />
+        </>
+      )}
+    </BoardView>
+  );
 }
 
 /**
@@ -118,7 +122,7 @@ function BoardCatalog({ board }: { board: ExamBoardCandidate }) {
   };
 
   return (
-    <div className="store board-view">
+    <>
       <header className="store__head">
         <Breadcrumbs
           items={
@@ -278,7 +282,7 @@ function BoardCatalog({ board }: { board: ExamBoardCandidate }) {
           </button>
         </div>
       </ModalDialog>
-    </div>
+    </>
   );
 }
 

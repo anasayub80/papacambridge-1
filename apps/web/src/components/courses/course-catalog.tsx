@@ -2,7 +2,7 @@
 
 import { OwnedStrip } from "@/components/my-library/owned-strip";
 import { FilterSelect } from "@/components/papers/filter-select";
-import { BoardPrompt } from "@/components/board/board-prompt";
+import { BoardPrompt, BoardView } from "@/components/board/board-prompt";
 import { useBoard, useBoardParam } from "@/context/board-provider";
 import { isBoardSlug, type ExamBoardCandidate } from "@/data/boards";
 import { filterCourses, getCourseSummaries, subjectKey, type CourseFilters } from "@/data/course-list";
@@ -67,14 +67,14 @@ export function CourseCatalog() {
   // `board-view` keeps one screen of height while the board is read (the prompt shows a quiet
   // placeholder then), so the note and footer below never move when the courses arrive (QA-11).
   return (
-    <div className="board-view">
+    <BoardView>
       {selectedBoard ? (
         // Re-mounted per board: a level, subject or code chosen for one board never carries over.
         <BoardCourseCatalog key={selectedBoard.slug} board={selectedBoard} />
       ) : (
         <BoardPrompt lede="Courses are listed for one exam board at a time." />
       )}
-    </div>
+    </BoardView>
   );
 }
 

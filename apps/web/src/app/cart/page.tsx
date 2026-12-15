@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Cart",
-  description: "Prototype cart for sample products, courses and Pro access. Amounts are samples; nothing is charged.",
+  description: "Prototype cart for sample products and courses. Amounts are samples; nothing is charged.",
   robots: { index: false, follow: false },
 };
 

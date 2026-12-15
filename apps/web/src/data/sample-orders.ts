@@ -14,6 +14,9 @@
  * purpose: it stands for a record kept before amounts were, and screens must say so rather than
  * invent one. The Biology 0610 order's amount differs from today's sample amount on purpose, so
  * the snapshot is visible. No tax, discount, payment method, seller or refund exists.
+ *
+ * Fixture environment only (PC_FIXTURES=1, QA-07): an ordinary build has no sample orders, no order
+ * or receipt pages and none of these references in its bundle.
  */
 
 export type OrderLineKind = "product" | "course" | "pro";
@@ -76,7 +79,7 @@ const pro = (packageId: string, title: string, session: string): SampleOrderLine
 });
 
 /** Packs and courses: the sample student's purchases, oldest first. */
-export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = [
+export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIXTURES === "1" ? [
   {
     id: "so-1012",
     reference: "SMPL-1012",
@@ -264,10 +267,10 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = [
       }),
     ],
   },
-];
+] : [];
 
 /** Pro passes: one order per sample pass (package and purchase day, as in SAMPLE_PASSES). */
-export const SAMPLE_PASS_ORDERS: readonly SampleOrder[] = [
+export const SAMPLE_PASS_ORDERS: readonly SampleOrder[] = process.env.PC_FIXTURES === "1" ? [
   {
     id: "so-1015",
     reference: "SMPL-1015",
@@ -295,6 +298,6 @@ export const SAMPLE_PASS_ORDERS: readonly SampleOrder[] = [
     currency: "XTS",
     lines: [pro("pro-2027-06", "PapaCambridge Pro, June 2027 session", "May/June 2027")],
   },
-];
+] : [];
 
 export const ALL_SAMPLE_ORDERS: readonly SampleOrder[] = [...SAMPLE_PURCHASE_ORDERS, ...SAMPLE_PASS_ORDERS];

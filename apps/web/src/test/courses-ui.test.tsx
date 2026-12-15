@@ -235,7 +235,8 @@ describe("course page", () => {
     expect(cta).toBeEnabled();
     expect(cta).toHaveAccessibleDescription(/Demo checkout only.*no access is granted/);
     expect(within(access).getByRole("button", { name: "Save" })).toHaveAttribute("aria-pressed", "false");
-    expect(within(access).getByText("Not set")).toBeInTheDocument();
+    // Tests run in the fixture environment: a labelled sample amount in the test currency (D2).
+    expect(within(access).getByText("Sample amount").nextElementSibling).toHaveTextContent("XTS 25.00");
     expect(within(access).getByText("Lesson counts and durations are sample values.")).toBeInTheDocument();
     expect(within(access).getByRole("link", { name: "Try the lesson player prototype" })).toHaveAttribute(
       "href",

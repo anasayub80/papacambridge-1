@@ -23,13 +23,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import "../store.css";
+import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
 
 type Props = PageProps<"/products/[slug]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = getProduct(slug);
-  if (!product) return {};
+  if (!product) return NOT_FOUND_METADATA;
   const type = getProductType(product.type);
   // One stable URL per product (owner brief, 14 Dec 2026, §5): options, edits and links never make a second page.
   return {

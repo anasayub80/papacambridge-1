@@ -149,6 +149,8 @@
    height in every state (pending, the board prompt, a short or long list), so what follows it (notes,
    the footer) starts below the first view and does not move when the list arrives (QA-11). */
 .board-view { min-height: 100vh; min-height: 100svh; }
+/* The heading or region that receives focus after a board is chosen in the prompt (QA-38): not a control, no ring. */
+.board-view [data-board-focus]:focus { outline: none; }
 .bprompt__title { font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -.4px; color: var(--text); }
 .bprompt__lede { max-width: 640px; font-size: 16px; line-height: 24px; color: var(--muted); }
 .bprompt__boards { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
@@ -165,8 +167,9 @@
 .bpanel__item[aria-checked="true"] .bpanel__name { color: var(--text); font-weight: 600; }
 .bpanel__code { width: 64px; flex: none; font-size: 15px; line-height: 20px; font-weight: 600; }
 .bpanel__text { flex: 1; min-width: 0; display: grid; gap: 1px; }
-.bpanel__name { font-size: 14px; line-height: 20px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bpanel__sub { font-size: 13px; line-height: 18px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Names and qualifications wrap rather than cut off (QA-30); the popover scrolls if the list grows taller than the screen. */
+.bpanel__name { font-size: 14px; line-height: 20px; color: var(--text-2); overflow-wrap: anywhere; }
+.bpanel__sub { font-size: 13px; line-height: 18px; color: var(--muted); overflow-wrap: anywhere; }
 .bpanel__foot { margin-top: 6px; padding: 6px 4px 2px; border-top: 1px solid var(--line-2); }
 .bpanel__foot a { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; font-size: 15px; font-weight: 500; color: var(--accent-text); }
 .bpanel__foot a:hover { background: var(--accent-tint); color: var(--accent-deep-text); }

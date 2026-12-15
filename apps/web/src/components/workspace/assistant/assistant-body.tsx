@@ -506,7 +506,7 @@ export default function AssistantBody({ session, variant, onClose, titleId, wide
       </div>
 
       {from !== null ? (
-        <FeatureInfoDialog open={info} onOpenChange={setInfo} target={{ benefit: "ai-study-tools" }} from={from} closeLabel="Back to studying" hideSample wording="plan" />
+        <FeatureInfoDialog open={info} onOpenChange={setInfo} target={{ benefit: "ai-study-tools" }} closeLabel="Back to studying" hideSample wording="plan" />
       ) : null}
     </>
   );

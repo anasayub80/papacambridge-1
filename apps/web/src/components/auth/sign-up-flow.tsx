@@ -162,6 +162,7 @@ export function SignUpFlow() {
       <AuthAlert>{error}</AuthAlert>
     </div>
   ) : null;
+  // No step counter on "Continue with Google" or "You’re signed in" (not a step of sign-up, QA-32).
   const progress = step === "google" ? undefined : `Step ${STEPS.indexOf(step) + 1} of ${STEPS.length}`;
   const loading = pending !== null && pending !== "google";
   const status =
@@ -398,7 +399,7 @@ export function SignUpFlow() {
   }
 
   return (
-    <AuthStep step={view.step} title={view.title} subtitle={view.subtitle} progress={progress} direction={direction} loading={loading} status={status}>
+    <AuthStep step={view.step} title={view.title} subtitle={view.subtitle} progress={view.step === "signed-in" ? undefined : progress} direction={direction} loading={loading} status={status}>
       {view.body}
     </AuthStep>
   );

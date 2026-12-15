@@ -79,7 +79,7 @@ export function ProductsSection({ data, catalog, state, onRetry }: SectionProps)
             Downloads aren&rsquo;t connected in this prototype. Where a sample product&rsquo;s terms allow them, the Download button is shown switched off.
           </p>
           <p className="mlib-note">
-            Purchases here are samples: real formats, delivery and access lengths aren&rsquo;t decided, and so is whether a {STUDENT_PLAN} includes any study pack.
+            Purchases here are samples: real formats, delivery and access lengths aren&rsquo;t decided, and so is whether a {STUDENT_PLAN} includes any product.
           </p>
         </>
       )}

@@ -12,6 +12,7 @@ import {
   creditPacks,
   isPaidPlan,
   isStudentPlanId,
+  ONE_TIME_PLAN_NAMES,
   PLAN_ACCESS_UNTIL,
   planLevel,
   planLevels,
@@ -267,8 +268,8 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
                   </a>
                 </p>
                 <p className="spc-foot">
-                  Student Plans are sold for one exam board and one level at a time ({board.code} {level.name} here), and cover that level until the end of
-                  its exam session. Prices are in US dollars. Past papers and MCQ practice stay free, with or without a plan. Products such as solved and
+                  Student Plans are sold for one exam board and one level at a time ({board.code} {level.name} here), and {ONE_TIME_PLAN_NAMES} cover
+                  that level until {PLAN_ACCESS_UNTIL}. Prices are in US dollars. Past papers and MCQ practice stay free, with or without a plan. Products such as solved and
                   predicted papers can also be <Link href={routes.products()}>bought one at a time</Link>.
                 </p>
               </div>

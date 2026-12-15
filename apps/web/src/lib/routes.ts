@@ -125,7 +125,6 @@ export const routes = {
   course: (slug: string) => `/courses/${slug}`,
   /** Lesson-player prototype (Phase 1A.5C). Not the learner area: no account, no real access. */
   coursePlayer: (slug: string, lesson?: string) => withParams(`/prototype/course-player/${slug}`, { lesson }),
-  pro: () => "/pro",
   /** Pages the header lists that are not built yet: an honest placeholder (`/preview/…`). */
   notBuilt: (page: "grade-thresholds" | "exam-prep-guidance") =>
     `/preview/${page}`,

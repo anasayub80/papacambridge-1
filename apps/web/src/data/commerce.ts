@@ -14,26 +14,13 @@
 export const SAMPLE_CURRENCY = "XTS";
 
 /** Flat sample amounts in minor units. Every pack and every course shows the same amount on purpose,
- *  so no amount reads as a decided price. */
+ *  so no amount reads as a decided price. The cart uses the course and printed-copy amounts only in
+ *  the fixture environment (lib/cart-lines.ts, Batch 4B D2): an ordinary build shows none. */
 export const SAMPLE_AMOUNTS = {
   pack: 1000,
   printedCopy: 1000,
   course: 2500,
 } as const;
-
-/**
- * Sample amount per Pro session package (by package id), in minor units. Pro is never priced by
- * the month or by how long is left. Every package shows the same amount on purpose, so no package
- * reads as cheaper, dearer or discounted; a package without an entry has no amount and can't be
- * ordered in the demo. A real configured price would come from the package (`price`), not here.
- */
-export const PRO_SAMPLE_AMOUNTS: Readonly<Record<string, number>> = {
-  "pro-2026-06": 1500,
-  "pro-2026-11": 1500,
-  "pro-2027-06": 1500,
-  "pro-2027-11": 1500,
-  "pro-2028-06": 1500,
-};
 
 /**
  * Cart rules for prototype states, not business decisions. Each is a reversible default the owner

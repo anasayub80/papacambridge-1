@@ -2,7 +2,8 @@ import { getProductType, isProductType, type ProductType } from "./products";
 
 /*
  * One resource catalogue, organised by category (owner brief, 14 Dec 2026, "Unified catalogue"):
- * Past Papers, Solved Past Papers and Topical Past Papers are the three main categories, each with
+ * Yearly Past Papers, Solved Past Papers and Topical Past Papers are the three main categories (the
+ * first was called Past Papers until the owner renamed it, 15 Dec 2026), each with
  * its own products and, where they exist, its own pages to read online. Nothing is grouped as free
  * or paid: what a student can open comes from the access rule (lib/access/resource-access.ts), never
  * from the category.
@@ -36,7 +37,7 @@ const typed = (type: ProductType) => getProductType(type);
 export const CATALOG_SECTIONS: readonly CatalogSection[] = [
   {
     id: "past-papers",
-    title: "Past Papers",
+    title: "Yearly Past Papers",
     description: "Question papers and mark schemes by year and series, and products that bring the series together.",
     types: ["compiled-yearly"],
     main: true,

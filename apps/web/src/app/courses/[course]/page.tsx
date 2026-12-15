@@ -21,6 +21,9 @@ import { Check, ChevronRight, MonitorPlay } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
+import { COURSES_ON_SALE, PURCHASE_UNAVAILABLE } from "@/lib/commerce/availability";
+import { formatSampleAmount, SAMPLE_AMOUNTS } from "@/data/commerce";
 
 type Props = PageProps<"/courses/[course]">;
 
@@ -33,7 +36,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { course: slug } = await params;
   const course = getCourse(slug);
-  if (!course) return {};
+  if (!course) return NOT_FOUND_METADATA;
   return {
     title: `${course.title} · ${course.board.code} ${course.qualification.name}`,
     description: `Sample course page for ${course.title} (${course.board.code} ${course.qualification.name}).`,
@@ -142,10 +145,17 @@ export default async function CoursePage({ params }: Props) {
                 </dl>
                 <p className="sample-note">Lesson counts and durations are sample values.</p>
                 <div className="cdp__access">
-                  <p className="cdp__price">
-                    <span>Price</span>
-                    <b>Not set</b>
-                  </p>
+                  {/* Courses can be bought only in the fixture environment, at a labelled sample amount (Batch 4B, D2). */}
+                  {COURSES_ON_SALE ? (
+                    <p className="cdp__price">
+                      <span>Sample amount</span>
+                      <b>{formatSampleAmount(SAMPLE_AMOUNTS.course)}</b>
+                    </p>
+                  ) : (
+                    <p className="cdp__price">
+                      <b>{PURCHASE_UNAVAILABLE}</b>
+                    </p>
+                  )}
                   <CourseAccess
                     slug={course.slug}
                     title={course.title}
@@ -156,10 +166,13 @@ export default async function CoursePage({ params }: Props) {
                     {...(subject.code ? { code: subject.code } : {})}
                     subject={subject.name}
                     art={course.art}
+                    onSale={COURSES_ON_SALE}
                   />
                   <p id="access-why" className="cdp__why">
-                    Demo checkout only: course prices and access aren&rsquo;t decided, so nothing is charged and no access
-                    is granted. Whether a <Link href={planHref()}>{STUDENT_PLAN}</Link> includes courses is not decided either.
+                    {COURSES_ON_SALE
+                      ? "Demo checkout only: the amount is a sample in the test currency (XTS), course prices and access aren’t decided, so nothing is charged and no access is granted."
+                      : "Course prices and access aren’t decided, so no course can be bought yet. The previews and the curriculum stay open."}{" "}
+                    Whether a <Link href={planHref()}>{STUDENT_PLAN}</Link> includes courses is not decided either.
                   </p>
                 </div>
                 <Link className="link-arrow cdp__player" href={routes.coursePlayer(course.slug)}>

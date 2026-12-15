@@ -48,7 +48,14 @@
     transition: background-color .2s;
   }
   .ws-back:hover { background: var(--gray-50); }
-  .ws-head__title { position: relative; flex: 1 1 auto; min-width: 0; }
+  /* The title's own width decides between the long and short title (QA-31): a crowded header (1360px
+     with the reader's tools) shows the paper code instead of cutting the long title off. The long
+     title stays the heading's accessible text at every width. */
+  .ws-head__title { position: relative; flex: 1 1 auto; min-width: 0; container-type: inline-size; }
+  @container (max-width: 420px) {
+    .ws-head__long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .ws-head__short { display: inline; }
+  }
   .ws-head__title h1 {
     overflow: hidden;
     font-size: 16px;

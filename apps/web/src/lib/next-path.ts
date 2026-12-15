@@ -1,3 +1,4 @@
+import { STUDENT_PLANS } from "@/data/pricing";
 import { AUTH_PATHS } from "./focused-paths";
 import { isSitePath } from "./tab-store";
 
@@ -20,15 +21,20 @@ export function withNext(path: string, next: string | null | undefined): string 
   return safe && safe !== "/" ? `${path}?next=${encodeURIComponent(safe)}` : path;
 }
 
-/** Plain words for where "Continue" goes, for the auth pages' return notice. */
+/**
+ * Plain words for where "Continue" goes, for the auth pages' return notice. Matched by whole path
+ * segment, so `/prototype/…` is never read as `/pro` (QA-39). `/pro` now opens the Student Plans.
+ */
 export function nextLabel(next: string): string {
-  if (next.startsWith("/checkout")) return "checkout";
-  if (next.startsWith("/cart")) return "your cart";
-  if (next.startsWith("/wishlist")) return "your wishlist";
-  if (next.startsWith("/courses")) return "the course";
-  if (next.startsWith("/products")) return "the product";
-  if (next.startsWith("/pro")) return "PapaCambridge Pro";
-  if (next.startsWith("/boards")) return "your study page";
-  if (next.startsWith("/learn")) return "your learner area";
+  const path = next.split(/[?#]/)[0] ?? "";
+  const under = (prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
+  if (under("/checkout")) return "checkout";
+  if (under("/cart")) return "your cart";
+  if (under("/wishlist")) return "your wishlist";
+  if (under("/courses") || under("/prototype/course-player")) return "the course";
+  if (under("/products")) return "the product";
+  if (under("/pricing") || under("/pro")) return STUDENT_PLANS;
+  if (under("/boards")) return "your study page";
+  if (under("/learn")) return "your learner area";
   return "the page you were on";
 }

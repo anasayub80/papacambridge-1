@@ -1,5 +1,10 @@
 import type { FaqItem } from "@/components/pro/pro-faq";
+import { listNames, PLANS_COMPARE_HREF, STUDENT_PLANS } from "@/data/pricing";
+import { ONE_TIME_PLAN_NAMES, PLAN_ACCESS_UNTIL, STUDENT_PLAN_TIERS } from "@/data/student-plans";
 import { routes } from "@/lib/routes";
+
+/** "Go, Plus, Pro and Ultra" and "Plus, Pro and Ultra", from the plan configuration. */
+const PLAN_NAMES = listNames(STUDENT_PLAN_TIERS.map((tier) => tier.name));
 
 /*
  * Help centre questions (Phase 1A.7D). Answers describe only what this preview actually does or
@@ -13,7 +18,7 @@ export type HelpCategoryId =
   | "past-paper-viewer"
   | "study-packs"
   | "courses"
-  | "pro"
+  | "plans"
   | "account"
   | "orders";
 
@@ -130,28 +135,24 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
     ],
   },
   {
-    id: "pro",
-    title: "PapaCambridge Pro",
-    summary: "A one-time pass for your exam session, with no automatic renewal.",
-    topic: "pro",
+    // Replaced the PapaCambridge Pro exam-session pass (Batch 4B, owner decision D1, 15 Dec 2026).
+    // Confirmed facts only (docs/PRODUCT.md §2); prices are on the plans page, not repeated here.
+    id: "plans",
+    title: STUDENT_PLANS,
+    summary: `${PLAN_NAMES}, each for one exam board and one level.`,
+    topic: "plans",
     items: [
       {
-        id: "pro-renew",
-        q: "Does Pro renew automatically?",
-        a: "No. Pro is a one-time purchase of an exam-session pass. It lasts until that session's date and never renews or charges you again on its own. You can choose another session if you want to.",
-        link: { href: routes.pro(), label: "About Pro" },
+        id: "plans-renew",
+        q: "Do Student Plans renew automatically?",
+        a: `No. ${ONE_TIME_PLAN_NAMES} are one-time payments for one exam board and one level, with access until ${PLAN_ACCESS_UNTIL}. Nothing renews or charges you again on its own.`,
+        link: { href: PLANS_COMPARE_HREF, label: `See the ${STUDENT_PLANS}` },
       },
       {
-        id: "pro-includes",
-        q: "What does Pro include, and what does it cost?",
-        a: "Four benefits: past-paper solving videos, notes and crash courses, AI study tools and topical past-paper questions. They are planned for later phases and not available yet. Which sessions are sold, which boards they cover, and their prices and currency are not decided. The Pro page in this preview uses sample sessions.",
-        undecided: true,
-      },
-      {
-        id: "pro-extend",
-        q: "Can I extend Pro or buy another session?",
-        a: "Pro is never extended: each session pass ends on its own date, whenever you bought it. A later session gives access until that session's date. Whether you can buy one while a pass is still running, and how overlaps, upgrades and refunds work, is not decided yet.",
-        undecided: true,
+        id: "plans-includes",
+        q: "What does each plan include?",
+        a: "Each plan includes everything in the plan before it, and the plans page lists every benefit and price for your board and level. Payments aren’t connected yet, so no plan can be bought in this preview.",
+        link: { href: PLANS_COMPARE_HREF, label: `Compare the ${STUDENT_PLANS}` },
       },
     ],
   },

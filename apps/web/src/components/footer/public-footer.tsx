@@ -3,6 +3,8 @@
 import { useBoard, useBoardPastPapersHref } from "@/context/board-provider";
 import { useTheme } from "@/context/theme-provider";
 import { EXAM_BOARDS } from "@/data/boards";
+import { CATALOG_SECTION_NAMES } from "@/data/catalog-names";
+import { COURSE_MENU_ORDER, getCourseCategory } from "@/data/course-model";
 import { PRICING_PATH, STUDENT_PLANS } from "@/data/pricing";
 import { routes } from "@/lib/routes";
 import { BrandMark, ThemeSwitch } from "@papacambridge/ui";
@@ -12,6 +14,10 @@ import Link from "next/link";
  * Footer: brand line, five link columns, the prototype notice and a bottom bar with the
  * policy links and the Light / Dark / System switch. No social accounts, contact details or
  * company information until they are approved (docs/PRODUCT.md §4).
+ *
+ * Batch 4B, owner decision D6 (15 Dec 2026): every exam board, the catalogue's six sections by their
+ * catalogue names, every course category by the course model's names (D5), the policy links once (in
+ * the bar) and the wordmark once (at the top).
  */
 export function PublicFooter() {
   // Board links follow the header's board; until one is chosen they open the board list.
@@ -25,7 +31,7 @@ export function PublicFooter() {
       h: "Exam boards",
       items: [
         { label: "All exam boards", href: routes.boards() },
-        ...EXAM_BOARDS.slice(0, 5).map((b) => ({ label: b.code, href: routes.board(b.slug) })),
+        ...EXAM_BOARDS.map((b) => ({ label: b.code, href: routes.board(b.slug) })),
       ],
     },
     {
@@ -39,18 +45,12 @@ export function PublicFooter() {
     },
     {
       h: "Products",
-      items: [
-        { label: "Predicted papers", href: routes.products({ type: "predicted-papers" }) },
-        { label: "Solved past papers", href: routes.products({ type: "solved-papers" }) },
-        { label: "Topical past papers", href: routes.products({ type: "topical-papers" }) },
-        { label: "Practice & mock sets", href: routes.products({ type: "practice-papers" }) },
-      ],
+      items: CATALOG_SECTION_NAMES.map((section) => ({ label: section.title, href: routes.products({ type: section.id }) })),
     },
     {
       h: "Courses & Plans",
       items: [
-        { label: "Past-paper solving", href: routes.courses({ category: "past-paper-solving" }) },
-        { label: "Crash courses", href: routes.courses({ category: "crash-courses" }) },
+        ...COURSE_MENU_ORDER.map((id) => ({ label: getCourseCategory(id).title, href: routes.courses({ category: id }) })),
         { label: "All courses", href: routes.courses() },
         { label: STUDENT_PLANS, href: PRICING_PATH },
       ],
@@ -62,8 +62,6 @@ export function PublicFooter() {
         { label: "Help centre", href: routes.help() },
         { label: "Contact support", href: routes.contact() },
         { label: "Your wishlist", href: routes.wishlist() },
-        { label: "Terms of use (draft)", href: routes.legal("terms") },
-        { label: "Privacy notice (draft)", href: routes.legal("privacy") },
       ],
     },
   ];
@@ -116,9 +114,6 @@ export function PublicFooter() {
 
         <div className="foot__bar">
           <div className="foot__barl">
-            <Link href="/" aria-label="PapaCambridge home" className="rounded-[8px]">
-              <BrandMark size="sm" />
-            </Link>
             <nav aria-label="Policies">
               <Link href={routes.legal("privacy")}>Privacy</Link>
               <Link href={routes.legal("terms")}>Terms</Link>

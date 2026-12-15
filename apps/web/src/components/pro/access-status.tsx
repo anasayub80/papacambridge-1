@@ -6,7 +6,8 @@ import {
   type AccessStateId,
   type SessionPass,
 } from "@/data/pro-sessions";
-import { STUDENT_PLAN } from "@/data/pricing";
+import { PLANS_COMPARE_HREF, STUDENT_PLAN, STUDENT_PLANS } from "@/data/pricing";
+import { ONE_TIME_PLAN_NAMES, PLAN_ACCESS_UNTIL } from "@/data/student-plans";
 import { formatDay } from "@/lib/calendar-date";
 import { routes } from "@/lib/routes";
 import { CalendarClock, Info } from "lucide-react";
@@ -15,10 +16,8 @@ import type { ReactNode } from "react";
 
 export interface AccessStatusProps {
   access: SessionPass | null;
-  /** Opens the choose-another-session prototype (for any pass, running or ended). */
-  onChooseSession?: () => void;
   today?: string;
-  /** Where "Choose your exam session" goes for a free account (the learner portal adds its return path). */
+  /** Where "See Student Plans" goes (the plans page unless a page passes another). */
   plansHref?: string;
   /** Where "Keep studying" goes (the learner portal sends it to the student's Home). */
   studyHref?: string;
@@ -26,12 +25,15 @@ export interface AccessStatusProps {
   wording?: "pro" | "plan";
 }
 
+/** "Plus, Pro and Ultra": the paid Student Plans, from the plan configuration. */
+
 /**
  * A student's Pro status as a card: Free, active, ending soon or ended (back on Free). Shows the
  * session pass, its last day (included), the access left and that nothing renews. Display only:
- * the state comes from sample data and never allows or blocks anything.
+ * the state comes from sample data and never allows or blocks anything. Exam-session passes are no
+ * longer offered (Batch 4B, owner decision D1, 15 Dec 2026), so its one action is "See Student Plans".
  */
-export function AccessStatus({ access, onChooseSession, today, plansHref, studyHref, wording = "pro" }: AccessStatusProps) {
+export function AccessStatus({ access, today, plansHref, studyHref, wording = "pro" }: AccessStatusProps) {
   // The learner area says "Student Plan" (owner, 12 Dec 2026); the /pro page keeps the earlier Pro pass's words.
   const plan = wording === "plan";
   const info = describeAccess(access, today);
@@ -45,16 +47,16 @@ export function AccessStatus({ access, onChooseSession, today, plansHref, studyH
   if (!pkg || !lastDay || !info.start) {
     title = "You're using PapaCambridge free";
     lede = `Past papers, the reader, topical past papers, the MCQ solver and course previews are open to everyone in this prototype. ${plan ? `A ${STUDENT_PLAN}` : "Pro"} is optional.`;
-    notice = `${plan ? `A ${STUDENT_PLAN}` : "Pro"} is a one-time payment for an exam-session pass. Nothing starts or charges you unless you choose it.`;
+    notice = `${ONE_TIME_PLAN_NAMES} are one-time payments for one exam board and level, with access until ${PLAN_ACCESS_UNTIL} and no automatic renewal. Nothing starts or charges you unless you choose it.`;
   } else if (state === "expired") {
     title = `Your ${pkg.name} pass ended on ${formatDay(lastDay)}`;
     lede = `You're back on Free. It ran from ${formatDay(info.start)} to ${formatDay(lastDay)}, that day included.`;
     notice =
-      "It ended on its own and nothing was charged. Your subjects, study history, free resources and purchases all stay. Choose another session only if you want to.";
+      "It ended on its own and nothing was charged. Your subjects, study history, free resources and purchases all stay.";
   } else if (state === "expiring") {
     title = `Your ${pkg.name} pass ends on ${formatDay(lastDay)}`;
     lede = info.daysLeft === 1 ? "Today is the last day of access." : `${plural(info.daysLeft, "day")} left, that day included.`;
-    notice = `It doesn't renew automatically. After ${formatDay(lastDay)} you're back on Free unless you choose another session.`;
+    notice = `It doesn't renew automatically. After ${formatDay(lastDay)} you're back on Free.`;
   } else {
     title = `${plan ? `Your ${STUDENT_PLAN}` : "Pro"} is active until ${formatDay(lastDay)}`;
     lede = `${pkg.name} pass, bought ${formatDay(info.start)}.`;
@@ -115,20 +117,9 @@ export function AccessStatus({ access, onChooseSession, today, plansHref, studyH
       </p>
 
       <div className="acard__actions">
-        {!pkg ? (
-          <Link href={plansHref ?? `${routes.pro()}#plans`} className="btn btn--primary btn--md">
-            Choose your exam session
-          </Link>
-        ) : (
-          <button
-            type="button"
-            className={`btn btn--md ${state === "active" ? "btn--outline" : "btn--primary"}`}
-            aria-haspopup="dialog"
-            onClick={onChooseSession}
-          >
-            {state === "expired" ? "Choose your exam session" : "Choose another session"}
-          </button>
-        )}
+        <Link href={plansHref ?? PLANS_COMPARE_HREF} className={`btn btn--md ${state === "active" ? "btn--outline" : "btn--primary"}`}>
+          See {STUDENT_PLANS}
+        </Link>
         <Link href={studyHref ?? routes.boards()} className="btn btn--neutral btn--md">
           Keep studying
         </Link>

@@ -3,6 +3,7 @@
 import { SaveButton } from "@/components/wishlist/save-button";
 import type { ProductAiMarking } from "@/data/products";
 import { useCart } from "@/context/cart-provider";
+import { PURCHASE_UNAVAILABLE } from "@/lib/commerce/availability";
 import { groupById, priceSummary, valueById, variationSummary, type OptionValue, type Variation } from "@/lib/commerce/configuration";
 import { productSavedItem, subjectLabelOf } from "@/lib/commerce/store-product";
 import { routes } from "@/lib/routes";
@@ -54,7 +55,7 @@ export function BuyBox({
       </p>
       <div className="sbuy__price" aria-live="polite">
         {!config ? (
-          <span className="sbuy__amount">Not available to buy yet</span>
+          <span className="sbuy__amount">{PURCHASE_UNAVAILABLE}</span>
         ) : resolved ? (
           resolved.purchasable && resolved.variation.price ? (
             <MoneyText className="sbuy__amount pc-tabular" money={resolved.variation.price} />

@@ -1,6 +1,5 @@
 import CartPage from "@/app/cart/page";
 import PreviewPage from "@/app/preview/[...slug]/page";
-import ProPage from "@/app/pro/page";
 import ProductPage from "@/app/products/[slug]/page";
 import { CartDrawer } from "@/components/header/cart-drawer";
 import { PRODUCTS_PER_PAGE, StoreCatalog } from "@/components/store/catalog";
@@ -114,7 +113,7 @@ describe("product catalog", () => {
     // Every card has a price line: the confirmed starting price, or why it can't be bought yet.
     const prices = Array.from(document.querySelectorAll(".sgrid .scard__price")).map((el) => el.textContent!);
     expect(prices).toHaveLength(hrefs.length);
-    for (const price of prices) expect(price).toMatch(/^(From )?XTS \d+\.\d{2}$|^Not available yet$|^Price not available$/);
+    for (const price of prices) expect(price).toMatch(/^(From )?XTS \d+\.\d{2}$|^Not available to buy yet$/);
     // Every sample pack has test options in the fixture environment (owner, 12 Dec 2026), and a
     // topical pack's prices depend on its options.
     expect(prices.every((price) => price.startsWith("From XTS "))).toBe(true);
@@ -138,7 +137,7 @@ describe("product catalog", () => {
     expect(selectedOption(screen.getByRole("combobox", { name: "Sort by" }))).toBe("Recommended");
     // Everything is listed, by category (unified catalogue, 14 Dec 2026).
     expect(cardHrefs().length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent!.replace(/\s*\d+$/, ""))[0]).toBe("Past Papers");
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent!.replace(/\s*\d+$/, ""))[0]).toBe("Yearly Past Papers");
   });
 
   it("says when a board has no sample products", () => {
@@ -282,7 +281,7 @@ describe("product page", () => {
       renderWithProviders(await page("caie-igcse-mathematics-0580-predicted-papers"));
       expect(document.querySelector(".sbuy__amount")).toHaveTextContent("Not available to buy yet");
       const route = screen.getByRole("region", { name: "Two ways to get Mathematics 0580 Predicted Papers" });
-      expect(within(route).getByText(/Not available yet: its options and price haven’t been confirmed/)).toBeInTheDocument();
+      expect(within(route).getByText(/Not available to buy yet: its options and price haven’t been confirmed/)).toBeInTheDocument();
       expect(within(route).queryByRole("link", { name: "Choose options" })).toBeNull();
       expect(within(route).queryByText(/Choose this product’s options above/)).toBeNull();
       expect(document.getElementById("options")).toBeNull();
@@ -642,28 +641,9 @@ describe("cart", () => {
   });
 });
 
-describe("Pro", () => {
-  it("Pro states the confirmed rules, sets no price, labels its sessions as samples and cannot be bought", () => {
-    renderWithProviders(<ProPage />);
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Pro for your exam session. Never a subscription." }),
-    ).toBeInTheDocument();
-    expect(screen.getAllByText("One-time payment · no automatic renewal").length).toBeGreaterThan(0);
-    expect(screen.getByText("Not decided yet")).toBeInTheDocument();
-    // Phase 1B.2: sample exam sessions are shown (each tagged "Sample"); prices and currency never are.
-    const sessions = screen.getByRole("radiogroup", { name: "Pro exam session" });
-    expect(within(sessions).getAllByText("Sample")).toHaveLength(within(sessions).getAllByRole("radio").length);
-    // No purchase control (the FAQ question "Can I buy another session?" is an answer toggle).
-    expect(screen.queryByRole("button", { name: /^(buy|pay)\b|checkout/i })).toBeNull();
-    const text = document.body.textContent ?? "";
-    expect(text).not.toMatch(/[$£€₹]|\b(USD|GBP|EUR|PKR)\b|\/\s*(mo|month|year)\b/i);
-  });
-
-});
-
 describe("placeholder URLs from before Phase 1A.4", () => {
   it.each([
-    [["pro"], "/pro"],
+    [["pro"], "/pricing"],
     [["sign-in"], "/sign-in"],
     [["products"], "/products"],
     [["products", "predicted-papers"], "/products?type=predicted-papers"],
@@ -706,7 +686,7 @@ describe("placeholder URLs from before Phase 1A.4", () => {
 
   it("the placeholder page redirects built pages on the server", async () => {
     await expect(PreviewPage({ params: Promise.resolve({ slug: ["pro"] }) } as PageProps<"/preview/[...slug]">)).rejects.toThrow(
-      "NEXT_REDIRECT /pro",
+      "NEXT_REDIRECT /pricing",
     );
     expect(PRODUCT_TYPES.map((t) => previewRedirect(["products", t.id]))).toEqual(
       PRODUCT_TYPES.map((t) => `/products?type=${t.id}`),

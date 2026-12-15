@@ -51,9 +51,9 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     );
     const items = (id: string) => menus.find((menu) => menu.id === id)!.groups.flatMap((group) => group.items.map((item) => item.label));
     // The three resource categories, with no Free or Student Plan groups (owner brief, 14 Dec 2026, "Unified catalogue").
-    expect(items("papers")).toEqual(["Past Papers", "Solved Past Papers", "Topical Past Papers"]);
+    expect(items("papers")).toEqual(["Past Papers", "Yearly Past Papers", "Solved Past Papers", "Topical Past Papers"]);
     expect(items("predicted")).toEqual(["AS & A Level", "O Level", "IGCSE"]);
-    expect(items("courses")).toEqual(["Full Syllabus Video Courses", "Topical Past Papers Video Courses", "Yearly Past Papers Video Courses"]);
+    expect(items("courses")).toEqual(["Full Syllabus Video Courses", "Topical Past Papers Video Courses", "Past Paper Solving & Practice Courses", "Crash Courses"]);
     // The owner's four, the study resources, then the catalogue's products beyond the three categories.
     // No standalone Revision Notes (owner brief, 14 Dec 2026); Premium Notes & Books stays.
     expect(items("resources")).toEqual([
@@ -83,6 +83,7 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     const [papers, predicted, courses, resources] = navMenus(getBoardBySlug("edexcel"), "/boards/edexcel/international-gcse");
     const href = (menu: typeof papers, label: string) => links(menu!).find((link) => link.label === label)!.href;
     expect(href(papers, "Past Papers")).toBe("/boards/edexcel/international-gcse");
+    expect(href(papers, "Yearly Past Papers")).toBe("/products?type=past-papers&board=edexcel");
     expect(href(papers, "Solved Past Papers")).toBe("/products?type=solved-papers&board=edexcel");
     expect(href(papers, "Topical Past Papers")).toBe("/boards/edexcel/topical-papers");
     expect(href(papers, "All Edexcel products")).toBe("/products?board=edexcel");
@@ -97,6 +98,7 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
       "/courses?category=full-syllabus&board=edexcel",
       "/courses?category=topical-past-papers&board=edexcel",
       "/courses?category=past-paper-solving&board=edexcel",
+      "/courses?category=crash-courses&board=edexcel",
       "/courses?board=edexcel",
     ]);
     expect(links(resources!).map((link) => link.href)).toEqual([
@@ -239,6 +241,7 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     fireEvent.click(papers);
     const panel = screen.getByRole("group", { name: "Past Papers" });
     expect(within(panel).getByRole("link", { name: /^Past Papers/ })).toHaveAttribute("href", "/boards/caie/past-papers");
+    expect(within(panel).getByRole("link", { name: /^Yearly Past Papers/ })).toHaveAttribute("href", "/products?type=past-papers&board=caie");
     expect(within(panel).getByRole("link", { name: /^Solved Past Papers/ })).toHaveAttribute("href", "/products?type=solved-papers&board=caie");
     fireEvent.click(within(primary).getByRole("button", { name: "Courses" }));
     expect(document.querySelector("header")).toHaveClass("is-switching");

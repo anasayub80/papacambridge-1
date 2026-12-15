@@ -2,6 +2,7 @@
 
 import { useCart, type PrototypeCartItem } from "@/context/cart-provider";
 import { formatMoney, spokenMoney } from "@/data/commerce";
+import { PURCHASE_UNAVAILABLE } from "@/lib/commerce/availability";
 import { priceSummary, variationSummary, type Money, type OptionGroup, type ProductConfiguration } from "@/lib/commerce/configuration";
 import { productPageRecommendations } from "@/lib/commerce/recommend";
 import {
@@ -182,7 +183,7 @@ export function PairingSection({ pool }: { pool: readonly ConfiguredProduct[] })
       : purchase.editing
         ? "Editing a cart item above"
         : !purchase.config
-          ? "Not available to buy yet"
+          ? PURCHASE_UNAVAILABLE
           : purchase.missing.length > 0
             ? "Choose the options above"
             : purchase.resolution?.status === "no-match"
@@ -292,7 +293,7 @@ export function PairingSection({ pool }: { pool: readonly ConfiguredProduct[] })
                       {added ? (
                         "In your cart"
                       ) : !isOrderable(product) ? (
-                        "Not available to buy yet"
+                        PURCHASE_UNAVAILABLE
                       ) : row.line?.price ? (
                         <>
                           {on && configurable && row.line.detail ? `${row.line.detail} · ` : null}

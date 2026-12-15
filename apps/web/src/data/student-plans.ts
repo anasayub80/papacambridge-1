@@ -1,7 +1,7 @@
 import type { BoardSlug } from "./boards";
 import { getQualifications } from "./curriculum";
 import { PLAN_FIXTURE_CREDIT_PACKS, PLAN_FIXTURE_VARIANTS } from "./plan-fixtures";
-import { PRICING_CURRENCY, type PricingPrice } from "./pricing";
+import { listNames, PRICING_CURRENCY, type PricingPrice } from "./pricing";
 
 /*
  * Student Plans: four level-based plans, chosen in the order board → level → plan → Predicted Papers
@@ -279,6 +279,9 @@ export function isPaidPlan(tier: StudentPlanTier): boolean {
 /** When the one-time plans' access ends (owner's pricing reference, 14 Dec 2026; kept on 15 Dec 2026). */
 export const PLAN_ACCESS_UNTIL = "30 June 2027";
 
+/** "Plus, Pro and Ultra": the plans sold as one-time payments with access until `PLAN_ACCESS_UNTIL`. */
+export const ONE_TIME_PLAN_NAMES = listNames(STUDENT_PLAN_TIERS.filter((tier) => tier.billing === "one-time").map((tier) => tier.name));
+
 /* ---------- Add-ons (step 2 of the plans journey, never one of the four plans) ---------- */
 
 export type AiAddonId = "ai-pro-pass" | "ai-credits" | "predicted-variants";
@@ -426,7 +429,8 @@ export const PLAN_NOTES: readonly PlanNote[] = [
   {
     n: 3,
     label: "Access period",
-    text: "A plan gives access until the last day of its exam session, shown on the plan before you pay (for example, 30 June 2027).",
+    // The confirmed date, not an exam session (Batch 4B, owner decision D4); Go's access is not set.
+    text: `${ONE_TIME_PLAN_NAMES} give access until ${PLAN_ACCESS_UNTIL}, shown on the plan before you pay. Go’s access period is not set yet.`,
   },
   {
     n: 4,
@@ -668,7 +672,7 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
     id: "subscription",
     q: "Is this a subscription?",
     // Go's payment terms are not given in the owner's matrix (15 Dec 2026), so it is named apart.
-    a: "No. Plus, Pro and Ultra are each a single one-time payment for one exam session. They do not renew automatically, so you are never charged again unless you choose a new plan. Go’s payment terms are not set yet.",
+    a: `No. ${ONE_TIME_PLAN_NAMES} are each a single one-time payment for one exam board and one level, with access until ${PLAN_ACCESS_UNTIL}. They do not renew automatically, so you are never charged again unless you choose a new plan. Go’s payment terms are not set yet.`,
   },
   {
     id: "level",

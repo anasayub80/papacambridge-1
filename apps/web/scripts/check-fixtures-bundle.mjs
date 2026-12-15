@@ -49,6 +49,8 @@ const MUST_NOT_SHIP = [
   // Sample free access limits and their reviewer reset (lib/access/free-limits-fixtures.ts, components/access/free-access.tsx).
   "Sample limit for review, not approved",
   "Reset sample free use",
+  // Sample order history and receipts (data/sample-orders.ts, QA-07): references and receipt numbers.
+  "SMPL-",
 ];
 
 /** Reported only: fixture data that still ships as labelled sample content. */

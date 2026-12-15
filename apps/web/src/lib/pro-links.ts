@@ -1,14 +1,8 @@
-import { routes } from "./routes";
-
 /*
- * Links to /pro (Phase 1B.2): the chosen session in `?session=`, a safe return path in `?from=`.
+ * Safe return paths for "Back to your paper" links. The /pro page these once served is retired
+ * (Batch 4B, owner decision D1): it redirects to the Student Plans (lib/pro-redirect.ts).
  * Kept apart from `data/pro.ts` so the cart, which every page loads, stays small.
  */
-
-/** The chosen package (`?session=pro-2027-06`). */
-export const SESSION_PARAM = "session";
-/** Before Phase 1B.2 the page kept a duration (`?duration=3m`); it is never turned into a package. */
-export const LEGACY_DURATION_PARAM = "duration";
 
 /* ---------- Returning to study ---------- */
 
@@ -41,14 +35,4 @@ export function returnLabel(path: string): string {
   if (/^\/mcq\/[^/]+\/[^/]+\/[^/]+\/(solve|results)(\/|\?|$)/.test(path)) return "Back to your questions";
   if (path.startsWith("/mcq")) return "Back to multiple-choice practice";
   return "Back to where you were";
-}
-
-/** /pro with an optional return path, chosen package and section. */
-export function proHref(from?: string | null, hash?: string, session?: string | null): string {
-  const safe = safeReturnPath(from);
-  const query = [
-    session ? `${SESSION_PARAM}=${encodeURIComponent(session)}` : null,
-    safe ? `from=${encodeURIComponent(safe)}` : null,
-  ].filter(Boolean);
-  return `${routes.pro()}${query.length ? `?${query.join("&")}` : ""}${hash ? `#${hash}` : ""}`;
 }

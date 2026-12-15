@@ -1,7 +1,8 @@
 import { NotFoundBody } from "@/components/states/not-found-copy";
 import type { Metadata } from "next";
+import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
 
-export const metadata: Metadata = { title: "Page not found", robots: { index: false, follow: false } };
+export const metadata: Metadata = NOT_FOUND_METADATA;
 
 export default function NotFound() {
   return (

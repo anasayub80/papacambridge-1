@@ -15,6 +15,7 @@ import "@/app/mcq/[board]/[qualification]/[subject]/solve/solver.css";
 import "@/app/learn/learning.css";
 import "../workspace.css";
 import "./answer.css";
+import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
 
 /*
  * Answering a retyped past paper online (option B prototype, owner decision 12 Dec 2026). Only
@@ -48,7 +49,7 @@ async function resolve(boardParam: string, qualificationParam: string, subjectPa
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { board, qualification, subject, item } = await params;
   const found = await resolve(board, qualification, subject, item);
-  if (!found) return {};
+  if (!found) return NOT_FOUND_METADATA;
   const code = found.subject.code ? ` ${found.subject.code}` : "";
   return {
     title: `Answer online · ${found.subject.name}${code} ${seriesLabel(found.item.group)}`,

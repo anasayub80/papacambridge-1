@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 import "@/app/video.css";
 import "@/app/assistant.css";
 import "./player.css";
+import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
 
 type Props = PageProps<"/prototype/course-player/[course]">;
 
@@ -28,7 +29,7 @@ export const viewport: Viewport = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { course: slug } = await params;
   const course = getCourse(slug);
-  if (!course) return {};
+  if (!course) return NOT_FOUND_METADATA;
   return {
     title: `Lesson player prototype · ${course.title}`,
     description: `Prototype lesson player for the sample course ${course.title}.`,

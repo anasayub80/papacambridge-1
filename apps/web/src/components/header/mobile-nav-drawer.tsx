@@ -14,7 +14,7 @@ import { BoardCheck } from "./board-check";
 import { MenuLinkText } from "./menu-link-text";
 import { NAV_ORDER, navMenus } from "./nav-data";
 import { PlansIcon } from "./plans-icon";
-import { PROFILE_GROUPS } from "./profile-menu";
+import { PROFILE_GROUPS, WISHLIST_LINK } from "./profile-menu";
 
 export interface MobileNavDrawerProps {
   open: boolean;
@@ -142,7 +142,7 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
               <div className="mnav__group">
                 <p className="mnav__group-h">{`Signed in as ${account!.name} · demo account`}</p>
                 <div className="mnav__links">
-                  {PROFILE_GROUPS.flat().map((link) => (
+                  {[...PROFILE_GROUPS.flat(), WISHLIST_LINK].map((link) => (
                     <Link key={link.id} href={link.href} onClick={close}>
                       {link.label}
                     </Link>
@@ -169,6 +169,9 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
                 </Link>
                 <Link href={routes.signUp()} onClick={close}>
                   Create an account
+                </Link>
+                <Link href={WISHLIST_LINK.href} onClick={close}>
+                  {WISHLIST_LINK.label}
                 </Link>
               </div>
             </div>

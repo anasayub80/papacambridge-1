@@ -27,6 +27,7 @@ import { notFound } from "next/navigation";
 import "@/app/video.css";
 import "@/app/assistant.css";
 import "./workspace.css";
+import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
 
 type Props = PageProps<"/boards/[board]/[qualification]/[subject]/past-papers/[item]">;
 
@@ -57,7 +58,7 @@ export const viewport: Viewport = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { board, qualification, subject, item } = await params;
   const found = resolve(board, qualification, subject, item);
-  if (!found) return {};
+  if (!found) return NOT_FOUND_METADATA;
   const { collection } = found;
   const code = found.subject.code ? ` ${found.subject.code}` : "";
   const what =

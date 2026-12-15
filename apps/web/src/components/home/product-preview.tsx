@@ -6,6 +6,7 @@
  */
 
 import { BRAND_MANIFEST } from "@papacambridge/theme";
+import { PLAN_ACCESS_UNTIL } from "@/data/student-plans";
 
 export type PreviewName = "finder" | "compare" | "resources" | "course" | "pro" | "assistant" | "questions" | "mcq";
 
@@ -59,7 +60,8 @@ function Bar({ path }: { path: string }) {
 }
 
 function Side({ active }: { active: number }) {
-  const items = ["Past papers", "Resources", "Courses", "Pro"];
+  // "Plans", not the retired Pro pass (Batch 4B, owner decision D8).
+  const items = ["Past papers", "Resources", "Courses", "Plans"];
   return (
     <div className="pv__side">
       <span className="pv__brand">
@@ -249,7 +251,7 @@ function Course() {
 function Pro() {
   return (
     <>
-      <Bar path="pro / workspace" />
+      <Bar path="workspace" />
       <div className="pv__body">
         <Side active={3} />
         <div className="pv__main">
@@ -263,8 +265,8 @@ function Pro() {
             <span className="pv__pill pv__pill--navy" style={{ alignSelf: "flex-start" }}>
               Student Plan
             </span>
-            <b>Access until 30 June 2027</b>
-            <span>One payment · No auto-renewal</span>
+            <b>Access until {PLAN_ACCESS_UNTIL}</b>
+            <span>One payment · No automatic renewal</span>
             <span className="pv__meter">
               <i />
             </span>

@@ -8,6 +8,7 @@ import { ArrowLeft, ChevronDown, ChevronRight, FileText, ScrollText } from "luci
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
 
 type Props = PageProps<"/boards/[board]/[qualification]/[subject]/syllabus">;
 
@@ -19,7 +20,7 @@ function resolve(b: string, q: string, s: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { board, qualification, subject } = await params;
   const found = resolve(board, qualification, subject);
-  if (!found) return {};
+  if (!found) return NOT_FOUND_METADATA;
   const term = found.terms.syllabusTerm.toLowerCase();
   return {
     title: `${subjectLabel(found.subject)} ${term} · ${found.board.code} ${found.qualification.name}`,

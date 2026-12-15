@@ -3,11 +3,12 @@
 import { CartArt } from "@/components/cart/cart-art";
 import { useBoard } from "@/context/board-provider";
 import { useCart } from "@/context/cart-provider";
+import { COURSES_ON_SALE, PURCHASE_UNAVAILABLE } from "@/lib/commerce/availability";
 import { routes } from "@/lib/routes";
 import { useHydrated } from "@/lib/tab-store";
 import { removeSaved, useWishlist, type SavedItem } from "@/lib/wishlist";
 import { EmptyState } from "@papacambridge/ui";
-import { Bookmark, Check, ShoppingBag, SlidersHorizontal, X } from "lucide-react";
+import { ArrowRight, Bookmark, Check, ShoppingBag, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -34,7 +35,15 @@ export function groupByBoard(items: readonly SavedItem[], activeBoard: string): 
  * line opens its page, a course can go straight to the cart, and a pack opens its paper choice
  * first. Removing keeps keyboard focus in the list. Nothing is synced or sent anywhere.
  */
-export function WishlistContents() {
+/** How each saved product can be bought, from the shop's own model (`StoreProduct.purchase`); absent = not on sale. */
+export type WishlistPurchase = Readonly<Record<string, "configurable" | "simple">>;
+
+/**
+ * `purchasable` lists the products that can be bought, by slug, as the page reads them on the server.
+ * Only a product with options gets "Choose papers" (its page's options section); any other product
+ * links to its page, and one that can't be bought says so (QA-35).
+ */
+export function WishlistContents({ purchasable = {} }: { readonly purchasable?: WishlistPurchase } = {}) {
   const saved = useWishlist();
   const hydrated = useHydrated();
   // The header's board comes first; nothing is called "your board" until one is chosen.
@@ -129,13 +138,16 @@ export function WishlistContents() {
                         {item.context}
                         {item.category ? ` · ${item.category}` : ""}
                       </p>
+                      {(item.kind === "product" && !purchasable[item.id]) || (item.kind === "course" && !COURSES_ON_SALE) ? (
+                        <p className="cline__flag">{PURCHASE_UNAVAILABLE}</p>
+                      ) : null}
                       <div className="cline__actions">
                         {inCart ? (
                           <Link className="cline__act" href={routes.cart()}>
                             <Check width={16} height={16} strokeWidth={2} aria-hidden="true" />
                             In your cart
                           </Link>
-                        ) : item.kind === "course" ? (
+                        ) : item.kind === "course" && COURSES_ON_SALE ? (
                           <button
                             type="button"
                             className="cline__act"
@@ -159,10 +171,20 @@ export function WishlistContents() {
                             <ShoppingBag width={16} height={16} strokeWidth={2} aria-hidden="true" />
                             Add to cart
                           </button>
-                        ) : (
+                        ) : item.kind === "course" ? (
+                          <Link className="cline__act" href={item.href} aria-label={`View ${item.title}`}>
+                            <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                            View course
+                          </Link>
+                        ) : purchasable[item.id] === "configurable" ? (
                           <Link className="cline__act" href={`${item.href}#options`} aria-label={`Choose papers for ${item.title}`}>
                             <SlidersHorizontal width={16} height={16} strokeWidth={2} aria-hidden="true" />
                             Choose papers
+                          </Link>
+                        ) : (
+                          <Link className="cline__act" href={item.href} aria-label={`View ${item.title}`}>
+                            <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                            View product
                           </Link>
                         )}
                         <button

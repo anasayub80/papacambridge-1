@@ -15,6 +15,7 @@ import { ArrowLeft, ChevronRight, ListChecks } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
 
 export const dynamicParams = false;
 
@@ -43,7 +44,7 @@ export async function generateMetadata({
 }: PageProps<"/boards/[board]/[qualification]/[subject]">): Promise<Metadata> {
   const { board, qualification, subject } = await params;
   const found = resolve(board, qualification, subject);
-  if (!found) return {};
+  if (!found) return NOT_FOUND_METADATA;
   const code = found.subject.code ? ` ${found.subject.code}` : "";
   return {
     title: `${found.subject.name}${code} · ${found.board.code} ${found.qualification.name}`,

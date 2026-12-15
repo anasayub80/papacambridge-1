@@ -274,7 +274,7 @@ export const PRO_FAQ: ReadonlyArray<{ id: string; q: string; a: string }> = [
 
 // The link helpers live in `lib/pro-links.ts` so the cart (loaded on every page) doesn't carry
 // the comparison and FAQ copy; they are re-exported here for the Pro page modules.
-export { LEGACY_DURATION_PARAM, proHref, returnLabel, safeReturnPath, SESSION_PARAM } from "@/lib/pro-links";
+export { returnLabel, safeReturnPath } from "@/lib/pro-links";
 
 /** The benefits in display order, re-exported for the page modules. */
 export { PRO_BENEFITS };

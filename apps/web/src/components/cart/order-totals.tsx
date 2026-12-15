@@ -1,6 +1,6 @@
 import { formatSampleAmount, SAMPLE_CURRENCY, spokenSampleAmount } from "@/data/commerce";
 import { lineQuantity, type PrototypeCartItem } from "@/lib/cart-model";
-import { hasProItem, needsReselection, sampleSubtotal } from "@/lib/cart-lines";
+import { needsReselection, sampleSubtotal } from "@/lib/cart-lines";
 
 export function Amount({ minor }: { minor: number }) {
   return (
@@ -35,7 +35,7 @@ export function OrderTotals({ items, emphasis = "Total" }: { items: readonly Pro
       {unpriced > 0 ? (
         <div>
           <dt>Not in the total</dt>
-          <dd>{unpriced === 1 ? "1 Pro line: choose a session" : `${unpriced} lines: choose a session`}</dd>
+          <dd>{unpriced === 1 ? "1 line that can’t be bought as it is" : `${unpriced} lines that can’t be bought as they are`}</dd>
         </div>
       ) : null}
       <div>
@@ -55,18 +55,14 @@ export function OrderTotals({ items, emphasis = "Total" }: { items: readonly Pro
 }
 
 /** The fixed disclosure under every total: what the amounts are, and that nothing renews. */
-export function SampleAmountsNote({ items }: { items: readonly PrototypeCartItem[] }) {
+export function SampleAmountsNote() {
   return (
     <div className="otot__notes">
       <p>
         Sample amounts in {SAMPLE_CURRENCY}, the currency code reserved for testing. Real prices, currency, taxes and
         discounts are not decided, and nothing is ever charged.
       </p>
-      <p>
-        {hasProItem(items)
-          ? "Every item is a one-time payment. Pro access ends on its session's date and never renews automatically."
-          : "Every item is a one-time payment. Nothing renews automatically."}
-      </p>
+      <p>Every item is a one-time payment. Nothing renews automatically.</p>
     </div>
   );
 }

@@ -40,7 +40,7 @@ export function CartDrawer() {
           <EmptyState
             icon={<ShoppingBag className="h-6 w-6" strokeWidth={1.75} />}
             title="Your cart is empty"
-            description="Add a product, a course or Pro access to see how the cart works."
+            description="Add a product or a course to see how the cart works."
             action={
               <Link href={routes.products()} onClick={closeCart} className="btn btn--outline btn--sm">
                 Browse products
@@ -79,7 +79,7 @@ export function CartDrawer() {
             <OrderTotals items={items} />
             {stale ? (
               <p className="cartp__blocked" role="note">
-                Choose an exam session for the Pro line to continue.
+                Update or remove the lines that can&rsquo;t be bought as they are to continue.
               </p>
             ) : blocked ? (
               <p className="cartp__blocked" role="note">

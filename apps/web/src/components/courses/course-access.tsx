@@ -18,14 +18,16 @@ export interface CourseAccessProps {
   code?: string;
   subject: string;
   art: string;
+  /** False outside the fixture environment: no course price is confirmed, so only Save is offered (D2). */
+  onSale: boolean;
 }
 
 /**
  * The course page's access actions (Phase 1A.7): Add to cart for the demo checkout, and Save. A
  * course is one line in the cart: adding it again never adds a second copy. Nothing grants access;
- * the reason is beside the button.
+ * the reason is beside the button. Where no course can be bought (`onSale` false), only Save.
  */
-export function CourseAccess({ slug, title, board, boardCode, category, context, code, subject, art }: CourseAccessProps) {
+export function CourseAccess({ slug, title, board, boardCode, category, context, code, subject, art, onSale }: CourseAccessProps) {
   const { items, addItem } = useCart();
   const hydrated = useHydrated();
   const inCart = hydrated && items.some((item) => item.id === slug);
@@ -33,7 +35,7 @@ export function CourseAccess({ slug, title, board, boardCode, category, context,
 
   return (
     <div className="cdp__buy">
-      {inCart ? (
+      {!onSale ? null : inCart ? (
         <Link href={routes.cart()} className="btn btn--outline cdp__cta">
           <Check width={18} height={18} strokeWidth={2.2} aria-hidden="true" />
           In your cart · View cart

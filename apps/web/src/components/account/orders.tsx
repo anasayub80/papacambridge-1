@@ -16,6 +16,7 @@ import {
 } from "@/lib/account/orders";
 import { formatDay } from "@/lib/calendar-date";
 import { useDemoOrder } from "@/lib/demo-state";
+import { STUDENT_PLAN } from "@/data/pricing";
 import { routes } from "@/lib/routes";
 import { useHydrated } from "@/lib/tab-store";
 import { replaceSearchParams } from "@/lib/url-state";
@@ -90,14 +91,14 @@ export function OrderHistory() {
         <EmptyState
           icon={<Receipt className="h-6 w-6" strokeWidth={1.75} />}
           title="No orders yet"
-          description="Products, courses and Pro passes you buy would be listed here, each with a receipt. Demo checkouts aren’t orders, so they never appear here."
+          description="Products and courses you buy would be listed here, each with a receipt. Demo checkouts aren’t orders, so they never appear here."
           action={
             <>
               <Link href={routes.products()} className="btn btn--outline btn--sm">
                 Browse products
               </Link>
               <Link href={routes.learnPro()} className="btn btn--neutral btn--sm">
-                PapaCambridge Pro
+                Your {STUDENT_PLAN}
               </Link>
             </>
           }

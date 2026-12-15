@@ -80,8 +80,8 @@ afterEach(() => {
 });
 
 describe("catalogue sections", () => {
-  it("leads with Past Papers, Solved Past Papers and Topical Past Papers, and gives every product type one section", () => {
-    expect(MAIN_CATEGORIES.map((section) => section.title)).toEqual(["Past Papers", "Solved Past Papers", "Topical Past Papers"]);
+  it("leads with Yearly Past Papers, Solved Past Papers and Topical Past Papers, and gives every product type one section", () => {
+    expect(MAIN_CATEGORIES.map((section) => section.title)).toEqual(["Yearly Past Papers", "Solved Past Papers", "Topical Past Papers"]);
     expect(CATALOG_SECTIONS.slice(0, 3).map((section) => section.id)).toEqual(MAIN_CATEGORIES.map((section) => section.id));
     // The other products stay reachable, as sections after the three.
     expect(CATALOG_SECTIONS.slice(3).map((section) => section.title)).toEqual(["Predicted Papers", "Practice & Mock Papers", "Premium Notes & Books"]);
@@ -115,7 +115,7 @@ describe("the products catalogue", () => {
     const titles = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent!.replace(/\s*\d+$/, ""));
     const listed = CATALOG_SECTIONS.filter((section) => getProducts().some((p) => p.board === "caie" && sectionOf(p.type).id === section.id)).map((s) => s.title);
     expect(titles).toEqual(listed);
-    expect(titles.slice(0, 3)).toEqual(["Past Papers", "Solved Past Papers", "Topical Past Papers"]);
+    expect(titles.slice(0, 3)).toEqual(["Yearly Past Papers", "Solved Past Papers", "Topical Past Papers"]);
     for (const heading of screen.getAllByRole("heading")) expect(heading.textContent).not.toMatch(FREE_OR_PAID_GROUP);
     for (const section of sections()) {
       const title = section.querySelector("h2")!.textContent!.replace(/\s*\d+$/, "");
@@ -154,7 +154,7 @@ describe("the products catalogue", () => {
 
   it("reads an old yearly-products link as Past Papers, linking to the papers to read online", () => {
     renderCatalog("type=compiled-yearly&board=caie&qualification=igcse", null);
-    expect(screen.getByRole("heading", { level: 1, name: "Past Papers" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Yearly Past Papers" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Read question papers and mark schemes online" })).toHaveAttribute("href", routes.qualificationResource("caie", "igcse", "past-papers"));
     for (const href of hrefsIn(document)) expect(href).toMatch(/^\/products\/caie-igcse-.+-compiled-yearly$/);
   });

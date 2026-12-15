@@ -1,7 +1,7 @@
 "use client";
 
 import { benefitPhase, PRO_BENEFITS } from "@/data/learner-access";
-import { proHref, type InfoTarget } from "@/data/pro";
+import { type InfoTarget } from "@/data/pro";
 import {
   ACCESS_STATE_LABELS,
   describeAccess,
@@ -32,9 +32,7 @@ import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { AccessLine, AccessStatus } from "./access-status";
 
-const loadSession = () => import("./session-dialog");
 const loadInfo = () => import("./feature-info-dialog");
-const SessionDialog = dynamic(() => loadSession().then((module) => module.SessionDialog), { ssr: false });
 const FeatureInfoDialog = dynamic(() => loadInfo().then((module) => module.FeatureInfoDialog), { ssr: false });
 
 const STATES: readonly AccessStateId[] = ["free", "active", "expiring", "expired"];
@@ -65,8 +63,8 @@ const FREE_TOOLS: readonly FreeTool[] = [
 
 /**
  * Pro access states side by side with what they change on screen: Free, active, ending soon and
- * expired (back on Free), the compact status line, choosing another session, sessions that are no
- * longer on sale, and how the four Pro benefits are labelled. All sample data from a fixed
+ * expired (back on Free), the compact status line, and how the four Pro benefits are labelled.
+ * Exam-session passes are no longer offered (D1), so nothing here chooses or buys a session. All sample data from a fixed
  * "today"; nothing here grants, checks or blocks access.
  */
 export function AccessDemo() {
@@ -82,14 +80,11 @@ export function AccessDemo() {
   const stateId = picked ?? fromUrl ?? "active";
   const access = SAMPLE_PASSES[stateId];
   const running = hasProAccess(describeAccess(access).state);
-  const [sessionOpen, setSessionOpen] = useState(false);
-  const [sessionShown, setSessionShown] = useState(false);
   const [info, setInfo] = useState<InfoTarget | null>(null);
   const [infoShown, setInfoShown] = useState<InfoTarget | null>(null);
 
   const choose = (next: AccessStateId) => {
     setPicked(next);
-    setSessionOpen(false);
     replaceSearchParams({ state: next === "active" ? null : next });
   };
   const radio = useRadioGroup({ values: STATES, value: stateId, onChange: choose });
@@ -115,45 +110,19 @@ export function AccessDemo() {
         <AccessStatus
           key={stateId}
           access={access}
-          plansHref={proHref(routes.proAccess(), "plans")}
-          onChooseSession={() => {
-            void loadSession();
-            setSessionShown(true);
-            setSessionOpen(true);
-          }}
         />
         <AccessLine access={access} />
 
         <section className="atools pacc__scen" aria-labelledby="pacc-scen-title">
           <h2 id="pacc-scen-title">Session scenarios</h2>
-          <p>States the Pro page and the cart handle. Nothing is converted, extended or charged.</p>
+          <p>Exam-session passes are no longer offered, so the cart handles any Pro line still in it. Nothing is converted, extended or charged.</p>
           <ul>
-            <li>
-              <Link className="atool" href={proHref(routes.proAccess(), "plans", "pro-2026-11")}>
-                <Lock width={22} height={22} strokeWidth={1.8} aria-hidden="true" />
-                <span className="atool__label">
-                  A session that is no longer on sale
-                  <small>The November 2026 session: sales ended, so the page asks for another</small>
-                </span>
-                <ArrowRight className="atool__end" width={18} height={18} strokeWidth={2} aria-hidden="true" />
-              </Link>
-            </li>
-            <li>
-              <Link className="atool" href={`${routes.pro()}?duration=3m&from=${encodeURIComponent(routes.proAccess())}#plans`}>
-                <Lock width={22} height={22} strokeWidth={1.8} aria-hidden="true" />
-                <span className="atool__label">
-                  A link from before sessions
-                  <small>An old duration link: never turned into a session</small>
-                </span>
-                <ArrowRight className="atool__end" width={18} height={18} strokeWidth={2} aria-hidden="true" />
-              </Link>
-            </li>
             <li>
               <Link className="atool" href={routes.cart()}>
                 <Lock width={22} height={22} strokeWidth={1.8} aria-hidden="true" />
                 <span className="atool__label">
-                  A saved cart line from before sessions
-                  <small>In the cart&rsquo;s prototype scenarios: it asks for a session and blocks checkout</small>
+                  A Pro line still in a cart
+                  <small>In the cart&rsquo;s prototype scenarios: no longer offered, left out of the total, only removable</small>
                 </span>
                 <ArrowRight className="atool__end" width={18} height={18} strokeWidth={2} aria-hidden="true" />
               </Link>
@@ -238,9 +207,6 @@ export function AccessDemo() {
         </ul>
       </aside>
 
-      {sessionShown && access ? (
-        <SessionDialog key={stateId} open={sessionOpen} onOpenChange={setSessionOpen} access={access} />
-      ) : null}
       {infoShown ? (
         <FeatureInfoDialog
           open={info !== null}
@@ -248,7 +214,6 @@ export function AccessDemo() {
             if (!open) setInfo(null);
           }}
           target={infoShown}
-          from={routes.proAccess()}
           closeLabel="Back to access states"
         />
       ) : null}

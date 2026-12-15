@@ -11,6 +11,7 @@ import { routes } from "@/lib/routes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
 
 type Props = PageProps<"/mcq/[board]/[qualification]/[subject]/[paper]">;
 
@@ -19,7 +20,7 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { board, qualification, subject, paper } = await params;
   const found = findMcqPaper(board, qualification, subject, paper);
-  if (!found) return {};
+  if (!found) return NOT_FOUND_METADATA;
   if (found.status === "unsupported") return { title: `${found.paper.identifier ?? paper} · not prepared for online solving` };
   const { meta } = found;
   return {

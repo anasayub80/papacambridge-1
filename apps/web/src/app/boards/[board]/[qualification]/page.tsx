@@ -10,6 +10,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
 
 export const dynamicParams = false;
 
@@ -31,7 +32,7 @@ export async function generateMetadata({
 }: PageProps<"/boards/[board]/[qualification]">): Promise<Metadata> {
   const { board, qualification } = await params;
   const found = resolve(board, qualification);
-  if (!found) return {};
+  if (!found) return NOT_FOUND_METADATA;
   return {
     title: `${found.board.code} ${found.qualification.name} subjects`,
     description: `Find ${found.board.code} ${found.qualification.name} subjects by name or code.`,

@@ -2,6 +2,7 @@ import { isBoardSlug } from "@/data/boards";
 import { LEGACY_COURSE_SLUGS } from "@/data/course-list";
 import { isCourseCategory } from "@/data/course-model";
 import { getSubject } from "@/data/curriculum";
+import { PRICING_PATH } from "@/data/pricing";
 import { isProductType } from "@/data/products";
 import { hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
 import { subjectCoursesHref } from "./course-links";
@@ -19,7 +20,8 @@ const LEGACY_PRODUCTS: Readonly<Record<string, string>> = {
  */
 export function previewRedirect(segments: readonly string[]): string | null {
   const [first, second, third, fourth, fifth] = segments;
-  if (segments.length === 1 && first === "pro") return routes.pro();
+  // The Pro pass page is retired; its placeholder goes straight to the Student Plans (D1).
+  if (segments.length === 1 && first === "pro") return PRICING_PATH;
   if (segments.length === 1 && first === "sign-in") return routes.signIn();
   // Phase 1A.7 built the help centre, about page and draft policy layouts.
   if (segments.length === 1 && first === "support") return routes.help();

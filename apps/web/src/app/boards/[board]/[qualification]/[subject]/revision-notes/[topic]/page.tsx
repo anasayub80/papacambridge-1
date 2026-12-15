@@ -14,6 +14,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import "../../../../../../content.css";
+import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
 
 type Props = PageProps<"/boards/[board]/[qualification]/[subject]/revision-notes/[topic]">;
 
@@ -34,7 +35,7 @@ function resolve(b: string, q: string, s: string, t: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { board, qualification, subject, topic } = await params;
   const found = resolve(board, qualification, subject, topic);
-  if (!found) return {};
+  if (!found) return NOT_FOUND_METADATA;
   return {
     title: `${found.topic.name} notes · ${subjectLabel(found.subject)} ${found.board.code} ${found.qualification.name}`,
     description: `Sample note for ${found.topic.name}, ${found.board.code} ${found.qualification.name} ${subjectLabel(found.subject)}: original synthetic content for the prototype.`,

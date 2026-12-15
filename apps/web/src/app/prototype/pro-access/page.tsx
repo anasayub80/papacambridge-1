@@ -25,10 +25,10 @@ export default function ProAccessPrototypePage() {
   return process.env.PC_FIXTURES === "1" ? (
     <PageContainer>
       <PageIntro
-        crumbs={[{ label: "Home", href: "/" }, { label: "PapaCambridge Pro", href: routes.pro() }, { label: "Access states" }]}
+        crumbs={[{ label: "Home", href: "/" }, { label: "Pro access states" }]}
         eyebrow="Prototype"
         title="Pro access and expiry"
-        description="How a Pro exam-session pass looks while it runs, just before its last day and after it ends, and how a student chooses another session. Every pass here is a sample."
+        description="How a Pro exam-session pass from before the Student Plans looks while it runs, just before its last day and after it ends. Passes are no longer offered, and every pass here is a sample."
       />
       <AccessDemo />
       <PrototypeNote>

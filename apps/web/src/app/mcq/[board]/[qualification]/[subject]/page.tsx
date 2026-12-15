@@ -8,6 +8,7 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
 
 type Props = PageProps<"/mcq/[board]/[qualification]/[subject]">;
 
@@ -22,7 +23,7 @@ function resolve(boardParam: string, qualificationParam: string, subjectParam: s
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { board, qualification, subject } = await params;
   const found = resolve(board, qualification, subject);
-  if (!found) return {};
+  if (!found) return NOT_FOUND_METADATA;
   const code = found.subject.code ? ` ${found.subject.code}` : "";
   return {
     title: `${found.subject.name}${code} multiple-choice practice · ${found.board.code} ${found.qualification.name}`,

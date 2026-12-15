@@ -10,12 +10,13 @@ import { ArrowLeft, CalendarDays, Info } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
 
 type Props = PageProps<"/boards/[board]/timetables">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { board } = await params;
-  if (!isBoardSlug(board)) return {};
+  if (!isBoardSlug(board)) return NOT_FOUND_METADATA;
   return {
     title: `${getBoardBySlug(board).code} exam timetables`,
     description: `Sample exam timetable layout for ${getBoardTerms(board).displayName}.`,

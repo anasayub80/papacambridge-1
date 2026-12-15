@@ -699,12 +699,13 @@ describe("learner Home", () => {
     expect(document.body.textContent).not.toMatch(MONEY);
   });
 
-  it("explains on the Pro page that Pro is an exam-session pass and excludes separately sold products", async () => {
+  it("keeps the sample pass and its records on the Pro page, whose one action is See Student Plans (D1b)", async () => {
     signIn();
     renderPortal(<LearnerProPage />, "/learn/pro");
     expect(await screen.findByRole("heading", { level: 1, name: "Student Plan" })).toBeInTheDocument();
     expect(document.body.textContent).toMatch(/A one-time payment with a last day of access; it never renews/);
-    expect(document.body.textContent).toMatch(/how that becomes Go, Plus, Pro or Ultra for your level is not decided/);
+    expect(document.body.textContent).toMatch(/Exam-session passes are no longer offered: the Student Plans replace them/);
+    expect(document.body.textContent).toMatch(/How a pass from before relates to Go, Plus, Pro or Ultra is not decided/);
     expect(document.body.textContent).not.toMatch(/Basic|Premium/);
     expect(document.body.textContent).toMatch(/The sample pass doesn.t include products sold separately, such as topical past papers/);
     expect(document.body.textContent).toMatch(/Whether a Student Plan includes any separately sold product or course is not decided/);
@@ -713,7 +714,14 @@ describe("learner Home", () => {
     for (const title of ["Past-paper solving videos", "Notes and crash courses", "AI study tools", "Topical past-paper questions"]) {
       expect(covers).toHaveTextContent(title);
     }
-    expect(screen.getByRole("link", { name: "Choose your exam session" })).toHaveAttribute("href", "/pro?from=%2Flearn%2Fpro#plans");
+    expect(screen.getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing#plans");
+    // No way to choose or buy a session is left: no session list, dialog or link to the retired /pro.
+    expect(screen.queryByRole("region", { name: "Exam sessions" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Choose/ })).toBeNull();
+    expect(document.querySelector('a[href="/pro"], a[href^="/pro?"], a[href^="/pro#"]')).toBeNull();
+    // The records stay.
+    expect(screen.getByRole("region", { name: "Previous passes" })).toBeInTheDocument();
+    expect(screen.getByText("What happens when a pass ends")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Keep studying" })).toHaveAttribute("href", "/learn");
     expect(document.body.textContent).not.toMatch(MONEY);
   });

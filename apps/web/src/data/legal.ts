@@ -5,7 +5,14 @@
  * otherwise says that the text awaits legal review. Never present these as policies in force.
  */
 
+import { listNames, STUDENT_PLANS } from "./pricing";
+import { ONE_TIME_PLAN_NAMES, PLAN_ACCESS_UNTIL, STUDENT_PLAN_TIERS } from "./student-plans";
+
 export type LegalDocId = "terms" | "privacy" | "refunds" | "cookies";
+
+/** Plan names from the plan configuration, so the drafts never name a plan the plans page doesn't. */
+const PLAN_NAMES = listNames(STUDENT_PLAN_TIERS.map((tier) => tier.name));
+const GO_NAME = STUDENT_PLAN_TIERS.find((tier) => tier.billing === null)?.name ?? STUDENT_PLAN_TIERS[0]!.name;
 
 export interface LegalSection {
   readonly heading: string;
@@ -93,10 +100,12 @@ export const LEGAL_DOCS: readonly LegalDoc[] = [
         pending: true,
       },
       {
-        heading: "Purchases and PapaCambridge Pro",
+        // Student Plans replaced the PapaCambridge Pro exam-session pass (Batch 4B, owner decision D1c,
+        // 15 Dec 2026): only the product name and model changed, from confirmed facts (docs/PRODUCT.md).
+        heading: `Purchases and ${STUDENT_PLANS}`,
         body: [
-          "PapaCambridge Pro is a one-time purchase of an exam-session pass. Access lasts until the date set for that session, whenever it is bought. It does not renew automatically and there is no recurring billing.",
-          "Which sessions are sold, prices, currencies, taxes, board coverage and how long course access lasts are not decided.",
+          `${STUDENT_PLANS} (${PLAN_NAMES}) are each for one exam board and one level. ${ONE_TIME_PLAN_NAMES} are one-time payments with access until ${PLAN_ACCESS_UNTIL}. They do not renew automatically and there is no recurring billing. Payment terms for ${GO_NAME} are not decided.`,
+          "Prices and currencies for products and courses, taxes, board coverage and how long course access lasts are not decided.",
         ],
         pending: true,
       },
@@ -158,10 +167,10 @@ export const LEGAL_DOCS: readonly LegalDoc[] = [
         pending: true,
       },
       {
-        heading: "PapaCambridge Pro",
+        heading: STUDENT_PLANS,
         body: [
-          "Pro never renews automatically, so there is never an unexpected renewal charge to refund.",
-          "Refund rules for Pro, and what happens if a session is bought while another pass is still running, are not decided.",
+          `${ONE_TIME_PLAN_NAMES} never renew automatically, so there is never an unexpected renewal charge to refund.`,
+          `Refund rules for ${STUDENT_PLANS}, and what happens if a plan is bought while another is still running, are not decided.`,
         ],
         pending: true,
       },

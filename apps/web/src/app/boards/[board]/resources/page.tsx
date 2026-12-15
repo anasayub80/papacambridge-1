@@ -22,6 +22,7 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
 
 export const dynamicParams = false;
 
@@ -31,7 +32,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/boards/[board]/resources">): Promise<Metadata> {
   const { board } = await params;
-  if (!isBoardSlug(board)) return {};
+  if (!isBoardSlug(board)) return NOT_FOUND_METADATA;
   return {
     title: `${getBoardBySlug(board).code} study library`,
     description: `Past papers, topical papers, syllabuses and timetables for ${getBoardTerms(board).displayName}.`,

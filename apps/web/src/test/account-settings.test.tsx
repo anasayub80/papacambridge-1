@@ -10,7 +10,7 @@ import { SettingsOverview } from "@/components/account/overview";
 import { LearnerProPage } from "@/components/learner/account-pages";
 import { LearnerShell } from "@/components/learner/learner-shell";
 import { AppProviders } from "@/components/providers";
-import { PRO_SAMPLE_AMOUNTS, SAMPLE_AMOUNTS } from "@/data/commerce";
+import { SAMPLE_AMOUNTS } from "@/data/commerce";
 import { PREVIEW_STORAGE } from "@/data/legal";
 import { SAMPLE_PASSES, type AccessStateId } from "@/data/pro-sessions";
 import { ALL_SAMPLE_ORDERS } from "@/data/sample-orders";
@@ -280,7 +280,8 @@ describe("orders (1B.10C)", () => {
     expect(snapshot.total).not.toBe(SAMPLE_AMOUNTS.pack);
     for (const order of ALL_SAMPLE_ORDERS) expect(order.status).toBe("completed");
     const pass = history("active").find((order) => order.id === "so-1046")!;
-    expect(pass.total).toBe(PRO_SAMPLE_AMOUNTS["pro-2027-06"]);
+    // A past pass keeps the sample amount it was recorded with (the cart no longer prices Pro, D1).
+    expect(pass.total).toBe(1500);
   });
 
   it("searches and filters by reference, type, year and access, offering only values that exist", () => {
@@ -427,12 +428,13 @@ describe("Pro management (1B.10E)", () => {
     expect(within(details).getByText("Session package")).toBeInTheDocument();
     expect(within(details).getByText("One-time exam-session pass")).toBeInTheDocument();
     expect(screen.getAllByText("Access until")).toHaveLength(1);
-    // Sessions not on sale and what stays after a pass are one click away, closed by default.
-    for (const label of [/^Sessions not on sale \(\d+\)$/, /^What happens when a pass ends$/]) {
-      const summary = screen.getByText(label);
-      expect(summary.tagName).toBe("SUMMARY");
-      expect(summary.closest("details")).not.toHaveAttribute("open");
-    }
+    // What stays after a pass is one click away, closed by default. Sessions are no longer offered,
+    // so no session list is left to fold away (Batch 4B, D1b).
+    const summary = screen.getByText(/^What happens when a pass ends$/);
+    expect(summary.tagName).toBe("SUMMARY");
+    expect(summary.closest("details")).not.toHaveAttribute("open");
+    expect(screen.queryByText(/Sessions not on sale/)).toBeNull();
+    expect(within(hero).getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing#plans");
     expect(screen.getByRole("heading", { name: "What the sample pass includes" })).toBeInTheDocument();
   });
 });

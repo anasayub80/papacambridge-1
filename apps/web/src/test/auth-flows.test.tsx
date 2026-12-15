@@ -222,6 +222,13 @@ describe("sign in: email first", () => {
     expect(heading()).toHaveTextContent("Sign in");
     expect(stored()).toBeNull();
   });
+  it("shows no step counter on sign-up's signed-in screen (QA-32)", () => {
+    window.sessionStorage.setItem(DEMO_ACCOUNT_KEY, JSON.stringify(SAMPLE_STUDENT));
+    at("/sign-up");
+    renderUi(<SignUpFlow />);
+    expect(heading()).toHaveTextContent("You’re signed in");
+    expect(screen.queryByText(/^Step \d of \d$/)).toBeNull();
+  });
 });
 
 describe("sign in: Google and phone prototypes", () => {

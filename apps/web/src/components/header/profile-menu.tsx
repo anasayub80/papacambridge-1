@@ -9,6 +9,7 @@ import {
   ChartLine,
   CircleHelp,
   Gem,
+  Heart,
   House,
   Library,
   LogIn,
@@ -50,6 +51,12 @@ export const PROFILE_GROUPS: readonly (readonly ProfileLink[])[] = [
     { id: "settings", label: "Account settings", href: routes.learnSettings(), icon: Settings },
   ],
 ];
+
+/**
+ * The wishlist, signed in or not (it is kept on this device): in the profile menu and the phone
+ * menu as well as the footer (Batch 4B, owner decision D7, 15 Dec 2026).
+ */
+export const WISHLIST_LINK: ProfileLink = { id: "wishlist", label: "Your wishlist", href: routes.wishlist(), icon: Heart };
 
 /**
  * The header's profile icon (owner brief, 14 Dec 2026), the same on every regular page and at every
@@ -110,6 +117,10 @@ export function ProfileMenu() {
             </Fragment>
           ))}
           <MenuSeparator />
+          <MenuItem onClick={() => go(WISHLIST_LINK.href)}>
+            <Heart width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
+            {WISHLIST_LINK.label}
+          </MenuItem>
           <MenuItem onClick={() => go(routes.help())}>
             <CircleHelp width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
             Help centre
@@ -137,6 +148,10 @@ export function ProfileMenu() {
             Create an account
           </MenuItem>
           <MenuSeparator />
+          <MenuItem onClick={() => go(WISHLIST_LINK.href)}>
+            <Heart width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
+            {WISHLIST_LINK.label}
+          </MenuItem>
           <MenuItem onClick={() => go(routes.help())}>
             <CircleHelp width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
             Help centre

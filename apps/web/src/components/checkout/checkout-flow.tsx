@@ -6,14 +6,12 @@ import { ErrorSummary, focusSoon, TextField, type FormErrorItem } from "@/compon
 import { useCart } from "@/context/cart-provider";
 import { CART_RULES, demoEmailError, formatSampleAmount, SAMPLE_CURRENCY } from "@/data/commerce";
 import { SAMPLE_TODAY } from "@/data/pro-sessions";
-import { formatDay } from "@/lib/calendar-date";
 import { type PrototypeCartItem } from "@/lib/cart-model";
 import {
   demoOrderReference,
   hasCourseItem,
   hasPrintedItems,
   needsReselection,
-  proLineState,
   sampleSubtotal,
 } from "@/lib/cart-lines";
 import {
@@ -132,7 +130,7 @@ export function CheckoutFlow() {
         <EmptyState
           icon={<ShoppingBag className="h-6 w-6" strokeWidth={1.75} />}
           title="Your cart is empty"
-          description="There is nothing to check out. Add a product, a course or Pro access first."
+          description="There is nothing to check out. Add a product or a course first."
           action={
             <>
               <Link href={routes.products()} className="btn btn--outline btn--sm">
@@ -154,9 +152,8 @@ export function CheckoutFlow() {
   const printed = hasPrintedItems(items);
   const total = sampleSubtotal(items);
   const totalText = formatSampleAmount(total);
-  // Checked again here, not only in the cart: a Pro line must name a package on sale today.
+  // Checked again here, not only in the cart: every line must be one that can be bought as it is.
   const stale = items.some((item) => needsReselection(item));
-  const proPackage = items.map((item) => proLineState(item)).find((state) => state?.status === "ok")?.pkg ?? null;
   const values: Record<FieldId, string> = {
     "co-name": draft.name ?? account?.name ?? "",
     "co-email": draft.email ?? account?.email ?? "",
@@ -173,7 +170,7 @@ export function CheckoutFlow() {
   const reason = !signedIn
     ? "Sign in or use the demo account first (step 1)."
     : stale
-      ? "Choose an exam session for the Pro line in your cart first."
+      ? "Update or remove the lines in your cart that can’t be bought as they are first."
       : blocked
       ? "Remove the item the demo account already owns (prototype scenario)."
       : outcome === "unavailable"
@@ -475,12 +472,6 @@ export function CheckoutFlow() {
                 <b>One-time payment of {totalText}</b> (sample amount in {SAMPLE_CURRENCY}). Nothing is charged in this
                 demo.
               </li>
-              {proPackage ? (
-                <li>
-                  <b>Pro, {proPackage.name}</b>: access until <b>{formatDay(proPackage.accessUntil)}</b>, that day included,
-                  whenever you buy it. It starts when payment is confirmed (proposed) and <b>never renews automatically</b>.
-                </li>
-              ) : null}
               {hasCourseItem(items) ? <li>Courses: how long course access lasts is not decided.</li> : null}
               <li>
                 Refunds are not decided. See the <Link href={routes.legal("refunds")}>refund policy draft</Link>.
@@ -527,7 +518,7 @@ export function CheckoutFlow() {
               Order summary
             </h2>
             <OrderSummary items={items} owned={owned} scope="desk" />
-            <SampleAmountsNote items={items} />
+            <SampleAmountsNote />
           </div>
         </aside>
       </div>

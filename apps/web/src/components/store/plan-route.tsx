@@ -5,6 +5,7 @@ import { STUDENT_PLAN_TIERS, planLevels } from "@/data/student-plans";
 import { PRICING_PATH, priceLabel } from "@/data/pricing";
 import Link from "next/link";
 import { OPTIONS_ID, usePurchase } from "./purchase";
+import { PURCHASE_UNAVAILABLE } from "@/lib/commerce/availability";
 
 const INCLUDE_ONE = STUDENT_PLAN_TIERS.filter((tier) => tier.predicted === "includes-one");
 const ADD_ON = STUDENT_PLAN_TIERS.filter((tier) => tier.predicted === "add-on");
@@ -51,7 +52,7 @@ export function PlanRoute({ board, qualification, title }: { board: BoardSlug; q
               </a>
             </>
           ) : (
-            <p>Not available yet: its options and price haven&rsquo;t been confirmed, so it can&rsquo;t be bought on its own.</p>
+            <p>{PURCHASE_UNAVAILABLE}: its options and price haven&rsquo;t been confirmed, so it can&rsquo;t be bought on its own.</p>
           )}
         </div>
       </div>

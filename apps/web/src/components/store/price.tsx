@@ -1,5 +1,6 @@
 import { formatMoney, spokenMoney } from "@/data/commerce";
 import type { Money, PriceSummary } from "@/lib/commerce/configuration";
+import { PURCHASE_UNAVAILABLE } from "@/lib/commerce/availability";
 import type { PurchaseSummary } from "@/lib/commerce/store-product";
 
 /*
@@ -30,9 +31,9 @@ export function spokenPrice(price: PriceSummary): string {
   }
 }
 
-/** A card's or suggestion's price line: options not published yet say so instead of a price. */
+/** A card's or suggestion's price line: a product that can't be bought says so instead of a price (D3). */
 export function purchasePriceText(purchase: PurchaseSummary): string {
-  if (purchase.kind === "unavailable") return purchase.reason === "no-price" ? "Price not available" : "Not available yet";
+  if (purchase.kind === "unavailable") return PURCHASE_UNAVAILABLE;
   return priceText(purchase.price);
 }
 

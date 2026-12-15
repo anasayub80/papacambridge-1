@@ -3,8 +3,8 @@ import { PRINTED_SAMPLE } from "@/components/cart/cart-scenarios";
 import { CheckoutFlow, DEMO_PROCESSING_MS } from "@/components/checkout/checkout-flow";
 import { DemoConfirmation } from "@/components/checkout/demo-confirmation";
 import { AppProviders } from "@/components/providers";
-import { CART_RULES, demoEmailError, formatSampleAmount, isDemoEmail, PRO_SAMPLE_AMOUNTS, SAMPLE_AMOUNTS, SAMPLE_CURRENCY } from "@/data/commerce";
-import { getPackage, PRO_PACKAGES } from "@/data/pro-sessions";
+import { CART_RULES, demoEmailError, formatSampleAmount, isDemoEmail, SAMPLE_AMOUNTS, SAMPLE_CURRENCY } from "@/data/commerce";
+import { getPackage } from "@/data/pro-sessions";
 import { getProduct } from "@/data/products";
 import {
   accessText,
@@ -16,6 +16,7 @@ import {
   proLineState,
   reselectReason,
   sampleSubtotal,
+  unavailableLine,
 } from "@/lib/cart-lines";
 import { CART_STORAGE_KEY, mergeItem, parseCart, type PrototypeCartItem } from "@/lib/cart-model";
 import { DEMO_ACCOUNT_KEY, DEMO_ORDER_KEY, DEMO_OWNED_KEY, SAMPLE_STUDENT } from "@/lib/demo-state";
@@ -111,49 +112,40 @@ describe("cart rules", () => {
     ).toEqual([good]);
   });
 
-  it("prices only in the ISO test currency, with one flat sample amount per session package", () => {
+  it("prices only in the ISO test currency, and never a Pro line", () => {
     expect(SAMPLE_CURRENCY).toBe("XTS");
     expect(formatSampleAmount(1000)).toBe("XTS 10.00");
-    // Every package has its own amount; none is per month or depends on how much access is left.
-    for (const pkg of PRO_PACKAGES) expect(PRO_SAMPLE_AMOUNTS[pkg.id], pkg.id).toEqual(expect.any(Number));
     expect(Object.keys(SAMPLE_AMOUNTS)).not.toContain("proPerMonth");
+    // Tests run in the fixture environment, where a course has its sample amount (D2).
     expect(sampleSubtotal([PACK, COURSE, PRO_JUNE_2027, { ...PRINTED_SAMPLE, quantity: 2 }])).toBe(
-      SAMPLE_AMOUNTS.pack + SAMPLE_AMOUNTS.course + PRO_SAMPLE_AMOUNTS["pro-2027-06"]! + 2 * SAMPLE_AMOUNTS.printedCopy,
+      SAMPLE_AMOUNTS.pack + SAMPLE_AMOUNTS.course + 2 * SAMPLE_AMOUNTS.printedCopy,
     );
-    // The same package costs the same whichever day it is bought.
-    expect(lineSampleAmount(PRO_JUNE_2027, "2026-12-08")).toBe(lineSampleAmount(PRO_JUNE_2027, "2027-05-30"));
+    expect(lineSampleAmount(PRO_JUNE_2027)).toBeNull();
   });
 
-  it("names the session on a Pro line, never a length", () => {
-    expect(PRO_JUNE_2027).toMatchObject({ title: "PapaCambridge Pro, June 2027 session", sessionPackage: "pro-2027-06" });
+  it("names the session on an old Pro line, never a length, and offers nothing to change (D1)", () => {
+    expect(PRO_JUNE_2027).toMatchObject({ title: "PapaCambridge Pro, June 2027 session", sessionPackage: "pro-2027-06", href: "/pricing#plans" });
     expect(PRO_JUNE_2027).not.toHaveProperty("duration");
-    expect(accessText(PRO_JUNE_2027)).toBe(
-      "June 2027 session · access until 30 June 2027, last day included · one-time payment · never renews automatically",
-    );
-    expect(editHref(PRO_JUNE_2027)).toBe("/pro?session=pro-2027-06&from=%2Fcart#plans");
+    expect(accessText(PRO_JUNE_2027)).toBe("No longer offered · the Student Plans replace exam-session passes");
+    expect(editHref(PRO_JUNE_2027)).toBeNull();
   });
 
-  it("asks for a new session for stale Pro lines, converts none and leaves other lines alone", () => {
-    expect(proLineState(PRO_JUNE_2027)).toMatchObject({ status: "ok" });
-    expect(proLineState(LEGACY_PRO)).toEqual({ status: "legacy-duration" });
-    expect(proLineState({ ...PRO_JUNE_2027, sessionPackage: "pro-forever" })).toEqual({ status: "unknown-package" });
-    const closed = proCartLine(getPackage("pro-2026-11")!);
-    expect(proLineState(closed)).toMatchObject({ status: "not-on-sale" });
-    expect(proLineState(PACK)).toBeNull();
-
-    for (const stale of [LEGACY_PRO, closed]) {
-      expect(needsReselection(stale)).toBe(true);
-      expect(lineSampleAmount(stale)).toBeNull();
-      expect(sampleSubtotal([PACK, stale])).toBe(SAMPLE_AMOUNTS.pack);
+  it("keeps every Pro line visible as no longer offered and out of the totals, converting none (D1)", () => {
+    for (const pro of [PRO_JUNE_2027, LEGACY_PRO, { ...PRO_JUNE_2027, sessionPackage: "pro-forever" }]) {
+      expect(proLineState(pro)).toEqual({ status: "retired" });
+      expect(unavailableLine(pro)?.label).toBe("No longer offered");
+      expect(needsReselection(pro)).toBe(true);
+      expect(lineSampleAmount(pro)).toBeNull();
+      expect(sampleSubtotal([PACK, pro])).toBe(SAMPLE_AMOUNTS.pack);
+      expect(reselectReason(pro)).toBe(
+        "PapaCambridge Pro exam-session passes are no longer offered: the Student Plans replace them. Remove this line to continue. Nothing was chosen for you.",
+      );
     }
-    expect(reselectReason(LEGACY_PRO)).toMatch(/Pro is now sold by exam session: choose a session to continue/);
-    expect(reselectReason(closed)).toBe(
-      "The November 2026 session is no longer on sale. Sales ended on 15 November 2026. Choose another session to continue.",
-    );
-    expect(accessText(LEGACY_PRO)).toBe("Session not chosen · choose an exam session to continue");
+    expect(proLineState(PACK)).toBeNull();
+    expect(unavailableLine(PACK)).toBeNull();
     expect(needsReselection(PACK)).toBe(false);
 
-    // A saved duration line survives storage as it is: never rewritten as a session.
+    // A saved duration line survives storage as it is: never rewritten as a session or a plan.
     const parsed = parseCart(JSON.stringify([PACK, LEGACY_PRO]));
     expect(parsed).toEqual([PACK, LEGACY_PRO]);
     expect(parsed[1]).not.toHaveProperty("sessionPackage");
@@ -183,9 +175,10 @@ describe("cart page", () => {
     renderUi(<CartContents />);
     const lines = await screen.findAllByRole("listitem");
     const pro = lines.find((line) => line.textContent?.includes("Pro access"))!;
-    expect(pro).toHaveTextContent("June 2027 session · access until 30 June 2027, last day included · one-time payment · never renews automatically");
-    expect(within(pro).getByText("Sample amount")).toBeInTheDocument();
-    expect(within(pro).getByRole("link", { name: /Change session/ })).toBeInTheDocument();
+    expect(pro).toHaveTextContent("No longer offered · the Student Plans replace exam-session passes");
+    expect(within(pro).getByText("No amount")).toBeInTheDocument();
+    expect(within(pro).queryByRole("link", { name: /^(Choose session|Change session|Edit options)$/ })).toBeNull();
+    expect(within(pro).getByRole("button", { name: `Remove ${PRO_JUNE_2027.title} from cart` })).toBeInTheDocument();
     expect(pro.textContent).not.toMatch(/\bmonths?\b|duration/i);
 
     const steppers = screen.getAllByRole("button", { name: /Increase quantity|Decrease quantity|More copies|Fewer copies/i });
@@ -193,17 +186,19 @@ describe("cart page", () => {
     expect(document.body.textContent).not.toMatch(REAL_MONEY);
   });
 
-  it("keeps a stale Pro line until a session is chosen, and blocks checkout without touching other lines", async () => {
+  it("keeps an old Pro line visible but out of the order, and holds checkout until it is removed (D1)", async () => {
     seed([PACK, LEGACY_PRO]);
     renderUi(<CartContents />);
     const lines = await screen.findAllByRole("listitem");
     const pro = lines.find((line) => line.textContent?.includes("Pro access"))!;
-    expect(pro).toHaveTextContent("Pro is now sold by exam session: choose a session to continue.");
+    expect(pro).toHaveTextContent("PapaCambridge Pro exam-session passes are no longer offered: the Student Plans replace them.");
     expect(within(pro).getByText("No amount")).toBeInTheDocument();
-    expect(within(pro).getByRole("link", { name: /Choose session/ })).toHaveAttribute("href", "/pro?from=%2Fcart#plans");
+    expect(within(pro).getByText("No longer offered")).toBeInTheDocument();
+    expect(within(pro).queryByRole("link", { name: /Choose session/ })).toBeNull();
+    expect(screen.getByText("1 line that can’t be bought as it is")).toBeInTheDocument();
     const proceed = screen.getByRole("button", { name: "Proceed to checkout" });
     expect(proceed).toBeDisabled();
-    expect(proceed).toHaveAccessibleDescription(/Choose an exam session for the Pro line to continue/);
+    expect(proceed).toHaveAccessibleDescription(/can’t be bought as they are\. Update or remove them to continue/);
     expect(lines.some((line) => line.textContent?.includes(PACK.title))).toBe(true);
     expect(JSON.parse(window.sessionStorage.getItem(CART_STORAGE_KEY) ?? "[]")).toEqual([PACK, LEGACY_PRO]);
     window.sessionStorage.clear();
@@ -242,23 +237,21 @@ describe("demo checkout", () => {
     expect(screen.getByRole("button", { name: /Place demo order/ })).toBeEnabled();
   });
 
-  it("will not place an order with a stale Pro line", async () => {
-    seed([PACK, proCartLine(getPackage("pro-2026-11")!)]);
+  it("will not place an order with an old Pro line", async () => {
+    seed([PACK, PRO_JUNE_2027]);
     window.sessionStorage.setItem(DEMO_ACCOUNT_KEY, JSON.stringify(SAMPLE_STUDENT));
     renderUi(<CheckoutFlow />);
     const place = await screen.findByRole("button", { name: /Place demo order/ });
     expect(place).toBeDisabled();
-    expect(place).toHaveAccessibleDescription("Choose an exam session for the Pro line in your cart first.");
+    expect(place).toHaveAccessibleDescription("Update or remove the lines in your cart that can’t be bought as they are first.");
     window.sessionStorage.clear();
   });
 
-  it("states the session's own end date at checkout, whenever it is bought", async () => {
-    seed([PRO_JUNE_2027]);
+  it("never states a Pro session's terms at checkout (D1)", async () => {
+    seed([PACK, PRO_JUNE_2027]);
     renderUi(<CheckoutFlow />);
-    const terms = (await screen.findByText("Pro, June 2027 session")).closest("li")!;
-    expect(terms).toHaveTextContent(
-      "Pro, June 2027 session: access until 30 June 2027, that day included, whenever you buy it. It starts when payment is confirmed (proposed) and never renews automatically.",
-    );
+    expect(await screen.findByRole("button", { name: /Place demo order/ })).toBeDisabled();
+    expect(screen.queryByText(/whenever you buy it/)).toBeNull();
     window.sessionStorage.clear();
   });
 

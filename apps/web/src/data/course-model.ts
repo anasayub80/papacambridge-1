@@ -54,8 +54,11 @@ export const COURSE_CATEGORIES = [
   },
 ] as const satisfies readonly CourseCategoryDef[];
 
-/** The category the Courses menu calls "Yearly Past Papers Video Courses": past papers solved paper by paper. */
-export const YEARLY_PAST_PAPER_COURSES: CourseCategoryId = "past-paper-solving";
+/**
+ * The Courses menu's order (the owner's menu, 12 Dec 2026, with Crash Courses added): the header and
+ * the footer list every category in this order, by its `title` (Batch 4B, owner decision D5).
+ */
+export const COURSE_MENU_ORDER: readonly CourseCategoryId[] = ["full-syllabus", "topical-past-papers", "past-paper-solving", "crash-courses"];
 
 export type CourseCategoryId = (typeof COURSE_CATEGORIES)[number]["id"];
 
