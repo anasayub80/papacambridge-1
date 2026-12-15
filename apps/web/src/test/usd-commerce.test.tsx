@@ -53,8 +53,8 @@ const COURSE: PrototypeCartItem = {
 /** A line that can't be bought: no amount, so no total either. */
 const UNPRICED: PrototypeCartItem = { id: "pro", kind: "pro", title: "PapaCambridge Pro", boardCode: "", category: "Pro access", duration: "3m" };
 
-// Two paid variants: no plan includes one since the owner's change of 15 Dec 2026.
-const ULTRA = { board: "caie", level: "igcse", plan: "ultra", variants: "v1,v3" };
+// Ultra's included variant (+v1) and one paid one: every plan includes one since the owner's final update of 15 Dec 2026.
+const ULTRA = { board: "caie", level: "igcse", plan: "ultra", variants: "+v1,v3" };
 const params = (values: Record<string, string>) => ({ get: (key: string) => values[key] ?? null });
 const ultra = () => {
   const result = planCheckoutFromParams(params(ULTRA));
@@ -76,7 +76,7 @@ afterEach(() => {
 describe("one US-dollar formatter (Batch 5)", () => {
   it("shows cents on every commerce amount and whole dollars on plan headline prices", () => {
     expect([500, 1000, 2000, 2500].map((amount) => formatMoney({ amount, currency: "USD" }))).toEqual(["$5.00", "$10.00", "$20.00", "$25.00"]);
-    expect(STUDENT_PLAN_TIERS.map((tier) => priceLabel(tier.price))).toEqual(["$49", "$99", "$149", "$199"]);
+    expect(STUDENT_PLAN_TIERS.map((tier) => priceLabel(tier.price))).toEqual(["$59", "$109", "$169", "$219"]);
     // Lines and totals in the plan summary and checkout carry cents.
     expect(priceAmountLabel({ amount: 149, currency: "USD" })).toBe("$149.00");
     expect(priceAmountLabel({ amount: 20, currency: "USD" })).toBe("$20.00");
@@ -186,7 +186,7 @@ describe("no $0.00 anywhere (Batch 5)", () => {
     renderUi(<PricingPage />);
     const pay = document.querySelector(".spcw-totals")!;
     expect(pay).toHaveTextContent(/Add-ons\s*None/);
-    expect(pay).toHaveTextContent(/Total\s*\$199\.00/);
+    expect(pay).toHaveTextContent(/Total\s*\$219\.00/);
     expect(document.body.textContent).not.toMatch(/\$0\.00/);
   });
 });
@@ -203,23 +203,21 @@ describe("course checkout (Batch 5)", () => {
 });
 
 describe("Student Plan demo checkout (fixture environment only, Batch 5)", () => {
-  it("prices the plan with planQuote: the plan and two added sample variants, none included", () => {
+  it("prices the plan with planQuote: the plan, its included variant free and one added sample variant", () => {
     const { snapshot, selection } = ultra();
-    expect(selection).toMatchObject({ included: null, added: ["v1", "v3"] });
+    expect(selection).toMatchObject({ included: "v1", added: ["v3"] });
     expect(snapshot).toMatchObject({ planId: "ultra", planName: "Ultra", board: "caie", boardCode: "CAIE", level: "igcse", billing: "one-time" });
     expect(snapshot.lines.map(({ kind, amount, included, sample }) => ({ kind, amount, included, sample }))).toEqual([
-      { kind: "plan", amount: 19900, included: false, sample: false },
-      { kind: "variant", amount: 2000, included: false, sample: true },
+      { kind: "plan", amount: 21900, included: false, sample: false },
+      { kind: "included-variant", amount: null, included: true, sample: true },
       { kind: "variant", amount: 2000, included: false, sample: true },
     ]);
+    // $219 and one $20 sample variant: the included one is never charged.
     expect(snapshot.total).toBe(23900);
-    // A link from before the change, with Ultra's "included" variant (+v1): it is charged now.
-    const old = planCheckoutFromParams(params({ ...ULTRA, variants: "+v1,v3" }));
-    expect(old.ok && old.snapshot.total).toBe(23900);
     expect(snapshot.sampleTotal).toBe(true);
-    // A plan without add-ons has a real total, not a demo total.
-    const plus = planCheckoutFromParams(params({ board: "caie", level: "igcse", plan: "plus" }));
-    expect(plus.ok && plus.snapshot).toMatchObject({ total: 9900, sampleTotal: false });
+    // Plus with only its included variant: the plan price alone.
+    const plus = planCheckoutFromParams(params({ board: "caie", level: "igcse", plan: "plus", variants: "+v2" }));
+    expect(plus.ok && plus.snapshot.total).toBe(10900);
   });
 
   it("refuses an unknown plan, board or level, and a choice the plans page wouldn't allow", () => {
@@ -230,13 +228,16 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
     ]) {
       expect(planCheckoutFromParams(params(bad)).ok, JSON.stringify(bad)).toBe(false);
     }
-    // Ultra on its own is allowed now: there is no included variant to choose first.
-    const alone = planCheckoutFromParams(params({ ...ULTRA, variants: "" }));
-    expect(alone.ok && alone.snapshot).toMatchObject({ total: 19900, sampleTotal: false });
+    // A plan with variants on offer must have its included one chosen first, and the old add-on links ask for it too.
+    for (const variants of ["", "v1,v3"]) {
+      const refused = planCheckoutFromParams(params({ ...ULTRA, variants }));
+      expect(refused.ok, variants).toBe(false);
+      expect(!refused.ok && refused.reason, variants).toBe("Choose the Predicted Papers variant Ultra includes.");
+    }
   });
 
   it("never calls Go a one-time payment", () => {
-    const go = planCheckoutFromParams(params({ board: "caie", level: "igcse", plan: "go" }));
+    const go = planCheckoutFromParams(params({ board: "caie", level: "igcse", plan: "go", variants: "+v1" }));
     expect(go.ok).toBe(true);
     if (!go.ok) return;
     expect(go.snapshot.billing).toBeNull();
@@ -245,10 +246,10 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
   });
 
   it("links the plans page's review to the demo checkout in the fixture environment only", () => {
-    const href = planCheckoutHref({ board: "caie", level: "igcse", plan: "ultra", selection: { included: null, added: ["v1", "v3"] } });
-    expect(href).toBe("/checkout/plan?board=caie&level=igcse&plan=ultra&variants=v1%2Cv3");
+    const href = planCheckoutHref({ board: "caie", level: "igcse", plan: "ultra", selection: { included: "v1", added: ["v3"] } });
+    expect(href).toBe("/checkout/plan?board=caie&level=igcse&plan=ultra&variants=%2Bv1%2Cv3");
     vi.stubEnv("PC_FIXTURES", "1");
-    nav.search = new URLSearchParams("level=igcse&plan=ultra&step=review&variants=v1,v3");
+    nav.search = new URLSearchParams("level=igcse&plan=ultra&step=review&variants=%2Bv1,v3");
     window.localStorage.setItem("pc_selected_board", "caie");
     const { unmount } = renderUi(<PricingPage />);
     expect(screen.getByRole("link", { name: "Continue to demo checkout" })).toHaveAttribute("href", href);
@@ -293,21 +294,21 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
     const summary = screen.getByRole("complementary", { name: "Order summary" });
     expect(within(summary).getByText("Ultra plan")).toBeInTheDocument();
     expect(within(summary).getByText("CAIE IGCSE · One-time payment, access until 30 June 2027, no automatic renewal")).toBeInTheDocument();
-    // No plan includes a variant (owner, 15 Dec 2026): both are charged, each at its sample price.
-    expect(within(summary).queryByText("Included")).toBeNull();
-    expect(within(summary).getAllByText("Sample price")).toHaveLength(2);
+    // Ultra's included variant is shown as included; only the additional one carries a sample price.
+    expect(within(summary).getByText("Included")).toBeInTheDocument();
+    expect(within(summary).getAllByText("Sample price")).toHaveLength(1);
     expect(within(summary).getByText(/Demo total/).closest(".otot__total")).toHaveTextContent("Demo totalSample$239.00");
     expect(within(summary).getByText("239 US dollars, sample price")).toBeInTheDocument();
     expect(within(summary).getByRole("link", { name: "Change plan or add-ons" })).toHaveAttribute(
       "href",
-      "/pricing?board=caie&level=igcse&plan=ultra&step=review&variants=v1%2Cv3",
+      "/pricing?board=caie&level=igcse&plan=ultra&step=review&variants=%2Bv1%2Cv3",
     );
     // Four steps: there is nothing to deliver, so no Delivery step and no address fields.
     expect(screen.queryByText("Delivery")).toBeNull();
     expect(screen.queryByLabelText("Address")).toBeNull();
     expect(container.querySelector('input[autocomplete^="cc-"], input[name*="card" i], input[id*="card" i]')).toBeNull();
     // Sign-in returns here, with the same choice.
-    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", `/sign-in?next=${encodeURIComponent(planCheckoutHref({ board: "caie", level: "igcse", plan: "ultra", selection: { included: null, added: ["v1", "v3"] } }))}`);
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", `/sign-in?next=${encodeURIComponent(planCheckoutHref({ board: "caie", level: "igcse", plan: "ultra", selection: { included: "v1", added: ["v3"] } }))}`);
     expect(document.body.textContent).not.toMatch(/AI credits|AI Pro pass|XTS/);
   });
 

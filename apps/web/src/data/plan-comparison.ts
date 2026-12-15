@@ -2,7 +2,7 @@ import { routes } from "@/lib/routes";
 import { COMPILED_PAST_PAPERS_TITLE } from "./compiled-past-papers";
 import type { ProductType } from "./products";
 import type { CategoryId } from "./resource-catalog";
-import { addonsFor, aiAddon, STUDENT_PLAN_TIERS, type BenefitIconId, type PlanFeature, type PlanIcon, type StudentPlanId, type StudentPlanTier } from "./student-plans";
+import { addonsFor, aiAddon, PREDICTED_DEPTH, STUDENT_PLAN_TIERS, type BenefitIconId, type PlanFeature, type PlanIcon, type StudentPlanId, type StudentPlanTier } from "./student-plans";
 import { priceLabel } from "./pricing";
 
 /*
@@ -31,8 +31,8 @@ export const COMPARE_HEADING_ID = "compare-heading";
 
 /** What one plan offers for one row. Wording lives in the table component; the kinds are fixed here. */
 export type ComparisonCell =
-  /** In the plan. `label` qualifies it ("1 variant"); `more` says what can be added ("More as add-ons"). */
-  | { readonly kind: "included"; readonly label?: string; readonly more?: string }
+  /** In the plan. `label` qualifies it ("1 variant"), `detail` says what it comes with, `more` what can be added. */
+  | { readonly kind: "included"; readonly label?: string; readonly detail?: string; readonly more?: string }
   /** Offered as a paid add-on with this plan; `label` names it ("Per variant"). */
   | { readonly kind: "add-on"; readonly label?: string }
   /** Not in the plan, but sold on its own as products. */
@@ -175,7 +175,10 @@ function predictedRow(): ComparisonRow {
     soldAs: soldAs(PREDICTED),
     cells: cellsFor((tier) => {
       const addable = offersAddon(tier, "predicted-variants");
-      if (tier.predicted === "includes-one") return { kind: "included", label: "1 variant", more: addable ? "More as add-ons" : undefined };
+      if (tier.predicted === "includes-one") {
+        const detail = tier.predictedDepth ? PREDICTED_DEPTH[tier.predictedDepth] : undefined;
+        return { kind: "included", label: "1 variant", detail, more: addable ? "More sold separately" : undefined };
+      }
       if (tier.predicted === "add-on" && addable) return { kind: "add-on", label: "Per variant" };
       return { kind: "buy", href: routes.products({ type: "predicted-papers" }) };
     }),

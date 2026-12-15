@@ -15,6 +15,8 @@ import {
   isStudentPlanId,
   ONE_TIME_PLAN_NAMES,
   PLAN_ACCESS_UNTIL,
+  planBenefits,
+  PREDICTED_DEPTH,
   planLevel,
   planLevels,
   planQuote,
@@ -396,7 +398,7 @@ function AddonOption({
         <>
           <p className="spcw-addon__rule">
             {tier.predicted === "includes-one"
-              ? `${tier.name} includes 1 variant you choose, at no extra charge. More variants are priced on their own.`
+              ? `${tier.name} includes 1 variant you choose, at no extra charge${tier.predictedDepth ? `: ${PREDICTED_DEPTH[tier.predictedDepth]}` : ""}. More variants are priced on their own.`
               : "Each variant is priced on its own."}
           </p>
           <VariantPicker tier={tier} variants={variants} selection={selection} onChange={onChange} />
@@ -514,10 +516,10 @@ function VariantPicker({
 
 const PREVIEW_INCLUDED = 5;
 
-/** What the plan includes: its benefits, and the Predicted Paper variant Pro and Ultra include. */
+/** What the plan includes, as its card lists it (`planBenefits`; its included Predicted Papers variant among them). */
 function includedRows(tier: StudentPlanTier): readonly string[] {
-  const predicted = tier.predicted === "includes-one" ? ["1 Predicted Paper variant"] : [];
-  return [...tier.includes, ...predicted];
+  const { own, also } = planBenefits(tier);
+  return [...own, ...also].map((feature) => feature.name);
 }
 
 /** What the chosen add-ons unlock beyond the plan (never a benefit the plan already has). */

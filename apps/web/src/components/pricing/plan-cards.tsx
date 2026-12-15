@@ -5,7 +5,7 @@ import { priceAmountLabel, priceLabel } from "@/data/pricing";
 import { PACK_ICONS } from "@/components/products/pack-icons";
 import type { ProductType } from "@/data/products";
 import type { BenefitIconId, PlanFeature, PlanIcon, PlanQuote, StudentPlanTier } from "@/data/student-plans";
-import { PLAN_ICON_TONE, PLAN_NOTES, quoteHasSamplePrices } from "@/data/student-plans";
+import { PLAN_ICON_TONE, PLAN_LIST_HEADING, PLAN_NOTES, planBenefits, quoteHasSamplePrices } from "@/data/student-plans";
 import {
   ArrowDown,
   AudioLines,
@@ -156,22 +156,51 @@ function Row({ feature }: { feature: PlanFeature }) {
   );
 }
 
+/** A benefit of a plan below, by name only: its description is on that plan's card and in the table. */
+function AlsoRow({ feature }: { feature: PlanFeature }) {
+  return (
+    <li>
+      <BenefitIcon icon={feature.icon} size={20} />
+      <b>
+        {feature.name}
+        <Note n={feature.note} />
+      </b>
+    </li>
+  );
+}
+
 /**
- * Every benefit the plan lists (owner, 15 Dec 2026: none hidden behind the table), then "See more
- * benefits", a link down to the comparison table that compares every benefit of every plan.
+ * The plan's complete benefits (owner, 15 Dec 2026: every card lists its whole package, no "Everything
+ * in … and more"): what it adds, in full and first, then "Also included", every benefit of the plans
+ * below by name, each once (`planBenefits`). Then "See more benefits", a link down to the comparison
+ * table that compares every benefit of every plan.
  */
 function Benefits({ tier }: { tier: StudentPlanTier }) {
+  const alsoId = useId();
+  const { own, also } = planBenefits(tier);
   return (
     <div className="spc-card__benefits">
       <p className="spc-card__lead">
         <BadgeCheck width={20} height={20} strokeWidth={PLAN_ICON_STROKE} aria-hidden="true" />
-        {tier.listHeading}
+        {PLAN_LIST_HEADING}
       </p>
       <ul className="spc-card__list">
-        {tier.features.map((feature) => (
+        {own.map((feature) => (
           <Row key={feature.name} feature={feature} />
         ))}
       </ul>
+      {also.length ? (
+        <>
+          <p id={alsoId} className="spc-card__also-h">
+            Also included
+          </p>
+          <ul className="spc-card__also" aria-labelledby={alsoId}>
+            {also.map((feature) => (
+              <AlsoRow key={feature.name} feature={feature} />
+            ))}
+          </ul>
+        </>
+      ) : null}
       <a className="spc-card__more" href={`#${COMPARE_ID}`} aria-label={`See more benefits: ${tier.name}`} onClick={jumpToComparison}>
         See more benefits
         <ArrowDown width={16} height={16} strokeWidth={PLAN_ICON_STROKE} aria-hidden="true" />

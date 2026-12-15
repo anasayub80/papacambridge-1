@@ -1,0 +1,205 @@
+"use client";
+
+import { formatDay } from "@/lib/calendar-date";
+import { CircleCheck, CircleDashed, CircleHelp, RotateCw, TriangleAlert } from "lucide-react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { portalTitle } from "./nav-config";
+import { CATEGORY_LABELS, type Category } from "./overview-model";
+import { useSectionStatus } from "./parent-context";
+
+const WEEKDAY = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" });
+const WEEKDAY_SHORT = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" });
+const toUtc = (date: string) => Date.parse(`${date}T00:00:00Z`);
+
+/**
+ * The tab title for a portal page. Next streams the route's metadata into the page after it renders,
+ * which puts the route's generic <title> back, so the title is applied again whenever the head
+ * changes while the page is shown. `null` leaves the route's title alone (while a child loads).
+ */
+export function usePortalTitle(title: string | null) {
+  useEffect(() => {
+    if (!title) return;
+    const apply = () => {
+      if (document.title !== title) document.title = title;
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
+  }, [title]);
+}
+
+/** The tab title for a route file that renders no portal component of its own (the portal 404). */
+export function PortalTitle({ parts }: { parts: string[] }) {
+  usePortalTitle(portalTitle(...parts));
+  return null;
+}
+
+/** "Thursday 10 December 2026": dates are written out, never relative alone. */
+export function longDay(date: string): string {
+  return `${WEEKDAY.format(toUtc(date))} ${formatDay(date)}`;
+}
+
+export function weekdayName(date: string): string {
+  return WEEKDAY.format(toUtc(date));
+}
+
+/** "Thu": the week strip's day letters. */
+export function weekdayShort(date: string): string {
+  return WEEKDAY_SHORT.format(toUtc(date));
+}
+
+/** The page heading block: eyebrow, title (focused after a route change by the shell), lede. */
+export function PageHead({ eyebrow, title, lede, tags, children }: { eyebrow?: ReactNode; title: string; lede?: ReactNode; tags?: ReactNode; children?: ReactNode }) {
+  return (
+    <header className="gd-head">
+      {eyebrow ? <p className="gd-head__eyebrow">{eyebrow}</p> : null}
+      <div className="gd-head__row">
+        <h1 className="gd-head__title" tabIndex={-1} data-page-title="">
+          {title}
+        </h1>
+        {tags ? <span className="gd-head__tags">{tags}</span> : null}
+      </div>
+      {lede ? <p className="gd-head__lede">{lede}</p> : null}
+      {children}
+    </header>
+  );
+}
+
+/** Marks synthetic content. Every sample family view carries one. */
+export function SampleTag({ children = "Sample" }: { children?: ReactNode }) {
+  return <span className="tag tag--amber">{children}</span>;
+}
+
+export function PlannedTag({ phase }: { phase: string }) {
+  return <span className="tag">Planned · {phase}</span>;
+}
+
+const CATEGORY_ICONS = { "needs-practice": TriangleAlert, developing: CircleDashed, stronger: CircleCheck, insufficient: CircleHelp } as const;
+
+/** A practice category as words with an icon: the student's 1B.9 tag, never colour alone and never a grade. */
+export function CategoryTag({ category }: { category: Category }) {
+  const Icon = CATEGORY_ICONS[category];
+  return (
+    <span className="gd-cat" data-category={category}>
+      <Icon width={14} height={14} strokeWidth={2} aria-hidden="true" />
+      {CATEGORY_LABELS[category]}
+    </span>
+  );
+}
+
+/** Skeleton lines for a section while it loads (the section's own, never the page's). */
+export function SectionSkeleton({ rows = 3, label }: { rows?: number; label: string }) {
+  return (
+    <div role="status" aria-busy="true" aria-label={`Loading ${label}`} className="gd-skel">
+      {Array.from({ length: rows }, (_, index) => (
+        <span key={index} className="gd-skel__row" aria-hidden="true">
+          <span className="gd-skel__line pc-shimmer" style={{ width: `${62 - index * 9}%` }} />
+          <span className="gd-skel__line gd-skel__line--sub pc-shimmer" style={{ width: `${40 - index * 5}%` }} />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * A section of a guardian page that loads and fails on its own (UI_GUIDELINES §5): its title stays,
+ * its body shows a skeleton, an error with Try again, or the content. After Try again, focus moves
+ * to the section's title so it is not lost with the button.
+ */
+export function DataSection({
+  id,
+  title,
+  action,
+  failsInPreview,
+  skeletonRows = 3,
+  className,
+  children,
+}: {
+  id: string;
+  title: string;
+  action?: ReactNode;
+  failsInPreview?: boolean;
+  skeletonRows?: number;
+  className?: string;
+  children: () => ReactNode;
+}) {
+  const { status, retry } = useSectionStatus(failsInPreview);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const retried = useRef(false);
+  useEffect(() => {
+    if (retried.current && status === "ready") {
+      retried.current = false;
+      heading.current?.focus();
+    }
+  }, [status]);
+  const titleId = `${id}-title`;
+  return (
+    <section className={className ? `gd-sec ${className}` : "gd-sec"} aria-labelledby={titleId}>
+      <div className="gd-sec__head">
+        <h2 id={titleId} className="gd-sec__title" ref={heading} tabIndex={-1}>
+          {title}
+        </h2>
+        {action && status === "ready" ? <span className="gd-sec__action">{action}</span> : null}
+      </div>
+      {status === "loading" ? (
+        <SectionSkeleton rows={skeletonRows} label={title.toLowerCase()} />
+      ) : status === "error" ? (
+        <div className="gd-fail" role="alert">
+          <p className="gd-fail__text">
+            <b>{title} didn’t load.</b> The rest of the page still works.
+          </p>
+          <button
+            type="button"
+            className="btn btn--outline btn--sm"
+            onClick={() => {
+              retried.current = true;
+              retry();
+            }}
+          >
+            <RotateCw width={16} height={16} strokeWidth={2} aria-hidden="true" />
+            Try again
+          </button>
+        </div>
+      ) : (
+        children()
+      )}
+    </section>
+  );
+}
+
+/** What a guardian sees and what stays the student's (the approved matrix, 1D.1 §5), in plain words. */
+export function WhatYouSee({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+  return (
+    <div className="gd-see">
+      <div className="gd-see__col">
+        <Heading className="gd-see__title">Shared with you</Heading>
+        <ul className="gd-see__list">
+          <li>Their name, exam board, level and subjects</li>
+          <li>How their practice is going in each topic, in the same words they see: Needs practice, Developing, Stronger or Not enough practice yet</li>
+          <li>Mock and practice test results, with marks from the answer key and marks they gave themselves kept apart</li>
+          <li>Which days they studied each week and what they finished, never times of day or how long</li>
+        </ul>
+      </div>
+      <div className="gd-see__col">
+        <Heading className="gd-see__title">Stays with your child</Heading>
+        <ul className="gd-see__list">
+          <li>Their answers, working, notes and highlights</li>
+          <li>Conversations with the study assistant</li>
+          <li>Their study plan, mistakes list and what they read or searched</li>
+          <li>Their purchases, email address, sign-in and devices</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/** Practice on PapaCambridge is never an official, examiner, predicted or board grade (1D.1 §5). */
+export function PracticeNote({ children }: { children?: ReactNode }) {
+  return (
+    <p className="gd-note">
+      Practice on PapaCambridge, not official, predicted or exam board grades.{children ? <> {children}</> : null}
+    </p>
+  );
+}

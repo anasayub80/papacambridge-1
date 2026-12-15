@@ -51,6 +51,10 @@ const MUST_NOT_SHIP = [
   "Reset sample free use",
   // Sample order history and receipts (data/sample-orders.ts, QA-07): references and receipt numbers.
   "SMPL-",
+  // The Parent / Guardian prototype's synthetic family and reviewer scenarios (data/parent/sample-family.ts,
+  // components/parent/reviewer-controls.tsx); a default build drops the whole portal.
+  "Synthetic guardian fixture: names, links and study records are made up.",
+  "Guardian scenarios (dev only)",
 ];
 
 /** Reported only: fixture data that still ships as labelled sample content. */

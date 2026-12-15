@@ -1,0 +1,361 @@
+"use client";
+
+import type { ChildLink, ChildRecord } from "@/data/parent/model";
+import { formatDay } from "@/lib/calendar-date";
+import Link from "next/link";
+import { Notices } from "./entry-screens";
+import { portalTitle, PORTAL_NAME } from "./nav-config";
+import {
+  attentionTopics,
+  changeFromEarlier,
+  latestMock,
+  mixText,
+  recentActivity,
+  recentResults,
+  scoreText,
+  subjectView,
+  summarySentence,
+  topicView,
+  weekDays,
+  type TopicView,
+} from "./overview-model";
+import { useParentUi } from "./parent-context";
+import { CategoryTag, DataSection, longDay, PageHead, PracticeNote, SampleTag, SectionSkeleton, usePortalTitle, weekdayName, weekdayShort } from "./parts";
+
+/** S22: one non-disclosing state for an ended, unknown or another guardian's link (1D.1 §5, fail closed). */
+export function NotAvailable() {
+  usePortalTitle(portalTitle("Not available"));
+  return (
+    <div className="gd-center">
+      <PageHead
+        eyebrow={PORTAL_NAME}
+        title="This isn’t available"
+        lede="There’s no child information at this address for your account. The link may have ended, or the address may be wrong."
+      >
+        <p className="gd-head__cta">
+          <Link className="btn btn--primary" href="/parent">
+            Go to your children
+          </Link>
+        </p>
+      </PageHead>
+    </div>
+  );
+}
+
+/** The child's header while their link is being read: same height as the real one. */
+export function ChildHeadSkeleton() {
+  return (
+    <div className="gd-head" aria-hidden="true">
+      <span className="gd-skel__line pc-shimmer" style={{ width: 120, height: 14 }} />
+      <span className="gd-skel__line pc-shimmer" style={{ width: 200, height: 32, marginTop: 10 }} />
+    </div>
+  );
+}
+
+const sourceMarks = (label: string, marks?: { earned: number; available: number; questions: number }) =>
+  marks ? `${label}: ${marks.earned} of ${marks.available} marks, ${marks.questions} ${marks.questions === 1 ? "question" : "questions"}` : null;
+
+function TopicEvidenceText({ topic }: { topic: TopicView }) {
+  if (!topic.questions) return <>No practice yet</>;
+  return <>{[sourceMarks("Answer key", topic.answerKey), sourceMarks("Self-marked", topic.selfMarked)].filter(Boolean).join(" · ")}</>;
+}
+
+/** Key figures: days with study this week, practice marked this week, latest mock (the 1B.9 strip). */
+function WeekFigures({ record }: { record: ChildRecord }) {
+  const days = weekDays(record);
+  const studied = days.filter((day) => day.studied);
+  const mock = latestMock(record);
+  const total = record.marked.answerKey + record.marked.selfMarked;
+  return (
+    <>
+      <p className="gd-sentence">{summarySentence(record)}</p>
+      <dl className="gd-key">
+        <div className="gd-fact">
+          <dt>Days with study</dt>
+          <dd>
+            <span className="gd-fact__v">{studied.length}</span>
+            <span className="gd-fact__sub">of 7 days</span>
+            <span className="gd-week" aria-hidden="true">
+              {days.map((day) => (
+                <span key={day.date} className="gd-week__day" data-studied={day.studied || undefined}>
+                  <span className="gd-week__dot" />
+                  <span className="gd-week__label">{weekdayShort(day.date).slice(0, 1)}</span>
+                </span>
+              ))}
+            </span>
+            <span className="sr-only">{studied.length ? `Studied on ${studied.map((day) => weekdayName(day.date)).join(", ")}.` : "No study this week."}</span>
+          </dd>
+        </div>
+        <div className="gd-fact">
+          <dt>Practice marked</dt>
+          <dd>
+            <span className="gd-fact__v">{total}</span>
+            <span className="gd-fact__sub">{total === 1 ? "question" : "questions"}</span>
+            <span className="gd-fact__note">
+              {record.marked.answerKey} by answer key · {record.marked.selfMarked} self-marked
+            </span>
+          </dd>
+        </div>
+        <div className="gd-fact">
+          <dt>Latest mock</dt>
+          <dd>
+            {mock ? (
+              <>
+                <span className="gd-fact__v">{mock.answerKey ? scoreText(mock.answerKey) : mock.selfMarked ? scoreText(mock.selfMarked) : "Not marked"}</span>
+                <span className="gd-fact__note">
+                  {mock.subject} {mock.code} {mock.title} · {mock.answerKey ? "answer key" : "self-marked"} · {formatDay(mock.day)}
+                </span>
+              </>
+            ) : (
+              <span className="gd-fact__note">No mocks taken yet</span>
+            )}
+          </dd>
+        </div>
+      </dl>
+      <p className="gd-caption">
+        Week of {longDay(record.week.start)}. <SampleTag />
+      </p>
+    </>
+  );
+}
+
+function Subjects({ record }: { record: ChildRecord }) {
+  return (
+    <ul className="gd-rows">
+      {record.subjects.map((subject) => {
+        const view = subjectView(subject);
+        const marked = [view.answerKey ? `${view.answerKey} by answer key` : null, view.selfMarked ? `${view.selfMarked} self-marked` : null].filter(Boolean).join(" · ");
+        return (
+          <li key={subject.code} className="gd-subj">
+            <div className="gd-subj__top">
+              <h3 className="gd-subj__name">
+                {subject.name} <span className="gd-subj__code">{subject.code}</span>
+              </h3>
+              <span className="gd-bar" aria-hidden="true">
+                {view.mix.map((part) => (
+                  <span key={part.category} className="gd-bar__seg" data-category={part.category} style={{ flexGrow: part.topics }} />
+                ))}
+              </span>
+            </div>
+            <p className="gd-subj__mix">{mixText(view.mix)}</p>
+            <p className="gd-subj__meta">
+              {marked ? `Questions marked: ${marked}` : "No questions marked yet"}
+              {view.course ? ` · Course: ${view.course.done} of ${view.course.total} lessons watched` : ""}
+            </p>
+            <details className="gd-topics">
+              <summary>
+                {view.topics} {view.topics === 1 ? "topic" : "topics"}
+                <span className="sr-only"> in {subject.name}</span>
+              </summary>
+              <ul className="gd-topics__list">
+                {subject.topics.map((topic) => {
+                  const item = topicView(topic, subject);
+                  return (
+                    <li key={topic.name} className="gd-topic">
+                      <span className="gd-topic__name">{topic.name}</span>
+                      <CategoryTag category={item.category} />
+                      <span className="gd-topic__ev">
+                        <TopicEvidenceText topic={item} />
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Attention({ record }: { record: ChildRecord }) {
+  const topics = attentionTopics(record);
+  if (!topics.length) return <p className="gd-empty">Nothing to flag: no topic with enough practice is in Needs practice.</p>;
+  return (
+    <ul className="gd-rows">
+      {topics.map((topic) => (
+        <li key={`${topic.code}-${topic.name}`} className="gd-att">
+          <div className="gd-att__top">
+            <h3 className="gd-att__name">{topic.name}</h3>
+            <CategoryTag category={topic.category} />
+          </div>
+          <p className="gd-att__meta">
+            {topic.subject} {topic.code} · <TopicEvidenceText topic={topic} />
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Results({ record }: { record: ChildRecord }) {
+  const results = recentResults(record);
+  if (!results.length) return <p className="gd-empty">No mocks or tests taken yet.</p>;
+  return (
+    <ul className="gd-rows">
+      {results.map((result) => {
+        const change = changeFromEarlier(result);
+        return (
+          <li key={result.id} className="gd-res">
+            <div className="gd-res__top">
+              <h3 className="gd-res__name">
+                {result.subject} {result.code} · {result.title}
+              </h3>
+              <span className="gd-res__day">{formatDay(result.day)}</span>
+            </div>
+            <p className="gd-res__scores">
+              <span className="tag">{result.timed ? "Timed" : "Untimed"}</span>
+              {result.answerKey ? (
+                <span>
+                  Answer key: <b>{scoreText(result.answerKey)}</b>
+                </span>
+              ) : null}
+              {result.selfMarked ? (
+                <span>
+                  Self-marked: <b>{scoreText(result.selfMarked)}</b>
+                </span>
+              ) : null}
+            </p>
+            {change ? (
+              <p className="gd-res__change">
+                {change.delta === 0 ? "The same as" : change.delta > 0 ? `Up ${change.delta} ${change.delta === 1 ? "mark" : "marks"} from` : `${-change.delta} ${change.delta === -1 ? "mark" : "marks"} fewer than`} the
+                earlier attempt of this mock ({change.from.earned} of {change.from.available}, {change.source}, {formatDay(change.day)})
+              </p>
+            ) : null}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Activity({ record }: { record: ChildRecord }) {
+  const days = recentActivity(record);
+  if (!days.length) return <p className="gd-empty">Nothing finished yet.</p>;
+  return (
+    <ul className="gd-days">
+      {days.map((day) => (
+        <li key={day.day} className="gd-day">
+          <h3 className="gd-day__date">{longDay(day.day)}</h3>
+          <ul className="gd-day__items">
+            {day.items.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Words a parent may not know, explained once (1D.1 §12), behind a disclosure. */
+function AboutFigures() {
+  return (
+    <details className="gd-more">
+      <summary>About these figures</summary>
+      <dl className="gd-about">
+        <div>
+          <dt>Answer key</dt>
+          <dd>Marked automatically against the correct answers, for example multiple-choice questions.</dd>
+        </div>
+        <div>
+          <dt>Self-marked</dt>
+          <dd>Your child marked their own answer against the mark scheme. These marks are always shown apart from answer-key marks.</dd>
+        </div>
+        <div>
+          <dt>Topic words</dt>
+          <dd>
+            The same words your child sees. Needs practice: under half the marks. Developing: half to three quarters. Stronger: three quarters or more. Not enough practice yet: fewer than three questions
+            marked. They describe practice, never a grade or a prediction.
+          </dd>
+        </div>
+        <div>
+          <dt>What isn’t here</dt>
+          <dd>Answers, notes, study assistant conversations, their study plan and purchases stay with your child. Study is shown by day, never by time of day or how long.</dd>
+        </div>
+      </dl>
+    </details>
+  );
+}
+
+function Overview({ link, record }: { link: ChildLink; record: ChildRecord | null }) {
+  const { view } = useParentUi();
+  return (
+    <div className="gd-overview">
+      <Notices />
+      <PageHead
+        eyebrow={`${link.board} · ${link.level}`}
+        title={link.name}
+        tags={<SampleTag />}
+        lede={`${link.subjects.map((subject) => `${subject.name} ${subject.code}`).join(" · ")}`}
+      />
+      {record ? (
+        <>
+          <DataSection id="gd-week" title="This week" skeletonRows={2}>
+            {() => <WeekFigures record={record} />}
+          </DataSection>
+          <div className="gd-grid">
+            <DataSection id="gd-subjects" title="Subjects" failsInPreview>
+              {() => <Subjects record={record} />}
+            </DataSection>
+            <DataSection id="gd-attention" title="May need attention" skeletonRows={2}>
+              {() => <Attention record={record} />}
+            </DataSection>
+          </div>
+          <DataSection id="gd-results" title="Recent results" failsInPreview>
+            {() => <Results record={record} />}
+          </DataSection>
+          <DataSection id="gd-activity" title="Recent activity">
+            {() => <Activity record={record} />}
+          </DataSection>
+          <AboutFigures />
+        </>
+      ) : (
+        <>
+          <DataSection id="gd-week" title="This week" skeletonRows={1}>
+            {() => (
+              <div className="state gd-nostudy">
+                <p className="state__title">No study recorded yet</p>
+                <p>When {link.name} practises on PapaCambridge, you’ll see the days they studied, how each topic is going and their results here.</p>
+              </div>
+            )}
+          </DataSection>
+          <DataSection id="gd-subjects" title="Subjects" skeletonRows={2}>
+            {() => (
+              <ul className="gd-rows">
+                {link.subjects.map((subject) => (
+                  <li key={subject.code} className="gd-subj">
+                    <h3 className="gd-subj__name">
+                      {subject.name} <span className="gd-subj__code">{subject.code}</span>
+                    </h3>
+                    <p className="gd-subj__meta">No practice yet</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </DataSection>
+        </>
+      )}
+      <PracticeNote>{view.note ? <span className="gd-note__sample">{view.note}</span> : null}</PracticeNote>
+    </div>
+  );
+}
+
+/** S7: one child's overview, in the approved order (1D.1 §8). Upcoming exams are absent: no approved timetable (G23). */
+export function ChildOverview({ linkId }: { linkId: string }) {
+  const { childAccess } = useParentUi();
+  const access = childAccess(linkId);
+  const name = access.status === "ready" ? access.link.name : null;
+  usePortalTitle(name ? portalTitle("Overview", name) : null);
+  if (access.status === "unavailable") return <NotAvailable />;
+  if (access.status === "loading") {
+    return (
+      <div className="gd-overview" aria-busy="true">
+        <ChildHeadSkeleton />
+        <SectionSkeleton rows={3} label="the overview" />
+      </div>
+    );
+  }
+  return <Overview link={access.link} record={access.record} />;
+}

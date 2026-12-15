@@ -76,6 +76,7 @@ export const PREVIEW_STORAGE: readonly StorageEntry[] = [
   { key: "pc_learner_fixtures_v1", purpose: "Review builds with sample data only: which sample state the learner area prototype is showing", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_admin_preview_v1", purpose: "Development builds only: the role and sample state the admin prototype is previewing", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_admin_sidebar", purpose: "Development builds only: whether the admin prototype's sidebar is collapsed", where: "Local storage", lasts: UNTIL_CLEARED },
+  { key: "pc_parent_preview_v1", purpose: "Review builds with sample data only: which sample guardian scenario and section state the Parent / Guardian prototype is showing", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
 ];
 
 export const LEGAL_DOCS: readonly LegalDoc[] = [

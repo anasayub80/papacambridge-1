@@ -142,6 +142,7 @@ function Cell({ cell }: { cell: ComparisonCell }) {
           <Check width={20} height={20} strokeWidth={2.2} aria-hidden="true" />
           <span className="sr-only">Included</span>
           {cell.label ? <span className="spc-cmp__label">{cell.label}</span> : null}
+          {cell.detail ? <small className="spc-cmp__detail">{cell.detail}</small> : null}
           {cell.more ? <small>{cell.more}</small> : null}
         </span>
       );

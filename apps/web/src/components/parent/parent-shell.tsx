@@ -1,0 +1,127 @@
+"use client";
+
+import "./parent.css";
+import { ThemeToggle } from "@/components/header/theme-toggle";
+import { BrandMark } from "@papacambridge/ui";
+import { Bell } from "lucide-react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, type ReactNode } from "react";
+import { AccountMenu } from "./account-menu";
+import { ChildSwitcher } from "./child-switcher";
+import { SignedOutEntry } from "./entry-screens";
+import { getAccountDestination, parentLocation, PORTAL_NAME } from "./nav-config";
+import { ParentProvider, useParentUi } from "./parent-context";
+import { SectionNav } from "./section-nav";
+
+// Reviewer-only (sample scenarios, section states): development builds with fixtures only.
+const ReviewerControls =
+  process.env.NODE_ENV !== "production" && process.env.PC_FIXTURES === "1"
+    ? dynamic(() => import("./reviewer-controls").then((module) => module.ReviewerControls))
+    : null;
+
+function PrototypeLabel() {
+  if (process.env.NODE_ENV !== "production" && process.env.PC_FIXTURES === "1" && ReviewerControls) return <ReviewerControls />;
+  return (
+    <span className="gd-proto gd-proto--static">
+      <span className="gd-proto__dot" aria-hidden="true" />
+      <span className="gd-proto__text">Prototype</span>
+    </span>
+  );
+}
+
+function TopBar() {
+  const { view } = useParentUi();
+  const signedIn = view.status !== "signed-out";
+  const notifications = getAccountDestination("notifications");
+  return (
+    <header className="gd-top" data-signed-in={signedIn || undefined}>
+      <div className="gd-top__in">
+        <div className="gd-top__start">
+          <Link href="/parent" className="gd-top__brand" aria-label={`PapaCambridge ${PORTAL_NAME} home`}>
+            <BrandMark size="sm" className="gd-top__word" />
+            <BrandMark size="sm" showWordmark={false} className="gd-top__mark" />
+          </Link>
+          <span className="gd-portal">{PORTAL_NAME}</span>
+          {signedIn ? (
+            <>
+              <span className="gd-top__sep" aria-hidden="true">
+                /
+              </span>
+              <ChildSwitcher />
+            </>
+          ) : null}
+        </div>
+        <div className="gd-top__end">
+          <PrototypeLabel />
+          {view.status === "signed-in" ? (
+            <Link className="gd-ib" href={notifications.href} aria-label={`${notifications.label} (planned)`} title={notifications.label}>
+              <Bell width={20} height={20} strokeWidth={1.9} aria-hidden="true" />
+            </Link>
+          ) : null}
+          <span className="gd-top__theme">
+            <ThemeToggle />
+          </span>
+          <AccountMenu />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/** Says which child is showing when the child changes (switcher, links, Back), for screen readers. */
+function ChildAnnouncer({ linkId }: { linkId: string | null }) {
+  const { view, announce } = useParentUi();
+  const previous = useRef<string | null>(linkId);
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = linkId;
+    if (!linkId || !before || before === linkId) return;
+    const child = view.linked.find((item) => item.id === linkId);
+    if (child) announce(`Now showing ${child.name}, ${child.board} ${child.level}.`);
+  }, [linkId, view.linked, announce]);
+  return null;
+}
+
+function Main({ children }: { children: ReactNode }) {
+  const { view, announcement } = useParentUi();
+  const location = parentLocation(usePathname());
+  const linkId = location.kind === "child" ? location.linkId : null;
+  const child = linkId ? (view.linked.find((item) => item.id === linkId) ?? null) : null;
+  // The section row belongs to a child: shown while the link is read and when it is active, never
+  // for an ended or unknown link (that page is "not available") or a section that does not exist.
+  const showSections = view.status !== "signed-out" && location.kind === "child" && location.section !== null && (view.status === "loading" || child !== null);
+  return (
+    <>
+      {showSections && linkId ? <SectionNav linkId={linkId} name={child?.name ?? null} active={location.kind === "child" ? location.section : null} /> : null}
+      <main id="main-content" className="gd-main" tabIndex={-1}>
+        <div className="gd-page">{view.status === "signed-out" ? <SignedOutEntry /> : children}</div>
+      </main>
+      <ChildAnnouncer linkId={linkId} />
+      <div className="sr-only" role="status" aria-live="polite">
+        {announcement}
+      </div>
+    </>
+  );
+}
+
+/**
+ * The Parent / Guardian Portal shell (Phase 1D.2): a top bar (logo, "Parent / Guardian", the child
+ * switcher, the bell, theme and the account menu) and one section row per child; no sidebar, public
+ * header or footer, board picker, cart or bottom bar (G3). It renders at once and stays mounted while
+ * pages and their sections load. A sample guardian only: no sign-in, linking or authorization exists.
+ */
+export function ParentShell({ children }: { children: ReactNode }) {
+  return (
+    <ParentProvider>
+      <div className="gd">
+        <a className="skip-link" href="#main-content">
+          Skip to main content
+        </a>
+        <TopBar />
+        <Main>{children}</Main>
+      </div>
+    </ParentProvider>
+  );
+}

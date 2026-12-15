@@ -46,7 +46,7 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) {
-      if (name !== "test" && name !== "admin") sourceFiles(path, out);
+      if (name !== "test" && name !== "admin" && name !== "parent") sourceFiles(path, out);
     } else if (/\.(ts|tsx)$/.test(name) && !/\.test\./.test(name)) out.push(path);
   }
   return out;
@@ -74,11 +74,11 @@ describe("fixture guard (PC_FIXTURES)", () => {
     expect(process.env.PC_FIXTURES).toBe("1");
   });
 
-  it("guards reviewer controls with PC_FIXTURES, not NODE_ENV (the admin prototype keeps its own guard)", () => {
+  it("guards reviewer controls with PC_FIXTURES, not NODE_ENV (the admin and guardian prototypes keep their own guards)", () => {
     // The content review gate (real-content integration) is not a reviewer control: it is the server's
     // hard stop that keeps imported content out of every production build, tested in content-review.test.ts.
     const offenders = sourceFiles(SRC)
-      .filter((file) => !file.endsWith("lib/admin-paths.ts") && !file.endsWith("lib/content/review.ts"))
+      .filter((file) => !file.endsWith("lib/admin-paths.ts") && !file.endsWith("lib/parent-paths.ts") && !file.endsWith("lib/content/review.ts"))
       .filter((file) => /process\.env\.NODE_ENV/.test(readFileSync(file, "utf8")))
       .map((file) => relative(SRC, file));
     expect(offenders).toEqual([]);

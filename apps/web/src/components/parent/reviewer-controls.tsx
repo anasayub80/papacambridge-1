@@ -1,0 +1,74 @@
+"use client";
+
+import { NavPopover, useRadioGroup } from "@papacambridge/ui";
+import Link from "next/link";
+import { childHref } from "./nav-config";
+import { SCENARIOS, SECTION_MODES, useParentUi, type GuardianScenario, type SectionMode } from "./parent-context";
+
+const SCENARIO_LABELS: Record<GuardianScenario, string> = {
+  "two-children": "Two children",
+  "one-child": "One child",
+  "no-study": "No study yet",
+  "no-children": "No children",
+  pending: "Request waiting",
+  ended: "Access ended",
+  "signed-out": "Signed out",
+};
+
+const SECTION_LABELS: Record<SectionMode, string> = { ready: "Load", loading: "Keep loading", error: "Some fail" };
+
+function Choice<T extends string>({ label, values, value, labels, onChange }: { label: string; values: readonly T[]; value: T; labels: Record<T, string>; onChange: (next: T) => void }) {
+  const radio = useRadioGroup({ values, value, onChange });
+  return (
+    <div className="gd-rev__set">
+      <p className="gd-rev__k">{label}</p>
+      <div className="gd-rev__opts" role="radiogroup" aria-label={label}>
+        {values.map((item) => (
+          <button key={item} type="button" className="gd-rev__opt" {...radio(item)} onClick={() => onChange(item)}>
+            {labels[item]}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Reviewer-only scenario controls behind the top bar's "Prototype" label: development builds with
+ * fixtures only (the shell repeats both literal checks at its import). They change this tab's
+ * preview of the sample family, never an account or a link, and nothing here is authorization.
+ */
+export function ReviewerControls() {
+  const { preview, setPreview } = useParentUi();
+  return (
+    <NavPopover
+      align="end"
+      label="Guardian scenarios (dev only)"
+      trigger={
+        <button type="button" className="gd-proto" aria-label="Prototype: guardian scenarios">
+          <span className="gd-proto__dot" aria-hidden="true" />
+          <span className="gd-proto__text">Prototype</span>
+        </button>
+      }
+    >
+      <div className="gd-rev">
+        <p className="gd-rev__title">Guardian scenarios (dev only)</p>
+        <p className="gd-rev__note">Sample family in this tab only. Nothing is saved, sent or linked, and no scenario is a permission.</p>
+        <Choice label="Scenario" values={SCENARIOS} value={preview.scenario} labels={SCENARIO_LABELS} onChange={(next) => setPreview({ scenario: next })} />
+        <Choice label="Sections" values={SECTION_MODES} value={preview.sections} labels={SECTION_LABELS} onChange={(next) => setPreview({ sections: next })} />
+        <p className="gd-rev__k gd-rev__k--links">Direct addresses</p>
+        <ul className="gd-rev__links">
+          <li>
+            <Link href={childHref("lk-b41d06f8")}>Leo’s overview (not available in “Access ended”)</Link>
+          </li>
+          <li>
+            <Link href={childHref("lk-0000unknown")}>An unknown child link</Link>
+          </li>
+          <li>
+            <Link href="/parent/no-such-page">A missing portal page</Link>
+          </li>
+        </ul>
+      </div>
+    </NavPopover>
+  );
+}

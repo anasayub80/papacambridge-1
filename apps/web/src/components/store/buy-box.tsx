@@ -184,8 +184,8 @@ export function BuyBox({
         </li>
         <li>
           <Library width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
-          {/* Predicted Papers are also part of the Student Plans: an add-on with every plan (owner,
-              15 Dec 2026). Nothing else is confirmed. */}
+          {/* Predicted Papers are also part of the Student Plans: every plan includes one variant, more are
+              bought separately (owner's final update, 15 Dec 2026). Nothing else is confirmed. */}
           {product.type === "predicted-papers" ? (
             <span>
               Student Plans:{" "}

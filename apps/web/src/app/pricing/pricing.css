@@ -475,6 +475,11 @@
   .spc-card__list li[hidden] { display: none; }
   .spc-card__list li > svg { margin-top: 1px; }
   .spc-card__list b { display: block; color: var(--text); font-size: calc(16px * var(--plan-type-k)); line-height: 22.4px; font-weight: 600; letter-spacing: 0; }
+  /* "Also included": the plans below's benefits by name, a step quieter than the plan's own (owner, 15 Dec 2026). */
+  .spc-card__also-h { margin: 0 0 14px; color: var(--muted); font-size: calc(14px * var(--plan-type-k)); line-height: 20px; font-weight: 600; letter-spacing: 0; }
+  .spc-card__also { display: grid; gap: 12px; margin: 0 0 24px; }
+  .spc-card__also li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .spc-card__also b { display: block; color: var(--text-2); font-size: calc(15px * var(--plan-type-k)); line-height: 21px; font-weight: 500; letter-spacing: -.1px; }
   .spc-card__list b + span { display: block; margin-top: 3px; color: var(--muted); font-size: calc(15px * var(--plan-type-k)); line-height: 21px; font-weight: 480; letter-spacing: -.15px; }
   /* Ultra's summary of what it inherits: a small heading, then one line per group, opened into rows. */
   /* Benefit icons, coloured by their kind (owner brief, 15 Dec 2026; `PLAN_ICON_TONE`): the same outline
@@ -559,6 +564,8 @@
   .spc-cmp__yes { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; color: var(--accent); }
   .spc-cmp__label { color: var(--text); font-size: 13.5px; line-height: 20px; font-weight: 600; }
   .spc-cmp__yes small, .spc-cmp__addon small { color: var(--muted); font-size: 12px; line-height: 17px; }
+  /* The included Predicted Papers depth (owner, 15 Dec 2026): readable text under "1 variant", narrow enough to wrap in its column. */
+  .spc-cmp__yes .spc-cmp__detail { max-width: 160px; color: var(--text-2); text-align: center; }
   .spc-cmp__addon { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
   .spc-cmp__badge { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-2); font-size: 12px; line-height: 18px; font-weight: 600; }
   .spc-cmp__buy { color: var(--accent-text); font-size: 13px; line-height: 19px; font-weight: 600; text-decoration: none; }

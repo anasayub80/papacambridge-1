@@ -102,8 +102,8 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
     expect(within(plans).getByText("Student Plans", { selector: ".eyebrow" })).toBeInTheDocument();
     // Go, Plus, Pro and Ultra with the owner's prices (pricing reference, 14 Dec 2026).
     for (const name of ["Go", "Plus", "Pro", "Ultra"]) expect(within(plans).getByText(new RegExp(`^${name}\\b`))).toBeInTheDocument();
-    expect(within(plans).getByText(/^Plus · \$99/)).toBeInTheDocument();
-    expect(within(plans).getByText(/^Ultra · \$199/)).toBeInTheDocument();
+    expect(within(plans).getByText(/^Plus · \$109/)).toBeInTheDocument();
+    expect(within(plans).getByText(/^Ultra · \$219/)).toBeInTheDocument();
     expect(plans.textContent).not.toMatch(/Basic|Premium|\$(259|299|399)\b/);
     expect(within(plans).getByRole("link", { name: /Explore Student Plans/ })).toHaveAttribute("href", "/pricing");
     expect(screen.getByRole("heading", { name: /Start with your exam board/i })).toBeInTheDocument();
