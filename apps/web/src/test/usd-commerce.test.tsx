@@ -60,7 +60,7 @@ const PRED = (variant: string, pkg: string) => `caie-igcse-mathematics-0580-pred
 const ULTRA_INCLUDED = PRED("v1", "pkg-premium");
 const ULTRA_EXTRA = PRED("v3", "pkg-premium");
 // A plan covers one subject, with each product it includes set up for it (owner brief "Subject-Based Student
-// Plans", 16 Dec 2026): Ultra's set-ups for Mathematics 0580 (Practice & Mock Papers and Premium Notes & Books
+// Plans", 16 Dec 2026): Ultra's set-ups for Mathematics 0580 (Practice/Mock Papers and Premium Notes/Books
 // have one option each, so need none).
 const SUBJECT = "mathematics-0580";
 const SOLVED = "caie-igcse-mathematics-0580-solved-papers";

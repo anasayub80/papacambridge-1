@@ -51,8 +51,8 @@ vi.mock("next/navigation", () => ({
 
 // PDF.js cannot run in jsdom (the reader's module is imported for its metadata only).
 vi.mock("@/components/workspace/pdf-engine", () => ({
-  loadPdfJs: vi.fn(() => new Promise(() => {})),
-  openPdf: vi.fn(() => ({ promise: new Promise(() => {}), destroy: vi.fn() })),
+  loadPdfJs: vi.fn(() => new Promise(() => { })),
+  openPdf: vi.fn(() => ({ promise: new Promise(() => { }), destroy: vi.fn() })),
 }));
 
 const MATHS = { board: "caie", qualification: "igcse", subject: "mathematics-0580" } as const;
@@ -84,7 +84,7 @@ describe("catalogue sections", () => {
     expect(MAIN_CATEGORIES.map((section) => section.title)).toEqual(["Compiled Past Papers", "Solved Past Papers", "Topical Past Papers"]);
     expect(CATALOG_SECTIONS.slice(0, 3).map((section) => section.id)).toEqual(MAIN_CATEGORIES.map((section) => section.id));
     // The other products stay reachable, as sections after the three.
-    expect(CATALOG_SECTIONS.slice(3).map((section) => section.title)).toEqual(["Predicted Papers", "Practice & Mock Papers", "Premium Notes & Books"]);
+    expect(CATALOG_SECTIONS.slice(3).map((section) => section.title)).toEqual(["Predicted Papers", "Practice/Mock Papers", "Premium Notes/Books"]);
     for (const type of PRODUCT_TYPES) expect(CATALOG_SECTIONS.filter((section) => section.types.includes(type.id)), type.id).toHaveLength(1);
     expect(sectionOf("compiled-past-papers").id).toBe("compiled-past-papers");
     // Old links to the category (its earlier ids) open Compiled Past Papers; anything unknown opens everything.

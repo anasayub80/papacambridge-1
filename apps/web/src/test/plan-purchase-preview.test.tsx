@@ -27,7 +27,7 @@ vi.mock("next/navigation", () => ({
 const SRC = resolve(__dirname, "..");
 const PRED = "caie-igcse-mathematics-0580-predicted-papers";
 const SOLVED = "caie-igcse-mathematics-0580-solved-papers";
-/** What Ultra includes for Mathematics 0580, set up (Practice & Mock Papers and Premium Notes & Books have one option each). */
+/** What Ultra includes for Mathematics 0580, set up (Practice/Mock Papers and Premium Notes/Books have one option each). */
 const ULTRA_SETUPS = [
   "caie-igcse-mathematics-0580-compiled-past-papers~0580-yr-y5-p1-v1",
   "caie-igcse-mathematics-0580-topical-papers~0580-top-y3-p1-v1",
@@ -77,8 +77,8 @@ describe("plan purchase access preview", () => {
       ["Mathematics 0580 Topical Past Papers", "Topical Past Papers", included],
       ["Mathematics 0580 Topical Solved Past Papers", "Topical Solved Past Papers", included],
       ["Mathematics 0580 Yearly Solved Past Papers", "Yearly Solved Past Papers", included],
-      ["Mathematics 0580 Practice & Mock Papers", "Practice & Mock Papers", included],
-      ["Mathematics 0580 Premium Notes & Books", "Premium Notes & Books", included],
+      ["Mathematics 0580 Practice/Mock Papers", "Practice/Mock Papers", included],
+      ["Mathematics 0580 Premium Notes/Books", "Premium Notes/Books", included],
       ["Predicted Papers: Mathematics 0580", "Predicted Papers", "Sample terms"],
       ["Mathematics 0580 Yearly Solved Past Papers", "Yearly Solved Past Papers", "Sample terms"],
       ["Mathematics 0580 Topical Solved Past Papers", "Topical Solved Past Papers", "Sample terms"],

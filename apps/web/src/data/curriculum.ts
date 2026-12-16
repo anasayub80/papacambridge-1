@@ -9,7 +9,7 @@ import type { BoardSlug } from "./boards";
  * UI must work without one.
  */
 
-/** A subject's resource categories. There is no standalone Revision Notes category (owner brief, 14 Dec 2026); the notes product is Premium Notes & Books. */
+/** A subject's resource categories. There is no standalone Revision Notes category (owner brief, 14 Dec 2026); the notes product is Premium Notes/Books. */
 export type ResourceCategoryId =
   | "yearly-papers"
   | "topical-papers"

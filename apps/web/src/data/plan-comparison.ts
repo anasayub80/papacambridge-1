@@ -80,7 +80,7 @@ const CATEGORIES: readonly { readonly id: string; readonly title: string; readon
     id: "papers",
     title: "Past papers & exam practice",
     icon: "file-text",
-    rows: [BULK_DOWNLOAD_BENEFIT, "Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice & Mock Papers", PREDICTED],
+    rows: [BULK_DOWNLOAD_BENEFIT, "Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice/Mock Papers", PREDICTED],
   },
   { id: "video", title: "Courses & video solutions", icon: "circle-play", rows: ["Full Syllabus Video Course", "Topical Video Solutions", "Yearly Video Solutions"] },
   {
@@ -107,12 +107,12 @@ const CATEGORIES: readonly { readonly id: string; readonly title: string; readon
   },
 ];
 
-/** Plan benefits also sold on their own (product types in `data/products.ts`). "Revision Notes" is Premium Notes & Books (owner, 14 Dec 2026). */
+/** Plan benefits also sold on their own (product types in `data/products.ts`). "Revision Notes" is Premium Notes/Books (owner, 14 Dec 2026). */
 const SOLD_AS: Readonly<Record<string, ProductType>> = {
   "Topical Past Papers": "topical-papers",
   "Yearly Solved Past Papers": "solved-papers",
   "Topical Solved Past Papers": "solved-papers",
-  "Practice & Mock Papers": "practice-papers",
+  "Practice/Mock Papers": "practice-papers",
   "Revision Notes": "notes-and-books",
   [PREDICTED]: "predicted-papers",
 };

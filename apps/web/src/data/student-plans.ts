@@ -211,7 +211,7 @@ const predictedPapers = (depth: PredictedDepth): PlanFeature => {
 };
 
 /* Benefits that appear on more than one card, written once (owner's matrix, 15 Dec 2026). */
-// "Revision Notes" is the plans' name for Premium Notes & Books, the one notes product (owner, 14 Dec 2026).
+// "Revision Notes" is the plans' name for Premium Notes/Books, the one notes product (owner, 14 Dec 2026).
 const REVISION_NOTES: PlanFeature = { name: "Revision Notes", detail: "Revise topic by topic with notes that follow your syllabus", icon: "notes-and-books" };
 const MARK_MY_ANSWERS: PlanFeature = { name: "Mark My Answers", detail: "Full papers and individual answers marked automatically, with feedback", icon: "check-check" };
 const STUDY_ASSISTANT: PlanFeature = { name: "Study Assistant", detail: "Ask questions about your syllabus and get written answers", icon: "bot-message-square" };
@@ -252,7 +252,7 @@ const PLUS_FEATURES: readonly PlanFeature[] = [
 const PRO_FEATURES: readonly PlanFeature[] = [
   { name: "Topical Solved Past Papers", detail: "3 years of written solutions, grouped by syllabus topic", icon: "solved-papers" },
   { name: "Topical Video Solutions", detail: "3 years of video walkthroughs, grouped by syllabus topic", icon: "circle-play" },
-  { name: "Practice & Mock Papers", detail: "Practice using full-length Practice/Mock Papers with structured questions and mark schemes", icon: "practice-papers" },
+  { name: "Practice/Mock Papers", detail: "Practice using full-length Practice/Mock Papers with structured questions and mark schemes", icon: "practice-papers" },
   predictedPapers("pro"),
   { name: "AI Instructor 24/7 Calling", detail: "Call an AI instructor at any hour for a guided lesson", icon: "phone-call", note: 4 },
   { name: "Higher AI Usage Limits", detail: "Use AI marking and study tools more often than on Plus", icon: "trending-up", note: 1 },
@@ -697,7 +697,7 @@ export interface VariationFacts {
  * What a plan benefit includes of a shop category, option by option (owner brief, 16 Dec 2026: coverage
  * is decided per product variation, never for a whole category). `where` names, per option attribute,
  * the values the plan includes; an attribute left out means every value. Every benefit in `benefits`
- * is needed (a solved "both" variation needs topical and yearly). These are the prototype's reading of
+ * is needed. These are the prototype's reading of
  * the plan benefits: "3 years" is the shop's "Latest 3 years" and "written solutions" its Basic
  * package. Which exact products and options each plan covers is not approved (PRODUCT, open decisions).
  */
@@ -709,10 +709,9 @@ export interface PlanCoverageRule {
   readonly summary?: string;
   /**
    * The shop product the plan includes one of, by its step 2 name ("Compiled Past Papers"): an included
-   * product the student sets up for the plan's subject (`planSlots`). A rule without one only says how a
-   * product counts (the solved "both" type), so nothing more is set up for it.
+   * product the student sets up for the plan's subject (`planSlots`).
    */
-  readonly title?: string;
+  readonly title: string;
 }
 
 export const PLAN_COVERAGE: readonly PlanCoverageRule[] = [
@@ -732,10 +731,9 @@ export const PLAN_COVERAGE: readonly PlanCoverageRule[] = [
     summary: "the latest 3 years of Yearly Solved Past Papers, Basic package",
     title: "Yearly Solved Past Papers",
   },
-  { benefits: ["Topical Solved Past Papers", "Yearly Solved Past Papers"], category: "solved-papers", where: { type: ["both"], years: ["y3"], package: ["pkg-basic"] } },
-  { benefits: ["Practice & Mock Papers"], category: "practice-papers", title: "Practice & Mock Papers" },
-  // "Revision Notes" is the plans' name for Premium Notes & Books (owner, 14 Dec 2026).
-  { benefits: ["Revision Notes"], category: "notes-and-books", title: "Premium Notes & Books" },
+  { benefits: ["Practice/Mock Papers"], category: "practice-papers", title: "Practice/Mock Papers" },
+  // "Revision Notes" is the plans' name for Premium Notes/Books (owner, 14 Dec 2026).
+  { benefits: ["Revision Notes"], category: "notes-and-books", title: "Premium Notes/Books" },
 ];
 
 /** The rules a plan has every benefit of. */
@@ -759,12 +757,13 @@ export interface PlanSlot {
 export const PREDICTED_SLOT = "predicted-papers";
 
 function slotId(rule: PlanCoverageRule): string {
-  return rule.category === "solved-papers" ? `solved-${rule.where?.type?.[0] ?? "both"}` : rule.category;
+  const type = rule.where?.type?.[0];
+  return rule.category === "solved-papers" && type ? `solved-${type}` : rule.category;
 }
 
 /** Everything a plan includes that the student sets up, Predicted Papers first, then the shop's order. */
 export function planSlots(tier: StudentPlanTier): readonly PlanSlot[] {
-  const products = planCoverageRules(tier).flatMap((rule) => (rule.title ? [{ id: slotId(rule), title: rule.title, rule }] : []));
+  const products = planCoverageRules(tier).map((rule) => ({ id: slotId(rule), title: rule.title, rule }));
   const depth = tier.predictedDepth ? PREDICTED_DEPTH[tier.predictedDepth] : null;
   return tier.predicted === "includes-one" ? [{ id: PREDICTED_SLOT, title: depth?.name ?? "Predicted Papers", rule: null }, ...products] : products;
 }
@@ -786,12 +785,11 @@ export function planIncludesCategory(tier: StudentPlanTier, category: ProductTyp
 const PACKAGE_RANK: Readonly<Record<string, number>> = { "pkg-basic": 1, "pkg-pro": 2, "pkg-premium": 3 };
 const yearsOf = (id: string) => Number(/^y(\d+)$/.exec(id)?.[1] ?? Number.NaN);
 
-/** Whether a value holds everything a rule value gives: more years, a fuller package, or "both" types. */
+/** Whether a value holds everything a rule value gives: more years or a fuller package. */
 function contains(attribute: string, value: string, wanted: string): boolean {
   if (value === wanted) return true;
   if (attribute === "years") return yearsOf(value) >= yearsOf(wanted);
   if (attribute === "package") return (PACKAGE_RANK[value] ?? 0) >= (PACKAGE_RANK[wanted] ?? Number.POSITIVE_INFINITY);
-  if (attribute === "type") return value === "both" && (wanted === "topical" || wanted === "yearly");
   return false;
 }
 
@@ -813,7 +811,7 @@ export const NO_SETUP: PlanSetup = { subject: null, included: [], filled: [] };
  * Plans", 16 Dec 2026: a plan covers one subject, and includes the products the student sets up for it):
  * - "included": an included product or variant already gives it, so it is never charged again;
  * - "open": the plan includes it for its subject and that product isn't set up yet, so it is chosen there, free;
- * - "coverage": the plan subject's included product with more (other papers, more years, the other solved type);
+ * - "coverage": the plan subject's included product with more (other papers, more years);
  * - "upgrade": a fuller package than the plan includes;
  * - "pending": no subject is chosen yet and the plan includes products of this kind, so whether the plan
  *   gives it can't be told: never an add-on until the subject is chosen (owner brief "Fix Incorrect Charges
@@ -1544,7 +1542,7 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
   {
     id: "included",
     q: "What is included in PapaCambridge Student Plans?",
-    a: `Every plan includes Revision Notes, ${BULK_DOWNLOAD_BENEFIT}, one Predicted Papers variant (Basic Predicted Papers on Go and Plus, Pro Predicted Papers on Pro, Premium Predicted Papers on Ultra), Write Papers Online, Full Featured Annotation, the MCQ Solver, Mark My Answers, the Study Assistant, progress tracking, an ad-free study experience and the Parent / Guardian Dashboard. Plus adds the Full Syllabus Video Course and Topical Past Papers. Pro adds Topical Solved Past Papers, Topical Video Solutions, Practice & Mock Papers, AI Instructor 24/7 Calling and higher AI usage limits. Ultra adds Yearly Solved Past Papers, Yearly Video Solutions, Ultra AI Reasoning and near-unlimited AI usage.`,
+    a: `Every plan includes Revision Notes, ${BULK_DOWNLOAD_BENEFIT}, one Predicted Papers variant (Basic Predicted Papers on Go and Plus, Pro Predicted Papers on Pro, Premium Predicted Papers on Ultra), Write Papers Online, Full Featured Annotation, the MCQ Solver, Mark My Answers, the Study Assistant, progress tracking, an ad-free study experience and the Parent / Guardian Dashboard. Plus adds the Full Syllabus Video Course and Topical Past Papers. Pro adds Topical Solved Past Papers, Topical Video Solutions, Practice/Mock Papers, AI Instructor 24/7 Calling and higher AI usage limits. Ultra adds Yearly Solved Past Papers, Yearly Video Solutions, Ultra AI Reasoning and near-unlimited AI usage.`,
   },
   {
     id: "subscription",

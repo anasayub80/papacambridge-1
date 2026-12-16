@@ -26,7 +26,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /*
  * Owner brief, 14 Dec 2026, "Remove the Standalone Revision Notes Section": there is no separate
- * Revision Notes resource or product. The only notes product is Premium Notes & Books, which stays as
+ * Revision Notes resource or product. The only notes product is Premium Notes/Books, which stays as
  * it is. The topic revision notes of Phase 1B.4 are a separate feature and stay (owner, 14 Dec 2026).
  */
 
@@ -47,7 +47,7 @@ beforeEach(() => {
   window.localStorage.setItem("pc_selected_board", "caie");
 });
 
-// A link or label for the standalone section. Premium Notes & Books' own line ("Revision notes and
+// A link or label for the standalone section. Premium Notes/Books' own line ("Revision notes and
 // coursebooks") is the product's description and stays.
 const STANDALONE = /^revision[ -]notes/i;
 const APP = join(process.cwd(), "src/app/boards/[board]");
@@ -63,23 +63,23 @@ describe("no standalone Revision Notes in navigation", () => {
       expect(more.groups.map((group) => group.items.map((item) => item.label))).toEqual([
         ["Syllabus", "Timetable", "Grade Thresholds", "Exam Prep Guidance"],
         ["MCQ Practice"],
-        ["Practice & Mock Papers", "Premium Notes & Books"],
+        ["Practice/Mock Papers", "Premium Notes/Books"],
       ]);
     }
   });
 
-  it("keeps Premium Notes & Books under More products, with its own catalogue category", () => {
+  it("keeps Premium Notes/Books under More products, with its own catalogue category", () => {
     const more = navMenus(getBoardBySlug("caie")).find((menu) => menu.id === "resources")!;
     const products = more.groups.find((group) => group.label === "More products")!;
-    expect(products.items.find((item) => item.label === "Premium Notes & Books")).toEqual({
-      label: "Premium Notes & Books",
+    expect(products.items.find((item) => item.label === "Premium Notes/Books")).toEqual({
+      label: "Premium Notes/Books",
       sub: "Revision notes and coursebooks",
       href: "/products?type=notes-and-books&board=caie",
     });
-    expect(CATALOG_SECTIONS.find((section) => section.id === "notes-and-books")).toMatchObject({ title: "Premium Notes & Books", types: ["notes-and-books"] });
+    expect(CATALOG_SECTIONS.find((section) => section.id === "notes-and-books")).toMatchObject({ title: "Premium Notes/Books", types: ["notes-and-books"] });
     const product = getProduct("caie-igcse-mathematics-0580-notes-and-books");
     expect(product).toMatchObject({ type: "notes-and-books" });
-    expect(product!.title).toMatch(/Premium Notes & Books/);
+    expect(product!.title).toMatch(/Premium Notes/Books /);
   });
 
   it("shows no Revision Notes link in the desktop drawer or the phone menu", async () => {
@@ -93,13 +93,13 @@ describe("no standalone Revision Notes in navigation", () => {
     const drawer = within(document.getElementById(trigger.getAttribute("aria-controls")!)!);
     expect(drawer.queryByRole("link", { name: STANDALONE })).toBeNull();
     expect(drawer.getByRole("link", { name: /^MCQ Practice/ })).toBeInTheDocument();
-    expect(drawer.getByRole("link", { name: /^Premium Notes & Books/ })).toBeInTheDocument();
+    expect(drawer.getByRole("link", { name: /^Premium Notes/Books / })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
     const dialog = within(await screen.findByRole("dialog", { name: "Navigation" }));
     expect(dialog.queryByRole("link", { name: STANDALONE })).toBeNull();
     for (const link of dialog.getAllByRole("link")) expect(link.getAttribute("href") ?? "").not.toMatch(/revision-notes/);
-    expect(dialog.getByRole("link", { name: /^Premium Notes & Books/ })).toHaveAttribute("href", "/products?type=notes-and-books&board=caie");
+    expect(dialog.getByRole("link", { name: /^Premium Notes/Books / })).toHaveAttribute("href", "/products?type=notes-and-books&board=caie");
   });
 
   it("leaves it out of the footer, the homepage study library and the search examples", () => {
@@ -146,7 +146,7 @@ describe("no standalone Revision Notes pages", () => {
     ).rejects.toThrow("NEXT_NOT_FOUND");
   });
 
-  it("sends old preview links where the section was listed, never to Premium Notes & Books", () => {
+  it("sends old preview links where the section was listed, never to Premium Notes/Books", () => {
     expect(previewRedirect(["boards", "caie", "revision-notes"])).toBe(routes.boardResources("caie"));
     expect(previewRedirect(["boards", "ib", "notes"])).toBe(routes.boardResources("ib"));
     expect(previewRedirect(["boards", "caie", "igcse", "physics-0625", "revision-notes"])).toBe(routes.subject("caie", "igcse", "physics-0625"));
@@ -176,7 +176,7 @@ describe("what stays", () => {
     expect(FREE_DETAILS["revision-notes"]?.sample).toEqual({ href: routes.note("caie", "igcse", "physics-0625", "motion"), label: "Open a sample note" });
   });
 
-  it("opens an owned Premium Notes & Books product at its product page", () => {
+  it("opens an owned Premium Notes/Books product at its product page", () => {
     const owned = OWNED_PRODUCTS.find((item) => item.type === "notes-and-books")!;
     expect(owned.open).toEqual({ label: "View product", href: routes.product(owned.productSlug) });
     expect(getProduct(owned.productSlug)).toBeDefined();

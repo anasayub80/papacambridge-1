@@ -326,7 +326,7 @@ export const EXISTING_PRODUCT_CATEGORIES: readonly SyntheticProductCategory[] = 
   },
   {
     id: "practice-papers",
-    title: "Practice & Mock Papers",
+    title: "Practice/Mock Papers",
     categoryTag: "Exam practice",
     description: "Full-length mock papers with structured answer guides.",
     formatNote: "Timed mock sets",
@@ -342,7 +342,7 @@ export const EXISTING_PRODUCT_CATEGORIES: readonly SyntheticProductCategory[] = 
   },
   {
     id: "notes-and-books",
-    title: "Premium Notes & Books",
+    title: "Premium Notes/Books",
     categoryTag: "Study guides",
     description: "Focused revision notes and recommended subject coursebooks.",
     formatNote: "Subject reference",

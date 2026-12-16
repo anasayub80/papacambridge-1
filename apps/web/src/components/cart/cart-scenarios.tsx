@@ -12,10 +12,10 @@ import { useState } from "react";
 export const PRINTED_SAMPLE: PrototypeCartItem = {
   id: "caie-igcse-mathematics-0580-notes-and-books:printed",
   kind: "product",
-  title: "Mathematics 0580 Premium Notes & Books",
+  title: "Mathematics 0580 Premium Notes/Books",
   boardCode: "CAIE",
   board: "caie",
-  category: "Premium Notes & Books",
+  category: "Premium Notes/Books",
   href: routes.product("caie-igcse-mathematics-0580-notes-and-books"),
   context: "IGCSE · Mathematics 0580",
   code: "0580",

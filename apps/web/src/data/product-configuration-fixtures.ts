@@ -178,7 +178,6 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
   const SOLVED_TYPES = [
     v("yearly", "Yearly solved", { note: "Whole papers, year by year" }),
     v("topical", "Topical solved", { note: "Questions sorted by topic" }),
-    v("both", "Both"),
   ];
 
   const PREDICTED_DELIVERY = "Released before the exams of the chosen session; you are told when they are ready (fixture wording).";
@@ -244,20 +243,19 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
       packageGroup([SOLVED_PACKAGES.basic, SOLVED_PACKAGES.pro, SOLVED_PACKAGES.premium]),
     ],
     axes: {
-      type: ["yearly", "topical", "both"],
+      type: ["yearly", "topical"],
       years: ["y3", "y5", "y10"],
       paper: ["p1", "p2", "p3", "p4", "all"],
       variant: ["v1", "v2", "v3", "all"],
       package: ["pkg-basic", "pkg-pro", "pkg-premium"],
     },
-    // Yearly: 3, 5 or 10 years; topical: 3 or 5; both: 3 only.
-    valid: (c) => (c.type === "yearly" ? true : c.type === "topical" ? c.years !== "y10" : c.years === "y3"),
+    // Yearly: 3, 5 or 10 years; topical: 3 or 5.
+    valid: (c) => c.type === "yearly" || c.years !== "y10",
     price: (c) => {
       const base = pick({ y3: 1000, y5: 1500, y10: 2600 }, String(c.years))!;
-      const type = c.type === "both" ? 1.6 : 1;
       const pkg = pick({ "pkg-basic": 1, "pkg-pro": 1.4, "pkg-premium": 1.8 }, String(c.package))!;
       const scope = (c.paper === "all" ? 3 : 1) * (c.variant === "all" ? 2 : 1);
-      return Math.round((base * type * pkg * scope) / 50) * 50;
+      return Math.round((base * pkg * scope) / 50) * 50;
     },
     coverage: yearCoverage,
     delivery: FILES_DELIVERY,
@@ -338,7 +336,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
       packageGroup([SOLVED_PACKAGES.basic, SOLVED_PACKAGES.pro, SOLVED_PACKAGES.premium]),
     ],
     axes: {
-      type: ["yearly", "topical", "both"],
+      type: ["yearly", "topical"],
       years: ["y3", "y5"],
       paper: ["p1", "p2", "p3", "p4", "all"],
       variant: ["v1", "v2", "v3", "all"],
@@ -347,7 +345,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     price: (c) => {
       const base = pick({ y3: 1100, y5: 1650 }, String(c.years))!;
       const pkg = pick({ "pkg-basic": 1, "pkg-pro": 1.4, "pkg-premium": 1.8 }, String(c.package))!;
-      const scope = (c.type === "both" ? 1.6 : 1) * (c.paper === "all" ? 3 : 1) * (c.variant === "all" ? 2 : 1);
+      const scope = (c.paper === "all" ? 3 : 1) * (c.variant === "all" ? 2 : 1);
       return Math.round((base * pkg * scope) / 50) * 50;
     },
     coverage: yearCoverage,
@@ -414,7 +412,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
       packageGroup([SOLVED_PACKAGES.basic, SOLVED_PACKAGES.pro]),
     ],
     axes: {
-      type: ["yearly", "topical", "both"],
+      type: ["yearly", "topical"],
       years: ["y3", "y5"],
       paper: ["p1", "p2", "all"],
       variant: ["v1", "v2", "all"],
@@ -422,7 +420,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     },
     price: (c) => {
       const base = pick({ y3: 1000, y5: 1500 }, String(c.years))!;
-      const scope = (c.type === "both" ? 1.6 : 1) * (c.paper === "all" ? 1.8 : 1) * (c.variant === "all" ? 1.8 : 1) * (c.package === "pkg-pro" ? 1.4 : 1);
+      const scope = (c.paper === "all" ? 1.8 : 1) * (c.variant === "all" ? 1.8 : 1) * (c.package === "pkg-pro" ? 1.4 : 1);
       return Math.round((base * scope) / 50) * 50;
     },
     coverage: yearCoverage,
@@ -729,12 +727,12 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
             packageGroup([SOLVED_PACKAGES.basic, SOLVED_PACKAGES.pro, SOLVED_PACKAGES.premium]),
           ],
           {
-            // Yearly: every year range; topical: not the longest; both: the shortest only.
-            valid: (c) => (c.type === "yearly" ? true : c.type === "topical" ? c.years !== "y10" : c.years === "y3"),
+            // Yearly: every year range; topical: not the longest.
+            valid: (c) => c.type === "yearly" || c.years !== "y10",
             price: (c) => {
               const base = pick({ y3: 1000, y5: 1500, y10: 2600 }, String(c.years))! + offset;
               const pkg = pick({ "pkg-basic": 1, "pkg-pro": 1.4, "pkg-premium": 1.8 }, String(c.package))!;
-              return round50(base * (c.type === "both" ? 1.6 : 1) * pkg * scope(c) * levelFactor(c));
+              return round50(base * pkg * scope(c) * levelFactor(c));
             },
             coverage: yearCoverage,
             delivery: FILES_DELIVERY,

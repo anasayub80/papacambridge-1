@@ -9,7 +9,7 @@ import { getProductType, isProductType, type ProductType } from "./products";
  * data/compiled-past-papers.ts. Nothing is grouped as free or paid: what a student can open comes
  * from the access rule (lib/access/resource-access.ts), never from the category.
  *
- * The catalogue's other products (Predicted Papers, Practice & Mock Papers, Premium Notes & Books)
+ * The catalogue's other products (Predicted Papers, Practice/Mock Papers, Premium Notes/Books)
  * are listed after the three, in the same collection and with the same cards. Where they finally
  * live is an open owner decision (PRODUCT §2 "Resource catalogue"); nothing is removed meanwhile.
  *

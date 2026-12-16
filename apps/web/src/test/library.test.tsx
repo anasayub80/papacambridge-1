@@ -92,7 +92,7 @@ const MCQ_PAPER = allMcqPapers()[0]!;
 function savedItem(partial: Partial<SavedItem> & Pick<SavedItem, "id" | "kind" | "title" | "href">): SavedItem {
   return { board: "caie", boardCode: "CAIE", context: "IGCSE", category: "Saved", ...partial };
 }
-const SAVED_PRODUCT = savedItem({ id: "product:caie-igcse-physics-0625-practice-papers", kind: "product", title: "Physics 0625 Practice & Mock Papers", category: "Practice & Mock Papers", href: routes.product("caie-igcse-physics-0625-practice-papers"), savedAt: NOW - 3_600_000 });
+const SAVED_PRODUCT = savedItem({ id: "product:caie-igcse-physics-0625-practice-papers", kind: "product", title: "Physics 0625 Practice/Mock Papers", category: "Practice/Mock Papers", href: routes.product("caie-igcse-physics-0625-practice-papers"), savedAt: NOW - 3_600_000 });
 const SAVED_NOTE = (owner: string) =>
   savedItem({ id: `note:${owner}:${NOTE.id}`, kind: "note", title: NOTE.title, category: "Revision note", href: "/learn/subjects", owner, subjectKey: LEARN_KEY, topicId: LEARN_TOPIC, itemId: NOTE.id, savedAt: NOW - 7_200_000 });
 const SAVED_CARD = (owner: string) =>
@@ -395,7 +395,7 @@ describe("My Library page", () => {
     renderLibrary("section=products");
     const groups = await screen.findAllByRole("list", { name: /study context|Other boards/ });
     expect(groups[0]).toHaveAccessibleName("CAIE · IGCSE · your study context");
-    expect(within(groups[1]!).getByRole("heading", { name: "Biology Premium Notes & Books" })).toBeInTheDocument();
+    expect(within(groups[1]!).getByRole("heading", { name: "Biology Premium Notes/Books" })).toBeInTheDocument();
     const downloads = screen.getAllByRole("button", { name: "Download" });
     expect(downloads).toHaveLength(OWNED_PRODUCTS.filter((p) => p.download && p.status === "available").length);
     for (const button of downloads) {
@@ -463,90 +463,90 @@ describe("My Library page", () => {
     fireEvent.click(screen.getByRole("radio", { name: /^All/ }));
     fireEvent.change(screen.getByRole("searchbox", { name: "Search what you saved" }), { target: { value: "mock papers" } });
     expect(within(list).getAllByRole("listitem")).toHaveLength(1);
-    expect(within(list).getByRole("link", { name: /Physics 0625 Practice & Mock Papers/ })).toBeInTheDocument();
+    expect(within(list).getByRole("link", { name: /Physics 0625 Practice/Mock Papers/ })).toBeInTheDocument();
   });
 
-  it("labels the Pro state on saved Pro items and says purchases stay when Pro ends", async () => {
-    signIn();
-    setSaved([SAVED_TOPICAL(SAMPLE_OWNER)]);
-    setFixtures({ access: "expired" });
-    renderLibrary("section=saved");
-    expect(await screen.findByText(/everything you bought separately is still here/)).toBeInTheDocument();
-    const row = screen.getByRole("link", { name: /^A saved topical question\./ }).closest("li")!;
-    expect(within(row).getByText("Plan ended")).toBeInTheDocument();
-    expect(within(row).getByRole("link", { name: /See Student Plans/ })).toHaveAttribute("href", "/pricing#plans");
-  });
+it("labels the Pro state on saved Pro items and says purchases stay when Pro ends", async () => {
+  signIn();
+  setSaved([SAVED_TOPICAL(SAMPLE_OWNER)]);
+  setFixtures({ access: "expired" });
+  renderLibrary("section=saved");
+  expect(await screen.findByText(/everything you bought separately is still here/)).toBeInTheDocument();
+  const row = screen.getByRole("link", { name: /^A saved topical question\./ }).closest("li")!;
+  expect(within(row).getByText("Plan ended")).toBeInTheDocument();
+  expect(within(row).getByRole("link", { name: /See Student Plans/ })).toHaveAttribute("href", "/pricing#plans");
+});
 
-  it("groups the sample student's history by day with Resume and Review actions, labelled as sample", async () => {
-    signIn();
-    renderLibrary("section=history");
-    const region = await screen.findByRole("region", { name: "History" });
-    expect(within(region).getAllByText("Sample").length).toBeGreaterThan(0);
-    expect(within(region).getAllByRole("heading", { level: 3 }).length).toBeGreaterThan(0);
-    expect(within(region).getByText(/Past papers you read aren.t listed/)).toBeInTheDocument();
-    // Paper reading and pack-page visits aren't recorded, so no sample of them is shown either.
-    expect(within(region).queryByText("Paper 4 (Extended), May/June 2025")).toBeNull();
-  });
+it("groups the sample student's history by day with Resume and Review actions, labelled as sample", async () => {
+  signIn();
+  renderLibrary("section=history");
+  const region = await screen.findByRole("region", { name: "History" });
+  expect(within(region).getAllByText("Sample").length).toBeGreaterThan(0);
+  expect(within(region).getAllByRole("heading", { level: 3 }).length).toBeGreaterThan(0);
+  expect(within(region).getByText(/Past papers you read aren.t listed/)).toBeInTheDocument();
+  // Paper reading and pack-page visits aren't recorded, so no sample of them is shown either.
+  expect(within(region).queryByText("Paper 4 (Extended), May/June 2025")).toBeNull();
+});
 
-  it("names the board only for another board's subjects and tags only what isn't simply open (1B.11G)", async () => {
-    const physics = "caie/igcse/physics-0625";
-    expect(subjectLine(physics, { board: "caie", qualification: "igcse" })).toBe("Physics 0625");
-    expect(subjectLine(physics, { board: "edexcel", qualification: "international-gcse" })).toBe("Physics 0625 · CAIE · IGCSE");
-    expect(subjectLine(physics, null)).toBe("Physics 0625 · CAIE · IGCSE");
-    signIn();
-    for (const section of ["", "section=history"]) {
-      const view = renderLibrary(section);
-      await screen.findByRole("heading", { level: 1, name: "My Library" });
-      const rows = await waitFor(() => {
-        const found = [...document.querySelectorAll(".mlib-row")];
-        expect(found.length).toBeGreaterThan(0);
-        return found;
-      });
-      for (const row of rows) {
-        expect(row.querySelector(".mlib-row__ctx")?.textContent ?? "").not.toMatch(/CAIE · IGCSE/);
-        for (const tag of row.querySelectorAll(".mlib-tag")) expect(tag.textContent).not.toMatch(/^(Free|Open today)$/);
-      }
-      view.unmount();
+it("names the board only for another board's subjects and tags only what isn't simply open (1B.11G)", async () => {
+  const physics = "caie/igcse/physics-0625";
+  expect(subjectLine(physics, { board: "caie", qualification: "igcse" })).toBe("Physics 0625");
+  expect(subjectLine(physics, { board: "edexcel", qualification: "international-gcse" })).toBe("Physics 0625 · CAIE · IGCSE");
+  expect(subjectLine(physics, null)).toBe("Physics 0625 · CAIE · IGCSE");
+  signIn();
+  for (const section of ["", "section=history"]) {
+    const view = renderLibrary(section);
+    await screen.findByRole("heading", { level: 1, name: "My Library" });
+    const rows = await waitFor(() => {
+      const found = [...document.querySelectorAll(".mlib-row")];
+      expect(found.length).toBeGreaterThan(0);
+      return found;
+    });
+    for (const row of rows) {
+      expect(row.querySelector(".mlib-row__ctx")?.textContent ?? "").not.toMatch(/CAIE · IGCSE/);
+      for (const tag of row.querySelectorAll(".mlib-tag")) expect(tag.textContent).not.toMatch(/^(Free|Open today)$/);
     }
-  });
+    view.unmount();
+  }
+});
 
-  it("lists watched videos in History with their own type chip (1B.6)", async () => {
-    signIn();
-    const video = getVideo("vid:caie/igcse/physics-0625:2025-mj-22")!;
-    const href = "/boards/caie/igcse/physics-0625/past-papers/2025-mj-22?watch=q3";
-    videoRecords.update(SAMPLE_OWNER, video.id, () => ({
-      owner: SAMPLE_OWNER, id: video.id, updatedAt: Date.now() - 60_000, version: video.version, subjectKey: video.subjectKey, kind: video.kind, title: video.title,
-      position: 14, duration: 30, watched: [[12, 20]], chapters: ["q3"], chapter: "q3", complete: false, source: "pro", surface: "question", href,
-    }));
-    renderLibrary("section=history&type=video");
-    const region = await screen.findByRole("region", { name: "History" });
-    expect(await within(region).findByRole("radio", { name: /^Videos/ })).toHaveAttribute("aria-checked", "true");
-    expect(within(region).getByRole("link", { name: /Resume explanation/ })).toHaveAttribute("href", href);
-    expect(within(region).getByText("1 of 5 chapters watched · stopped at 0:14")).toBeInTheDocument();
-  });
+it("lists watched videos in History with their own type chip (1B.6)", async () => {
+  signIn();
+  const video = getVideo("vid:caie/igcse/physics-0625:2025-mj-22")!;
+  const href = "/boards/caie/igcse/physics-0625/past-papers/2025-mj-22?watch=q3";
+  videoRecords.update(SAMPLE_OWNER, video.id, () => ({
+    owner: SAMPLE_OWNER, id: video.id, updatedAt: Date.now() - 60_000, version: video.version, subjectKey: video.subjectKey, kind: video.kind, title: video.title,
+    position: 14, duration: 30, watched: [[12, 20]], chapters: ["q3"], chapter: "q3", complete: false, source: "pro", surface: "question", href,
+  }));
+  renderLibrary("section=history&type=video");
+  const region = await screen.findByRole("region", { name: "History" });
+  expect(await within(region).findByRole("radio", { name: /^Videos/ })).toHaveAttribute("aria-checked", "true");
+  expect(within(region).getByRole("link", { name: /Resume explanation/ })).toHaveAttribute("href", href);
+  expect(within(region).getByText("1 of 5 chapters watched · stopped at 0:14")).toBeInTheDocument();
+});
 
-  it("says when storage is blocked instead of failing", async () => {
-    signIn();
-    vi.spyOn(Storage.prototype, "length", "get").mockImplementation(() => {
-      throw new DOMException("blocked", "SecurityError");
-    });
-    renderLibrary();
-    expect(await screen.findByText(/This browser is blocking site storage/)).toBeInTheDocument();
+it("says when storage is blocked instead of failing", async () => {
+  signIn();
+  vi.spyOn(Storage.prototype, "length", "get").mockImplementation(() => {
+    throw new DOMException("blocked", "SecurityError");
   });
+  renderLibrary();
+  expect(await screen.findByText(/This browser is blocking site storage/)).toBeInTheDocument();
+});
 
-  it("shows the reviewer's simulated failure with Try again", async () => {
-    signIn();
-    setFixtures({ sections: "error" });
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    renderLibrary("section=products");
-    expect(await screen.findByRole("alert")).toHaveTextContent("Your products didn’t load. Everything else in My Library still works. This failure is simulated.");
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-    await act(async () => {
-      vi.advanceTimersByTime(800);
-    });
-    expect(await screen.findByRole("heading", { name: OWNED_PRODUCTS[0]!.title })).toBeInTheDocument();
-    vi.useRealTimers();
+it("shows the reviewer's simulated failure with Try again", async () => {
+  signIn();
+  setFixtures({ sections: "error" });
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  renderLibrary("section=products");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Your products didn’t load. Everything else in My Library still works. This failure is simulated.");
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  await act(async () => {
+    vi.advanceTimersByTime(800);
   });
+  expect(await screen.findByRole("heading", { name: OWNED_PRODUCTS[0]!.title })).toBeInTheDocument();
+  vi.useRealTimers();
+});
 });
 
 /* ---------- Hygiene ---------- */

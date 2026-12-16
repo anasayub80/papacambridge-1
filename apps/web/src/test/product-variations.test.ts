@@ -240,7 +240,8 @@ describe("option resolver", () => {
       [...valueStates(c, pick(c, { type }), years)].filter(([, state]) => state.status === "offered").map(([id]) => id);
     expect(offered("yearly")).toEqual(["y3", "y5", "y10"]);
     expect(offered("topical")).toEqual(["y3", "y5"]);
-    expect(offered("both")).toEqual(["y3"]);
+    // No combined "Both" type (owner, 16 Dec 2026): Yearly and Topical solved only.
+    expect(c.groups.find((g) => g.id === "type")!.values.map((value) => value.id)).toEqual(["yearly", "topical"]);
     expect(config(SLUGS.accountingPredicted).groups.some((g) => g.attribute === "level")).toBe(true);
     expect(config(SLUGS.predicted).groups.some((g) => g.attribute === "level")).toBe(false);
   });

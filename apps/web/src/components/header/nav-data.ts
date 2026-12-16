@@ -56,7 +56,7 @@ function predictedLevels(board: BoardSlug) {
  * that resource, never the subject page that asks for it again.
  *
  * There is no standalone Revision Notes item or page (owner brief, 14 Dec 2026): the notes product
- * is Premium Notes & Books, under More products.
+ * is Premium Notes/Books, under More products.
  *
  * Past Papers lists the resource categories (owner brief, 14 Dec 2026, "Unified catalogue"): the
  * papers everyone can read online, then the catalogue's Compiled Past Papers (owner, 15 Dec 2026),
@@ -98,9 +98,9 @@ export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: stri
           label: at("By level"),
           items: slug
             ? predicted.map((qualification) => ({
-                label: qualification.name,
-                href: routes.products({ type: "predicted-papers", board: slug, qualification: qualification.slug }),
-              }))
+              label: qualification.name,
+              href: routes.products({ type: "predicted-papers", board: slug, qualification: qualification.slug }),
+            }))
             : [{ label: "Choose your exam board", sub: "Predicted papers are listed by board", href: routes.boards() }],
           ...(slug ? { more: { label: `All ${board!.code} predicted papers`, href: routes.products({ type: "predicted-papers", board: slug }) } } : {}),
         },
@@ -142,8 +142,8 @@ export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: stri
           // they finally live is an open owner decision, so they stay here, unchanged in the catalogue.
           label: "More products",
           items: [
-            { label: "Practice & Mock Papers", sub: "Full-length mock papers", href: routes.products({ type: "practice-papers", board: slug }) },
-            { label: "Premium Notes & Books", sub: "Revision notes and coursebooks", href: routes.products({ type: "notes-and-books", board: slug }) },
+            { label: "Practice/Mock Papers", sub: "Full-length mock papers", href: routes.products({ type: "practice-papers", board: slug }) },
+            { label: "Premium Notes/Books", sub: "Revision notes and coursebooks", href: routes.products({ type: "notes-and-books", board: slug }) },
           ],
           more: { label: board ? `All ${board.code} products` : "All products", href: routes.products({ board: slug }) },
         },

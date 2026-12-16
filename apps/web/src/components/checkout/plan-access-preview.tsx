@@ -28,7 +28,6 @@ import Link from "next/link";
 const SOLVED_TYPE_TITLES: Readonly<Record<string, string>> = {
   topical: "Topical Solved Past Papers",
   yearly: "Yearly Solved Past Papers",
-  both: "Topical & Yearly Solved Past Papers",
 };
 
 const LATEST_SERIES = Math.max(...SAMPLE_YEARS);

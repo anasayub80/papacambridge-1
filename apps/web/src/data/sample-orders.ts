@@ -165,8 +165,8 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
     lines: [
       product({
         owned: "owned-notes-ib",
-        title: "Biology Premium Notes & Books",
-        category: "Premium Notes & Books",
+        title: "Biology Premium Notes/Books",
+        category: "Premium Notes/Books",
         variation: null,
         subjectKey: "ib/dp/biology",
         session: "Current syllabus",
@@ -184,8 +184,8 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
     lines: [
       product({
         owned: "owned-practice",
-        title: "Physics 0625 Practice & Mock Papers",
-        category: "Practice & Mock Papers",
+        title: "Physics 0625 Practice/Mock Papers",
+        category: "Practice/Mock Papers",
         variation: "Paper 4",
         subjectKey: "caie/igcse/physics-0625",
         session: "Exam-style mocks",

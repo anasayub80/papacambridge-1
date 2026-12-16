@@ -48,7 +48,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
  * the plan includes can be bought; a locked panel says why and links to each choice still open.
  * Coverage is read for the exact variation chosen (`planCoverKind`), never for a whole category:
  * "Included with {plan}", "Additional coverage", "Upgrade" (both at full price: no upgrade price is set)
- * or "Optional add-on". Solved Past Papers are offered as Topical, Yearly, and Topical & Yearly solved.
+ * or "Optional add-on". Solved Past Papers are offered as Topical and Yearly solved.
  * Each product has a card of its own (owner brief "Individual Product Cards", 16 Dec 2026): the plan's
  * own products first, then every other product as an optional add-on. Every card folds away without
  * losing anything chosen in it.
@@ -504,7 +504,8 @@ export function productCards(tier: StudentPlanTier, catalogue: readonly PlanAddo
 
 /** The card a paid product line belongs to: its category, a solved one by its type. */
 export function cardOf(line: Pick<PlanProductAddon, "category" | "facts">): string {
-  return line.category === "solved-papers" ? `solved-${line.facts.values.type?.[0] ?? "both"}` : line.category;
+  const type = line.facts.values.type?.[0];
+  return line.category === "solved-papers" && type ? `solved-${type}` : line.category;
 }
 
 /**

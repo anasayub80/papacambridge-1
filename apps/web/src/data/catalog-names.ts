@@ -11,6 +11,6 @@ export const CATALOG_SECTION_NAMES: readonly { readonly id: SectionId; readonly 
   { id: "solved-papers", title: "Solved Past Papers" },
   { id: "topical-papers", title: "Topical Past Papers" },
   { id: "predicted-papers", title: "Predicted Papers" },
-  { id: "practice-papers", title: "Practice & Mock Papers" },
-  { id: "notes-and-books", title: "Premium Notes & Books" },
+  { id: "practice-papers", title: "Practice/Mock Papers" },
+  { id: "notes-and-books", title: "Premium Notes/Books" },
 ];

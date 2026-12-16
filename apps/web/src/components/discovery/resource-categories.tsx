@@ -30,7 +30,7 @@ interface CategoryEntry {
  * Only the categories that apply to this subject, in a fixed order: the three resource categories
  * first (Past Papers, Solved Past Papers, Topical Past Papers; owner brief, 14 Dec 2026), then
  * courses, all of the subject's products and the syllabus. There is no Revision Notes category (owner
- * brief, 14 Dec 2026); notes are sold as Premium Notes & Books, under All products. Solved Past Papers are the subject's
+ * brief, 14 Dec 2026); notes are sold as Premium Notes/Books, under All products. Solved Past Papers are the subject's
  * product page, where the catalogue has one.
  */
 export function getSubjectCategories(
