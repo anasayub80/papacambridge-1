@@ -47,7 +47,7 @@ export function AccessStatus({ access, today, plansHref, studyHref, wording = "p
   if (!pkg || !lastDay || !info.start) {
     title = "You're using PapaCambridge free";
     lede = `Past papers, the reader, topical past papers, the MCQ solver and course previews are open to everyone in this prototype. ${plan ? `A ${STUDENT_PLAN}` : "Pro"} is optional.`;
-    notice = `${STUDENT_PLANS} are paid per session, for one subject at one exam board and level, with access until ${PLAN_ACCESS_UNTIL} and no automatic renewal. Nothing starts or charges you unless you choose it.`;
+    notice = `${STUDENT_PLANS} are one-time payments, for one subject at one exam board and level, with access until ${PLAN_ACCESS_UNTIL} and no automatic renewal. Nothing starts or charges you unless you choose it.`;
   } else if (state === "expired") {
     title = `Your ${pkg.name} pass ended on ${formatDay(lastDay)}`;
     lede = `You're back on Free. It ran from ${formatDay(info.start)} to ${formatDay(lastDay)}, that day included.`;

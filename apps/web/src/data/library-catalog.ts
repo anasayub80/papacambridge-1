@@ -1,6 +1,6 @@
 import type { BoardSlug } from "./boards";
 import { getBoardTerms } from "./curriculum";
-import { courseLessons, getCourseCategory, getCourses, type CourseArt, type CourseCategoryId } from "./courses";
+import { courseLessons, getCourseCategory, getCourses, type CourseCategoryId } from "./courses";
 import { resolveSubject, SAMPLE_STUDENT_SUBJECTS, subjectKey } from "./learner";
 import { learningContentIndex, LEARNING_SUBJECT_KEYS, type LearningContentIndex } from "./learning/registry";
 import { allMcqPapers } from "./mcq/catalog";
@@ -32,7 +32,6 @@ export interface CatalogCourse {
   /** The subject code where the board shows one ("0625"), else null. */
   readonly code: string | null;
   readonly codeTerm: string | null;
-  readonly art: CourseArt;
   /** Lesson ids and titles, in order. */
   readonly lessons: readonly (readonly [id: string, title: string])[];
 }
@@ -80,7 +79,6 @@ export function buildLibraryCatalog(): LibraryCatalog {
       subjectName: course.subject.name,
       code: codeTerm && course.subject.code ? course.subject.code : null,
       codeTerm,
-      art: course.art,
       lessons: courseLessons(course).map((lesson) => [lesson.id, lesson.title] as const),
     };
   });

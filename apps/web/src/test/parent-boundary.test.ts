@@ -164,6 +164,9 @@ describe("guardian prototype isolation", () => {
         "app/parent/children/page.tsx",
         "app/parent/children/[child]/page.tsx",
         "app/parent/children/[child]/[section]/page.tsx",
+        "app/parent/children/[child]/progress/page.tsx",
+        "app/parent/children/[child]/progress/[subject]/page.tsx",
+        "app/parent/children/[child]/activity/page.tsx",
         "app/parent/children/[child]/plan/page.tsx",
         "app/parent/children/[child]/plan/buy/page.tsx",
         "app/parent/children/[child]/plan/checkout/page.tsx",
@@ -207,6 +210,12 @@ describe("guardian prototype isolation", () => {
     const bundleCheck = readFileSync(join(SRC, "../scripts/check-fixtures-bundle.mjs"), "utf8");
     expect(bundleCheck).toContain(JSON.stringify(SAMPLE_FAMILY.note));
     expect(bundleCheck).toContain('"Guardian scenarios (dev only)"');
+    // The sample earlier weeks (1D.4) load only with the family, and a finished build is checked for them.
+    const weekImporters = all.filter((path) => /parent\/sample-weeks|\.\/sample-weeks/.test(readFileSync(path, "utf8"))).map(rel);
+    expect(weekImporters).toEqual(["data/parent/sample-family.ts"]);
+    expect(bundleCheck).toContain(JSON.stringify(SAMPLE_FAMILY.weeksNote));
+    const noor = SAMPLE_FAMILY.children.find((child) => child.name === "Noor")!;
+    expect(bundleCheck).toContain(JSON.stringify(noor.id));
   });
 
   it("uses the site's form fields, which load no store", () => {
@@ -266,6 +275,19 @@ describe("guardian prototype isolation", () => {
     expect(bundleCheck).toContain('"Simulate the student’s side"');
     expect(bundleCheck).toContain(JSON.stringify(SAMPLE_FAMILY.codes[0]!.code));
     expect(bundleCheck).toContain(JSON.stringify(SAMPLE_FAMILY.guardianPurchases[0]!.ref));
+  });
+
+  it("serves Progress, one subject and Activity from their own routes, each behind the production check (1D.4)", () => {
+    for (const [path, component] of [
+      ["app/parent/children/[child]/progress/page.tsx", "ChildProgress"],
+      ["app/parent/children/[child]/progress/[subject]/page.tsx", "SubjectProgress"],
+      ["app/parent/children/[child]/activity/page.tsx", "ChildActivity"],
+    ] as const) {
+      const code = read(path);
+      expect(code).toContain(`${GUARD}\n    ? dynamic(() => import("@/components/parent/`);
+      expect(code).toContain(`module.${component}`);
+      expect(code).toMatch(/if \(!\w+\) notFound\(\)/);
+    }
   });
 
   it("keeps the planned section routes in step with the navigation config", async () => {

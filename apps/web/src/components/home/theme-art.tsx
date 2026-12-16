@@ -5,14 +5,12 @@
  * Files in `public/art/` are AVIF with a WebP fallback, at the extract's native size (never shown
  * larger). Light files have a pure white background; dark files are tone-mapped from them (neutral
  * lightness inverted, colours kept) onto the dark card colour, so a plate of `--card` frames both.
- * Course thumbnails use only the extracts without baked-in play controls; the laptop is the
- * retouched copy without a redrawn logo mark. The books illustration was removed (owner, 8 Dec 2026).
+ * The laptop is the retouched copy without a redrawn logo mark. The books illustration was removed
+ * (owner, 8 Dec 2026), and the course subject strips (calculator, Newton's cradle, DNA) on the
+ * owner's course-thumbnail brief of 16 Dec 2026: course covers are composed (`CourseCover`).
  */
 export const ART = {
   proLaptop: { file: "pro-laptop", width: 389, height: 192 },
-  courseMaths: { file: "course-maths", width: 297, height: 70 },
-  courseBiology: { file: "course-biology", width: 296, height: 71 },
-  coursePhysics: { file: "course-physics", width: 296, height: 71 },
 } as const;
 
 export type ArtName = keyof typeof ART;

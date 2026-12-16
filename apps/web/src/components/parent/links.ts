@@ -120,11 +120,15 @@ export type LinkOutcome =
 
 const withEvent = (state: LinkState, linkId: string, event: LinkEvent) => ({ ...state.history, [linkId]: [...(state.history[linkId] ?? []), event] });
 
-/** The sample student who answers a request in the reviewer's simulation: the waiting sample's own, otherwise one not linked yet. */
+/**
+ * The sample student who answers a request in the reviewer's simulation: the waiting sample's own,
+ * otherwise one not linked yet, a student with no link history first (so Jonah, in the sample family).
+ */
 export function sampleStudentFor(state: LinkState, family: SampleFamily, id: string): ChildLink | null {
   const free = (linkId: string) => !state.linked.some((link) => link.id === linkId);
   if (id === family.pending.id && free(family.pendingStudent)) return family.children.find((child) => child.id === family.pendingStudent) ?? null;
-  return [...family.children].reverse().find((child) => free(child.id) && !state.ended.some((link) => link.id === child.id)) ?? null;
+  const open = [...family.children].reverse().filter((child) => free(child.id) && !state.ended.some((link) => link.id === child.id));
+  return open.find((child) => !state.history[child.id]?.length) ?? open[0] ?? null;
 }
 
 function link(state: LinkState, child: ChildLink, label: RelationshipLabel, day: IsoDate, events: readonly LinkEvent[]): LinkState {

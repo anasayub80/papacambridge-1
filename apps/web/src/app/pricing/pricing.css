@@ -339,6 +339,11 @@
   .spcw-cols { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px 32px; align-items: start; }
   .spcw-lede { margin-top: 6px; color: var(--muted); font-size: 15px; line-height: 22px; }
   .spcw-addons { display: grid; gap: 16px; margin-top: 24px; }
+  /* One card per product (owner brief "Individual Product Cards", 16 Dec 2026): the plan's own first, then the optional ones, each group under a heading. */
+  .spcw-addons__group { display: grid; gap: 12px; min-width: 0; margin-top: 16px; }
+  .spcw-addons__head { display: grid; gap: 2px; }
+  .spcw-addons__h { color: var(--text); font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: -.2px; }
+  .spcw-addons__lede { color: var(--muted); font-size: 15px; line-height: 22px; }
   .spcw-addon { display: grid; gap: 12px; min-width: 0; padding: 24px; border: 1px solid transparent; border-radius: 24px; background: var(--card); box-shadow: var(--shadow-ui); transition: border-color .2s var(--ease), box-shadow .2s var(--ease); }
   .spcw-addon[data-on] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   .spcw-addon__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
@@ -353,20 +358,11 @@
   .spcw-check:has(input:checked) { border-color: var(--accent); background: var(--accent-tint); }
   .spcw-check:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
   .spcw-check input, .spcw .pcfg__opt input { flex: none; width: 18px; height: 18px; accent-color: var(--accent); }
-  /* Step 2's shop products (owner brief, 16 Dec 2026): category buttons, a subject list, the shop's own options control (`.cfg`, store.css), the added list. */
+  /* Step 2's shop products (owner brief, 16 Dec 2026): a subject list, the shop's own options control (`.cfg`, store.css), the added list. */
   .spcw-prod__wait, .spcw-prod__none, .spcw-prod__note { color: var(--muted); font-size: 14px; line-height: 21px; }
-  .spcw-prod__cats { display: flex; flex-wrap: wrap; gap: 8px; }
-  .spcw-prod__cat { min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-2); font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer; transition: border-color .2s var(--ease), background-color .2s var(--ease), color .2s var(--ease); }
-  .spcw-prod__cat:hover { border-color: var(--muted); color: var(--text); }
-  .spcw-prod__cat[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-tint); color: var(--accent-text); }
-  /* A category the plan gives in full keeps its pill, with what it is (owner brief, 16 Dec 2026). */
-  /* On a narrow screen the tag wraps under the name as one line, left-aligned, never into two squeezed columns. */
-  .spcw-prod__cat { display: inline-flex; flex-wrap: wrap; align-items: baseline; align-content: center; justify-content: flex-start; column-gap: 8px; row-gap: 0; padding-block: 9px; text-align: left; }
-  .spcw-prod__cat-tag { color: var(--muted); font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; }
-  .spcw-prod__cat[aria-pressed="true"] .spcw-prod__cat-tag { color: inherit; }
   .spcw-prod__price { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .spcw-prod__verdict { font-weight: 500; }
-  .spcw-prod__cat:focus-visible, .spcw-prod__select:focus-visible, .spcw-prod__add:focus-visible, .spcw-prod__remove:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .spcw-prod__select:focus-visible, .spcw-prod__add:focus-visible, .spcw-prod__remove:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   /* Subject-based plans (owner brief "Subject-Based Student Plans", 16 Dec 2026): the cards fold away with
      their choices kept (`inert` while folded), a summary line says what is chosen, and progress names each
      included product, set up or not. */
@@ -398,9 +394,6 @@
   .spcw-incl > .pcfg__legend { float: left; width: 100%; margin-bottom: 4px; }
   .spcw-incl__state { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--amber); font-size: 14px; line-height: 20px; font-weight: 600; }
   .spcw-incl__state[data-state="done"] { color: var(--green); }
-  .spcw-prod__cat[data-tag] .spcw-prod__cat-tag { display: inline-flex; align-items: center; gap: 4px; }
-  .spcw-prod__cat[data-tag="todo"] .spcw-prod__cat-tag { color: var(--amber); }
-  .spcw-prod__cat[data-tag="done"] .spcw-prod__cat-tag { color: var(--green); }
   .spcw-sum__subject { color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; }
   .spcw-sum__subject[data-missing] { color: var(--amber); }
   .spcw-setups li[data-state="todo"] .spcw-line__sub { color: var(--amber); font-weight: 600; }
@@ -488,6 +481,45 @@
   .spcw-dl dt { color: var(--muted); }
   .spcw-dl dd { color: var(--text); font-weight: 500; text-align: right; }
   .spcw-note { color: var(--text-2); font-size: 14px; line-height: 20px; }
+  /* Several subjects in one purchase (owner brief "Multi-Subject Student Plans", 16 Dec 2026): a tab per subject
+     (the course player's tab style: an accent bar under the open one), each saying how far it is set up, then
+     "+ Add subject"; the open subject's products below (its panel); in the summary and review, a group per subject. */
+  .spcw-tabs { display: grid; gap: 12px; min-width: 0; margin-top: 4px; }
+  .spcw-tabs__bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 8px; min-width: 0; border-bottom: 1px solid var(--line-2); }
+  .spcw-tabs__list { display: flex; gap: 4px; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .spcw-tabs__list::-webkit-scrollbar { display: none; }
+  .spcw-tab { position: relative; display: grid; justify-items: start; gap: 2px; flex: none; min-height: 56px; padding: 8px 12px 12px; color: var(--muted); text-align: left; cursor: pointer; transition: color .2s var(--ease); }
+  .spcw-tab:hover, .spcw-tab[aria-selected="true"] { color: var(--text); }
+  .spcw-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--accent); }
+  .spcw-tab:focus-visible, .spcw-tabs__add:focus-visible, .spcw-sgroup__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; border-radius: 10px; }
+  .spcw-tab__name { font-size: 15px; line-height: 22px; font-weight: 600; white-space: nowrap; }
+  .spcw-tab__status { display: inline-flex; align-items: center; gap: 4px; color: var(--amber); font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; }
+  .spcw-tab[data-status="ready"] .spcw-tab__status { color: var(--green); }
+  .spcw-tabs__add { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; margin-bottom: 6px; padding: 0 14px; border: 1px dashed var(--line); border-radius: 999px; color: var(--accent-text); font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; transition: border-color .2s var(--ease), background-color .2s var(--ease); }
+  .spcw-tabs__add:hover, .spcw-tabs__add[aria-expanded="true"] { border-style: solid; border-color: var(--accent); background: var(--accent-tint); }
+  .spcw-tabs__add-panel { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--raised); }
+  .spcw-tabs__add-panel[hidden] { display: none; }
+  .spcw-tabs__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 4px; }
+  .spcw-tabs__current { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; color: var(--text-2); font-size: 14px; line-height: 20px; }
+  .spcw-addons__panel { display: grid; gap: 16px; min-width: 0; }
+  .spcw-addons__panel > .spcw-progress { margin-top: 0; }
+  .spcw-addons__panel > .spcw-addons__group:first-of-type { margin-top: 0; }
+  .spcw-sgroups { display: grid; }
+  .spcw-sgroup { display: grid; gap: 2px; padding: 12px 0; border-top: 1px solid var(--line-2); }
+  .spcw-sgroup__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .spcw-sgroup__toggle { display: inline-flex; align-items: center; gap: 6px; min-width: 0; min-height: 36px; color: var(--text); text-align: left; cursor: pointer; }
+  .spcw-sgroup__name { font-size: 15px; line-height: 22px; font-weight: 600; }
+  .spcw-sgroup__chev { flex: none; color: var(--muted); transition: transform .2s var(--ease); }
+  .spcw-sgroup[data-open] .spcw-sgroup__chev { transform: rotate(180deg); }
+  .spcw-sgroup__amount { flex: none; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; }
+  .spcw-sgroup__meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; line-height: 18px; }
+  .spcw-sgroup__meta [data-status="required"], .spcw-sgroup__meta [data-status="progress"] { color: var(--amber); }
+  .spcw-sgroup__meta [data-status="ready"] { color: var(--green); }
+  .spcw-sgroup__body { display: grid; gap: 12px; padding-top: 8px; }
+  .spcw-sgroup__body[hidden] { display: none; }
+  .spcw-sgroup__sub { display: flex; justify-content: space-between; gap: 16px; padding-top: 10px; border-top: 1px solid var(--line-2); color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; }
+  .spcw-review__sub { margin-top: 4px; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) { .spcw-tab, .spcw-tabs__add, .spcw-sgroup__chev { transition: none; } }
   .spcw-bar { display: none; }
   @media (max-width: 1024px) {
     .spcw-cols { grid-template-columns: minmax(0, 1fr); }
@@ -551,6 +583,8 @@
   .spc-card[data-neutral] .spc-card__amount { background: none; color: var(--text); }
   .spc-card__price[data-text] .spc-card__amount { font-size: calc(27px * var(--plan-type-k)); letter-spacing: -.6px; }
   .spc-card__unit { color: var(--text-2); font-size: calc(16px * var(--plan-type-k)); line-height: 21.6px; font-weight: 480; letter-spacing: -.4px; }
+  /* Under the price: the exam series the plan runs through, in the board's own words (owner, 16 Dec 2026). */
+  .spc-card__access { margin-top: 8px; color: var(--muted); font-size: calc(14px * var(--plan-type-k)); line-height: 20px; font-weight: 480; letter-spacing: -.1px; }
   .spc-card__cta { margin-top: 24px; }
   .spc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 0 24px; border: 1px solid transparent; border-radius: 999px; background: var(--plan-cta-grad); color: var(--plan-cta-ink); font-size: calc(18px * var(--plan-type-k)); line-height: 27px; font-weight: 600; letter-spacing: .2px; cursor: pointer; transition: box-shadow .2s var(--ease), background .2s var(--ease), transform .2s var(--ease); }
   .spc-btn:hover { background: var(--plan-cta-grad-hover); box-shadow: var(--shadow-1); }
@@ -716,7 +750,7 @@
     .spc-btn { font-size: calc(16px * var(--plan-type-k)); line-height: 24px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .spc-btn, .spc-card__more svg, .spcw-addon, .spcw-prod__cat, .spcw-prod__add, .spcw-addon__body, .spcw-addon__inner, .spcw-addon__chev { transition: none; }
+    .spc-btn, .spc-card__more svg, .spcw-addon, .spcw-prod__add, .spcw-addon__body, .spcw-addon__inner, .spcw-addon__chev { transition: none; }
     .spcw-panel { animation: none; }
     .spc-card[data-plan="ultra"]::before { animation: none; }
   }

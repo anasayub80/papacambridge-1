@@ -1,6 +1,7 @@
 import { STUDENT_PLAN, planHref } from "@/data/pricing";
 import { CourseAccess } from "@/components/courses/course-access";
-import { CourseCard, CourseCover } from "@/components/courses/course-card";
+import { CourseCard } from "@/components/courses/course-card";
+import { CourseCover, courseCoverOf } from "@/components/courses/course-cover";
 import { CourseCurriculum } from "@/components/courses/course-curriculum";
 import { CoursePreviewProvider, PreviewCoverButton, type PreviewItem } from "@/components/courses/course-preview";
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
@@ -130,7 +131,7 @@ export default async function CoursePage({ params }: Props) {
 
           <aside className="cdp__aside" aria-label="Preview and access">
             <div className="cdp__card">
-              <PreviewCoverButton cover={<CourseCover course={course} className="cdp__art" />} hasDemo={Boolean(course.demo)} />
+              <PreviewCoverButton cover={<CourseCover cover={courseCoverOf(course)} className="cdp__art" />} hasDemo={Boolean(course.demo)} />
               <div className="cdp__card-body">
                 {course.demo ? null : (
                   <p className="sample-note">No demo video is connected for this course yet.</p>
@@ -170,7 +171,6 @@ export default async function CoursePage({ params }: Props) {
                     context={`${qualification.name} · ${subject.name}${subject.code ? ` ${subject.code}` : ""}`}
                     {...(subject.code ? { code: subject.code } : {})}
                     subject={subject.name}
-                    art={course.art}
                     onSale={COURSES_ON_SALE}
                   />
                   <p id="access-why" className="cdp__why">

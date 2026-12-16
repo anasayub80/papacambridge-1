@@ -5,8 +5,8 @@ import { PARENT_ROOT } from "@/lib/parent-paths";
  * switcher, the account menu, the bell and the planned pages all read this one list. Names follow
  * the approved information architecture (1D.1 §6, G2 and G4): Overview, Progress, Results, Activity
  * and Reports per child; Children; Notifications as a bell; Settings in the account menu; no
- * "Analytics". Overview (1D.2) and Children with linking (1D.3) are built; the rest are honest
- * "Planned · 1D.x" pages.
+ * "Analytics". Overview (1D.2), Children with linking (1D.3), and Progress with a page per subject
+ * and Activity (1D.4) are built; the rest are honest "Planned · 1D.x" pages.
  */
 
 /** A destination not built yet: its page says which subphase adds it and what it will hold. */
@@ -27,19 +27,7 @@ export interface ChildSection {
 
 export const CHILD_SECTIONS: readonly ChildSection[] = [
   { id: "overview", label: "Overview", segment: "" },
-  {
-    id: "progress",
-    label: "Progress",
-    segment: "progress",
-    planned: {
-      phase: "1D.4",
-      holds: [
-        "Each subject's practice categories as words and a bar, with practice marked and course completion",
-        "A page per subject: topics with their category and how much practice it is based on",
-        "Video and topic note completion",
-      ],
-    },
-  },
+  { id: "progress", label: "Progress", segment: "progress" },
   {
     id: "results",
     label: "Results",
@@ -53,15 +41,7 @@ export const CHILD_SECTIONS: readonly ChildSection[] = [
       ],
     },
   },
-  {
-    id: "activity",
-    label: "Activity",
-    segment: "activity",
-    planned: {
-      phase: "1D.4",
-      holds: ["The last weeks as days with or without study", "Items completed each week, by type", "Courses in progress"],
-    },
-  },
+  { id: "activity", label: "Activity", segment: "activity" },
   {
     id: "reports",
     label: "Reports",
@@ -122,6 +102,23 @@ export function childHref(linkId: string, section: ChildSectionId = "overview"):
   return segment ? `${base}/${segment}` : base;
 }
 
+/**
+ * A subject's address under Progress (1D.1 §7, S9): its name and syllabus code, "mathematics-0580".
+ * Both are always shown to a linked guardian, so the address reveals nothing the page doesn't.
+ */
+export function subjectSegment(subject: { readonly name: string; readonly code: string }): string {
+  return `${subject.name}-${subject.code}`
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** `/parent/children/[child]/progress/[subject]`: one subject's progress (1D.4). */
+export function subjectHref(linkId: string, subject: { readonly name: string; readonly code: string }): string {
+  return `${childHref(linkId, "progress")}/${subjectSegment(subject)}`;
+}
+
 /** Link a child (S4): a static segment, which Next matches before a child's link id. */
 export const LINK_CHILD_HREF = `${PARENT_ROOT}/children/link`;
 
@@ -168,7 +165,7 @@ export function planStepHref(linkId: string, step: PlanStep, query = ""): string
 
 export type ParentLocation =
   | { readonly kind: "home" }
-  | { readonly kind: "child"; readonly linkId: string; readonly section: ChildSectionId | null }
+  | { readonly kind: "child"; readonly linkId: string; readonly section: ChildSectionId | null; readonly subject?: string }
   | { readonly kind: "child-page"; readonly linkId: string; readonly page: ChildPageId; readonly step?: PlanStep }
   | { readonly kind: "link" }
   | { readonly kind: "sign-in" }
@@ -211,8 +208,10 @@ export function parentLocation(pathname: string | null): ParentLocation {
       /* a malformed id is simply an unknown link */
     }
     const segment = match[2] ?? "";
-    // Only the Student Plan page has steps under it (1D.3C); any other third segment is the portal's 404.
+    // Under a child, only Progress has subjects (1D.4) and the Student Plan page steps (1D.3C); any
+    // other third segment is the portal's 404.
     if (match[3] !== undefined) {
+      if (segment === getChildSection("progress").segment) return { kind: "child", linkId, section: "progress", subject: match[3] };
       const step = (Object.keys(PLAN_STEPS) as PlanStep[]).find((id) => PLAN_STEPS[id].segment === match[3]);
       return segment === CHILD_PAGES.plan.segment && step ? { kind: "child-page", linkId, page: "plan", step } : { kind: "other" };
     }
@@ -237,7 +236,9 @@ export function locationLinkId(location: ParentLocation): string | null {
 /**
  * The same section or page for another child: switching keeps where you are (1D.1 §6). Part-way
  * through buying a plan (1D.3C), it opens the other child's Student Plan page: the choice and the
- * checkout stay with the child they were started for, never moved to another.
+ * checkout stay with the child they were started for, never moved to another. On one subject's page
+ * (1D.4), it opens the other child's Progress: a subject, a topic filter or any other query never
+ * follows to another child.
  */
 export function switchChildHref(pathname: string | null, nextLinkId: string): string {
   const location = parentLocation(pathname);

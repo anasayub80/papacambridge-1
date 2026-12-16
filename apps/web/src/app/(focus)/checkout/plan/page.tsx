@@ -26,7 +26,8 @@ export default async function PlanCheckoutPage({ searchParams }: PageProps<"/che
     const value = params[key];
     return typeof value === "string" ? value : null;
   };
-  const result = planCheckoutFromParams({ get: read }, planAddonOffer);
+  // One order may hold the plan for several subjects (owner brief "Multi-Subject Student Plans", 16 Dec 2026).
+  const result = planCheckoutFromParams({ get: read }, planAddonOffer, { multiSubject: true });
   if (!result.ok) {
     return (
       <div className="wrap fs__page">
@@ -46,11 +47,11 @@ export default async function PlanCheckoutPage({ searchParams }: PageProps<"/che
       </div>
     );
   }
-  const { snapshot, selection } = result;
-  const choice = { board: snapshot.board, level: snapshot.level, plan: snapshot.planId, selection };
+  const { snapshot, selection, more } = result;
+  const choice = { board: snapshot.board, level: snapshot.level, plan: snapshot.planId, selection, more };
   return (
     <div className="wrap fs__page">
-      <CheckoutFlow plan={{ snapshot, changeHref: planReviewHref(snapshot, selection), here: planCheckoutHref(choice) }} />
+      <CheckoutFlow plan={{ snapshot, changeHref: planReviewHref(snapshot, selection, more), here: planCheckoutHref(choice) }} />
     </div>
   );
 }

@@ -93,6 +93,12 @@
   .plines__name b { font-weight: 600; }
   .plines__name small { font-size: 13px; line-height: 20px; color: var(--muted); }
   .plines__amount { flex: none; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text); }
+  /* An order for several subjects (owner brief "Multi-Subject Student Plans", 16 Dec 2026): each subject apart, with its subtotal. */
+  .plines__group { margin: 0 0 16px; padding: 0 0 16px; border-bottom: 1px solid var(--line-2); }
+  .plines__subject { margin: 0 0 12px; font-size: 16px; line-height: 24px; font-weight: 650; color: var(--text); }
+  .plines__group .plines { margin: 0 0 12px; padding: 0; border-bottom: 0; }
+  .plines__subtotal { display: flex; justify-content: space-between; gap: 16px; margin: 0; font-size: 14px; line-height: 20px; color: var(--text-2); }
+  .plines__subtotal .pc-tabular { font-weight: 600; color: var(--text); }
   .cko__reason { margin-top: 10px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--amber); }
   .cko__status { min-height: 20px; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--text-2); }
   /* Not sticky: the aside lists every line and can be taller than the window. */

@@ -31,6 +31,7 @@ export interface SavedItem {
   readonly href: string;
   readonly code?: string;
   readonly subject?: string;
+  /** Course items saved before 16 Dec 2026 kept their subject strip art. Read, never written or shown. */
   readonly art?: string;
   /** Questions only: "guest" or the demo account's owner id, the question and its topic. */
   readonly owner?: string;

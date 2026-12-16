@@ -262,7 +262,7 @@ function LastDemoCheckout() {
           value={demo.ref}
           note={
             <>
-              {formatDay(demo.date)} · {plan ? `${plan.planName} plan, ${plan.boardCode} ${plan.levelName}` : plural(count, "item", "items")} · demo total{" "}
+              {formatDay(demo.date)} · {plan ? `${plan.planName} plan${plan.subjects ? ` for ${plan.subjects.length} subjects` : ""}, ${plan.boardCode} ${plan.levelName}` : plural(count, "item", "items")} · demo total{" "}
               <Amount minor={total} />
             </>
           }

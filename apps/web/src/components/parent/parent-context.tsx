@@ -23,9 +23,25 @@ import { hiddenFor, scopeRecord, sharedFor } from "./sharing";
  * - no-study: one linked child with no study recorded yet;
  * - ended: one child still linked and one whose link ended (their old address is "not available");
  * - all-states (1D.3): two linked children, a request waiting, one not accepted and an ended link;
- * - shares-less (1D.3): two linked children, one of whom shares less with this guardian (G21).
+ * - shares-less (1D.3): two linked children, one of whom shares less with this guardian (G21);
+ * - shares-nothing (1D.4): two linked children, one of whom shares none of the optional categories;
+ * - one-subject (1D.4): one linked child with one subject, little practice and no course;
+ * - no-subjects (1D.4): one linked child who hasn't added any subjects yet.
  */
-export const SCENARIOS = ["two-children", "one-child", "no-study", "no-children", "pending", "ended", "all-states", "shares-less", "signed-out"] as const;
+export const SCENARIOS = [
+  "two-children",
+  "one-child",
+  "no-study",
+  "no-children",
+  "pending",
+  "ended",
+  "all-states",
+  "shares-less",
+  "shares-nothing",
+  "one-subject",
+  "no-subjects",
+  "signed-out",
+] as const;
 export type GuardianScenario = (typeof SCENARIOS)[number];
 
 /** How the data sections behave: load, keep loading, or fail once with Try again (the rest still loads). */
@@ -69,16 +85,26 @@ export interface GuardianView extends LinkState {
   /** The sample's last day, for "this week" and for every simulated change. */
   readonly asOf: string | null;
   readonly note: string | null;
+  /** The label of the sample's earlier weeks (1D.4), shown under them. */
+  readonly weeksNote: string | null;
 }
 
-const LOADING: GuardianView = { status: "loading", guardian: null, ...EMPTY_LINKS, asOf: null, note: null };
-const SIGNED_OUT: GuardianView = { status: "signed-out", guardian: null, ...EMPTY_LINKS, asOf: null, note: null };
+const LOADING: GuardianView = { status: "loading", guardian: null, ...EMPTY_LINKS, asOf: null, note: null, weeksNote: null };
+const SIGNED_OUT: GuardianView = { status: "signed-out", guardian: null, ...EMPTY_LINKS, asOf: null, note: null, weeksNote: null };
 
 /** One scenario's view of the sample family. Pure, so tests can check each state. */
 export function guardianView(family: SampleFamily | null, scenario: GuardianScenario): GuardianView {
   if (!family || scenario === "signed-out") return SIGNED_OUT;
   const [first, second, third] = family.children;
-  const base: GuardianView = { status: "signed-in", guardian: family.guardian, ...EMPTY_LINKS, history: family.history, asOf: family.asOf, note: family.note };
+  const base: GuardianView = {
+    status: "signed-in",
+    guardian: family.guardian,
+    ...EMPTY_LINKS,
+    history: family.history,
+    asOf: family.asOf,
+    note: family.note,
+    weeksNote: family.weeksNote,
+  };
   const endedDay = isoDate("2026-12-12");
   const endSecond = { ended: [{ id: second!.id, name: second!.name, ended: endedDay }], history: { ...family.history, [second!.id]: [...(family.history[second!.id] ?? []), { day: endedDay, kind: "ended" as const }] } };
   switch (scenario) {
@@ -96,6 +122,12 @@ export function guardianView(family: SampleFamily | null, scenario: GuardianScen
       return { ...base, linked: [first!, third!], pending: [family.pending], notAccepted: [family.notAccepted], ...endSecond };
     case "shares-less":
       return { ...base, linked: [first!, second!], sharing: { [family.sharesLess.linkId]: family.sharesLess.shared } };
+    case "shares-nothing":
+      return { ...base, linked: [first!, second!], sharing: { [first!.id]: [] } };
+    case "one-subject":
+      return { ...base, linked: family.children.filter((child) => child.subjects.length === 1) };
+    case "no-subjects":
+      return { ...base, linked: family.children.filter((child) => child.subjects.length === 0) };
     default:
       return { ...base, linked: [first!, second!] };
   }
@@ -201,7 +233,14 @@ export function ParentProvider({ children }: { children: ReactNode }) {
   const checkout = useCheckoutInvitations();
 
   const signedInAs = useCallback(
-    (account: GuardianIdentity, links: LinkState): GuardianView => ({ ...links, status: "signed-in", guardian: account, asOf: family.value?.asOf ?? null, note: family.value?.note ?? null }),
+    (account: GuardianIdentity, links: LinkState): GuardianView => ({
+      ...links,
+      status: "signed-in",
+      guardian: account,
+      asOf: family.value?.asOf ?? null,
+      note: family.value?.note ?? null,
+      weeksNote: family.value?.weeksNote ?? null,
+    }),
     [family.value],
   );
   const accountFor = useCallback((address: string) => findAccount(accounts, address), [accounts]);

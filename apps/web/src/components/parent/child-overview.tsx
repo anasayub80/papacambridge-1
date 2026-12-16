@@ -4,11 +4,13 @@ import type { ChildLink, ChildRecord, ShareCategory } from "@/data/parent/model"
 import { formatDay } from "@/lib/calendar-date";
 import Link from "next/link";
 import { Notices } from "./entry-screens";
-import { childPageHref, portalTitle, PORTAL_NAME } from "./nav-config";
+import { childPageHref, portalTitle, PORTAL_NAME, subjectHref } from "./nav-config";
 import {
   attentionTopics,
   changeFromEarlier,
+  courseText,
   latestMock,
+  markedText,
   mixText,
   recentActivity,
   recentResults,
@@ -20,7 +22,7 @@ import {
   type TopicView,
 } from "./overview-model";
 import { useParentUi } from "./parent-context";
-import { CategoryTag, DataSection, longDay, NotShared, PageHead, PracticeNote, SampleTag, SectionSkeleton, usePortalTitle, weekdayName, weekdayShort } from "./parts";
+import { CategoryBar, CategoryTag, DataSection, longDay, NotShared, PageHead, PracticeNote, SampleTag, SectionSkeleton, usePortalTitle, weekdayName, weekdayShort } from "./parts";
 
 type Hidden = ReadonlySet<ShareCategory>;
 
@@ -142,16 +144,16 @@ function WeekFigures({ record, hidden, name }: { record: ChildRecord; hidden: Hi
   );
 }
 
-function Subjects({ record, hidden }: { record: ChildRecord; hidden: Hidden }) {
+function Subjects({ linkId, record, hidden }: { linkId: string; record: ChildRecord; hidden: Hidden }) {
   const practice = !hidden.has("practice");
   return (
     <ul className="gd-rows">
       {record.subjects.map((subject) => {
         const view = subjectView(subject);
-        const marked = [view.answerKey ? `${view.answerKey} by answer key` : null, view.selfMarked ? `${view.selfMarked} self-marked` : null].filter(Boolean).join(" · ");
+        const marked = markedText(view);
         const meta = [
           practice ? (marked ? `Questions marked: ${marked}` : "No questions marked yet") : "Practice not shared",
-          hidden.has("completion") ? "Course progress not shared" : view.course ? `Course: ${view.course.done} of ${view.course.total} lessons watched` : null,
+          hidden.has("completion") ? "Course progress not shared" : view.course ? `Course: ${courseText(view.course)}` : null,
         ]
           .filter(Boolean)
           .join(" · ");
@@ -159,15 +161,11 @@ function Subjects({ record, hidden }: { record: ChildRecord; hidden: Hidden }) {
           <li key={subject.code} className="gd-subj">
             <div className="gd-subj__top">
               <h3 className="gd-subj__name">
-                {subject.name} <span className="gd-subj__code">{subject.code}</span>
+                <Link className="gd-subj__link" href={subjectHref(linkId, subject)}>
+                  {subject.name} <span className="gd-subj__code">{subject.code}</span>
+                </Link>
               </h3>
-              {practice ? (
-                <span className="gd-bar" aria-hidden="true">
-                  {view.mix.map((part) => (
-                    <span key={part.category} className="gd-bar__seg" data-category={part.category} style={{ flexGrow: part.topics }} />
-                  ))}
-                </span>
-              ) : null}
+              {practice ? <CategoryBar mix={view.mix} /> : null}
             </div>
             {practice ? <p className="gd-subj__mix">{mixText(view.mix)}</p> : null}
             <p className="gd-subj__meta">{meta}</p>
@@ -319,7 +317,7 @@ function Overview({ link, record, hidden }: { link: ChildLink; record: ChildReco
         eyebrow={`${link.board} · ${link.level}`}
         title={link.name}
         tags={<SampleTag />}
-        lede={`${link.subjects.map((subject) => `${subject.name} ${subject.code}`).join(" · ")}`}
+        lede={link.subjects.length ? link.subjects.map((subject) => `${subject.name} ${subject.code}`).join(" · ") : "No subjects added yet"}
       >
         <p className="gd-head__links">
           <Link href={childPageHref(link.id, "access")}>What you can see</Link>
@@ -332,7 +330,7 @@ function Overview({ link, record, hidden }: { link: ChildLink; record: ChildReco
           </DataSection>
           <div className="gd-grid">
             <DataSection id="gd-subjects" title="Subjects" failsInPreview>
-              {() => <Subjects record={record} hidden={hidden} />}
+              {() => <Subjects linkId={link.id} record={record} hidden={hidden} />}
             </DataSection>
             <DataSection id="gd-attention" title="May need attention" skeletonRows={2}>
               {() => (hidden.has("practice") ? <NotShared name={link.name} what="Practice" /> : <Attention record={record} />)}
@@ -361,18 +359,24 @@ function Overview({ link, record, hidden }: { link: ChildLink; record: ChildReco
             }
           </DataSection>
           <DataSection id="gd-subjects" title="Subjects" skeletonRows={2}>
-            {() => (
-              <ul className="gd-rows">
-                {link.subjects.map((subject) => (
-                  <li key={subject.code} className="gd-subj">
-                    <h3 className="gd-subj__name">
-                      {subject.name} <span className="gd-subj__code">{subject.code}</span>
-                    </h3>
-                    <p className="gd-subj__meta">{hidden.has("practice") ? "Practice not shared" : "No practice yet"}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {() =>
+              link.subjects.length ? (
+                <ul className="gd-rows">
+                  {link.subjects.map((subject) => (
+                    <li key={subject.code} className="gd-subj">
+                      <h3 className="gd-subj__name">
+                        <Link className="gd-subj__link" href={subjectHref(link.id, subject)}>
+                          {subject.name} <span className="gd-subj__code">{subject.code}</span>
+                        </Link>
+                      </h3>
+                      <p className="gd-subj__meta">{hidden.has("practice") ? "Practice not shared" : "No practice yet"}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="gd-empty">{link.name} hasn’t added any subjects yet.</p>
+              )
+            }
           </DataSection>
         </>
       )}

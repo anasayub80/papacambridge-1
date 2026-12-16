@@ -6,14 +6,15 @@ import { CHILD_SECTIONS, childHref, type ChildSectionId } from "./nav-config";
 
 /**
  * The section row for one child (1D.1 §6): Overview, Progress, Results, Activity, Reports. Links
- * with `aria-current="page"` (they navigate, so they are not ARIA tabs). On phones it is a sticky
- * row that scrolls sideways, with the current section scrolled into view.
+ * with `aria-current="page"` (they navigate, so they are not ARIA tabs); on a page inside a section
+ * (one subject under Progress, 1D.4) that section's link is `aria-current="true"`. On phones it is a
+ * sticky row that scrolls sideways, with the current section scrolled into view.
  */
-export function SectionNav({ linkId, name, active }: { linkId: string; name: string | null; active: ChildSectionId | null }) {
+export function SectionNav({ linkId, name, active, within = false }: { linkId: string; name: string | null; active: ChildSectionId | null; within?: boolean }) {
   const list = useRef<HTMLUListElement>(null);
   useEffect(() => {
     const row = list.current;
-    const current = row?.querySelector<HTMLElement>('[aria-current="page"]');
+    const current = row?.querySelector<HTMLElement>("[aria-current]");
     if (!row || !current) return;
     // Sideways only: never scrolls the page.
     const left = current.offsetLeft - 16;
@@ -27,7 +28,7 @@ export function SectionNav({ linkId, name, active }: { linkId: string; name: str
         <ul className="gd-nav__list" ref={list}>
           {CHILD_SECTIONS.map((section) => (
             <li key={section.id}>
-              <Link className="gd-nav__link" href={childHref(linkId, section.id)} aria-current={section.id === active ? "page" : undefined}>
+              <Link className="gd-nav__link" href={childHref(linkId, section.id)} aria-current={section.id === active ? (within ? "true" : "page") : undefined}>
                 {section.label}
               </Link>
             </li>

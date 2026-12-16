@@ -211,7 +211,23 @@ function Benefits({ tier }: { tier: StudentPlanTier }) {
   );
 }
 
-export function PlanCard({ tier, quote, chosen, onChoose }: { tier: StudentPlanTier; quote: PlanQuote; chosen: boolean; onChoose: () => void }) {
+export function PlanCard({
+  tier,
+  quote,
+  chosen,
+  access = null,
+  purchaseText,
+  onChoose,
+}: {
+  tier: StudentPlanTier;
+  quote: PlanQuote;
+  chosen: boolean;
+  /** For a purchase of several subjects, the chosen card's one line ("3 subjects · $387 in all"), in place of its own total. */
+  purchaseText?: string;
+  /** "Full access through your May/June 2027 CAIE exams", for the board chosen (`planAccessLine`); null shows none. */
+  access?: string | null;
+  onChoose: () => void;
+}) {
   const nameId = useId();
   return (
     <article className="spc-card" data-plan={tier.id} data-neutral={tier.neutral ? "" : undefined} data-chosen={chosen ? "" : undefined} aria-labelledby={nameId}>
@@ -233,6 +249,7 @@ export function PlanCard({ tier, quote, chosen, onChoose }: { tier: StudentPlanT
           <span className="spc-card__amount">{priceLabel(tier.price)}</span>
           <span className="spc-card__unit">{tier.priceUnit}</span>
         </p>
+        {access ? <p className="spc-card__access">{access}</p> : null}
       </div>
       <div className="spc-card__cta">
         <button
@@ -251,7 +268,11 @@ export function PlanCard({ tier, quote, chosen, onChoose }: { tier: StudentPlanT
             tier.cta
           )}
         </button>
-        {chosen && quote.lines.length > 1 ? (
+        {chosen && purchaseText ? (
+          <p className="spc-card__total" aria-live="polite">
+            {purchaseText}
+          </p>
+        ) : chosen && quote.lines.length > 1 ? (
           <p className="spc-card__total" aria-live="polite">
             {quote.total
               ? quoteHasSamplePrices(quote)

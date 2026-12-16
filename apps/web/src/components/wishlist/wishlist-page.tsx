@@ -164,7 +164,6 @@ export function WishlistContents({ purchasable = {} }: { readonly purchasable?: 
                                 href: item.href,
                                 ...(item.code ? { code: item.code } : {}),
                                 ...(item.subject ? { subject: item.subject } : {}),
-                                ...(item.art ? { art: item.art } : {}),
                               })
                             }
                           >

@@ -145,7 +145,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
       {
         id: "plans-renew",
         q: "Do Student Plans renew automatically?",
-        a: `No. ${STUDENT_PLANS} are paid per session, for one subject at one exam board and level, with access until ${PLAN_ACCESS_UNTIL}. Nothing renews or charges you again on its own.`,
+        a: `No. ${STUDENT_PLANS} are one-time payments, for one subject at one exam board and level, with access until ${PLAN_ACCESS_UNTIL}. Nothing renews or charges you again on its own.`,
         link: { href: PLANS_COMPARE_HREF, label: `See the ${STUDENT_PLANS}` },
       },
       {

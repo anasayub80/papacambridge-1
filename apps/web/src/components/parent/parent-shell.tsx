@@ -96,7 +96,9 @@ function Main({ children }: { children: ReactNode }) {
   const showSections = view.status !== "signed-out" && childPath && (view.status === "loading" || child !== null);
   return (
     <>
-      {showSections && linkId ? <SectionNav linkId={linkId} name={child?.name ?? null} active={location.kind === "child" ? location.section : null} /> : null}
+      {showSections && linkId ? (
+        <SectionNav linkId={linkId} name={child?.name ?? null} active={location.kind === "child" ? location.section : null} within={location.kind === "child" && Boolean(location.subject)} />
+      ) : null}
       <main id="main-content" className="gd-main" tabIndex={-1}>
         <div className="gd-page">{view.status === "signed-out" && !isOpenWhileSignedOut(location) ? <SignedOutEntry /> : children}</div>
       </main>

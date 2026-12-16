@@ -106,7 +106,7 @@ export const LEGAL_DOCS: readonly LegalDoc[] = [
         // One subject per plan: owner, 16 Dec 2026.
         heading: `Purchases and ${STUDENT_PLANS}`,
         body: [
-          `${STUDENT_PLANS} (${PLAN_NAMES}) are each for one subject at one exam board and level. Each is paid per session, with access until ${PLAN_ACCESS_UNTIL}. They do not renew automatically and there is no recurring billing.`,
+          `${STUDENT_PLANS} (${PLAN_NAMES}) are each for one subject at one exam board and level. Each is a one-time payment, with access until ${PLAN_ACCESS_UNTIL}. They do not renew automatically and there is no recurring billing.`,
           "Prices and currencies for products and courses, taxes, board coverage and how long course access lasts are not decided.",
         ],
         pending: true,

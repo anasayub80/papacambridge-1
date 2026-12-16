@@ -1,24 +1,22 @@
 "use client";
 
-import { COURSE_ART, CourseCard } from "@/components/courses/course-card";
+import { CourseCard } from "@/components/courses/course-card";
 import { useBoard } from "@/context/board-provider";
 import type { BoardSlug } from "@/data/boards";
-import { getCourseSummaries, getFeaturedCourses } from "@/data/course-list";
+import { getCourseSummaries, getFeaturedCourses, subjectKey } from "@/data/course-list";
 import type { CourseSummary as Course } from "@/data/course-model";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type FocusEvent } from "react";
-import type { ArtName } from "./theme-art";
-
-const artOf = (course: Course): ArtName => COURSE_ART[course.art];
 
 /**
- * Row order: one course per artwork in turn (catalogue order within each artwork), so covers that
- * share artwork are as far apart as the number of artworks allows and never sit side by side.
+ * Row order: one course per subject in turn (catalogue order within each subject), so courses of
+ * the same subject are as far apart as the number of subjects allows and never sit side by side.
+ * (Until 16 Dec 2026 the same order came from the subject strip art; the covers are now composed.)
  */
-function spaceOutArt(courses: readonly Course[]) {
-  const groups = new Map<ArtName, Course[]>();
+function spaceOutSubjects(courses: readonly Course[]) {
+  const groups = new Map<string, Course[]>();
   for (const course of courses) {
-    const key = artOf(course);
+    const key = subjectKey(course);
     groups.set(key, [...(groups.get(key) ?? []), course]);
   }
   const lists = [...groups.values()];
@@ -39,7 +37,7 @@ function spaceOutArt(courses: readonly Course[]) {
 function coursesFor(board: BoardSlug | null): Course[] {
   if (!board) return [];
   const featured = getFeaturedCourses().filter((course) => course.board.slug === board);
-  return spaceOutArt(featured.length ? featured : getCourseSummaries().filter((course) => course.board.slug === board));
+  return spaceOutSubjects(featured.length ? featured : getCourseSummaries().filter((course) => course.board.slug === board));
 }
 
 const reducedMotion = () =>
@@ -86,7 +84,6 @@ export function CourseShowcase() {
     window.addEventListener("resize", onScroll);
     const ro = typeof ResizeObserver === "function" ? new ResizeObserver(onScroll) : null;
     ro?.observe(el);
-    // Thumbnails are lazy; ArtLoader (on the homepage) starts the visible theme's copies after load.
     return () => {
       cancelAnimationFrame(frame);
       el.removeEventListener("scroll", onScroll);

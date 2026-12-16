@@ -2,7 +2,7 @@
 
 import { NavPopover, useRadioGroup } from "@papacambridge/ui";
 import Link from "next/link";
-import { childHref, childPageHref, invitationHref, LINK_CHILD_HREF, SIGN_IN_HREF } from "./nav-config";
+import { childHref, childPageHref, invitationHref, LINK_CHILD_HREF, SIGN_IN_HREF, subjectHref } from "./nav-config";
 import { SCENARIOS, SECTION_MODES, useParentUi, type GuardianScenario, type SectionMode } from "./parent-context";
 
 const SCENARIO_LABELS: Record<GuardianScenario, string> = {
@@ -14,6 +14,9 @@ const SCENARIO_LABELS: Record<GuardianScenario, string> = {
   ended: "Access ended",
   "all-states": "Every link state",
   "shares-less": "Aisha shares less",
+  "shares-nothing": "Aisha shares nothing",
+  "one-subject": "One subject",
+  "no-subjects": "No subjects",
   "signed-out": "Signed out",
 };
 
@@ -65,6 +68,18 @@ export function ReviewerControls() {
           </li>
           <li>
             <Link href={childPageHref("lk-7f3a9c2e", "access")}>What you can see: Aisha</Link>
+          </li>
+          <li>
+            <Link href={childHref("lk-7f3a9c2e", "progress")}>Progress: Aisha</Link>
+          </li>
+          <li>
+            <Link href={`${subjectHref("lk-7f3a9c2e", { name: "Physics", code: "0625" })}?show=needs-practice`}>Physics 0625, Needs practice only: Aisha</Link>
+          </li>
+          <li>
+            <Link href={childHref("lk-7f3a9c2e", "activity")}>Activity: Aisha</Link>
+          </li>
+          <li>
+            <Link href={childHref("lk-b41d06f8", "activity")}>Activity: Leo (a course without a lesson count)</Link>
           </li>
           <li>
             <Link href={SIGN_IN_HREF}>Sign in (sam.morgan@example.com has an account)</Link>

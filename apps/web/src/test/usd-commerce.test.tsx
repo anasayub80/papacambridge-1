@@ -226,7 +226,7 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
   it("prices the plan with planQuote: the plan, its included variant free and one added sample variant", () => {
     const { snapshot, selection } = ultra();
     expect(selection).toMatchObject(ULTRA_SELECTION);
-    expect(snapshot).toMatchObject({ planId: "ultra", planName: "Ultra", board: "caie", boardCode: "CAIE", level: "igcse", billing: "per-session" });
+    expect(snapshot).toMatchObject({ planId: "ultra", planName: "Ultra", board: "caie", boardCode: "CAIE", level: "igcse", billing: "one-time" });
     expect(snapshot.subjectName).toBe("Mathematics 0580");
     const product = { kind: "included-product", amount: null, included: true, sample: true };
     expect(snapshot.lines.map(({ kind, amount, included, sample }) => ({ kind, amount, included, sample }))).toEqual([
@@ -263,13 +263,13 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
     expect(planCheckoutFromParams(params({ ...ULTRA, includes: PLUS_SETUPS.join(",") }), planAddonOffer)).toMatchObject({ ok: false, reason: "Set up every product Ultra includes before checkout." });
   });
 
-  it("pays Go per session like every plan, never one-time (owner, 16 Dec 2026)", () => {
+  it("pays Go once like every plan, never per session (owner, 16 Dec 2026)", () => {
     const go = planCheckoutFromParams(params({ board: "caie", level: "igcse", plan: "go", subject: SUBJECT, variants: `+${PRED("v1", "pkg-basic")}`, includes: ULTRA_SETUPS[0]! }), planAddonOffer);
     expect(go.ok).toBe(true);
     if (!go.ok) return;
-    expect(go.snapshot.billing).toBe("per-session");
-    expect(planTermsText(go.snapshot)).toBe("Paid per session, access until 30 June 2027, no automatic renewal");
-    expect(planTermsText(ultra().snapshot)).toBe("Paid per session, access until 30 June 2027, no automatic renewal");
+    expect(go.snapshot.billing).toBe("one-time");
+    expect(planTermsText(go.snapshot)).toBe("One-time payment, access until 30 June 2027, no automatic renewal");
+    expect(planTermsText(ultra().snapshot)).toBe("One-time payment, access until 30 June 2027, no automatic renewal");
   });
 
   it("links the plans page's review to the demo checkout in the fixture environment only", async () => {
@@ -320,7 +320,7 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
     expect(screen.getByText(/no plan is\s+activated/)).toBeInTheDocument();
     const summary = screen.getByRole("complementary", { name: "Order summary" });
     expect(within(summary).getByText("Ultra plan · Mathematics 0580")).toBeInTheDocument();
-    expect(within(summary).getByText("CAIE IGCSE · Paid per session, access until 30 June 2027, no automatic renewal")).toBeInTheDocument();
+    expect(within(summary).getByText("CAIE IGCSE · One-time payment, access until 30 June 2027, no automatic renewal")).toBeInTheDocument();
     // Ultra's included variant and products are shown as included; only the additional variant carries a sample price.
     expect(within(summary).getAllByText("Included")).toHaveLength(7);
     expect(within(summary).getAllByText("Sample price")).toHaveLength(1);

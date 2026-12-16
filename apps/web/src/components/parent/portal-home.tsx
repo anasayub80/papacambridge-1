@@ -43,7 +43,7 @@ function ChildRow({ child, record, hidden, failsInPreview }: { child: ChildLink;
           </Link>
         </h2>
         <p className="gd-kid__ctx">
-          {child.board} · {child.level} · {child.subjects.length} {child.subjects.length === 1 ? "subject" : "subjects"}
+          {child.board} · {child.level} · {child.subjects.length ? `${child.subjects.length} ${child.subjects.length === 1 ? "subject" : "subjects"}` : "No subjects yet"}
         </p>
         {status === "loading" ? (
           <SectionSkeleton rows={1} label={`${child.name}’s summary`} />

@@ -143,8 +143,6 @@ export interface CourseSection {
   readonly lessons: readonly Lesson[];
 }
 
-export type CourseArt = "math" | "physics" | "biology";
-
 /** What cards, the catalog and search need: no lessons (so client bundles stay small). */
 export interface CourseSummary {
   readonly slug: string;
@@ -154,7 +152,6 @@ export interface CourseSummary {
   readonly subject: Subject;
   readonly title: string;
   readonly summary: string;
-  readonly art: CourseArt;
   /** Course demo video, or null where no demo is connected (the page says so). */
   readonly demo: SampleClipId | null;
   /** Position in the homepage row; absent = catalog only. */

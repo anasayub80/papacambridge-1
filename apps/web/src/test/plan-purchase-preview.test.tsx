@@ -93,7 +93,7 @@ describe("plan purchase access preview", () => {
     const region = screen.getByRole("region", { name: "How your purchase would appear" });
     expect(region).toHaveTextContent("Preview · nothing is owned");
     expect(region).toHaveTextContent("Ultra · CAIE IGCSE · Mathematics 0580");
-    expect(region).toHaveTextContent("Paid per session, access until 30 June 2027, no automatic renewal");
+    expect(region).toHaveTextContent("One-time payment, access until 30 June 2027, no automatic renewal");
     // The next steps.
     expect(within(region).getByRole("link", { name: "Continue to learning" })).toHaveAttribute("href", "/learn");
     expect(within(region).getByRole("link", { name: "View order" })).toHaveAttribute("href", "/learn/settings/orders#ord-demo");

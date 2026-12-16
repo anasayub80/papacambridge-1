@@ -17,7 +17,6 @@ export interface CourseAccessProps {
   context: string;
   code?: string;
   subject: string;
-  art: string;
   /** False outside the fixture environment: no course price is confirmed, so only Save is offered (D2). */
   onSale: boolean;
 }
@@ -27,7 +26,7 @@ export interface CourseAccessProps {
  * course is one line in the cart: adding it again never adds a second copy. Nothing grants access;
  * the reason is beside the button. Where no course can be bought (`onSale` false), only Save.
  */
-export function CourseAccess({ slug, title, board, boardCode, category, context, code, subject, art, onSale }: CourseAccessProps) {
+export function CourseAccess({ slug, title, board, boardCode, category, context, code, subject, onSale }: CourseAccessProps) {
   const { items, addItem } = useCart();
   const hydrated = useHydrated();
   const inCart = hydrated && items.some((item) => item.id === slug);
@@ -56,7 +55,6 @@ export function CourseAccess({ slug, title, board, boardCode, category, context,
               context,
               subject,
               ...(code ? { code } : {}),
-              art,
               href,
             })
           }
@@ -66,7 +64,7 @@ export function CourseAccess({ slug, title, board, boardCode, category, context,
         </button>
       )}
       <SaveButton
-        item={{ id: slug, kind: "course", title, board, boardCode, context, category, href, subject, art, ...(code ? { code } : {}) }}
+        item={{ id: slug, kind: "course", title, board, boardCode, context, category, href, subject, ...(code ? { code } : {}) }}
       />
     </div>
   );

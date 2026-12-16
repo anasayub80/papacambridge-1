@@ -1,6 +1,7 @@
 "use client";
 
-import { CourseCover, keepWordsWhole } from "@/components/courses/course-card";
+import { keepWordsWhole } from "@/components/courses/course-card";
+import { CourseCover, libraryCourseCover } from "@/components/courses/course-cover";
 import { Meter } from "@/components/learner/parts";
 import { ProductCover, type CoverSource } from "@/components/store/product-cover";
 import { getBoardBySlug, isBoardSlug } from "@/data/boards";
@@ -122,17 +123,16 @@ export function ProductCard({ view, downloadNoteId = "", compact = false }: { vi
 }
 
 /**
- * An owned course: the approved image-first cover and card text (category, title, board ·
+ * An owned course: the shared course cover (`CourseCover`) and card text (category, title, board ·
  * qualification · code), then lesson progress (this tab's, or the sample's, tagged), the access
  * source and terms, and Start, Continue (the last lesson, at its saved place) or Watch again.
  */
 export function OwnedCourseCard({ view }: { view: CourseView }) {
   const { course, owned, entry } = view;
   const titleId = `${owned.id}-title`;
-  const cover = course ? { art: course.art, board: { slug: course.board }, subject: { code: course.code ?? undefined, name: course.subjectName } } : null;
   return (
     <li className="mlib-card mlib-card--course" data-off={entry.access.status === "unavailable" || undefined}>
-      {cover ? <CourseCover course={cover} className="mlib-cover" /> : <div className="cc__cover mlib-cover" aria-hidden="true" />}
+      {course ? <CourseCover cover={libraryCourseCover(course)} className="mlib-cover" /> : <div className="cc__cover mlib-cover" aria-hidden="true" />}
       <div className="mlib-card__body">
         <p className={`cc__cat${owned.category === "crash-courses" ? " cc__cat--crash" : ""}`}>{owned.categoryLabel}</p>
         <h3 className="mlib-card__title" id={titleId}>

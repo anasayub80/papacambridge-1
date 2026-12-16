@@ -118,7 +118,7 @@ export function PlanAccessPreview({ plan }: { plan: DemoPlanSnapshot }) {
             <dt>Plan</dt>
             <dd>
               {plan.planName} · {plan.boardCode} {plan.levelName}
-              {plan.subjectName ? ` · ${plan.subjectName}` : null}
+              {plan.subjects ? ` · ${plan.subjects.join(", ")}` : plan.subjectName ? ` · ${plan.subjectName}` : null}
             </dd>
           </div>
           <div>

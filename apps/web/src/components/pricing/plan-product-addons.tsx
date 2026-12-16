@@ -11,6 +11,7 @@ import {
   planCoverKind,
   planSlots,
   setupComplete,
+  type PlanCoverageRule,
   type PlanProductAddon,
   type PlanQuote,
   type PlanSetup,
@@ -48,7 +49,9 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
  * Coverage is read for the exact variation chosen (`planCoverKind`), never for a whole category:
  * "Included with {plan}", "Additional coverage", "Upgrade" (both at full price: no upgrade price is set)
  * or "Optional add-on". Solved Past Papers are offered as Topical, Yearly, and Topical & Yearly solved.
- * Both cards fold away without losing anything chosen in them.
+ * Each product has a card of its own (owner brief "Individual Product Cards", 16 Dec 2026): the plan's
+ * own products first, then every other product as an optional add-on. Every card folds away without
+ * losing anything chosen in it.
  */
 
 /** A choice still open before paid add-ons can be added: the subject, or one of the plan's own products. */
@@ -111,7 +114,12 @@ export const slotFieldId = (slotId: string) => `plan-slot-${slotId}`;
 
 /* ---------- A card that folds away ---------- */
 
+/** The button that folds a card (`AddonCard`'s `cardId`): where focus goes when the page folds it. */
+export const cardToggleId = (cardId: string) => `plan-card-${cardId}`;
+
 export function AddonCard({
+  cardId,
+  level = 3,
   title,
   price,
   status,
@@ -121,6 +129,10 @@ export function AddonCard({
   on,
   children,
 }: {
+  /** Names the card (a step 2 product or `PREDICTED_SLOT`), for its fold button's id. */
+  cardId?: string;
+  /** Its heading level: 4 inside step 2's "Included with your plan" and "Optional add-ons". */
+  level?: 3 | 4;
   title: string;
   price?: string;
   /** "done": everything it includes is set up; "todo": something still needs options; null: nothing required. */
@@ -133,17 +145,19 @@ export function AddonCard({
   on: boolean;
   children: ReactNode;
 }) {
-  const toggleId = useId();
+  const ownId = useId();
+  const toggleId = cardId ? cardToggleId(cardId) : ownId;
   const bodyId = useId();
+  const Heading = level === 4 ? "h4" : "h3";
   return (
     <section className="spcw-addon" data-on={on ? "" : undefined} data-open={open ? "" : undefined} aria-labelledby={toggleId}>
       <div className="spcw-addon__head">
-        <h3 className="spcw-addon__name">
+        <Heading className="spcw-addon__name">
           <button type="button" id={toggleId} className="spcw-addon__toggle" aria-expanded={open} aria-controls={bodyId} onClick={onToggle}>
             {title}
             <ChevronDown className="spcw-addon__chev" width={20} height={20} strokeWidth={2.4} aria-hidden="true" />
           </button>
-        </h3>
+        </Heading>
         {price ? <p className="spcw-addon__price">{price}</p> : null}
       </div>
       <p className="spcw-addon__sum">
@@ -165,6 +179,44 @@ export function AddonCard({
 
 /* ---------- The plan's subject ---------- */
 
+/** One subject of a purchase for several subjects, as its tab shows it (owner brief "Multi-Subject Student Plans", 16 Dec 2026). */
+export interface SubjectTab {
+  readonly id: string;
+  /** "Accounting 0452". */
+  readonly label: string;
+  /** "required": nothing set up yet; "progress": some of it; "ready": nothing left to choose. */
+  readonly status: "required" | "progress" | "ready";
+  /** What removing it takes out with it: its set-up products and its paid add-ons. Asked first when any. */
+  readonly configured: number;
+  readonly addons: number;
+}
+
+/** Several subjects in one purchase: their tabs, which one is open, and how to add or remove one. */
+export interface SubjectTabsControl {
+  readonly tabs: readonly SubjectTab[];
+  /** The open tab's subject id. */
+  readonly active: string;
+  /** The plan's price, once per subject ("$129"). */
+  readonly price: string;
+  /** At most this many subjects in one purchase (`PLAN_MAX_SUBJECTS`). */
+  readonly max: number;
+  readonly onSelect: (id: string) => void;
+  readonly onAdd: (id: string) => void;
+  readonly onRemove: (id: string) => void;
+}
+
+const SUBJECT_STATUS: Readonly<Record<SubjectTab["status"], string>> = {
+  required: "Configuration required",
+  progress: "Configuration in progress",
+  ready: "Ready for checkout",
+};
+
+/** A subject tab's id; the panel below the tabs shows the open subject's products. */
+export const subjectTabId = (id: string) => `plan-subject-tab-${id}`;
+export const SUBJECT_PANEL_ID = "plan-subject-panel";
+/** "+ Add subject", where focus returns when adding is cancelled. */
+export const ADD_SUBJECT_ID = "plan-subject-add";
+
 export function SubjectPicker({
   tier,
   levelName,
@@ -172,6 +224,7 @@ export function SubjectPicker({
   subject,
   flag,
   onChange,
+  tabs,
 }: {
   tier: StudentPlanTier;
   levelName: string;
@@ -181,20 +234,32 @@ export function SubjectPicker({
   /** Say it is missing (the student tried to continue). */
   flag: boolean;
   onChange: (subject: string | null) => void;
+  /**
+   * Several subjects in one purchase (owner brief "Multi-Subject Student Plans", 16 Dec 2026): once the first
+   * subject is chosen, a tab for each, "+ Add subject" and "Remove subject". Without it, one subject only.
+   */
+  tabs?: SubjectTabsControl;
 }) {
   const headingId = useId();
   const errorId = useId();
   const missing = flag && !subject;
   return (
     <section className="spcw-addon spcw-subject" data-on={subject ? "" : undefined} aria-labelledby={headingId}>
-      <h3 id={headingId} className="spcw-addon__name">
-        Your subject
-      </h3>
+      <div className="spcw-addon__head">
+        <h3 id={headingId} className="spcw-addon__name">
+          {tabs ? "Your subjects" : "Your subject"}
+        </h3>
+        {tabs ? <p className="spcw-addon__price">{`${tabs.price} per subject`}</p> : null}
+      </div>
       <p className="spcw-addon__desc">
-        {tier.name} covers one {levelName} subject. Products for other subjects can be added below, each at its own price.
+        {tabs
+          ? `Each subject is its own ${tier.name} plan, set up on its own. Add every ${levelName} subject you need: they are paid together, in one checkout.`
+          : `${tier.name} covers one ${levelName} subject. Products for other subjects can be added below, each at its own price.`}
       </p>
       {!subjects ? (
         <p className="spcw-prod__wait">Loading subjects…</p>
+      ) : tabs && subject ? (
+        <SubjectTabs tier={tier} levelName={levelName} subjects={subjects} control={tabs} />
       ) : (
         <>
           <label className="spcw-prod__field" htmlFor={SUBJECT_FIELD_ID}>
@@ -226,11 +291,266 @@ export function SubjectPicker({
   );
 }
 
-/* ---------- Study products ---------- */
+/**
+ * The tabs of a purchase for several subjects (owner brief "Multi-Subject Student Plans", 16 Dec 2026):
+ * one per subject, each saying how far it is set up; arrow keys move between them. "+ Add subject" asks
+ * for one more subject, never assumed; "Remove subject" asks first when it would take set-ups or add-ons.
+ */
+function SubjectTabs({ tier, levelName, subjects, control }: { tier: StudentPlanTier; levelName: string; subjects: readonly PlanSubject[]; control: SubjectTabsControl }) {
+  const { tabs, active } = control;
+  const [adding, setAdding] = useState(false);
+  const [choice, setChoice] = useState("");
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const addPanelId = useId();
+  const addSelectId = useId();
+  const confirmId = useId();
+  const focusAfter = useRef<string | null>(null);
+  useEffect(() => {
+    const id = focusAfter.current;
+    if (!id) return;
+    focusAfter.current = null;
+    document.getElementById(id)?.focus();
+  });
+  // Adding or removing a subject moves focus from the plans page (its tab shows once the URL is written).
+  const chosen = new Set(tabs.map((tab) => tab.id));
+  const available = subjects.filter((entry) => !chosen.has(entry.id));
+  const full = tabs.length >= control.max;
+  const current = tabs.find((tab) => tab.id === active) ?? tabs[0]!;
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const at = tabs.findIndex((tab) => tab.id === current.id);
+    const next =
+      event.key === "ArrowRight" ? (at + 1) % tabs.length : event.key === "ArrowLeft" ? (at - 1 + tabs.length) % tabs.length : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    const tab = tabs[next]!;
+    control.onSelect(tab.id);
+    focusAfter.current = subjectTabId(tab.id);
+  };
+  const add = () => {
+    if (!choice) return;
+    control.onAdd(choice);
+    setAdding(false);
+    setChoice("");
+  };
+  const remove = (id: string) => {
+    setConfirming(null);
+    control.onRemove(id);
+  };
+  const asking = confirming ? tabs.find((tab) => tab.id === confirming) : undefined;
+  const takes = (tab: SubjectTab) =>
+    [
+      `its ${tier.name} plan (${control.price})`,
+      tab.configured ? `${tab.configured} set-up ${tab.configured === 1 ? "product" : "products"}` : null,
+      tab.addons ? `${tab.addons} ${tab.addons === 1 ? "add-on" : "add-ons"}` : null,
+    ].filter(Boolean) as string[];
+  return (
+    <div className="spcw-tabs">
+      <div className="spcw-tabs__bar">
+        <div className="spcw-tabs__list" role="tablist" aria-label="Your subjects" onKeyDown={onKeyDown}>
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              id={subjectTabId(tab.id)}
+              className="spcw-tab"
+              data-status={tab.status}
+              aria-selected={tab.id === current.id}
+              aria-controls={SUBJECT_PANEL_ID}
+              tabIndex={tab.id === current.id ? 0 : -1}
+              onClick={() => control.onSelect(tab.id)}
+            >
+              <span className="spcw-tab__name">{tab.label}</span>
+              <span className="spcw-tab__status">
+                {tab.status === "ready" ? <Check width={13} height={13} strokeWidth={2.8} aria-hidden="true" /> : null}
+                <span className="sr-only">, </span>
+                {SUBJECT_STATUS[tab.status]}
+              </span>
+            </button>
+          ))}
+        </div>
+        {!full && available.length ? (
+          <button
+            type="button"
+            id={ADD_SUBJECT_ID}
+            className="spcw-tabs__add"
+            aria-expanded={adding}
+            aria-controls={addPanelId}
+            onClick={() => {
+              setAdding((value) => !value);
+              setConfirming(null);
+              if (!adding) focusAfter.current = addSelectId;
+            }}
+          >
+            <Plus width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
+            Add subject
+          </button>
+        ) : null}
+      </div>
+      {full ? (
+        <p className="spcw-prod__note">Up to {control.max} subjects in one purchase. Check these out first to add more.</p>
+      ) : !available.length ? (
+        <p className="spcw-prod__note">Every {levelName} subject is in this purchase.</p>
+      ) : null}
+      <div className="spcw-tabs__add-panel" id={addPanelId} hidden={!adding}>
+        <label className="spcw-prod__field" htmlFor={addSelectId}>
+          Add a subject
+        </label>
+        <select id={addSelectId} className="spcw-prod__select" value={choice} onChange={(event) => setChoice(event.target.value)}>
+          <option value="">Choose a subject</option>
+          {available.map((entry) => (
+            <option key={entry.id} value={entry.id}>
+              {entry.label}
+            </option>
+          ))}
+        </select>
+        <p className="spcw-prod__note">
+          {`It is its own ${tier.name} plan, ${control.price}, set up on its own: nothing is copied from your other subjects.`}
+        </p>
+        <div className="spcw-tabs__actions">
+          <button type="button" className="spcw-prod__add" disabled={!choice} onClick={add}>
+            Add subject
+          </button>
+          <button
+            type="button"
+            className="spcw-link"
+            onClick={() => {
+              setAdding(false);
+              setChoice("");
+              focusAfter.current = ADD_SUBJECT_ID;
+            }}
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+      {asking ? (
+        <div className="spcw-lock spcw-tabs__confirm" role="group" aria-labelledby={confirmId}>
+          <p className="spcw-lock__h" id={confirmId} tabIndex={-1}>
+            Remove {asking.label}?
+          </p>
+          <p className="spcw-prod__note">
+            {`This takes ${listText(takes(asking))} out of this purchase. ${tabs.length > 1 ? "Your other subjects stay as they are." : "You can then choose another subject."}`}
+          </p>
+          <div className="spcw-tabs__actions">
+            <button type="button" className="spcw-prod__add" onClick={() => remove(asking.id)}>
+              Remove {asking.label}
+            </button>
+            <button
+              type="button"
+              className="spcw-link"
+              onClick={() => {
+                setConfirming(null);
+                focusAfter.current = `${confirmId}-remove`;
+              }}
+            >
+              Keep it
+            </button>
+          </div>
+        </div>
+      ) : (
+        <p className="spcw-tabs__current">
+          <span>
+            {current.label} · {tier.name} plan · <span className="pc-tabular">{control.price}</span>
+          </span>
+          <button
+            type="button"
+            id={`${confirmId}-remove`}
+            className="spcw-link"
+            onClick={() => {
+              setAdding(false);
+              if (current.configured || current.addons) {
+                setConfirming(current.id);
+                focusAfter.current = confirmId;
+              } else remove(current.id);
+            }}
+          >
+            Remove subject{" "}<span className="sr-only">{current.label}</span>
+          </button>
+        </p>
+      )}
+    </div>
+  );
+}
 
-export function PlanProductAddons({
+/** "a, b and c". */
+function listText(parts: readonly string[]): string {
+  return parts.length < 2 ? (parts[0] ?? "") : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+}
+
+/* ---------- Study products, one card each ---------- */
+
+/** One study product's card in step 2: a product the plan includes (`slot`) or an optional one, with its shop category (null when none is sold at the level). */
+export interface ProductCardEntry {
+  readonly id: string;
+  readonly title: string;
+  readonly slot: PlanSlot | null;
+  readonly category: PlanAddonCategory | null;
+}
+
+/**
+ * Step 2's study product cards (owner brief "Individual Product Cards", 16 Dec 2026): each product the
+ * plan includes, in the plan's order, then every other product the level sells, as an optional add-on.
+ */
+export function productCards(tier: StudentPlanTier, catalogue: readonly PlanAddonCategory[] | null): { included: ProductCardEntry[]; optional: ProductCardEntry[] } {
+  const categories = catalogue ?? [];
+  const included = planSlots(tier)
+    .filter((slot) => slot.rule)
+    .map((slot) => ({ id: slot.id, title: slot.title, slot, category: categories.find((entry) => entry.id === slot.id) ?? null }));
+  const own = new Set(included.map((entry) => entry.id));
+  const optional = categories.filter((entry) => !own.has(entry.id)).map((category) => ({ id: category.id, title: category.title, slot: null, category }));
+  return { included, optional };
+}
+
+/** The card a paid product line belongs to: its category, a solved one by its type. */
+export function cardOf(line: Pick<PlanProductAddon, "category" | "facts">): string {
+  return line.category === "solved-papers" ? `solved-${line.facts.values.type?.[0] ?? "both"}` : line.category;
+}
+
+/**
+ * Whether a product the plan includes can be set up for the subject: "ready" (sold, with the options the
+ * plan allows and a price), "unsold" (not sold for the subject), "unconfirmed" (sold, its options and
+ * prices not confirmed: ordinary builds today) or "unavailable" (sold, but not with the options the plan includes).
+ */
+export type SlotAvailability = "ready" | "unsold" | "unconfirmed" | "unavailable";
+
+export function slotAvailability(
+  tier: StudentPlanTier,
+  slot: Pick<PlanSlot, "id" | "rule">,
+  catalogue: readonly PlanAddonCategory[],
+  predicted: readonly PlanAddonProduct[],
+  subject: string,
+): SlotAvailability {
+  const product = slot.id === PREDICTED_SLOT ? (predicted.find((entry) => entry.subjectId === subject) ?? null) : slotProduct(catalogue, slot.id, subject);
+  if (!product) return "unsold";
+  if (!product.config) return "unconfirmed";
+  const view = slot.id === PREDICTED_SLOT ? includedPredictedView(product, tier) : slot.rule ? includedView(product, slot.rule) : null;
+  return view ? "ready" : "unavailable";
+}
+
+/** What an included product's card says of it, folded or open, beside its "Set up" or "Needs options". */
+function includedState(tier: StudentPlanTier, rule: PlanCoverageRule, slotId: string, catalogue: readonly PlanAddonCategory[], subject: PlanSubject | null, quote: PlanQuote): string {
+  if (!subject) return "Choose your subject first";
+  const slot = quote.slots.find((entry) => entry.id === slotId);
+  if (slot) {
+    const line = slot.lineId ? quote.lines.find((entry) => entry.id === slot.lineId) : undefined;
+    return line ? line.detail || "Nothing to choose" : "Select options";
+  }
+  const availability = slotAvailability(tier, { id: slotId, rule }, catalogue, [], subject.id);
+  if (availability === "unconfirmed") return "Options not confirmed yet";
+  if (availability === "unavailable") return `Not sold with the options ${tier.name} includes yet`;
+  return `Not sold for ${subject.label} yet`;
+}
+
+/**
+ * One study product's card (owner brief "Individual Product Cards", 16 Dec 2026). A product the plan
+ * includes is set up first, for the plan's subject, at no charge; more of it ("Add more · optional") and
+ * every optional product are added at their own prices once the plan is set up.
+ */
+export function ProductCard({
   tier,
   levelName,
+  entry,
   catalogue,
   subject,
   quote,
@@ -238,19 +558,19 @@ export function PlanProductAddons({
   lines,
   open,
   onToggle,
-  category,
-  onCategory,
   flag,
   onInclude,
   onAdd,
   onRemove,
   onReveal,
+  scoped = false,
 }: {
   tier: StudentPlanTier;
   /** "CAIE IGCSE". */
   levelName: string;
-  /** Null while the products load. */
-  catalogue: readonly PlanAddonCategory[] | null;
+  entry: ProductCardEntry;
+  /** Every step 2 category, for an included product's own product. */
+  catalogue: readonly PlanAddonCategory[];
   subject: PlanSubject | null;
   quote: PlanQuote;
   setup: PlanSetup;
@@ -258,9 +578,6 @@ export function PlanProductAddons({
   lines: readonly PlanProductAddon[];
   open: boolean;
   onToggle: () => void;
-  /** The category shown (its step 2 id), or null for the page's choice. */
-  category: string | null;
-  onCategory: (id: string) => void;
   flag: boolean;
   /** Saves an included product's set-up (a line id), or clears it (null). */
   onInclude: (slotId: string, id: string | null) => void;
@@ -268,93 +585,63 @@ export function PlanProductAddons({
   onRemove: (id: string) => void;
   /** Opens and focuses a choice still open: "subject", or a set-up's slot id. */
   onReveal?: (target: string) => void;
+  /** More of it only for the plan's own subject (a purchase for several subjects: each tab is one subject). */
+  scoped?: boolean;
 }) {
-  const categories = catalogue ?? [];
-  const slots = planSlots(tier).filter((slot) => slot.rule);
-  const quoteSlots = quote.slots.filter((slot) => slot.id !== PREDICTED_SLOT);
-  // A category the plan includes for the subject is tagged: "Included · Select options", then "Included ✓".
-  const tagFor = (id: string): "todo" | "done" | null => {
-    const known = quoteSlots.find((slot) => slot.id === id);
-    if (known) return known.lineId ? "done" : "todo";
-    return !subject && slots.some((slot) => slot.id === id) ? "todo" : null;
-  };
-  const firstTodo = categories.find((entry) => tagFor(entry.id) === "todo");
-  const current = categories.find((entry) => entry.id === category) ?? firstTodo ?? categories[0] ?? null;
-  const added = lines.filter((line) => quote.selection.products?.includes(line.id));
+  const { slot, category } = entry;
+  const added = lines.filter((line) => quote.selection.products?.includes(line.id) && cardOf(line) === entry.id);
   // Paid add-ons only once the plan is set up; any chosen before then wait, uncharged.
   const ready = setupComplete(quote);
-  const waiting = quote.held.map((line) => line.id);
-  const done = quoteSlots.filter((slot) => slot.lineId).length;
-  const status = !subject && slots.length ? "todo" : quoteSlots.length ? (done === quoteSlots.length ? "done" : "todo") : null;
-  const summary = [
-    !subject && slots.length
-      ? "Choose your subject first"
-      : quoteSlots.length
-        ? `${done} of ${quoteSlots.length} included ${quoteSlots.length === 1 ? "product" : "products"} configured`
-        : null,
-    added.length ? `${added.length} ${added.length === 1 ? "add-on" : "add-ons"}` : "No add-ons",
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
+  const quoteSlot = slot ? quote.slots.find((item) => item.id === slot.id) : undefined;
+  const status = !slot ? null : !subject ? "todo" : quoteSlot ? (quoteSlot.lineId ? "done" : "todo") : null;
+  const state = slot?.rule ? includedState(tier, slot.rule, slot.id, catalogue, subject, quote) : "Optional add-on";
+  const summary = [state, added.length ? `${added.length} added` : null].filter(Boolean).join(" · ");
+  // What the included products of this category already hold, read from the shop's own options.
+  const held: HeldVariation[] = (quote.selection.includes ?? []).flatMap((id) => {
+    const [slug = "", variationId = ""] = id.split("~");
+    const config = category?.products.find((product) => product.slug === slug)?.config;
+    const variation = config ? (variationById(config, variationId) ?? (isSimpleConfiguration(config) ? config.variations[0] : undefined)) : undefined;
+    return variation ? [{ product: slug, variation }] : [];
+  });
   return (
-    <AddonCard title="Study products" price="Priced per product" status={status} summary={summary} open={open} onToggle={onToggle} on={added.length > 0 || done > 0}>
-      <p className="spcw-addon__desc">
-        {slots.length
-          ? `Set up the products ${tier.name} includes for your subject, then add any other ${levelName} products, each at its own price.`
-          : `Add ${levelName} products to your plan, each at its own price.`}
-      </p>
-      {!catalogue ? (
-        <p className="spcw-prod__wait">Loading products…</p>
-      ) : (
-        <>
-          <div className="spcw-prod__cats" role="group" aria-label="Product category">
-            {categories.map((entry) => {
-              const tag = tagFor(entry.id);
-              return (
-                <button key={entry.id} type="button" className="spcw-prod__cat" data-tag={tag ?? undefined} aria-pressed={entry.id === current?.id} onClick={() => onCategory(entry.id)}>
-                  {entry.title}
-                  {tag ? (
-                    <span className="spcw-prod__cat-tag">
-                      <span className="sr-only">,</span>{" "}
-                      {tag === "done" ? (
-                        <>
-                          Included
-                          <Check width={14} height={14} strokeWidth={2.8} aria-hidden="true" />
-                          <span className="sr-only"> and set up</span>
-                        </>
-                      ) : (
-                        "Included · Select options"
-                      )}
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
-          {current ? (
-            <CategoryPicker
-              key={current.id}
-              tier={tier}
-              levelName={levelName}
-              category={current}
-              slot={slots.find((slot) => slot.id === current.id) ?? null}
-              catalogue={categories}
-              subject={subject}
-              quote={quote}
-              setup={setup}
-              added={added}
-              ready={ready}
-              flag={flag}
-              onInclude={onInclude}
-              onAdd={onAdd}
+    <AddonCard
+      cardId={entry.id}
+      level={4}
+      title={entry.title}
+      price={slot ? `Included with ${tier.name}` : "Priced per product"}
+      status={status}
+      summary={summary}
+      open={open}
+      onToggle={onToggle}
+      on={added.length > 0 || status === "done"}
+    >
+      {category ? <p className="spcw-addon__desc">{category.description}</p> : null}
+      {slot ? <IncludedProduct tier={tier} levelName={levelName} slot={slot} catalogue={catalogue} subject={subject} quote={quote} flag={flag} onInclude={onInclude} /> : null}
+      {category ? (
+        <fieldset className="pcfg__set">
+          <legend className="pcfg__legend">{slot ? "Add more · optional" : `${entry.title} · optional`}</legend>
+          {ready ? (
+            <SubjectOptions
+              purpose={entry.id}
+              products={category.products}
+              viewFor={(product) => product.view}
+              verdict={(product, variation) => productVerdict(tier, setup, product, variation, held)}
+              addedIds={added.map((line) => line.id)}
+              action="Add to plan"
+              onPick={onAdd}
+              fixed={scoped ? subject : null}
+            />
+          ) : (
+            <SetupFirst
+              title={`Opens once ${tier.name} is set up`}
+              text={`${tier.name} includes products for ${subject ? subject.label : "your subject"} at no extra charge. Set those up first, so you're never charged for something ${tier.name} already gives you. Then you can add ${scoped && subject ? `more ${subject.label} products` : `${levelName} products for any subject`} here, each at its own price.`}
+              todos={setupTodos(quote, subject)}
               onReveal={onReveal}
             />
-          ) : null}
-        </>
-      )}
-
-      <AddedList label="Products added to your plan" lines={added} waiting={waiting} onRemove={onRemove} />
+          )}
+        </fieldset>
+      ) : null}
+      <AddedList label={`${entry.title} added to your plan`} lines={added} waiting={quote.held.map((line) => line.id)} onRemove={onRemove} />
     </AddonCard>
   );
 }
@@ -380,76 +667,6 @@ function productVerdict(tier: StudentPlanTier, setup: PlanSetup, product: PlanAd
     return { kind: "addable", tag: "Upgrade", note: `A fuller package than ${tier.name} includes, charged at its full price: no upgrade price is set.` };
   }
   return { kind: "addable", tag: "Optional add-on" };
-}
-
-function CategoryPicker({
-  tier,
-  levelName,
-  category,
-  slot,
-  catalogue,
-  subject,
-  quote,
-  setup,
-  added,
-  ready,
-  flag,
-  onInclude,
-  onAdd,
-  onReveal,
-}: {
-  tier: StudentPlanTier;
-  levelName: string;
-  category: PlanAddonCategory;
-  /** The included product this category is for the plan, or null. */
-  slot: PlanSlot | null;
-  catalogue: readonly PlanAddonCategory[];
-  subject: PlanSubject | null;
-  quote: PlanQuote;
-  setup: PlanSetup;
-  added: readonly PlanProductAddon[];
-  /** Whether the plan is set up, so paid products may be added. */
-  ready: boolean;
-  flag: boolean;
-  onInclude: (slotId: string, id: string | null) => void;
-  onAdd: (id: string) => void;
-  onReveal?: (target: string) => void;
-}) {
-  // What the included products of this category already hold, read from the shop's own options.
-  const held: HeldVariation[] = (quote.selection.includes ?? []).flatMap((id) => {
-    const [slug = "", variationId = ""] = id.split("~");
-    const config = category.products.find((entry) => entry.slug === slug)?.config;
-    const variation = config ? (variationById(config, variationId) ?? (isSimpleConfiguration(config) ? config.variations[0] : undefined)) : undefined;
-    return variation ? [{ product: slug, variation }] : [];
-  });
-  return (
-    <div className="spcw-prod__pick">
-      {slot ? (
-        <IncludedProduct tier={tier} levelName={levelName} slot={slot} catalogue={catalogue} subject={subject} quote={quote} flag={flag} onInclude={onInclude} />
-      ) : null}
-      <fieldset className="pcfg__set">
-        <legend className="pcfg__legend">{slot ? "Add more · optional" : `${category.title} · optional`}</legend>
-        {ready ? (
-          <SubjectOptions
-            purpose={category.id}
-            products={category.products}
-            viewFor={(product) => product.view}
-            verdict={(product, variation) => productVerdict(tier, setup, product, variation, held)}
-            addedIds={added.map((line) => line.id)}
-            action="Add to plan"
-            onPick={onAdd}
-          />
-        ) : (
-          <SetupFirst
-            title={`Opens once ${tier.name} is set up`}
-            text={`${tier.name} includes products for ${subject ? subject.label : "your subject"} at no extra charge. Set those up first, so you're never charged for something ${tier.name} already gives you. Then you can add ${levelName} products for any subject here, each at its own price.`}
-            todos={setupTodos(quote, subject)}
-            onReveal={onReveal}
-          />
-        )}
-      </fieldset>
-    </div>
-  );
 }
 
 /** One product the plan includes for its subject: its options, saved as soon as every one is chosen. */
@@ -604,6 +821,7 @@ export function PredictedPicker({
   onAdd,
   onRemove,
   onReveal,
+  scoped = false,
 }: {
   tier: StudentPlanTier;
   levelName: string;
@@ -624,6 +842,8 @@ export function PredictedPicker({
   onRemove: (id: string) => void;
   /** Opens and focuses a choice still open: "subject", or the included variant's slot id. */
   onReveal?: (target: string) => void;
+  /** More variants only for the plan's own subject (a purchase for several subjects: each tab is one subject). */
+  scoped?: boolean;
 }) {
   if (!products) return <p className="spcw-prod__wait">Loading variants…</p>;
   const priced = products.filter((product) => product.view);
@@ -691,7 +911,7 @@ export function PredictedPicker({
             title={tier.predicted === "includes-one" ? "Opens once your included variant is chosen" : "Opens once your subject is chosen"}
             text={
               tier.predicted === "includes-one"
-                ? `${tier.name} includes 1 variant for ${subject ? subject.label : "your subject"} at no extra charge. Choose it first, so you're never charged for it. Then you can add more variants for any subject here.`
+                ? `${tier.name} includes 1 variant for ${subject ? subject.label : "your subject"} at no extra charge. Choose it first, so you're never charged for it. Then you can add more variants ${scoped && subject ? `for ${subject.label}` : "for any subject"} here.`
                 : `Choose your subject first. Then you can add Predicted Papers variants for any subject here.`
             }
             todos={quote ? setupTodos(quote, subject, (slotId) => slotId === PREDICTED_SLOT) : []}
@@ -706,6 +926,7 @@ export function PredictedPicker({
             addedIds={added.map((line) => line.id)}
             action="Add variant"
             onPick={onAdd}
+            fixed={scoped ? subject : null}
           />
         )}
       </fieldset>
@@ -729,6 +950,7 @@ function SubjectOptions({
   addedIds,
   action,
   onPick,
+  fixed = null,
 }: {
   purpose: string;
   products: readonly PlanAddonProduct[];
@@ -737,24 +959,34 @@ function SubjectOptions({
   addedIds: readonly string[];
   action: string;
   onPick: (id: string) => void;
+  /**
+   * The one subject these are for (a purchase for several subjects, where each tab adds to its own subject,
+   * owner brief "Multi-Subject Student Plans", 16 Dec 2026): no subject list, its own product straight away.
+   */
+  fixed?: PlanSubject | null;
 }) {
   const selectId = useId();
   const [slug, setSlug] = useState("");
-  const product = products.find((entry) => entry.slug === slug) ?? null;
+  const product = fixed ? (products.find((entry) => entry.subjectId === fixed.id) ?? null) : (products.find((entry) => entry.slug === slug) ?? null);
   const view = product ? viewFor(product) : null;
+  if (fixed && !product) return <p className="spcw-prod__note">Not sold for {fixed.label} yet.</p>;
   return (
     <>
-      <label className="spcw-prod__field" htmlFor={selectId}>
-        Subject
-      </label>
-      <select id={selectId} className="spcw-prod__select" value={slug} onChange={(event) => setSlug(event.target.value)}>
-        <option value="">Choose a subject</option>
-        {products.map((entry) => (
-          <option key={entry.slug} value={entry.slug}>
-            {entry.subject}
-          </option>
-        ))}
-      </select>
+      {fixed ? null : (
+        <>
+          <label className="spcw-prod__field" htmlFor={selectId}>
+            Subject
+          </label>
+          <select id={selectId} className="spcw-prod__select" value={slug} onChange={(event) => setSlug(event.target.value)}>
+            <option value="">Choose a subject</option>
+            {products.map((entry) => (
+              <option key={entry.slug} value={entry.slug}>
+                {entry.subject}
+              </option>
+            ))}
+          </select>
+        </>
+      )}
       {product ? (
         product.config && view ? (
           <ProductOptions

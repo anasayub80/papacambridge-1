@@ -1,4 +1,5 @@
 import { ChildOverview } from "@/components/parent/child-overview";
+import { ChildProgress } from "@/components/parent/child-progress";
 import { ACCOUNT_DESTINATIONS, CHILD_SECTIONS, childHref, parentLocation, switchChildHref } from "@/components/parent/nav-config";
 import { attentionTopics, changeFromEarlier, subjectView, summarySentence } from "@/components/parent/overview-model";
 import { guardianView, PARENT_PREVIEW_KEY, parsePreview, SCENARIOS, type GuardianScenario, type SectionMode } from "@/components/parent/parent-context";
@@ -84,7 +85,7 @@ describe("portal paths and navigation config", () => {
   it("names the approved sections, in order, with no Analytics", () => {
     expect(CHILD_SECTIONS.map((section) => section.label)).toEqual(["Overview", "Progress", "Results", "Activity", "Reports"]);
     expect(JSON.stringify(CHILD_SECTIONS)).not.toMatch(/Analytics|Dashboard|Exam Performance/);
-    expect(CHILD_SECTIONS.filter((section) => section.planned).map((section) => `${section.id} ${section.planned!.phase}`)).toEqual(["progress 1D.4", "results 1D.5", "activity 1D.4", "reports 1D.5"]);
+    expect(CHILD_SECTIONS.filter((section) => section.planned).map((section) => `${section.id} ${section.planned!.phase}`)).toEqual(["results 1D.5", "reports 1D.5"]);
   });
 
   it("keeps the child in the path and the section when switching child", () => {
@@ -96,6 +97,9 @@ describe("portal paths and navigation config", () => {
     expect(parentLocation("/parent/whatever")).toEqual({ kind: "other" });
     expect(switchChildHref(`/parent/children/${AISHA.id}/progress`, LEO.id)).toBe(`/parent/children/${LEO.id}/progress`);
     expect(switchChildHref("/parent/children", LEO.id)).toBe(`/parent/children/${LEO.id}`);
+    // One subject (1D.4): Progress stays current; switching child keeps the section, never the subject or a filter.
+    expect(parentLocation(`/parent/children/${AISHA.id}/progress/physics-0625`)).toEqual({ kind: "child", linkId: AISHA.id, section: "progress", subject: "physics-0625" });
+    expect(switchChildHref(`/parent/children/${AISHA.id}/progress/physics-0625?show=needs-practice`, LEO.id)).toBe(`/parent/children/${LEO.id}/progress`);
   });
 });
 
@@ -116,7 +120,11 @@ describe("scenarios", () => {
     expect(view("all-states").notAccepted.map((request) => request.address)).toEqual(["r.sample@example.com"]);
     expect(view("all-states").ended.map((link) => link.name)).toEqual(["Leo"]);
     expect(view("shares-less").sharing).toEqual({ [AISHA.id]: ["practice", "days"] });
-    expect(SCENARIOS).toHaveLength(9);
+    expect(view("shares-nothing").linked.map((child) => child.name)).toEqual(["Aisha", "Leo"]);
+    expect(view("shares-nothing").sharing).toEqual({ [AISHA.id]: [] });
+    expect(view("one-subject").linked.map((child) => [child.name, child.subjects.length])).toEqual([["Noor", 1]]);
+    expect(view("no-subjects").linked.map((child) => [child.name, child.subjects.length])).toEqual([["Kofi", 0]]);
+    expect(SCENARIOS).toHaveLength(12);
   });
 
   it("ignores a saved scenario outside the fixture environment", () => {
@@ -179,7 +187,7 @@ describe("the portal shell", () => {
   });
 
   it("switches child from the switcher and keeps the section", async () => {
-    renderPortal(childHref(AISHA.id, "progress"), <PlannedChildSection linkId={AISHA.id} section="progress" />);
+    renderPortal(childHref(AISHA.id, "progress"), <ChildProgress linkId={AISHA.id} />);
     fireEvent.click(await screen.findByRole("button", { name: "Child: Aisha, CAIE IGCSE. Switch child" }));
     const leo = await screen.findByRole("menuitem", { name: /Leo/ });
     expect(within(leo).getByText("CAIE · A Level")).toBeInTheDocument();
@@ -383,7 +391,7 @@ describe("access that ended, unknown links and planned destinations", () => {
     unknown.unmount();
 
     // A link id is never a name or email: knowing a name opens nothing.
-    renderPortal(childHref("Leo"), <PlannedChildSection linkId="Leo" section="progress" />);
+    renderPortal(childHref("Leo", "progress"), <ChildProgress linkId="Leo" />);
     expect(await screen.findByRole("heading", { level: 1, name: "This isn’t available" })).toBeInTheDocument();
   });
 

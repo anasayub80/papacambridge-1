@@ -39,7 +39,6 @@ function toSaved(item: PrototypeCartItem) {
     href: item.href ?? routes.products(),
     ...(item.code ? { code: item.code } : {}),
     ...(item.subject ? { subject: item.subject } : {}),
-    ...(item.art ? { art: item.art } : {}),
   };
 }
 

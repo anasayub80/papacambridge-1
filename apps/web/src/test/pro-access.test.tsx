@@ -123,7 +123,7 @@ describe("Pro access states (prototype)", () => {
 
     fireEvent.click(within(states).getByRole("radio", { name: "Free" }));
     expect(screen.getByRole("heading", { level: 2, name: "You're using PapaCambridge free" })).toBeInTheDocument();
-    expect(screen.getByText(/Student Plans are paid per session, for one subject at one exam board and level, with access until 30 June 2027/)).toBeInTheDocument();
+    expect(screen.getByText(/Student Plans are one-time payments, for one subject at one exam board and level, with access until 30 June 2027/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing#plans");
   });
 

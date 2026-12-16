@@ -64,6 +64,10 @@ const MUST_NOT_SHIP = [
   "Sample code",
   // The sample guardian's Student Plan purchase for a linked child (1D.3C, data/parent/sample-family.ts).
   "DEMO-GD4-81KC",
+  // The sample earlier weeks and the children added for Progress and Activity (1D.4, data/parent/sample-weeks.ts
+  // and data/parent/sample-family.ts).
+  "Sample weeks: earlier study days and finished activities are made up.",
+  "lk-3d6f1b94",
 ];
 
 /** Reported only: fixture data that still ships as labelled sample content. */

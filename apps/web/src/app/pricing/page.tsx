@@ -14,8 +14,8 @@ const NAMES = listNames(STUDENT_PLAN_TIERS.map((tier) => tier.name));
 
 export const metadata: Metadata = {
   title: "Pricing",
-  // Every plan is paid per session (owner, 16 Dec 2026).
-  description: `${STUDENT_PLANS} for one subject at your exam board and level: ${NAMES}, each paid per session with no automatic renewal. Choose a plan, set it up for your subject, then add any optional add-ons.`,
+  // Every plan is a one-time payment (owner, 16 Dec 2026).
+  description: `${STUDENT_PLANS} for one subject at your exam board and level: ${NAMES}, each a one-time payment with no automatic renewal. Choose a plan, set it up for your subject, then add any optional add-ons.`,
 };
 
 /*

@@ -57,9 +57,10 @@ export interface PrototypeCartItem {
    * line can ask for a session to be chosen; never converted into a package and never written.
    */
   readonly duration?: string;
-  /** Cover: subject code and name; course strip art. */
+  /** Cover: subject code and name. */
   readonly code?: string;
   readonly subject?: string;
+  /** Course lines saved before 16 Dec 2026 kept their subject strip art ("math"). Read, never written or shown. */
   readonly art?: string;
   /** "printed" only from the cart's prototype scenario: physical products are not approved. */
   readonly format?: "digital" | "printed";

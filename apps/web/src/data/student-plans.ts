@@ -12,8 +12,8 @@ import type { ProductType } from "./products";
  * never hold an amount or a benefit themselves.
  *
  * Plans, prices and benefits come from the owner's updated plan matrix (brief, 15 Dec 2026). Every
- * plan is paid per session with no automatic renewal (owner, 16 Dec 2026; it replaced Plus, Pro and
- * Ultra's one-time payments and Go's unset terms), for one subject at one exam board and level
+ * plan is a one-time payment with no automatic renewal (owner brief "Pricing Card Payment & Exam Access Wording", 16 Dec 2026,
+ * restoring "one-time" after that day's "per session"), for one subject at one exam board and level
  * (owner, 16 Dec 2026), until 30 June 2027 (the approved date; the matrix's "30 June 2022" is not used). The owner's final update (15 Dec 2026)
  * replaced those prices (Go $59, Plus $109, Pro $169, Ultra $219; now Go $79, Plus $129, Pro $199 and
  * Ultra $249, owner 16 Dec 2026), and makes Predicted Papers part
@@ -171,13 +171,13 @@ export interface StudentPlanTier {
   readonly tagIcon?: "crown";
   readonly summary: string;
   readonly price: PricingPrice;
-  /** Beside the price ("USD · per session"). */
+  /** Beside the price ("USD · one-time"). */
   readonly priceUnit: string;
   /**
-   * How the plan is paid: per session, with no automatic renewal (owner, 16 Dec 2026: "plans are
-   * not one time it is per session", Go included; it replaced "one-time" and Go's unset terms).
+   * How the plan is paid: a one-time payment, with no automatic renewal, Go included (owner brief "Pricing Card Payment & Exam Access Wording", 16 Dec 2026:
+   * "Restore One-Time Payment Wording", replacing that day's "per session").
    */
-  readonly billing: "per-session";
+  readonly billing: "one-time";
   /** Drawn neutral (dark price, outlined button) as the entry plan, whatever it costs (Go). */
   readonly neutral?: boolean;
   readonly predicted: PredictedOffer;
@@ -236,7 +236,7 @@ const GO_FEATURES: readonly PlanFeature[] = [
   MARK_MY_ANSWERS,
   STUDY_ASSISTANT,
   // Was "Evaluate" (owner, 16 Dec 2026).
-  { name: "Track your progress", detail: "See your strengths, gaps and what to revise next", icon: "chart-column" },
+  { name: "Track Your Progress", detail: "See your strengths, gaps and what to revise next", icon: "chart-column" },
   AD_FREE,
   GUARDIAN_DASHBOARD,
 ];
@@ -284,8 +284,8 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     name: "Go",
     summary: "Access revision notes, compiled past papers, predicted papers and essential AI study tools in an ad-free learning experience.",
     price: usd(79),
-    priceUnit: "USD · per session",
-    billing: "per-session",
+    priceUnit: "USD · one-time",
+    billing: "one-time",
     neutral: true,
     predicted: "includes-one",
     predictedDepth: "basic",
@@ -299,8 +299,8 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     name: "Plus",
     summary: "Master your syllabus with full video courses, topical past papers, revision notes and AI-powered study tools.",
     price: usd(129),
-    priceUnit: "USD · per session",
-    billing: "per-session",
+    priceUnit: "USD · one-time",
+    billing: "one-time",
     predicted: "includes-one",
     predictedDepth: "basic",
     cta: "Get started",
@@ -314,8 +314,8 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     tag: "Popular",
     summary: "Prepare confidently with topical solutions, video walkthroughs, mock exams and a 24/7 AI instructor.",
     price: usd(199),
-    priceUnit: "USD · per session",
-    billing: "per-session",
+    priceUnit: "USD · one-time",
+    billing: "one-time",
     predicted: "includes-one",
     predictedDepth: "pro",
     cta: "Get started",
@@ -330,8 +330,8 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     tagIcon: "crown",
     summary: "Unlock our most complete exam preparation experience with yearly solutions, premium predicted papers and advanced AI reasoning.",
     price: usd(249),
-    priceUnit: "USD · per session",
-    billing: "per-session",
+    priceUnit: "USD · one-time",
+    billing: "one-time",
     predicted: "includes-one",
     predictedDepth: "premium",
     cta: "Get started",
@@ -388,8 +388,31 @@ export function isPaidPlan(tier: StudentPlanTier): boolean {
 /** When every plan's access ends (owner's pricing reference, 14 Dec 2026; kept on 15 and 16 Dec 2026). */
 export const PLAN_ACCESS_UNTIL = "30 June 2027";
 
-/** How every plan is paid, in words (owner, 16 Dec 2026): per session, never "one-time". */
-export const PLAN_PAYMENT_TERMS = `Paid per session, access until ${PLAN_ACCESS_UNTIL}, no automatic renewal`;
+/**
+ * The exam series each board's plans run through: the board's own series ending by `PLAN_ACCESS_UNTIL`
+ * (its May/June, May, Summer or April/May series, as `EXAM_BOARDS[].seriesPattern` names them). Shown under each
+ * plan's price as "Full access through your May/June 2027 CAIE exams" (owner brief "Pricing Card Payment & Exam Access Wording", 16 Dec 2026); a board
+ * without one shows no line, never an unconfirmed date.
+ */
+export const PLAN_EXAM_SERIES: Readonly<Partial<Record<BoardSlug, string>>> = {
+  caie: "May/June 2027",
+  edexcel: "May/June 2027",
+  aqa: "May/June 2027",
+  ocr: "May/June 2027",
+  ib: "May 2027",
+  wjec: "Summer 2027",
+  ccea: "Summer 2027",
+  sqa: "April/May 2027",
+};
+
+/** "Full access through your May/June 2027 CAIE exams", for the board chosen; null for a board with no series set. */
+export function planAccessLine(board: { readonly slug: BoardSlug; readonly code: string }): string | null {
+  const series = PLAN_EXAM_SERIES[board.slug];
+  return series ? `Full access through your ${series} ${board.code} exams` : null;
+}
+
+/** How every plan is paid, in words: one-time, with no automatic renewal (owner brief "Pricing Card Payment & Exam Access Wording", 16 Dec 2026). */
+export const PLAN_PAYMENT_TERMS = `One-time payment, access until ${PLAN_ACCESS_UNTIL}, no automatic renewal`;
 
 /* ---------- Add-ons (step 2 of the plans journey, never one of the four plans) ---------- */
 
@@ -435,7 +458,7 @@ export const AI_ADDONS: readonly AiAddon[] = [
     // As the pass was described (14 Dec 2026); not shown anywhere while no plan offers it.
     features: [
       { name: "Study Assistant", detail: "Ask anything about your syllabus and get a written answer", icon: "bot-message-square" },
-      { name: "Track your progress", detail: "See your strengths, gaps and what to revise next", icon: "chart-column" },
+      { name: "Track Your Progress", detail: "See your strengths, gaps and what to revise next", icon: "chart-column" },
       { name: "AI Instructor 24/7 Calling", detail: "Call an AI instructor at any hour for a guided lesson", icon: "phone-call", note: 4 },
       { name: "AI Voice Calling", detail: "Ask quick questions by voice, hands-free", icon: "mic" },
       { name: "AI Speak", detail: "Talk a topic through out loud and hear it explained back", icon: "audio-lines" },
@@ -554,8 +577,8 @@ export const PLAN_NOTES: readonly PlanNote[] = [
   {
     n: 3,
     label: "Access period",
-    // The confirmed date (Batch 4B, owner decision D4), for every plan since plans are paid per session (owner, 16 Dec 2026).
-    text: `Every plan is paid per session and gives access until ${PLAN_ACCESS_UNTIL}, shown on the plan before you pay.`,
+    // The confirmed date (Batch 4B, owner decision D4), for every plan, each a one-time payment (owner, 16 Dec 2026).
+    text: `Every plan is a one-time payment and gives access until ${PLAN_ACCESS_UNTIL}, shown on the plan before you pay.`,
   },
   {
     n: 4,
@@ -929,6 +952,8 @@ export interface PlanAddonOffer {
   readonly lines?: readonly PlanProductAddon[];
   /** The subjects a plan can cover at the board and level, by slug; a subject outside them is dropped. */
   readonly subjects?: readonly string[];
+  /** Those subjects' names by slug ("Mathematics 0580"), so an order can name a subject with nothing chosen yet. */
+  readonly subjectLabels?: Readonly<Record<string, string>>;
   /**
    * The included products (`PlanSlot` ids) the chosen subject can be set up with: the product is sold for
    * that subject with options the plan allows and a price. Each must be set up before checkout.
@@ -1075,7 +1100,7 @@ export interface QuoteLine {
  * ("subject-required", "configuration-required"). Only the first three hide the total: a plan still being
  * set up shows what it costs so far.
  */
-export type QuoteProblem = "plan-price-missing" | "addon-price-missing" | "mixed-currency" | "subject-required" | "configuration-required";
+export type QuoteProblem = "plan-price-missing" | "addon-price-missing" | "mixed-currency" | "subject-required" | "configuration-required" | "other-subject";
 
 const SETUP_PROBLEMS: readonly QuoteProblem[] = ["subject-required", "configuration-required"];
 
@@ -1144,6 +1169,96 @@ export function variantsOpen(quote: Pick<PlanQuote, "problems" | "slots">): bool
 /** True when nothing is left to choose: the subject, and every included product set up. */
 export function quoteReady(quote: PlanQuote): boolean {
   return !quote.problems.length && quote.total !== null;
+}
+
+/* ---------- Several subjects in one purchase (owner brief "Multi-Subject Student Plans", 16 Dec 2026) ---------- */
+
+/**
+ * At most this many subjects in one purchase: a bound on what one link and one checkout carry (each subject's
+ * set-ups and add-ons ride in the URL), not a commercial rule. No multi-subject price is set: each costs the plan's price.
+ */
+export const PLAN_MAX_SUBJECTS = 10;
+
+/**
+ * One plan bought for several subjects: one Student Plan per subject, each with its own set-up, included
+ * Predicted Papers variant and add-ons, priced by its own `planQuote`; then added up once, here, into one
+ * order with one total. No discount comes from buying several (none is approved).
+ */
+export interface PurchaseQuote {
+  readonly tier: StudentPlanTier;
+  /** One quote per subject, in the order the subjects were added. */
+  readonly subjects: readonly PlanQuote[];
+  /** The plans alone: the plan's price once per subject. */
+  readonly planTotal: PricingPrice | null;
+  /** True when any subject has a charged add-on. */
+  readonly hasAddons: boolean;
+  /** The charged add-ons of every subject before discounts, or null when one has no price. */
+  readonly addonTotal: PricingPrice | null;
+  readonly savings: PricingPrice | null;
+  /** One total in one currency, or null with the reason in `problems`. */
+  readonly total: PricingPrice | null;
+  /** Every subject's problems, once each, and "other-subject" for a misplaced line. */
+  readonly problems: readonly QuoteProblem[];
+  /**
+   * Paid lines listed under one subject but for another subject of the same purchase, which has its own plan
+   * (only an edited link can do this): never priced into an order, as that subject's plan may already include it.
+   */
+  readonly misplaced: readonly { readonly index: number; readonly lineId: string }[];
+}
+
+/** The shop line id of a paid quote line (`added-{id}`, `product-{id}`), else null. */
+function paidLineShopId(line: QuoteLine): string | null {
+  if (line.kind === "variant" && line.id.startsWith("added-")) return line.id.slice("added-".length);
+  if (line.kind === "product" && line.id.startsWith("product-")) return line.id.slice("product-".length);
+  return null;
+}
+
+/**
+ * Adds up every subject's own quote into one purchase (owner brief "Multi-Subject Student Plans", 16 Dec
+ * 2026). Nothing is priced again here: each figure is a subject's `planQuote`. `subjectOf` names the subject
+ * a shop line is for, so a paid line for another subject of this purchase is caught (`misplaced`).
+ */
+export function purchaseQuote(tier: StudentPlanTier, quotes: readonly PlanQuote[], subjectOf: (shopLineId: string) => string | null = () => null): PurchaseQuote {
+  const subjects = new Set(quotes.flatMap((quote) => (quote.selection.subject ? [quote.selection.subject] : [])));
+  const misplaced = quotes.flatMap((quote, index) =>
+    quote.lines.flatMap((line) => {
+      const id = paidLineShopId(line);
+      const subject = id ? subjectOf(id) : null;
+      return subject && subject !== quote.selection.subject && subjects.has(subject) ? [{ index, lineId: line.id }] : [];
+    }),
+  );
+  const order: readonly QuoteProblem[] = ["plan-price-missing", "addon-price-missing", "mixed-currency", "subject-required", "configuration-required", "other-subject"];
+  const raised = new Set<QuoteProblem>(quotes.flatMap((quote) => quote.problems));
+  if (misplaced.length) raised.add("other-subject");
+  const problems = order.filter((problem) => raised.has(problem));
+  const charged = (quote: PlanQuote) => quote.lines.some((line) => line.kind !== "plan" && line.kind !== "discount" && !line.included);
+  const hasAddons = quotes.some(charged);
+  const plans = sum(quotes.map(() => tier.price));
+  const addons = sum(quotes.filter(charged).map((quote) => quote.addonTotal));
+  const saved = quotes.flatMap((quote) => (quote.savings ? [quote.savings] : []));
+  const savings = saved.length ? sum(saved).total : null;
+  const totals = sum(quotes.map((quote) => quote.total));
+  return {
+    tier,
+    subjects: quotes,
+    planTotal: tier.price.amount === null ? null : plans.total,
+    hasAddons,
+    addonTotal: hasAddons ? addons.total : null,
+    savings,
+    total: quotes.length && quotes.every((quote) => quote.total) ? totals.total : null,
+    problems,
+    misplaced,
+  };
+}
+
+/** True when the whole purchase can go to checkout: every subject chosen and set up, one total, nothing misplaced. */
+export function purchaseReady(purchase: PurchaseQuote): boolean {
+  return purchase.subjects.length > 0 && !purchase.problems.length && purchase.total !== null;
+}
+
+/** True when any subject's quote has a synthetic sample price (fixture environment only). */
+export function purchaseHasSamplePrices(purchase: PurchaseQuote): boolean {
+  return purchase.subjects.some(quoteHasSamplePrices);
 }
 
 function sum(prices: readonly (PricingPrice | null)[]): { total: PricingPrice | null; problem: QuoteProblem | null } {
@@ -1328,6 +1443,8 @@ export function quoteProblemText(problem: QuoteProblem, tier: StudentPlanTier): 
       return `Choose the subject your ${tier.name} plan covers.`;
     case "configuration-required":
       return `Set up every product ${tier.name} includes before checkout.`;
+    case "other-subject":
+      return "A product for one of your subjects is listed under another subject. Remove it, then add it in its own subject’s tab.";
   }
 }
 
@@ -1346,6 +1463,72 @@ export function selectionFromParam(value: string | null | undefined): AddonSelec
   const valid = parts.filter((part) => PRODUCT_ID.test(plain(part)));
   const included = valid.find((part) => part.startsWith("+"))?.slice(1) ?? null;
   return { included, added: valid.filter((part) => !part.startsWith("+")) };
+}
+
+/*
+ * Several subjects in the URL (owner brief "Multi-Subject Student Plans", 16 Dec 2026): the first subject keeps
+ * the keys a single-subject link always had (`subject`, `variants`, `includes`, `products`), so every earlier
+ * link still opens the same choice; the second uses `subject2`, `variants2`, …, up to `PLAN_MAX_SUBJECTS`.
+ */
+const SUBJECT_PARAM_KEYS = ["subject", "variants", "includes", "products"] as const;
+export type SubjectParamKey = (typeof SUBJECT_PARAM_KEYS)[number];
+
+/** The URL key of one subject's part of the choice: `subject`, `subject2`, `subject3`, … */
+export function subjectParamKey(key: SubjectParamKey, index: number): string {
+  return index ? `${key}${index + 1}` : key;
+}
+
+/** One subject's choice from the URL: its subject, Predicted Papers variants, set-ups and added products. */
+function subjectSelectionFromParams(params: { get(name: string): string | null }, index: number): AddonSelection {
+  return {
+    ...selectionFromParam(params.get(subjectParamKey("variants", index))),
+    subject: subjectFromParam(params.get(subjectParamKey("subject", index))),
+    includes: productsFromParam(params.get(subjectParamKey("includes", index))),
+    products: productsFromParam(params.get(subjectParamKey("products", index))),
+  };
+}
+
+export interface SubjectSelections {
+  /** Each subject's choice, in order; the first may have no subject yet (it is being chosen). */
+  readonly selections: readonly AddonSelection[];
+  /** True when the URL held a subject's part that was left out: one with no subject, a subject twice, or past the limit. */
+  readonly ignored: boolean;
+}
+
+/** Every subject's choice in the URL. A later subject without a subject, or one already chosen, is left out and said so. */
+export function subjectSelectionsFromParams(params: { get(name: string): string | null }): SubjectSelections {
+  const present = (index: number) => SUBJECT_PARAM_KEYS.some((key) => params.get(subjectParamKey(key, index)) !== null);
+  const first = subjectSelectionFromParams(params, 0);
+  const selections: AddonSelection[] = [];
+  const seen = new Set<string>();
+  let ignored = present(PLAN_MAX_SUBJECTS);
+  if (first.subject) seen.add(first.subject);
+  for (let index = 1; index < PLAN_MAX_SUBJECTS; index++) {
+    if (!present(index)) continue;
+    const entry = subjectSelectionFromParams(params, index);
+    if (!entry.subject || seen.has(entry.subject)) {
+      ignored = true;
+      continue;
+    }
+    seen.add(entry.subject);
+    selections.push(entry);
+  }
+  // More subjects with the first not chosen: only an edited link does this; the first is left out.
+  if (selections.length && !first.subject) return { selections, ignored: true };
+  return { selections: [first, ...selections], ignored };
+}
+
+/** Every subject's URL keys for a list of choices; keys of subjects no longer there are cleared. */
+export function subjectSelectionsToParams(selections: readonly AddonSelection[]): Record<string, string | null> {
+  const out: Record<string, string | null> = {};
+  for (let index = 0; index <= PLAN_MAX_SUBJECTS; index++) {
+    const entry = selections[index];
+    out[subjectParamKey("subject", index)] = entry?.subject ?? null;
+    out[subjectParamKey("variants", index)] = entry ? selectionToParam(entry) : null;
+    out[subjectParamKey("includes", index)] = entry ? productsToParam(entry.includes) : null;
+    out[subjectParamKey("products", index)] = entry ? productsToParam(entry.products) : null;
+  }
+  return out;
 }
 
 /* ---------- Questions (the owner's pricing reference, 14 Dec 2026) ---------- */
@@ -1367,7 +1550,7 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
     id: "subscription",
     q: "Is this a subscription?",
     // Per exam session for every plan, Go included (owner, 16 Dec 2026).
-    a: `No. Each Student Plan is paid per session, for one subject at one exam board and level, with access until ${PLAN_ACCESS_UNTIL}. Plans do not renew automatically, so you are never charged again unless you choose a new plan.`,
+    a: `No. Each Student Plan is a one-time payment, for one subject at one exam board and level, with access until ${PLAN_ACCESS_UNTIL}. Plans do not renew automatically, so you are never charged again unless you choose a new plan.`,
   },
   {
     id: "level",

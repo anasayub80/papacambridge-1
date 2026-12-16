@@ -51,16 +51,18 @@ export interface PlanAddonCategory {
   readonly id: PlanAddonCategoryId;
   readonly type: ProductType;
   readonly title: string;
+  /** One line on what it is: the shop category's own description, a solved type's narrowed to that type. */
+  readonly description: string;
   /** A solved category's shop "Type" value. */
   readonly solvedType?: string;
   readonly products: readonly PlanAddonProduct[];
 }
 
 /** The solved product's "Type" values, each its own category here. */
-const SOLVED_SPLIT: readonly { readonly id: PlanAddonCategoryId; readonly type: string; readonly title: string }[] = [
-  { id: "solved-topical", type: "topical", title: "Topical Solved Past Papers" },
-  { id: "solved-yearly", type: "yearly", title: "Yearly Solved Past Papers" },
-  { id: "solved-both", type: "both", title: "Topical & Yearly Solved Past Papers" },
+const SOLVED_SPLIT: readonly { readonly id: PlanAddonCategoryId; readonly type: string; readonly title: string; readonly description: string }[] = [
+  { id: "solved-topical", type: "topical", title: "Topical Solved Past Papers", description: "Step-by-step solutions to past paper questions, grouped by syllabus topic." },
+  { id: "solved-yearly", type: "yearly", title: "Yearly Solved Past Papers", description: "Step-by-step solutions to full past papers, year by year." },
+  { id: "solved-both", type: "both", title: "Topical & Yearly Solved Past Papers", description: "Step-by-step solutions grouped both by syllabus topic and by year." },
 ];
 
 const subjectLabel = (product: Product) => (product.subject.code ? `${product.subject.name} ${product.subject.code}` : product.subject.name);
@@ -98,14 +100,14 @@ export function planAddonCatalogue(board: BoardSlug, level: PlanLevel): readonly
   return PLAN_PRODUCT_CATEGORIES.flatMap((type): PlanAddonCategory[] => {
     const ofType = products.filter((product) => product.type === type);
     if (type !== "solved-papers") {
-      const title = getProductType(type).title;
-      return [{ id: type as PlanAddonCategoryId, type, title, products: listed(ofType.map((product) => addonProduct(product, level, title))) }];
+      const { title, description } = getProductType(type);
+      return [{ id: type as PlanAddonCategoryId, type, title, description, products: listed(ofType.map((product) => addonProduct(product, level, title))) }];
     }
     return SOLVED_SPLIT.map((split) => {
       const entries = ofType.map((product) => addonProduct(product, level, split.title, (config, variation) => solvedType(config, variation) === split.type));
       // Topical and Yearly solved are the plan benefits' own types, listed even before a price is set;
       // the combined type only where a product's confirmed options actually sell it.
-      return { id: split.id, type, title: split.title, solvedType: split.type, products: listed(split.type === "both" ? entries.filter((entry) => entry.config) : entries) };
+      return { id: split.id, type, title: split.title, description: split.description, solvedType: split.type, products: listed(split.type === "both" ? entries.filter((entry) => entry.config) : entries) };
     });
   }).filter((category) => category.products.length > 0);
 }
@@ -195,9 +197,11 @@ export function planAddonOffer(board: BoardSlug, level: PlanLevel, tier: Student
   const subject = selection.subject ?? null;
   const implicit = planImplicitIncludes(tier, catalogue, predicted, subject);
   const ids = [...(selection.included ? [selection.included] : []), ...(selection.includes ?? []), ...implicit, ...selection.added, ...(selection.products ?? [])];
+  const subjects = planSubjects(catalogue, predicted);
   return {
     lines: resolvePlanProducts(board, level, ids),
-    subjects: planSubjects(catalogue, predicted).map((entry) => entry.id),
+    subjects: subjects.map((entry) => entry.id),
+    subjectLabels: Object.fromEntries(subjects.map((entry) => [entry.id, entry.label])),
     required: planRequiredSlots(tier, catalogue, predicted, subject),
     implicit,
   };

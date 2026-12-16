@@ -42,7 +42,7 @@ function LinkedRow({ child }: { child: ChildLink }) {
           <Link href={childHref(child.id)}>{child.name}</Link>
         </h3>
         <p className="gd-link__ctx">
-          {child.board} · {child.level} · {child.subjects.map((subject) => subject.name).join(", ")}
+          {child.board} · {child.level} · {child.subjects.length ? child.subjects.map((subject) => subject.name).join(", ") : "No subjects yet"}
         </p>
         <p className="gd-link__meta">
           <span className="tag tag--green">Linked</span>

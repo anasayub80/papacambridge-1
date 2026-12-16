@@ -3,8 +3,9 @@
 import { formatDay } from "@/lib/calendar-date";
 import { CircleCheck, CircleDashed, CircleHelp, EyeOff, RotateCw, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
+import type { CourseCompletion } from "@/data/parent/model";
 import { portalTitle } from "./nav-config";
-import { CATEGORY_LABELS, type Category } from "./overview-model";
+import { CATEGORY_LABELS, courseShare, courseText, type Category, type CategoryMix } from "./overview-model";
 import { useSectionStatus } from "./parent-context";
 
 const WEEKDAY = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" });
@@ -99,6 +100,40 @@ export function CategoryTag({ category }: { category: Category }) {
     <span className="gd-cat" data-category={category}>
       <Icon width={14} height={14} strokeWidth={2} aria-hidden="true" />
       {CATEGORY_LABELS[category]}
+    </span>
+  );
+}
+
+/**
+ * The 1B.9 category mix as a segmented bar, one segment per topic count. Hidden from assistive
+ * technology: its words (`mixText`) always sit beside it, and it is only drawn when practice is shared.
+ */
+export function CategoryBar({ mix }: { mix: CategoryMix }) {
+  return (
+    <span className="gd-bar" aria-hidden="true">
+      {mix.map((part) => (
+        <span key={part.category} className="gd-bar__seg" data-category={part.category} style={{ flexGrow: part.topics }} />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * A course's lessons watched in words, with an honest fill only when the number of lessons is known;
+ * otherwise the count alone (1D.4: no invented percentages). The fill is decorative: the words say it.
+ */
+export function CourseMeter({ course }: { course: CourseCompletion }) {
+  const share = courseShare(course);
+  return (
+    <span className="gd-meter">
+      <span className="gd-meter__text">{courseText(course)}</span>
+      {share !== null ? (
+        <span className="gd-meter__track" aria-hidden="true">
+          <span className="gd-meter__fill" style={{ width: `${Math.round(share * 100)}%` }} />
+        </span>
+      ) : (
+        <span className="gd-meter__note">Number of lessons not available</span>
+      )}
     </span>
   );
 }

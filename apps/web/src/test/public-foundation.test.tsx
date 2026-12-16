@@ -95,7 +95,7 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
     expect(within(courses).getByRole("link", { name: "View all courses" })).toHaveAttribute("href", "/courses");
     expect(within(courses).getAllByRole("list")).toHaveLength(1);
     expect(
-      screen.getByRole("heading", { name: /Paid per session\. No automatic renewal/i }),
+      screen.getByRole("heading", { name: /One-time payment\. No automatic renewal/i }),
     ).toBeInTheDocument();
     // The plans band reads the plan names from the pricing config and links to the plans page.
     const plans = document.getElementById("pro")!;
@@ -151,12 +151,8 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
       const [, name, theme] = match!;
       art.set(name!, (art.get(name!) ?? new Set()).add(theme!));
     }
-    expect([...art.keys()].sort()).toEqual([
-      "course-biology",
-      "course-maths",
-      "course-physics",
-      "pro-laptop",
-    ]);
+    // Course covers are composed in type (`CourseCover`, 16 Dec 2026): no subject strip images.
+    expect([...art.keys()].sort()).toEqual(["pro-laptop"]);
     for (const themes of art.values()) expect([...themes].sort()).toEqual(["dark", "light"]);
 
     // The lightbox is only in the page while open; Escape closes it and focus goes back.

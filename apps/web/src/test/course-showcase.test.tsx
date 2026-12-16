@@ -79,7 +79,8 @@ describe("homepage course showcase", () => {
       // screen readers with the board's own term).
       const label = getCourseCategory(course.category).label;
       expect(label).toBe(course.category === "crash-courses" ? "Crash Course" : "Past Paper Course");
-      expect(within(card).getByText(label)).toBeInTheDocument();
+      // (The cover prints the type too, hidden from assistive technology: the card body says it.)
+      expect(within(card.querySelector<HTMLElement>(".cc__body")!).getByText(label)).toBeInTheDocument();
       const codeTerm = getBoardTerms(course.board.slug).codeTerm;
       expect(link).toHaveAccessibleDescription(
         `${label} ${course.board.code} · ${course.qualification.name}${codeTerm ? ` · ${codeTerm} ${course.subject.code}` : ""}`,
@@ -89,23 +90,21 @@ describe("homepage course showcase", () => {
       expect(within(card).queryByText("Sample")).toBeNull();
       expect(card.textContent).not.toContain(course.summary);
 
-      // The cover: decorative, a lazy picture per theme, never drawn above the file's native size.
-      expect(card.querySelector(".cc__cover")).toHaveAttribute("aria-hidden", "true");
-      const pictures = card.querySelectorAll("picture");
-      expect([...pictures].map((p) => p.className)).toEqual(["art art--light", "art art--dark"]);
-      for (const img of card.querySelectorAll("img")) {
-        expect(img).toHaveAttribute("alt", "");
-        expect(img).toHaveAttribute("loading", "lazy");
-        const native = Number(img.getAttribute("width"));
-        expect(native).toBeLessThanOrEqual(297); // the subject strips only, no illustration
-        expect(img.style.maxWidth).toBe(`min(100%, ${native}px)`);
-      }
+      // The cover: the shared course cover, decorative, in the course type's colour; its only
+      // image is the official wordmark (no subject photo or strip art).
+      const cover = card.querySelector(".cc__cover")!;
+      expect(cover).toHaveClass("ccov", `ccov--${course.category}`);
+      expect(cover).toHaveAttribute("aria-hidden", "true");
+      expect(card.querySelector("picture")).toBeNull();
+      expect([...card.querySelectorAll("img")].map((img) => img.getAttribute("src"))).toEqual(["/brand/papacambridge-wordmark-dark.png"]);
+      expect(cover.querySelector(".ccov__subject")).toHaveTextContent(course.subject.name);
+      expect(cover.querySelector(".cc__play")).not.toBeNull();
     }
 
-    // Covers that share a strip never sit side by side (one board's courses: CAIE has three strips).
-    const artOf = (card: HTMLElement) => card.querySelector("img")!.getAttribute("src");
-    expect(new Set(cards.map(artOf)).size).toBe(3);
-    cards.slice(1).forEach((card, i) => expect(artOf(card)).not.toBe(artOf(cards[i]!)));
+    // Courses of one subject never sit side by side (the order the subject strips used to give).
+    const subjectOf = (card: HTMLElement) => card.querySelector(".ccov__subject")!.textContent;
+    expect(new Set(cards.map(subjectOf)).size).toBe(3);
+    cards.slice(1).forEach((card, i) => expect(subjectOf(card)).not.toBe(subjectOf(cards[i]!)));
 
     // No invented ratings, prices, counts or availability.
     const text = list.textContent ?? "";

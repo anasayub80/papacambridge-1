@@ -115,7 +115,8 @@
   .mlib-card { position: relative; display: flex; flex-direction: column; min-width: 0; }
   .mlib-cover { flex: none; }
   /* Pack covers are the storefront's (`.mlib-pack`, sized in app/covers.css). */
-  .mlib-card[data-off] .mlib-cover > * { opacity: .55; }
+  /* Course covers are printed colour like pack covers (`CourseCover`), so the whole cover fades. */
+  .mlib-card[data-off] .mlib-cover { opacity: .55; }
   .mlib-card__body { display: flex; flex: 1; flex-direction: column; gap: 4px; padding: 14px 4px 0; }
   .mlib-card__cat { color: var(--accent-text); font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: .02em; }
   .mlib-card__title { color: var(--text); font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -.2px; text-wrap: balance; transition: color .2s; }

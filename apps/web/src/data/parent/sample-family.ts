@@ -1,5 +1,6 @@
 import { isoDate as d } from "@/lib/calendar-date";
 import type { ChildRecord, SampleFamily } from "./model";
+import { AISHA_EARLIER, LEO_EARLIER, NOOR_EARLIER, SAMPLE_WEEKS_NOTE } from "./sample-weeks";
 
 /*
  * Synthetic guardian fixture for the Parent / Guardian Portal prototype (Phases 1D.2 and 1D.3). The
@@ -9,7 +10,14 @@ import type { ChildRecord, SampleFamily } from "./model";
  * it out (`pnpm check:fixtures-bundle`). Labelled "Sample" wherever it shows.
  *
  * Link ids are opaque and made up, never a student id, email or name. The sample week is Monday
- * 7 to Sunday 13 December 2026; nothing is relative to today.
+ * 7 to Sunday 13 December 2026; nothing is relative to today. Earlier weeks (1D.4) are in
+ * `sample-weeks.ts`.
+ *
+ * The figures agree with each other (checked in test/parent-progress.test.tsx): this week's questions
+ * marked are the questions in this week's MCQ and written practice, never more in a subject than the
+ * subject's topics hold; this week's mocks and tests are the sample results; every activity falls on
+ * a day with study; and finished videos and notes never exceed the completion counts. Practice marked
+ * counts MCQ and written practice only: mocks and tests are results (1D.1 §5).
  */
 
 const AISHA: ChildRecord = {
@@ -20,10 +28,11 @@ const AISHA: ChildRecord = {
       name: "Mathematics",
       code: "0580",
       course: { done: 14, total: 40 },
+      resources: { videosWatched: 5, notesCompleted: 2 },
       topics: [
-        { name: "Number", answerKey: { earned: 18, available: 20, questions: 8 } },
+        { name: "Number", answerKey: { earned: 18, available: 20, questions: 8 }, selfMarked: { earned: 9, available: 10, questions: 3 } },
         { name: "Algebra and graphs", answerKey: { earned: 11, available: 16, questions: 6 }, selfMarked: { earned: 5, available: 8, questions: 2 } },
-        { name: "Geometry", answerKey: { earned: 13, available: 15, questions: 5 } },
+        { name: "Geometry", answerKey: { earned: 13, available: 15, questions: 5 }, selfMarked: { earned: 7, available: 8, questions: 2 } },
         { name: "Probability", answerKey: { earned: 2, available: 4, questions: 2 } },
         { name: "Statistics" },
       ],
@@ -32,8 +41,9 @@ const AISHA: ChildRecord = {
       name: "Physics",
       code: "0625",
       course: { done: 9, total: 32 },
+      resources: { videosWatched: 3, notesCompleted: 1 },
       topics: [
-        { name: "Motion, forces and energy", answerKey: { earned: 15, available: 20, questions: 7 } },
+        { name: "Motion, forces and energy", answerKey: { earned: 15, available: 20, questions: 7 }, selfMarked: { earned: 6, available: 8, questions: 2 } },
         { name: "Thermal physics", selfMarked: { earned: 9, available: 14, questions: 4 } },
         { name: "Waves", answerKey: { earned: 4, available: 9, questions: 3 } },
         { name: "Electricity and magnetism", answerKey: { earned: 5, available: 14, questions: 6 }, selfMarked: { earned: 3, available: 8, questions: 2 } },
@@ -45,6 +55,7 @@ const AISHA: ChildRecord = {
       name: "Chemistry",
       code: "0620",
       course: null,
+      resources: { videosWatched: 0, notesCompleted: 2 },
       topics: [
         { name: "States of matter", answerKey: { earned: 9, available: 10, questions: 4 } },
         { name: "Stoichiometry", answerKey: { earned: 7, available: 15, questions: 5 } },
@@ -80,12 +91,18 @@ const AISHA: ChildRecord = {
   ],
   activity: [
     { day: d("2026-12-10"), kind: "mock", text: "Finished a mock: Physics 0625 Paper 2" },
-    { day: d("2026-12-10"), kind: "video", text: "Watched 2 video lessons: Electricity and magnetism · Physics 0625" },
+    { day: d("2026-12-10"), kind: "video", text: "Watched a video lesson: Electricity and magnetism · Physics 0625" },
     { day: d("2026-12-08"), kind: "mock", text: "Finished a mock: Mathematics 0580 Paper 4" },
-    { day: d("2026-12-08"), kind: "note", text: "Read a topic note: Algebra and graphs · Mathematics 0580" },
+    { day: d("2026-12-08"), kind: "note", text: "Completed a topic note: Algebra and graphs · Mathematics 0580" },
     { day: d("2026-12-07"), kind: "test", text: "Finished a custom test: Stoichiometry · Chemistry 0620" },
-    { day: d("2026-12-07"), kind: "questions", text: "Marked 12 topical questions: Waves · Physics 0625" },
+    { day: d("2026-12-07"), kind: "mcq", text: "Answered 12 multiple-choice questions · Mathematics 0580" },
+    { day: d("2026-12-07"), kind: "questions", text: "Marked 7 written questions · Mathematics 0580" },
+    { day: d("2026-12-07"), kind: "mcq", text: "Answered 10 multiple-choice questions · Physics 0625" },
+    { day: d("2026-12-07"), kind: "questions", text: "Marked 6 written questions · Physics 0625" },
+    { day: d("2026-12-07"), kind: "mcq", text: "Answered 8 multiple-choice questions · Chemistry 0620" },
+    { day: d("2026-12-07"), kind: "questions", text: "Marked 3 written questions: Electrochemistry · Chemistry 0620" },
   ],
+  earlier: AISHA_EARLIER,
 };
 
 const LEO: ChildRecord = {
@@ -96,6 +113,7 @@ const LEO: ChildRecord = {
       name: "Mathematics",
       code: "9709",
       course: { done: 6, total: 48 },
+      resources: { videosWatched: 2, notesCompleted: 0 },
       topics: [
         { name: "Quadratics", answerKey: { earned: 20, available: 24, questions: 6 } },
         { name: "Functions", answerKey: { earned: 9, available: 14, questions: 4 } },
@@ -106,7 +124,9 @@ const LEO: ChildRecord = {
     {
       name: "Physics",
       code: "9702",
-      course: null,
+      // The course's number of lessons isn't known here: only the lessons watched show (1D.4).
+      course: { done: 8, total: null },
+      resources: { videosWatched: 1, notesCompleted: 1 },
       topics: [
         { name: "Kinematics", answerKey: { earned: 11, available: 15, questions: 5 } },
         { name: "Dynamics", answerKey: { earned: 8, available: 9, questions: 3 } },
@@ -117,6 +137,7 @@ const LEO: ChildRecord = {
       name: "Economics",
       code: "9708",
       course: null,
+      resources: { videosWatched: 0, notesCompleted: 1 },
       topics: [
         { name: "Basic economic ideas", selfMarked: { earned: 14, available: 20, questions: 4 } },
         { name: "The price system", selfMarked: { earned: 5, available: 8, questions: 2 } },
@@ -139,14 +160,46 @@ const LEO: ChildRecord = {
   ],
   activity: [
     { day: d("2026-12-12"), kind: "mock", text: "Finished a mock: Mathematics 9709 Paper 1" },
-    { day: d("2026-12-12"), kind: "questions", text: "Marked 6 topical questions: Functions · Mathematics 9709" },
+    { day: d("2026-12-12"), kind: "questions", text: "Marked 3 written questions: Differentiation · Mathematics 9709" },
+    { day: d("2026-12-12"), kind: "questions", text: "Marked 6 written questions · Economics 9708" },
     { day: d("2026-12-09"), kind: "mock", text: "Finished a mock: Physics 9702 Paper 1" },
-    { day: d("2026-12-09"), kind: "mcq", text: "Answered 20 multiple-choice questions: Kinematics · Physics 9702" },
+    { day: d("2026-12-09"), kind: "mcq", text: "Answered 8 multiple-choice questions · Physics 9702" },
+    { day: d("2026-12-09"), kind: "mcq", text: "Answered 4 multiple-choice questions: Functions · Mathematics 9709" },
   ],
+  earlier: LEO_EARLIER,
+};
+
+/*
+ * One subject, little practice so far and no course (1D.4): study recorded from 25 November, nothing
+ * this week, a little in the two weeks before.
+ */
+const NOOR: ChildRecord = {
+  week: { start: d("2026-12-07"), studied: [] },
+  marked: { answerKey: 0, selfMarked: 0 },
+  subjects: [
+    {
+      name: "Biology",
+      code: "0610",
+      course: null,
+      resources: { videosWatched: 1, notesCompleted: 1 },
+      topics: [
+        { name: "Cell structure", answerKey: { earned: 3, available: 4, questions: 2 } },
+        { name: "Biological molecules", answerKey: { earned: 4, available: 6, questions: 3 } },
+        { name: "Enzymes", selfMarked: { earned: 1, available: 3, questions: 1 } },
+        { name: "Plant nutrition" },
+        { name: "Human nutrition" },
+      ],
+    },
+  ],
+  results: [],
+  activity: [],
+  since: d("2026-11-25"),
+  earlier: NOOR_EARLIER,
 };
 
 export const SAMPLE_FAMILY: SampleFamily = {
   note: "Synthetic guardian fixture: names, links and study records are made up.",
+  weeksNote: SAMPLE_WEEKS_NOTE,
   guardian: { name: "Sam Morgan", initials: "SM", address: "sam.morgan@example.com" },
   children: [
     {
@@ -200,6 +253,27 @@ export const SAMPLE_FAMILY: SampleFamily = {
       label: "Parent",
       linkedSince: d("2026-12-13"),
     },
+    // Added in 1D.4, after the earlier children so their order stays the same.
+    {
+      // One subject and little practice yet (1D.4, the "One subject" scenario).
+      id: "lk-3d6f1b94",
+      name: "Noor",
+      board: "CAIE",
+      level: "IGCSE",
+      subjects: [{ name: "Biology", code: "0610" }],
+      label: "Parent",
+      linkedSince: d("2026-11-25"),
+    },
+    {
+      // Linked, with no subjects chosen yet (1D.4, the "No subjects" scenario).
+      id: "lk-90a4c7e2",
+      name: "Kofi",
+      board: "CAIE",
+      level: "IGCSE",
+      subjects: [],
+      label: "Guardian",
+      linkedSince: d("2026-12-09"),
+    },
   ],
   pending: { id: "rq-5d20e7", address: "j.sample@example.com", sent: d("2026-12-12"), label: "Parent" },
   pendingStudent: "lk-e81d4f30",
@@ -214,6 +288,11 @@ export const SAMPLE_FAMILY: SampleFamily = {
       { day: d("2026-12-10"), kind: "checkout" },
       { day: d("2026-12-11"), kind: "verified" },
     ],
+    "lk-3d6f1b94": [
+      { day: d("2026-11-24"), kind: "requested" },
+      { day: d("2026-11-25"), kind: "accepted" },
+    ],
+    "lk-90a4c7e2": [{ day: d("2026-12-09"), kind: "code" }],
     "lk-e81d4f30": [],
   },
   sharesLess: { linkId: "lk-7f3a9c2e", shared: ["practice", "days"] },
@@ -235,7 +314,7 @@ export const SAMPLE_FAMILY: SampleFamily = {
     { token: "iv-6b2f80c4d9", linkId: "lk-2c9e5a71", address: "p.sample@example.com", sent: d("2026-12-01"), label: "Parent", state: "used" },
   ],
   signInCodes: { works: "123456", expired: "111111" },
-  records: { "lk-7f3a9c2e": AISHA, "lk-b41d06f8": LEO, "lk-2c9e5a71": null, "lk-e81d4f30": null },
+  records: { "lk-7f3a9c2e": AISHA, "lk-b41d06f8": LEO, "lk-2c9e5a71": null, "lk-3d6f1b94": NOOR, "lk-90a4c7e2": null, "lk-e81d4f30": null },
   // Student Plans the sample children hold (1D.3C). Aisha holds two, one subject each: the one this
   // guardian bought, and one someone else bought (who, and the price, are never shown). Leo's ended
   // plan is from an earlier session. Maya and Jonah hold none. 30 June 2027 is the confirmed access

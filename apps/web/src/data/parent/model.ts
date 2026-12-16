@@ -12,7 +12,8 @@ import type { IsoDate } from "@/lib/calendar-date";
  * with study and completed items by day (no times, durations or live status, G22). Never answers,
  * notes, AI conversations or estimates, the study plan, mistakes, history or the student's purchases.
  * From 1D.3C (G25): the Student Plans the child holds (always shown) and only the purchases this
- * guardian made.
+ * guardian made. From 1D.4: earlier weeks by day and activity kind, and course, video and topic note
+ * completion as counts (a percentage only where a course's number of lessons is known).
  */
 
 /** Display labels chosen at linking (G9). They grant nothing: every link has the same scope. */
@@ -129,10 +130,34 @@ export interface TopicEvidence {
   readonly selfMarked?: SourceMarks;
 }
 
+/**
+ * A course's lessons watched (a lesson counts once 90% of it has played, the 1B.6 rule), and how many
+ * lessons the course has. `total` is null when the number of lessons isn't known: then only the count
+ * is shown, never a percentage or a bar (1D.4).
+ */
+export interface CourseCompletion {
+  readonly done: number;
+  readonly total: number | null;
+}
+
+/**
+ * Topic resources finished in a subject (1D.4, the "completion" category): topic videos watched (the
+ * same 90% rule) and topic notes completed (every section read, or marked complete, the 1B.4 rule).
+ * How many videos and notes the subject has is not known, so these are counts, never percentages.
+ * Reading or watching is not proof of mastery.
+ */
+export interface ResourceCompletion {
+  readonly videosWatched: number;
+  /** Topic notes completed: a count only, never the notes themselves or the student's own notes. */
+  readonly notesCompleted: number;
+}
+
 export interface SubjectRecord extends ChildSubject {
   readonly topics: readonly TopicEvidence[];
-  /** Course lessons watched (the 90% rule) of all lessons, when the student follows a course. */
-  readonly course: { readonly done: number; readonly total: number } | null;
+  /** Course lessons watched, when the student follows a course in this subject. */
+  readonly course: CourseCompletion | null;
+  /** Topic videos watched and topic notes completed (1D.4). Absent: none recorded. */
+  readonly resources?: ResourceCompletion;
 }
 
 export interface Score {
@@ -164,16 +189,37 @@ export interface ActivityItem {
   readonly text: string;
 }
 
+/**
+ * One earlier week as the server would summarise it (1D.4, G22): the days in it with any study and
+ * how many activities of each kind were finished. Never a time of day, a duration, a session or a
+ * title. Sample weeks are deterministic, labelled records in `sample-weeks.ts` (fixtures only); they
+ * are never generated, and never read from a learner store.
+ */
+export interface EarlierWeek {
+  /** Monday. */
+  readonly start: IsoDate;
+  readonly studied: readonly IsoDate[];
+  /** Activities finished that week, by kind (absent kinds: none). */
+  readonly finished: Readonly<Partial<Record<ActivityKind, number>>>;
+}
+
 export interface ChildRecord {
   /** The week shown as "this week" (Monday) and the days in it with any study. */
   readonly week: { readonly start: IsoDate; readonly studied: readonly IsoDate[] };
-  /** Questions marked this week, by marking source. */
+  /** Questions marked this week in MCQ and written practice, by marking source. */
   readonly marked: { readonly answerKey: number; readonly selfMarked: number };
   readonly subjects: readonly SubjectRecord[];
   /** Newest first. */
   readonly results: readonly ResultRecord[];
-  /** Newest first. */
+  /** This week's finished activities, newest first. */
   readonly activity: readonly ActivityItem[];
+  /**
+   * The first day study is recorded for this link (1D.4). Days before it have no data, which the
+   * Activity page shows apart from days with no study. Absent: every day shown is recorded.
+   */
+  readonly since?: IsoDate;
+  /** Earlier weeks, newest first, each the Monday before the last (1D.4). Absent: none available. */
+  readonly earlier?: readonly EarlierWeek[];
 }
 
 /**
@@ -218,6 +264,8 @@ export interface GuardianPurchase {
 export interface SampleFamily {
   /** Shown wherever the sample family is: it is made up. */
   readonly note: string;
+  /** Shown under the sample's earlier weeks (1D.4): they are made up too. */
+  readonly weeksNote: string;
   readonly guardian: GuardianIdentity;
   /** Every sample link; a reviewer scenario chooses which are active, pending or ended. */
   readonly children: readonly ChildLink[];

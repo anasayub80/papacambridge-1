@@ -94,7 +94,7 @@ const CATEGORIES: readonly { readonly id: string; readonly title: string; readon
       "MCQ Solver",
       "Mark My Answers",
       "Study Assistant",
-      "Track your progress",
+      "Track Your Progress",
       "Ad-Free Study Experience",
       "Parent / Guardian Dashboard",
     ],

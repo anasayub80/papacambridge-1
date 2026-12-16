@@ -23,7 +23,7 @@ import {
   useDemoAccount,
 } from "@/lib/demo-state";
 import { useOwnedIds } from "@/lib/account/owned-items";
-import { planDemoReference, planTermsText, type DemoPlanSnapshot } from "@/lib/plan-checkout";
+import { planDemoReference, planOrderTitle, planTermsText, type DemoPlanSnapshot } from "@/lib/plan-checkout";
 import { DEMO_OUTCOMES, DEMO_PROCESSING_MS, type DemoOutcome } from "./demo-payment";
 import { PlanOrderSummary } from "./plan-order-summary";
 import { routes } from "@/lib/routes";
@@ -285,7 +285,7 @@ export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSna
       <details className="cko__mob">
         <summary>
           <span>
-            Order summary <span className="pc-tabular">({plan ? 1 : items.length})</span>
+            Order summary <span className="pc-tabular">({plan ? (plan.snapshot.subjects?.length ?? 1) : items.length})</span>
           </span>
           <b className="pc-tabular">{totalText ?? "No amount"}</b>
         </summary>
@@ -554,8 +554,7 @@ export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSna
                 <>
                   <li>
                     <b>
-                      {plan.snapshot.planName} plan for {plan.snapshot.boardCode} {plan.snapshot.levelName}:{" "}
-                      {plan.snapshot.sampleTotal ? "demo total" : "total"} {totalText}
+                      {planOrderTitle(plan.snapshot)}: {plan.snapshot.sampleTotal ? "demo total" : "total"} {totalText}
                     </b>
                     {plan.snapshot.sampleTotal ? " (includes sample add-on prices)" : ""}. Nothing is charged in this demo.
                   </li>

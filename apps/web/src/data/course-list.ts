@@ -1,7 +1,6 @@
 import { getBoardBySlug, type BoardSlug } from "./boards";
 import {
   getCourseCategory,
-  type CourseArt,
   type CourseCategoryId,
   type CourseSummary,
 } from "./course-model";
@@ -23,7 +22,6 @@ interface RawCourse {
   readonly category: CourseCategoryId;
   readonly title: string;
   readonly summary: string;
-  readonly art: CourseArt;
   readonly demo?: false;
   readonly featured?: number;
 }
@@ -36,7 +34,6 @@ const RAW_COURSES: readonly RawCourse[] = [
     category: "past-paper-solving",
     title: "Mathematics 0580 — Past-Paper Solving",
     summary: "Recent papers worked through question by question, with a focus on method and pacing.",
-    art: "math",
     featured: 1,
   },
   {
@@ -46,7 +43,6 @@ const RAW_COURSES: readonly RawCourse[] = [
     category: "crash-courses",
     title: "Physics 0625 — Intensive Crash Course",
     summary: "A structured recap of the main topics, each paired with exam-style questions.",
-    art: "physics",
     featured: 2,
   },
   {
@@ -56,7 +52,6 @@ const RAW_COURSES: readonly RawCourse[] = [
     category: "crash-courses",
     title: "Biology 4BI1 — Pre-Exam Crash Course",
     summary: "Topic recaps and worked data questions in the weeks before the exam.",
-    art: "biology",
     featured: 3,
   },
   {
@@ -66,7 +61,6 @@ const RAW_COURSES: readonly RawCourse[] = [
     category: "past-paper-solving",
     title: "Mathematics 9709 — Past-Paper Solving",
     summary: "Pure Mathematics and Mechanics questions worked through, method first.",
-    art: "math",
     featured: 4,
   },
   {
@@ -76,7 +70,6 @@ const RAW_COURSES: readonly RawCourse[] = [
     category: "past-paper-solving",
     title: "Biology 0610 — Past-Paper Solving",
     summary: "Theory and practical-skills questions answered step by step.",
-    art: "biology",
     featured: 5,
   },
   {
@@ -86,7 +79,6 @@ const RAW_COURSES: readonly RawCourse[] = [
     category: "crash-courses",
     title: "Physics 9702 — AS Crash Course",
     summary: "The AS topics in order, each paired with the kind of question that tests it.",
-    art: "physics",
     featured: 6,
   },
   {
@@ -96,7 +88,6 @@ const RAW_COURSES: readonly RawCourse[] = [
     category: "crash-courses",
     title: "Mathematics 0580 — Crash Course",
     summary: "Number, algebra, geometry and statistics recapped with short exam-style examples.",
-    art: "math",
     featured: 7,
   },
   {
@@ -106,7 +97,6 @@ const RAW_COURSES: readonly RawCourse[] = [
     category: "past-paper-solving",
     title: "Biology 8461 — Past-Paper Solving",
     summary: "Recent papers worked through, including the required-practical questions.",
-    art: "biology",
   },
   {
     board: "aqa",
@@ -115,7 +105,6 @@ const RAW_COURSES: readonly RawCourse[] = [
     category: "past-paper-solving",
     title: "Physics 8463 — Past-Paper Solving",
     summary: "Calculations and explanations from recent papers, one part at a time.",
-    art: "physics",
   },
   {
     board: "aqa",
@@ -124,7 +113,6 @@ const RAW_COURSES: readonly RawCourse[] = [
     category: "crash-courses",
     title: "Mathematics 8300 — Crash Course",
     summary: "The main topics recapped quickly, with a worked question for each.",
-    art: "math",
   },
   {
     board: "edexcel",
@@ -133,7 +121,6 @@ const RAW_COURSES: readonly RawCourse[] = [
     category: "past-paper-solving",
     title: "Mathematics A 4MA1 — Past-Paper Solving",
     summary: "Recent papers worked through question by question.",
-    art: "math",
   },
   {
     board: "ib",
@@ -142,7 +129,6 @@ const RAW_COURSES: readonly RawCourse[] = [
     category: "crash-courses",
     title: "Physics — Crash Course",
     summary: "A recap of the main physics topics, with an exam-style question for each.",
-    art: "physics",
     // No demo connected: shows the honest "no video" state.
     demo: false,
   },
@@ -160,7 +146,6 @@ function summarize(raw: RawCourse): CourseSummary {
     subject,
     title: raw.title,
     summary: raw.summary,
-    art: raw.art,
     demo: raw.demo === false ? null : "course-demo",
     ...(raw.featured ? { featured: raw.featured } : {}),
   };

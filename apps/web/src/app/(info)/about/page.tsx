@@ -80,7 +80,7 @@ export default function AboutPage() {
         </h2>
         <ul className="about__list">
           <li>Browsing never needs an account. Choose your exam board once and PapaCambridge keeps it as you move around.</li>
-          <li>Each Student Plan is paid per session. It never renews or charges you on its own.</li>
+          <li>Each Student Plan is a one-time purchase. It never renews or charges you on its own.</li>
           <li>We ask for as little personal information as a feature needs.</li>
         </ul>
       </section>

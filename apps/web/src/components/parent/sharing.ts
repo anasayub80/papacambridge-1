@@ -22,7 +22,7 @@ export const SHARE_CATEGORIES: readonly ShareCategoryInfo[] = [
     detail: "How each topic is going, in the same words they see, and how many questions they marked",
   },
   { id: "results", label: "Mock and test results", detail: "Scores from mocks and practice tests, with answer-key and self-marked marks kept apart" },
-  { id: "completion", label: "Course progress", detail: "Course lessons and videos watched" },
+  { id: "completion", label: "Course progress", detail: "Course lessons and videos watched, and topic notes completed" },
   { id: "days", label: "Study days", detail: "Which days they studied each week, never the time of day or how long" },
   { id: "finished", label: "What they finished", detail: "Items they completed and the day: a mock, a set of questions, a video" },
 ];
@@ -62,16 +62,26 @@ export function hiddenFor(shared: readonly ShareCategory[]): ReadonlySet<ShareCa
  */
 export function scopeRecord(record: ChildRecord | null, hidden: ReadonlySet<ShareCategory>): ChildRecord | null {
   if (!record || hidden.size === 0) return record;
+  const days = !hidden.has("days");
+  const finished = !hidden.has("finished");
+  const completion = !hidden.has("completion");
   return {
-    week: { start: record.week.start, studied: hidden.has("days") ? [] : record.week.studied },
+    week: { start: record.week.start, studied: days ? record.week.studied : [] },
     marked: hidden.has("practice") ? { answerKey: 0, selfMarked: 0 } : record.marked,
     subjects: record.subjects.map((subject) => ({
       name: subject.name,
       code: subject.code,
       topics: hidden.has("practice") ? [] : subject.topics,
-      course: hidden.has("completion") ? null : subject.course,
+      course: completion ? subject.course : null,
+      ...(completion && subject.resources ? { resources: subject.resources } : {}),
     })),
     results: hidden.has("results") ? [] : record.results,
-    activity: hidden.has("finished") ? [] : record.activity,
+    activity: finished ? record.activity : [],
+    // Earlier weeks (1D.4) keep only what is shared: their days with "days", their counts with
+    // "finished". With neither, no week is sent at all; where records begin goes with the days.
+    ...(days && record.since ? { since: record.since } : {}),
+    ...(record.earlier && (days || finished)
+      ? { earlier: record.earlier.map((week) => ({ start: week.start, studied: days ? week.studied : [], finished: finished ? week.finished : {} })) }
+      : {}),
   };
 }
