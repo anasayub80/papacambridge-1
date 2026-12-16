@@ -792,15 +792,20 @@ export const NO_SETUP: PlanSetup = { subject: null, included: [], filled: [] };
  * - "open": the plan includes it for its subject and that product isn't set up yet, so it is chosen there, free;
  * - "coverage": the plan subject's included product with more (other papers, more years, the other solved type);
  * - "upgrade": a fuller package than the plan includes;
+ * - "pending": no subject is chosen yet and the plan includes products of this kind, so whether the plan
+ *   gives it can't be told: never an add-on until the subject is chosen (owner brief "Fix Incorrect Charges
+ *   for Included Student Plan Products", 16 Dec 2026);
  * - "extra": anything else, another subject's products among them.
  * Coverage and upgrades are sold at full price: no upgrade price is set (open decision).
  */
-export type PlanCoverKind = "included" | "open" | "coverage" | "upgrade" | "extra";
+export type PlanCoverKind = "included" | "open" | "coverage" | "upgrade" | "pending" | "extra";
 
 export function planCoverKind(tier: StudentPlanTier, line: { readonly subjectId: string; readonly facts: VariationFacts }, setup: PlanSetup = NO_SETUP): PlanCoverKind {
   const { facts } = line;
   if (setup.included.some((included) => coveredByIncluded(included, facts))) return "included";
-  if (!setup.subject || line.subjectId !== setup.subject) return "extra";
+  // Without a subject, a product the plan includes is a set-up still to make, never a paid add-on.
+  if (!setup.subject) return planCoverageRules(tier).some((rule) => rule.category === facts.category) ? "pending" : "extra";
+  if (line.subjectId !== setup.subject) return "extra";
   const open = planSlots(tier).some((slot) => slot.rule && !setup.filled.includes(slot.id) && ruleAllows(slot.rule, facts));
   if (open) return "open";
   // An upgrade outranks more coverage when several rules overlap.
@@ -949,6 +954,8 @@ interface CleanSelection {
   readonly selection: AddonSelection;
   /** Products the student added that an included product already gives (after a change of plan, say). */
   readonly alreadyIncluded: readonly LeftOutLine[];
+  /** Paid products that are now one of the plan's own set-ups (the subject chosen after them, say): no longer charged. */
+  readonly nowIncluded: readonly LeftOutLine[];
   /** Included products and variants that don't fit the plan or its subject any more (a change of plan or subject). */
   readonly notIncluded: readonly LeftOutLine[];
 }
@@ -966,6 +973,7 @@ function cleanSelection(tier: StudentPlanTier, selection: AddonSelection, offer:
   const subject = wanted && SUBJECT_ID.test(wanted) && (!offer.subjects || offer.subjects.includes(wanted)) ? wanted : null;
   const notIncluded: LeftOutLine[] = [];
   const alreadyIncluded: LeftOutLine[] = [];
+  const nowIncluded: LeftOutLine[] = [];
 
   // The included Predicted Papers variant: the plan subject's own, one variant at the plan's package.
   const predicted = (id: string | null | undefined) => {
@@ -1009,18 +1017,20 @@ function cleanSelection(tier: StudentPlanTier, selection: AddonSelection, offer:
       continue;
     }
     const slot = fits(line);
-    if (slot) filled.set(slot.id, line);
-    else products.push(id);
+    if (slot) {
+      filled.set(slot.id, line);
+      nowIncluded.push(named(line));
+    } else products.push(id);
   }
   const includes = slots.flatMap((slot) => (filled.has(slot.id) ? [filled.get(slot.id)!.id] : []));
 
-  if (tier.predicted === "none") return { selection: { included: null, added: [], subject, includes, pass, credits, products }, alreadyIncluded, notIncluded };
+  if (tier.predicted === "none") return { selection: { included: null, added: [], subject, includes, pass, credits, products }, alreadyIncluded, nowIncluded, notIncluded };
   const moved = tier.predicted === "add-on" && selection.included ? [selection.included] : [];
   const added = [...new Set([...moved, ...selection.added])].filter((id) => {
     const line = predicted(id);
     return line !== undefined && id !== included?.id && !(included && coveredByIncluded(included.facts, line.facts));
   });
-  return { selection: { included: included?.id ?? null, added, subject, includes, pass, credits, products }, alreadyIncluded, notIncluded };
+  return { selection: { included: included?.id ?? null, added, subject, includes, pass, credits, products }, alreadyIncluded, nowIncluded, notIncluded };
 }
 
 /**
@@ -1100,8 +1110,25 @@ export interface PlanQuote {
    * charged (after a change of plan, say): named in the live summary rather than dropped without a word.
    */
   readonly alreadyIncluded: readonly LeftOutLine[];
+  /**
+   * Paid products the plan now includes as one of its set-ups (chosen before the subject, say): moved there,
+   * never charged, and named in the live summary (owner brief "Fix Incorrect Charges…", 16 Dec 2026).
+   */
+  readonly nowIncluded: readonly LeftOutLine[];
   /** Included products or variants the plan or its subject no longer takes (a change of plan or subject): left out, and named. */
   readonly notIncluded: readonly LeftOutLine[];
+  /**
+   * Paid variants and products chosen while the plan isn't set up (no subject, or an included product
+   * without its options): kept, shown and removable, but not charged or counted in any total until the
+   * set-up is complete, when each is judged again (owner brief "Fix Incorrect Charges…", 16 Dec 2026: the
+   * plan's own products are set up first, add-ons only after). Never in `lines`, so no order can carry one.
+   */
+  readonly held: readonly QuoteLine[];
+}
+
+/** True once the plan is set up: its subject chosen and every included product set up. Paid add-ons wait for this. */
+export function setupComplete(quote: Pick<PlanQuote, "problems">): boolean {
+  return !quote.problems.some((problem) => SETUP_PROBLEMS.includes(problem));
 }
 
 /** True when nothing is left to choose: the subject, and every included product set up. */
@@ -1124,14 +1151,34 @@ function sum(prices: readonly (PricingPrice | null)[]): { total: PricingPrice | 
  * the plan's price plus only what is charged, never its included variant or included products (owner
  * briefs, 15 and 16 Dec 2026). A plan still being set up (no subject, an included product without its
  * options) keeps its total, so the summary shows the amount so far; `problems` says what checkout needs.
+ * Until it is set up, no paid add-on is charged: each waits in `held` (owner brief "Fix Incorrect Charges
+ * for Included Student Plan Products", 16 Dec 2026), so an included product chosen as an add-on before the
+ * subject can never raise the total, and is moved to the plan once the subject is chosen (`nowIncluded`).
  */
 export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offer: PlanAddonOffer = {}, discounts: readonly AddonDiscount[] = ADDON_DISCOUNTS): PlanQuote {
-  const { selection: clean, alreadyIncluded, notIncluded } = cleanSelection(tier, selection, offer);
+  const { selection: clean, alreadyIncluded, nowIncluded, notIncluded } = cleanSelection(tier, selection, offer);
   const packs = offer.packs ?? [];
   const byId = new Map((offer.lines ?? []).map((line) => [line.id, line]));
   const priceOrNull = (price: PricingPrice | null) => (price && price.amount !== null ? price : null);
   const depth = tier.predictedDepth ? PREDICTED_DEPTH[tier.predictedDepth] : null;
   const lines: QuoteLine[] = [{ id: tier.id, kind: "plan", label: `${tier.name} plan`, price: priceOrNull(tier.price) }];
+
+  // What the student sets up: each included product the subject can have, in the plan's order.
+  // A product fits one included product at most (each is its own category, or solved type).
+  const required = new Set(offer.required ?? []);
+  const slots: QuoteSlot[] = planSlots(tier).flatMap((slot) => {
+    const rule = slot.rule;
+    const product = rule ? (clean.includes ?? []).find((id) => ruleAllows(rule, byId.get(id)!.facts)) : undefined;
+    const line = slot.id === PREDICTED_SLOT ? (clean.included ? `included-${clean.included}` : null) : product ? `includes-${product}` : null;
+    return line || required.has(slot.id) ? [{ id: slot.id, title: slot.title, lineId: line }] : [];
+  });
+  const problems: QuoteProblem[] = [];
+  if (offer.subjects && offer.subjects.length > 0 && !clean.subject) problems.push("subject-required");
+  if (slots.some((slot) => !slot.lineId)) problems.push("configuration-required");
+  // The plan's own products are set up first; a paid add-on chosen before then waits, uncharged (`held`).
+  const held: QuoteLine[] = [];
+  const paidLines = problems.length ? held : lines;
+
   if (clean.included) {
     const variant = byId.get(clean.included)!;
     lines.push({
@@ -1151,7 +1198,7 @@ export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offe
   }
   for (const id of clean.added) {
     const variant = byId.get(id)!;
-    lines.push({
+    paidLines.push({
       id: `added-${variant.id}`,
       kind: "variant",
       label: `Predicted Papers: ${variant.subject}`,
@@ -1163,7 +1210,7 @@ export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offe
   }
   for (const id of clean.products ?? []) {
     const product = byId.get(id)!;
-    lines.push({ id: `product-${product.id}`, kind: "product", label: product.label, detail: product.detail, category: product.category, price: priceOrNull(product.price), sample: product.sample });
+    paidLines.push({ id: `product-${product.id}`, kind: "product", label: product.label, detail: product.detail, category: product.category, price: priceOrNull(product.price), sample: product.sample });
   }
   if (clean.pass) {
     const pass = aiAddon("ai-pro-pass");
@@ -1174,20 +1221,7 @@ export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offe
     lines.push({ id: `credits-${pack.id}`, kind: "credits", label: `AI credits: ${pack.label}`, price: priceOrNull(pack.price), sample: pack.sample });
   }
 
-  // What the student sets up: each included product the subject can have, in the plan's order.
-  // A product fits one included product at most (each is its own category, or solved type).
-  const required = new Set(offer.required ?? []);
-  const slots: QuoteSlot[] = planSlots(tier).flatMap((slot) => {
-    const rule = slot.rule;
-    const product = rule ? (clean.includes ?? []).find((id) => ruleAllows(rule, byId.get(id)!.facts)) : undefined;
-    const line = slot.id === PREDICTED_SLOT ? (clean.included ? `included-${clean.included}` : null) : product ? `includes-${product}` : null;
-    return line || required.has(slot.id) ? [{ id: slot.id, title: slot.title, lineId: line }] : [];
-  });
-
   const paid = lines.filter((line) => line.kind !== "plan" && !line.included);
-  const problems: QuoteProblem[] = [];
-  if (offer.subjects && offer.subjects.length > 0 && !clean.subject) problems.push("subject-required");
-  if (slots.some((slot) => !slot.lineId)) problems.push("configuration-required");
   const addons = sum(paid.map((line) => line.price));
   if (paid.length && addons.problem) problems.push(addons.problem);
   if (tier.price.amount === null) problems.push("plan-price-missing");
@@ -1217,7 +1251,9 @@ export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offe
     problems,
     slots,
     alreadyIncluded,
+    nowIncluded,
     notIncluded,
+    held,
   };
 }
 

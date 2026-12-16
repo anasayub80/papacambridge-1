@@ -160,6 +160,8 @@ export function planCheckoutFromParams(params: Params, resolveOffer: PlanProduct
   if ((quote.selection.included ? 1 : 0) + quote.selection.added.length !== variantIds.length) {
     return { ok: false, reason: "One of the Predicted Papers variants is already part of this plan. Review your add-ons." };
   }
+  // A paid add-on waits until the plan is set up (owner, 16 Dec 2026); none may reach an order before then.
+  if (quote.held.length) return { ok: false, reason: quoteProblemText("configuration-required", tier) };
   if (quote.problems.length || !quote.total || quote.total.amount === null) {
     return { ok: false, reason: quote.problems.length ? quoteProblemText(quote.problems[0]!, tier) : "This plan has no total yet." };
   }

@@ -31,6 +31,7 @@ import {
   selectionFromParam,
   selectionToParam,
   selectionWithout,
+  setupComplete,
   STUDENT_PLAN_TIERS,
   studentPlan,
   subjectFromParam,
@@ -485,6 +486,8 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
                         subject={subject}
                         included={includedLine}
                         added={addedLines}
+                        locked={!setupComplete(quote)}
+                        waiting={quote.held.map((line) => line.id)}
                         flag={flag}
                         onInclude={(id) => writeSelection({ ...quote.selection, included: id, added: quote.selection.added.filter((entry) => entry !== id) })}
                         onAdd={(id) => writeSelection({ ...quote.selection, added: [...quote.selection.added, id] })}
@@ -774,7 +777,9 @@ const REMOVABLE: ReadonlySet<PlanQuote["lines"][number]["kind"]> = new Set(["var
  * After Remove, focus moves to the next line's Remove, else the one before, else the list's heading.
  */
 function CartLines({ quote, onRemove }: { quote: PlanQuote; onRemove: (lineId: string) => void }) {
-  const lines = quote.lines.filter((line) => line.kind !== "plan" && !line.included && line.kind !== "discount");
+  // Charged add-ons, then any waiting, uncharged, for the plan's set-up (owner, 16 Dec 2026): kept and removable.
+  const lines = [...quote.lines.filter((line) => line.kind !== "plan" && !line.included && line.kind !== "discount"), ...quote.held];
+  const held = new Set(quote.held.map((line) => line.id));
   const headingId = useId();
   const listRef = useRef<HTMLUListElement>(null);
   const pending = useRef<number | null>(null);
@@ -796,7 +801,7 @@ function CartLines({ quote, onRemove }: { quote: PlanQuote; onRemove: (lineId: s
           {lines.map((line, index) => (
             <li key={line.id}>
               <LineText line={line} detail={line.detail ?? null} />
-              <span className="pc-tabular">{lineAmount(line)}</span>
+              {held.has(line.id) ? <span className="tag">Not charged yet</span> : <span className="pc-tabular">{lineAmount(line)}</span>}
               {REMOVABLE.has(line.kind) ? (
                 <button
                   type="button"
@@ -816,6 +821,25 @@ function CartLines({ quote, onRemove }: { quote: PlanQuote; onRemove: (lineId: s
       ) : (
         <p className="spcw-empty">No add-ons yet. Predicted Papers variants and study products you add show here, with their prices.</p>
       )}
+      {held.size ? (
+        <p className="spcw-cart__note">
+          {`Add-ons marked “Not charged yet” wait until ${quote.tier.name} is set up: your subject, then each product it includes. Then each is priced, or moved to your plan if ${quote.tier.name} includes it.`}
+        </p>
+      ) : null}
+      {quote.nowIncluded.length ? (
+        // A paid add-on the plan now includes (its subject chosen after it): moved to the plan and no longer charged.
+        <div className="spcw-cart__note" role="status">
+          <p id={`${headingId}-now`}>Now included with {quote.tier.name}, so no longer charged:</p>
+          <ul aria-labelledby={`${headingId}-now`}>
+            {quote.nowIncluded.map((line) => (
+              <li key={line.id}>
+                {line.label}
+                {line.detail ? <span> · {line.detail}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {quote.alreadyIncluded.length ? (
         <div className="spcw-cart__note">
           <p id={`${headingId}-in`}>Already in {quote.tier.name}, so not charged:</p>

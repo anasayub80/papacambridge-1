@@ -10,6 +10,7 @@ import {
   PREDICTED_SLOT,
   planCoverKind,
   planSlots,
+  setupComplete,
   type PlanProductAddon,
   type PlanQuote,
   type PlanSetup,
@@ -40,12 +41,19 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
  * the shop's own options control narrowed to what the plan allows (an option the plan decides shows as
  * a fact). Nothing is chosen for them: an included product is saved the moment every option is chosen,
  * and needs setting up again if a change leaves an option open. Then, optional and each at its own
- * price, more Predicted Papers variants and products for any subject, with an explicit "Add".
+ * price, more Predicted Papers variants and products for any subject, with an explicit "Add". Those
+ * stay locked until the plan is set up (owner brief "Fix Incorrect Charges for Included Student Plan
+ * Products", 16 Dec 2026), so nothing the plan includes can be bought before its subject is chosen.
  * Coverage is read for the exact variation chosen (`planCoverKind`), never for a whole category:
  * "Included with {plan}", "Additional coverage", "Upgrade" (both at full price: no upgrade price is set)
  * or "Optional add-on". Solved Past Papers are offered as Topical, Yearly, and Topical & Yearly solved.
  * Both cards fold away without losing anything chosen in them.
  */
+
+/** Why the optional add-ons are locked: the plan's own products are set up first. */
+function lockedText(tier: StudentPlanTier, subject: PlanSubject | null, what: string): string {
+  return `Set up what ${tier.name} includes first${subject ? "" : ", starting with your subject"}. Then you can add ${what}.`;
+}
 
 /** What may be done with a resolved variation in a picker, and its label. */
 type Verdict =
@@ -225,6 +233,9 @@ export function PlanProductAddons({
   const firstTodo = categories.find((entry) => tagFor(entry.id) === "todo");
   const current = categories.find((entry) => entry.id === category) ?? firstTodo ?? categories[0] ?? null;
   const added = lines.filter((line) => quote.selection.products?.includes(line.id));
+  // Paid add-ons only once the plan is set up; any chosen before then wait, uncharged.
+  const ready = setupComplete(quote);
+  const waiting = quote.held.map((line) => line.id);
   const done = quoteSlots.filter((slot) => slot.lineId).length;
   const status = !subject && slots.length ? "todo" : quoteSlots.length ? (done === quoteSlots.length ? "done" : "todo") : null;
   const summary = [
@@ -285,6 +296,7 @@ export function PlanProductAddons({
               quote={quote}
               setup={setup}
               added={added}
+              ready={ready}
               flag={flag}
               onInclude={onInclude}
               onAdd={onAdd}
@@ -293,7 +305,7 @@ export function PlanProductAddons({
         </>
       )}
 
-      <AddedList label="Products added to your plan" lines={added} onRemove={onRemove} />
+      <AddedList label="Products added to your plan" lines={added} waiting={waiting} onRemove={onRemove} />
     </AddonCard>
   );
 }
@@ -311,6 +323,7 @@ function productVerdict(tier: StudentPlanTier, setup: PlanSetup, product: PlanAd
   const kind = planCoverKind(tier, { subjectId: product.subjectId, facts: variationFacts(product.slug, product.category, product.config, variation) }, setup);
   if (kind === "included") return { kind: "blocked", text: `Included with ${tier.name}` };
   if (kind === "open") return { kind: "blocked", text: `Included with ${tier.name}: choose it under Included` };
+  if (kind === "pending") return { kind: "blocked", text: `Included with ${tier.name}: choose your subject first` };
   if (kind === "coverage") {
     return { kind: "addable", tag: "Additional coverage", note: `More than ${tier.name} includes, charged at its full price: no upgrade price is set.` };
   }
@@ -330,6 +343,7 @@ function CategoryPicker({
   quote,
   setup,
   added,
+  ready,
   flag,
   onInclude,
   onAdd,
@@ -344,6 +358,8 @@ function CategoryPicker({
   quote: PlanQuote;
   setup: PlanSetup;
   added: readonly PlanProductAddon[];
+  /** Whether the plan is set up, so paid products may be added. */
+  ready: boolean;
   flag: boolean;
   onInclude: (slotId: string, id: string | null) => void;
   onAdd: (id: string) => void;
@@ -362,15 +378,19 @@ function CategoryPicker({
       ) : null}
       <fieldset className="pcfg__set">
         <legend className="pcfg__legend">{slot ? "Add more · optional" : `${category.title} · optional`}</legend>
-        <SubjectOptions
-          purpose={category.id}
-          products={category.products}
-          viewFor={(product) => product.view}
-          verdict={(product, variation) => productVerdict(tier, setup, product, variation, held)}
-          addedIds={added.map((line) => line.id)}
-          action="Add to plan"
-          onPick={onAdd}
-        />
+        {ready ? (
+          <SubjectOptions
+            purpose={category.id}
+            products={category.products}
+            viewFor={(product) => product.view}
+            verdict={(product, variation) => productVerdict(tier, setup, product, variation, held)}
+            addedIds={added.map((line) => line.id)}
+            action="Add to plan"
+            onPick={onAdd}
+          />
+        ) : (
+          <p className="spcw-prod__note">{lockedText(tier, subject, `${levelName} products for any subject here, each at its own price`)}</p>
+        )}
       </fieldset>
     </div>
   );
@@ -520,6 +540,8 @@ export function PredictedPicker({
   subject,
   included,
   added,
+  locked = false,
+  waiting = [],
   flag,
   onInclude,
   onAdd,
@@ -532,6 +554,10 @@ export function PredictedPicker({
   subject: PlanSubject | null;
   included: PlanProductAddon | null;
   added: readonly PlanProductAddon[];
+  /** True until the plan is set up: more variants can't be added before then (owner, 16 Dec 2026). */
+  locked?: boolean;
+  /** Quote line ids (`added-…`) of variants waiting, uncharged, for the plan's set-up. */
+  waiting?: readonly string[];
   flag: boolean;
   onInclude: (id: string | null) => void;
   onAdd: (id: string) => void;
@@ -598,17 +624,21 @@ export function PredictedPicker({
       <fieldset className="pcfg__set">
         <legend className="pcfg__legend">{tier.predicted === "includes-one" ? "More variants · optional" : "Add Predicted Papers · optional"}</legend>
         <p className="spcw-prod__note">Each is charged at its full individual price. No add-on discount applies to Predicted Papers.</p>
-        <SubjectOptions
-          purpose="pred-more"
-          products={priced}
-          viewFor={(product) => product.view}
-          verdict={moreVerdict}
-          addedIds={added.map((line) => line.id)}
-          action="Add variant"
-          onPick={onAdd}
-        />
+        {locked ? (
+          <p className="spcw-prod__note">{lockedText(tier, subject, "more variants for any subject here, each at its full price")}</p>
+        ) : (
+          <SubjectOptions
+            purpose="pred-more"
+            products={priced}
+            viewFor={(product) => product.view}
+            verdict={moreVerdict}
+            addedIds={added.map((line) => line.id)}
+            action="Add variant"
+            onPick={onAdd}
+          />
+        )}
       </fieldset>
-      <AddedList label="Predicted Papers variants added" lines={added} onRemove={onRemove} />
+      <AddedList label="Predicted Papers variants added" lines={added} waiting={waiting} prefix="added-" onRemove={onRemove} />
       <p className="pcfg__count" role="status">
         {count === 0 ? "No variants chosen" : `${count} ${count === 1 ? "variant" : "variants"} chosen`}
         {included ? " · 1 included" : null}
@@ -750,7 +780,21 @@ function ProductOptions({
   );
 }
 
-function AddedList({ label, lines, onRemove }: { label: string; lines: readonly PlanProductAddon[]; onRemove: (id: string) => void }) {
+function AddedList({
+  label,
+  lines,
+  waiting = [],
+  prefix = "product-",
+  onRemove,
+}: {
+  label: string;
+  lines: readonly PlanProductAddon[];
+  /** Quote line ids of add-ons waiting, uncharged, for the plan's set-up. */
+  waiting?: readonly string[];
+  /** How the quote names these lines ("product-…", "added-…"). */
+  prefix?: string;
+  onRemove: (id: string) => void;
+}) {
   // After Remove, focus stays in place: the next line's Remove, else the one before, else the card's own toggle.
   const listRef = useRef<HTMLUListElement>(null);
   const pending = useRef<{ index: number; card: HTMLElement | null } | null>(null);
@@ -774,7 +818,11 @@ function AddedList({ label, lines, onRemove }: { label: string; lines: readonly 
             </span>
             {line.detail ? <span className="spcw-line__sub">{line.detail}</span> : null}
           </span>
-          <span className="pc-tabular">{priceAmountLabel(line.price)}</span>
+          {waiting.includes(`${prefix}${line.id}`) ? (
+            <span className="tag">Not charged yet</span>
+          ) : (
+            <span className="pc-tabular">{priceAmountLabel(line.price)}</span>
+          )}
           <button
             type="button"
             className="spcw-prod__remove"
