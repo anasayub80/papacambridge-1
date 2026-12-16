@@ -374,6 +374,8 @@
   .spcw-prod__added li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; font-size: 15px; line-height: 22px; }
   .spcw-prod__remove { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px -10px -8px 0; border-radius: 999px; color: var(--muted); cursor: pointer; }
   .spcw-prod__remove:hover { background: var(--accent-tint); color: var(--text); }
+  /* Predicted Papers' chosen included variant: one row, as an added product (owner brief, 16 Dec 2026). */
+  .spcw-pred__chosen { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; font-size: 15px; line-height: 22px; }
   .spcw-aside-note { margin-top: 16px; color: var(--muted); font-size: 14px; line-height: 21px; }
   .spcw-aside-note a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
   .spcw-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 28px; }

@@ -20,7 +20,6 @@ import {
   planLevel,
   planLevels,
   planQuote,
-  predictedVariants,
   productsFromParam,
   productsToParam,
   quoteHasSamplePrices,
@@ -33,18 +32,18 @@ import {
   type AiAddon,
   type CreditPack,
   type PlanLevel,
+  type PlanAddonOffer,
   type PlanProductAddon,
   type PlanQuote,
-  type PredictedVariant,
   type StudentPlanTier,
 } from "@/data/student-plans";
 import { routes } from "@/lib/routes";
 import { ArrowDown, ArrowLeft, ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { BenefitIcon, jumpToComparison, PlanCard, PlanNotes } from "./plan-cards";
-import { PlanProductAddons } from "./plan-product-addons";
+import { PlanProductAddons, PredictedPicker } from "./plan-product-addons";
 
 type AddonModule = typeof import("@/lib/plan-addons");
 
@@ -241,25 +240,33 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
   const tier = level && isStudentPlanId(planParam) ? studentPlan(planParam) : null;
   const stepParam = params.get("step");
   const step: StepId = tier && (stepParam === "add-ons" || stepParam === "review") ? stepParam : "plan";
-  const variants = level ? predictedVariants(board.slug, level.id) : [];
   const packs = creditPacks();
   const productParam = params.get("products");
+  const variantParam = params.get("variants");
   const productIds = useMemo(() => productsFromParam(productParam), [productParam]);
-  const addonModule = useAddonModule(step !== "plan" || productIds.length > 0);
+  const picked = useMemo(() => selectionFromParam(variantParam), [variantParam]);
+  const addonModule = useAddonModule(step !== "plan" || productIds.length > 0 || Boolean(variantParam));
   const catalogue = useMemo(() => (addonModule && level ? addonModule.planAddonCatalogue(board.slug, level) : null), [addonModule, board.slug, level]);
-  // The level's own products only, each one exact priced variation (never another board's or level's).
-  const products: readonly PlanProductAddon[] = useMemo(() => {
-    if (!addonModule || !catalogue || !level) return [];
-    const all = catalogue.flatMap((category) => category.products);
-    return productIds.flatMap((id) => addonModule.planAddonLine(all, id, board.slug, level) ?? []);
-  }, [addonModule, catalogue, productIds, board.slug, level]);
+  const predicted = useMemo(() => (addonModule && level ? addonModule.planPredictedCatalogue(board.slug, level) : null), [addonModule, board.slug, level]);
+  // The level's own products and Predicted Papers only, each one exact priced variation (never another board's or level's).
+  const lines: readonly PlanProductAddon[] = useMemo(() => {
+    if (!addonModule || !catalogue || !predicted || !level) return [];
+    const all = [...catalogue.flatMap((category) => category.products), ...predicted];
+    const ids = [...new Set([...(picked.included ? [picked.included] : []), ...picked.added, ...productIds])];
+    return ids.flatMap((id) => addonModule.planAddonLine(all, id, board.slug, level) ?? []);
+  }, [addonModule, catalogue, predicted, picked, productIds, board.slug, level]);
+  const offerFor = (entry: StudentPlanTier): PlanAddonOffer => ({
+    lines,
+    packs,
+    includable: Boolean(addonModule && predicted && addonModule.predictedIncludable(predicted, entry)),
+  });
   const selection: AddonSelection = {
-    ...selectionFromParam(params.get("variants")),
+    ...picked,
     products: productIds,
     pass: params.get("pass") === "1",
     credits: params.get("credits"),
   };
-  const quote = tier ? planQuote(tier, selection, variants, packs, products) : null;
+  const quote = tier ? planQuote(tier, selection, offerFor(tier)) : null;
 
   const top = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
@@ -277,10 +284,10 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
     moved.current = true;
     update({ ...change, step: next === "plan" ? null : next });
   };
-  // Until the products have loaded, the URL's products are kept as they are, never dropped unread.
+  // Until the products have loaded, the URL's products and variants are kept as they are, never dropped unread.
   const writeSelection = (next: AddonSelection) =>
     update({
-      variants: selectionToParam(next),
+      variants: addonModule ? selectionToParam(next) : variantParam,
       products: addonModule ? productsToParam(next.products) : productParam,
       pass: next.pass ? "1" : null,
       credits: next.credits ?? null,
@@ -302,7 +309,7 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
                     <PlanCard
                       key={entry.id}
                       tier={entry}
-                      quote={planQuote(entry, entry.id === tier?.id ? selection : { included: null, added: [] }, variants, packs, products)}
+                      quote={planQuote(entry, entry.id === tier?.id ? selection : { included: null, added: [] }, offerFor(entry))}
                       chosen={entry.id === tier?.id}
                       onChoose={() => go("add-ons", { plan: entry.id })}
                     />
@@ -335,13 +342,26 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
               <p className="spcw-lede">All optional. Choose any you want, or skip them and continue.</p>
               <div className="spcw-addons">
                 {addonsFor(tier).map((addon) => (
-                  <AddonOption key={addon.id} addon={addon} tier={tier} quote={quote} variants={variants} packs={packs} onChange={writeSelection} />
+                  <AddonOption key={addon.id} addon={addon} tier={tier} quote={quote} packs={packs} onChange={writeSelection}>
+                    {addon.id === "predicted-variants" ? (
+                      <PredictedPicker
+                        tier={tier}
+                        levelName={`${board.code} ${level.name}`}
+                        products={predicted}
+                        included={lines.find((line) => line.id === quote.selection.included) ?? null}
+                        added={lines.filter((line) => quote.selection.added.includes(line.id))}
+                        onInclude={(id) => writeSelection({ ...quote.selection, included: id, added: quote.selection.added.filter((entry) => entry !== id) })}
+                        onAdd={(id) => writeSelection({ ...quote.selection, added: [...quote.selection.added, id] })}
+                        onRemove={(id) => writeSelection({ ...quote.selection, added: quote.selection.added.filter((entry) => entry !== id) })}
+                      />
+                    ) : null}
+                  </AddonOption>
                 ))}
                 <PlanProductAddons
                   tier={tier}
                   levelName={`${board.code} ${level.name}`}
                   catalogue={catalogue}
-                  added={products.filter((product) => quote.selection.products?.includes(product.id))}
+                  added={lines.filter((line) => quote.selection.products?.includes(line.id))}
                   onAdd={(id) => writeSelection({ ...quote.selection, products: [...(quote.selection.products ?? []), id] })}
                   onRemove={(id) => writeSelection({ ...quote.selection, products: (quote.selection.products ?? []).filter((entry) => entry !== id) })}
                 />
@@ -393,16 +413,17 @@ function AddonOption({
   addon,
   tier,
   quote,
-  variants,
   packs,
   onChange,
+  children,
 }: {
   addon: AiAddon;
   tier: StudentPlanTier;
   quote: PlanQuote;
-  variants: readonly PredictedVariant[];
   packs: readonly CreditPack[];
   onChange: (next: AddonSelection) => void;
+  /** Predicted Papers' own picker. */
+  children?: ReactNode;
 }) {
   const headingId = useId();
   const selection = quote.selection;
@@ -448,7 +469,7 @@ function AddonOption({
               ? `${tier.name} includes 1 variant you choose, at no extra charge${tier.predictedDepth ? `: ${PREDICTED_DEPTH[tier.predictedDepth].name}, ${PREDICTED_DEPTH[tier.predictedDepth].content}` : ""}. More variants are charged at their full individual prices.`
               : "Each variant is priced on its own."}
           </p>
-          <VariantPicker tier={tier} variants={variants} selection={selection} onChange={onChange} />
+          {children}
         </>
       ) : null}
     </section>
@@ -483,79 +504,6 @@ function CreditPicker({ packs, selection, onChange }: { packs: readonly CreditPa
         ))}
       </div>
     </fieldset>
-  );
-}
-
-function VariantPicker({
-  tier,
-  variants,
-  selection,
-  onChange,
-}: {
-  tier: StudentPlanTier;
-  variants: readonly PredictedVariant[];
-  selection: AddonSelection;
-  onChange: (next: AddonSelection) => void;
-}) {
-  const includesOne = tier.predicted === "includes-one";
-  const sampleNote = variants.find((variant) => variant.sample)?.sample;
-  const includedName = useId();
-  if (!variants.length) {
-    return <p className="pcfg__note">The Predicted Papers variants and their add-on prices are not confirmed yet, so none can be chosen here.</p>;
-  }
-  const count = (selection.included ? 1 : 0) + selection.added.length;
-  const toggle = (id: string, on: boolean) => onChange({ ...selection, added: on ? [...selection.added, id] : selection.added.filter((x) => x !== id) });
-  return (
-    <div className="pcfg__addons">
-      {sampleNote ? (
-        <p className="pcfg__sample">
-          <span className="tag tag--amber">Sample</span> {sampleNote}
-        </p>
-      ) : null}
-      {includesOne ? (
-        <fieldset className="pcfg__set">
-          <legend className="pcfg__legend">Included variant · choose one</legend>
-          <div className="pcfg__opts">
-            {variants.map((variant) => (
-              <label key={variant.id} className="pcfg__opt">
-                <input
-                  type="radio"
-                  name={includedName}
-                  checked={selection.included === variant.id}
-                  onChange={() => onChange({ ...selection, included: variant.id, added: selection.added.filter((x) => x !== variant.id) })}
-                />
-                <span className="pcfg__opt-name">{variant.label}</span>
-                <span className="pcfg__opt-price">Included</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      ) : null}
-      <fieldset className="pcfg__set">
-        <legend className="pcfg__legend">{includesOne ? "Additional variants · optional" : "Add Predicted Papers · optional"}</legend>
-        <div className="pcfg__opts">
-          {variants.map((variant) => {
-            const isIncluded = selection.included === variant.id;
-            return (
-              <label key={variant.id} className="pcfg__opt" data-off={isIncluded ? "" : undefined}>
-                <input
-                  type="checkbox"
-                  checked={isIncluded || selection.added.includes(variant.id)}
-                  disabled={isIncluded}
-                  onChange={(event) => toggle(variant.id, event.target.checked)}
-                />
-                <span className="pcfg__opt-name">{variant.label}</span>
-                <span className="pcfg__opt-price">{isIncluded ? `Included with ${tier.name}` : `+ ${priceAmountLabel(variant.price)}`}</span>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
-      <p className="pcfg__count" role="status">
-        {count === 0 ? "No variants chosen" : `${count} ${count === 1 ? "variant" : "variants"} chosen`}
-        {includesOne && selection.included ? " · 1 included" : null}
-      </p>
-    </div>
   );
 }
 

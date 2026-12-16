@@ -4,7 +4,6 @@ import {
   PLAN_ACCESS_UNTIL,
   planLevel,
   planQuote,
-  predictedVariants,
   productsFromParam,
   productsToParam,
   quoteHasSamplePrices,
@@ -14,7 +13,8 @@ import {
   STUDENT_PLAN_TIERS,
   type AddonSelection,
   type PlanLevel,
-  type PlanProductAddon,
+  type PlanAddonOffer,
+  type StudentPlanTier,
 } from "@/data/student-plans";
 import { demoReference } from "./demo-reference";
 
@@ -110,13 +110,13 @@ export function planReviewHref(snapshot: Pick<DemoPlanSnapshot, "board" | "level
  * with a reason: the page then sends the student back to the plans, never guessing a choice.
  */
 /**
- * Prices shop products for a board and level (`resolvePlanProducts` in lib/plan-addons.ts, passed in by
- * the checkout page so the shop's catalogue stays out of the client code that shares this module).
- * Without one, any product in the URL refuses the order.
+ * Prices a selection's shop lines for a board and level (`planAddonOffer` in lib/plan-addons.ts, passed
+ * in by the checkout page so the shop's catalogue stays out of the client code that shares this module).
+ * Without one, any product or variant in the URL refuses the order.
  */
-export type PlanProductResolver = (board: BoardSlug, level: PlanLevel, ids: readonly string[]) => readonly PlanProductAddon[];
+export type PlanProductResolver = (board: BoardSlug, level: PlanLevel, tier: StudentPlanTier, selection: AddonSelection) => PlanAddonOffer;
 
-export function planCheckoutFromParams(params: Params, resolveProducts: PlanProductResolver = () => []): PlanCheckoutResult {
+export function planCheckoutFromParams(params: Params, resolveOffer: PlanProductResolver = () => ({})): PlanCheckoutResult {
   const boardSlug = params.get("board");
   if (!isBoardSlug(boardSlug)) return { ok: false, reason: "Choose your exam board and plan first." };
   const board = getBoardBySlug(boardSlug);
@@ -124,13 +124,21 @@ export function planCheckoutFromParams(params: Params, resolveProducts: PlanProd
   if (!level) return { ok: false, reason: "Choose your level and plan first." };
   const tier = STUDENT_PLAN_TIERS.find((entry) => entry.id === params.get("plan"));
   if (!tier || !isPaidPlan(tier)) return { ok: false, reason: "Choose a plan first." };
-  const variants = predictedVariants(boardSlug, level.id);
   const productIds = productsFromParam(params.get("products"));
-  const products = resolveProducts(boardSlug, level, productIds);
-  // A product the plans page wouldn't price (another level's, unknown or unpriced) refuses the order, never dropped silently.
-  if (products.length !== productIds.length) return { ok: false, reason: "One of the products isn’t offered with this plan. Review your add-ons." };
-  const quote = planQuote(tier, { ...selectionFromParam(params.get("variants")), products: productIds }, variants, [], products);
+  const chosen: AddonSelection = { ...selectionFromParam(params.get("variants")), products: productIds };
+  const variantIds = [...(chosen.included ? [chosen.included] : []), ...chosen.added];
+  const offer = resolveOffer(boardSlug, level, tier, chosen);
+  const known = new Set((offer.lines ?? []).map((line) => line.id));
+  // A product or variant the plans page wouldn't price (another level's, unknown or unpriced) refuses the order, never dropped silently.
+  if (productIds.some((id) => !known.has(id))) return { ok: false, reason: "One of the products isn’t offered with this plan. Review your add-ons." };
+  if (variantIds.some((id) => !known.has(id))) return { ok: false, reason: "One of the Predicted Papers variants isn’t offered with this plan. Review your add-ons." };
+  const quote = planQuote(tier, chosen, { ...offer, packs: [] });
   if ((quote.selection.products ?? []).length !== productIds.length) return { ok: false, reason: "One of the products is already part of this plan. Review your add-ons." };
+  // An included variant at another level is asked for again; one asked for twice, or one the included one already gives, is refused.
+  if (chosen.included && !quote.selection.included && tier.predicted === "includes-one") return { ok: false, reason: quoteProblemText("variant-required", tier) };
+  if ((quote.selection.included ? 1 : 0) + quote.selection.added.length !== variantIds.length) {
+    return { ok: false, reason: "One of the Predicted Papers variants is already part of this plan. Review your add-ons." };
+  }
   if (quote.problems.length || !quote.total || quote.total.amount === null) {
     return { ok: false, reason: quote.problems.length ? quoteProblemText(quote.problems[0]!, tier) : "This plan has no total yet." };
   }
