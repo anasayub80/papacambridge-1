@@ -31,10 +31,10 @@ import {
   selectionFromParam,
   selectionToParam,
   selectionWithout,
-  setupComplete,
   STUDENT_PLAN_TIERS,
   studentPlan,
   subjectFromParam,
+  variantsOpen,
   type AddonSelection,
   type PlanLevel,
   type PlanAddonOffer,
@@ -334,6 +334,8 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   const [category, setCategory] = useState<string | null>(null);
   const [flag, setFlag] = useState(false);
   const focusNext = useRef<string | null>(null);
+  // Renders once more after a reveal that changes nothing else (the subject), so the focus below still moves.
+  const [, setRevealed] = useState(0);
   useEffect(() => {
     const target = focusNext.current;
     if (!target) return;
@@ -351,6 +353,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
       setCategory(target);
     }
     focusNext.current = target === "subject" ? SUBJECT_FIELD_ID : slotFieldId(target);
+    setRevealed((count) => count + 1);
   };
 
   const top = useRef<HTMLDivElement>(null);
@@ -516,8 +519,10 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                         subject={subject}
                         included={includedLine}
                         added={addedLines}
-                        locked={!setupComplete(quote)}
+                        locked={!variantsOpen(quote)}
                         waiting={quote.held.map((line) => line.id)}
+                        quote={quote}
+                        onReveal={reveal}
                         flag={flag}
                         onInclude={(id) => writeSelection({ ...quote.selection, included: id, added: quote.selection.added.filter((entry) => entry !== id) })}
                         onAdd={(id) => writeSelection({ ...quote.selection, added: [...quote.selection.added, id] })}
@@ -543,6 +548,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                     onInclude={writeInclude}
                     onAdd={(id) => writeSelection({ ...quote.selection, products: [...(quote.selection.products ?? []), id] })}
                     onRemove={(id) => writeSelection({ ...quote.selection, products: (quote.selection.products ?? []).filter((entry) => entry !== id) })}
+                    onReveal={reveal}
                   />
                 ) : null}
               </div>

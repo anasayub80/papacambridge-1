@@ -245,14 +245,14 @@ const GO_FEATURES: readonly PlanFeature[] = [
 // Predicted Papers are on every plan's own list, at its own depth, so every card describes them.
 const PLUS_FEATURES: readonly PlanFeature[] = [
   { name: "Full Syllabus Video Course", detail: "Watch video lessons that cover the full syllabus", icon: "monitor-play" },
-  { name: "Topical Past Papers", detail: "Practice past questions grouped by syllabus topic", icon: "topical-papers" },
+  { name: "Topical Past Papers", detail: "3 years of questions and mark schemes, grouped by syllabus topic", icon: "topical-papers" },
   predictedPapers("basic"),
 ];
 
 const PRO_FEATURES: readonly PlanFeature[] = [
   { name: "Topical Solved Past Papers", detail: "3 years of written solutions, grouped by syllabus topic", icon: "solved-papers" },
   { name: "Topical Video Solutions", detail: "3 years of video walkthroughs, grouped by syllabus topic", icon: "circle-play" },
-  { name: "Practice & Mock Papers", detail: "Full-length mock papers with structured answer guides", icon: "practice-papers" },
+  { name: "Practice & Mock Papers", detail: "Practice using full-length Practice/Mock Papers with structured questions and mark schemes", icon: "practice-papers" },
   predictedPapers("pro"),
   { name: "AI Instructor 24/7 Calling", detail: "Call an AI instructor at any hour for a guided lesson", icon: "phone-call", note: 4 },
   { name: "Higher AI Usage Limits", detail: "Use AI marking and study tools more often than on Plus", icon: "trending-up", note: 1 },
@@ -1118,17 +1118,27 @@ export interface PlanQuote {
   /** Included products or variants the plan or its subject no longer takes (a change of plan or subject): left out, and named. */
   readonly notIncluded: readonly LeftOutLine[];
   /**
-   * Paid variants and products chosen while the plan isn't set up (no subject, or an included product
-   * without its options): kept, shown and removable, but not charged or counted in any total until the
-   * set-up is complete, when each is judged again (owner brief "Fix Incorrect Charges…", 16 Dec 2026: the
-   * plan's own products are set up first, add-ons only after). Never in `lines`, so no order can carry one.
+   * Paid add-ons chosen before what they wait for: a product until the plan is set up (its subject and every
+   * included product), a Predicted Papers variant until the subject and the included variant are chosen
+   * (`variantsOpen`). Kept, shown and removable, but not charged or counted in any total until then, when
+   * each is judged again (owner brief "Fix Incorrect Charges…", 16 Dec 2026: the plan's own products are set
+   * up first, add-ons only after). Never in `lines`, so no order can carry one.
    */
   readonly held: readonly QuoteLine[];
 }
 
-/** True once the plan is set up: its subject chosen and every included product set up. Paid add-ons wait for this. */
+/** True once the plan is set up: its subject chosen and every included product set up. Paid products wait for this. */
 export function setupComplete(quote: Pick<PlanQuote, "problems">): boolean {
   return !quote.problems.some((problem) => SETUP_PROBLEMS.includes(problem));
+}
+
+/**
+ * True once more Predicted Papers variants can be added: the subject and the plan's included variant are
+ * chosen, so no further variant can be the plan's own and each is charged. They don't wait for the study
+ * products (owner, 16 Dec 2026: a student setting those up further down shouldn't have to come back).
+ */
+export function variantsOpen(quote: Pick<PlanQuote, "problems" | "slots">): boolean {
+  return !quote.problems.includes("subject-required") && !quote.slots.some((slot) => slot.id === PREDICTED_SLOT && !slot.lineId);
 }
 
 /** True when nothing is left to choose: the subject, and every included product set up. */
@@ -1176,8 +1186,10 @@ export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offe
   if (offer.subjects && offer.subjects.length > 0 && !clean.subject) problems.push("subject-required");
   if (slots.some((slot) => !slot.lineId)) problems.push("configuration-required");
   // The plan's own products are set up first; a paid add-on chosen before then waits, uncharged (`held`).
+  // A further variant waits only for the subject and the included variant (`variantsOpen`).
   const held: QuoteLine[] = [];
-  const paidLines = problems.length ? held : lines;
+  const variantLines = variantsOpen({ problems, slots }) ? lines : held;
+  const productLines = problems.length ? held : lines;
 
   if (clean.included) {
     const variant = byId.get(clean.included)!;
@@ -1198,7 +1210,7 @@ export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offe
   }
   for (const id of clean.added) {
     const variant = byId.get(id)!;
-    paidLines.push({
+    variantLines.push({
       id: `added-${variant.id}`,
       kind: "variant",
       label: `Predicted Papers: ${variant.subject}`,
@@ -1210,7 +1222,7 @@ export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offe
   }
   for (const id of clean.products ?? []) {
     const product = byId.get(id)!;
-    paidLines.push({ id: `product-${product.id}`, kind: "product", label: product.label, detail: product.detail, category: product.category, price: priceOrNull(product.price), sample: product.sample });
+    productLines.push({ id: `product-${product.id}`, kind: "product", label: product.label, detail: product.detail, category: product.category, price: priceOrNull(product.price), sample: product.sample });
   }
   if (clean.pass) {
     const pass = aiAddon("ai-pro-pass");

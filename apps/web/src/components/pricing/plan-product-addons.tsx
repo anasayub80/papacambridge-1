@@ -32,7 +32,7 @@ import {
 import { lineIdFor } from "@/lib/commerce/store-product";
 import { holdsVariation, includedPredictedView, includedView, slotProduct, variationFacts } from "@/lib/plan-addon-view";
 import type { PlanAddonCategory, PlanAddonProduct, PlanSubject } from "@/lib/plan-addons";
-import { Check, ChevronDown, Plus, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Lock, Plus, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 /*
@@ -41,18 +41,63 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
  * the shop's own options control narrowed to what the plan allows (an option the plan decides shows as
  * a fact). Nothing is chosen for them: an included product is saved the moment every option is chosen,
  * and needs setting up again if a change leaves an option open. Then, optional and each at its own
- * price, more Predicted Papers variants and products for any subject, with an explicit "Add". Those
- * stay locked until the plan is set up (owner brief "Fix Incorrect Charges for Included Student Plan
- * Products", 16 Dec 2026), so nothing the plan includes can be bought before its subject is chosen.
+ * price, more Predicted Papers variants and products for any subject, with an explicit "Add". Products
+ * stay locked until the plan is set up, and more variants until the subject and the included variant are
+ * chosen (owner brief "Fix Incorrect Charges for Included Student Plan Products", 16 Dec 2026), so nothing
+ * the plan includes can be bought; a locked panel says why and links to each choice still open.
  * Coverage is read for the exact variation chosen (`planCoverKind`), never for a whole category:
  * "Included with {plan}", "Additional coverage", "Upgrade" (both at full price: no upgrade price is set)
  * or "Optional add-on". Solved Past Papers are offered as Topical, Yearly, and Topical & Yearly solved.
  * Both cards fold away without losing anything chosen in them.
  */
 
-/** Why the optional add-ons are locked: the plan's own products are set up first. */
-function lockedText(tier: StudentPlanTier, subject: PlanSubject | null, what: string): string {
-  return `Set up what ${tier.name} includes first${subject ? "" : ", starting with your subject"}. Then you can add ${what}.`;
+/** A choice still open before paid add-ons can be added: the subject, or one of the plan's own products. */
+type SetupTodo = { readonly id: string; readonly label: string };
+
+/** What is still to choose: the subject, then each of the plan's own products not yet set up. */
+function setupTodos(quote: PlanQuote, subject: PlanSubject | null, only?: (slotId: string) => boolean): SetupTodo[] {
+  if (!subject && quote.problems.includes("subject-required")) return [{ id: "subject", label: "Choose your subject" }];
+  return quote.slots
+    .filter((slot) => !slot.lineId && (!only || only(slot.id)))
+    .map((slot) => ({ id: slot.id, label: slot.id === PREDICTED_SLOT ? `Choose your ${slot.title} variant` : `Set up ${slot.title}` }));
+}
+
+/**
+ * Why an optional section is locked, and a way straight to each choice still open (owner, 16 Dec 2026:
+ * the lock stays, but it must say why). Paid add-ons wait so nothing the plan includes is ever charged.
+ */
+function SetupFirst({ title, text, todos, onReveal }: { title: string; text: string; todos: readonly SetupTodo[]; onReveal?: (target: string) => void }) {
+  const listId = useId();
+  return (
+    <div className="spcw-lock">
+      <p className="spcw-incl__state">
+        <Lock width={15} height={15} strokeWidth={2.4} aria-hidden="true" />
+        {title}
+      </p>
+      <p className="spcw-prod__note">{text}</p>
+      {todos.length ? (
+        <>
+          <p className="spcw-lock__h" id={listId}>
+            Still to do
+          </p>
+          <ul className="spcw-lock__todo" aria-labelledby={listId}>
+            {todos.map((todo) => (
+              <li key={todo.id}>
+                {onReveal ? (
+                  <button type="button" className="spcw-link spcw-lock__go" onClick={() => onReveal(todo.id)}>
+                    {todo.label}
+                    <ArrowRight width={15} height={15} strokeWidth={2.4} aria-hidden="true" />
+                  </button>
+                ) : (
+                  <span className="spcw-lock__go">{todo.label}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </div>
+  );
 }
 
 /** What may be done with a resolved variation in a picker, and its label. */
@@ -199,6 +244,7 @@ export function PlanProductAddons({
   onInclude,
   onAdd,
   onRemove,
+  onReveal,
 }: {
   tier: StudentPlanTier;
   /** "CAIE IGCSE". */
@@ -220,6 +266,8 @@ export function PlanProductAddons({
   onInclude: (slotId: string, id: string | null) => void;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
+  /** Opens and focuses a choice still open: "subject", or a set-up's slot id. */
+  onReveal?: (target: string) => void;
 }) {
   const categories = catalogue ?? [];
   const slots = planSlots(tier).filter((slot) => slot.rule);
@@ -300,6 +348,7 @@ export function PlanProductAddons({
               flag={flag}
               onInclude={onInclude}
               onAdd={onAdd}
+              onReveal={onReveal}
             />
           ) : null}
         </>
@@ -347,6 +396,7 @@ function CategoryPicker({
   flag,
   onInclude,
   onAdd,
+  onReveal,
 }: {
   tier: StudentPlanTier;
   levelName: string;
@@ -363,6 +413,7 @@ function CategoryPicker({
   flag: boolean;
   onInclude: (slotId: string, id: string | null) => void;
   onAdd: (id: string) => void;
+  onReveal?: (target: string) => void;
 }) {
   // What the included products of this category already hold, read from the shop's own options.
   const held: HeldVariation[] = (quote.selection.includes ?? []).flatMap((id) => {
@@ -389,7 +440,12 @@ function CategoryPicker({
             onPick={onAdd}
           />
         ) : (
-          <p className="spcw-prod__note">{lockedText(tier, subject, `${levelName} products for any subject here, each at its own price`)}</p>
+          <SetupFirst
+            title={`Opens once ${tier.name} is set up`}
+            text={`${tier.name} includes products for ${subject ? subject.label : "your subject"} at no extra charge. Set those up first, so you're never charged for something ${tier.name} already gives you. Then you can add ${levelName} products for any subject here, each at its own price.`}
+            todos={setupTodos(quote, subject)}
+            onReveal={onReveal}
+          />
         )}
       </fieldset>
     </div>
@@ -542,10 +598,12 @@ export function PredictedPicker({
   added,
   locked = false,
   waiting = [],
+  quote,
   flag,
   onInclude,
   onAdd,
   onRemove,
+  onReveal,
 }: {
   tier: StudentPlanTier;
   levelName: string;
@@ -554,14 +612,18 @@ export function PredictedPicker({
   subject: PlanSubject | null;
   included: PlanProductAddon | null;
   added: readonly PlanProductAddon[];
-  /** True until the plan is set up: more variants can't be added before then (owner, 16 Dec 2026). */
+  /** True until the subject and the included variant are chosen (`variantsOpen`): no more variants before then. */
   locked?: boolean;
-  /** Quote line ids (`added-…`) of variants waiting, uncharged, for the plan's set-up. */
+  /** Quote line ids (`added-…`) of variants waiting, uncharged, for the subject and the included variant. */
   waiting?: readonly string[];
+  /** The plan's quote, for what is still to choose while locked. */
+  quote?: PlanQuote;
   flag: boolean;
   onInclude: (id: string | null) => void;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
+  /** Opens and focuses a choice still open: "subject", or the included variant's slot id. */
+  onReveal?: (target: string) => void;
 }) {
   if (!products) return <p className="spcw-prod__wait">Loading variants…</p>;
   const priced = products.filter((product) => product.view);
@@ -625,7 +687,16 @@ export function PredictedPicker({
         <legend className="pcfg__legend">{tier.predicted === "includes-one" ? "More variants · optional" : "Add Predicted Papers · optional"}</legend>
         <p className="spcw-prod__note">Each is charged at its full individual price. No add-on discount applies to Predicted Papers.</p>
         {locked ? (
-          <p className="spcw-prod__note">{lockedText(tier, subject, "more variants for any subject here, each at its full price")}</p>
+          <SetupFirst
+            title={tier.predicted === "includes-one" ? "Opens once your included variant is chosen" : "Opens once your subject is chosen"}
+            text={
+              tier.predicted === "includes-one"
+                ? `${tier.name} includes 1 variant for ${subject ? subject.label : "your subject"} at no extra charge. Choose it first, so you're never charged for it. Then you can add more variants for any subject here.`
+                : `Choose your subject first. Then you can add Predicted Papers variants for any subject here.`
+            }
+            todos={quote ? setupTodos(quote, subject, (slotId) => slotId === PREDICTED_SLOT) : []}
+            onReveal={onReveal}
+          />
         ) : (
           <SubjectOptions
             purpose="pred-more"

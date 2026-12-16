@@ -405,6 +405,12 @@
   .spcw-sum__subject[data-missing] { color: var(--amber); }
   .spcw-setups li[data-state="todo"] .spcw-line__sub { color: var(--amber); font-weight: 600; }
   .spcw-setups__go { align-self: start; white-space: nowrap; }
+  /* A locked optional section says why, then links to each choice still open (owner, 16 Dec 2026). */
+  .spcw-lock { display: grid; gap: 6px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--raised); }
+  .spcw-lock .spcw-incl__state { margin-top: 0; }
+  .spcw-lock__h { margin-top: 4px; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
+  .spcw-lock__todo { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  .spcw-lock__go { display: inline-flex; align-items: center; gap: 6px; text-align: left; }
   .spcw-prod__pick { display: grid; gap: 8px; min-width: 0; }
   .spcw-prod__field { margin-top: 4px; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
   .spcw-prod__select { width: 100%; max-width: 420px; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font: inherit; font-size: 15px; }
