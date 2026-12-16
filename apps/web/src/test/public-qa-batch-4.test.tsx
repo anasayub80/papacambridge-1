@@ -401,14 +401,15 @@ describe("homepage mockups and My Library wording (D8, QA-41)", () => {
 describe("the plans page states the confirmed date, not an exam session (D4)", () => {
   it("the access note, the subscription answer and the footer line read until 30 June 2027 from one constant", async () => {
     const plans = await import("@/data/student-plans");
-    expect(plans.ONE_TIME_PLAN_NAMES).toBe("Plus, Pro and Ultra");
+    // Every plan is paid per session (owner, 16 Dec 2026), its access ending on the confirmed date.
+    expect(plans.PLAN_PAYMENT_TERMS).toBe("Paid per session, access until 30 June 2027, no automatic renewal");
     const note = plans.PLAN_NOTES.find((item) => item.label === "Access period")!;
-    expect(note.text).toBe("Plus, Pro and Ultra give access until 30 June 2027, shown on the plan before you pay. Go’s access period is not set yet.");
+    expect(note.text).toBe("Every plan is paid per session and gives access until 30 June 2027, shown on the plan before you pay.");
     const faq = plans.PLAN_FAQS.find((item) => item.id === "subscription")!;
-    expect(faq.a).toMatch(/^No\. Plus, Pro and Ultra are each a single one-time payment for one exam board and one level, with access until 30 June 2027\./);
+    expect(faq.a).toMatch(/^No\. Each Student Plan is paid per session, for one subject at one exam board and level, with access until 30 June 2027\./);
     const visible = [...plans.PLAN_NOTES.map((item) => item.text), ...plans.PLAN_FAQS.map((item) => item.a)].join(" ");
     expect(visible).not.toMatch(/exam session/);
-    expect(read("components/pricing/plan-configurator.tsx")).toMatch(/\{ONE_TIME_PLAN_NAMES\} cover\s+that level until \{PLAN_ACCESS_UNTIL\}\./);
+    expect(read("components/pricing/plan-configurator.tsx")).toMatch(/Each plan is paid per session and covers it until \{PLAN_ACCESS_UNTIL\}\./);
   });
 });
 
@@ -417,8 +418,9 @@ describe("draft Terms and Refunds name the Student Plans, keeping every open que
     const { getLegalDoc } = await import("@/data/legal");
     const text = (id: string) => JSON.stringify(getLegalDoc(id));
     for (const id of ["terms", "refunds"]) expect(text(id)).not.toMatch(/PapaCambridge Pro|exam-session|session pass/);
-    expect(text("terms")).toContain("Plus, Pro and Ultra are one-time payments with access until 30 June 2027.");
-    expect(text("terms")).toContain("Payment terms for Go are not decided.");
+    // Paid per session, Go included (owner, 16 Dec 2026), so Go's terms are no longer an open question.
+    expect(text("terms")).toContain("Each is paid per session, with access until 30 June 2027.");
+    expect(text("terms")).not.toMatch(/one-time|Payment terms for Go/);
     expect(text("terms")).toContain("Prices and currencies for products and courses, taxes, board coverage and how long course access lasts are not decided.");
     expect(text("refunds")).toContain("Refund rules for Student Plans, and what happens if a plan is bought while another is still running, are not decided.");
   });

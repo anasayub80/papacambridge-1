@@ -1,6 +1,6 @@
 import type { FaqItem } from "@/components/pro/pro-faq";
 import { listNames, PLANS_COMPARE_HREF, STUDENT_PLANS } from "@/data/pricing";
-import { ONE_TIME_PLAN_NAMES, PLAN_ACCESS_UNTIL, STUDENT_PLAN_TIERS } from "@/data/student-plans";
+import { PLAN_ACCESS_UNTIL, STUDENT_PLAN_TIERS } from "@/data/student-plans";
 import { routes } from "@/lib/routes";
 
 /** "Go, Plus, Pro and Ultra" and "Plus, Pro and Ultra", from the plan configuration. */
@@ -139,13 +139,13 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
     // Confirmed facts only (docs/PRODUCT.md §2); prices are on the plans page, not repeated here.
     id: "plans",
     title: STUDENT_PLANS,
-    summary: `${PLAN_NAMES}, each for one exam board and one level.`,
+    summary: `${PLAN_NAMES}, each for one subject at one exam board and level.`,
     topic: "plans",
     items: [
       {
         id: "plans-renew",
         q: "Do Student Plans renew automatically?",
-        a: `No. ${ONE_TIME_PLAN_NAMES} are one-time payments for one exam board and one level, with access until ${PLAN_ACCESS_UNTIL}. Nothing renews or charges you again on its own.`,
+        a: `No. ${STUDENT_PLANS} are paid per session, for one subject at one exam board and level, with access until ${PLAN_ACCESS_UNTIL}. Nothing renews or charges you again on its own.`,
         link: { href: PLANS_COMPARE_HREF, label: `See the ${STUDENT_PLANS}` },
       },
       {

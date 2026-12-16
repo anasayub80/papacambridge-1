@@ -7,7 +7,7 @@ import {
   type SessionPass,
 } from "@/data/pro-sessions";
 import { PLANS_COMPARE_HREF, STUDENT_PLAN, STUDENT_PLANS } from "@/data/pricing";
-import { ONE_TIME_PLAN_NAMES, PLAN_ACCESS_UNTIL } from "@/data/student-plans";
+import { PLAN_ACCESS_UNTIL } from "@/data/student-plans";
 import { formatDay } from "@/lib/calendar-date";
 import { routes } from "@/lib/routes";
 import { CalendarClock, Info } from "lucide-react";
@@ -47,7 +47,7 @@ export function AccessStatus({ access, today, plansHref, studyHref, wording = "p
   if (!pkg || !lastDay || !info.start) {
     title = "You're using PapaCambridge free";
     lede = `Past papers, the reader, topical past papers, the MCQ solver and course previews are open to everyone in this prototype. ${plan ? `A ${STUDENT_PLAN}` : "Pro"} is optional.`;
-    notice = `${ONE_TIME_PLAN_NAMES} are one-time payments for one subject at one exam board and level, with access until ${PLAN_ACCESS_UNTIL} and no automatic renewal. Nothing starts or charges you unless you choose it.`;
+    notice = `${STUDENT_PLANS} are paid per session, for one subject at one exam board and level, with access until ${PLAN_ACCESS_UNTIL} and no automatic renewal. Nothing starts or charges you unless you choose it.`;
   } else if (state === "expired") {
     title = `Your ${pkg.name} pass ended on ${formatDay(lastDay)}`;
     lede = `You're back on Free. It ran from ${formatDay(info.start)} to ${formatDay(lastDay)}, that day included.`;

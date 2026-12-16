@@ -5,34 +5,46 @@ import { MoneyText, PriceSummaryText } from "@/components/store/price";
 import { priceAmountLabel } from "@/data/pricing";
 import {
   coveredByIncluded,
-  includedPackage,
   includedVariantDetail,
   PREDICTED_DEPTH,
-  planCover,
-  planCoverageRules,
+  PREDICTED_SLOT,
   planCoverKind,
-  planIncludesCategory,
+  planSlots,
   type PlanProductAddon,
+  type PlanQuote,
+  type PlanSetup,
+  type PlanSlot,
   type StudentPlanTier,
 } from "@/data/student-plans";
 import { priceSummary, type ProductConfiguration, type Variation } from "@/lib/commerce/configuration";
-import { applyChoice, initialSelection, isSimpleConfiguration, missingGroups, resolveSelection, variationById, type Selection } from "@/lib/commerce/selection";
+import {
+  applyChoice,
+  EMPTY_SELECTION,
+  initialSelection,
+  isSimpleConfiguration,
+  missingGroups,
+  resolveSelection,
+  selectionOf,
+  variationById,
+  type Selection,
+} from "@/lib/commerce/selection";
 import { lineIdFor } from "@/lib/commerce/store-product";
-import { holdsVariation, isBundleVariation, variationFacts, viewConfig } from "@/lib/plan-addon-view";
-import type { PlanAddonCategory, PlanAddonProduct } from "@/lib/plan-addons";
-import { Plus, X } from "lucide-react";
+import { holdsVariation, includedPredictedView, includedView, slotProduct, variationFacts } from "@/lib/plan-addon-view";
+import type { PlanAddonCategory, PlanAddonProduct, PlanSubject } from "@/lib/plan-addons";
+import { Check, ChevronDown, Plus, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 /*
- * Step 2's shop add-ons (owner briefs, 16 Dec 2026). Every choice goes through the shop's own options
- * control on the plan's level only: category, subject, then the product's own options, its price and
- * "Add to plan". Plan coverage is read for the exact variation chosen (`planCoverKind`), never for a
- * whole category, and labelled (owner brief "Complete End-to-End Purchase Experience", 16 Dec 2026):
- * "Included with {plan}" (can't be added), "Additional coverage" (more years or the other solved type),
- * "Upgrade" (a fuller package), "Not included in {plan}". Coverage and upgrades are sold at full price
- * and say so. Every category is listed, those the plan gives in full tagged "Included". Solved Past
- * Papers are offered as Topical, Yearly, and Topical & Yearly solved. Predicted Papers have their own
- * picker: the one variant the plan includes, at its level, then more at their full prices.
+ * Step 2 of a Student Plan (owner briefs, 16 Dec 2026). A plan covers one subject ("Subject-Based
+ * Student Plans"): the student chooses it, then sets up each product the plan includes for it, through
+ * the shop's own options control narrowed to what the plan allows (an option the plan decides shows as
+ * a fact). Nothing is chosen for them: an included product is saved the moment every option is chosen,
+ * and needs setting up again if a change leaves an option open. Then, optional and each at its own
+ * price, more Predicted Papers variants and products for any subject, with an explicit "Add".
+ * Coverage is read for the exact variation chosen (`planCoverKind`), never for a whole category:
+ * "Included with {plan}", "Additional coverage", "Upgrade" (both at full price: no upgrade price is set)
+ * or "Optional add-on". Solved Past Papers are offered as Topical, Yearly, and Topical & Yearly solved.
+ * Both cards fold away without losing anything chosen in them.
  */
 
 /** What may be done with a resolved variation in a picker, and its label. */
@@ -40,13 +52,143 @@ type Verdict =
   | { readonly kind: "addable"; readonly tag?: string; readonly note?: string }
   | { readonly kind: "blocked"; readonly text: string };
 
+/** Where the page moves focus to show a missing choice: the subject, or one included product's set-up. */
+export const SUBJECT_FIELD_ID = "plan-subject";
+export const slotFieldId = (slotId: string) => `plan-slot-${slotId}`;
+
+/* ---------- A card that folds away ---------- */
+
+export function AddonCard({
+  title,
+  price,
+  status,
+  summary,
+  open,
+  onToggle,
+  on,
+  children,
+}: {
+  title: string;
+  price?: string;
+  /** "done": everything it includes is set up; "todo": something still needs options; null: nothing required. */
+  status: "done" | "todo" | null;
+  /** One line that says what is chosen, shown open or folded. */
+  summary: ReactNode;
+  open: boolean;
+  onToggle: () => void;
+  /** Something is chosen in it. */
+  on: boolean;
+  children: ReactNode;
+}) {
+  const toggleId = useId();
+  const bodyId = useId();
+  return (
+    <section className="spcw-addon" data-on={on ? "" : undefined} data-open={open ? "" : undefined} aria-labelledby={toggleId}>
+      <div className="spcw-addon__head">
+        <h3 className="spcw-addon__name">
+          <button type="button" id={toggleId} className="spcw-addon__toggle" aria-expanded={open} aria-controls={bodyId} onClick={onToggle}>
+            {title}
+            <ChevronDown className="spcw-addon__chev" width={20} height={20} strokeWidth={2.4} aria-hidden="true" />
+          </button>
+        </h3>
+        {price ? <p className="spcw-addon__price">{price}</p> : null}
+      </div>
+      <p className="spcw-addon__sum">
+        {status ? (
+          <span className="spcw-state" data-state={status}>
+            {status === "done" ? <Check width={14} height={14} strokeWidth={2.8} aria-hidden="true" /> : null}
+            {status === "done" ? "Set up" : "Needs options"}
+          </span>
+        ) : null}
+        <span>{summary}</span>
+      </p>
+      {/* Folded, its contents stay mounted (and so keep every choice) but can't be reached. */}
+      <div className="spcw-addon__body" id={bodyId} inert={!open}>
+        <div className="spcw-addon__inner">{children}</div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- The plan's subject ---------- */
+
+export function SubjectPicker({
+  tier,
+  levelName,
+  subjects,
+  subject,
+  flag,
+  onChange,
+}: {
+  tier: StudentPlanTier;
+  levelName: string;
+  /** Null while the products load. */
+  subjects: readonly PlanSubject[] | null;
+  subject: PlanSubject | null;
+  /** Say it is missing (the student tried to continue). */
+  flag: boolean;
+  onChange: (subject: string | null) => void;
+}) {
+  const headingId = useId();
+  const errorId = useId();
+  const missing = flag && !subject;
+  return (
+    <section className="spcw-addon spcw-subject" data-on={subject ? "" : undefined} aria-labelledby={headingId}>
+      <h3 id={headingId} className="spcw-addon__name">
+        Your subject
+      </h3>
+      <p className="spcw-addon__desc">
+        {tier.name} covers one {levelName} subject. Products for other subjects can be added below, each at its own price.
+      </p>
+      {!subjects ? (
+        <p className="spcw-prod__wait">Loading subjects…</p>
+      ) : (
+        <>
+          <label className="spcw-prod__field" htmlFor={SUBJECT_FIELD_ID}>
+            Subject your plan covers
+          </label>
+          <select
+            id={SUBJECT_FIELD_ID}
+            className="spcw-prod__select"
+            value={subject?.id ?? ""}
+            aria-invalid={missing || undefined}
+            aria-describedby={missing ? errorId : undefined}
+            onChange={(event) => onChange(event.target.value || null)}
+          >
+            <option value="">Choose a subject</option>
+            {subjects.map((entry) => (
+              <option key={entry.id} value={entry.id}>
+                {entry.label}
+              </option>
+            ))}
+          </select>
+          {missing ? (
+            <p className="cfg__err" id={errorId}>
+              Choose the subject your plan covers to set up what {tier.name} includes.
+            </p>
+          ) : null}
+        </>
+      )}
+    </section>
+  );
+}
+
 /* ---------- Study products ---------- */
 
 export function PlanProductAddons({
   tier,
   levelName,
   catalogue,
-  added,
+  subject,
+  quote,
+  setup,
+  lines,
+  open,
+  onToggle,
+  category,
+  onCategory,
+  flag,
+  onInclude,
   onAdd,
   onRemove,
 }: {
@@ -55,133 +197,310 @@ export function PlanProductAddons({
   levelName: string;
   /** Null while the products load. */
   catalogue: readonly PlanAddonCategory[] | null;
-  added: readonly PlanProductAddon[];
+  subject: PlanSubject | null;
+  quote: PlanQuote;
+  setup: PlanSetup;
+  /** Every resolved line the selection names. */
+  lines: readonly PlanProductAddon[];
+  open: boolean;
+  onToggle: () => void;
+  /** The category shown (its step 2 id), or null for the page's choice. */
+  category: string | null;
+  onCategory: (id: string) => void;
+  flag: boolean;
+  /** Saves an included product's set-up (a line id), or clears it (null). */
+  onInclude: (slotId: string, id: string | null) => void;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
 }) {
-  const headingId = useId();
   const categories = catalogue ?? [];
-  const whole = new Set(categories.filter((category) => categoryWhollyIncluded(tier, category)).map((category) => category.id));
-  const [open, setOpen] = useState<string | null>(null);
-  const current = categories.find((category) => category.id === open) ?? categories.find((category) => !whole.has(category.id)) ?? categories[0] ?? null;
+  const slots = planSlots(tier).filter((slot) => slot.rule);
+  const quoteSlots = quote.slots.filter((slot) => slot.id !== PREDICTED_SLOT);
+  // A category the plan includes for the subject is tagged: "Included · Select options", then "Included ✓".
+  const tagFor = (id: string): "todo" | "done" | null => {
+    const known = quoteSlots.find((slot) => slot.id === id);
+    if (known) return known.lineId ? "done" : "todo";
+    return !subject && slots.some((slot) => slot.id === id) ? "todo" : null;
+  };
+  const firstTodo = categories.find((entry) => tagFor(entry.id) === "todo");
+  const current = categories.find((entry) => entry.id === category) ?? firstTodo ?? categories[0] ?? null;
+  const added = lines.filter((line) => quote.selection.products?.includes(line.id));
+  const done = quoteSlots.filter((slot) => slot.lineId).length;
+  const status = !subject && slots.length ? "todo" : quoteSlots.length ? (done === quoteSlots.length ? "done" : "todo") : null;
+  const summary = [
+    !subject && slots.length
+      ? "Choose your subject first"
+      : quoteSlots.length
+        ? `${done} of ${quoteSlots.length} included ${quoteSlots.length === 1 ? "product" : "products"} configured`
+        : null,
+    added.length ? `${added.length} ${added.length === 1 ? "add-on" : "add-ons"}` : "No add-ons",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <section className="spcw-addon spcw-prod" data-on={added.length ? "" : undefined} aria-labelledby={headingId}>
-      <div className="spcw-addon__head">
-        <h3 id={headingId} className="spcw-addon__name" tabIndex={-1}>
-          Study products
-        </h3>
-        <p className="spcw-addon__price">Priced per product</p>
-      </div>
-      <p className="spcw-addon__desc">Add {levelName} products to your plan, each at its own price.</p>
-
+    <AddonCard title="Study products" price="Priced per product" status={status} summary={summary} open={open} onToggle={onToggle} on={added.length > 0 || done > 0}>
+      <p className="spcw-addon__desc">
+        {slots.length
+          ? `Set up the products ${tier.name} includes for your subject, then add any other ${levelName} products, each at its own price.`
+          : `Add ${levelName} products to your plan, each at its own price.`}
+      </p>
       {!catalogue ? (
         <p className="spcw-prod__wait">Loading products…</p>
       ) : (
         <>
           <div className="spcw-prod__cats" role="group" aria-label="Product category">
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                type="button"
-                className="spcw-prod__cat"
-                aria-pressed={category.id === current?.id}
-                onClick={() => setOpen(category.id)}
-              >
-                {category.title}
-                {whole.has(category.id) ? (
-                  <span className="spcw-prod__cat-tag">
-                    <span className="sr-only">,</span>
-                    {" "}Included with {tier.name}
-                  </span>
-                ) : null}
-              </button>
-            ))}
+            {categories.map((entry) => {
+              const tag = tagFor(entry.id);
+              return (
+                <button key={entry.id} type="button" className="spcw-prod__cat" data-tag={tag ?? undefined} aria-pressed={entry.id === current?.id} onClick={() => onCategory(entry.id)}>
+                  {entry.title}
+                  {tag ? (
+                    <span className="spcw-prod__cat-tag">
+                      <span className="sr-only">,</span>{" "}
+                      {tag === "done" ? (
+                        <>
+                          Included
+                          <Check width={14} height={14} strokeWidth={2.8} aria-hidden="true" />
+                          <span className="sr-only"> and set up</span>
+                        </>
+                      ) : (
+                        "Included · Select options"
+                      )}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
           </div>
           {current ? (
-            <CategoryPicker key={current.id} tier={tier} levelName={levelName} category={current} whole={whole.has(current.id)} added={added} onAdd={onAdd} />
+            <CategoryPicker
+              key={current.id}
+              tier={tier}
+              levelName={levelName}
+              category={current}
+              slot={slots.find((slot) => slot.id === current.id) ?? null}
+              catalogue={categories}
+              subject={subject}
+              quote={quote}
+              setup={setup}
+              added={added}
+              flag={flag}
+              onInclude={onInclude}
+              onAdd={onAdd}
+            />
           ) : null}
         </>
       )}
 
       <AddedList label="Products added to your plan" lines={added} onRemove={onRemove} />
-    </section>
+    </AddonCard>
   );
 }
 
-/**
- * A category the plan gives in full: a benefit that covers its whole shop category, or, product by
- * product, every option it sells on this level is one the plan already includes.
- */
-function categoryWhollyIncluded(tier: StudentPlanTier, category: PlanAddonCategory): boolean {
-  if (category.type !== "solved-papers" && planIncludesCategory(tier, category.type)) return true;
-  return (
-    category.products.length > 0 &&
-    category.products.every(
-      (product) =>
-        product.view !== null &&
-        product.view.variations.every((variation) => planCover(tier, variationFacts(product.slug, product.category, product.view!, variation)) === "included"),
-    )
-  );
+/** An included product's own shop variation, for what it already holds. */
+interface HeldVariation {
+  readonly product: string;
+  readonly variation: Variation;
 }
 
-/** What the plan includes of a category, in words, for its note ("Pro includes the latest 3 years …"). */
-function coverageNote(tier: StudentPlanTier, category: PlanAddonCategory): string | null {
-  const summaries = planCoverageRules(tier)
-    .filter((rule) => rule.category === category.type && rule.summary)
-    .filter((rule) => {
-      const types = rule.where?.type ?? [];
-      return !category.solvedType || types.includes(category.solvedType) || (category.solvedType === "both" && types.some((type) => type === "topical" || type === "yearly"));
-    })
-    .map((rule) => rule.summary!);
-  if (!summaries.length) return null;
-  return `${tier.name} includes ${summaries.join(" and ")}. Longer coverage and fuller packages can be added at their full prices; no upgrade price is set.`;
-}
-
-function productVerdict(tier: StudentPlanTier, product: PlanAddonProduct, variation: Variation): Verdict {
+function productVerdict(tier: StudentPlanTier, setup: PlanSetup, product: PlanAddonProduct, variation: Variation, held: readonly HeldVariation[]): Verdict {
   if (!product.config) return { kind: "blocked", text: "Price not confirmed" };
-  const kind = planCoverKind(tier, variationFacts(product.slug, product.category, product.config, variation));
+  // An included bundle ("All papers") gives what it holds: never sold again.
+  if (held.some((entry) => entry.product === product.slug && holdsVariation(product.config!, variation, entry.variation))) return { kind: "blocked", text: `Included with ${tier.name}` };
+  const kind = planCoverKind(tier, { subjectId: product.subjectId, facts: variationFacts(product.slug, product.category, product.config, variation) }, setup);
   if (kind === "included") return { kind: "blocked", text: `Included with ${tier.name}` };
+  if (kind === "open") return { kind: "blocked", text: `Included with ${tier.name}: choose it under Included` };
   if (kind === "coverage") {
     return { kind: "addable", tag: "Additional coverage", note: `More than ${tier.name} includes, charged at its full price: no upgrade price is set.` };
   }
   if (kind === "upgrade") {
     return { kind: "addable", tag: "Upgrade", note: `A fuller package than ${tier.name} includes, charged at its full price: no upgrade price is set.` };
   }
-  return { kind: "addable", tag: `Not included in ${tier.name}` };
+  return { kind: "addable", tag: "Optional add-on" };
 }
 
 function CategoryPicker({
   tier,
   levelName,
   category,
-  whole,
+  slot,
+  catalogue,
+  subject,
+  quote,
+  setup,
   added,
+  flag,
+  onInclude,
   onAdd,
 }: {
   tier: StudentPlanTier;
   levelName: string;
   category: PlanAddonCategory;
-  /** The plan gives every option of it: each one says so and none can be added. */
-  whole: boolean;
+  /** The included product this category is for the plan, or null. */
+  slot: PlanSlot | null;
+  catalogue: readonly PlanAddonCategory[];
+  subject: PlanSubject | null;
+  quote: PlanQuote;
+  setup: PlanSetup;
   added: readonly PlanProductAddon[];
+  flag: boolean;
+  onInclude: (slotId: string, id: string | null) => void;
   onAdd: (id: string) => void;
 }) {
-  const note = whole
-    ? `${tier.name} includes every ${category.title} option for ${levelName}, so none is charged again.`
-    : coverageNote(tier, category);
+  // What the included products of this category already hold, read from the shop's own options.
+  const held: HeldVariation[] = (quote.selection.includes ?? []).flatMap((id) => {
+    const [slug = "", variationId = ""] = id.split("~");
+    const config = category.products.find((entry) => entry.slug === slug)?.config;
+    const variation = config ? (variationById(config, variationId) ?? (isSimpleConfiguration(config) ? config.variations[0] : undefined)) : undefined;
+    return variation ? [{ product: slug, variation }] : [];
+  });
   return (
     <div className="spcw-prod__pick">
-      {note ? <p className="spcw-prod__note">{note}</p> : null}
-      <SubjectOptions
-        purpose={category.id}
-        products={category.products}
-        viewFor={(product) => product.view}
-        verdict={(product, variation) => productVerdict(tier, product, variation)}
-        addedIds={added.map((line) => line.id)}
-        action="Add to plan"
-        onPick={onAdd}
+      {slot ? (
+        <IncludedProduct tier={tier} levelName={levelName} slot={slot} catalogue={catalogue} subject={subject} quote={quote} flag={flag} onInclude={onInclude} />
+      ) : null}
+      <fieldset className="pcfg__set">
+        <legend className="pcfg__legend">{slot ? "Add more · optional" : `${category.title} · optional`}</legend>
+        <SubjectOptions
+          purpose={category.id}
+          products={category.products}
+          viewFor={(product) => product.view}
+          verdict={(product, variation) => productVerdict(tier, setup, product, variation, held)}
+          addedIds={added.map((line) => line.id)}
+          action="Add to plan"
+          onPick={onAdd}
+        />
+      </fieldset>
+    </div>
+  );
+}
+
+/** One product the plan includes for its subject: its options, saved as soon as every one is chosen. */
+function IncludedProduct({
+  tier,
+  levelName,
+  slot,
+  catalogue,
+  subject,
+  quote,
+  flag,
+  onInclude,
+}: {
+  tier: StudentPlanTier;
+  levelName: string;
+  slot: PlanSlot;
+  catalogue: readonly PlanAddonCategory[];
+  subject: PlanSubject | null;
+  quote: PlanQuote;
+  flag: boolean;
+  onInclude: (slotId: string, id: string | null) => void;
+}) {
+  const product = slotProduct(catalogue, slot.id, subject?.id ?? null);
+  const view = product && slot.rule ? includedView(product, slot.rule) : null;
+  const saved = quote.slots.find((entry) => entry.id === slot.id)?.lineId?.replace(/^includes-/, "") ?? null;
+  const note = slot.rule?.summary
+    ? `${tier.name} includes ${slot.rule.summary}, at no extra charge.`
+    : `${tier.name} includes one ${slot.title} set-up for your subject, at no extra charge.`;
+  return (
+    <fieldset className="pcfg__set spcw-incl" id={slotFieldId(slot.id)} tabIndex={-1}>
+      <legend className="pcfg__legend">
+        Included with {tier.name}
+        {subject ? ` · ${subject.label}` : ""}
+      </legend>
+      <p className="spcw-prod__note">{note}</p>
+      {!subject ? (
+        <p className="spcw-prod__note">Choose your subject above to set this up.</p>
+      ) : !product ? (
+        <p className="spcw-prod__note">
+          No {slot.title} is sold for {subject.label} at {levelName} yet, so there is nothing to set up.
+        </p>
+      ) : !view || !product.config ? (
+        <p className="spcw-prod__note">This product&rsquo;s options and price aren&rsquo;t confirmed yet, so it can&rsquo;t be set up.</p>
+      ) : (
+        <IncludedOptions
+          key={product.slug}
+          id={`plan-incl-${slot.id}`}
+          product={product}
+          config={product.config}
+          view={view}
+          saved={saved}
+          flag={flag}
+          planName={tier.name}
+          onSave={(id) => onInclude(slot.id, id)}
+        />
+      )}
+    </fieldset>
+  );
+}
+
+/**
+ * The shop's options control for an included product or variant, with no option pre-chosen. Once every
+ * option is chosen it is saved (`onSave` with its line id); a change that leaves one open clears it.
+ */
+function IncludedOptions({
+  id,
+  product,
+  config,
+  view,
+  saved,
+  flag,
+  planName,
+  onSave,
+}: {
+  id: string;
+  product: PlanAddonProduct;
+  /** The shop's own product: its line ids come from it. */
+  config: ProductConfiguration;
+  /** Its options as the plan allows them. */
+  view: ProductConfiguration;
+  /** The saved line id, or null. */
+  saved: string | null;
+  flag: boolean;
+  planName: string;
+  onSave: (id: string | null) => void;
+}) {
+  const simple = isSimpleConfiguration(config);
+  const savedVariation = saved ? (variationById(view, saved.split("~")[1] ?? "") ?? (simple ? view.variations[0] : undefined)) : undefined;
+  const [selection, setSelection] = useState<Selection>(() => (savedVariation ? selectionOf(view, savedVariation) : EMPTY_SELECTION));
+  const resolution = resolveSelection(view, selection);
+  const lineFor = (next: Selection) => {
+    const result = resolveSelection(view, next);
+    return result.status === "resolved" && result.purchasable ? lineIdFor(product.slug, result.variation.id, simple) : null;
+  };
+  const choose = (groupId: string, values: readonly string[]) => {
+    const next = applyChoice(view, selection, groupId, values).selection;
+    setSelection(next);
+    const line = lineFor(next);
+    if (line !== saved) onSave(line);
+  };
+  const missing = missingGroups(view, selection);
+  const done = saved !== null && lineFor(selection) === saved;
+  const nothingToChoose = isSimpleConfiguration(view);
+  return (
+    <div className="spcw-prod__opts">
+      <Configurator
+        compact
+        id={id}
+        labelPrefix={product.label}
+        config={view}
+        selection={selection}
+        onChoose={(group, values) => choose(group.id, values)}
+        missing={flag ? missing.map((group) => group.id) : []}
       />
+      {resolution.status === "no-match" ? <p className="cfg__err">This combination isn&rsquo;t offered. Change one of the choices.</p> : null}
+      <p className="spcw-incl__state" data-state={done ? "done" : "todo"} aria-live="polite">
+        {done ? (
+          <>
+            <Check width={16} height={16} strokeWidth={2.6} aria-hidden="true" />
+            {nothingToChoose ? `Included with ${planName}: nothing to choose` : `Included with ${planName}`}
+          </>
+        ) : missing.length ? (
+          `Choose ${missing.map((group) => group.label.toLowerCase()).join(", ")} to include it.`
+        ) : (
+          "Choose every option to include it."
+        )}
+      </p>
     </div>
   );
 }
@@ -189,17 +508,19 @@ function CategoryPicker({
 /* ---------- Predicted Papers ---------- */
 
 /**
- * Predicted Papers in step 2 (owner brief, 16 Dec 2026): the shop's own Predicted Papers by subject.
- * First the one variant the plan includes, chosen at the plan's level (its package is fixed, one
- * variant only, no bundle), at no extra charge; then any more, at their full prices, never the included
- * one again. No add-on discount reaches them (`NO_DISCOUNT_CATEGORIES`).
+ * Predicted Papers in step 2 (owner briefs, 16 Dec 2026): the one variant the plan includes, for the
+ * plan's subject and at the plan's level (its package is fixed, one variant only, no bundle), saved as
+ * soon as its options are chosen, at no extra charge; then any more, for any subject, at their full
+ * prices, never the included one again. No add-on discount reaches them (`NO_DISCOUNT_CATEGORIES`).
  */
 export function PredictedPicker({
   tier,
   levelName,
   products,
+  subject,
   included,
   added,
+  flag,
   onInclude,
   onAdd,
   onRemove,
@@ -208,8 +529,10 @@ export function PredictedPicker({
   levelName: string;
   /** Null while they load. */
   products: readonly PlanAddonProduct[] | null;
+  subject: PlanSubject | null;
   included: PlanProductAddon | null;
   added: readonly PlanProductAddon[];
+  flag: boolean;
   onInclude: (id: string | null) => void;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
@@ -219,13 +542,9 @@ export function PredictedPicker({
   if (!priced.length) {
     return <p className="pcfg__note">The Predicted Papers variants and their add-on prices are not confirmed yet, so none can be chosen here.</p>;
   }
-  const pkg = includedPackage(tier);
   const depth = tier.predictedDepth ? PREDICTED_DEPTH[tier.predictedDepth] : null;
-  const includeView = (product: PlanAddonProduct) =>
-    product.view && pkg
-      ? viewConfig(product.view, (variation) => !isBundleVariation(product.view!, variation) && variationFacts(product.slug, product.category, product.view!, variation).values.package?.join() === pkg)
-      : null;
-  const includable = priced.filter((product) => includeView(product));
+  const own = subject ? (priced.find((product) => product.subjectId === subject.id) ?? null) : null;
+  const ownView = own ? includedPredictedView(own, tier) : null;
   const includedVariation = (product: PlanAddonProduct) =>
     included && product.slug === included.product && product.config ? (variationById(product.config, included.id.split("~")[1] ?? "") ?? null) : null;
 
@@ -234,6 +553,9 @@ export function PredictedPicker({
     const facts = variationFacts(product.slug, product.category, product.config, variation);
     if (included && included.product === product.slug && included.id.endsWith(`~${variation.id}`)) return { kind: "blocked", text: "Your included variant" };
     if (included && coveredByIncluded(included.facts, facts)) return { kind: "blocked", text: `Included with ${tier.name}` };
+    if (!included && own?.slug === product.slug && ownView?.variations.some((entry) => entry.id === variation.id)) {
+      return { kind: "blocked", text: `Included with ${tier.name}: choose it under Your included variant` };
+    }
     const held = includedVariation(product);
     if (held && holdsVariation(product.config, held, variation)) {
       return { kind: "addable", tag: "Upgrade", note: "This holds your included variant too. It is charged at its full price, as no upgrade price is set." };
@@ -244,43 +566,37 @@ export function PredictedPicker({
 
   return (
     <div className="pcfg__addons spcw-pred">
-      {pkg && depth ? (
-        <fieldset className="pcfg__set">
-          <legend className="pcfg__legend">Your included variant · choose one</legend>
-          {included ? (
-            <div className="spcw-pred__chosen">
-              <span className="spcw-line">
-                <span>
-                  {included.subject}
-                  {included.sample ? <span className="tag tag--amber">Sample</span> : null}
-                </span>
-                <span className="spcw-line__sub">{includedVariantDetail(tier, included)}</span>
-              </span>
-              <span className="pc-tabular">Included</span>
-              <button type="button" className="spcw-link" onClick={() => onInclude(null)}>
-                Change
-              </button>
-            </div>
-          ) : includable.length ? (
-            <SubjectOptions
-              purpose="pred-included"
-              products={includable}
-              viewFor={includeView}
-              verdict={() => ({ kind: "addable" })}
-              addedIds={[]}
-              action="Choose as included"
-              priceText={`Included with ${tier.name}`}
-              onPick={(id) => onInclude(id)}
-            />
-          ) : (
+      {tier.predicted === "includes-one" && depth ? (
+        <fieldset className="pcfg__set spcw-incl" id={slotFieldId(PREDICTED_SLOT)} tabIndex={-1}>
+          <legend className="pcfg__legend">
+            Your included variant{subject ? ` · ${subject.label}` : ""}
+          </legend>
+          {!subject ? (
+            <p className="spcw-prod__note">Choose your subject above to choose the variant {tier.name} includes.</p>
+          ) : !own || !ownView || !own.config ? (
             <p className="pcfg__note">
-              No {depth.name} variant is on sale for {levelName} yet, so none can be chosen here.
+              No {depth.name} variant is on sale for {subject.label} at {levelName} yet, so none can be chosen here.
             </p>
+          ) : (
+            <>
+              {included ? <p className="spcw-prod__note">{includedVariantDetail(tier, included)}</p> : null}
+              <IncludedOptions
+                key={own.slug}
+                id={`plan-incl-${PREDICTED_SLOT}`}
+                product={own}
+                config={own.config}
+                view={ownView}
+                saved={included?.id ?? null}
+                flag={flag}
+                planName={tier.name}
+                onSave={onInclude}
+              />
+            </>
           )}
         </fieldset>
       ) : null}
       <fieldset className="pcfg__set">
-        <legend className="pcfg__legend">{pkg ? "More variants · optional" : "Add Predicted Papers · optional"}</legend>
+        <legend className="pcfg__legend">{tier.predicted === "includes-one" ? "More variants · optional" : "Add Predicted Papers · optional"}</legend>
         <p className="spcw-prod__note">Each is charged at its full individual price. No add-on discount applies to Predicted Papers.</p>
         <SubjectOptions
           purpose="pred-more"
@@ -311,7 +627,6 @@ function SubjectOptions({
   verdict,
   addedIds,
   action,
-  priceText,
   onPick,
 }: {
   purpose: string;
@@ -320,8 +635,6 @@ function SubjectOptions({
   verdict: (product: PlanAddonProduct, variation: Variation) => Verdict;
   addedIds: readonly string[];
   action: string;
-  /** In place of the price ("Included with Pro"). */
-  priceText?: string;
   onPick: (id: string) => void;
 }) {
   const selectId = useId();
@@ -353,7 +666,6 @@ function SubjectOptions({
             verdict={(variation) => verdict(product, variation)}
             addedIds={addedIds}
             action={action}
-            priceText={priceText}
             onPick={onPick}
           />
         ) : (
@@ -373,7 +685,6 @@ function ProductOptions({
   verdict,
   addedIds,
   action,
-  priceText,
   onPick,
 }: {
   id: string;
@@ -385,7 +696,6 @@ function ProductOptions({
   verdict: (variation: Variation) => Verdict;
   addedIds: readonly string[];
   action: string;
-  priceText?: string;
   onPick: (id: string) => void;
 }) {
   const [selection, setSelection] = useState<Selection>(() => initialSelection(view));
@@ -403,8 +713,8 @@ function ProductOptions({
   };
   let price: ReactNode;
   if (blocked) price = blocked;
-  else if (resolved?.variation.price) price = priceText ?? <MoneyText money={resolved.variation.price} />;
-  else price = priceText ?? <PriceSummaryText price={priceSummary(view)} />;
+  else if (resolved?.variation.price) price = <MoneyText money={resolved.variation.price} />;
+  else price = <PriceSummaryText price={priceSummary(view)} />;
   return (
     <div className="spcw-prod__opts">
       <Configurator
@@ -441,7 +751,7 @@ function ProductOptions({
 }
 
 function AddedList({ label, lines, onRemove }: { label: string; lines: readonly PlanProductAddon[]; onRemove: (id: string) => void }) {
-  // After Remove, focus stays in place: the next line's Remove, else the one before, else the card's heading.
+  // After Remove, focus stays in place: the next line's Remove, else the one before, else the card's own toggle.
   const listRef = useRef<HTMLUListElement>(null);
   const pending = useRef<{ index: number; card: HTMLElement | null } | null>(null);
   useEffect(() => {
@@ -450,7 +760,7 @@ function AddedList({ label, lines, onRemove }: { label: string; lines: readonly 
     pending.current = null;
     const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>(".spcw-prod__remove");
     const next = buttons?.[Math.min(target.index, buttons.length - 1)];
-    (next ?? target.card?.querySelector<HTMLElement>(".spcw-addon__name"))?.focus();
+    (next ?? target.card?.querySelector<HTMLElement>(".spcw-addon__toggle"))?.focus();
   }, [lines]);
   if (!lines.length) return null;
   return (

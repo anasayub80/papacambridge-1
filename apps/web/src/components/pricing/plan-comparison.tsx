@@ -159,8 +159,6 @@ function Cell({ cell }: { cell: ComparisonCell }) {
           Buy individually
         </Link>
       );
-    case "free":
-      return <span className="spc-cmp__muted">Limited free</span>;
     case "none":
       return (
         <span className="spc-cmp__none">

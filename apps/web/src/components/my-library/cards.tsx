@@ -76,10 +76,12 @@ export function ProductCard({ view, downloadNoteId = "", compact = false }: { vi
                 <dd>{product.variations.join(", ")}</dd>
               </div>
             ) : null}
-            <div>
-              <dt>Covers</dt>
-              <dd>{product.session}</dd>
-            </div>
+            {product.session ? (
+              <div>
+                <dt>Covers</dt>
+                <dd>{product.session}</dd>
+              </div>
+            ) : null}
             <div>
               <dt>Bought</dt>
               <dd>{formatDay(product.purchasedOn)} (sample)</dd>

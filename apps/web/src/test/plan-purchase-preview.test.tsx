@@ -27,13 +27,23 @@ vi.mock("next/navigation", () => ({
 const SRC = resolve(__dirname, "..");
 const PRED = "caie-igcse-mathematics-0580-predicted-papers";
 const SOLVED = "caie-igcse-mathematics-0580-solved-papers";
+/** What Ultra includes for Mathematics 0580, set up (Practice & Mock Papers and Premium Notes & Books have one option each). */
+const ULTRA_SETUPS = [
+  "caie-igcse-mathematics-0580-compiled-past-papers~0580-yr-y5-p1-v1",
+  "caie-igcse-mathematics-0580-topical-papers~0580-top-y3-p1-v1",
+  `${SOLVED}~0580-sol-topical-y3-p1-v1-pkg-basic`,
+  `${SOLVED}~0580-sol-yearly-y3-p1-v1-pkg-basic`,
+];
 
 function ultraOrder(): DemoPlanSnapshot {
   const params = new URLSearchParams({
     board: "caie",
     level: "igcse",
     plan: "ultra",
+    // A plan covers one subject, with every product it includes set up for it (owner brief, 16 Dec 2026).
+    subject: "mathematics-0580",
     variants: `+${PRED}~0580-pred-2027-may-jun-v1-pkg-premium,${PRED}~0580-pred-2027-may-jun-v2-pkg-basic`,
+    includes: ULTRA_SETUPS.join(","),
     // Five years of yearly solved Paper 4, Variant 2: more than the 3 Ultra includes, and it covers the
     // Answer Online paper (May/June 2025 · Paper 4 · Variant 2).
     // And five years of topical solved Paper 2, which Ultra doesn't include either (it has 3).
@@ -60,14 +70,21 @@ afterEach(() => {
 describe("plan purchase access preview", () => {
   it("turns each product line of the order into a library card, never the plan line itself", () => {
     const items = previewProducts(ultraOrder());
+    const included = "Included with your plan";
     expect(items.map((item) => [item.title, item.category, item.terms])).toEqual([
-      ["Premium Predicted Papers: Mathematics 0580", "Predicted Papers", "Included with your plan"],
+      ["Premium Predicted Papers: Mathematics 0580", "Predicted Papers", included],
+      ["Mathematics 0580 Compiled Past Papers", "Compiled Past Papers", included],
+      ["Mathematics 0580 Topical Past Papers", "Topical Past Papers", included],
+      ["Mathematics 0580 Topical Solved Past Papers", "Topical Solved Past Papers", included],
+      ["Mathematics 0580 Yearly Solved Past Papers", "Yearly Solved Past Papers", included],
+      ["Mathematics 0580 Practice & Mock Papers", "Practice & Mock Papers", included],
+      ["Mathematics 0580 Premium Notes & Books", "Premium Notes & Books", included],
       ["Predicted Papers: Mathematics 0580", "Predicted Papers", "Sample terms"],
       ["Mathematics 0580 Yearly Solved Past Papers", "Yearly Solved Past Papers", "Sample terms"],
       ["Mathematics 0580 Topical Solved Past Papers", "Topical Solved Past Papers", "Sample terms"],
     ]);
     // The solved pack holds whole papers: five years back from the latest series, Paper 4, Variant 2.
-    expect(items[2]!.paperCoverage).toEqual({ papers: [4], variants: [2], years: { from: 2022, to: 2026 } });
+    expect(items[8]!.paperCoverage).toEqual({ papers: [4], variants: [2], years: { from: 2022, to: 2026 } });
     expect(items.every((item) => item.status === "available" && item.open?.href === `/products/${item.productSlug}`)).toBe(true);
   });
 
@@ -75,16 +92,16 @@ describe("plan purchase access preview", () => {
     render(<PlanAccessPreview plan={ultraOrder()} />);
     const region = screen.getByRole("region", { name: "How your purchase would appear" });
     expect(region).toHaveTextContent("Preview · nothing is owned");
-    expect(region).toHaveTextContent("Ultra · CAIE IGCSE");
-    expect(region).toHaveTextContent("One-time payment, access until 30 June 2027, no automatic renewal");
+    expect(region).toHaveTextContent("Ultra · CAIE IGCSE · Mathematics 0580");
+    expect(region).toHaveTextContent("Paid per session, access until 30 June 2027, no automatic renewal");
     // The next steps.
     expect(within(region).getByRole("link", { name: "Continue to learning" })).toHaveAttribute("href", "/learn");
     expect(within(region).getByRole("link", { name: "View order" })).toHaveAttribute("href", "/learn/settings/orders#ord-demo");
     expect(within(region).getByRole("link", { name: "My Library" })).toHaveAttribute("href", "/learn/library");
     // My Library's own cards, each tagged as a preview.
     const cards = within(region).getByRole("list", { name: "Products in this order (preview)" });
-    expect(within(cards).getAllByRole("listitem")).toHaveLength(4);
-    expect(within(cards).getAllByText("Preview · not owned")).toHaveLength(4);
+    expect(within(cards).getAllByRole("listitem")).toHaveLength(10);
+    expect(within(cards).getAllByText("Preview · not owned")).toHaveLength(10);
     // Neutral, never the green of a purchase.
     for (const tag of within(cards).getAllByText("Preview · not owned")) expect(tag).not.toHaveClass("tag--green");
     // The plan's benefits.
@@ -106,7 +123,8 @@ describe("plan purchase access preview", () => {
 
   it("says when no product in the order covers an Answer Online paper", () => {
     const order = ultraOrder();
-    render(<PlanAccessPreview plan={{ ...order, lines: order.lines.filter((line) => !line.id.includes(SOLVED)) }} />);
+    // Predicted Papers only: no paper they cover is on Answer Online.
+    render(<PlanAccessPreview plan={{ ...order, lines: order.lines.filter((line) => line.kind === "plan" || line.id.includes(PRED)) }} />);
     expect(screen.getByRole("region", { name: "How your purchase would appear" })).toHaveTextContent(
       "No product in this order covers an Answer Online paper, so it would add no AI marking there.",
     );
@@ -158,7 +176,7 @@ describe("plan demo checkout: cancelled payment, then the confirmation with its 
     expect(await screen.findByRole("heading", { level: 1, name: "Demo order complete" })).toBeInTheDocument();
     expect(screen.getByText(planDemoReference(snapshot))).toBeInTheDocument();
     const region = screen.getByRole("region", { name: "How your purchase would appear" });
-    expect(within(region).getAllByText("Preview · not owned")).toHaveLength(4);
+    expect(within(region).getAllByText("Preview · not owned")).toHaveLength(10);
     // Still nothing owned.
     expect(window.sessionStorage.getItem(DEMO_OWNED_KEY)).toBeNull();
   });
@@ -173,6 +191,8 @@ describe("plan demo checkout: cancelled payment, then the confirmation with its 
 describe("plan demo checkout: Back to plans", () => {
   it("keeps the whole choice, variants included, when going back from the checkout to the review step", () => {
     const selection = {
+      subject: "mathematics-0580",
+      includes: ULTRA_SETUPS,
       included: `${PRED}~0580-pred-2027-may-jun-v1-pkg-premium`,
       added: [`${PRED}~0580-pred-2027-may-jun-v2-pkg-basic`, `${PRED}~0580-pred-2027-may-jun-v3-pkg-premium`],
       products: [`${SOLVED}~0580-sol-yearly-y10-p4-v2-pkg-basic`],
@@ -181,7 +201,9 @@ describe("plan demo checkout: Back to plans", () => {
     const back = new URL(planReviewFromSearch(checkout.searchParams), "http://x");
     expect(back.pathname).toBe("/pricing");
     expect(back.searchParams.get("step")).toBe("review");
-    for (const key of ["board", "level", "plan", "variants", "products"]) expect(back.searchParams.get(key), key).toBe(checkout.searchParams.get(key));
+    for (const key of ["board", "level", "plan", "subject", "variants", "includes", "products"]) expect(back.searchParams.get(key), key).toBe(checkout.searchParams.get(key));
+    expect(back.searchParams.get("subject")).toBe("mathematics-0580");
+    expect(back.searchParams.get("includes")).toBe(ULTRA_SETUPS.join(","));
     expect(back.searchParams.get("variants")).toBe(`+${selection.included},${selection.added.join(",")}`);
   });
 });

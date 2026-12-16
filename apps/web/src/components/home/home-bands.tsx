@@ -77,10 +77,10 @@ export function ProBand() {
         <div className="split">
           <div className="split__copy reveal">
             <p className="eyebrow">{STUDENT_PLANS}</p>
-            <h2 id="pro-heading">One payment. No automatic renewal.</h2>
+            <h2 id="pro-heading">Paid per session. No automatic renewal.</h2>
             <p>
-              Four {STUDENT_PLANS} for your exam board and level: Go, Plus, Pro and Ultra. Plus, Pro and Ultra are
-              one-time payments, not subscriptions. Choose your level first, then the plan:
+              Four {STUDENT_PLANS}, each for one subject at your exam board and level: Go, Plus, Pro and Ultra. Each is paid
+              per session, not a subscription. Choose your level first, then the plan:
             </p>
             <ul className="checks">
               {STUDENT_PLAN_TIERS.map((tier) => (

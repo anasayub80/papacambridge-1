@@ -1,6 +1,5 @@
 import { routes } from "@/lib/routes";
 import type { ProductType } from "./products";
-import type { CategoryId } from "./resource-catalog";
 import { addonsFor, aiAddon, BULK_DOWNLOAD_BENEFIT, PREDICTED_DEPTH, STUDENT_PLAN_TIERS, type BenefitIconId, type PlanFeature, type PlanIcon, type StudentPlanId, type StudentPlanTier } from "./student-plans";
 import { priceLabel } from "./pricing";
 
@@ -16,10 +15,9 @@ import { priceLabel } from "./pricing";
  * AI answer marking, payment and access rows are gone with the old matrix; payment shows in each
  * column's heading, and the access period in the notes.
  *
- * One input comes from the server, so the table never loads its module in the browser: which resource
- * categories have a free part students can use without a plan (the catalogue's free meters,
- * `lib/access/free-limits.ts`); a plan benefit in such a category shows "Limited free" for a plan that
- * doesn't include it, never a dash. No limit is approved yet.
+ * A plan without a benefit shows a dash, even where part of that resource is free to everyone (owner,
+ * 16 Dec 2026: Go's Topical Past Papers is "not in Go", replacing the 15 Dec "Limited free" cell): the
+ * table compares what each plan includes, not the free access anyone has.
  *
  * Display only: it sells, grants and checks nothing.
  */
@@ -36,8 +34,6 @@ export type ComparisonCell =
   | { readonly kind: "add-on"; readonly label?: string }
   /** Not in the plan, but sold on its own as products. */
   | { readonly kind: "buy"; readonly href: string }
-  /** Not in the plan, but part of it is free to use with or without one, within limits. */
-  | { readonly kind: "free" }
   | { readonly kind: "none" };
 
 export interface ComparisonRow {
@@ -68,11 +64,6 @@ export interface ComparisonPlan {
   readonly unit: string;
   readonly tag?: string;
   readonly tagIcon?: "crown";
-}
-
-export interface ComparisonInputs {
-  /** Resource categories with a free part (free meters that count something). */
-  readonly freeCategories: readonly CategoryId[];
 }
 
 export interface PlanComparison {
@@ -126,15 +117,6 @@ const SOLD_AS: Readonly<Record<string, ProductType>> = {
   [PREDICTED]: "predicted-papers",
 };
 
-/** Plan benefits that belong to a catalogue category with a free part. */
-const FREE_CATEGORY: Readonly<Record<string, CategoryId>> = {
-  // The compiled product's free part is the past papers anyone can read online (the "past-papers" meter).
-  [BULK_DOWNLOAD_BENEFIT]: "past-papers",
-  "Topical Past Papers": "topical-papers",
-  "Yearly Solved Past Papers": "solved-papers",
-  "Topical Solved Past Papers": "solved-papers",
-};
-
 /** The benefit names the comparison sorts: every plan benefit (the Predicted Papers row is worked out apart). */
 export const COMPARED_NAMES: readonly string[] = CATEGORIES.flatMap((category) => category.rows).filter((row) => row !== PREDICTED);
 
@@ -144,10 +126,9 @@ const cellsFor = (cell: (tier: StudentPlanTier) => ComparisonCell) =>
 const soldAs = (key: string) => (SOLD_AS[key] ? { type: SOLD_AS[key]!, href: routes.products({ type: SOLD_AS[key]! }) } : undefined);
 const offersAddon = (tier: StudentPlanTier, id: Parameters<typeof aiAddon>[0]) => addonsFor(tier).some((addon) => addon.id === id);
 
-/** A plain benefit: in the plan (or a lower one), else free in part, else not. */
-function benefitRow(name: string, inputs: ComparisonInputs): ComparisonRow {
+/** A plain benefit: in the plan (or a lower one), else not. */
+function benefitRow(name: string): ComparisonRow {
   const feature = featureNamed(name);
-  const free = FREE_CATEGORY[name];
   return {
     id: name,
     name,
@@ -156,9 +137,7 @@ function benefitRow(name: string, inputs: ComparisonInputs): ComparisonRow {
     note: feature.note,
     soldAs: soldAs(name),
     cells: cellsFor((tier) => {
-      if (tier.includes.includes(name)) return { kind: "included" };
-      if (free && inputs.freeCategories.includes(free)) return { kind: "free" };
-      return { kind: "none" };
+      return tier.includes.includes(name) ? { kind: "included" } : { kind: "none" };
     }),
   };
 }
@@ -191,14 +170,14 @@ function predictedRow(): ComparisonRow {
   };
 }
 
-export function planComparison(inputs: ComparisonInputs): PlanComparison {
+export function planComparison(): PlanComparison {
   return {
     plans: STUDENT_PLAN_TIERS.map((tier) => ({ id: tier.id, name: tier.name, price: priceLabel(tier.price), unit: tier.priceUnit, tag: tier.tag, tagIcon: tier.tagIcon })),
     categories: CATEGORIES.map((category) => ({
       id: category.id,
       title: category.title,
       icon: category.icon,
-      rows: category.rows.map((row) => (row === PREDICTED ? predictedRow() : benefitRow(row, inputs))),
+      rows: category.rows.map((row) => (row === PREDICTED ? predictedRow() : benefitRow(row))),
     })),
   };
 }

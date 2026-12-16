@@ -42,9 +42,9 @@ export function previewProducts(plan: DemoPlanSnapshot): OwnedProduct[] {
 }
 
 function previewProduct(line: DemoPlanLine): OwnedProduct | null {
-  if (line.kind !== "product" && line.kind !== "variant" && line.kind !== "included-variant") return null;
+  if (line.kind !== "product" && line.kind !== "variant" && line.kind !== "included-variant" && line.kind !== "included-product") return null;
   // A quote line's id is its kind's prefix and the shop line id ("product-{slug}~{variation}").
-  const [slug = "", variationId] = line.id.replace(/^(included|added|product)-/, "").split("~");
+  const [slug = "", variationId] = line.id.replace(/^(included|includes|added|product)-/, "").split("~");
   const product = getProduct(slug);
   if (!product) return null;
   const config = productConfiguration(slug);
@@ -118,6 +118,7 @@ export function PlanAccessPreview({ plan }: { plan: DemoPlanSnapshot }) {
             <dt>Plan</dt>
             <dd>
               {plan.planName} · {plan.boardCode} {plan.levelName}
+              {plan.subjectName ? ` · ${plan.subjectName}` : null}
             </dd>
           </div>
           <div>

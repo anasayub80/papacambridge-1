@@ -149,7 +149,7 @@ describe("help centre", () => {
     expect(question).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(question);
     expect(question).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText(/Plus, Pro and Ultra are one-time payments for one exam board and one level, with access until 30 June 2027/)).toBeVisible();
+    expect(screen.getByText(/Student Plans are paid per session, for one subject at one exam board and level, with access until 30 June 2027/)).toBeVisible();
     // The retired Pro pass is not offered in help (D1).
     expect(screen.queryByRole("heading", { name: "PapaCambridge Pro" })).toBeNull();
     expect(document.querySelector('a[href="/pro"], a[href^="/pro?"], a[href^="/pro#"]')).toBeNull();

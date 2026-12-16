@@ -26,7 +26,7 @@ export const STUDENT_PLANS = "Student Plans";
 export const PRICING_CURRENCY = "USD";
 
 /** Every plan is a one-time pass with no automatic renewal (owner, 12 Dec 2026). */
-export const PRICING_PAYMENT = "One-time payment · no automatic renewal";
+export const PRICING_PAYMENT = "Paid per session · no automatic renewal";
 
 /**
  * Student-facing availability, said once under the plans (owner, 12 Dec 2026 brief: don't hide that

@@ -1,6 +1,7 @@
-import type { PlanLevel, VariationFacts } from "@/data/student-plans";
+import { includedPackage, ruleAllows, type PlanCoverageRule, type PlanLevel, type StudentPlanTier, type VariationFacts } from "@/data/student-plans";
 import type { ProductType } from "@/data/products";
-import { variationValues, type ProductConfiguration, type Variation } from "@/lib/commerce/configuration";
+import { isPurchasable, variationValues, type ProductConfiguration, type Variation } from "@/lib/commerce/configuration";
+import type { PlanAddonCategory, PlanAddonProduct } from "@/lib/plan-addons";
 
 /*
  * How a Student Plan reads a shop product's options (owner brief, 16 Dec 2026). Small and free of the
@@ -63,4 +64,35 @@ export function holdsVariation(config: ProductConfiguration, held: Variation, ca
     const expanded = new Set(have.flatMap((id) => [id, ...(group.values.find((value) => value.id === id)?.covers ?? [])]));
     return want.every((id) => expanded.has(id));
   });
+}
+
+/* ---------- Included products (owner brief "Subject-Based Student Plans", 16 Dec 2026) ---------- */
+
+/**
+ * The options a plan lets the student choose for one included product: the product's own options for
+ * the level, narrowed to what the plan's rule allows (`ruleAllows`), each with a price. An option the
+ * plan decides (its years, type or package) is left with one value, so the shop's options control shows
+ * it as a fact, not a choice. Null: nothing left.
+ */
+export function includedView(product: PlanAddonProduct, rule: PlanCoverageRule): ProductConfiguration | null {
+  const view = product.view;
+  if (!view || !product.config) return null;
+  return viewConfig(view, (variation) => isPurchasable(variation) && ruleAllows(rule, variationFacts(product.slug, product.category, view, variation)));
+}
+
+/** The Predicted Papers options a plan can include: one variant (no bundle) at the plan's package, with a price. */
+export function includedPredictedView(product: PlanAddonProduct, tier: StudentPlanTier): ProductConfiguration | null {
+  const view = product.view;
+  const pkg = includedPackage(tier);
+  if (!view || !product.config || !pkg) return null;
+  return viewConfig(
+    view,
+    (variation) => isPurchasable(variation) && !isBundleVariation(view, variation) && variationFacts(product.slug, product.category, view, variation).values.package?.join() === pkg,
+  );
+}
+
+/** The plan subject's own product for one included product (its step 2 category), or null when the subject has none. */
+export function slotProduct(catalogue: readonly PlanAddonCategory[], slotId: string, subject: string | null): PlanAddonProduct | null {
+  if (!subject) return null;
+  return catalogue.find((category) => category.id === slotId)?.products.find((product) => product.subjectId === subject) ?? null;
 }

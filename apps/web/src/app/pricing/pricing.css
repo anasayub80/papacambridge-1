@@ -367,6 +367,44 @@
   .spcw-prod__price { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .spcw-prod__verdict { font-weight: 500; }
   .spcw-prod__cat:focus-visible, .spcw-prod__select:focus-visible, .spcw-prod__add:focus-visible, .spcw-prod__remove:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* Subject-based plans (owner brief "Subject-Based Student Plans", 16 Dec 2026): the cards fold away with
+     their choices kept (`inert` while folded), a summary line says what is chosen, and progress names each
+     included product, set up or not. */
+  .spcw-addon__name:has(.spcw-addon__toggle) { flex: 1 1 auto; min-width: 0; }
+  .spcw-addon__toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: -8px 0; padding: 0; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+  .spcw-addon__toggle:focus-visible, .spcw-chip:focus-visible, .spcw-incl:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+  .spcw-addon__chev { flex: none; color: var(--muted); transition: transform .2s var(--ease); }
+  .spcw-addon[data-open] .spcw-addon__chev { transform: rotate(180deg); }
+  .spcw-addon__sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--text-2); font-size: 14px; line-height: 20px; }
+  .spcw-addon__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .24s var(--ease); }
+  .spcw-addon[data-open] .spcw-addon__body { grid-template-rows: 1fr; }
+  /* Folded, the empty body still sits one row gap below the summary: the card's bottom padding gives it back. */
+  .spcw-addon:has(> .spcw-addon__body):not([data-open]) { padding-bottom: 12px; }
+  .spcw-addon__inner { display: grid; gap: 12px; min-height: 0; min-width: 0; overflow: hidden; visibility: hidden; transition: visibility 0s linear .24s; }
+  .spcw-addon[data-open] .spcw-addon__inner { overflow: visible; visibility: visible; transition: none; }
+  .spcw-state { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 10px; border-radius: 999px; background: var(--amber-tint); color: var(--amber); font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; }
+  .spcw-state[data-state="done"] { background: var(--green-tint); color: var(--green); }
+  .spcw-subject { gap: 8px; }
+  .spcw-subject .spcw-addon__name { margin-bottom: 4px; }
+  .spcw-prod__select[aria-invalid="true"] { border-color: var(--danger); }
+  .spcw-progress { display: grid; gap: 10px; margin-top: 16px; }
+  .spcw-progress > p { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; }
+  .spcw-progress[data-done] > p { color: var(--green); }
+  .spcw-progress__list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .spcw-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px dashed var(--amber); border-radius: 999px; background: var(--amber-tint); color: var(--text); font-size: 13px; line-height: 18px; font-weight: 500; cursor: pointer; }
+  .spcw-chip[data-done] { border: 1px solid var(--green-line); background: var(--green-tint); }
+  .spcw-chip[data-done] svg { color: var(--green); }
+  .spcw-incl { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--raised); }
+  .spcw-incl > .pcfg__legend { float: left; width: 100%; margin-bottom: 4px; }
+  .spcw-incl__state { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--amber); font-size: 14px; line-height: 20px; font-weight: 600; }
+  .spcw-incl__state[data-state="done"] { color: var(--green); }
+  .spcw-prod__cat[data-tag] .spcw-prod__cat-tag { display: inline-flex; align-items: center; gap: 4px; }
+  .spcw-prod__cat[data-tag="todo"] .spcw-prod__cat-tag { color: var(--amber); }
+  .spcw-prod__cat[data-tag="done"] .spcw-prod__cat-tag { color: var(--green); }
+  .spcw-sum__subject { color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; }
+  .spcw-sum__subject[data-missing] { color: var(--amber); }
+  .spcw-setups li[data-state="todo"] .spcw-line__sub { color: var(--amber); font-weight: 600; }
+  .spcw-setups__go { align-self: start; white-space: nowrap; }
   .spcw-prod__pick { display: grid; gap: 8px; min-width: 0; }
   .spcw-prod__field { margin-top: 4px; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
   .spcw-prod__select { width: 100%; max-width: 420px; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font: inherit; font-size: 15px; }
@@ -457,6 +495,7 @@
     .spcw-steps li:not([data-state="current"]) .spcw-steps__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .spcw-h { font-size: 24px; line-height: 32px; }
     .spcw-addon, .spcw-sum, .spcw-block { padding: 20px 16px; }
+    .spcw-addon:has(> .spcw-addon__body):not([data-open]) { padding-bottom: 8px; }
     .spc-btn.spcw-next { width: 100%; }
     .spcw-bar { position: sticky; bottom: 12px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 18px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow-2); }
     .spcw-bar .spc-btn { width: auto; min-height: 44px; padding: 0 20px; font-size: 15px; }
@@ -617,7 +656,6 @@
   .spc-cmp__addon { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
   .spc-cmp__badge { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-2); font-size: 12px; line-height: 18px; font-weight: 600; }
   .spc-cmp__buy { color: var(--accent-text); font-size: 13px; line-height: 19px; font-weight: 600; text-decoration: none; }
-  .spc-cmp__muted { color: var(--text-2); font-size: 13px; line-height: 19px; font-weight: 500; }
   .spc-cmp__none { color: var(--muted); font-size: 18px; line-height: 20px; }
   @media (max-width: 1060px) {
     .spc-cmp__table th:not(.spc-cmp__cat th), .spc-cmp__table td { padding-inline: 10px; }
@@ -672,7 +710,7 @@
     .spc-btn { font-size: calc(16px * var(--plan-type-k)); line-height: 24px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .spc-btn, .spc-card__more svg, .spcw-addon, .spcw-prod__cat, .spcw-prod__add { transition: none; }
+    .spc-btn, .spc-card__more svg, .spcw-addon, .spcw-prod__cat, .spcw-prod__add, .spcw-addon__body, .spcw-addon__inner, .spcw-addon__chev { transition: none; }
     .spcw-panel { animation: none; }
     .spc-card[data-plan="ultra"]::before { animation: none; }
   }

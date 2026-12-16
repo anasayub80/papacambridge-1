@@ -1,7 +1,7 @@
 import { getBoardBySlug, isBoardSlug, type BoardSlug } from "@/data/boards";
 import {
   isPaidPlan,
-  PLAN_ACCESS_UNTIL,
+  PLAN_PAYMENT_TERMS,
   planLevel,
   planQuote,
   productsFromParam,
@@ -11,6 +11,7 @@ import {
   selectionFromParam,
   selectionToParam,
   STUDENT_PLAN_TIERS,
+  subjectFromParam,
   type AddonSelection,
   type PlanLevel,
   type PlanAddonOffer,
@@ -32,7 +33,7 @@ import { demoReference } from "./demo-reference";
 
 export interface DemoPlanLine {
   readonly id: string;
-  readonly kind: "plan" | "included-variant" | "variant" | "product" | "discount";
+  readonly kind: "plan" | "included-variant" | "included-product" | "variant" | "product" | "discount";
   readonly label: string;
   /** A product's chosen options, or the included variant's level. */
   readonly detail?: string;
@@ -50,8 +51,10 @@ export interface DemoPlanSnapshot {
   readonly boardCode: string;
   readonly level: string;
   readonly levelName: string;
-  /** "one-time" for Plus, Pro and Ultra; null for Go, whose payment terms are not set. */
-  readonly billing: "one-time" | null;
+  /** The subject the plan covers ("Mathematics (Syllabus D) 4024"): plans are sold one subject at a time. */
+  readonly subjectName?: string;
+  /** "per-session" for every plan (owner, 16 Dec 2026). */
+  readonly billing: StudentPlanTier["billing"];
   readonly lines: readonly DemoPlanLine[];
   /** US cents. */
   readonly total: number;
@@ -76,33 +79,39 @@ export const PLAN_CHECKOUT_PATH = "/checkout/plan";
  */
 export function planReviewFromSearch(search: Params): string {
   const params = new URLSearchParams();
-  for (const key of ["board", "level", "plan", "variants", "products"]) {
+  for (const key of ["board", "level", "plan", "subject", "variants", "includes", "products"]) {
     const value = search.get(key);
-    // Variants and products are lists of shop line ids (up to 20 and 30 of them, each up to 281
-    // characters); the rest are short keys.
-    if (value && value.length <= (key === "products" || key === "variants" ? 9000 : 40)) params.set(key, value);
+    // Variants, included and added products are lists of shop line ids (up to 20 or 30 of them, each up
+    // to 281 characters); the subject is a curriculum slug; the rest are short keys.
+    const max = key === "products" || key === "variants" || key === "includes" ? 9000 : key === "subject" ? 80 : 40;
+    if (value && value.length <= max) params.set(key, value);
   }
   params.set("step", "review");
   return `/pricing?${params.toString()}`;
 }
 
 /** The demo checkout for a plan choice: `/checkout/plan?board=&level=&plan=&variants=&products=`. */
+/** A selection's own URL parameters: the subject, then variants, included products and added products. */
+function setSelection(params: URLSearchParams, selection: AddonSelection) {
+  if (selection.subject) params.set("subject", selection.subject);
+  const variants = selectionToParam(selection);
+  if (variants) params.set("variants", variants);
+  const includes = productsToParam(selection.includes);
+  if (includes) params.set("includes", includes);
+  const products = productsToParam(selection.products);
+  if (products) params.set("products", products);
+}
+
 export function planCheckoutHref(choice: { board: string; level: string; plan: string; selection: AddonSelection }): string {
   const params = new URLSearchParams({ board: choice.board, level: choice.level, plan: choice.plan });
-  const variants = selectionToParam(choice.selection);
-  if (variants) params.set("variants", variants);
-  const products = productsToParam(choice.selection.products);
-  if (products) params.set("products", products);
+  setSelection(params, choice.selection);
   return `${PLAN_CHECKOUT_PATH}?${params.toString()}`;
 }
 
 /** Back to the plans page's review step with the same choice. */
 export function planReviewHref(snapshot: Pick<DemoPlanSnapshot, "board" | "level" | "planId">, selection: AddonSelection): string {
   const params = new URLSearchParams({ board: snapshot.board, level: snapshot.level, plan: snapshot.planId, step: "review" });
-  const variants = selectionToParam(selection);
-  if (variants) params.set("variants", variants);
-  const products = productsToParam(selection.products);
-  if (products) params.set("products", products);
+  setSelection(params, selection);
   return `/pricing?${params.toString()}`;
 }
 
@@ -127,31 +136,43 @@ export function planCheckoutFromParams(params: Params, resolveOffer: PlanProduct
   const tier = STUDENT_PLAN_TIERS.find((entry) => entry.id === params.get("plan"));
   if (!tier || !isPaidPlan(tier)) return { ok: false, reason: "Choose a plan first." };
   const productIds = productsFromParam(params.get("products"));
-  const chosen: AddonSelection = { ...selectionFromParam(params.get("variants")), products: productIds };
+  const includeIds = productsFromParam(params.get("includes"));
+  const subject = subjectFromParam(params.get("subject"));
+  const chosen: AddonSelection = { ...selectionFromParam(params.get("variants")), subject, includes: includeIds, products: productIds };
   const variantIds = [...(chosen.included ? [chosen.included] : []), ...chosen.added];
   const offer = resolveOffer(boardSlug, level, tier, chosen);
   const known = new Set((offer.lines ?? []).map((line) => line.id));
   // A product or variant the plans page wouldn't price (another level's, unknown or unpriced) refuses the order, never dropped silently.
   if (productIds.some((id) => !known.has(id))) return { ok: false, reason: "One of the products isn’t offered with this plan. Review your add-ons." };
+  if (includeIds.some((id) => !known.has(id))) return { ok: false, reason: "One of the included products isn’t offered with this plan. Review your add-ons." };
   if (variantIds.some((id) => !known.has(id))) return { ok: false, reason: "One of the Predicted Papers variants isn’t offered with this plan. Review your add-ons." };
   const quote = planQuote(tier, chosen, { ...offer, packs: [] });
-  if ((quote.selection.products ?? []).length !== productIds.length) return { ok: false, reason: "One of the products is already part of this plan. Review your add-ons." };
-  // An included variant at another level is asked for again; one asked for twice, or one the included one already gives, is refused.
-  if (chosen.included && !quote.selection.included && tier.predicted === "includes-one") return { ok: false, reason: quoteProblemText("variant-required", tier) };
+  // The plan's subject first: without it nothing included can be set up.
+  if (!quote.selection.subject) return { ok: false, reason: quoteProblemText("subject-required", tier) };
+  // An included product or variant for another subject, or with options the plan doesn't give, is refused, never swapped.
+  if (quote.notIncluded.length) return { ok: false, reason: "One of the included products isn’t part of this plan for your subject. Review your add-ons." };
+  // Nothing asked for is dropped: a product the plan already gives is refused. (A product with one option only
+  // is counted as set up on its own, so the plan may hold more included products than the URL names.)
+  const kept = new Set([...(quote.selection.products ?? []), ...(quote.selection.includes ?? [])]);
+  if (quote.alreadyIncluded.length || [...productIds, ...includeIds].some((id) => !kept.has(id))) {
+    return { ok: false, reason: "One of the products is already part of this plan. Review your add-ons." };
+  }
   if ((quote.selection.included ? 1 : 0) + quote.selection.added.length !== variantIds.length) {
     return { ok: false, reason: "One of the Predicted Papers variants is already part of this plan. Review your add-ons." };
   }
   if (quote.problems.length || !quote.total || quote.total.amount === null) {
     return { ok: false, reason: quote.problems.length ? quoteProblemText(quote.problems[0]!, tier) : "This plan has no total yet." };
   }
-  // Predicted Papers, shop products and any approved discount: the AI Pro pass and AI credits are not sold with a plan.
-  const kinds: readonly string[] = ["plan", "included-variant", "variant", "product", "discount"];
+  // Predicted Papers, included and added shop products and any approved discount: the AI Pro pass and AI credits are not sold with a plan.
+  const kinds: readonly string[] = ["plan", "included-variant", "included-product", "variant", "product", "discount"];
+  // The plan's subject by name, from its own products (every subject a plan can cover has some).
+  const subjectName = (offer.lines ?? []).find((line) => line.subjectId === quote.selection.subject)?.subject;
   const lines: DemoPlanLine[] = quote.lines
     .filter((line) => kinds.includes(line.kind))
     .map((line) => ({
       id: line.id,
       kind: line.kind as DemoPlanLine["kind"],
-      label: line.kind === "plan" ? `${tier.name} plan` : line.label,
+      label: line.kind === "plan" ? `${tier.name} plan${subjectName ? ` · ${subjectName}` : ""}` : line.label,
       ...(line.detail ? { detail: line.detail } : {}),
       amount: line.included || !line.price || line.price.amount === null ? null : cents(line.price.amount),
       included: Boolean(line.included),
@@ -167,6 +188,7 @@ export function planCheckoutFromParams(params: Params, resolveOffer: PlanProduct
       boardCode: board.code,
       level: level.id,
       levelName: level.name,
+      ...(subjectName ? { subjectName } : {}),
       billing: tier.billing,
       lines,
       total: cents(quote.total.amount),
@@ -175,11 +197,9 @@ export function planCheckoutFromParams(params: Params, resolveOffer: PlanProduct
   };
 }
 
-/** What the plan gives and for how long, in words: never "one-time" for Go, whose terms are not set. */
+/** How the plan is paid and for how long, in words: per session for every plan (owner, 16 Dec 2026). */
 export function planTermsText(snapshot: Pick<DemoPlanSnapshot, "billing" | "planName">): string {
-  return snapshot.billing === "one-time"
-    ? `One-time payment, access until ${PLAN_ACCESS_UNTIL}, no automatic renewal`
-    : `${snapshot.planName}’s payment terms and access period are not set yet`;
+  return snapshot.billing === "per-session" ? PLAN_PAYMENT_TERMS : `${snapshot.planName}’s payment terms and access period are not set yet`;
 }
 
 /** A stable demo reference for the same plan choice. */
@@ -198,7 +218,7 @@ export function parsePlanSnapshot(value: unknown): DemoPlanSnapshot | null {
     return (
       typeof l.id === "string" &&
       l.id.length <= 300 &&
-      (l.kind === "plan" || l.kind === "included-variant" || l.kind === "variant" || l.kind === "product" || l.kind === "discount") &&
+      (l.kind === "plan" || l.kind === "included-variant" || l.kind === "included-product" || l.kind === "variant" || l.kind === "product" || l.kind === "discount") &&
       typeof l.label === "string" &&
       l.label.length <= 160 &&
       (l.detail === undefined || (typeof l.detail === "string" && l.detail.length <= 300)) &&
@@ -209,7 +229,8 @@ export function parsePlanSnapshot(value: unknown): DemoPlanSnapshot | null {
   };
   if (
     !["planId", "planName", "board", "boardCode", "level", "levelName"].every((key) => str(key)) ||
-    !(v.billing === "one-time" || v.billing === null) ||
+    !(v.subjectName === undefined || str("subjectName", 120)) ||
+    v.billing !== "per-session" ||
     !Array.isArray(v.lines) ||
     v.lines.length === 0 ||
     v.lines.length > 50 ||

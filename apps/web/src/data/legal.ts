@@ -6,13 +6,12 @@
  */
 
 import { listNames, STUDENT_PLANS } from "./pricing";
-import { ONE_TIME_PLAN_NAMES, PLAN_ACCESS_UNTIL, STUDENT_PLAN_TIERS } from "./student-plans";
+import { PLAN_ACCESS_UNTIL, STUDENT_PLAN_TIERS } from "./student-plans";
 
 export type LegalDocId = "terms" | "privacy" | "refunds" | "cookies";
 
 /** Plan names from the plan configuration, so the drafts never name a plan the plans page doesn't. */
 const PLAN_NAMES = listNames(STUDENT_PLAN_TIERS.map((tier) => tier.name));
-const GO_NAME = STUDENT_PLAN_TIERS.find((tier) => tier.billing === null)?.name ?? STUDENT_PLAN_TIERS[0]!.name;
 
 export interface LegalSection {
   readonly heading: string;
@@ -107,7 +106,7 @@ export const LEGAL_DOCS: readonly LegalDoc[] = [
         // One subject per plan: owner, 16 Dec 2026.
         heading: `Purchases and ${STUDENT_PLANS}`,
         body: [
-          `${STUDENT_PLANS} (${PLAN_NAMES}) are each for one subject at one exam board and level. ${ONE_TIME_PLAN_NAMES} are one-time payments with access until ${PLAN_ACCESS_UNTIL}. They do not renew automatically and there is no recurring billing. Payment terms for ${GO_NAME} are not decided.`,
+          `${STUDENT_PLANS} (${PLAN_NAMES}) are each for one subject at one exam board and level. Each is paid per session, with access until ${PLAN_ACCESS_UNTIL}. They do not renew automatically and there is no recurring billing.`,
           "Prices and currencies for products and courses, taxes, board coverage and how long course access lasts are not decided.",
         ],
         pending: true,
@@ -172,7 +171,7 @@ export const LEGAL_DOCS: readonly LegalDoc[] = [
       {
         heading: STUDENT_PLANS,
         body: [
-          `${ONE_TIME_PLAN_NAMES} never renew automatically, so there is never an unexpected renewal charge to refund.`,
+          `${STUDENT_PLANS} never renew automatically, so there is never an unexpected renewal charge to refund.`,
           `Refund rules for ${STUDENT_PLANS}, and what happens if a plan is bought while another is still running, are not decided.`,
         ],
         pending: true,
