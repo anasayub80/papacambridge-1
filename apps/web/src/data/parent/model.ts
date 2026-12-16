@@ -10,7 +10,9 @@ import type { IsoDate } from "@/lib/calendar-date";
  * Only the approved visibility matrix (1D.1 §5, G20) appears: name, board, level and subjects; topic
  * practice categories and practice marked, by marking source; mock results by marking source; days
  * with study and completed items by day (no times, durations or live status, G22). Never answers,
- * notes, AI conversations or estimates, the study plan, mistakes, history or purchases.
+ * notes, AI conversations or estimates, the study plan, mistakes, history or the student's purchases.
+ * From 1D.3C (G25): the Student Plans the child holds (always shown) and only the purchases this
+ * guardian made.
  */
 
 /** Display labels chosen at linking (G9). They grant nothing: every link has the same scope. */
@@ -174,6 +176,45 @@ export interface ChildRecord {
   readonly activity: readonly ActivityItem[];
 }
 
+/**
+ * A Student Plan a linked child holds, as the always-shown category sends it (1D.1 §5 "Student Plan
+ * held", G25): which plan, for which subject at which board and level, and its access. Never who
+ * paid or what it cost: `purchaseRef` is set only on a plan this guardian bought, and names their own
+ * purchase. A plan is for one subject at one board and level (owner, 16 Dec 2026).
+ */
+export interface ChildPlan {
+  /** Opaque, made up. */
+  readonly id: string;
+  /** "go" | "plus" | "pro" | "ultra": `STUDENT_PLAN_TIERS` names it and lists its benefits. */
+  readonly planId: string;
+  /** "Mathematics 0580". */
+  readonly subject: string;
+  /** Its curriculum slug ("mathematics-0580"), as the plans configurator names subjects. */
+  readonly subjectId: string;
+  readonly status: "active" | "ended";
+  /** The last day of access, where it is known. */
+  readonly accessUntil: IsoDate | null;
+  /** This guardian's own purchase of it; absent when anyone else bought it (who is never said). */
+  readonly purchaseRef?: string;
+}
+
+/**
+ * A Student Plan this guardian bought for a linked child: their own purchase and receipt (G25). The
+ * purchaser (`purchaser`, the guardian's address) is kept apart from the student who holds the plan
+ * (`linkId`) and from the plan itself (`choice`). `choice` is the plan checkout's own keys (board,
+ * level, plan, subject, variants, includes, products), so its lines and total come from the one
+ * price calculation (`planQuote`), never from a figure typed here.
+ */
+export interface GuardianPurchase {
+  readonly ref: string;
+  readonly purchaser: string;
+  readonly linkId: string;
+  readonly day: IsoDate;
+  /** The receipt went to the purchaser's address. */
+  readonly receiptEmail: string;
+  readonly choice: Readonly<Record<string, string>>;
+}
+
 export interface SampleFamily {
   /** Shown wherever the sample family is: it is made up. */
   readonly note: string;
@@ -194,6 +235,10 @@ export interface SampleFamily {
   readonly signInCodes: { readonly works: string; readonly expired: string };
   /** By link id. `null`: linked, with no study recorded yet. */
   readonly records: Readonly<Record<string, ChildRecord | null>>;
+  /** The Student Plans each sample child holds, by link id (1D.3C). A child not listed holds none. */
+  readonly plans: Readonly<Record<string, readonly ChildPlan[]>>;
+  /** Student Plans sample guardians bought for their linked children (1D.3C): the guardians' own purchases, never a child's. */
+  readonly guardianPurchases: readonly GuardianPurchase[];
   /** The sample's last day: "this week" ends here. */
   readonly asOf: IsoDate;
 }

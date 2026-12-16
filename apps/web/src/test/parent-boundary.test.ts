@@ -37,6 +37,62 @@ const specs = (code: string) => [...code.matchAll(IMPORT_SPEC)].map((match) => m
 /** Imports that survive compilation (type-only imports are erased). */
 const valueSpecs = (code: string) => [...code.matchAll(/^import\s+(?!type\b)[^;]*?from\s+["']([^"']+)["']/gm)].map((match) => match[1]!);
 
+/**
+ * Buying a Student Plan for a linked child (1D.3C, G25) reuses the student's plans journey, prices
+ * and demo checkout parts, never a copy: the plans and their one price calculation (`planQuote`),
+ * the boards, USD formatting, the checkout's choice parser, the shop add-ons it prices, the demo
+ * reference, the demo outcomes, the plan summary and the plans configurator. None of them, nor
+ * anything they load, reads learner, account, cart, library or owner state (see the check below).
+ */
+const PLAN_PURCHASE_MODULES = [
+  "@/data/student-plans",
+  "@/data/boards",
+  "@/data/commerce",
+  "@/lib/plan-checkout",
+  "@/lib/plan-addons",
+  "@/lib/demo-reference",
+  "@/components/checkout/demo-payment",
+  "@/components/checkout/plan-order-summary",
+  "@/components/pricing/plan-configurator",
+];
+
+/** The stored values those modules name ("file: key"). */
+const STORED_BY_PLAN_PURCHASE_MODULES: readonly string[] = ["context/board-provider.tsx: pc_recent_qualifications", "data/boards.ts: pc_selected_board"];
+
+/** The modules a file loads when it runs: value imports, re-exports and dynamic imports (type-only ones are erased). */
+const runtimeSpecs = (code: string) =>
+  [...code.matchAll(/(?:^(?:import|export)\s+(?!type\b)[^;]*?from\s+|^import\s+|import\s*\(\s*)["']([^"']+)["']/gm)].map((match) => match[1]!);
+
+/** The app's own module a specifier names, or null for a package or a stylesheet. */
+function resolveModule(from: string, spec: string): string | null {
+  const base = spec.startsWith("@/") ? join(SRC, spec.slice(2)) : spec.startsWith(".") ? resolve(SRC, dirname(from), spec) : null;
+  if (!base) return null;
+  for (const candidate of [`${base}.ts`, `${base}.tsx`, join(base, "index.ts"), join(base, "index.tsx")]) {
+    try {
+      if (statSync(candidate).isFile()) return rel(candidate);
+    } catch {
+      /* not this one */
+    }
+  }
+  return null;
+}
+
+/** Every module of the app's own that a module loads when it runs, itself included. */
+function loadsAtRuntime(start: string): string[] {
+  const seen = new Set<string>();
+  const queue = [start];
+  while (queue.length) {
+    const path = queue.pop()!;
+    if (seen.has(path)) continue;
+    seen.add(path);
+    for (const spec of runtimeSpecs(read(path))) {
+      const target = resolveModule(path, spec);
+      if (target) queue.push(target);
+    }
+  }
+  return [...seen].sort();
+}
+
 /** Where parent code may import from outside the parent folders: shell plumbing and pure rules only. */
 const PARENT_MAY_IMPORT = [
   "@/components/parent/",
@@ -52,6 +108,7 @@ const PARENT_MAY_IMPORT = [
   // The invitation a Student Plan checkout made (1D.3B, G25): stands in for the server that will send
   // it. It loads no account, learner or cart state (see the purity check below).
   "@/lib/guardian-invitation",
+  ...PLAN_PURCHASE_MODULES,
 ];
 
 describe("guardian prototype isolation", () => {
@@ -107,6 +164,9 @@ describe("guardian prototype isolation", () => {
         "app/parent/children/page.tsx",
         "app/parent/children/[child]/page.tsx",
         "app/parent/children/[child]/[section]/page.tsx",
+        "app/parent/children/[child]/plan/page.tsx",
+        "app/parent/children/[child]/plan/buy/page.tsx",
+        "app/parent/children/[child]/plan/checkout/page.tsx",
         "app/parent/notifications/page.tsx",
         "app/parent/settings/page.tsx",
         "app/parent/[...rest]/page.tsx",
@@ -153,6 +213,26 @@ describe("guardian prototype isolation", () => {
     expect(valueSpecs(read("components/forms/fields.tsx")).sort()).toEqual(["@papacambridge/ui/select", "lucide-react", "react"]);
   });
 
+  it("buys a Student Plan with the student's own plans, prices and checkout parts, which load no learner, account or cart state (1D.3C)", () => {
+    const reached = [...new Set(PLAN_PURCHASE_MODULES.flatMap((spec) => loadsAtRuntime(resolveModule("components/parent/plans.ts", spec)!)))].sort();
+    expect(reached).toEqual(expect.arrayContaining(["data/student-plans.ts", "lib/plan-checkout.ts", "components/pricing/plan-configurator.tsx"]));
+    const problems: string[] = [];
+    for (const path of reached) {
+      if (/demo-state|lib\/owner|learner|admin|assessment|library|lib\/progress\/|cart|account|(components|data)\/parent\//.test(path)) problems.push(`loads ${path}`);
+      const code = read(path);
+      if (/\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon/.test(code)) problems.push(`${path} reaches the network`);
+    }
+    expect(problems).toEqual([]);
+    // The one stored value among them is the site's board and level preference, which the parent's
+    // fixed board and level never read or write (FixedPlanConfigurator takes both as props).
+    const keys = new Set(reached.flatMap((path) => [...read(path).matchAll(/["'`](pc_[a-z0-9_]+)/g)].map(([, key]) => `${path}: ${key}`)));
+    expect([...keys].sort()).toEqual(STORED_BY_PLAN_PURCHASE_MODULES);
+    // The one price calculation: the parent's plan code prices nothing itself.
+    for (const path of ["components/parent/plans.ts", "components/parent/plan-pricing.ts", "components/parent/child-plan.tsx", "components/parent/plan-checkout.tsx", "components/parent/plan-buy.tsx"]) {
+      expect(read(path)).not.toMatch(/\bplanQuote\(|\bprice:\s*\d|\bamount:\s*\d|\btotal:\s*\d/);
+    }
+  });
+
   it("reads the checkout's invitations from a module that loads no account, learner or cart state", () => {
     const code = read("lib/guardian-invitation.ts");
     expect(valueSpecs(code).sort()).toEqual(["./tab-store", "@/data/commerce"]);
@@ -174,8 +254,9 @@ describe("guardian prototype isolation", () => {
 
   it("simulates the student's side only in development builds with fixtures", () => {
     const importers = all.filter((path) => /["'](?:\.\/|@\/components\/parent\/)student-sim["']/.test(readFileSync(path, "utf8"))).map(rel).sort();
-    // The two student-side simulations (1D.3A) and the sample one-time codes (1D.3B).
-    expect(importers).toEqual(["components/parent/child-access.tsx", "components/parent/children-page.tsx", "components/parent/code-step.tsx"]);
+    // The two student-side simulations (1D.3A), the sample one-time codes (1D.3B) and the student
+    // ending the link during a plan checkout (1D.3C).
+    expect(importers).toEqual(["components/parent/child-access.tsx", "components/parent/children-page.tsx", "components/parent/code-step.tsx", "components/parent/plan-checkout.tsx"]);
     for (const path of importers) {
       const code = read(path);
       expect(code).toContain(`${REVIEWER_GUARD}\n    ? dynamic(() => import("./student-sim")`);
@@ -184,6 +265,7 @@ describe("guardian prototype isolation", () => {
     const bundleCheck = readFileSync(join(SRC, "../scripts/check-fixtures-bundle.mjs"), "utf8");
     expect(bundleCheck).toContain('"Simulate the student’s side"');
     expect(bundleCheck).toContain(JSON.stringify(SAMPLE_FAMILY.codes[0]!.code));
+    expect(bundleCheck).toContain(JSON.stringify(SAMPLE_FAMILY.guardianPurchases[0]!.ref));
   });
 
   it("keeps the planned section routes in step with the navigation config", async () => {
@@ -203,7 +285,7 @@ describe("the synthetic family", () => {
     expect(SAMPLE_FAMILY.pending.address).toMatch(/@example\.com$/);
   });
 
-  it("holds only what the approved matrix shares: no answers, notes, AI, plans, purchases, times or durations", () => {
+  it("holds only what the approved matrix shares: no answers, notes, AI, study plan, the student's purchases, times or durations", () => {
     const keys = new Set<string>();
     const strings: string[] = [];
     const walk = (value: unknown) => {
@@ -215,11 +297,31 @@ describe("the synthetic family", () => {
         }
       } else if (typeof value === "string") strings.push(value);
     };
-    walk(SAMPLE_FAMILY);
+    // The Student Plans held and the guardian's own purchases (1D.3C, G25) are checked on their own below.
+    const { plans, guardianPurchases, ...shared } = SAMPLE_FAMILY;
+    walk(shared);
     const forbidden = ["answers", "answer", "working", "notes", "annotations", "conversation", "assistant", "estimate", "aiEstimate", "plan", "tasks", "mistakes", "orders", "purchases", "email", "time", "at", "minutes", "duration", "online", "lastSeen", "grade", "predicted"];
     expect(forbidden.filter((key) => keys.has(key))).toEqual([]);
     // Days only, never a time of day.
     expect(strings.filter((text) => /\b\d{1,2}:\d{2}\b|T\d{2}:/.test(text))).toEqual([]);
     expect(SAMPLE_FAMILY.note).toMatch(/made up/);
+
+    // A plan a child holds: which plan, subject and access, never who paid or what it cost (1D.1 §5).
+    const childIds = new Set(SAMPLE_FAMILY.children.map((child) => child.id));
+    for (const [linkId, held] of Object.entries(plans)) {
+      expect(childIds.has(linkId)).toBe(true);
+      for (const plan of held) {
+        expect(Object.keys(plan).filter((key) => !["id", "planId", "subject", "subjectId", "status", "accessUntil", "purchaseRef"].includes(key))).toEqual([]);
+        expect(plan.accessUntil ?? "").not.toMatch(/T\d{2}:/);
+      }
+    }
+    // A guardian's own purchase: their address, the child it was for, the day, and the plan
+    // checkout's own keys, so its lines and total come from `planQuote`, never a typed amount.
+    for (const purchase of guardianPurchases) {
+      expect(Object.keys(purchase).sort()).toEqual(["choice", "day", "linkId", "purchaser", "receiptEmail", "ref"]);
+      expect(purchase.purchaser).toMatch(/@example\.com$/);
+      expect(childIds.has(purchase.linkId)).toBe(true);
+      expect(Object.keys(purchase.choice).filter((key) => !["board", "level", "plan", "subject", "variants", "includes", "products"].includes(key))).toEqual([]);
+    }
   });
 });

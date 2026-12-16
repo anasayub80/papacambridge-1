@@ -62,6 +62,8 @@ const MUST_NOT_SHIP = [
   // Sample invitations and the reviewer-only sample sign-in codes (1D.3B, components/parent/code-step.tsx).
   "iv-4f9c2a7e1b",
   "Sample code",
+  // The sample guardian's Student Plan purchase for a linked child (1D.3C, data/parent/sample-family.ts).
+  "DEMO-GD4-81KC",
 ];
 
 /** Reported only: fixture data that still ships as labelled sample content. */

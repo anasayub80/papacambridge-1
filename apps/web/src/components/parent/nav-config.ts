@@ -148,10 +148,28 @@ export function childPageHref(linkId: string, page: ChildPageId): string {
   return `${PARENT_ROOT}/children/${encodeURIComponent(linkId)}/${CHILD_PAGES[page].segment}`;
 }
 
+/**
+ * The steps of buying a Student Plan for one child (1D.3C), under their Student Plan page: choose
+ * (the plans configurator) and the demo checkout. The child is in the path, never in the plan choice,
+ * so the choice cannot follow another child.
+ */
+export type PlanStep = "buy" | "checkout";
+
+export const PLAN_STEPS: Readonly<Record<PlanStep, { readonly label: string; readonly segment: string }>> = {
+  buy: { label: "Buy a Student Plan", segment: "buy" },
+  checkout: { label: "Checkout", segment: "checkout" },
+};
+
+/** `/parent/children/[child]/plan/buy`, with the plan choice's query when given ("plan=plus&subject=…"). */
+export function planStepHref(linkId: string, step: PlanStep, query = ""): string {
+  const base = `${childPageHref(linkId, "plan")}/${PLAN_STEPS[step].segment}`;
+  return query ? `${base}?${query.replace(/^\?/, "")}` : base;
+}
+
 export type ParentLocation =
   | { readonly kind: "home" }
   | { readonly kind: "child"; readonly linkId: string; readonly section: ChildSectionId | null }
-  | { readonly kind: "child-page"; readonly linkId: string; readonly page: ChildPageId }
+  | { readonly kind: "child-page"; readonly linkId: string; readonly page: ChildPageId; readonly step?: PlanStep }
   | { readonly kind: "link" }
   | { readonly kind: "sign-in" }
   | { readonly kind: "invitation"; readonly token: string; readonly email: boolean }
@@ -184,7 +202,7 @@ export function parentLocation(pathname: string | null): ParentLocation {
   for (const destination of ACCOUNT_DESTINATIONS) {
     if (path === destination.href) return { kind: "account", id: destination.id };
   }
-  const match = path.match(/^\/parent\/children\/([^/]+)(?:\/([^/]+))?$/);
+  const match = path.match(/^\/parent\/children\/([^/]+)(?:\/([^/]+))?(?:\/([^/]+))?$/);
   if (match) {
     let linkId = match[1]!;
     try {
@@ -193,6 +211,11 @@ export function parentLocation(pathname: string | null): ParentLocation {
       /* a malformed id is simply an unknown link */
     }
     const segment = match[2] ?? "";
+    // Only the Student Plan page has steps under it (1D.3C); any other third segment is the portal's 404.
+    if (match[3] !== undefined) {
+      const step = (Object.keys(PLAN_STEPS) as PlanStep[]).find((id) => PLAN_STEPS[id].segment === match[3]);
+      return segment === CHILD_PAGES.plan.segment && step ? { kind: "child-page", linkId, page: "plan", step } : { kind: "other" };
+    }
     const page = (Object.keys(CHILD_PAGES) as ChildPageId[]).find((id) => CHILD_PAGES[id].segment === segment);
     if (page) return { kind: "child-page", linkId, page };
     const section = CHILD_SECTIONS.find((item) => item.segment === segment)?.id ?? null;
@@ -211,7 +234,11 @@ export function locationLinkId(location: ParentLocation): string | null {
   return location.kind === "child" || location.kind === "child-page" ? location.linkId : null;
 }
 
-/** The same section or page for another child: switching keeps where you are (1D.1 §6). */
+/**
+ * The same section or page for another child: switching keeps where you are (1D.1 §6). Part-way
+ * through buying a plan (1D.3C), it opens the other child's Student Plan page: the choice and the
+ * checkout stay with the child they were started for, never moved to another.
+ */
 export function switchChildHref(pathname: string | null, nextLinkId: string): string {
   const location = parentLocation(pathname);
   if (location.kind === "child-page") return childPageHref(nextLinkId, location.page);

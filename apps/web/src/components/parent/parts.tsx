@@ -50,12 +50,27 @@ export function weekdayShort(date: string): string {
 }
 
 /** The page heading block: eyebrow, title (focused after a route change by the shell), lede. */
-export function PageHead({ eyebrow, title, lede, tags, children }: { eyebrow?: ReactNode; title: string; lede?: ReactNode; tags?: ReactNode; children?: ReactNode }) {
+export function PageHead({
+  eyebrow,
+  title,
+  titleId,
+  lede,
+  tags,
+  children,
+}: {
+  eyebrow?: ReactNode;
+  title: string;
+  /** The heading's id, when something else moves focus to it (the plan journey's step 1). */
+  titleId?: string;
+  lede?: ReactNode;
+  tags?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
     <header className="gd-head">
       {eyebrow ? <p className="gd-head__eyebrow">{eyebrow}</p> : null}
       <div className="gd-head__row">
-        <h1 className="gd-head__title" tabIndex={-1} data-page-title="">
+        <h1 id={titleId} className="gd-head__title" tabIndex={-1} data-page-title="">
           {title}
         </h1>
         {tags ? <span className="gd-head__tags">{tags}</span> : null}

@@ -236,5 +236,36 @@ export const SAMPLE_FAMILY: SampleFamily = {
   ],
   signInCodes: { works: "123456", expired: "111111" },
   records: { "lk-7f3a9c2e": AISHA, "lk-b41d06f8": LEO, "lk-2c9e5a71": null, "lk-e81d4f30": null },
+  // Student Plans the sample children hold (1D.3C). Aisha holds two, one subject each: the one this
+  // guardian bought, and one someone else bought (who, and the price, are never shown). Leo's ended
+  // plan is from an earlier session. Maya and Jonah hold none. 30 June 2027 is the confirmed access
+  // end of every current plan (`PLAN_ACCESS_UNTIL`); the ended plan's date is made up.
+  plans: {
+    "lk-7f3a9c2e": [
+      { id: "sp-3c81a0", planId: "plus", subject: "Mathematics 0580", subjectId: "mathematics-0580", status: "active", accessUntil: d("2027-06-30"), purchaseRef: "DEMO-GD4-81KC" },
+      { id: "sp-9e27d4", planId: "pro", subject: "Physics 0625", subjectId: "physics-0625", status: "active", accessUntil: d("2027-06-30") },
+    ],
+    "lk-b41d06f8": [{ id: "sp-51f6b2", planId: "plus", subject: "Mathematics 9709", subjectId: "mathematics-9709", status: "ended", accessUntil: d("2026-06-30") }],
+  },
+  // What the sample guardian bought: the plan checkout's own keys, so the lines and total come from
+  // `planQuote` (made-up reference and day; no payment ever happened).
+  guardianPurchases: [
+    {
+      ref: "DEMO-GD4-81KC",
+      purchaser: "sam.morgan@example.com",
+      linkId: "lk-7f3a9c2e",
+      day: d("2026-12-02"),
+      receiptEmail: "sam.morgan@example.com",
+      choice: {
+        board: "caie",
+        level: "igcse",
+        plan: "plus",
+        subject: "mathematics-0580",
+        variants: "+caie-igcse-mathematics-0580-predicted-papers~0580-pred-2027-feb-mar-v2-pkg-basic",
+        includes:
+          "caie-igcse-mathematics-0580-compiled-past-papers~0580-yr-y5-p1-v1,caie-igcse-mathematics-0580-topical-papers~0580-top-y3-p1-v1,caie-igcse-mathematics-0580-notes-and-books",
+      },
+    },
+  ],
   asOf: d("2026-12-13"),
 };

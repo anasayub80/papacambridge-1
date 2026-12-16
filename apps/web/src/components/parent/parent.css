@@ -48,15 +48,16 @@
 
   /* ---------- Page ---------- */
   .gd-main { container-type: inline-size; max-width: calc(var(--gd-wrap) + 2 * var(--gd-gutter)); margin: 0 auto; padding: 40px var(--gd-gutter) 96px; outline: none; }
-  .gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-center { display: flow-root; }
-  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access) > * + * { margin-top: var(--space-section); }
-  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access) > .gd-head + * { margin-top: 32px; }
-  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access) > .gd-notices + * { margin-top: 24px; }
-  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access) > .gd-more { margin-top: var(--space-group); }
-  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access) > .gd-note { margin-top: var(--space-group); }
+  .gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-center { display: flow-root; }
+  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy) > * + * { margin-top: var(--space-section); }
+  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy) > .gd-head + * { margin-top: 32px; }
+  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy) > .gd-notices + * { margin-top: 24px; }
+  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy) > .gd-more { margin-top: var(--space-group); }
+  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy) > .gd-note { margin-top: var(--space-group); }
   .gd-entry, .gd-plannedpage, .gd-access { max-width: 820px; }
   .gd-children { max-width: 880px; }
   .gd-linkpage { max-width: 640px; }
+  .gd-plan { max-width: 880px; }
 
   .gd-head__eyebrow { color: var(--muted); font-size: 13px; line-height: 18px; font-weight: 600; }
   .gd-head__row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: var(--space-label); }
@@ -66,7 +67,7 @@
   .gd-head__lede { max-width: 720px; margin-top: var(--space-head-lede); color: var(--muted); font-size: 16px; line-height: 24px; }
   .gd-head__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; color: var(--text-2); font-size: 14px; line-height: 22px; }
   .gd-head__links { margin-top: 12px; font-size: 14px; line-height: 22px; }
-  :is(.gd-head__links, .gd-caption, .gd-alert) a { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  :is(.gd-head__links, .gd-caption, .gd-alert, .gd-note) a { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .gd-head__back { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .gd-head__back:hover { color: var(--text); }
 
@@ -338,6 +339,56 @@
   .gd-rev__links { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 20px; }
   .gd-rev__links a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
 
+  /* ---------- Student Plans (1D.3C, G25): a child's plans, the guardian's purchases, buying one ---------- */
+  .gd-head__none { color: var(--muted); }
+  .gd-linkbtn { display: inline-flex; align-items: center; min-height: 32px; padding: 0; border: 0; background: none; color: var(--accent-text); font-size: 14px; line-height: 22px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; cursor: pointer; }
+  .gd-linkbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+  .gd-planben { margin-top: 6px; }
+  .gd-planben__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 8px 24px; margin: 8px 0 4px; padding: 0; list-style: none; }
+  .gd-planben__list[hidden] { display: none; }
+  .gd-planben__list li { display: flex; gap: 8px; align-items: flex-start; color: var(--text-2); font-size: 14px; line-height: 22px; }
+  .gd-planben__list svg { flex: none; margin-top: 3px; color: var(--green); }
+  .gd-purchaserow__for { color: var(--muted); font-weight: 500; }
+  .gd-purchase { display: grid; flex-basis: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 40px; align-items: start; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+  .gd-purchase__lines .plines:last-child { margin-bottom: 0; }
+  .gd-facts { display: grid; gap: 10px; margin: 0; }
+  .gd-facts > div { display: grid; grid-template-columns: minmax(112px, 2fr) minmax(0, 3fr); gap: 2px 16px; }
+  .gd-facts dt { color: var(--muted); font-size: 14px; line-height: 22px; }
+  .gd-facts dd { margin: 0; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 500; overflow-wrap: anywhere; }
+  .cko__acct + .gd-facts { margin-top: 16px; }
+
+  /* The demo checkout: the student's checkout parts (focus.css), with the purchaser and the student apart. */
+  .gd-pay > .cko__mob { margin-top: 24px; }
+  .gd-pay__note { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; color: var(--text-2); font-size: 14px; line-height: 21px; }
+  .gd-pay__note > svg { flex: none; margin-top: 2px; color: var(--muted); }
+  .gd-pay__for { margin-top: -8px; color: var(--text-2); font-size: 14px; line-height: 20px; font-weight: 500; }
+  .gd-incl { display: grid; gap: 16px; margin-bottom: 18px; }
+  .gd-incl__h { margin-bottom: 6px; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
+  .gd-incl__list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .gd-incl__list li { display: flex; gap: 10px; align-items: flex-start; color: var(--text); font-size: 15px; line-height: 22px; }
+  .gd-incl__list li > svg { flex: none; margin-top: 3px; color: var(--green); }
+  .gd-incl__list li > span:not(.pc-tabular) { flex: 1; min-width: 0; }
+  .gd-incl__list li > .pc-tabular { flex: none; font-weight: 600; }
+  .gd-incl__list small { display: block; color: var(--muted); font-size: 13px; line-height: 19px; }
+  .gd-incl__none { color: var(--muted); font-size: 14px; line-height: 21px; }
+  .gd-pcf .ocf__head .gd-head__title { margin-top: 0; }
+  .gd-pcf .ocf__items .gd-facts { padding-bottom: 16px; border-bottom: 1px solid var(--line-2); }
+  .gd-pcf .ocf__steps > li > div > .gd-linkbtn { justify-self: start; }
+  .gd-pcf .gd-planben__list { grid-template-columns: minmax(0, 1fr); }
+  .gd-pcf__ctas { margin-top: 24px; }
+
+  /* Buying a plan: the plans page's journey on its own band, for one child. */
+  .gd-buy__back { margin-top: 16px; font-size: 14px; line-height: 22px; }
+  .gd-buy__back a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .gd-buy .spc-band.gd-buy__band { margin-top: 32px; padding: 32px 32px 40px; border-radius: 24px; }
+  .gd-buy__wait { min-height: 100vh; }
+  .gd-buy .pcfg__for { margin-bottom: 20px; }
+  .gd-buy__for { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text-2); font-size: 15px; line-height: 22px; }
+  .gd-buy__for b { color: var(--text); font-weight: 600; }
+  /* A live region that holds its place in the step's grid only when it says something. */
+  .gd-buy__held:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .gd-buy__held p { padding: 12px 14px; border-radius: 12px; background: var(--amber-tint); color: var(--amber); font-size: 14px; line-height: 21px; font-weight: 500; }
+
   /* ---------- Widths ---------- */
   @media (max-width: 1060px) {
     .gd { --gd-gutter: 24px; }
@@ -361,7 +412,7 @@
     .gd-main { padding: 24px var(--gd-gutter) 72px; }
     .gd-head__title { font-size: 28px; line-height: 36px; }
     .gd-entry .gd-head__title { font-size: 30px; line-height: 38px; }
-    :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access) > * + * { margin-top: 40px; }
+    :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy) > * + * { margin-top: 40px; }
     .gd-grid { row-gap: 40px; }
     .gd-bar { width: 96px; }
     .gd-kid__open { font-size: 0; gap: 0; }
@@ -369,6 +420,9 @@
     .gd-center { margin-top: 24px; }
     .gd-link__acts { width: 100%; }
     .gd-hist > li { grid-template-columns: minmax(0, 1fr); }
+    .gd-purchase { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+    .gd-facts > div { grid-template-columns: minmax(0, 1fr); }
+    .gd-buy .spc-band.gd-buy__band { margin-inline: calc(-1 * var(--gd-gutter)); padding: 24px var(--gd-gutter) 40px; border-radius: 0; }
   }
   @media (max-width: 400px) {
     .gd-switch { font-size: 14px; }

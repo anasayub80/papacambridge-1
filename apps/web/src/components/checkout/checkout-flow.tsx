@@ -4,7 +4,7 @@ import { CartLine } from "@/components/cart/cart-line";
 import { OrderTotals, SampleAmountsNote } from "@/components/cart/order-totals";
 import { ErrorSummary, focusSoon, TextField, type FormErrorItem } from "@/components/forms/fields";
 import { useCart } from "@/context/cart-provider";
-import { CART_RULES, demoEmailError, formatUsd, isDemoEmail, isEmailShaped, spokenSampleAmount, spokenUsd } from "@/data/commerce";
+import { CART_RULES, demoEmailError, formatUsd, isDemoEmail, isEmailShaped } from "@/data/commerce";
 import { SAMPLE_TODAY } from "@/data/pro-sessions";
 import { type PrototypeCartItem } from "@/lib/cart-model";
 import {
@@ -24,6 +24,8 @@ import {
 } from "@/lib/demo-state";
 import { useOwnedIds } from "@/lib/account/owned-items";
 import { planDemoReference, planTermsText, type DemoPlanSnapshot } from "@/lib/plan-checkout";
+import { DEMO_OUTCOMES, DEMO_PROCESSING_MS, type DemoOutcome } from "./demo-payment";
+import { PlanOrderSummary } from "./plan-order-summary";
 import { routes } from "@/lib/routes";
 import { useHydrated } from "@/lib/tab-store";
 import { EmptyState } from "@papacambridge/ui";
@@ -32,17 +34,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
-/** How long the simulated processing state shows. Labelled as a simulation; never a real wait. */
-export const DEMO_PROCESSING_MS = 1200;
+// The demo outcomes and the plan summary live in their own modules (shared with the Parent / Guardian
+// prototype's plan checkout, 1D.3C); exported here too, as before.
+export { DEMO_PROCESSING_MS, type DemoOutcome } from "./demo-payment";
+export { PlanOrderSummary } from "./plan-order-summary";
 
-export type DemoOutcome = "approve" | "decline" | "cancel" | "unavailable";
-
-const OUTCOMES: ReadonlyArray<{ id: DemoOutcome; label: string; hint: string }> = [
-  { id: "approve", label: "Demo payment succeeds", hint: "Shows the demo confirmation. Nothing is charged." },
-  { id: "decline", label: "Demo payment fails", hint: "Shows the failure message and Try again." },
-  { id: "cancel", label: "Demo payment cancelled", hint: "Shows what students see if they cancel at the payment step." },
-  { id: "unavailable", label: "Payment unavailable", hint: "Shows what students see if payments are down." },
-];
+const OUTCOMES = DEMO_OUTCOMES;
 
 type FieldId = "co-name" | "co-email" | "co-guardian" | "co-recipient" | "co-address" | "co-city" | "co-postcode" | "co-country";
 
@@ -86,71 +83,6 @@ function validate(values: Record<FieldId, string>, printed: boolean): FormErrorI
     if (!values["co-country"].trim()) errors.push({ id: "co-country", message: "Enter the country or region." });
   }
   return errors;
-}
-
-/**
- * A Student Plan demo's summary (fixture environment only, Batch 5): the plan for its board and level
- * at its confirmed price, the included variant, any additional variants and shop products at their
- * sample prices (with the chosen options), and the total, a demo total when a sample price is in it.
- */
-export function PlanOrderSummary({ plan, changeHref }: { plan: DemoPlanSnapshot; changeHref?: string }) {
-  return (
-    <>
-      <ul className="plines">
-        {plan.lines.map((line) => (
-          <li key={line.id} className="plines__row">
-            <span className="plines__name">
-              <b>{line.label}</b>
-              {line.kind === "plan" ? (
-                <small>
-                  {plan.boardCode} {plan.levelName} · {planTermsText(plan)}
-                </small>
-              ) : line.detail ? (
-                <small>{line.detail}</small>
-              ) : null}
-              {/* An included variant isn't charged: it is sample data, not a sample price. */}
-              {line.sample ? <span className="tag tag--amber">{line.amount === null ? "Sample" : "Sample price"}</span> : null}
-            </span>
-            <span className="plines__amount pc-tabular">
-              {line.amount === null ? (
-                "Included"
-              ) : (
-                <>
-                  <span aria-hidden="true">{line.amount < 0 ? `−${formatUsd(-line.amount)}` : formatUsd(line.amount)}</span>
-                  <span className="sr-only">
-                    {line.amount < 0 ? `minus ${spokenUsd(-line.amount)}` : line.sample ? spokenSampleAmount(line.amount) : spokenUsd(line.amount)}
-                  </span>
-                </>
-              )}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <dl className="otot">
-        <div>
-          <dt>Taxes and discounts</dt>
-          <dd>Not decided</dd>
-        </div>
-        <div className="otot__total">
-          <dt>
-            {plan.sampleTotal ? "Demo total" : "Total"}
-            {plan.sampleTotal ? <span className="tag tag--amber">Sample</span> : null}
-          </dt>
-          <dd className="pc-tabular">
-            <span aria-hidden="true">{formatUsd(plan.total)}</span>
-            <span className="sr-only">{plan.sampleTotal ? spokenSampleAmount(plan.total) : spokenUsd(plan.total)}</span>
-          </dd>
-        </div>
-      </dl>
-      {changeHref ? (
-        <p className="cko__edit">
-          <Link className="link-arrow" href={changeHref}>
-            Change plan or add-ons
-          </Link>
-        </p>
-      ) : null}
-    </>
-  );
 }
 
 /** The order summary shown beside (desktop) or above (phones) the checkout. */

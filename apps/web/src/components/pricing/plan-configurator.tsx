@@ -127,7 +127,33 @@ export function PlanConfigurator() {
       />
     );
   }
-  return <BoardPlans key={selectedBoard.slug} board={selectedBoard} />;
+  return <PublicBoardPlans key={selectedBoard.slug} board={selectedBoard} />;
+}
+
+/** The plans page's own journey: the level from the URL, the last browsed or the board's first. */
+function PublicBoardPlans({ board }: { board: ExamBoardCandidate }) {
+  const level = usePlanLevel(board.slug);
+  return <BoardPlans board={board} level={level} />;
+}
+
+/**
+ * A plan bought for someone else (Phase 1D.3C: a parent or guardian buying for a linked child). The
+ * board and level are the student's and cannot be changed here; the review continues to the
+ * purchaser's own checkout. Everything else, every price included, is the same journey and the same
+ * `planQuote`.
+ */
+export interface PlanPurchaseFor {
+  /** One line above the steps naming who the plan is for. */
+  banner: ReactNode;
+  /** The demo checkout for this choice (the plans page's is `planCheckoutHref`). */
+  checkoutHref: (choice: Parameters<typeof planCheckoutHref>[0]) => string;
+  /** Shown under the subject choice for the chosen subject (or none), e.g. a plan the student already holds for it. */
+  subjectNote?: (subjectId: string | null) => ReactNode;
+}
+
+/** The plans journey at a fixed board and level, for a purchase made for someone else. */
+export function FixedPlanConfigurator({ board, level, purchase }: { board: ExamBoardCandidate; level: PlanLevel; purchase: PlanPurchaseFor }) {
+  return <BoardPlans board={board} level={level} purchase={purchase} />;
 }
 
 /* ---------- Steps ---------- */
@@ -248,9 +274,8 @@ export function usePlanLevel(board: BoardSlug): PlanLevel | null {
   );
 }
 
-function BoardPlans({ board }: { board: ExamBoardCandidate }) {
+function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; level: PlanLevel | null; purchase?: PlanPurchaseFor }) {
   const { params, update, latest } = useChoices();
-  const level = usePlanLevel(board.slug);
   const planParam = params.get("plan");
   const tier = level && isStudentPlanId(planParam) ? studentPlan(planParam) : null;
   const stepParam = params.get("step");
@@ -392,6 +417,7 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
 
   return (
     <div className="pcfg spcw" ref={top}>
+      {purchase ? <div className="pcfg__for">{purchase.banner}</div> : null}
       <Stepper current={step} canLeavePlan={Boolean(tier)} canReview={ready} onGo={(next) => go(next)} />
 
       <div className="spcw-panel" key={step}>
@@ -412,12 +438,15 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
                     />
                   ))}
                 </div>
-                <p className="spc-compare">
-                  <a href={`#${COMPARE_ID}`} onClick={jumpToComparison}>
-                    Compare all features
-                    <ArrowDown width={16} height={16} strokeWidth={2} aria-hidden="true" />
-                  </a>
-                </p>
+                {/* The comparison table is only on the plans page. */}
+                {purchase ? null : (
+                  <p className="spc-compare">
+                    <a href={`#${COMPARE_ID}`} onClick={jumpToComparison}>
+                      Compare all features
+                      <ArrowDown width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                    </a>
+                  </p>
+                )}
                 <p className="spc-foot">
                   Each Student Plan covers one subject at one exam board and level ({board.code} {level.name} here): you choose the subject in step 2,
                   and can add products for other subjects there. Each plan is paid per session and covers it until {PLAN_ACCESS_UNTIL}. Prices are in US dollars. Past papers and MCQ practice stay free, with or without a plan. Products such as solved and
@@ -447,6 +476,7 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
                   flag={flag}
                   onChange={(id) => writeSelection({ ...quote.selection, subject: id })}
                 />
+                {purchase?.subjectNote?.(subjectId)}
                 {addonsFor(tier).map((addon) => {
                   const slot = quote.slots.find((entry) => entry.id === PREDICTED_SLOT);
                   const includedLine = lines.find((line) => line.id === quote.selection.included) ?? null;
@@ -555,7 +585,16 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
         ) : null}
 
         {step === "review" && tier && level && quote ? (
-          <Review board={board} level={level} quote={quote} subject={subject?.label ?? null} ready={ready} headingId={headingId} onEdit={(next) => go(next)} />
+          <Review
+            board={board}
+            level={level}
+            quote={quote}
+            subject={subject?.label ?? null}
+            ready={ready}
+            headingId={headingId}
+            checkoutHref={purchase?.checkoutHref ?? planCheckoutHref}
+            onEdit={(next) => go(next)}
+          />
         ) : null}
       </div>
 
@@ -971,6 +1010,7 @@ function Review({
   subject,
   ready,
   headingId,
+  checkoutHref,
   onEdit,
 }: {
   board: ExamBoardCandidate;
@@ -980,6 +1020,8 @@ function Review({
   /** The products have loaded and everything the plan includes is set up. */
   ready: boolean;
   headingId: string;
+  /** The demo checkout for this choice: the student's own, or the purchaser's (`PlanPurchaseFor`). */
+  checkoutHref: typeof planCheckoutHref;
   onEdit: (step: StepId) => void;
 }) {
   const { tier } = quote;
@@ -1066,7 +1108,7 @@ function Review({
                 {ready && quote.total && !quote.problems.length ? (
                   <Link
                     className="spc-btn"
-                    href={planCheckoutHref({ board: board.slug, level: level.id, plan: tier.id, selection: quote.selection })}
+                    href={checkoutHref({ board: board.slug, level: level.id, plan: tier.id, selection: quote.selection })}
                   >
                     Continue to demo checkout
                   </Link>

@@ -8,6 +8,7 @@ import { useCheckoutInvitations } from "@/lib/guardian-invitation";
 import { acceptInvitation, accountLinks, ensureAccount, findAccount, invitationChild, invitationStatus, type InvitationStatus } from "./accounts";
 import { loadSampleFamily } from "./family";
 import { applyLinkAction, EMPTY_LINKS, type LinkAction, type LinkOutcome, type LinkState } from "./links";
+import { plansForGuardian, type ChildPlansView } from "./plans";
 import { hiddenFor, scopeRecord, sharedFor } from "./sharing";
 
 /* ---------- Reviewer preview (this tab only): which sample scenario and section state shows ---------- */
@@ -110,6 +111,16 @@ export type ChildAccess =
   | { readonly status: "unavailable" }
   | { readonly status: "ready"; readonly link: ChildLink; readonly record: ChildRecord | null; readonly hidden: ReadonlySet<ShareCategory> };
 
+/**
+ * A linked child's Student Plans and this guardian's own purchases for them (1D.3C, G25), only
+ * through an active link, like everything else about the child: an ended, unknown or another
+ * family's link is "not available".
+ */
+export type ChildPlansAccess =
+  | { readonly status: "loading" }
+  | { readonly status: "unavailable" }
+  | ({ readonly status: "ready"; readonly link: ChildLink } & ChildPlansView);
+
 /** An invitation link, as the sample server answers it (1D.3B). */
 export type InvitationLookup =
   | { readonly status: "loading" }
@@ -124,6 +135,8 @@ interface ParentUi {
   readonly view: GuardianView;
   /** Fail closed: an ended, unknown or another guardian's link reads the same as a missing one. */
   childAccess(linkId: string): ChildAccess;
+  /** The child's plans and this guardian's purchases for them (1D.3C); fails closed the same way. */
+  childPlans(linkId: string): ChildPlansAccess;
   /**
    * A linking step against the sample service (1D.3): the guardian's own actions and, from the
    * reviewer-only panel, the student's simulated answers. In this tab only until the scenario
@@ -255,6 +268,16 @@ export function ParentProvider({ children }: { children: ReactNode }) {
     [view, family.value],
   );
 
+  const childPlans = useCallback(
+    (linkId: string): ChildPlansAccess => {
+      if (view.status === "loading") return { status: "loading" };
+      const link = view.linked.find((item) => item.id === linkId);
+      if (!link || !family.value || !view.guardian) return { status: "unavailable" };
+      return { status: "ready", link, ...plansForGuardian(family.value, link.id, view.guardian.address) };
+    },
+    [view, family.value],
+  );
+
   const dismiss = useCallback((id: string) => setDismissed((current) => new Set(current).add(id)), []);
   const announce = useCallback((message: string) => {
     // Cleared first so the same words are read again.
@@ -263,8 +286,8 @@ export function ParentProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<ParentUi>(
-    () => ({ preview, setPreview, view, childAccess, act, accountFor, signIn, signOut, invitation, acceptInvite, declineInvite, dismissed, dismiss, announce, announcement }),
-    [preview, setPreview, view, childAccess, act, accountFor, signIn, signOut, invitation, acceptInvite, declineInvite, dismissed, dismiss, announce, announcement],
+    () => ({ preview, setPreview, view, childAccess, childPlans, act, accountFor, signIn, signOut, invitation, acceptInvite, declineInvite, dismissed, dismiss, announce, announcement }),
+    [preview, setPreview, view, childAccess, childPlans, act, accountFor, signIn, signOut, invitation, acceptInvite, declineInvite, dismissed, dismiss, announce, announcement],
   );
   return <ParentContext.Provider value={value}>{children}</ParentContext.Provider>;
 }
