@@ -148,6 +148,31 @@ export function ownedProducts(ctx: LibraryContext | OwnedContext): ProductView[]
   });
 }
 
+/**
+ * A product a demo Student Plan order would add, drawn as My Library draws an owned one (owner brief
+ * "Complete End-to-End Purchase Experience", 16 Dec 2026). A preview only: nothing is owned, and the
+ * card's tag says so. Fixture environment only (a plan demo exists nowhere else).
+ */
+export function previewProductView(product: OwnedProduct): ProductView {
+  return {
+    product,
+    entry: base({
+      key: `preview:${product.id}`,
+      type: "product",
+      title: product.title,
+      kindLabel: product.category,
+      subjectKey: product.subjectKey,
+      // A neutral tag, as for "Sold separately": green is for what is bought.
+      access: { source: "separate", status: "open", label: "Preview · not owned" },
+      action: safeAction(product.open?.label ?? "View product", product.open?.href),
+      secondary: null,
+      sample: true,
+      activityAt: null,
+      search: searchText(product.title, product.category, subjectText(product.subjectKey), product.session),
+    }),
+  };
+}
+
 /* ---------- Owned courses (sample fixtures, real progress where this tab has it) ---------- */
 
 export type CourseState = "not-started" | "in-progress" | "completed";

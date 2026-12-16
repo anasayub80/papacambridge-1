@@ -1,0 +1,188 @@
+import ConfirmationPage from "@/app/(focus)/checkout/confirmation/page";
+import { CheckoutFlow, DEMO_PROCESSING_MS } from "@/components/checkout/checkout-flow";
+import { PlanAccessPreview, previewProducts } from "@/components/checkout/plan-access-preview";
+import { AppProviders } from "@/components/providers";
+import { DEMO_ACCOUNT_KEY, DEMO_ORDER_KEY, DEMO_OWNED_KEY, SAMPLE_STUDENT } from "@/lib/demo-state";
+import { planAddonOffer } from "@/lib/plan-addons";
+import { planCheckoutFromParams, planCheckoutHref, planDemoReference, planReviewFromSearch, type DemoPlanSnapshot } from "@/lib/plan-checkout";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+/*
+ * The purchase confirmation's access preview (owner brief "Complete End-to-End Purchase Experience",
+ * 16 Dec 2026): a demo Student Plan order drawn with My Library's own cards, the plan's benefits, where
+ * AI marking would open, and the next steps. A preview only: it grants and stores nothing.
+ */
+
+const nav = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: nav.push, replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),
+  useParams: () => ({}),
+  useSearchParams: () => new URLSearchParams(),
+  usePathname: () => "/checkout/confirmation",
+}));
+
+const SRC = resolve(__dirname, "..");
+const PRED = "caie-igcse-mathematics-0580-predicted-papers";
+const SOLVED = "caie-igcse-mathematics-0580-solved-papers";
+
+function ultraOrder(): DemoPlanSnapshot {
+  const params = new URLSearchParams({
+    board: "caie",
+    level: "igcse",
+    plan: "ultra",
+    variants: `+${PRED}~0580-pred-2027-may-jun-v1-pkg-premium,${PRED}~0580-pred-2027-may-jun-v2-pkg-basic`,
+    // Five years of yearly solved Paper 4, Variant 2: more than the 3 Ultra includes, and it covers the
+    // Answer Online paper (May/June 2025 · Paper 4 · Variant 2).
+    // And five years of topical solved Paper 2, which Ultra doesn't include either (it has 3).
+    products: `${SOLVED}~0580-sol-yearly-y5-p4-v2-pkg-basic,${SOLVED}~0580-sol-topical-y5-p2-v1-pkg-basic`,
+  });
+  const result = planCheckoutFromParams(params, planAddonOffer);
+  if (!result.ok) throw new Error(result.reason);
+  return result.snapshot;
+}
+
+beforeEach(() => {
+  vi.stubEnv("PC_FIXTURES", "1");
+  vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("network disabled in tests"))));
+  nav.push.mockClear();
+  window.sessionStorage.clear();
+  window.localStorage.clear();
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+describe("plan purchase access preview", () => {
+  it("turns each product line of the order into a library card, never the plan line itself", () => {
+    const items = previewProducts(ultraOrder());
+    expect(items.map((item) => [item.title, item.category, item.terms])).toEqual([
+      ["Premium Predicted Papers: Mathematics 0580", "Predicted Papers", "Included with your plan"],
+      ["Predicted Papers: Mathematics 0580", "Predicted Papers", "Sample terms"],
+      ["Mathematics 0580 Yearly Solved Past Papers", "Yearly Solved Past Papers", "Sample terms"],
+      ["Mathematics 0580 Topical Solved Past Papers", "Topical Solved Past Papers", "Sample terms"],
+    ]);
+    // The solved pack holds whole papers: five years back from the latest series, Paper 4, Variant 2.
+    expect(items[2]!.paperCoverage).toEqual({ papers: [4], variants: [2], years: { from: 2022, to: 2026 } });
+    expect(items.every((item) => item.status === "available" && item.open?.href === `/products/${item.productSlug}`)).toBe(true);
+  });
+
+  it("shows the cards, the benefits, AI marking and the next steps, and says plainly that nothing is owned", () => {
+    render(<PlanAccessPreview plan={ultraOrder()} />);
+    const region = screen.getByRole("region", { name: "How your purchase would appear" });
+    expect(region).toHaveTextContent("Preview · nothing is owned");
+    expect(region).toHaveTextContent("Ultra · CAIE IGCSE");
+    expect(region).toHaveTextContent("One-time payment, access until 30 June 2027, no automatic renewal");
+    // The next steps.
+    expect(within(region).getByRole("link", { name: "Continue to learning" })).toHaveAttribute("href", "/learn");
+    expect(within(region).getByRole("link", { name: "View order" })).toHaveAttribute("href", "/learn/settings/orders#ord-demo");
+    expect(within(region).getByRole("link", { name: "My Library" })).toHaveAttribute("href", "/learn/library");
+    // My Library's own cards, each tagged as a preview.
+    const cards = within(region).getByRole("list", { name: "Products in this order (preview)" });
+    expect(within(cards).getAllByRole("listitem")).toHaveLength(4);
+    expect(within(cards).getAllByText("Preview · not owned")).toHaveLength(4);
+    // Neutral, never the green of a purchase.
+    for (const tag of within(cards).getAllByText("Preview · not owned")) expect(tag).not.toHaveClass("tag--green");
+    // The plan's benefits.
+    const benefits = within(region).getByRole("list", { name: "Ultra benefits (preview)" });
+    expect(within(benefits).getByText("Near-Unlimited AI Usage")).toBeInTheDocument();
+    expect(within(benefits).getByText("Mark My Answers")).toBeInTheDocument();
+    // AI marking: only what the products cover, and the open question about plans said plainly.
+    expect(region).toHaveTextContent("This order would include AI marking on these papers");
+    expect(within(region).getByRole("link", { name: "May/June 2025 · Paper 4 · Variant 2" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/boards\/caie\/igcse\/mathematics-0580\/past-papers\/.+\/answer$/),
+    );
+    expect(region).toHaveTextContent("Whether a plan on its own opens AI marking is not decided yet");
+    // Nothing is written: no owned items, no order.
+    expect(window.sessionStorage.getItem(DEMO_OWNED_KEY)).toBeNull();
+    expect(window.localStorage.getItem(DEMO_OWNED_KEY)).toBeNull();
+    expect(window.sessionStorage.getItem(DEMO_ORDER_KEY)).toBeNull();
+  });
+
+  it("says when no product in the order covers an Answer Online paper", () => {
+    const order = ultraOrder();
+    render(<PlanAccessPreview plan={{ ...order, lines: order.lines.filter((line) => !line.id.includes(SOLVED)) }} />);
+    expect(screen.getByRole("region", { name: "How your purchase would appear" })).toHaveTextContent(
+      "No product in this order covers an Answer Online paper, so it would add no AI marking there.",
+    );
+  });
+
+  it("is a fixture-only preview that writes nothing", () => {
+    const source = readFileSync(resolve(SRC, "components/checkout/plan-access-preview.tsx"), "utf8");
+    expect(source).not.toMatch(/\.write\(|setItem|demoOwnedStore|demoOrderStore/);
+    // Without fixtures there is no AI marking to show.
+    const order = ultraOrder();
+    vi.stubEnv("PC_FIXTURES", "0");
+    render(<PlanAccessPreview plan={order} />);
+    expect(screen.queryByRole("heading", { name: "AI marking in Answer Online" })).toBeNull();
+  });
+});
+
+describe("plan demo checkout: cancelled payment, then the confirmation with its preview", () => {
+  it("cancels without placing anything, keeps the plan choice, then confirms and shows the preview", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    window.sessionStorage.setItem(DEMO_ACCOUNT_KEY, JSON.stringify(SAMPLE_STUDENT));
+    const snapshot = ultraOrder();
+    const { unmount } = render(
+      <AppProviders>
+        <CheckoutFlow plan={{ snapshot, changeHref: "/pricing", here: "/checkout/plan" }} />
+      </AppProviders>,
+    );
+    fireEvent.click(screen.getByRole("radio", { name: /Demo payment cancelled/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Place demo order/ }));
+    await act(async () => {
+      vi.advanceTimersByTime(DEMO_PROCESSING_MS);
+    });
+    const alert = screen.getAllByRole("alert").find((element) => /cancelled/.test(element.textContent ?? ""))!;
+    expect(alert).toHaveTextContent("The demo payment was cancelled. Nothing was charged and your plan choice is kept.");
+    expect(screen.getByRole("button", { name: /^Try again · \$/ })).toBeInTheDocument();
+    expect(window.sessionStorage.getItem(DEMO_ORDER_KEY)).toBeNull();
+    expect(nav.push).not.toHaveBeenCalled();
+
+    // Retry with success: the confirmation page then shows the order and, below it, the preview.
+    fireEvent.click(screen.getByRole("radio", { name: /Demo payment succeeds/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Place demo order/ }));
+    await act(async () => {
+      vi.advanceTimersByTime(DEMO_PROCESSING_MS);
+    });
+    expect(nav.push).toHaveBeenCalledWith("/checkout/confirmation");
+    unmount();
+    vi.useRealTimers();
+
+    render(<AppProviders>{ConfirmationPage()}</AppProviders>);
+    expect(await screen.findByRole("heading", { level: 1, name: "Demo order complete" })).toBeInTheDocument();
+    expect(screen.getByText(planDemoReference(snapshot))).toBeInTheDocument();
+    const region = screen.getByRole("region", { name: "How your purchase would appear" });
+    expect(within(region).getAllByText("Preview · not owned")).toHaveLength(4);
+    // Still nothing owned.
+    expect(window.sessionStorage.getItem(DEMO_OWNED_KEY)).toBeNull();
+  });
+
+  it("shows no preview without a plan order", async () => {
+    render(<AppProviders>{ConfirmationPage()}</AppProviders>);
+    expect(await screen.findByText("No demo order to show")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "How your purchase would appear" })).toBeNull();
+  });
+});
+
+describe("plan demo checkout: Back to plans", () => {
+  it("keeps the whole choice, variants included, when going back from the checkout to the review step", () => {
+    const selection = {
+      included: `${PRED}~0580-pred-2027-may-jun-v1-pkg-premium`,
+      added: [`${PRED}~0580-pred-2027-may-jun-v2-pkg-basic`, `${PRED}~0580-pred-2027-may-jun-v3-pkg-premium`],
+      products: [`${SOLVED}~0580-sol-yearly-y10-p4-v2-pkg-basic`],
+    };
+    const checkout = new URL(planCheckoutHref({ board: "caie", level: "igcse", plan: "ultra", selection }), "http://x");
+    const back = new URL(planReviewFromSearch(checkout.searchParams), "http://x");
+    expect(back.pathname).toBe("/pricing");
+    expect(back.searchParams.get("step")).toBe("review");
+    for (const key of ["board", "level", "plan", "variants", "products"]) expect(back.searchParams.get(key), key).toBe(checkout.searchParams.get(key));
+    expect(back.searchParams.get("variants")).toBe(`+${selection.included},${selection.added.join(",")}`);
+  });
+});
+

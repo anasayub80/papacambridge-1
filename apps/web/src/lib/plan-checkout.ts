@@ -78,7 +78,9 @@ export function planReviewFromSearch(search: Params): string {
   const params = new URLSearchParams();
   for (const key of ["board", "level", "plan", "variants", "products"]) {
     const value = search.get(key);
-    if (value && value.length <= (key === "products" ? 3000 : 40)) params.set(key, value);
+    // Variants and products are lists of shop line ids (up to 20 and 30 of them, each up to 281
+    // characters); the rest are short keys.
+    if (value && value.length <= (key === "products" || key === "variants" ? 9000 : 40)) params.set(key, value);
   }
   params.set("step", "review");
   return `/pricing?${params.toString()}`;
@@ -195,7 +197,7 @@ export function parsePlanSnapshot(value: unknown): DemoPlanSnapshot | null {
     const l = line as Record<string, unknown>;
     return (
       typeof l.id === "string" &&
-      l.id.length <= 200 &&
+      l.id.length <= 300 &&
       (l.kind === "plan" || l.kind === "included-variant" || l.kind === "variant" || l.kind === "product" || l.kind === "discount") &&
       typeof l.label === "string" &&
       l.label.length <= 160 &&

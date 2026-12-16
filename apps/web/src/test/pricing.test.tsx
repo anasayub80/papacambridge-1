@@ -19,11 +19,13 @@ import {
   PREDICTED_DEPTH,
   planLevels,
   planCover,
+  planCoverKind,
   planCoverageRules,
   planIncludesCategory,
   planQuote,
   selectionFromParam,
   selectionToParam,
+  selectionWithout,
   STUDENT_PLAN_IDS,
   STUDENT_PLAN_TIERS,
   studentPlan,
@@ -470,6 +472,16 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     expect(cover("ultra", solvedFacts("both", "y3"))).toBe("included");
     expect(cover("ultra", solvedFacts("yearly", "y10"))).toBe("overlaps");
     expect(cover("ultra", solvedFacts("topical", "y5", "pkg-premium"))).toBe("overlaps");
+    // Step 2 labels the overlaps (owner brief, 16 Dec 2026): more years or the other type are coverage, a fuller package an upgrade.
+    const kind = (id: PlanId, values: VariationFacts["values"]) => planCoverKind(studentPlan(id), { product: "s", category: "solved-papers", values });
+    expect(kind("pro", solvedFacts("topical", "y3"))).toBe("included");
+    expect(kind("pro", solvedFacts("topical", "y5"))).toBe("coverage");
+    expect(kind("pro", solvedFacts("both", "y3"))).toBe("coverage");
+    expect(kind("pro", solvedFacts("topical", "y3", "pkg-pro"))).toBe("upgrade");
+    expect(kind("pro", solvedFacts("topical", "y5", "pkg-premium"))).toBe("upgrade");
+    expect(kind("pro", solvedFacts("yearly", "y3"))).toBe("extra");
+    expect(kind("ultra", solvedFacts("yearly", "y10"))).toBe("coverage");
+    expect(kind("go", solvedFacts("topical", "y3"))).toBe("extra");
     // What a plan includes is never charged, even when the URL asks for it; an option holding more is, at its full price.
     const y3 = product("solved~y3", "solved-papers", 10, solvedFacts("yearly", "y3"));
     const ultra = planQuote(studentPlan("ultra"), { included: vid("ultra", "v1"), added: [], products: [y3.id, "solved~b", "practice"] }, offerFor("ultra", [...PRODUCTS, y3]));
@@ -576,14 +588,22 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     const { unmount } = renderPage(`level=igcse&plan=go&step=add-ons&${included}`);
     const region = screen.getByRole("region", { name: "Study products" });
     const cats = await within(region).findByRole("group", { name: "Product category" });
+    // Every category is listed; those Go gives in full say so (owner brief, 16 Dec 2026).
     expect(within(cats).getAllByRole("button").map((button) => button.textContent)).toEqual([
+      "Compiled Past Papers, Included with Go",
       "Topical Past Papers",
       "Topical Solved Past Papers",
       "Yearly Solved Past Papers",
       "Topical & Yearly Solved Past Papers",
       "Practice & Mock Papers",
+      "Premium Notes & Books, Included with Go",
     ]);
-    expect(region).toHaveTextContent("Already in Go: Compiled Past Papers, Premium Notes & Books.");
+    // The first one Go doesn't include is open.
+    expect(within(cats).getByRole("button", { name: "Topical Past Papers" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(within(cats).getByRole("button", { name: "Premium Notes & Books, Included with Go" }));
+    expect(region).toHaveTextContent("Go includes every Premium Notes & Books option for CAIE IGCSE, so none is charged again.");
+    fireEvent.change(within(region).getByRole("combobox", { name: "Subject" }), { target: { value: "caie-igcse-mathematics-0580-notes-and-books" } });
+    expect(within(region).getByRole("button", { name: "Included" })).toBeDisabled();
     fireEvent.click(within(cats).getByRole("button", { name: "Practice & Mock Papers" }));
     fireEvent.change(within(region).getByRole("combobox", { name: "Subject" }), { target: { value: "caie-igcse-mathematics-0580-practice-papers" } });
     fireEvent.click(within(region).getByRole("button", { name: "Add to plan" }));
@@ -602,22 +622,133 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=add-ons&${included}`, { scroll: false });
   });
 
+  it("keeps a live cart beside step 2: each paid add-on with its options and price, removable there, and the total from one quote (PC_FIXTURES=1)", async () => {
+    vi.stubEnv("PC_FIXTURES", "1");
+    const includedId = fixtureVariant("v1", "pkg-basic");
+    const extraId = fixtureVariant("v2", "pkg-basic");
+    const solved = "caie-igcse-mathematics-0580-solved-papers~0580-sol-topical-y5-p1-v1-pkg-basic";
+    const practice = "caie-igcse-mathematics-0580-practice-papers";
+    const variants = variantsParam(`+${includedId},${extraId}`);
+    const products = new URLSearchParams({ products: `${solved},${practice}` }).toString();
+    renderPage(`level=igcse&plan=go&step=add-ons&${variants}&${products}`);
+    const sum = screen.getByRole("complementary", { name: "Your Go plan" });
+    const cart = await within(sum).findByRole("list", { name: "Your add-ons" });
+    const [extra, ...lines] = resolvePlanProducts("caie", IGCSE(), [extraId, solved, practice]);
+    // Every paid line, in the order chosen, with its options and its own price; the included variant apart.
+    const rows = within(cart).getAllByRole("listitem");
+    expect(rows).toHaveLength(3);
+    [extra!, ...lines].forEach((line, index) => {
+      if (line.detail) expect(rows[index]).toHaveTextContent(line.detail);
+      expect(rows[index]).toHaveTextContent(`$${line.price.amount!.toFixed(2)}`);
+      expect(within(rows[index]!).getByText("Sample")).toBeInTheDocument();
+    });
+    expect(rows[0]).toHaveTextContent("Predicted Papers: Mathematics 0580");
+    const included = within(sum).getByText("Included with your plan").parentElement!;
+    expect(included).toHaveTextContent(/Basic Predicted Papers: Mathematics 0580.*Included/);
+    expect(cart).not.toHaveTextContent("Included");
+    const addons = [extra!, ...lines].reduce((all, line) => all + Math.round(line.price.amount! * 100), 0) / 100;
+    expect(sum.querySelector(".spcw-totals")).toHaveTextContent(`Go plan$79.00Add-ons$${addons.toFixed(2)}DiscountsNone`);
+    expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent(`Demo totalSample$${(79 + addons).toFixed(2)}`);
+    // Remove from the summary changes the same selection as step 2's own Remove: one URL, one quote.
+    const practiceName = lines[1]!.detail ? `Remove ${lines[1]!.label}, ${lines[1]!.detail}` : `Remove ${lines[1]!.label}`;
+    fireEvent.click(within(cart).getByRole("button", { name: practiceName }));
+    expect(nav.replace).toHaveBeenLastCalledWith(
+      `/pricing?level=igcse&plan=go&step=add-ons&${variants}&${new URLSearchParams({ products: solved }).toString()}`,
+      { scroll: false },
+    );
+    fireEvent.click(within(cart).getByRole("button", { name: `Remove Predicted Papers: Mathematics 0580, ${extra!.detail}` }));
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=add-ons&${variantsParam(`+${includedId}`)}&${products}`, { scroll: false });
+    // The included variant has no Remove here (it is changed in step 2).
+    expect(within(included).queryByRole("button")).toBeNull();
+  });
+
+  it("shows an empty cart until something is added, and names what a newly chosen plan already includes instead of charging it (PC_FIXTURES=1)", async () => {
+    vi.stubEnv("PC_FIXTURES", "1");
+    const { unmount } = renderPage(`level=igcse&plan=go&step=add-ons&${variantsParam(`+${fixtureVariant("v1", "pkg-basic")}`)}`);
+    const go = screen.getByRole("complementary", { name: "Your Go plan" });
+    expect(await within(go).findByText("No add-ons yet. Predicted Papers variants and study products you add show here, with their prices.")).toBeInTheDocument();
+    expect(within(go).queryByRole("list", { name: "Your add-ons" })).toBeNull();
+    expect(go.querySelector(".spcw-totals__total")).toHaveTextContent("Total$79.00");
+    unmount();
+    // Chosen with Go, then the plan changed to Pro, which includes the latest 3 years of Topical Solved
+    // (Basic) and Practice & Mock Papers: neither is charged, and the summary says why.
+    const solved = "caie-igcse-mathematics-0580-solved-papers~0580-sol-topical-y3-p1-v1-pkg-basic";
+    const practice = "caie-igcse-mathematics-0580-practice-papers";
+    renderPage(`level=igcse&plan=pro&step=add-ons&${variantsParam(`+${fixtureVariant("v1", "pkg-pro")}`)}&${new URLSearchParams({ products: `${solved},${practice}` }).toString()}`);
+    const pro = screen.getByRole("complementary", { name: "Your Pro plan" });
+    const already = await within(pro).findByRole("list", { name: "Already in Pro, so not charged:" });
+    const [solvedLine, practiceLine] = resolvePlanProducts("caie", IGCSE(), [solved, practice]);
+    const named = (line: { label: string; detail?: string }) => (line.detail ? `${line.label} · ${line.detail}` : line.label);
+    expect(within(already).getAllByRole("listitem").map((row) => row.textContent)).toEqual([named(solvedLine!), named(practiceLine!)]);
+    expect(within(pro).queryByRole("list", { name: "Your add-ons" })).toBeNull();
+    expect(pro.querySelector(".spcw-totals__total")).toHaveTextContent("Total$199.00");
+  });
+
+  it("keeps every sample option's id in the URL, however long its subject's name", () => {
+    // O Level Mathematics (Syllabus D) 4024: a 72-character variation id, once dropped by a 60-character limit.
+    const included = "caie-o-level-mathematics-syllabus-d-4024-predicted-papers~caie-o-level-mathematics-syllabus-d-4024-pred-2027-may-jun-v1-pkg-basic";
+    const longest = "caie-igcse-information-and-communication-technology-0417-predicted-papers~caie-igcse-information-and-communication-technology-0417-pred-2027-may-jun-all-pkg-premium";
+    expect(selectionFromParam(`+${included},${longest}`)).toEqual({ included, added: [longest] });
+    const product = "caie-o-level-mathematics-syllabus-d-4024-solved-papers~caie-o-level-mathematics-syllabus-d-4024-sol-topical-y3-p1-pkg-basic";
+    expect(productsFromParam(product)).toEqual([product]);
+    // Ids are still only lowercase letters, digits and hyphens.
+    expect(productsFromParam("caie-igcse-x~Bad,a~b c")).toEqual([]);
+  });
+
+  it("takes one paid line out of a selection by its quote id, never the plan or its included variant", () => {
+    const selection = { included: "inc", added: ["a", "b"], products: ["p", "q"] };
+    expect(selectionWithout(selection, "added-a")).toEqual({ ...selection, added: ["b"] });
+    expect(selectionWithout(selection, "product-q")).toEqual({ ...selection, products: ["p"] });
+    expect(selectionWithout(selection, "included-inc")).toBe(selection);
+    expect(selectionWithout(selection, "go")).toBe(selection);
+  });
+
   it("tells Pro what it includes, and still sells Ultra longer coverage at its full price (PC_FIXTURES=1)", async () => {
     vi.stubEnv("PC_FIXTURES", "1");
     const { unmount } = renderPage(`level=igcse&plan=pro&step=add-ons&${variantsParam(`+${fixtureVariant("v1", "pkg-pro")}`)}`);
     const pro = screen.getByRole("region", { name: "Study products" });
     const cats = await within(pro).findByRole("group", { name: "Product category" });
-    const solvedTabs = ["Topical Solved Past Papers", "Yearly Solved Past Papers", "Topical & Yearly Solved Past Papers"];
-    expect(within(cats).getAllByRole("button").map((button) => button.textContent)).toEqual(solvedTabs);
-    expect(pro).toHaveTextContent("Already in Pro: Compiled Past Papers, Topical Past Papers, Practice & Mock Papers, Premium Notes & Books.");
+    const allTabs = (plan: string) => [
+      `Compiled Past Papers, Included with ${plan}`,
+      `Topical Past Papers, Included with ${plan}`,
+      "Topical Solved Past Papers",
+      "Yearly Solved Past Papers",
+      "Topical & Yearly Solved Past Papers",
+      `Practice & Mock Papers, Included with ${plan}`,
+      `Premium Notes & Books, Included with ${plan}`,
+    ];
+    expect(within(cats).getAllByRole("button").map((button) => button.textContent)).toEqual(allTabs("Pro"));
+    expect(within(cats).getByRole("button", { name: "Topical Solved Past Papers" })).toHaveAttribute("aria-pressed", "true");
     expect(pro).toHaveTextContent("Pro includes the latest 3 years of Topical Solved Past Papers, Basic package.");
+    // Each option says what it is to Pro: included, more coverage, an upgrade, or not included.
+    fireEvent.change(within(pro).getByRole("combobox", { name: "Subject" }), { target: { value: "caie-igcse-mathematics-0580-solved-papers" } });
+    const pick = (title: string, group: string, value: RegExp) =>
+      fireEvent.click(within(within(pro).getByRole("group", { name: `Mathematics 0580 ${title}: ${group}` })).getByRole("radio", { name: value }));
+    for (const [group, value] of [["Years", /3 years/], ["Paper", /^Paper 1/], ["Variant", /^Variant 1/], ["Package", /^Basic/]] as const) pick("Topical Solved Past Papers", group, value);
+    expect(within(pro).getByRole("button", { name: "Included" })).toBeDisabled();
+    expect(pro.querySelector(".spcw-prod__price")).toHaveTextContent("Included with Pro");
+    pick("Topical Solved Past Papers", "Years", /5 years/);
+    expect(pro.querySelector(".spcw-prod__verdict")).toHaveTextContent("Additional coverage");
+    expect(pro).toHaveTextContent("More than Pro includes, charged at its full price: no upgrade price is set.");
+    pick("Topical Solved Past Papers", "Years", /3 years/);
+    pick("Topical Solved Past Papers", "Package", /^Pro/);
+    expect(pro.querySelector(".spcw-prod__verdict")).toHaveTextContent("Upgrade");
+    expect(pro).toHaveTextContent("A fuller package than Pro includes, charged at its full price: no upgrade price is set.");
+    expect(within(pro).getByRole("button", { name: "Add to plan" })).toBeEnabled();
+    fireEvent.click(within(cats).getByRole("button", { name: "Yearly Solved Past Papers" }));
+    fireEvent.change(within(pro).getByRole("combobox", { name: "Subject" }), { target: { value: "caie-igcse-mathematics-0580-solved-papers" } });
+    for (const [group, value] of [["Years", /3 years/], ["Paper", /^Paper 1/], ["Variant", /^Variant 1/], ["Package", /^Basic/]] as const) pick("Yearly Solved Past Papers", group, value);
+    expect(pro.querySelector(".spcw-prod__verdict")).toHaveTextContent("Not included in Pro");
+    // A category Pro gives in full keeps its pill and says so.
+    fireEvent.click(within(cats).getByRole("button", { name: "Compiled Past Papers, Included with Pro" }));
+    expect(pro).toHaveTextContent("Pro includes every Compiled Past Papers option for CAIE IGCSE, so none is charged again.");
     unmount();
 
     renderPage(`level=igcse&plan=ultra&step=add-ons&${variantsParam(`+${fixtureVariant("v1", "pkg-premium")}`)}`);
     const ultra = screen.getByRole("region", { name: "Study products" });
     const ultraCats = await within(ultra).findByRole("group", { name: "Product category" });
     // Ultra includes 3 years of each, not every option: all three are still on offer.
-    expect(within(ultraCats).getAllByRole("button").map((button) => button.textContent)).toEqual(solvedTabs);
+    expect(within(ultraCats).getAllByRole("button").map((button) => button.textContent)).toEqual(allTabs("Ultra"));
     expect(ultra).not.toHaveTextContent("already includes every product");
     fireEvent.click(within(ultraCats).getByRole("button", { name: "Yearly Solved Past Papers" }));
     fireEvent.change(within(ultra).getByRole("combobox", { name: "Subject" }), { target: { value: "caie-igcse-mathematics-0580-solved-papers" } });
@@ -633,7 +764,8 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     choose("Years", /10 years/);
     const add = within(ultra).getByRole("button", { name: "Add to plan" });
     expect(add).toBeEnabled();
-    expect(ultra).toHaveTextContent("This holds what Ultra already includes and more. It is charged at its full price, as no upgrade price is set.");
+    expect(ultra.querySelector(".spcw-prod__verdict")).toHaveTextContent("Additional coverage");
+    expect(ultra).toHaveTextContent("More than Ultra includes, charged at its full price: no upgrade price is set.");
     fireEvent.click(add);
     const longer = new URLSearchParams({ products: "caie-igcse-mathematics-0580-solved-papers~0580-sol-yearly-y10-p1-v1-pkg-basic" }).toString();
     expect(nav.replace).toHaveBeenLastCalledWith(expect.stringContaining(longer), { scroll: false });
@@ -928,18 +1060,25 @@ describe("plans page: step 2, add-ons beside a live preview", () => {
       "Go includes 1 variant you choose, at no extra charge: Basic Predicted Papers, Questions with Mark Scheme. More variants are charged at their full individual prices.",
     );
     expect(screen.queryByText(/Predicted Papers aren’t part of Go/)).toBeNull();
-    expect(within(preview("Go")).getByText("No add-ons chosen.")).toBeInTheDocument();
+    expect(within(preview("Go")).getByText("No add-ons yet. Predicted Papers variants and study products you add show here, with their prices.")).toBeInTheDocument();
     expect(preview("Go").querySelector(".spcw-totals__total")).toHaveTextContent("$79");
   });
 
-  it("shows only the plan, its add-ons and the price beside them, not the plan's included features (owner, 15 Dec 2026)", () => {
+  it("shows the plan, its add-ons and the price beside them, with the plan's included features one click away (owner, 15 and 16 Dec 2026)", () => {
     const { unmount } = renderPage("level=igcse&plan=plus&step=add-ons&variants=v1");
     const sum = preview("Plus");
     expect(within(sum).getByText("Your plan")).toBeInTheDocument();
     expect(within(sum).queryByText("Included with your plan")).toBeNull();
-    expect(within(sum).queryByRole("button", { name: /included features/ })).toBeNull();
-    expect(within(sum).queryByText("MCQ Solver")).toBeNull();
+    // Collapsed to one line until asked for.
+    const toggle = within(sum).getByRole("button", { name: /^What Plus includes · \d+ features$/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(within(sum).getByText("MCQ Solver").closest("ul")).not.toBeVisible();
+    fireEvent.click(toggle);
+    expect(within(sum).getByRole("button", { name: "Hide what Plus includes" })).toHaveAttribute("aria-expanded", "true");
+    expect(within(sum).getByText("MCQ Solver")).toBeVisible();
     expect(within(sum).getByText("Your add-ons")).toBeInTheDocument();
+    // Discounts always have a row: none is approved, so none.
+    expect(sum.querySelector(".spcw-totals")).toHaveTextContent("DiscountsNone");
     expect(sum.querySelector(".spcw-totals__total")).not.toBeNull();
     unmount();
     // The review still lists what the plan includes.

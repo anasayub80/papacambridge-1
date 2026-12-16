@@ -466,6 +466,19 @@ describe("portal entry", () => {
 describe("learner Home", () => {
   /** The titles of Home's sections, in page order. */
   const sectionTitles = () => within(screen.getByRole("main")).getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+  /**
+   * My products once its lazy module has loaded: the loading placeholder has the same name, so finding
+   * the region alone can return the placeholder when the full suite runs slowly.
+   */
+  const loadedProducts = () =>
+    waitFor(
+      () => {
+        const region = screen.getByRole("region", { name: "My products" });
+        expect(region.querySelector("#home-products-loading")).toBeNull();
+        return region;
+      },
+      { timeout: 5000 },
+    );
 
   it("lays out a returning student's Home as card sections: continue, subjects beside the plan, then products", async () => {
     signIn();
@@ -473,7 +486,7 @@ describe("learner Home", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Welcome back, Sample" })).toBeInTheDocument();
     // The study context, once, under the greeting (the header picker holds the board).
     expect(screen.getByText("CAIE · IGCSE", { selector: ".lhead__lede" })).toBeInTheDocument();
-    await screen.findByRole("region", { name: "My products" });
+    await loadedProducts();
     expect(sectionTitles()).toEqual(["Continue studying", "My subjects", "Today’s plan", "My products"]);
 
     // Continue studying: up to four cards, the most relevant first with the one primary button.
@@ -535,7 +548,7 @@ describe("learner Home", () => {
     signIn();
     window.localStorage.setItem(BOARD_STORAGE_KEY, "ib");
     renderPortal(<LearnerHomePage />);
-    const products = await screen.findByRole("region", { name: "My products" });
+    const products = await loadedProducts();
     const ib = OWNED_PRODUCTS.filter((item) => item.subjectKey.startsWith("ib/") && item.status === "available");
     expect(within(products).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(ib.map((item) => item.title));
     // The student's CAIE subjects stay, each naming its board and level, since the header's board is IB now.
@@ -575,7 +588,7 @@ describe("learner Home", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Welcome back, Sample" })).toBeInTheDocument();
     const cont = screen.getByRole("region", { name: "Continue studying" });
     expect(within(cont).getByRole("alert")).toHaveTextContent(/Continue studying didn.t load/);
-    const products = await screen.findByRole("region", { name: "My products" });
+    const products = await loadedProducts();
     expect(within(products).getByRole("alert")).toHaveTextContent(/Your products didn.t load\. The rest of Home still works/);
     expect(within(products).getByRole("button", { name: "Try again" })).toBeInTheDocument();
     // Subjects come from the profile, not a slow source: they stay usable.

@@ -609,6 +609,23 @@ export function planLevel(board: BoardSlug, id: string | null | undefined): Plan
  * `added` are paid Predicted Papers variants, never the included one twice (16 Dec 2026: the shop's
  * own Predicted Papers, by subject, session and variant, in place of the earlier plain variant list).
  */
+/**
+ * The selection without one paid line of its quote, by the line's id (`added-{variant}` or
+ * `product-{line}`, as `planQuote` names them): how the live summary's Remove and step 2's own Remove
+ * change the same selection. The plan and its included variant are never removed this way.
+ */
+export function selectionWithout(selection: AddonSelection, lineId: string): AddonSelection {
+  if (lineId.startsWith("added-")) {
+    const id = lineId.slice("added-".length);
+    return { ...selection, added: selection.added.filter((entry) => entry !== id) };
+  }
+  if (lineId.startsWith("product-")) {
+    const id = lineId.slice("product-".length);
+    return { ...selection, products: (selection.products ?? []).filter((entry) => entry !== id) };
+  }
+  return selection;
+}
+
 export interface AddonSelection {
   readonly included: string | null;
   readonly added: readonly string[];
@@ -709,15 +726,34 @@ function contains(attribute: string, value: string, wanted: string): boolean {
 export type PlanCover = "included" | "overlaps" | "extra";
 
 export function planCover(tier: StudentPlanTier, facts: VariationFacts): PlanCover {
+  const kind = planCoverKind(tier, facts);
+  return kind === "coverage" || kind === "upgrade" ? "overlaps" : kind;
+}
+
+/**
+ * The same verdict as step 2 labels it (owner brief, 16 Dec 2026, "Complete End-to-End Purchase
+ * Experience"): "included" with the plan; "coverage", what the plan includes plus more years or the
+ * other solved type; "upgrade", a fuller package than the plan's; or "extra", a product the plan doesn't
+ * include. Coverage and upgrades are sold at full price: no upgrade price is set (open decision).
+ */
+export type PlanCoverKind = "included" | "coverage" | "upgrade" | "extra";
+
+export function planCoverKind(tier: StudentPlanTier, facts: VariationFacts): PlanCoverKind {
+  // An upgrade outranks more coverage when several rules overlap.
+  let upgrade = false;
   let overlaps = false;
   for (const rule of planCoverageRules(tier)) {
     if (rule.category !== facts.category) continue;
     const where = Object.entries(rule.where ?? {}) as [string, readonly string[]][];
     const values = (attribute: string) => facts.values[attribute] ?? [];
     if (where.every(([attribute, allowed]) => values(attribute).length > 0 && values(attribute).every((value) => allowed.includes(value)))) return "included";
-    if (where.every(([attribute, allowed]) => values(attribute).some((value) => allowed.some((wanted) => contains(attribute, value, wanted))))) overlaps = true;
+    if (where.every(([attribute, allowed]) => values(attribute).some((value) => allowed.some((wanted) => contains(attribute, value, wanted))))) {
+      const fuller = values("package").some((value) => !(rule.where?.package ?? [value]).includes(value));
+      overlaps = true;
+      upgrade ||= fuller;
+    }
   }
-  return overlaps ? "overlaps" : "extra";
+  return upgrade ? "upgrade" : overlaps ? "coverage" : "extra";
 }
 
 /** The shop package a plan's included Predicted Papers variant comes in, or null without one. */
@@ -885,6 +921,11 @@ export interface PlanQuote {
   /** One total in one currency, or null with the reason in `problems` (never a misleading figure). */
   readonly total: PricingPrice | null;
   readonly problems: readonly QuoteProblem[];
+  /**
+   * Products in the selection that the plan already includes, so they are left out and never charged
+   * (after a change of plan, say): named in the live summary rather than dropped without a word.
+   */
+  readonly alreadyIncluded: readonly { readonly id: string; readonly label: string; readonly detail?: string }[];
 }
 
 function sum(prices: readonly (PricingPrice | null)[]): { total: PricingPrice | null; problem: QuoteProblem | null } {
@@ -976,6 +1017,10 @@ export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offe
     savings,
     total,
     problems,
+    alreadyIncluded: [...new Set(selection.products ?? [])].flatMap((id) => {
+      const line = byId.get(id);
+      return line && line.category !== "predicted-papers" && planCover(tier, line.facts) === "included" ? [{ id, label: line.label, detail: line.detail }] : [];
+    }),
   };
 }
 
@@ -1004,8 +1049,12 @@ export function quoteHasSamplePrices(quote: PlanQuote): boolean {
   return quote.lines.some((line) => line.kind !== "plan" && !line.included && Boolean(line.sample));
 }
 
-/** Shop products in the URL (`products=`): cart line ids only, each once, at most 30. */
-const PRODUCT_ID = /^[a-z0-9-]{1,90}(~[a-z0-9-]{1,60})?$/;
+/**
+ * Shop products in the URL (`products=`): cart line ids only, each once, at most 30. A product slug
+ * runs to 77 characters and a variation id to 90 (`{board}-{level}-{subject}-{type}-…`, 16 Dec 2026);
+ * the old 60-character limit dropped most variations without a word.
+ */
+const PRODUCT_ID = /^[a-z0-9-]{1,120}(~[a-z0-9-]{1,160})?$/;
 
 export function productsFromParam(value: string | null | undefined): readonly string[] {
   if (!value) return [];

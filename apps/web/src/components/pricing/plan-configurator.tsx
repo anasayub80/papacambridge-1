@@ -26,6 +26,7 @@ import {
   quoteProblemText,
   selectionFromParam,
   selectionToParam,
+  selectionWithout,
   STUDENT_PLAN_TIERS,
   studentPlan,
   type AddonSelection,
@@ -38,7 +39,7 @@ import {
   type StudentPlanTier,
 } from "@/data/student-plans";
 import { routes } from "@/lib/routes";
-import { ArrowDown, ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -383,7 +384,7 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
               </div>
             </section>
             <aside className="spcw-side" aria-label={`Your ${tier.name} plan`}>
-              <PlanPreview board={board} level={level} quote={quote} />
+              <PlanPreview board={board} level={level} quote={quote} onRemove={(lineId) => writeSelection(selectionWithout(quote.selection, lineId))} />
             </aside>
             <div className="spcw-bar" aria-hidden="true">
               <span className="spcw-bar__total">
@@ -434,7 +435,7 @@ function AddonOption({
   return (
     <section className="spcw-addon" data-on={on ? "" : undefined} aria-labelledby={headingId}>
       <div className="spcw-addon__head">
-        <h3 id={headingId} className="spcw-addon__name">
+        <h3 id={headingId} className="spcw-addon__name" tabIndex={-1}>
           {addon.title}
         </h3>
         <p className="spcw-addon__price">{priceText}</p>
@@ -531,10 +532,29 @@ function lineAmount(line: PlanQuote["lines"][number]): string {
   return line.price ? priceAmountLabel(line.price) : "Price at checkout";
 }
 
-function Included({ tier }: { tier: StudentPlanTier }) {
+function Included({ tier, collapsed = false }: { tier: StudentPlanTier; collapsed?: boolean }) {
   const [open, setOpen] = useState(false);
   const listId = useId();
   const rows = includedRows(tier);
+  if (collapsed) {
+    // The summary beside step 2: one line until asked (owner, 15 Dec 2026: add-ons and price first;
+    // 16 Dec 2026: the complete included benefits, compact and expandable).
+    return (
+      <div className="spcw-group">
+        <button type="button" className="spcw-link" aria-expanded={open} aria-controls={listId} onClick={() => setOpen((value) => !value)}>
+          {open ? `Hide what ${tier.name} includes` : `What ${tier.name} includes · ${rows.length} features`}
+        </button>
+        <ul className="spcw-ticks" id={listId} hidden={!open}>
+          {rows.map((row) => (
+            <li key={row}>
+              <Check width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
+              {row}
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
   return (
     <div className="spcw-group">
       <p className="spcw-group__h">Included with your plan</p>
@@ -569,12 +589,11 @@ function Totals({ quote }: { quote: PlanQuote }) {
         <span>Add-ons</span>
         <span className="pc-tabular">{!addons ? "None" : quote.addonTotal ? priceAmountLabel(quote.addonTotal) : "Price at checkout"}</span>
       </p>
-      {quote.savings ? (
-        <p>
-          <span>Savings</span>
-          <span className="pc-tabular">−{priceAmountLabel(quote.savings)}</span>
-        </p>
-      ) : null}
+      {/* Always shown, so the order says plainly that nothing is taken off (none is approved yet). */}
+      <p>
+        <span>Discounts</span>
+        <span className="pc-tabular">{quote.savings ? `−${priceAmountLabel(quote.savings)}` : "None"}</span>
+      </p>
       <p className="spcw-totals__total">
         {/* A total with a sample add-on price is a demo total (fixture environment only, Batch 5). */}
         <span>
@@ -595,6 +614,25 @@ function Totals({ quote }: { quote: PlanQuote }) {
   );
 }
 
+/**
+ * One summary line's words: its name, then one muted line with the "Sample" tag and its options, so a
+ * long list stays compact (owner brief "Live Add-ons Summary & Dynamic Pricing", 16 Dec 2026).
+ */
+function LineText({ line, detail }: { line: PlanQuote["lines"][number]; detail: ReactNode }) {
+  return (
+    <span className="spcw-line">
+      <span>{line.label}</span>
+      {line.sample || detail ? (
+        <span className="spcw-line__sub">
+          {line.sample ? <span className="tag tag--amber">Sample</span> : null}
+          {line.sample && detail ? " " : null}
+          {detail}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 function AddonLines({ quote, details = false }: { quote: PlanQuote; details?: boolean }) {
   const lines = quote.lines.filter((line) => line.kind !== "plan");
   if (!lines.length) return <p className="spcw-empty">No add-ons chosen.</p>;
@@ -610,13 +648,7 @@ function AddonLines({ quote, details = false }: { quote: PlanQuote; details?: bo
     <ul className="pcfg__lines">
       {lines.map((line) => (
         <li key={line.id}>
-          <span className="spcw-line">
-            <span>
-              {line.label}
-              {line.sample ? <span className="tag tag--amber">Sample</span> : null}
-            </span>
-            {detail(line) ? <span className="spcw-line__sub">{detail(line)}</span> : null}
-          </span>
+          <LineText line={line} detail={detail(line)} />
           <span className="pc-tabular">{lineAmount(line)}</span>
         </li>
       ))}
@@ -624,9 +656,88 @@ function AddonLines({ quote, details = false }: { quote: PlanQuote; details?: bo
   );
 }
 
-function PlanPreview({ board, level, quote }: { board: ExamBoardCandidate; level: PlanLevel; quote: PlanQuote }) {
+/** The lines of the live summary a student can take out again: paid variants and products. */
+const REMOVABLE: ReadonlySet<PlanQuote["lines"][number]["kind"]> = new Set(["variant", "product"]);
+
+/**
+ * Step 2's paid add-ons as a live cart (owner brief "Live Add-ons Summary & Dynamic Pricing", 16 Dec
+ * 2026): each with its options, price and a Remove that changes the same selection as step 2's own.
+ * After Remove, focus moves to the next line's Remove, else the one before, else the list's heading.
+ */
+function CartLines({ quote, onRemove }: { quote: PlanQuote; onRemove: (lineId: string) => void }) {
+  const lines = quote.lines.filter((line) => line.kind !== "plan" && line.kind !== "included-variant" && line.kind !== "discount");
+  const headingId = useId();
+  const listRef = useRef<HTMLUListElement>(null);
+  const pending = useRef<number | null>(null);
+  useEffect(() => {
+    const index = pending.current;
+    if (index === null) return;
+    pending.current = null;
+    const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>(".spcw-cart__remove");
+    const next = buttons?.[Math.min(index, buttons.length - 1)];
+    (next ?? document.getElementById(headingId))?.focus();
+  }, [lines.length, headingId]);
+  return (
+    <div className="spcw-group">
+      <p className="spcw-group__h" id={headingId} tabIndex={-1}>
+        Your add-ons
+      </p>
+      {lines.length ? (
+        <ul className="pcfg__lines spcw-cart" aria-labelledby={headingId} ref={listRef}>
+          {lines.map((line, index) => (
+            <li key={line.id}>
+              <LineText line={line} detail={line.detail ?? null} />
+              <span className="pc-tabular">{lineAmount(line)}</span>
+              {REMOVABLE.has(line.kind) ? (
+                <button
+                  type="button"
+                  className="spcw-prod__remove spcw-cart__remove"
+                  aria-label={`Remove ${line.label}${line.detail ? `, ${line.detail}` : ""}`}
+                  onClick={() => {
+                    pending.current = index;
+                    onRemove(line.id);
+                  }}
+                >
+                  <X width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
+                </button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="spcw-empty">No add-ons yet. Predicted Papers variants and study products you add show here, with their prices.</p>
+      )}
+      {quote.alreadyIncluded.length ? (
+        <div className="spcw-cart__note">
+          <p id={`${headingId}-in`}>Already in {quote.tier.name}, so not charged:</p>
+          <ul aria-labelledby={`${headingId}-in`}>
+            {quote.alreadyIncluded.map((line) => (
+              <li key={line.id}>
+                {line.label}
+                {line.detail ? <span> · {line.detail}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function PlanPreview({
+  board,
+  level,
+  quote,
+  onRemove,
+}: {
+  board: ExamBoardCandidate;
+  level: PlanLevel;
+  quote: PlanQuote;
+  onRemove: (lineId: string) => void;
+}) {
   const { tier } = quote;
   const unlocked = unlockedRows(quote);
+  const included = quote.lines.filter((line) => line.kind === "included-variant");
   return (
     <div className="spcw-sum">
       <div className="spcw-sum__head">
@@ -642,7 +753,8 @@ function PlanPreview({ board, level, quote }: { board: ExamBoardCandidate; level
           {tier.priceUnit}
         </p>
       </div>
-      {/* Only the add-ons and the price here (owner, 15 Dec 2026): the plan's benefits are on its card and in the review. */}
+      {/* The add-ons and the price first (owner, 15 Dec 2026); the plan's benefits one click away (16 Dec 2026). */}
+      <Included tier={tier} collapsed />
       {unlocked.length ? (
         <div className="spcw-group">
           <p className="spcw-group__h">Unlocked through your add-ons</p>
@@ -656,10 +768,14 @@ function PlanPreview({ board, level, quote }: { board: ExamBoardCandidate; level
           </ul>
         </div>
       ) : null}
-      <div className="spcw-group">
-        <p className="spcw-group__h">Your add-ons</p>
-        <AddonLines quote={quote} details />
-      </div>
+      {included.length ? (
+        // The included variant apart from what is charged: it never adds to the total.
+        <div className="spcw-group">
+          <p className="spcw-group__h">Included with your plan</p>
+          <AddonLines quote={{ ...quote, lines: included }} details />
+        </div>
+      ) : null}
+      <CartLines quote={quote} onRemove={onRemove} />
       <Totals quote={quote} />
     </div>
   );

@@ -359,12 +359,22 @@
   .spcw-prod__cat { min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-2); font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer; transition: border-color .2s var(--ease), background-color .2s var(--ease), color .2s var(--ease); }
   .spcw-prod__cat:hover { border-color: var(--muted); color: var(--text); }
   .spcw-prod__cat[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-tint); color: var(--accent-text); }
+  /* A category the plan gives in full keeps its pill, with what it is (owner brief, 16 Dec 2026). */
+  /* On a narrow screen the tag wraps under the name as one line, left-aligned, never into two squeezed columns. */
+  .spcw-prod__cat { display: inline-flex; flex-wrap: wrap; align-items: baseline; align-content: center; justify-content: flex-start; column-gap: 8px; row-gap: 0; padding-block: 9px; text-align: left; }
+  .spcw-prod__cat-tag { color: var(--muted); font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; }
+  .spcw-prod__cat[aria-pressed="true"] .spcw-prod__cat-tag { color: inherit; }
+  .spcw-prod__price { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .spcw-prod__verdict { font-weight: 500; }
   .spcw-prod__cat:focus-visible, .spcw-prod__select:focus-visible, .spcw-prod__add:focus-visible, .spcw-prod__remove:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .spcw-prod__pick { display: grid; gap: 8px; min-width: 0; }
   .spcw-prod__field { margin-top: 4px; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
   .spcw-prod__select { width: 100%; max-width: 420px; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font: inherit; font-size: 15px; }
   .spcw-prod__opts { display: grid; gap: 14px; min-width: 0; margin-top: 8px; }
   .spcw-prod__opts .cfg { margin-top: 0; }
+  /* Step 2's column is narrower than a product page's: wider tiles, and words wrap whole ("Premium", not "Premiu m"). */
+  .spcw-prod__opts .cfg__tiles { grid-template-columns: repeat(auto-fill, minmax(min(148px, 100%), 1fr)); }
+  .spcw-prod__opts .cfg__tile-label, .spcw-prod__opts .cfg__tile-note, .spcw-prod__opts .cfg__tile-tag { overflow-wrap: break-word; }
   .spcw-prod__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
   .spcw-prod__price { color: var(--text); font-size: 16px; line-height: 24px; font-weight: 600; }
   .spcw-prod__add { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent-text); font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color .2s var(--ease); }
@@ -385,6 +395,12 @@
   .spc-btn.spcw-next { width: auto; min-width: 220px; }
   .spc-btn:disabled, .spc-btn:disabled:hover { background: var(--gray-100); color: var(--muted); box-shadow: none; cursor: not-allowed; transform: none; }
   .spcw-side { position: sticky; top: calc(var(--header) + 16px); min-width: 0; }
+  /* A long cart scrolls inside the card, its totals pinned at the card's foot, so the total is always
+     in view beside step 2 (owner brief "Live Add-ons Summary & Dynamic Pricing", 16 Dec 2026). */
+  @media (min-width: 1025px) {
+    .spcw-side .spcw-sum { max-height: calc(100dvh - var(--header) - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+    .spcw-side .spcw-totals { position: sticky; bottom: -24px; margin-bottom: -24px; padding-bottom: 24px; background: var(--card); }
+  }
   .spcw-sum { display: grid; gap: 16px; padding: 24px; border-radius: 24px; background: var(--card); box-shadow: var(--shadow-ui); }
   .spcw-sum__head { display: grid; gap: 2px; }
   .spcw-sum__eyebrow { color: var(--muted); font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: .2px; }
@@ -404,9 +420,18 @@
   .spcw-link:hover { text-decoration: underline; text-underline-offset: 3px; }
   .spcw-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
   .spcw-empty { color: var(--muted); font-size: 14px; line-height: 20px; }
+  /* The live cart (owner brief, 16 Dec 2026): name and options, price, then Remove, in three columns. */
+  .spcw-cart li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; column-gap: 12px; }
+  .spcw-cart .spcw-cart__remove { margin: -10px -12px -10px -6px; }
+  .spcw-cart__note { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line-2); color: var(--muted); font-size: 13px; line-height: 18px; }
+  .spcw-cart__note p { color: var(--text-2); font-weight: 500; }
+  .spcw-cart__note ul { display: grid; gap: 4px; }
+  .spcw-group__h:focus { outline: none; }
+  .spcw-group__h:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .spcw-line { display: grid; gap: 2px; min-width: 0; }
   .spcw-line > span:first-child { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .spcw-line__sub { color: var(--muted); font-size: 13px; line-height: 18px; }
+  .spcw-line__sub .tag { padding: 0 8px; margin-right: 2px; vertical-align: 1px; }
   .spcw-totals { display: grid; padding-top: 6px; border-top: 1px solid var(--line-2); }
   .spcw-totals > p { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; color: var(--text-2); font-size: 15px; line-height: 22px; }
   .spcw-totals > .spcw-totals__total { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--text); font-size: 18px; line-height: 26px; font-weight: 600; }

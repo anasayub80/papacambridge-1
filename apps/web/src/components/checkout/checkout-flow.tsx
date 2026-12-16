@@ -35,11 +35,12 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 /** How long the simulated processing state shows. Labelled as a simulation; never a real wait. */
 export const DEMO_PROCESSING_MS = 1200;
 
-export type DemoOutcome = "approve" | "decline" | "unavailable";
+export type DemoOutcome = "approve" | "decline" | "cancel" | "unavailable";
 
 const OUTCOMES: ReadonlyArray<{ id: DemoOutcome; label: string; hint: string }> = [
   { id: "approve", label: "Demo payment succeeds", hint: "Shows the demo confirmation. Nothing is charged." },
   { id: "decline", label: "Demo payment fails", hint: "Shows the failure message and Try again." },
+  { id: "cancel", label: "Demo payment cancelled", hint: "Shows what students see if they cancel at the payment step." },
   { id: "unavailable", label: "Payment unavailable", hint: "Shows what students see if payments are down." },
 ];
 
@@ -273,7 +274,8 @@ export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSna
     const planSnapshot = plan?.snapshot ?? null;
     timer.current = window.setTimeout(() => {
       timer.current = null;
-      if (chosen === "decline") {
+      // Declined and cancelled both leave the order unplaced, with Try again; the message says which.
+      if (chosen === "decline" || chosen === "cancel") {
         setPhase("failed");
         focusSoon(() => failRef.current);
         return;
@@ -596,10 +598,17 @@ export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSna
             {phase === "failed" ? (
               <div className="cko__alert cko__alert--fail" role="alert" tabIndex={-1} ref={failRef}>
                 <AlertTriangle width={18} height={18} strokeWidth={2} aria-hidden="true" />
-                <span>
-                  <b>The demo payment didn&rsquo;t go through.</b> Nothing was charged and your {kept} is kept. Try again, or
-                  choose another demo outcome.
-                </span>
+                {outcome === "cancel" ? (
+                  <span>
+                    <b>The demo payment was cancelled.</b> Nothing was charged and your {kept} is kept. Try again when
+                    you&rsquo;re ready, or choose another demo outcome.
+                  </span>
+                ) : (
+                  <span>
+                    <b>The demo payment didn&rsquo;t go through.</b> Nothing was charged and your {kept} is kept. Try again,
+                    or choose another demo outcome.
+                  </span>
+                )}
               </div>
             ) : null}
 

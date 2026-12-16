@@ -134,6 +134,24 @@
   .ocf__more-h { font-size: 20px; line-height: 28px; font-weight: 600; }
   .ocf__more .ph__ctas { margin-top: 14px; }
 
+  /* ---------- A plan demo's access preview (owner brief, 16 Dec 2026; My Library's own cards) ---------- */
+  .ocf-prev { display: grid; gap: 40px; margin-top: 64px; padding-top: 48px; border-top: 1px solid var(--line-2); }
+  .ocf-prev__head { display: grid; gap: 10px; justify-items: start; max-width: 760px; }
+  .ocf-prev__head .ocf__tags { margin-bottom: 2px; }
+  .ocf-prev__lede { font-size: 16px; line-height: 25px; color: var(--text-2); }
+  .ocf-prev__facts { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 6px; }
+  .ocf-prev__facts dt { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--muted); }
+  .ocf-prev__facts dd { margin-top: 2px; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--text); }
+  .ocf-prev__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+  .ocf-prev__block { display: grid; gap: 16px; justify-items: start; }
+  .ocf-prev__block > .mlib-grid { width: 100%; }
+  .ocf-prev__h { font-size: 20px; line-height: 28px; font-weight: 600; color: var(--text); }
+  .ocf-prev__note { max-width: 720px; font-size: 15px; line-height: 23px; color: var(--text-2); }
+  .ocf-prev__benefits { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 10px 24px; width: 100%; }
+  .ocf-prev__benefits li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 22px; color: var(--text); }
+  .ocf-prev__benefits svg { flex: none; margin-top: 3px; color: var(--green); }
+  .ocf-prev__papers { display: grid; gap: 6px; }
+
   /* ---------- Responsive ---------- */
   @media (max-width: 1060px) {
     .cko__grid, .ocf__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
