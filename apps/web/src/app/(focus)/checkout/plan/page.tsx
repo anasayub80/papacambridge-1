@@ -1,5 +1,6 @@
 import { CheckoutFlow } from "@/components/checkout/checkout-flow";
 import { PRICING_PATH } from "@/data/pricing";
+import { resolvePlanProducts } from "@/lib/plan-addons";
 import { planCheckoutFromParams, planCheckoutHref, planReviewHref } from "@/lib/plan-checkout";
 import { EmptyState } from "@papacambridge/ui";
 import { Receipt } from "lucide-react";
@@ -25,7 +26,7 @@ export default async function PlanCheckoutPage({ searchParams }: PageProps<"/che
     const value = params[key];
     return typeof value === "string" ? value : null;
   };
-  const result = planCheckoutFromParams({ get: read });
+  const result = planCheckoutFromParams({ get: read }, resolvePlanProducts);
   if (!result.ok) {
     return (
       <div className="wrap fs__page">

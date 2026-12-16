@@ -21,6 +21,8 @@ import {
   planLevels,
   planQuote,
   predictedVariants,
+  productsFromParam,
+  productsToParam,
   quoteHasSamplePrices,
   quoteProblemText,
   selectionFromParam,
@@ -31,6 +33,7 @@ import {
   type AiAddon,
   type CreditPack,
   type PlanLevel,
+  type PlanProductAddon,
   type PlanQuote,
   type PredictedVariant,
   type StudentPlanTier,
@@ -39,8 +42,31 @@ import { routes } from "@/lib/routes";
 import { ArrowDown, ArrowLeft, ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BenefitIcon, jumpToComparison, PlanCard, PlanNotes } from "./plan-cards";
+import { PlanProductAddons } from "./plan-product-addons";
+
+type AddonModule = typeof import("@/lib/plan-addons");
+
+/**
+ * The shop's products for step 2, loaded only once they are needed (step 2, step 3, or a link that
+ * already names products) by a dynamic import, so the shop's catalogue never weighs on the plan cards.
+ * Null until it has loaded; once loaded it stays.
+ */
+function useAddonModule(needed: boolean): AddonModule | null {
+  const [loaded, setLoaded] = useState<AddonModule | null>(null);
+  useEffect(() => {
+    if (!needed || loaded) return;
+    let live = true;
+    void import("@/lib/plan-addons").then((module) => {
+      if (live) setLoaded(module);
+    });
+    return () => {
+      live = false;
+    };
+  }, [needed, loaded]);
+  return loaded;
+}
 
 /*
  * The plans page's purchase journey (owner briefs, 14 Dec 2026): the board (the header's board
@@ -55,7 +81,7 @@ import { BenefitIcon, jumpToComparison, PlanCard, PlanNotes } from "./plan-cards
  * UI only: nothing can be bought, and checkout is not connected.
  */
 
-type Update = Partial<Record<"level" | "plan" | "step" | "variants" | "pass" | "credits", string | null>>;
+type Update = Partial<Record<"level" | "plan" | "step" | "variants" | "products" | "pass" | "credits", string | null>>;
 
 function useChoices() {
   const params = useSearchParams();
@@ -217,12 +243,23 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
   const step: StepId = tier && (stepParam === "add-ons" || stepParam === "review") ? stepParam : "plan";
   const variants = level ? predictedVariants(board.slug, level.id) : [];
   const packs = creditPacks();
+  const productParam = params.get("products");
+  const productIds = useMemo(() => productsFromParam(productParam), [productParam]);
+  const addonModule = useAddonModule(step !== "plan" || productIds.length > 0);
+  const catalogue = useMemo(() => (addonModule && level ? addonModule.planAddonCatalogue(board.slug, level) : null), [addonModule, board.slug, level]);
+  // The level's own products only, each one exact priced variation (never another board's or level's).
+  const products: readonly PlanProductAddon[] = useMemo(() => {
+    if (!addonModule || !catalogue || !level) return [];
+    const all = catalogue.flatMap((category) => category.products);
+    return productIds.flatMap((id) => addonModule.planAddonLine(all, id, board.slug, level) ?? []);
+  }, [addonModule, catalogue, productIds, board.slug, level]);
   const selection: AddonSelection = {
     ...selectionFromParam(params.get("variants")),
+    products: productIds,
     pass: params.get("pass") === "1",
     credits: params.get("credits"),
   };
-  const quote = tier ? planQuote(tier, selection, variants, packs) : null;
+  const quote = tier ? planQuote(tier, selection, variants, packs, products) : null;
 
   const top = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
@@ -240,8 +277,14 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
     moved.current = true;
     update({ ...change, step: next === "plan" ? null : next });
   };
+  // Until the products have loaded, the URL's products are kept as they are, never dropped unread.
   const writeSelection = (next: AddonSelection) =>
-    update({ variants: selectionToParam(next), pass: next.pass ? "1" : null, credits: next.credits ?? null });
+    update({
+      variants: selectionToParam(next),
+      products: addonModule ? productsToParam(next.products) : productParam,
+      pass: next.pass ? "1" : null,
+      credits: next.credits ?? null,
+    });
 
   return (
     <div className="pcfg spcw" ref={top}>
@@ -259,7 +302,7 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
                     <PlanCard
                       key={entry.id}
                       tier={entry}
-                      quote={planQuote(entry, entry.id === tier?.id ? selection : { included: null, added: [] }, variants, packs)}
+                      quote={planQuote(entry, entry.id === tier?.id ? selection : { included: null, added: [] }, variants, packs, products)}
                       chosen={entry.id === tier?.id}
                       onChoose={() => go("add-ons", { plan: entry.id })}
                     />
@@ -289,15 +332,19 @@ function BoardPlans({ board }: { board: ExamBoardCandidate }) {
               <h2 id={headingId} tabIndex={-1} className="spcw-h">
                 Add-ons for {tier.name}
               </h2>
-              <p className="spcw-lede">
-                {addonsFor(tier).length > 0
-                  ? "All optional. Choose any you want, or skip them and continue."
-                  : `There are no add-ons for ${tier.name}. Continue to review your plan.`}
-              </p>
+              <p className="spcw-lede">All optional. Choose any you want, or skip them and continue.</p>
               <div className="spcw-addons">
                 {addonsFor(tier).map((addon) => (
                   <AddonOption key={addon.id} addon={addon} tier={tier} quote={quote} variants={variants} packs={packs} onChange={writeSelection} />
                 ))}
+                <PlanProductAddons
+                  tier={tier}
+                  levelName={`${board.code} ${level.name}`}
+                  catalogue={catalogue}
+                  added={products.filter((product) => quote.selection.products?.includes(product.id))}
+                  onAdd={(id) => writeSelection({ ...quote.selection, products: [...(quote.selection.products ?? []), id] })}
+                  onRemove={(id) => writeSelection({ ...quote.selection, products: (quote.selection.products ?? []).filter((entry) => entry !== id) })}
+                />
               </div>
               {tier.predicted === "none" ? (
                 <p className="spcw-aside-note">
@@ -398,7 +445,7 @@ function AddonOption({
         <>
           <p className="spcw-addon__rule">
             {tier.predicted === "includes-one"
-              ? `${tier.name} includes 1 variant you choose, at no extra charge${tier.predictedDepth ? `: ${PREDICTED_DEPTH[tier.predictedDepth]}` : ""}. More variants are priced on their own.`
+              ? `${tier.name} includes 1 variant you choose, at no extra charge${tier.predictedDepth ? `: ${PREDICTED_DEPTH[tier.predictedDepth].name}, ${PREDICTED_DEPTH[tier.predictedDepth].content}` : ""}. More variants are charged at their full individual prices.`
               : "Each variant is priced on its own."}
           </p>
           <VariantPicker tier={tier} variants={variants} selection={selection} onChange={onChange} />
@@ -532,6 +579,7 @@ function unlockedRows(quote: PlanQuote): readonly string[] {
 
 function lineAmount(line: PlanQuote["lines"][number]): string {
   if (line.included) return "Included";
+  if (line.kind === "discount" && line.price?.amount) return `−${priceAmountLabel({ ...line.price, amount: -line.price.amount })}`;
   return line.price ? priceAmountLabel(line.price) : "Price at checkout";
 }
 
@@ -562,7 +610,7 @@ function Included({ tier }: { tier: StudentPlanTier }) {
 function Totals({ quote }: { quote: PlanQuote }) {
   const sample = quoteHasSamplePrices(quote);
   // No charged add-on: "None", never "$0.00" (Batch 5).
-  const addons = quote.lines.some((line) => line.kind !== "plan" && !line.included);
+  const addons = quote.lines.some((line) => line.kind !== "plan" && line.kind !== "discount" && !line.included);
   return (
     <div className="spcw-totals" aria-live="polite">
       <p>
@@ -573,6 +621,12 @@ function Totals({ quote }: { quote: PlanQuote }) {
         <span>Add-ons</span>
         <span className="pc-tabular">{!addons ? "None" : quote.addonTotal ? priceAmountLabel(quote.addonTotal) : "Price at checkout"}</span>
       </p>
+      {quote.savings ? (
+        <p>
+          <span>Savings</span>
+          <span className="pc-tabular">−{priceAmountLabel(quote.savings)}</span>
+        </p>
+      ) : null}
       <p className="spcw-totals__total">
         {/* A total with a sample add-on price is a demo total (fixture environment only, Batch 5). */}
         <span>
@@ -596,14 +650,14 @@ function Totals({ quote }: { quote: PlanQuote }) {
 function AddonLines({ quote, details = false }: { quote: PlanQuote; details?: boolean }) {
   const lines = quote.lines.filter((line) => line.kind !== "plan");
   if (!lines.length) return <p className="spcw-empty">No add-ons chosen.</p>;
-  const detail = (kind: PlanQuote["lines"][number]["kind"]) =>
+  const detail = (line: PlanQuote["lines"][number]) =>
     !details
       ? null
-      : kind === "pass"
+      : line.kind === "pass"
         ? addonUnlocks(quote.tier, aiAddon("ai-pro-pass")).map((feature) => feature.name).join(", ")
-        : kind === "credits"
+        : line.kind === "credits"
           ? "Used only after your plan’s AI usage limit"
-          : null;
+          : (line.detail ?? null);
   return (
     <ul className="pcfg__lines">
       {lines.map((line) => (
@@ -613,7 +667,7 @@ function AddonLines({ quote, details = false }: { quote: PlanQuote; details?: bo
               {line.label}
               {line.sample ? <span className="tag tag--amber">Sample</span> : null}
             </span>
-            {detail(line.kind) ? <span className="spcw-line__sub">{detail(line.kind)}</span> : null}
+            {detail(line) ? <span className="spcw-line__sub">{detail(line)}</span> : null}
           </span>
           <span className="pc-tabular">{lineAmount(line)}</span>
         </li>
@@ -656,7 +710,7 @@ function PlanPreview({ board, level, quote }: { board: ExamBoardCandidate; level
       ) : null}
       <div className="spcw-group">
         <p className="spcw-group__h">Your add-ons</p>
-        <AddonLines quote={quote} />
+        <AddonLines quote={quote} details />
       </div>
       <Totals quote={quote} />
     </div>
@@ -728,7 +782,7 @@ function Review({
           </section>
           <section className="spcw-block" aria-label="Included benefits">
             <Included tier={tier} />
-            {includedVariant ? <p className="spcw-note">Your included Predicted Paper variant: {includedVariant.label.replace("Predicted Papers: ", "")}</p> : null}
+            {includedVariant ? <p className="spcw-note">Your included variant: {includedVariant.label}</p> : null}
           </section>
           <section className="spcw-block" aria-label="Add-ons">
             <div className="spcw-block__head">
@@ -764,7 +818,7 @@ function Review({
                 )}
                 <p className="pcfg__avail">
                   Demo only: nothing is charged and no plan is activated.
-                  {quoteHasSamplePrices(quote) ? " Predicted Papers add-on prices are samples." : ""}
+                  {quoteHasSamplePrices(quote) ? " Add-on prices are samples." : ""}
                 </p>
                 <p className="spc-terms">
                   By buying a plan you agree to the <Link href={routes.legal("terms")}>Terms of use</Link>. See how PapaCambridge{" "}

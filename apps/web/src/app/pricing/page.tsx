@@ -7,6 +7,8 @@ import { STUDENT_PLAN_TIERS } from "@/data/student-plans";
 import { FREE_METERS } from "@/lib/access/free-limits";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+// The shop's options control (`.cfg`) in step 2's products.
+import "../products/store.css";
 import "./pricing.css";
 
 const NAMES = listNames(STUDENT_PLAN_TIERS.map((tier) => tier.name));

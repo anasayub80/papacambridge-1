@@ -1,8 +1,7 @@
 import { routes } from "@/lib/routes";
-import { COMPILED_PAST_PAPERS_TITLE } from "./compiled-past-papers";
 import type { ProductType } from "./products";
 import type { CategoryId } from "./resource-catalog";
-import { addonsFor, aiAddon, PREDICTED_DEPTH, STUDENT_PLAN_TIERS, type BenefitIconId, type PlanFeature, type PlanIcon, type StudentPlanId, type StudentPlanTier } from "./student-plans";
+import { addonsFor, aiAddon, BULK_DOWNLOAD_BENEFIT, PREDICTED_DEPTH, STUDENT_PLAN_TIERS, type BenefitIconId, type PlanFeature, type PlanIcon, type StudentPlanId, type StudentPlanTier } from "./student-plans";
 import { priceLabel } from "./pricing";
 
 /*
@@ -90,7 +89,7 @@ const CATEGORIES: readonly { readonly id: string; readonly title: string; readon
     id: "papers",
     title: "Past papers & exam practice",
     icon: "file-text",
-    rows: [COMPILED_PAST_PAPERS_TITLE, "Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice & Mock Papers", PREDICTED],
+    rows: [BULK_DOWNLOAD_BENEFIT, "Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice & Mock Papers", PREDICTED],
   },
   { id: "video", title: "Courses & video solutions", icon: "circle-play", rows: ["Full Syllabus Video Course", "Topical Video Solutions", "Yearly Video Solutions"] },
   {
@@ -104,7 +103,8 @@ const CATEGORIES: readonly { readonly id: string; readonly title: string; readon
       "MCQ Solver",
       "Mark My Answers",
       "Study Assistant",
-      "Evaluate",
+      "Track your progress",
+      "Ad-Free Study Experience",
       "Parent / Guardian Dashboard",
     ],
   },
@@ -129,7 +129,7 @@ const SOLD_AS: Readonly<Record<string, ProductType>> = {
 /** Plan benefits that belong to a catalogue category with a free part. */
 const FREE_CATEGORY: Readonly<Record<string, CategoryId>> = {
   // The compiled product's free part is the past papers anyone can read online (the "past-papers" meter).
-  [COMPILED_PAST_PAPERS_TITLE]: "past-papers",
+  [BULK_DOWNLOAD_BENEFIT]: "past-papers",
   "Topical Past Papers": "topical-papers",
   "Yearly Solved Past Papers": "solved-papers",
   "Topical Solved Past Papers": "solved-papers",
@@ -176,8 +176,14 @@ function predictedRow(): ComparisonRow {
     cells: cellsFor((tier) => {
       const addable = offersAddon(tier, "predicted-variants");
       if (tier.predicted === "includes-one") {
-        const detail = tier.predictedDepth ? PREDICTED_DEPTH[tier.predictedDepth] : undefined;
-        return { kind: "included", label: "1 variant", detail, more: addable ? "More sold separately" : undefined };
+        const depth = tier.predictedDepth ? PREDICTED_DEPTH[tier.predictedDepth] : null;
+        // One meaningful row: exactly one variant at the plan's level, never three (owner, 16 Dec 2026).
+        return {
+          kind: "included",
+          label: depth ? `1 ${depth.name.replace(/ Predicted Papers$/, "")} variant` : "1 variant",
+          detail: depth?.content,
+          more: addable ? "More at individual prices" : undefined,
+        };
       }
       if (tier.predicted === "add-on" && addable) return { kind: "add-on", label: "Per variant" };
       return { kind: "buy", href: routes.products({ type: "predicted-papers" }) };

@@ -73,8 +73,8 @@ function validate(values: Record<FieldId, string>, printed: boolean): FormErrorI
 
 /**
  * A Student Plan demo's summary (fixture environment only, Batch 5): the plan for its board and level
- * at its confirmed price, the included variant, any additional variants at their sample prices, and
- * the total, a demo total when a sample price is in it.
+ * at its confirmed price, the included variant, any additional variants and shop products at their
+ * sample prices (with the chosen options), and the total, a demo total when a sample price is in it.
  */
 export function PlanOrderSummary({ plan, changeHref }: { plan: DemoPlanSnapshot; changeHref?: string }) {
   return (
@@ -88,6 +88,8 @@ export function PlanOrderSummary({ plan, changeHref }: { plan: DemoPlanSnapshot;
                 <small>
                   {plan.boardCode} {plan.levelName} · {planTermsText(plan)}
                 </small>
+              ) : line.detail ? (
+                <small>{line.detail}</small>
               ) : null}
               {/* An included variant isn't charged: it is sample data, not a sample price. */}
               {line.sample ? <span className="tag tag--amber">{line.amount === null ? "Sample" : "Sample price"}</span> : null}
@@ -97,8 +99,10 @@ export function PlanOrderSummary({ plan, changeHref }: { plan: DemoPlanSnapshot;
                 "Included"
               ) : (
                 <>
-                  <span aria-hidden="true">{formatUsd(line.amount)}</span>
-                  <span className="sr-only">{line.sample ? spokenSampleAmount(line.amount) : spokenUsd(line.amount)}</span>
+                  <span aria-hidden="true">{line.amount < 0 ? `−${formatUsd(-line.amount)}` : formatUsd(line.amount)}</span>
+                  <span className="sr-only">
+                    {line.amount < 0 ? `minus ${spokenUsd(-line.amount)}` : line.sample ? spokenSampleAmount(line.amount) : spokenUsd(line.amount)}
+                  </span>
                 </>
               )}
             </span>

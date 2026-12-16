@@ -266,7 +266,7 @@ describe("product page", () => {
     const route = screen.getByRole("region", { name: "Two ways to get Mathematics 0580 Predicted Papers" });
     // One variant in every plan since the owner's final update of 15 Dec 2026, in the plans' own words.
     expect(
-      within(route).getByText("Every plan includes one Predicted Papers variant you choose, with more depth on higher plans; more variants can be bought separately."),
+      within(route).getByText("Every plan includes one Predicted Papers variant you choose: Basic Predicted Papers on Go and Plus, Pro Predicted Papers on Pro and Premium Predicted Papers on Ultra. More variants can be bought separately at their own prices."),
     ).toBeInTheDocument();
     expect(route).not.toHaveTextContent(/add-on with every plan|no plan includes/);
     expect(within(route).getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing?board=caie&level=igcse#plans");

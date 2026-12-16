@@ -5,7 +5,7 @@ import { priceAmountLabel, priceLabel } from "@/data/pricing";
 import { PACK_ICONS } from "@/components/products/pack-icons";
 import type { ProductType } from "@/data/products";
 import type { BenefitIconId, PlanFeature, PlanIcon, PlanQuote, StudentPlanTier } from "@/data/student-plans";
-import { PLAN_ICON_TONE, PLAN_LIST_HEADING, PLAN_NOTES, planBenefits, quoteHasSamplePrices } from "@/data/student-plans";
+import { PLAN_ICON_TONE, PLAN_NOTES, planBenefits, quoteHasSamplePrices } from "@/data/student-plans";
 import {
   ArrowDown,
   AudioLines,
@@ -13,6 +13,7 @@ import {
   BookOpen,
   BotMessageSquare,
   BrainCircuit,
+  ShieldCheck,
   Calculator,
   CalendarDays,
   ChartColumn,
@@ -91,6 +92,7 @@ const ICONS: Record<PlanIcon, LucideIcon> = {
   highlighter: Highlighter,
   users: Users,
   "brain-circuit": BrainCircuit,
+  "shield-check": ShieldCheck,
 };
 
 /**
@@ -182,7 +184,7 @@ function Benefits({ tier }: { tier: StudentPlanTier }) {
     <div className="spc-card__benefits">
       <p className="spc-card__lead">
         <BadgeCheck width={20} height={20} strokeWidth={PLAN_ICON_STROKE} aria-hidden="true" />
-        {PLAN_LIST_HEADING}
+        {tier.listHeading}
       </p>
       <ul className="spc-card__list">
         {own.map((feature) => (

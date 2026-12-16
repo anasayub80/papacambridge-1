@@ -1,16 +1,20 @@
-import { getBoardBySlug, isBoardSlug } from "@/data/boards";
+import { getBoardBySlug, isBoardSlug, type BoardSlug } from "@/data/boards";
 import {
   isPaidPlan,
   PLAN_ACCESS_UNTIL,
   planLevel,
   planQuote,
   predictedVariants,
+  productsFromParam,
+  productsToParam,
   quoteHasSamplePrices,
   quoteProblemText,
   selectionFromParam,
   selectionToParam,
   STUDENT_PLAN_TIERS,
   type AddonSelection,
+  type PlanLevel,
+  type PlanProductAddon,
 } from "@/data/student-plans";
 import { demoReference } from "./demo-reference";
 
@@ -22,15 +26,17 @@ import { demoReference } from "./demo-reference";
  * the order history, and is never charged.
  *
  * The amounts come from `planQuote` (the plans page's one price calculation), turned into US cents
- * once, here. The plan prices are confirmed; Predicted Papers add-on prices are samples (fixtures),
- * so a total that includes one is a demo total.
+ * once, here. The plan prices are confirmed; add-on prices (Predicted Papers variants and shop
+ * products, owner brief 16 Dec 2026) are samples (fixtures), so a total that includes one is a demo total.
  */
 
 export interface DemoPlanLine {
   readonly id: string;
-  readonly kind: "plan" | "included-variant" | "variant";
+  readonly kind: "plan" | "included-variant" | "variant" | "product" | "discount";
   readonly label: string;
-  /** US cents; null for the variant Pro and Ultra include (never charged). */
+  /** A product's chosen options, or the included variant's level. */
+  readonly detail?: string;
+  /** US cents; null for the variant the plan includes (never charged); below zero only for a discount. */
   readonly amount: number | null;
   readonly included: boolean;
   /** A synthetic sample price (fixture environment only). */
@@ -70,19 +76,21 @@ export const PLAN_CHECKOUT_PATH = "/checkout/plan";
  */
 export function planReviewFromSearch(search: Params): string {
   const params = new URLSearchParams();
-  for (const key of ["board", "level", "plan", "variants"]) {
+  for (const key of ["board", "level", "plan", "variants", "products"]) {
     const value = search.get(key);
-    if (value && value.length <= 40) params.set(key, value);
+    if (value && value.length <= (key === "products" ? 3000 : 40)) params.set(key, value);
   }
   params.set("step", "review");
   return `/pricing?${params.toString()}`;
 }
 
-/** The demo checkout for a plan choice: `/checkout/plan?board=&level=&plan=&variants=`. */
+/** The demo checkout for a plan choice: `/checkout/plan?board=&level=&plan=&variants=&products=`. */
 export function planCheckoutHref(choice: { board: string; level: string; plan: string; selection: AddonSelection }): string {
   const params = new URLSearchParams({ board: choice.board, level: choice.level, plan: choice.plan });
   const variants = selectionToParam(choice.selection);
   if (variants) params.set("variants", variants);
+  const products = productsToParam(choice.selection.products);
+  if (products) params.set("products", products);
   return `${PLAN_CHECKOUT_PATH}?${params.toString()}`;
 }
 
@@ -91,6 +99,8 @@ export function planReviewHref(snapshot: Pick<DemoPlanSnapshot, "board" | "level
   const params = new URLSearchParams({ board: snapshot.board, level: snapshot.level, plan: snapshot.planId, step: "review" });
   const variants = selectionToParam(selection);
   if (variants) params.set("variants", variants);
+  const products = productsToParam(selection.products);
+  if (products) params.set("products", products);
   return `/pricing?${params.toString()}`;
 }
 
@@ -99,7 +109,14 @@ export function planReviewHref(snapshot: Pick<DemoPlanSnapshot, "board" | "level
  * confirmed price, or a choice the plans page would not allow (no included variant chosen) is refused
  * with a reason: the page then sends the student back to the plans, never guessing a choice.
  */
-export function planCheckoutFromParams(params: Params): PlanCheckoutResult {
+/**
+ * Prices shop products for a board and level (`resolvePlanProducts` in lib/plan-addons.ts, passed in by
+ * the checkout page so the shop's catalogue stays out of the client code that shares this module).
+ * Without one, any product in the URL refuses the order.
+ */
+export type PlanProductResolver = (board: BoardSlug, level: PlanLevel, ids: readonly string[]) => readonly PlanProductAddon[];
+
+export function planCheckoutFromParams(params: Params, resolveProducts: PlanProductResolver = () => []): PlanCheckoutResult {
   const boardSlug = params.get("board");
   if (!isBoardSlug(boardSlug)) return { ok: false, reason: "Choose your exam board and plan first." };
   const board = getBoardBySlug(boardSlug);
@@ -108,17 +125,24 @@ export function planCheckoutFromParams(params: Params): PlanCheckoutResult {
   const tier = STUDENT_PLAN_TIERS.find((entry) => entry.id === params.get("plan"));
   if (!tier || !isPaidPlan(tier)) return { ok: false, reason: "Choose a plan first." };
   const variants = predictedVariants(boardSlug, level.id);
-  const quote = planQuote(tier, selectionFromParam(params.get("variants")), variants);
+  const productIds = productsFromParam(params.get("products"));
+  const products = resolveProducts(boardSlug, level, productIds);
+  // A product the plans page wouldn't price (another level's, unknown or unpriced) refuses the order, never dropped silently.
+  if (products.length !== productIds.length) return { ok: false, reason: "One of the products isn’t offered with this plan. Review your add-ons." };
+  const quote = planQuote(tier, { ...selectionFromParam(params.get("variants")), products: productIds }, variants, [], products);
+  if ((quote.selection.products ?? []).length !== productIds.length) return { ok: false, reason: "One of the products is already part of this plan. Review your add-ons." };
   if (quote.problems.length || !quote.total || quote.total.amount === null) {
     return { ok: false, reason: quote.problems.length ? quoteProblemText(quote.problems[0]!, tier) : "This plan has no total yet." };
   }
-  // Only Predicted Papers lines exist here: the AI Pro pass and AI credits are not sold with a plan.
+  // Predicted Papers, shop products and any approved discount: the AI Pro pass and AI credits are not sold with a plan.
+  const kinds: readonly string[] = ["plan", "included-variant", "variant", "product", "discount"];
   const lines: DemoPlanLine[] = quote.lines
-    .filter((line) => line.kind === "plan" || line.kind === "included-variant" || line.kind === "variant")
+    .filter((line) => kinds.includes(line.kind))
     .map((line) => ({
       id: line.id,
       kind: line.kind as DemoPlanLine["kind"],
       label: line.kind === "plan" ? `${tier.name} plan` : line.label,
+      ...(line.detail ? { detail: line.detail } : {}),
       amount: line.included || !line.price || line.price.amount === null ? null : cents(line.price.amount),
       included: Boolean(line.included),
       sample: line.kind !== "plan" && Boolean(line.sample),
@@ -163,11 +187,12 @@ export function parsePlanSnapshot(value: unknown): DemoPlanSnapshot | null {
     const l = line as Record<string, unknown>;
     return (
       typeof l.id === "string" &&
-      l.id.length <= 80 &&
-      (l.kind === "plan" || l.kind === "included-variant" || l.kind === "variant") &&
+      l.id.length <= 200 &&
+      (l.kind === "plan" || l.kind === "included-variant" || l.kind === "variant" || l.kind === "product" || l.kind === "discount") &&
       typeof l.label === "string" &&
-      l.label.length <= 120 &&
-      (l.amount === null || (Number.isInteger(l.amount) && (l.amount as number) >= 0)) &&
+      l.label.length <= 160 &&
+      (l.detail === undefined || (typeof l.detail === "string" && l.detail.length <= 300)) &&
+      (l.amount === null || (Number.isInteger(l.amount) && ((l.amount as number) >= 0 || l.kind === "discount"))) &&
       typeof l.included === "boolean" &&
       typeof l.sample === "boolean"
     );
@@ -177,7 +202,7 @@ export function parsePlanSnapshot(value: unknown): DemoPlanSnapshot | null {
     !(v.billing === "one-time" || v.billing === null) ||
     !Array.isArray(v.lines) ||
     v.lines.length === 0 ||
-    v.lines.length > 10 ||
+    v.lines.length > 50 ||
     !v.lines.every(isLine) ||
     !Number.isInteger(v.total) ||
     (v.total as number) < 0 ||
