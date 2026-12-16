@@ -1,10 +1,14 @@
 "use client";
 
-import type { ChildLink, ChildRecord, EndedLink, GuardianIdentity, PendingRequest, SampleFamily } from "@/data/parent/model";
+import type { ChildLink, ChildRecord, GuardianIdentity, RelationshipLabel, SampleFamily, SampleInvitation, ShareCategory } from "@/data/parent/model";
 import { isoDate } from "@/lib/calendar-date";
 import { createTabStore, useTabStore } from "@/lib/tab-store";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCheckoutInvitations } from "@/lib/guardian-invitation";
+import { acceptInvitation, accountLinks, ensureAccount, findAccount, invitationChild, invitationStatus, type InvitationStatus } from "./accounts";
 import { loadSampleFamily } from "./family";
+import { applyLinkAction, EMPTY_LINKS, type LinkAction, type LinkOutcome, type LinkState } from "./links";
+import { hiddenFor, scopeRecord, sharedFor } from "./sharing";
 
 /* ---------- Reviewer preview (this tab only): which sample scenario and section state shows ---------- */
 
@@ -16,9 +20,11 @@ import { loadSampleFamily } from "./family";
  * - one-child: one linked child with study (the portal opens their overview);
  * - two-children: two linked children with study (children at a glance, S6);
  * - no-study: one linked child with no study recorded yet;
- * - ended: one child still linked and one whose link ended (their old address is "not available").
+ * - ended: one child still linked and one whose link ended (their old address is "not available");
+ * - all-states (1D.3): two linked children, a request waiting, one not accepted and an ended link;
+ * - shares-less (1D.3): two linked children, one of whom shares less with this guardian (G21).
  */
-export const SCENARIOS = ["two-children", "one-child", "no-study", "no-children", "pending", "ended", "signed-out"] as const;
+export const SCENARIOS = ["two-children", "one-child", "no-study", "no-children", "pending", "ended", "all-states", "shares-less", "signed-out"] as const;
 export type GuardianScenario = (typeof SCENARIOS)[number];
 
 /** How the data sections behave: load, keep loading, or fail once with Try again (the rest still loads). */
@@ -54,48 +60,61 @@ export const parentPreviewStore = createTabStore<ParentPreview>(PARENT_PREVIEW_K
 
 /* ---------- The guardian's view, as a server would answer it ---------- */
 
-export interface GuardianView {
+/** The guardian's links (LinkState: linked, pending, not accepted, ended, sharing, history) and who they are. */
+export interface GuardianView extends LinkState {
   /** loading: the sample family is still on its way (the shell is already usable). */
   readonly status: "loading" | "signed-out" | "signed-in";
   readonly guardian: GuardianIdentity | null;
-  /** Active links only: the child switcher and the only children whose information shows. */
-  readonly linked: readonly ChildLink[];
-  readonly pending: readonly PendingRequest[];
-  readonly ended: readonly EndedLink[];
-  /** The sample's last day, for "this week". */
+  /** The sample's last day, for "this week" and for every simulated change. */
   readonly asOf: string | null;
   readonly note: string | null;
 }
 
-const LOADING: GuardianView = { status: "loading", guardian: null, linked: [], pending: [], ended: [], asOf: null, note: null };
-const SIGNED_OUT: GuardianView = { status: "signed-out", guardian: null, linked: [], pending: [], ended: [], asOf: null, note: null };
+const LOADING: GuardianView = { status: "loading", guardian: null, ...EMPTY_LINKS, asOf: null, note: null };
+const SIGNED_OUT: GuardianView = { status: "signed-out", guardian: null, ...EMPTY_LINKS, asOf: null, note: null };
 
 /** One scenario's view of the sample family. Pure, so tests can check each state. */
 export function guardianView(family: SampleFamily | null, scenario: GuardianScenario): GuardianView {
   if (!family || scenario === "signed-out") return SIGNED_OUT;
   const [first, second, third] = family.children;
-  const base = { status: "signed-in" as const, guardian: family.guardian, pending: [] as PendingRequest[], ended: [] as EndedLink[], asOf: family.asOf, note: family.note };
+  const base: GuardianView = { status: "signed-in", guardian: family.guardian, ...EMPTY_LINKS, history: family.history, asOf: family.asOf, note: family.note };
+  const endedDay = isoDate("2026-12-12");
+  const endSecond = { ended: [{ id: second!.id, name: second!.name, ended: endedDay }], history: { ...family.history, [second!.id]: [...(family.history[second!.id] ?? []), { day: endedDay, kind: "ended" as const }] } };
   switch (scenario) {
     case "no-children":
-      return { ...base, linked: [] };
+      return base;
     case "pending":
-      return { ...base, linked: [], pending: [family.pending] };
+      return { ...base, pending: [family.pending] };
     case "one-child":
       return { ...base, linked: [first!] };
     case "no-study":
       return { ...base, linked: [third!] };
     case "ended":
-      return { ...base, linked: [first!], ended: [{ id: second!.id, name: second!.name, ended: isoDate("2026-12-12") }] };
+      return { ...base, linked: [first!], ...endSecond };
+    case "all-states":
+      return { ...base, linked: [first!, third!], pending: [family.pending], notAccepted: [family.notAccepted], ...endSecond };
+    case "shares-less":
+      return { ...base, linked: [first!, second!], sharing: { [family.sharesLess.linkId]: family.sharesLess.shared } };
     default:
       return { ...base, linked: [first!, second!] };
   }
 }
 
-/** A child's information as the guardian may see it: only through an active link, otherwise "not available". */
+/**
+ * A child's information as the guardian may see it: only through an active link, otherwise "not
+ * available". `record` holds only what the student shares with this guardian; `hidden` names the
+ * categories they turned off, which the page shows as "Not shared".
+ */
 export type ChildAccess =
   | { readonly status: "loading" }
   | { readonly status: "unavailable" }
-  | { readonly status: "ready"; readonly link: ChildLink; readonly record: ChildRecord | null };
+  | { readonly status: "ready"; readonly link: ChildLink; readonly record: ChildRecord | null; readonly hidden: ReadonlySet<ShareCategory> };
+
+/** An invitation link, as the sample server answers it (1D.3B). */
+export type InvitationLookup =
+  | { readonly status: "loading" }
+  | { readonly status: Exclude<InvitationStatus, "open">; readonly invitation: SampleInvitation | null }
+  | { readonly status: "open"; readonly invitation: SampleInvitation; readonly child: ChildLink };
 
 /* ---------- Portal state ---------- */
 
@@ -105,6 +124,23 @@ interface ParentUi {
   readonly view: GuardianView;
   /** Fail closed: an ended, unknown or another guardian's link reads the same as a missing one. */
   childAccess(linkId: string): ChildAccess;
+  /**
+   * A linking step against the sample service (1D.3): the guardian's own actions and, from the
+   * reviewer-only panel, the student's simulated answers. In this tab only until the scenario
+   * changes or the page reloads; nothing is sent or saved.
+   */
+  act(action: LinkAction): LinkOutcome;
+  /**
+   * Guardian accounts (1D.3B), against the sample service: after the address was proved with a
+   * one-time code, find its account (or none), sign in to it, or make it (never a second one).
+   */
+  accountFor(address: string): GuardianIdentity | null;
+  signIn(address: string, name?: string): GuardianIdentity | null;
+  signOut(): void;
+  invitation(token: string): InvitationLookup;
+  /** Accept an invitation whose address was proved: signs in to that address's account (made if new). */
+  acceptInvite(token: string, label: RelationshipLabel, name?: string): "linked" | "already-linked" | "unavailable";
+  declineInvite(token: string): void;
   /** Notices the guardian dismissed (this page visit only). */
   readonly dismissed: ReadonlySet<string>;
   dismiss(id: string): void;
@@ -137,17 +173,84 @@ export function ParentProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Without fixtures there is no guardian at all: the entry shows from the first paint.
-  const view = useMemo<GuardianView>(() => {
+  const scenarioView = useMemo<GuardianView>(() => {
     if (process.env.PC_FIXTURES !== "1") return SIGNED_OUT;
     return family.ready ? guardianView(family.value, preview.scenario) : LOADING;
   }, [family, preview.scenario]);
+  // Simulated linking changes apply on top of the scenario they were made in; a new scenario starts clean.
+  const [changed, setChanged] = useState<{ from: GuardianView; view: GuardianView } | null>(null);
+  const view = changed && changed.from === scenarioView ? changed.view : scenarioView;
+  // The sample server's accounts and closed invitations, for this tab until reload.
+  const [server, setServer] = useState<{ accounts: readonly GuardianIdentity[]; closed: Readonly<Record<string, "used" | "declined">> } | null>(null);
+  const accounts = useMemo(() => server?.accounts ?? (family.value ? [family.value.guardian] : []), [server, family.value]);
+  const closed = useMemo(() => server?.closed ?? {}, [server]);
+  // Invitations a demo Student Plan purchase made in this tab (lib/guardian-invitation.ts).
+  const checkout = useCheckoutInvitations();
+
+  const signedInAs = useCallback(
+    (account: GuardianIdentity, links: LinkState): GuardianView => ({ ...links, status: "signed-in", guardian: account, asOf: family.value?.asOf ?? null, note: family.value?.note ?? null }),
+    [family.value],
+  );
+  const accountFor = useCallback((address: string) => findAccount(accounts, address), [accounts]);
+  const signIn = useCallback(
+    (address: string, name?: string): GuardianIdentity | null => {
+      if (!family.value) return null;
+      const existing = findAccount(accounts, address);
+      if (!existing && !name) return null;
+      const made = ensureAccount(accounts, address, name ?? "");
+      if (made.created) setServer({ accounts: made.accounts, closed });
+      setChanged({ from: scenarioView, view: signedInAs(made.account, accountLinks(family.value, made.account)) });
+      return made.account;
+    },
+    [accounts, closed, family.value, scenarioView, signedInAs],
+  );
+  const signOut = useCallback(() => setChanged({ from: scenarioView, view: SIGNED_OUT }), [scenarioView]);
+  const invitation = useCallback(
+    (token: string): InvitationLookup => {
+      if (!family.ready) return { status: "loading" };
+      if (!family.value) return { status: "unknown", invitation: null };
+      const found = invitationStatus(family.value, token, closed, checkout);
+      const child = found.invitation ? invitationChild(family.value, found.invitation, checkout) : null;
+      if (found.status === "open" && child) return { status: "open", invitation: found.invitation!, child };
+      if (found.status === "open") return { status: "unknown", invitation: null };
+      return { status: found.status, invitation: found.invitation };
+    },
+    [family, closed, checkout],
+  );
+  const acceptInvite = useCallback(
+    (token: string, label: RelationshipLabel, name?: string) => {
+      const found = invitation(token);
+      if (found.status !== "open" || !family.value) return "unavailable" as const;
+      const made = ensureAccount(accounts, found.invitation.address, name ?? "");
+      if (made.created && !name) return "unavailable" as const;
+      // Signed in to the invited account already: its links go on; otherwise that account's own links.
+      const current = view.status === "signed-in" && view.guardian && findAccount([view.guardian], made.account.address) ? view : accountLinks(family.value, made.account);
+      const result = acceptInvitation(current, family.value, found.invitation, label, found.child);
+      setServer({ accounts: made.accounts, closed: { ...closed, [token]: "used" } });
+      setChanged({ from: scenarioView, view: signedInAs(made.account, result.links) });
+      return result.outcome;
+    },
+    [invitation, accounts, closed, family.value, view, scenarioView, signedInAs],
+  );
+  const declineInvite = useCallback((token: string) => setServer({ accounts, closed: { ...closed, [token]: "declined" } }), [accounts, closed]);
+
+  const act = useCallback(
+    (action: LinkAction): LinkOutcome => {
+      if (view.status !== "signed-in" || !family.value) return { kind: "none" };
+      const { state, outcome } = applyLinkAction(view, action, family.value);
+      if (state !== view) setChanged({ from: scenarioView, view: { ...view, ...state } });
+      return outcome;
+    },
+    [view, scenarioView, family.value],
+  );
 
   const childAccess = useCallback(
     (linkId: string): ChildAccess => {
       if (view.status === "loading") return { status: "loading" };
       const link = view.linked.find((item) => item.id === linkId);
       if (!link || !family.value) return { status: "unavailable" };
-      return { status: "ready", link, record: family.value.records[link.id] ?? null };
+      const hidden = hiddenFor(sharedFor(view.sharing, link.id));
+      return { status: "ready", link, record: scopeRecord(family.value.records[link.id] ?? null, hidden), hidden };
     },
     [view, family.value],
   );
@@ -160,8 +263,8 @@ export function ParentProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<ParentUi>(
-    () => ({ preview, setPreview, view, childAccess, dismissed, dismiss, announce, announcement }),
-    [preview, setPreview, view, childAccess, dismissed, dismiss, announce, announcement],
+    () => ({ preview, setPreview, view, childAccess, act, accountFor, signIn, signOut, invitation, acceptInvite, declineInvite, dismissed, dismiss, announce, announcement }),
+    [preview, setPreview, view, childAccess, act, accountFor, signIn, signOut, invitation, acceptInvite, declineInvite, dismissed, dismiss, announce, announcement],
   );
   return <ParentContext.Provider value={value}>{children}</ParentContext.Provider>;
 }

@@ -1,4 +1,4 @@
-import type { ChildRecord, ResultRecord, Score, SourceMarks, SubjectRecord, TopicEvidence } from "@/data/parent/model";
+import type { ChildRecord, ResultRecord, Score, ShareCategory, SourceMarks, SubjectRecord, TopicEvidence } from "@/data/parent/model";
 import { addDays, compareDates } from "@/lib/calendar-date";
 import { CATEGORY_LABELS, CATEGORY_ORDER, categoryFor, type Category } from "@/lib/progress/aggregate";
 
@@ -155,9 +155,11 @@ export function recentActivity(record: ChildRecord): ActivityDay[] {
 }
 
 /** "Studied on 3 days this week. 2 topics may need attention." Plain, never punitive. */
-export function summarySentence(record: ChildRecord): string {
+/** The week in a sentence, from the categories the student shares only (G21); null when it would say nothing. */
+export function summarySentence(record: ChildRecord, hidden: ReadonlySet<ShareCategory> = new Set()): string | null {
   const days = record.week.studied.length;
-  const studied = days === 0 ? "No study recorded this week." : `Studied on ${days} ${days === 1 ? "day" : "days"} this week.`;
-  const attention = attentionCount(record);
-  return attention ? `${studied} ${attention} ${attention === 1 ? "topic" : "topics"} may need attention.` : studied;
+  const studied = hidden.has("days") ? null : days === 0 ? "No study recorded this week." : `Studied on ${days} ${days === 1 ? "day" : "days"} this week.`;
+  const attention = hidden.has("practice") ? 0 : attentionCount(record);
+  const flagged = attention ? `${attention} ${attention === 1 ? "topic" : "topics"} may need attention.` : null;
+  return [studied, flagged].filter(Boolean).join(" ") || null;
 }

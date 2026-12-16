@@ -47,6 +47,11 @@ const PARENT_MAY_IMPORT = [
   "@/lib/progress/aggregate",
   "@/context/theme-provider",
   "@/components/header/theme-toggle",
+  // The site's shared form fields (1D.3): presentation only (see the purity check below).
+  "@/components/forms/fields",
+  // The invitation a Student Plan checkout made (1D.3B, G25): stands in for the server that will send
+  // it. It loads no account, learner or cart state (see the purity check below).
+  "@/lib/guardian-invitation",
 ];
 
 describe("guardian prototype isolation", () => {
@@ -142,6 +147,43 @@ describe("guardian prototype isolation", () => {
     const bundleCheck = readFileSync(join(SRC, "../scripts/check-fixtures-bundle.mjs"), "utf8");
     expect(bundleCheck).toContain(JSON.stringify(SAMPLE_FAMILY.note));
     expect(bundleCheck).toContain('"Guardian scenarios (dev only)"');
+  });
+
+  it("uses the site's form fields, which load no store", () => {
+    expect(valueSpecs(read("components/forms/fields.tsx")).sort()).toEqual(["@papacambridge/ui/select", "lucide-react", "react"]);
+  });
+
+  it("reads the checkout's invitations from a module that loads no account, learner or cart state", () => {
+    const code = read("lib/guardian-invitation.ts");
+    expect(valueSpecs(code).sort()).toEqual(["./tab-store", "@/data/commerce"]);
+    expect([...code.matchAll(/["'`](pc_[a-z0-9_]+)/g)].map(([, key]) => key)).toEqual(["pc_guardian_invites_v1"]);
+    expect(code).not.toMatch(/\bfetch\s*\(|XMLHttpRequest|sendBeacon|https?:\/\//);
+    // The checkout loads it only after a successful demo payment, behind the prototype literal, so a
+    // build without the prototype drops it; the confirmation loads its notice the same way.
+    const checkout = read("components/checkout/checkout-flow.tsx");
+    expect(checkout).not.toMatch(/^import [^;]*guardian-invitation/m);
+    expect(checkout.match(/recordPurchase\(/g)).toHaveLength(1);
+    expect(checkout).toMatch(/setPhase\("done"\);[\s\S]*recordPurchase\(/);
+    expect(checkout).toMatch(
+      /\(process\.env\.NODE_ENV !== "production" \|\| process\.env\.PC_PARENT_PROTOTYPE === "1"\) && guardianAddress\) \{[^}]*\};\s*void import\("@\/lib\/guardian-invitation"\)\.then\(\(module\) => module\.recordPurchase\(purchase\)\);/,
+    );
+    const confirmation = read("components/checkout/demo-confirmation.tsx");
+    expect(confirmation).not.toMatch(/^import [^;]*guardian-invit/m);
+    expect(confirmation).toContain(`process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1"\n    ? dynamic(() => import("./guardian-invited")`);
+  });
+
+  it("simulates the student's side only in development builds with fixtures", () => {
+    const importers = all.filter((path) => /["'](?:\.\/|@\/components\/parent\/)student-sim["']/.test(readFileSync(path, "utf8"))).map(rel).sort();
+    // The two student-side simulations (1D.3A) and the sample one-time codes (1D.3B).
+    expect(importers).toEqual(["components/parent/child-access.tsx", "components/parent/children-page.tsx", "components/parent/code-step.tsx"]);
+    for (const path of importers) {
+      const code = read(path);
+      expect(code).toContain(`${REVIEWER_GUARD}\n    ? dynamic(() => import("./student-sim")`);
+      expect(code).toMatch(/process\.env\.NODE_ENV !== "production" && process\.env\.PC_FIXTURES === "1" && (StudentSim|SampleSignInCodes) \?/);
+    }
+    const bundleCheck = readFileSync(join(SRC, "../scripts/check-fixtures-bundle.mjs"), "utf8");
+    expect(bundleCheck).toContain('"Simulate the student’s side"');
+    expect(bundleCheck).toContain(JSON.stringify(SAMPLE_FAMILY.codes[0]!.code));
   });
 
   it("keeps the planned section routes in step with the navigation config", async () => {

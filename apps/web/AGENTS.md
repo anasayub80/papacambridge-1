@@ -1,6 +1,6 @@
 # PapaCambridge Web App — Local Agent Instructions
 
-Scope: Next.js App Router prototype (`@papacambridge/web`): the public website (Phase 1A), the learner portal under `/learn` (Phase 1B) and the admin prototype under `/admin` (Phase 1C.1), all on synthetic fixtures. Check `docs/STATUS.md` for the current phase. Inherits all root policies from [AGENTS.md](../../AGENTS.md) and [docs/UI_GUIDELINES.md](../../docs/UI_GUIDELINES.md); may not weaken root rules.
+Scope: Next.js App Router prototype (`@papacambridge/web`): the public website (Phase 1A), the learner portal under `/learn` (Phase 1B), the admin prototype under `/admin` (Phase 1C.1) and the Parent / Guardian prototype under `/parent` (Phases 1D.2–1D.3), all on synthetic fixtures. Check `docs/STATUS.md` for the current phase. Inherits all root policies from [AGENTS.md](../../AGENTS.md) and [docs/UI_GUIDELINES.md](../../docs/UI_GUIDELINES.md); may not weaken root rules.
 
 ## Commands (run from repository root)
 

@@ -77,6 +77,7 @@ export const PREVIEW_STORAGE: readonly StorageEntry[] = [
   { key: "pc_admin_preview_v1", purpose: "Development builds only: the role and sample state the admin prototype is previewing", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_admin_sidebar", purpose: "Development builds only: whether the admin prototype's sidebar is collapsed", where: "Local storage", lasts: UNTIL_CLEARED },
   { key: "pc_parent_preview_v1", purpose: "Review builds with sample data only: which sample guardian scenario and section state the Parent / Guardian prototype is showing", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
+  { key: "pc_guardian_invites_v1", purpose: "Review builds only: the parent or guardian invitation a demo Student Plan order made, so its email preview and invitation page can open (nothing is sent)", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
 ];
 
 export const LEGAL_DOCS: readonly LegalDoc[] = [
@@ -103,9 +104,10 @@ export const LEGAL_DOCS: readonly LegalDoc[] = [
       {
         // Student Plans replaced the PapaCambridge Pro exam-session pass (Batch 4B, owner decision D1c,
         // 15 Dec 2026): only the product name and model changed, from confirmed facts (docs/PRODUCT.md).
+        // One subject per plan: owner, 16 Dec 2026.
         heading: `Purchases and ${STUDENT_PLANS}`,
         body: [
-          `${STUDENT_PLANS} (${PLAN_NAMES}) are each for one exam board and one level. ${ONE_TIME_PLAN_NAMES} are one-time payments with access until ${PLAN_ACCESS_UNTIL}. They do not renew automatically and there is no recurring billing. Payment terms for ${GO_NAME} are not decided.`,
+          `${STUDENT_PLANS} (${PLAN_NAMES}) are each for one subject at one exam board and level. ${ONE_TIME_PLAN_NAMES} are one-time payments with access until ${PLAN_ACCESS_UNTIL}. They do not renew automatically and there is no recurring billing. Payment terms for ${GO_NAME} are not decided.`,
           "Prices and currencies for products and courses, taxes, board coverage and how long course access lasts are not decided.",
         ],
         pending: true,

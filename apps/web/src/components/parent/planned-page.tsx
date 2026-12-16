@@ -51,19 +51,20 @@ export function PlannedChildSection({ linkId, section }: { linkId: string; secti
   );
 }
 
-/** Children, Notifications and Settings: account-level destinations planned for 1D.3 and 1D.6. */
+/** Notifications and Settings: account-level destinations planned for 1D.6. */
 export function PlannedAccountPage({ id }: { id: AccountDestinationId }) {
   const destination = getAccountDestination(id);
+  const planned = destination.planned!;
   usePortalTitle(portalTitle(destination.label));
   return (
     <div className="gd-plannedpage">
       <PageHead
         eyebrow={PORTAL_NAME}
         title={destination.label}
-        tags={<PlannedTag phase={destination.planned.phase} />}
-        lede={`Not built yet: ${destination.label} comes in Phase ${destination.planned.phase}. Nothing on this page works yet.`}
+        tags={<PlannedTag phase={planned.phase} />}
+        lede={`Not built yet: ${destination.label} comes in Phase ${planned.phase}. Nothing on this page works yet.`}
       />
-      <PlannedBody planned={destination.planned} back={{ href: "/parent", label: "Portal home" }} />
+      <PlannedBody planned={planned} back={{ href: "/parent", label: "Portal home" }} />
     </div>
   );
 }

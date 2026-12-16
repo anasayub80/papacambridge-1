@@ -5,7 +5,8 @@ import { PARENT_ROOT } from "@/lib/parent-paths";
  * switcher, the account menu, the bell and the planned pages all read this one list. Names follow
  * the approved information architecture (1D.1 §6, G2 and G4): Overview, Progress, Results, Activity
  * and Reports per child; Children; Notifications as a bell; Settings in the account menu; no
- * "Analytics". Only Overview is built in 1D.2; the rest are honest "Planned · 1D.x" pages.
+ * "Analytics". Overview (1D.2) and Children with linking (1D.3) are built; the rest are honest
+ * "Planned · 1D.x" pages.
  */
 
 /** A destination not built yet: its page says which subphase adds it and what it will hold. */
@@ -81,23 +82,12 @@ export interface AccountDestination {
   readonly id: AccountDestinationId;
   readonly label: string;
   readonly href: string;
-  readonly planned: PlannedDestination;
+  /** Not built yet; absent once the page exists. */
+  readonly planned?: PlannedDestination;
 }
 
 export const ACCOUNT_DESTINATIONS: readonly AccountDestination[] = [
-  {
-    id: "children",
-    label: "Children",
-    href: `${PARENT_ROOT}/children`,
-    planned: {
-      phase: "1D.3",
-      holds: [
-        "Linked children, requests waiting for an answer, requests not accepted and ended links",
-        "Link a child: a request to their email address, or a code they made in their own account",
-        "What you can see for each child, and ending access",
-      ],
-    },
-  },
+  { id: "children", label: "Children", href: `${PARENT_ROOT}/children` },
   {
     id: "notifications",
     label: "Notifications",
@@ -132,9 +122,39 @@ export function childHref(linkId: string, section: ChildSectionId = "overview"):
   return segment ? `${base}/${segment}` : base;
 }
 
+/** Link a child (S4): a static segment, which Next matches before a child's link id. */
+export const LINK_CHILD_HREF = `${PARENT_ROOT}/children/link`;
+
+/** Guardian sign-in by an emailed one-time code (S2, 1D.3B). Open while signed out. */
+export const SIGN_IN_HREF = `${PARENT_ROOT}/sign-in`;
+
+/** An invitation a student's Student Plan purchase made (1D.3B), and a preview of its email. Open while signed out. */
+export function invitationHref(token: string, email = false): string {
+  return `${PARENT_ROOT}/invitation/${encodeURIComponent(token)}${email ? "/email" : ""}`;
+}
+
+/**
+ * A child's pages that are not sections of the row: what you can see and ending access (S15), and
+ * their Student Plan (1D.3C). They sit under the child, so the switcher and section row keep the child.
+ */
+export type ChildPageId = "access" | "plan";
+
+export const CHILD_PAGES: Readonly<Record<ChildPageId, { readonly label: string; readonly segment: string }>> = {
+  access: { label: "What you can see", segment: "access" },
+  plan: { label: "Student Plan", segment: "plan" },
+};
+
+export function childPageHref(linkId: string, page: ChildPageId): string {
+  return `${PARENT_ROOT}/children/${encodeURIComponent(linkId)}/${CHILD_PAGES[page].segment}`;
+}
+
 export type ParentLocation =
   | { readonly kind: "home" }
   | { readonly kind: "child"; readonly linkId: string; readonly section: ChildSectionId | null }
+  | { readonly kind: "child-page"; readonly linkId: string; readonly page: ChildPageId }
+  | { readonly kind: "link" }
+  | { readonly kind: "sign-in" }
+  | { readonly kind: "invitation"; readonly token: string; readonly email: boolean }
   | { readonly kind: "account"; readonly id: AccountDestinationId }
   | { readonly kind: "other" };
 
@@ -149,6 +169,18 @@ function cleanPath(pathname: string | null): string {
 export function parentLocation(pathname: string | null): ParentLocation {
   const path = cleanPath(pathname);
   if (path === PARENT_ROOT) return { kind: "home" };
+  if (path === LINK_CHILD_HREF) return { kind: "link" };
+  if (path === SIGN_IN_HREF) return { kind: "sign-in" };
+  const invite = path.match(/^\/parent\/invitation\/([^/]+)(\/email)?$/);
+  if (invite) {
+    let token = invite[1]!;
+    try {
+      token = decodeURIComponent(token);
+    } catch {
+      /* a malformed token is simply an unknown invitation */
+    }
+    return { kind: "invitation", token, email: Boolean(invite[2]) };
+  }
   for (const destination of ACCOUNT_DESTINATIONS) {
     if (path === destination.href) return { kind: "account", id: destination.id };
   }
@@ -161,15 +193,28 @@ export function parentLocation(pathname: string | null): ParentLocation {
       /* a malformed id is simply an unknown link */
     }
     const segment = match[2] ?? "";
+    const page = (Object.keys(CHILD_PAGES) as ChildPageId[]).find((id) => CHILD_PAGES[id].segment === segment);
+    if (page) return { kind: "child-page", linkId, page };
     const section = CHILD_SECTIONS.find((item) => item.segment === segment)?.id ?? null;
     return { kind: "child", linkId, section };
   }
   return { kind: "other" };
 }
 
-/** The same section for another child: switching keeps the current section (1D.1 §6). */
+/** Pages someone who is not signed in can open: sign-in and invitations. Everything else shows the entry (S1). */
+export function isOpenWhileSignedOut(location: ParentLocation): boolean {
+  return location.kind === "sign-in" || location.kind === "invitation";
+}
+
+/** The link id of the child a path is about (a section or one of their pages), or null. */
+export function locationLinkId(location: ParentLocation): string | null {
+  return location.kind === "child" || location.kind === "child-page" ? location.linkId : null;
+}
+
+/** The same section or page for another child: switching keeps where you are (1D.1 §6). */
 export function switchChildHref(pathname: string | null, nextLinkId: string): string {
   const location = parentLocation(pathname);
+  if (location.kind === "child-page") return childPageHref(nextLinkId, location.page);
   return childHref(nextLinkId, location.kind === "child" && location.section ? location.section : "overview");
 }
 

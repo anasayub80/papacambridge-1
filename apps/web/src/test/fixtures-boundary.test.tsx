@@ -79,7 +79,9 @@ describe("fixture guard (PC_FIXTURES)", () => {
     // hard stop that keeps imported content out of every production build, tested in content-review.test.ts.
     const offenders = sourceFiles(SRC)
       .filter((file) => !file.endsWith("lib/admin-paths.ts") && !file.endsWith("lib/parent-paths.ts") && !file.endsWith("lib/content/review.ts"))
-      .filter((file) => /process\.env\.NODE_ENV/.test(readFileSync(file, "utf8")))
+      // The Parent / Guardian prototype's own literal is allowed where its checkout field and invitation
+      // notice sit (Phase 1D.3B; parent-boundary.test.ts checks them); any other NODE_ENV use is not.
+      .filter((file) => /process\.env\.NODE_ENV/.test(readFileSync(file, "utf8").replaceAll('process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1"', "")))
       .map((file) => relative(SRC, file));
     expect(offenders).toEqual([]);
   });

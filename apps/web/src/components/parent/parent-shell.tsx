@@ -11,7 +11,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { AccountMenu } from "./account-menu";
 import { ChildSwitcher } from "./child-switcher";
 import { SignedOutEntry } from "./entry-screens";
-import { getAccountDestination, parentLocation, PORTAL_NAME } from "./nav-config";
+import { getAccountDestination, isOpenWhileSignedOut, locationLinkId, parentLocation, PORTAL_NAME } from "./nav-config";
 import { ParentProvider, useParentUi } from "./parent-context";
 import { SectionNav } from "./section-nav";
 
@@ -87,16 +87,18 @@ function ChildAnnouncer({ linkId }: { linkId: string | null }) {
 function Main({ children }: { children: ReactNode }) {
   const { view, announcement } = useParentUi();
   const location = parentLocation(usePathname());
-  const linkId = location.kind === "child" ? location.linkId : null;
+  const linkId = locationLinkId(location);
   const child = linkId ? (view.linked.find((item) => item.id === linkId) ?? null) : null;
   // The section row belongs to a child: shown while the link is read and when it is active, never
   // for an ended or unknown link (that page is "not available") or a section that does not exist.
-  const showSections = view.status !== "signed-out" && location.kind === "child" && location.section !== null && (view.status === "loading" || child !== null);
+  // A child's own pages (what you can see, their plan) keep the row, with no section current.
+  const childPath = (location.kind === "child" && location.section !== null) || location.kind === "child-page";
+  const showSections = view.status !== "signed-out" && childPath && (view.status === "loading" || child !== null);
   return (
     <>
       {showSections && linkId ? <SectionNav linkId={linkId} name={child?.name ?? null} active={location.kind === "child" ? location.section : null} /> : null}
       <main id="main-content" className="gd-main" tabIndex={-1}>
-        <div className="gd-page">{view.status === "signed-out" ? <SignedOutEntry /> : children}</div>
+        <div className="gd-page">{view.status === "signed-out" && !isOpenWhileSignedOut(location) ? <SignedOutEntry /> : children}</div>
       </main>
       <ChildAnnouncer linkId={linkId} />
       <div className="sr-only" role="status" aria-live="polite">

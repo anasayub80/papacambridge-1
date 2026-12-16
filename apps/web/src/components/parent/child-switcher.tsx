@@ -3,9 +3,8 @@
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from "@papacambridge/ui/menu";
 import { Check, ChevronsUpDown, UsersRound } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { getAccountDestination, parentLocation, switchChildHref } from "./nav-config";
+import { getAccountDestination, locationLinkId, parentLocation, switchChildHref } from "./nav-config";
 import { useParentUi } from "./parent-context";
-import { PlannedTag } from "./parts";
 
 /**
  * The child switcher (1D.1 §6): the primary context, in the top bar. It lists every linked child
@@ -19,8 +18,8 @@ export function ChildSwitcher() {
   if (view.status === "loading") return <span className="gd-switch gd-switch--wait pc-shimmer" aria-hidden="true" />;
   if (view.status !== "signed-in") return null;
 
-  const location = parentLocation(pathname);
-  const current = location.kind === "child" ? (view.linked.find((child) => child.id === location.linkId) ?? null) : null;
+  const linkId = locationLinkId(parentLocation(pathname));
+  const current = linkId ? (view.linked.find((child) => child.id === linkId) ?? null) : null;
   const several = view.linked.length > 1;
   const triggerText = current ? current.name : view.linked.length === 0 ? "No children linked" : several ? "All children" : view.linked[0]!.name;
   const context = current ? `${current.board} · ${current.level}` : null;
@@ -66,12 +65,7 @@ export function ChildSwitcher() {
         </MenuItem>
       ) : null}
       <MenuSeparator />
-      <MenuItem onClick={() => router.push(manage.href)}>
-        <span className="gd-mi gd-mi--row">
-          Manage children
-          <PlannedTag phase={manage.planned.phase} />
-        </span>
-      </MenuItem>
+      <MenuItem onClick={() => router.push(manage.href)}>Manage children</MenuItem>
     </Menu>
   );
 }

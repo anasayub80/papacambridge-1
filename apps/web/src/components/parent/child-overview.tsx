@@ -1,10 +1,10 @@
 "use client";
 
-import type { ChildLink, ChildRecord } from "@/data/parent/model";
+import type { ChildLink, ChildRecord, ShareCategory } from "@/data/parent/model";
 import { formatDay } from "@/lib/calendar-date";
 import Link from "next/link";
 import { Notices } from "./entry-screens";
-import { portalTitle, PORTAL_NAME } from "./nav-config";
+import { childPageHref, portalTitle, PORTAL_NAME } from "./nav-config";
 import {
   attentionTopics,
   changeFromEarlier,
@@ -20,7 +20,9 @@ import {
   type TopicView,
 } from "./overview-model";
 import { useParentUi } from "./parent-context";
-import { CategoryTag, DataSection, longDay, PageHead, PracticeNote, SampleTag, SectionSkeleton, usePortalTitle, weekdayName, weekdayShort } from "./parts";
+import { CategoryTag, DataSection, longDay, NotShared, PageHead, PracticeNote, SampleTag, SectionSkeleton, usePortalTitle, weekdayName, weekdayShort } from "./parts";
+
+type Hidden = ReadonlySet<ShareCategory>;
 
 /** S22: one non-disclosing state for an ended, unknown or another guardian's link (1D.1 §5, fail closed). */
 export function NotAvailable() {
@@ -61,45 +63,66 @@ function TopicEvidenceText({ topic }: { topic: TopicView }) {
 }
 
 /** Key figures: days with study this week, practice marked this week, latest mock (the 1B.9 strip). */
-function WeekFigures({ record }: { record: ChildRecord }) {
+function WeekFigures({ record, hidden, name }: { record: ChildRecord; hidden: Hidden; name: string }) {
   const days = weekDays(record);
   const studied = days.filter((day) => day.studied);
   const mock = latestMock(record);
   const total = record.marked.answerKey + record.marked.selfMarked;
+  const sentence = summarySentence(record, hidden);
+  const notShared = (
+    <>
+      <span className="gd-fact__v gd-fact__v--ns">Not shared</span>
+      <span className="gd-fact__note">{name} chooses what to share with you</span>
+    </>
+  );
   return (
     <>
-      <p className="gd-sentence">{summarySentence(record)}</p>
+      {sentence ? <p className="gd-sentence">{sentence}</p> : null}
       <dl className="gd-key">
         <div className="gd-fact">
           <dt>Days with study</dt>
           <dd>
-            <span className="gd-fact__v">{studied.length}</span>
-            <span className="gd-fact__sub">of 7 days</span>
-            <span className="gd-week" aria-hidden="true">
-              {days.map((day) => (
-                <span key={day.date} className="gd-week__day" data-studied={day.studied || undefined}>
-                  <span className="gd-week__dot" />
-                  <span className="gd-week__label">{weekdayShort(day.date).slice(0, 1)}</span>
+            {hidden.has("days") ? (
+              notShared
+            ) : (
+              <>
+                <span className="gd-fact__v">{studied.length}</span>
+                <span className="gd-fact__sub">of 7 days</span>
+                <span className="gd-week" aria-hidden="true">
+                  {days.map((day) => (
+                    <span key={day.date} className="gd-week__day" data-studied={day.studied || undefined}>
+                      <span className="gd-week__dot" />
+                      <span className="gd-week__label">{weekdayShort(day.date).slice(0, 1)}</span>
+                    </span>
+                  ))}
                 </span>
-              ))}
-            </span>
-            <span className="sr-only">{studied.length ? `Studied on ${studied.map((day) => weekdayName(day.date)).join(", ")}.` : "No study this week."}</span>
+                <span className="sr-only">{studied.length ? `Studied on ${studied.map((day) => weekdayName(day.date)).join(", ")}.` : "No study this week."}</span>
+              </>
+            )}
           </dd>
         </div>
         <div className="gd-fact">
           <dt>Practice marked</dt>
           <dd>
-            <span className="gd-fact__v">{total}</span>
-            <span className="gd-fact__sub">{total === 1 ? "question" : "questions"}</span>
-            <span className="gd-fact__note">
-              {record.marked.answerKey} by answer key · {record.marked.selfMarked} self-marked
-            </span>
+            {hidden.has("practice") ? (
+              notShared
+            ) : (
+              <>
+                <span className="gd-fact__v">{total}</span>
+                <span className="gd-fact__sub">{total === 1 ? "question" : "questions"}</span>
+                <span className="gd-fact__note">
+                  {record.marked.answerKey} by answer key · {record.marked.selfMarked} self-marked
+                </span>
+              </>
+            )}
           </dd>
         </div>
         <div className="gd-fact">
           <dt>Latest mock</dt>
           <dd>
-            {mock ? (
+            {hidden.has("results") ? (
+              notShared
+            ) : mock ? (
               <>
                 <span className="gd-fact__v">{mock.answerKey ? scoreText(mock.answerKey) : mock.selfMarked ? scoreText(mock.selfMarked) : "Not marked"}</span>
                 <span className="gd-fact__note">
@@ -119,49 +142,57 @@ function WeekFigures({ record }: { record: ChildRecord }) {
   );
 }
 
-function Subjects({ record }: { record: ChildRecord }) {
+function Subjects({ record, hidden }: { record: ChildRecord; hidden: Hidden }) {
+  const practice = !hidden.has("practice");
   return (
     <ul className="gd-rows">
       {record.subjects.map((subject) => {
         const view = subjectView(subject);
         const marked = [view.answerKey ? `${view.answerKey} by answer key` : null, view.selfMarked ? `${view.selfMarked} self-marked` : null].filter(Boolean).join(" · ");
+        const meta = [
+          practice ? (marked ? `Questions marked: ${marked}` : "No questions marked yet") : "Practice not shared",
+          hidden.has("completion") ? "Course progress not shared" : view.course ? `Course: ${view.course.done} of ${view.course.total} lessons watched` : null,
+        ]
+          .filter(Boolean)
+          .join(" · ");
         return (
           <li key={subject.code} className="gd-subj">
             <div className="gd-subj__top">
               <h3 className="gd-subj__name">
                 {subject.name} <span className="gd-subj__code">{subject.code}</span>
               </h3>
-              <span className="gd-bar" aria-hidden="true">
-                {view.mix.map((part) => (
-                  <span key={part.category} className="gd-bar__seg" data-category={part.category} style={{ flexGrow: part.topics }} />
-                ))}
-              </span>
+              {practice ? (
+                <span className="gd-bar" aria-hidden="true">
+                  {view.mix.map((part) => (
+                    <span key={part.category} className="gd-bar__seg" data-category={part.category} style={{ flexGrow: part.topics }} />
+                  ))}
+                </span>
+              ) : null}
             </div>
-            <p className="gd-subj__mix">{mixText(view.mix)}</p>
-            <p className="gd-subj__meta">
-              {marked ? `Questions marked: ${marked}` : "No questions marked yet"}
-              {view.course ? ` · Course: ${view.course.done} of ${view.course.total} lessons watched` : ""}
-            </p>
-            <details className="gd-topics">
-              <summary>
-                {view.topics} {view.topics === 1 ? "topic" : "topics"}
-                <span className="sr-only"> in {subject.name}</span>
-              </summary>
-              <ul className="gd-topics__list">
-                {subject.topics.map((topic) => {
-                  const item = topicView(topic, subject);
-                  return (
-                    <li key={topic.name} className="gd-topic">
-                      <span className="gd-topic__name">{topic.name}</span>
-                      <CategoryTag category={item.category} />
-                      <span className="gd-topic__ev">
-                        <TopicEvidenceText topic={item} />
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </details>
+            {practice ? <p className="gd-subj__mix">{mixText(view.mix)}</p> : null}
+            <p className="gd-subj__meta">{meta}</p>
+            {practice ? (
+              <details className="gd-topics">
+                <summary>
+                  {view.topics} {view.topics === 1 ? "topic" : "topics"}
+                  <span className="sr-only"> in {subject.name}</span>
+                </summary>
+                <ul className="gd-topics__list">
+                  {subject.topics.map((topic) => {
+                    const item = topicView(topic, subject);
+                    return (
+                      <li key={topic.name} className="gd-topic">
+                        <span className="gd-topic__name">{topic.name}</span>
+                        <CategoryTag category={item.category} />
+                        <span className="gd-topic__ev">
+                          <TopicEvidenceText topic={item} />
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
+            ) : null}
           </li>
         );
       })}
@@ -279,7 +310,7 @@ function AboutFigures() {
   );
 }
 
-function Overview({ link, record }: { link: ChildLink; record: ChildRecord | null }) {
+function Overview({ link, record, hidden }: { link: ChildLink; record: ChildRecord | null; hidden: Hidden }) {
   const { view } = useParentUi();
   return (
     <div className="gd-overview">
@@ -289,37 +320,45 @@ function Overview({ link, record }: { link: ChildLink; record: ChildRecord | nul
         title={link.name}
         tags={<SampleTag />}
         lede={`${link.subjects.map((subject) => `${subject.name} ${subject.code}`).join(" · ")}`}
-      />
+      >
+        <p className="gd-head__links">
+          <Link href={childPageHref(link.id, "access")}>What you can see</Link>
+        </p>
+      </PageHead>
       {record ? (
         <>
           <DataSection id="gd-week" title="This week" skeletonRows={2}>
-            {() => <WeekFigures record={record} />}
+            {() => <WeekFigures record={record} hidden={hidden} name={link.name} />}
           </DataSection>
           <div className="gd-grid">
             <DataSection id="gd-subjects" title="Subjects" failsInPreview>
-              {() => <Subjects record={record} />}
+              {() => <Subjects record={record} hidden={hidden} />}
             </DataSection>
             <DataSection id="gd-attention" title="May need attention" skeletonRows={2}>
-              {() => <Attention record={record} />}
+              {() => (hidden.has("practice") ? <NotShared name={link.name} what="Practice" /> : <Attention record={record} />)}
             </DataSection>
           </div>
           <DataSection id="gd-results" title="Recent results" failsInPreview>
-            {() => <Results record={record} />}
+            {() => (hidden.has("results") ? <NotShared name={link.name} what="Results" /> : <Results record={record} />)}
           </DataSection>
           <DataSection id="gd-activity" title="Recent activity">
-            {() => <Activity record={record} />}
+            {() => (hidden.has("finished") ? <NotShared name={link.name} what="What they finished" /> : <Activity record={record} />)}
           </DataSection>
           <AboutFigures />
         </>
       ) : (
         <>
           <DataSection id="gd-week" title="This week" skeletonRows={1}>
-            {() => (
-              <div className="state gd-nostudy">
-                <p className="state__title">No study recorded yet</p>
-                <p>When {link.name} practises on PapaCambridge, you’ll see the days they studied, how each topic is going and their results here.</p>
-              </div>
-            )}
+            {() =>
+              hidden.has("days") ? (
+                <NotShared name={link.name} what="Study days" />
+              ) : (
+                <div className="state gd-nostudy">
+                  <p className="state__title">No study recorded yet</p>
+                  <p>When {link.name} practises on PapaCambridge, you’ll see the days they studied, how each topic is going and their results here.</p>
+                </div>
+              )
+            }
           </DataSection>
           <DataSection id="gd-subjects" title="Subjects" skeletonRows={2}>
             {() => (
@@ -329,7 +368,7 @@ function Overview({ link, record }: { link: ChildLink; record: ChildRecord | nul
                     <h3 className="gd-subj__name">
                       {subject.name} <span className="gd-subj__code">{subject.code}</span>
                     </h3>
-                    <p className="gd-subj__meta">No practice yet</p>
+                    <p className="gd-subj__meta">{hidden.has("practice") ? "Practice not shared" : "No practice yet"}</p>
                   </li>
                 ))}
               </ul>
@@ -357,5 +396,5 @@ export function ChildOverview({ linkId }: { linkId: string }) {
       </div>
     );
   }
-  return <Overview link={access.link} record={access.record} />;
+  return <Overview link={access.link} record={access.record} hidden={access.hidden} />;
 }

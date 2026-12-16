@@ -55,6 +55,13 @@ const MUST_NOT_SHIP = [
   // components/parent/reviewer-controls.tsx); a default build drops the whole portal.
   "Synthetic guardian fixture: names, links and study records are made up.",
   "Guardian scenarios (dev only)",
+  // Its sample link codes and the reviewer-only simulation of the student's side (1D.3,
+  // components/parent/student-sim.tsx).
+  "K7QM4TRX",
+  "Simulate the student’s side",
+  // Sample invitations and the reviewer-only sample sign-in codes (1D.3B, components/parent/code-step.tsx).
+  "iv-4f9c2a7e1b",
+  "Sample code",
 ];
 
 /** Reported only: fixture data that still ships as labelled sample content. */

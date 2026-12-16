@@ -1,5 +1,5 @@
 import { ChildOverview } from "@/components/parent/child-overview";
-import { CHILD_SECTIONS, childHref, parentLocation, switchChildHref } from "@/components/parent/nav-config";
+import { ACCOUNT_DESTINATIONS, CHILD_SECTIONS, childHref, parentLocation, switchChildHref } from "@/components/parent/nav-config";
 import { attentionTopics, changeFromEarlier, subjectView, summarySentence } from "@/components/parent/overview-model";
 import { guardianView, PARENT_PREVIEW_KEY, parsePreview, SCENARIOS, type GuardianScenario, type SectionMode } from "@/components/parent/parent-context";
 import { ParentShell } from "@/components/parent/parent-shell";
@@ -111,7 +111,12 @@ describe("scenarios", () => {
     expect(view("ended").linked.map((child) => child.name)).toEqual(["Aisha"]);
     expect(view("ended").ended.map((link) => link.name)).toEqual(["Leo"]);
     expect(guardianView(null, "two-children").status).toBe("signed-out");
-    expect(SCENARIOS).toHaveLength(7);
+    expect(view("all-states").linked.map((child) => child.name)).toEqual(["Aisha", "Maya"]);
+    expect(view("all-states").pending.map((request) => request.address)).toEqual(["j.sample@example.com"]);
+    expect(view("all-states").notAccepted.map((request) => request.address)).toEqual(["r.sample@example.com"]);
+    expect(view("all-states").ended.map((link) => link.name)).toEqual(["Leo"]);
+    expect(view("shares-less").sharing).toEqual({ [AISHA.id]: ["practice", "days"] });
+    expect(SCENARIOS).toHaveLength(9);
   });
 
   it("ignores a saved scenario outside the fixture environment", () => {
@@ -179,21 +184,30 @@ describe("the portal shell", () => {
     const leo = await screen.findByRole("menuitem", { name: /Leo/ });
     expect(within(leo).getByText("CAIE · A Level")).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: /All children/ })).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: /Manage children/ })).toHaveTextContent("Planned · 1D.3");
+    expect(screen.getByRole("menuitem", { name: /Manage children/ })).not.toHaveTextContent("Planned");
     fireEvent.click(leo);
     expect(nav.push).toHaveBeenCalledWith(`/parent/children/${LEO.id}/progress`);
   });
 
-  it("offers Children, Settings and the three themes in the account menu, and no working sign-out", async () => {
+  it("offers Children, Settings, the three themes and Sign out in the account menu", async () => {
     renderPortal("/parent", <p>home</p>);
     fireEvent.click(await screen.findByRole("button", { name: "Account menu, Sam Morgan, sample guardian" }));
     expect(await screen.findByText("Sample guardian, not a sign-in")).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: /Children/ })).toHaveTextContent("Planned · 1D.3");
+    expect(screen.getByRole("menuitem", { name: /Children/ })).not.toHaveTextContent("Planned");
     expect(screen.getByRole("menuitem", { name: /Settings/ })).toHaveTextContent("Planned · 1D.6");
     expect(screen.getAllByRole("menuitemradio").map((item) => item.textContent)).toEqual(["System", "Light", "Dark"]);
-    expect(screen.getByRole("menuitem", { name: /Sign out/ })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("menuitem", { name: "Sign out" })).not.toHaveAttribute("aria-disabled");
     fireEvent.click(screen.getByRole("menuitem", { name: /Settings/ }));
     expect(nav.push).toHaveBeenCalledWith("/parent/settings");
+  });
+
+  it("signs out to the entry screen, in this tab only (1D.3B)", async () => {
+    renderPortal("/parent", <PortalHome />);
+    fireEvent.click(await screen.findByRole("button", { name: "Account menu, Sam Morgan, sample guardian" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "See how your child’s study is going" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/parent/sign-in");
+    expect(document.body.textContent).not.toMatch(/Aisha|Leo|Maya/);
   });
 
   it("shows the reviewer scenarios only with fixtures in development, otherwise a plain label", async () => {
@@ -222,12 +236,12 @@ describe("the portal home", () => {
     await waitFor(() => expect(nav.replace).toHaveBeenCalledWith(childHref(AISHA.id)));
   });
 
-  it("asks a new guardian to link a child, honestly planned", async () => {
+  it("asks a new guardian to link a child, and opens Link a child", async () => {
     preview("no-children");
     renderPortal("/parent", <PortalHome />);
     expect(await screen.findByRole("heading", { level: 1, name: "Link your child to get started" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Link your child" })).toHaveAttribute("href", "/parent/children");
-    expect(screen.getByText("Planned · 1D.3")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Link your child" })).toHaveAttribute("href", "/parent/children/link");
+    expect(screen.queryByText(/Planned · /)).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "How linking works" })).toBeInTheDocument();
     expect(screen.getByText(/Knowing their email address is never enough/)).toBeInTheDocument();
     // Each step is a two-column grid (number, text): its words must sit in one element, or each
@@ -253,7 +267,8 @@ describe("the portal home", () => {
     vi.stubEnv("PC_FIXTURES", "0");
     renderPortal("/parent", <PortalHome />);
     expect(screen.getByRole("heading", { level: 1, name: "See how your child’s study is going" })).toBeInTheDocument();
-    expect(screen.getByText("Guardian sign-in and accounts are not available in this prototype yet.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/parent/sign-in");
+    expect(screen.getByText("With a one-time code sent to your email. There’s no password.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "What guardians see" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Switch child|Choose a child/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Account menu/ })).not.toBeInTheDocument();
@@ -383,10 +398,10 @@ describe("access that ended, unknown links and planned destinations", () => {
   });
 
   it("names each planned account destination's subphase", () => {
-    const { unmount } = renderPortal("/parent/children", <PlannedAccountPage id="children" />);
-    expect(screen.getByRole("heading", { level: 1, name: "Children" })).toBeInTheDocument();
-    expect(screen.getByText("Planned · 1D.3")).toBeInTheDocument();
-    unmount();
+    expect(ACCOUNT_DESTINATIONS.filter((destination) => destination.planned).map((destination) => `${destination.id} ${destination.planned!.phase}`)).toEqual([
+      "notifications 1D.6",
+      "settings 1D.6",
+    ]);
     renderPortal("/parent/notifications", <PlannedAccountPage id="notifications" />);
     expect(screen.getByText("Planned · 1D.6")).toBeInTheDocument();
     expect(screen.getByText(/In-app only in the prototype/)).toBeInTheDocument();

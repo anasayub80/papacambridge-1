@@ -12,9 +12,18 @@ import { routes } from "@/lib/routes";
 import { useHydrated } from "@/lib/tab-store";
 import { EmptyState } from "@papacambridge/ui";
 import { ArrowRight, CircleCheck, Library, MonitorPlay, Receipt, Sparkles } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 
 const TITLE_ID = "cko-title";
+
+
+// The parent or guardian invitation notice (Phase 1D.3B, G25): only in builds with the Parent / Guardian
+// prototype, written as its literal so a default build drops the module.
+const GuardianInvited =
+  process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1"
+    ? dynamic(() => import("./guardian-invited").then((module) => module.GuardianInvited))
+    : null;
 
 /**
  * The demo order confirmation (Phase 1A.7B). Clearly a demonstration: no payment was taken, no
@@ -248,6 +257,7 @@ function PlanConfirmation({ order }: { order: DemoPlanOrder }) {
                 </Link>
               </div>
             </li>
+            {(process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1") && GuardianInvited ? <GuardianInvited orderRef={order.ref} /> : null}
           </ul>
 
           <div className="ocf__more">

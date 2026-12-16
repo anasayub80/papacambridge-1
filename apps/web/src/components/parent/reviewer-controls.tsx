@@ -2,7 +2,7 @@
 
 import { NavPopover, useRadioGroup } from "@papacambridge/ui";
 import Link from "next/link";
-import { childHref } from "./nav-config";
+import { childHref, childPageHref, invitationHref, LINK_CHILD_HREF, SIGN_IN_HREF } from "./nav-config";
 import { SCENARIOS, SECTION_MODES, useParentUi, type GuardianScenario, type SectionMode } from "./parent-context";
 
 const SCENARIO_LABELS: Record<GuardianScenario, string> = {
@@ -12,6 +12,8 @@ const SCENARIO_LABELS: Record<GuardianScenario, string> = {
   "no-children": "No children",
   pending: "Request waiting",
   ended: "Access ended",
+  "all-states": "Every link state",
+  "shares-less": "Aisha shares less",
   "signed-out": "Signed out",
 };
 
@@ -58,6 +60,27 @@ export function ReviewerControls() {
         <Choice label="Sections" values={SECTION_MODES} value={preview.sections} labels={SECTION_LABELS} onChange={(next) => setPreview({ sections: next })} />
         <p className="gd-rev__k gd-rev__k--links">Direct addresses</p>
         <ul className="gd-rev__links">
+          <li>
+            <Link href={LINK_CHILD_HREF}>Link a child</Link>
+          </li>
+          <li>
+            <Link href={childPageHref("lk-7f3a9c2e", "access")}>What you can see: Aisha</Link>
+          </li>
+          <li>
+            <Link href={SIGN_IN_HREF}>Sign in (sam.morgan@example.com has an account)</Link>
+          </li>
+          <li>
+            <Link href={invitationHref("iv-4f9c2a7e1b", true)}>Invitation email: a new parent</Link>
+          </li>
+          <li>
+            <Link href={invitationHref("iv-8d31b6c05e")}>Invitation to your own account</Link>
+          </li>
+          <li>
+            <Link href={invitationHref("iv-1a7e5d9c33")}>An expired invitation</Link>
+          </li>
+          <li>
+            <Link href={invitationHref("iv-6b2f80c4d9")}>A used invitation</Link>
+          </li>
           <li>
             <Link href={childHref("lk-b41d06f8")}>Leo’s overview (not available in “Access ended”)</Link>
           </li>

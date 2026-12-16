@@ -4,7 +4,7 @@ import { CartLine } from "@/components/cart/cart-line";
 import { OrderTotals, SampleAmountsNote } from "@/components/cart/order-totals";
 import { ErrorSummary, focusSoon, TextField, type FormErrorItem } from "@/components/forms/fields";
 import { useCart } from "@/context/cart-provider";
-import { CART_RULES, demoEmailError, formatUsd, spokenSampleAmount, spokenUsd } from "@/data/commerce";
+import { CART_RULES, demoEmailError, formatUsd, isDemoEmail, isEmailShaped, spokenSampleAmount, spokenUsd } from "@/data/commerce";
 import { SAMPLE_TODAY } from "@/data/pro-sessions";
 import { type PrototypeCartItem } from "@/lib/cart-model";
 import {
@@ -44,11 +44,13 @@ const OUTCOMES: ReadonlyArray<{ id: DemoOutcome; label: string; hint: string }> 
   { id: "unavailable", label: "Payment unavailable", hint: "Shows what students see if payments are down." },
 ];
 
-type FieldId = "co-name" | "co-email" | "co-recipient" | "co-address" | "co-city" | "co-postcode" | "co-country";
+type FieldId = "co-name" | "co-email" | "co-guardian" | "co-recipient" | "co-address" | "co-city" | "co-postcode" | "co-country";
 
 interface Draft {
   name: string | null;
   email: string | null;
+  /** A plan checkout's optional parent or guardian address (Phase 1D.3B prototype). */
+  guardian: string;
   recipient: string;
   address: string;
   city: string;
@@ -56,7 +58,21 @@ interface Draft {
   country: string;
 }
 
-const EMPTY_DRAFT: Draft = { name: null, email: null, recipient: "", address: "", city: "", postcode: "", country: "" };
+const EMPTY_DRAFT: Draft = { name: null, email: null, guardian: "", recipient: "", address: "", city: "", postcode: "", country: "" };
+
+/**
+ * A plan checkout's optional parent or guardian address (Phase 1D.3B prototype, G25): empty is fine;
+ * a typed one must be an example address and not the student's own. Kept here so a build without the
+ * Parent / Guardian prototype drops it with the field.
+ */
+function guardianFieldProblem(value: string, own: string | null): string | null {
+  const address = value.trim();
+  if (!address) return null;
+  if (!isEmailShaped(address)) return "Enter an email address in the format name@example.com.";
+  if (!isDemoEmail(address)) return "This demo only accepts example addresses, such as parent@example.com. Please don't use a real email.";
+  if (own && address.toLowerCase() === own.trim().toLowerCase()) return "Enter your parent’s or guardian’s address, not your own.";
+  return null;
+}
 
 function validate(values: Record<FieldId, string>, printed: boolean): FormErrorItem[] {
   const errors: FormErrorItem[] = [];
@@ -235,13 +251,20 @@ export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSna
   const values: Record<FieldId, string> = {
     "co-name": draft.name ?? account?.name ?? "",
     "co-email": draft.email ?? account?.email ?? "",
+    "co-guardian": draft.guardian,
     "co-recipient": draft.recipient,
     "co-address": draft.address,
     "co-city": draft.city,
     "co-postcode": draft.postcode,
     "co-country": draft.country,
   };
-  const errors = submitted ? validate(values, printed) : [];
+  // Phase 1D.3B, owner decision G25 (prototype only, with the Parent / Guardian prototype): a plan
+  // checkout may name a parent or guardian, invited only after a successful payment.
+  const guardianProblem =
+    (process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1") && plan
+      ? guardianFieldProblem(values["co-guardian"], account?.email ?? null)
+      : null;
+  const errors = submitted ? [...validate(values, printed), ...(guardianProblem ? [{ id: "co-guardian", message: guardianProblem }] : [])] : [];
   const errorFor = (id: FieldId) => errors.find((error) => error.id === id)?.message ?? null;
   const busy = phase === "processing";
   const cannotPay = !signedIn || blocked || stale || outcome === "unavailable";
@@ -262,7 +285,7 @@ export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSna
     if (busy) return;
     setSubmitted(true);
     const found = validate(values, printed);
-    if (found.length > 0) {
+    if (found.length > 0 || guardianProblem) {
       setPhase("idle");
       focusSoon(() => summaryRef.current);
       return;
@@ -272,6 +295,8 @@ export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSna
     const chosen = outcome;
     const snapshot = [...items];
     const planSnapshot = plan?.snapshot ?? null;
+    const guardianAddress = values["co-guardian"].trim();
+    const studentName = account?.name ?? values["co-name"].trim();
     timer.current = window.setTimeout(() => {
       timer.current = null;
       // Declined and cancelled both leave the order unplaced, with Try again; the message says which.
@@ -283,7 +308,21 @@ export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSna
       setPhase("done");
       if (planSnapshot) {
         // A plan demo: nothing is activated, and the cart is left exactly as it was.
-        demoOrderStore.write({ kind: "plan", ref: planDemoReference(planSnapshot), plan: planSnapshot, date: SAMPLE_TODAY });
+        const ref = planDemoReference(planSnapshot);
+        demoOrderStore.write({ kind: "plan", ref, plan: planSnapshot, date: SAMPLE_TODAY });
+        // Only now, after the payment succeeded: at most one guardian invitation for this purchase.
+        if ((process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1") && guardianAddress) {
+          const purchase = {
+            paid: true,
+            ref,
+            address: guardianAddress,
+            day: SAMPLE_TODAY,
+            student: studentName,
+            boardCode: planSnapshot.boardCode,
+            levelName: planSnapshot.levelName,
+          };
+          void import("@/lib/guardian-invitation").then((module) => module.recordPurchase(purchase));
+        }
       } else {
         demoOrderStore.write({ ref: demoOrderReference(snapshot), items: snapshot, total: sampleSubtotal(snapshot), date: SAMPLE_TODAY });
         clearCart();
@@ -424,6 +463,21 @@ export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSna
                 error={errorFor("co-email")}
                 maxLength={120}
               />
+              {(process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1") && plan ? (
+                <TextField
+                  id="co-guardian"
+                  label="Parent or guardian email"
+                  optional
+                  type="email"
+                  inputMode="email"
+                  autoComplete="off"
+                  hint="After you pay, we’ll invite them to see how you’re doing. They see nothing until they confirm this address and accept, and you choose what they see. Example addresses only, such as parent@example.com."
+                  value={values["co-guardian"]}
+                  onChange={(event) => set("guardian")(event.target.value)}
+                  error={errorFor("co-guardian")}
+                  maxLength={120}
+                />
+              ) : null}
             </div>
           </fieldset>
 
@@ -575,6 +629,12 @@ export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSna
                   </li>
                   <li>{planTermsText(plan.snapshot)}.</li>
                   <li>No plan is activated: a demo order adds nothing to your account, My Library or orders.</li>
+                  {(process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1") && values["co-guardian"].trim() && !guardianProblem ? (
+                    <li>
+                      After the payment succeeds, {values["co-guardian"].trim()} is invited to the Parent / Guardian portal. If it fails, no
+                      one is invited. No email is sent in this demo.
+                    </li>
+                  ) : null}
                 </>
               ) : (
                 <li>

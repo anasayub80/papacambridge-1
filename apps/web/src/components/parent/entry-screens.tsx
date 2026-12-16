@@ -3,9 +3,9 @@
 import { formatDay } from "@/lib/calendar-date";
 import { Info, X } from "lucide-react";
 import Link from "next/link";
-import { getAccountDestination, portalTitle, PORTAL_NAME } from "./nav-config";
+import { LINK_CHILD_HREF, portalTitle, PORTAL_NAME, SIGN_IN_HREF } from "./nav-config";
 import { useParentUi } from "./parent-context";
-import { PageHead, PlannedTag, PracticeNote, SampleTag, usePortalTitle, WhatYouSee } from "./parts";
+import { PageHead, PracticeNote, SampleTag, usePortalTitle, WhatYouSee } from "./parts";
 
 /** How a link is made (1D.1 §4, G11 and G12): both people act, each in their own account. */
 function HowLinkingWorks() {
@@ -46,9 +46,12 @@ export function SignedOutEntry() {
         lede="A calm, private summary of your child’s practice on PapaCambridge: the days they studied, how each topic is going and their mock results. Your child links your account from theirs."
       >
         <p className="gd-head__cta">
-          <PlannedTag phase="1D.3" />
-          <span>Guardian sign-in and accounts are not available in this prototype yet.</span>
+          <Link className="btn btn--primary" href={SIGN_IN_HREF}>
+            Sign in
+          </Link>
+          <span>With a one-time code sent to your email. There’s no password.</span>
         </p>
+        <p className="gd-note">Got an invitation by email? Open the link in it: it confirms your address and links your child in one go.</p>
       </PageHead>
       <section className="gd-sec" aria-labelledby="gd-see-title">
         <h2 id="gd-see-title" className="gd-sec__title">
@@ -101,7 +104,6 @@ export function Notices() {
 /** S3: a guardian with no linked children. "Link your child" is the only primary action. */
 export function FirstTime() {
   const { view } = useParentUi();
-  const children = getAccountDestination("children");
   usePortalTitle(portalTitle("Link your child"));
   return (
     <div className="gd-entry">
@@ -113,10 +115,14 @@ export function FirstTime() {
         tags={<SampleTag>Sample guardian</SampleTag>}
       >
         <p className="gd-head__cta">
-          <Link className="btn btn--primary" href={children.href}>
+          <Link className="btn btn--primary" href={LINK_CHILD_HREF}>
             {view.pending.length ? "Link another child" : "Link your child"}
           </Link>
-          <PlannedTag phase={children.planned.phase} />
+          {view.pending.length ? (
+            <Link className="btn btn--outline" href="/parent/children">
+              See your requests
+            </Link>
+          ) : null}
         </p>
       </PageHead>
       <HowLinkingWorks />

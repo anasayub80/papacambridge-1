@@ -1,6 +1,6 @@
 "use client";
 
-import type { ChildLink, ChildRecord } from "@/data/parent/model";
+import type { ChildLink, ChildRecord, ShareCategory } from "@/data/parent/model";
 import { formatDay } from "@/lib/calendar-date";
 import { ArrowRight, RotateCw } from "lucide-react";
 import Link from "next/link";
@@ -12,23 +12,26 @@ import { attentionCount, latestMock, scoreText } from "./overview-model";
 import { useParentUi, useSectionStatus } from "./parent-context";
 import { PageHead, PracticeNote, SampleTag, SectionSkeleton, usePortalTitle, WhatYouSee } from "./parts";
 
-function GlanceFigures({ record }: { record: ChildRecord | null }) {
-  if (!record) return <p className="gd-kid__facts">No study recorded yet.</p>;
+/** A child's week in three facts, each from a category the student shares (G21) or "not shared". */
+function GlanceFigures({ record, hidden }: { record: ChildRecord | null; hidden: ReadonlySet<ShareCategory> }) {
+  if (!record) return <p className="gd-kid__facts">{hidden.has("days") ? "Study days not shared" : "No study recorded yet."}</p>;
   const days = record.week.studied.length;
   const mock = latestMock(record);
   const attention = attentionCount(record);
   const mockScore = mock ? (mock.answerKey ? `${scoreText(mock.answerKey)} · answer key` : mock.selfMarked ? `${scoreText(mock.selfMarked)} · self-marked` : null) : null;
   return (
     <ul className="gd-kid__facts">
-      <li>{days === 0 ? "No study this week" : `${days} ${days === 1 ? "day" : "days"} with study this week`}</li>
-      <li>{mock && mockScore ? `Latest mock: ${mock.subject} ${mock.code} ${mock.title.replace(/ mock$/, "")}, ${mockScore}` : "No mocks yet"}</li>
-      <li>{attention ? `${attention} ${attention === 1 ? "topic" : "topics"} may need attention` : "No topics flagged for attention"}</li>
+      <li>{hidden.has("days") ? "Study days not shared" : days === 0 ? "No study this week" : `${days} ${days === 1 ? "day" : "days"} with study this week`}</li>
+      <li>{hidden.has("results") ? "Results not shared" : mock && mockScore ? `Latest mock: ${mock.subject} ${mock.code} ${mock.title.replace(/ mock$/, "")}, ${mockScore}` : "No mocks yet"}</li>
+      <li>{hidden.has("practice") ? "Practice not shared" : attention ? `${attention} ${attention === 1 ? "topic" : "topics"} may need attention` : "No topics flagged for attention"}</li>
     </ul>
   );
 }
 
+const NONE_HIDDEN: ReadonlySet<ShareCategory> = new Set();
+
 /** One child's row: name and context at once, their figures loading (and failing) on their own. */
-function ChildRow({ child, record, failsInPreview }: { child: ChildLink; record: ChildRecord | null; failsInPreview: boolean }) {
+function ChildRow({ child, record, hidden, failsInPreview }: { child: ChildLink; record: ChildRecord | null; hidden: ReadonlySet<ShareCategory>; failsInPreview: boolean }) {
   const { status, retry } = useSectionStatus(failsInPreview);
   const nameId = `gd-kid-${child.id}`;
   return (
@@ -53,7 +56,7 @@ function ChildRow({ child, record, failsInPreview }: { child: ChildLink; record:
             </button>
           </div>
         ) : (
-          <GlanceFigures record={record} />
+          <GlanceFigures record={record} hidden={hidden} />
         )}
       </div>
       <span className="gd-kid__open" aria-hidden="true">
@@ -80,7 +83,8 @@ function ChildrenAtAGlance() {
       <ul className="gd-kids" aria-label="Linked children">
         {view.linked.map((child, index) => {
           const access = childAccess(child.id);
-          return <ChildRow key={child.id} child={child} record={access.status === "ready" ? access.record : null} failsInPreview={index === 1} />;
+          const ready = access.status === "ready" ? access : null;
+          return <ChildRow key={child.id} child={child} record={ready?.record ?? null} hidden={ready?.hidden ?? NONE_HIDDEN} failsInPreview={index === 1} />;
         })}
       </ul>
       <details className="gd-more">

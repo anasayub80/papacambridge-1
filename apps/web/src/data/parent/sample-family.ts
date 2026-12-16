@@ -2,9 +2,9 @@ import { isoDate as d } from "@/lib/calendar-date";
 import type { ChildRecord, SampleFamily } from "./model";
 
 /*
- * Synthetic guardian fixture for the Parent / Guardian Portal prototype (Phase 1D.2). The guardian,
- * the children, their links and every study record are made up; no real student, account or record
- * is read or modelled. Loaded only in the fixture environment (`process.env.PC_FIXTURES === "1"`,
+ * Synthetic guardian fixture for the Parent / Guardian Portal prototype (Phases 1D.2 and 1D.3). The
+ * guardian, the children, their links, link codes and every study record are made up; no real
+ * student, account or record is read or modelled. Loaded only in the fixture environment (`process.env.PC_FIXTURES === "1"`,
  * see components/parent/family.ts), so a default build and a prototype build without fixtures leave
  * it out (`pnpm check:fixtures-bundle`). Labelled "Sample" wherever it shows.
  *
@@ -147,7 +147,7 @@ const LEO: ChildRecord = {
 
 export const SAMPLE_FAMILY: SampleFamily = {
   note: "Synthetic guardian fixture: names, links and study records are made up.",
-  guardian: { name: "Sam Morgan", initials: "SM" },
+  guardian: { name: "Sam Morgan", initials: "SM", address: "sam.morgan@example.com" },
   children: [
     {
       id: "lk-7f3a9c2e",
@@ -187,8 +187,54 @@ export const SAMPLE_FAMILY: SampleFamily = {
       label: "Parent",
       linkedSince: d("2026-12-11"),
     },
+    {
+      // Linked only when the reviewer simulates this student accepting the waiting request.
+      id: "lk-e81d4f30",
+      name: "Jonah",
+      board: "CAIE",
+      level: "IGCSE",
+      subjects: [
+        { name: "Mathematics", code: "0580" },
+        { name: "Computer Science", code: "0478" },
+      ],
+      label: "Parent",
+      linkedSince: d("2026-12-13"),
+    },
   ],
   pending: { id: "rq-5d20e7", address: "j.sample@example.com", sent: d("2026-12-12"), label: "Parent" },
-  records: { "lk-7f3a9c2e": AISHA, "lk-b41d06f8": LEO, "lk-2c9e5a71": null },
+  pendingStudent: "lk-e81d4f30",
+  notAccepted: { id: "rq-a93c1b", address: "r.sample@example.com", sent: d("2026-11-20"), label: "Guardian" },
+  history: {
+    "lk-7f3a9c2e": [
+      { day: d("2026-09-12"), kind: "requested" },
+      { day: d("2026-09-14"), kind: "accepted" },
+    ],
+    "lk-b41d06f8": [{ day: d("2026-10-02"), kind: "code" }],
+    "lk-2c9e5a71": [
+      { day: d("2026-12-10"), kind: "checkout" },
+      { day: d("2026-12-11"), kind: "verified" },
+    ],
+    "lk-e81d4f30": [],
+  },
+  sharesLess: { linkId: "lk-7f3a9c2e", shared: ["practice", "days"] },
+  // Made-up one-time link codes (letters and digits that can't be misread). Expired and used codes
+  // answer exactly like a wrong one.
+  codes: [
+    { code: "K7QM4TRX", linkId: "lk-2c9e5a71", state: "valid" },
+    { code: "P4XD7HNA", linkId: "lk-7f3a9c2e", state: "valid" },
+    { code: "T3WN8RFA", linkId: "lk-b41d06f8", state: "expired" },
+    { code: "B9PH6CJE", linkId: "lk-e81d4f30", state: "used" },
+  ],
+  // Invitations made after a student's Student Plan purchase (1D.3B): opaque tokens, made up.
+  invitations: [
+    // A first-time parent: no account at this address yet.
+    { token: "iv-4f9c2a7e1b", linkId: "lk-2c9e5a71", address: "p.sample@example.com", sent: d("2026-12-12"), label: "Parent", state: "open" },
+    // The sample guardian's own address: the account is reused, never duplicated.
+    { token: "iv-8d31b6c05e", linkId: "lk-2c9e5a71", address: "sam.morgan@example.com", sent: d("2026-12-12"), label: "Parent", state: "open" },
+    { token: "iv-1a7e5d9c33", linkId: "lk-e81d4f30", address: "p.sample@example.com", sent: d("2026-11-20"), label: "Guardian", state: "expired" },
+    { token: "iv-6b2f80c4d9", linkId: "lk-2c9e5a71", address: "p.sample@example.com", sent: d("2026-12-01"), label: "Parent", state: "used" },
+  ],
+  signInCodes: { works: "123456", expired: "111111" },
+  records: { "lk-7f3a9c2e": AISHA, "lk-b41d06f8": LEO, "lk-2c9e5a71": null, "lk-e81d4f30": null },
   asOf: d("2026-12-13"),
 };

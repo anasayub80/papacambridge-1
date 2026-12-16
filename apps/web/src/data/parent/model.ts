@@ -16,9 +16,12 @@ import type { IsoDate } from "@/lib/calendar-date";
 /** Display labels chosen at linking (G9). They grant nothing: every link has the same scope. */
 export type RelationshipLabel = "Parent" | "Guardian";
 
+/** A guardian account: one per verified address, never two (owner decision, 16 Dec 2026). */
 export interface GuardianIdentity {
   readonly name: string;
   readonly initials: string;
+  /** The address the account signs in with, by a one-time code (no password). */
+  readonly address: string;
 }
 
 export interface ChildSubject {
@@ -54,6 +57,60 @@ export interface EndedLink {
   readonly id: string;
   readonly name: string;
   readonly ended: IsoDate;
+}
+
+/** A request that was declined or ran out of time: one neutral "Not accepted", never which (G15). */
+export interface ClosedRequest {
+  readonly id: string;
+  readonly address: string;
+  readonly sent: IsoDate;
+  readonly label: RelationshipLabel;
+}
+
+/**
+ * The academic categories a student chooses to share with each guardian (G21, approved 16 Dec 2026).
+ * They are the approved matrix's Shared and Summary rows (1D.1 §5), grouped as a student would pick
+ * them; a student can only narrow them for one guardian. Nothing private is ever a category.
+ */
+export type ShareCategory = "practice" | "results" | "completion" | "days" | "finished";
+
+/**
+ * One event in a link's history, with its day (G19). The guardian sees their own link's events; who
+ * ended a link is never said (G16). "checkout": the student typed this guardian's address when
+ * buying a Student Plan (owner decision G25, 16 Dec 2026); "verified": the guardian then confirmed
+ * the address with a one-time code and accepted.
+ */
+export type LinkEventKind = "requested" | "accepted" | "code" | "checkout" | "verified" | "sharing" | "ended";
+
+export interface LinkEvent {
+  readonly day: IsoDate;
+  readonly kind: LinkEventKind;
+}
+
+/**
+ * An invitation to the Parent / Guardian portal, made when a student paid for a Student Plan and
+ * typed this address at checkout (owner decision G25, 16 Dec 2026): one per paid purchase, never for
+ * a failed or cancelled one. The address alone opens nothing: its holder confirms it with a one-time
+ * code, then accepts. `linkId` is the sample link it would make.
+ */
+export interface SampleInvitation {
+  readonly token: string;
+  readonly linkId: string;
+  readonly address: string;
+  readonly sent: IsoDate;
+  readonly label: RelationshipLabel;
+  readonly state: "open" | "expired" | "used";
+}
+
+/**
+ * A one-time link code as the sample server knows it. A student makes it in their own account and
+ * gives it to the guardian (G11). Expired and used codes answer exactly like a wrong one.
+ */
+export interface SampleLinkCode {
+  readonly code: string;
+  /** The sample link it would make. */
+  readonly linkId: string;
+  readonly state: "valid" | "expired" | "used";
 }
 
 /** Marks from one marking source. Answer-key and self-marked marks are never added together for display. */
@@ -124,6 +181,17 @@ export interface SampleFamily {
   /** Every sample link; a reviewer scenario chooses which are active, pending or ended. */
   readonly children: readonly ChildLink[];
   readonly pending: PendingRequest;
+  /** The sample student who answers `pending` in the reviewer's simulation of the student's side. */
+  readonly pendingStudent: string;
+  readonly notAccepted: ClosedRequest;
+  /** Each sample link's history up to the day it was made. */
+  readonly history: Readonly<Record<string, readonly LinkEvent[]>>;
+  /** What one sample student shares in the "shares less" scenario: a narrower set than the default. */
+  readonly sharesLess: { readonly linkId: string; readonly shared: readonly ShareCategory[] };
+  readonly codes: readonly SampleLinkCode[];
+  readonly invitations: readonly SampleInvitation[];
+  /** Sample one-time sign-in codes: one that works and one that has run out of time. */
+  readonly signInCodes: { readonly works: string; readonly expired: string };
   /** By link id. `null`: linked, with no study recorded yet. */
   readonly records: Readonly<Record<string, ChildRecord | null>>;
   /** The sample's last day: "this week" ends here. */

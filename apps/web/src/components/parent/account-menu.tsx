@@ -16,12 +16,12 @@ const THEMES: ReadonlyArray<{ value: ThemePreference; label: string }> = [
 ];
 
 /**
- * The guardian's account menu (1D.1 §6): the sample guardian, Children and Settings (both planned),
- * the colour theme with System, the public website, and Sign out, unavailable because guardian
- * sign-in does not exist yet. The name is a labelled sample, never a sign-in.
+ * The guardian's account menu (1D.1 §6): the sample guardian, Children, Settings (planned, 1D.6),
+ * the colour theme with System, the public website, and Sign out (1D.3B: back to the signed-out entry,
+ * in this tab only; no session exists to end). The name is a labelled sample, never a real sign-in.
  */
 export function AccountMenu() {
-  const { view } = useParentUi();
+  const { view, signOut } = useParentUi();
   const { preference, setPreference } = useTheme();
   const router = useRouter();
   if (view.status !== "signed-in" || !view.guardian) return null;
@@ -48,16 +48,13 @@ export function AccountMenu() {
       <MenuSeparator />
       <MenuItem onClick={() => router.push(children.href)}>
         <UsersRound width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
-        <span className="gd-mi gd-mi--row">
-          {children.label}
-          <PlannedTag phase={children.planned.phase} />
-        </span>
+        {children.label}
       </MenuItem>
       <MenuItem onClick={() => router.push(settings.href)}>
         <Settings width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
         <span className="gd-mi gd-mi--row">
           {settings.label}
-          <PlannedTag phase={settings.planned.phase} />
+          {settings.planned ? <PlannedTag phase={settings.planned.phase} /> : null}
         </span>
       </MenuItem>
       <MenuSeparator />
@@ -67,9 +64,9 @@ export function AccountMenu() {
         <Globe width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
         PapaCambridge website
       </MenuItem>
-      <MenuItem disabled>
+      <MenuItem onClick={signOut}>
         <LogOut width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
-        Sign out (no guardian sign-in yet)
+        Sign out
       </MenuItem>
     </Menu>
   );

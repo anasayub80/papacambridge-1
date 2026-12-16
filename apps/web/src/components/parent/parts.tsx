@@ -1,7 +1,7 @@
 "use client";
 
 import { formatDay } from "@/lib/calendar-date";
-import { CircleCheck, CircleDashed, CircleHelp, RotateCw, TriangleAlert } from "lucide-react";
+import { CircleCheck, CircleDashed, CircleHelp, EyeOff, RotateCw, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { portalTitle } from "./nav-config";
 import { CATEGORY_LABELS, type Category } from "./overview-model";
@@ -192,6 +192,21 @@ export function WhatYouSee({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
         </ul>
       </div>
     </div>
+  );
+}
+
+/**
+ * A category the student does not share with this guardian (G21): said plainly in its place, never
+ * an empty zero or "nothing yet", which would read as no study.
+ */
+export function NotShared({ name, what }: { name: string; what: string }) {
+  return (
+    <p className="gd-ns">
+      <EyeOff className="gd-ns__icon" width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
+      <span>
+        <b>{what}: not shared.</b> {name} chooses what to share with you.
+      </span>
+    </p>
   );
 }
 
