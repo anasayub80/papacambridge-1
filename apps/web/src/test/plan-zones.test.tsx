@@ -396,7 +396,12 @@ describe("plans page: the variants on the Subjects step, and the Predicted Paper
     expect(screen.queryByRole("list", { name: "Included with Plus" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Optional add-ons" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Compiled Past Papers/ })).toBeNull();
-    // Nothing more to choose: on to the review with no add-ons.
+    // Predicted Papers are optional: the blue button walks the subjects one by one, then on to the review (owner, 17 Dec 2026).
+    expect(screen.queryByRole("button", { name: "Continue to review" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Next subject" }));
+    expect(screen.getByRole("tab", { name: "Accounting 0452" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("Up to 99% accurate predictions for Accounting 0452.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Next subject" })).toBeNull();
     expect(screen.getByRole("button", { name: "Continue to review" })).not.toHaveAttribute("aria-disabled");
   });
 });

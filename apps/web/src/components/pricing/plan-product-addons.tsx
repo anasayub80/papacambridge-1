@@ -478,6 +478,7 @@ export function PredictedPicker({
   quote,
   onAdd,
   onRemove,
+  onReplace,
   onReveal,
   scoped = false,
 }: {
@@ -496,6 +497,8 @@ export function PredictedPicker({
   quote?: PlanQuote;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
+  /** Choosing replaces the subject's Predicted Papers (one per subject, no add button); without it, "Add variant". */
+  onReplace?: (id: string) => void;
   /** Opens and focuses a choice still open: "subject" or "details". */
   onReveal?: (target: string) => void;
   /** More variants only for the plan's own subject (a purchase for several subjects: each tab is one subject). */
@@ -544,7 +547,9 @@ export function PredictedPicker({
             verdict={moreVerdict}
             addedIds={added.map((line) => line.id)}
             action="Add variant"
-            onPick={onAdd}
+            // One Predicted Papers choice per subject, added as it is chosen; a new choice replaces it (owner, 17 Dec 2026).
+            onPick={(id) => (onReplace ? onReplace(id) : onAdd(id))}
+            chosen={onReplace ? (added.find((line) => !subject || line.subjectId === subject.id)?.id ?? null) : undefined}
             fixed={scoped ? subject : null}
           />
         )}
@@ -696,6 +701,7 @@ function SubjectOptions({
   addedIds,
   action,
   onPick,
+  chosen,
   fixed = null,
 }: {
   purpose: string;
@@ -705,6 +711,11 @@ function SubjectOptions({
   addedIds: readonly string[];
   action: string;
   onPick: (id: string) => void;
+  /**
+   * One choice per subject, made by choosing its options, with no add button (owner, 17 Dec 2026: "Instead of add
+   * variant button"): the variation (cart line id) now chosen, or null. Each complete choice goes to `onPick`.
+   */
+  chosen?: string | null;
   /**
    * The one subject these are for (a purchase for several subjects, where each tab adds to its own subject,
    * owner brief "Multi-Subject Student Plans", 16 Dec 2026): no subject list, its own product straight away.
@@ -746,6 +757,7 @@ function SubjectOptions({
             addedIds={addedIds}
             action={action}
             onPick={onPick}
+            chosen={chosen}
           />
         ) : (
           <p className="spcw-prod__note">This product&rsquo;s options and price aren&rsquo;t confirmed yet, so it can&rsquo;t be added.</p>
@@ -765,6 +777,7 @@ function ProductOptions({
   addedIds,
   action,
   onPick,
+  chosen,
 }: {
   id: string;
   slug: string;
@@ -776,8 +789,29 @@ function ProductOptions({
   addedIds: readonly string[];
   action: string;
   onPick: (id: string) => void;
+  /** Choosing adds at once (`SubjectOptions.chosen`): the line chosen now, its options shown. */
+  chosen?: string | null;
 }) {
-  const [selection, setSelection] = useState<Selection>(() => initialSelection(view));
+  const auto = chosen !== undefined;
+  const [selection, setSelection] = useState<Selection>(() => {
+    const held = chosen ? view.variations.find((variation) => lineIdFor(slug, variation.id, simple) === chosen) : undefined;
+    return held ? Object.fromEntries(Object.entries(held.options).map(([group, value]) => [group, typeof value === "string" ? [value] : value])) : initialSelection(view);
+  });
+  // A choice removed elsewhere (its × in the list) clears the options too, so nothing looks chosen.
+  const [shown, setShown] = useState(chosen);
+  if (auto && shown !== chosen) {
+    setShown(chosen);
+    if (!chosen) setSelection(initialSelection(view));
+  }
+  const choose = (next: Selection) => {
+    setSelection(next);
+    if (!auto) return;
+    const found = resolveSelection(view, next);
+    if (found.status !== "resolved" || !found.purchasable) return;
+    const nextId = lineIdFor(slug, found.variation.id, simple);
+    if (verdict(found.variation).kind === "blocked" || nextId === chosen) return;
+    onPick(nextId);
+  };
   const [flag, setFlag] = useState(false);
   const resolution = resolveSelection(view, selection);
   const resolved = resolution.status === "resolved" ? resolution : null;
@@ -802,7 +836,7 @@ function ProductOptions({
         labelPrefix={label}
         config={view}
         selection={selection}
-        onChoose={(group, values) => setSelection(applyChoice(view, selection, group.id, values).selection)}
+        onChoose={(group, values) => choose(applyChoice(view, selection, group.id, values).selection)}
         missing={flag ? missingGroups(view, selection).map((group) => group.id) : []}
       />
       {resolution.status === "no-match" ? <p className="cfg__err">This combination isn&rsquo;t offered. Change one of the choices.</p> : null}
@@ -811,18 +845,20 @@ function ProductOptions({
           {judged?.kind === "addable" && judged.tag ? <span className="tag spcw-prod__verdict">{judged.tag}</span> : null}
           {price}
         </span>
-        <button type="button" className="spcw-prod__add" disabled={already || Boolean(blocked) || (resolved !== null && !resolved.purchasable)} onClick={pick}>
-          {already ? (
-            "Added"
-          ) : blocked ? (
-            "Included"
-          ) : (
-            <>
-              <Plus width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
-              {action}
-            </>
-          )}
-        </button>
+        {auto ? null : (
+          <button type="button" className="spcw-prod__add" disabled={already || Boolean(blocked) || (resolved !== null && !resolved.purchasable)} onClick={pick}>
+            {already ? (
+              "Added"
+            ) : blocked ? (
+              "Included"
+            ) : (
+              <>
+                <Plus width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
+                {action}
+              </>
+            )}
+          </button>
+        )}
       </div>
       {judged?.kind === "addable" && judged.note ? <p className="spcw-prod__note">{judged.note}</p> : null}
     </div>

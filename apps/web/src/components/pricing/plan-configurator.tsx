@@ -576,6 +576,19 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
     else if (!target.selection.subject) reveal("subject");
     else reveal("details", index);
   };
+  // Step 3 walks the subjects one by one (owner, 17 Dec 2026: "Next subject … When no new subjects are there then
+  // Continue to review"): the next subject's tab, else the review. Predicted Papers stay optional, so it never waits.
+  const nextIndex = step === "add-ons" && multi && activeIndex + 1 < selections.length && selections[activeIndex + 1]?.subject ? activeIndex + 1 : null;
+  const onward = () => {
+    if (nextIndex === null) {
+      continueToReview();
+      return;
+    }
+    const forSubject = selections[nextIndex]!.subject!;
+    setActiveId(forSubject);
+    focusNext.current = { id: subjectTabId(forSubject), block: "start" };
+    setRevealed((count) => count + 1);
+  };
   // Each subject's tab: its name and whether it is ready; its add-ons, for what removing it would take with it.
   const tabs: readonly SubjectTab[] = quotes.flatMap((entry) => {
     const id = entry.selection.subject;
@@ -803,6 +816,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                       scoped={multi}
                       onAdd={(id) => writeSelection({ ...quote.selection, added: [...quote.selection.added, id] })}
                       onRemove={(id) => writeSelection({ ...quote.selection, added: quote.selection.added.filter((entry) => entry !== id) })}
+                      onReplace={(id) => writeSelection({ ...quote.selection, added: [id] })}
                     />
                   ) : null;
                   // Step 3 offers Predicted Papers only, for the open subject, at the shop's own prices (owner, 17 Dec
@@ -828,14 +842,14 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                   <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
                   {multi ? "Back to subjects" : "Change plan"}
                 </button>
-                <button type="button" className="spc-btn spcw-next" aria-disabled={!ready || undefined} onClick={continueToReview}>
-                  Continue to review
+                <button type="button" className="spc-btn spcw-next" aria-disabled={(nextIndex === null && !ready) || undefined} onClick={onward}>
+                  {nextIndex === null ? "Continue to review" : "Next subject"}
                   <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
                 </button>
               </div>
             </section>
             {side}
-            <ContinueBar label={barLabel} total={barTotal} onContinue={continueToReview} />
+            <ContinueBar label={barLabel} total={barTotal} onContinue={onward} />
           </div>
         ) : null}
 

@@ -838,15 +838,18 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     expect(setups).toHaveLength(2);
     expect(setups[0]).toHaveTextContent(/Mathematics 0580 Compiled Past Papers.*Latest 3 years · Paper 1, Paper 2, Paper 3, Paper 4 · Variant 2.*Included/);
     expect(setups[1]).toHaveTextContent(/Mathematics 0580 Premium Notes\/Books.*Included/);
-    // The subject's variants at their shop prices, added with "Add variant".
+    // The subject's variants at their shop prices, added as soon as the choice is complete: no "Add variant" (owner, 17 Dec 2026).
     const picker = screen.getByRole("group", { name: "Choose your variants" });
     expect(within(picker).queryByRole("combobox", { name: "Subject" })).toBeNull();
     const pick = (group: string, value: RegExp) =>
       fireEvent.click(within(within(picker).getByRole("group", { name: `Mathematics 0580 Predicted Papers: ${group}` })).getByRole("radio", { name: value }));
+    const before = nav.replace.mock.calls.length;
     pick("Exam session", /May\/June 2027/);
     pick("Variant", /^Variant 1/);
+    // Nothing is added until the choice is complete.
+    expect(nav.replace.mock.calls.length).toBe(before);
     pick("Package", /^Basic/);
-    fireEvent.click(within(picker).getByRole("button", { name: "Add variant" }));
+    expect(within(picker).queryByRole("button", { name: "Add variant" })).toBeNull();
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=add-ons&${setUp([fixtureVariant("v1", "pkg-basic")])}`, { scroll: false });
   });
 
