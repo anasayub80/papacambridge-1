@@ -4,7 +4,7 @@ import { ACCOUNT_DESTINATIONS, CHILD_SECTIONS, childHref, parentLocation, switch
 import { attentionTopics, changeFromEarlier, subjectView, summarySentence } from "@/components/parent/overview-model";
 import { guardianView, PARENT_PREVIEW_KEY, parsePreview, SCENARIOS, type GuardianScenario, type SectionMode } from "@/components/parent/parent-context";
 import { ParentShell } from "@/components/parent/parent-shell";
-import { PlannedAccountPage, PlannedChildSection } from "@/components/parent/planned-page";
+import { PlannedAccountPage } from "@/components/parent/planned-page";
 import { usePortalTitle } from "@/components/parent/parts";
 import { PortalHome } from "@/components/parent/portal-home";
 import { AppProviders } from "@/components/providers";
@@ -85,7 +85,8 @@ describe("portal paths and navigation config", () => {
   it("names the approved sections, in order, with no Analytics", () => {
     expect(CHILD_SECTIONS.map((section) => section.label)).toEqual(["Overview", "Progress", "Results", "Activity", "Reports"]);
     expect(JSON.stringify(CHILD_SECTIONS)).not.toMatch(/Analytics|Dashboard|Exam Performance/);
-    expect(CHILD_SECTIONS.filter((section) => section.planned).map((section) => `${section.id} ${section.planned!.phase}`)).toEqual(["results 1D.5", "reports 1D.5"]);
+    // Since 1D.5 every child section is built: none is a planned placeholder.
+    expect(CHILD_SECTIONS.filter((section) => section.planned)).toEqual([]);
   });
 
   it("keeps the child in the path and the section when switching child", () => {
@@ -100,6 +101,12 @@ describe("portal paths and navigation config", () => {
     // One subject (1D.4): Progress stays current; switching child keeps the section, never the subject or a filter.
     expect(parentLocation(`/parent/children/${AISHA.id}/progress/physics-0625`)).toEqual({ kind: "child", linkId: AISHA.id, section: "progress", subject: "physics-0625" });
     expect(switchChildHref(`/parent/children/${AISHA.id}/progress/physics-0625?show=needs-practice`, LEO.id)).toBe(`/parent/children/${LEO.id}/progress`);
+    // One result and one report period (1D.5): the section stays current; a switch never carries the result, period or filters.
+    expect(parentLocation(`/parent/children/${AISHA.id}/results/rs-41a`)).toEqual({ kind: "child", linkId: AISHA.id, section: "results", result: "rs-41a" });
+    expect(parentLocation(`/parent/children/${AISHA.id}/reports/last-4-weeks`)).toEqual({ kind: "child", linkId: AISHA.id, section: "reports", period: "last-4-weeks" });
+    expect(switchChildHref(`/parent/children/${AISHA.id}/results/rs-41a`, LEO.id)).toBe(`/parent/children/${LEO.id}/results`);
+    expect(switchChildHref(`/parent/children/${AISHA.id}/results?subject=physics-0625&type=mock`, LEO.id)).toBe(`/parent/children/${LEO.id}/results`);
+    expect(switchChildHref(`/parent/children/${AISHA.id}/reports/last-8-weeks`, LEO.id)).toBe(`/parent/children/${LEO.id}/reports`);
   });
 });
 
@@ -151,8 +158,10 @@ describe("overview figures use the student's own rules", () => {
   });
 
   it("compares a mock with its earlier attempt within one marking source only", () => {
-    expect(changeFromEarlier(aisha.results[0]!)).toMatchObject({ source: "answer key", delta: 5 });
-    expect(changeFromEarlier(aisha.results[1]!)).toBeNull();
+    expect(changeFromEarlier(aisha.results[0]!, aisha.results)).toMatchObject({ source: "answer key", delta: 5 });
+    // The Maths mock has no earlier attempt; the Chemistry test's earlier attempt had different questions.
+    expect(changeFromEarlier(aisha.results[1]!, aisha.results)).toBeNull();
+    expect(changeFromEarlier(aisha.results[2]!, aisha.results)).toBeNull();
   });
 });
 
@@ -175,15 +184,6 @@ describe("the portal shell", () => {
     expect(within(sections).getAllByRole("link").map((link) => link.textContent)).toEqual(["Overview", "Progress", "Results", "Activity", "Reports"]);
     expect(within(sections).getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
     expect(within(sections).getByRole("link", { name: "Progress" })).not.toHaveAttribute("aria-current");
-  });
-
-  it("marks the current section on a planned page", async () => {
-    renderPortal(childHref(AISHA.id, "results"), <PlannedChildSection linkId={AISHA.id} section="results" />);
-    const sections = screen.getByRole("navigation", { name: /sections/ });
-    expect(within(sections).getByRole("link", { name: "Results" })).toHaveAttribute("aria-current", "page");
-    expect(await screen.findByRole("heading", { level: 1, name: "Results" })).toBeInTheDocument();
-    expect(screen.getByText("Planned · 1D.5")).toBeInTheDocument();
-    expect(screen.getByText(/Nothing on this page works yet/)).toBeInTheDocument();
   });
 
   it("switches child from the switcher and keeps the section", async () => {

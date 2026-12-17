@@ -4,7 +4,7 @@ import type { ChildLink, ChildRecord, ShareCategory } from "@/data/parent/model"
 import { formatDay } from "@/lib/calendar-date";
 import Link from "next/link";
 import { Notices } from "./entry-screens";
-import { childPageHref, portalTitle, PORTAL_NAME, subjectHref } from "./nav-config";
+import { childPageHref, portalTitle, PORTAL_NAME, resultHref, subjectHref } from "./nav-config";
 import {
   attentionTopics,
   changeFromEarlier,
@@ -218,18 +218,20 @@ function Attention({ record }: { record: ChildRecord }) {
   );
 }
 
-function Results({ record }: { record: ChildRecord }) {
+function Results({ linkId, record }: { linkId: string; record: ChildRecord }) {
   const results = recentResults(record);
   if (!results.length) return <p className="gd-empty">No mocks or tests taken yet.</p>;
   return (
     <ul className="gd-rows">
       {results.map((result) => {
-        const change = changeFromEarlier(result);
+        const change = changeFromEarlier(result, record.results);
         return (
           <li key={result.id} className="gd-res">
             <div className="gd-res__top">
               <h3 className="gd-res__name">
-                {result.subject} {result.code} · {result.title}
+                <Link className="gd-res__link" href={resultHref(linkId, result.id)}>
+                  {result.subject} {result.code} · {result.title}
+                </Link>
               </h3>
               <span className="gd-res__day">{formatDay(result.day)}</span>
             </div>
@@ -337,7 +339,7 @@ function Overview({ link, record, hidden }: { link: ChildLink; record: ChildReco
             </DataSection>
           </div>
           <DataSection id="gd-results" title="Recent results" failsInPreview>
-            {() => (hidden.has("results") ? <NotShared name={link.name} what="Results" /> : <Results record={record} />)}
+            {() => (hidden.has("results") ? <NotShared name={link.name} what="Results" /> : <Results linkId={link.id} record={record} />)}
           </DataSection>
           <DataSection id="gd-activity" title="Recent activity">
             {() => (hidden.has("finished") ? <NotShared name={link.name} what="What they finished" /> : <Activity record={record} />)}

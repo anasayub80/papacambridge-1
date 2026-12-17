@@ -7,7 +7,8 @@ import { CHILD_SECTIONS, childHref, type ChildSectionId } from "./nav-config";
 /**
  * The section row for one child (1D.1 §6): Overview, Progress, Results, Activity, Reports. Links
  * with `aria-current="page"` (they navigate, so they are not ARIA tabs); on a page inside a section
- * (one subject under Progress, 1D.4) that section's link is `aria-current="true"`. On phones it is a
+ * (one subject under Progress, 1D.4; one result or report, 1D.5) that section's link is
+ * `aria-current="true"`. On phones it is a
  * sticky row that scrolls sideways, with the current section scrolled into view.
  */
 export function SectionNav({ linkId, name, active, within = false }: { linkId: string; name: string | null; active: ChildSectionId | null; within?: boolean }) {

@@ -2,7 +2,7 @@
 
 import { NavPopover, useRadioGroup } from "@papacambridge/ui";
 import Link from "next/link";
-import { childHref, childPageHref, invitationHref, LINK_CHILD_HREF, SIGN_IN_HREF, subjectHref } from "./nav-config";
+import { childHref, childPageHref, invitationHref, LINK_CHILD_HREF, reportHref, resultHref, SIGN_IN_HREF, subjectHref } from "./nav-config";
 import { SCENARIOS, SECTION_MODES, useParentUi, type GuardianScenario, type SectionMode } from "./parent-context";
 
 const SCENARIO_LABELS: Record<GuardianScenario, string> = {
@@ -80,6 +80,30 @@ export function ReviewerControls() {
           </li>
           <li>
             <Link href={childHref("lk-b41d06f8", "activity")}>Activity: Leo (a course without a lesson count)</Link>
+          </li>
+          <li>
+            <Link href={childHref("lk-7f3a9c2e", "results")}>Results: Aisha</Link>
+          </li>
+          <li>
+            <Link href={`${childHref("lk-7f3a9c2e", "results")}?subject=physics-0625&type=test`}>Results filtered to Physics practice tests: Aisha</Link>
+          </li>
+          <li>
+            <Link href={resultHref("lk-7f3a9c2e", "rs-41a")}>A result compared with an earlier attempt: Aisha</Link>
+          </li>
+          <li>
+            <Link href={resultHref("lk-7f3a9c2e", "rs-35e")}>A result with both marking sources, not comparable: Aisha</Link>
+          </li>
+          <li>
+            <Link href={resultHref("lk-7f3a9c2e", "rs-29f")}>A result with marks still to self-mark: Aisha</Link>
+          </li>
+          <li>
+            <Link href={childHref("lk-7f3a9c2e", "reports")}>Reports: Aisha</Link>
+          </li>
+          <li>
+            <Link href={reportHref("lk-7f3a9c2e", "last-8-weeks")}>Report, last 8 weeks (several printed pages): Aisha</Link>
+          </li>
+          <li>
+            <Link href={reportHref("lk-3d6f1b94", "last-4-weeks")}>Report with weeks that have no records: Noor</Link>
           </li>
           <li>
             <Link href={SIGN_IN_HREF}>Sign in (sam.morgan@example.com has an account)</Link>

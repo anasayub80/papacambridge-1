@@ -5,6 +5,7 @@ import type {
   CourseCompletion,
   ResourceCompletion,
   ResultRecord,
+  ResultTopic,
   Score,
   ShareCategory,
   SourceMarks,
@@ -12,12 +13,14 @@ import type {
   TopicEvidence,
 } from "@/data/parent/model";
 import { addDays, compareDates, type IsoDate } from "@/lib/calendar-date";
-import { CATEGORY_LABELS, CATEGORY_ORDER, categoryFor, type Category } from "@/lib/progress/aggregate";
+import { CATEGORY_LABELS, CATEGORY_ORDER, categoryFor, MIN_QUESTIONS, percent, type Category } from "@/lib/progress/aggregate";
+import { subjectSegment } from "./nav-config";
 
 /*
  * The Parent / Guardian Portal's one derivation model: the child overview (Phase 1D.2), Progress,
- * each subject and Activity (1D.4) all read their figures from here, pure and from the scoped record
- * alone, so every page says the same thing. Topic categories use the student's own 1B.9 rules
+ * each subject and Activity (1D.4), Results, one result and Reports (1D.5, through report-model.ts)
+ * all read their figures from here, pure and from the scoped record alone, so every page says the
+ * same thing. Topic categories use the student's own 1B.9 rules
  * (`categoryFor` in lib/progress/aggregate.ts, a pure module with no store): Needs practice below 50%
  * of marks, Developing 50–74%, Stronger 75% or more, and "Not enough practice yet" below three marked
  * questions. Nothing is scored or derived only for guardians (1D.1 §5): no grades, predictions,
@@ -314,34 +317,350 @@ export function weekDays(record: ChildRecord): WeekDay[] {
   });
 }
 
-export function percentOf(score: Score): number {
-  return Math.round((score.earned / score.available) * 100);
+/* ---------- Results (1D.2 recent results; 1D.5 Results, one result and its attempts) ---------- */
+
+/*
+ * The learner's result rules, applied to the summaries a guardian receives (lib/assessment/results.ts,
+ * 1B.8C, read here, never imported: it loads the learner's attempt modules): two marking sources, the
+ * answer key and the student's own marks, always kept apart and never added together; AI estimates
+ * are never a source; written answers still to self-mark are neither earned nor lost, so that source's
+ * marks are "so far" until every one is marked; and two attempts are compared only when they sat the
+ * same assessment at the same content version, within one marking source, and only once both are
+ * fully marked in it. A percentage only ever describes one source of one result.
+ */
+
+export type SourceId = "answerKey" | "selfMarked";
+
+/** The order sources are always listed in: the answer key first. */
+export const SOURCES: readonly SourceId[] = ["answerKey", "selfMarked"];
+
+export const SOURCE_LABELS: Readonly<Record<SourceId, string>> = { answerKey: "Answer key", selfMarked: "Self-marked" };
+
+/** The words used inside a sentence: "answer key", "self-marked". */
+export const SOURCE_WORDS: Readonly<Record<SourceId, "answer key" | "self-marked">> = { answerKey: "answer key", selfMarked: "self-marked" };
+
+export const RESULT_KIND_LABELS: Readonly<Record<ResultRecord["kind"], { readonly one: string; readonly many: string }>> = {
+  mock: { one: "Mock exam", many: "Mock exams" },
+  test: { one: "Practice test", many: "Practice tests" },
+};
+
+/** Every answer this source marks has been marked (no written answers still to self-mark). */
+export function fullyMarked(score: Score): boolean {
+  return !score.awaiting;
 }
 
-/** "31 of 40 (78%)". */
+/**
+ * The percentage of one source's marks in one result, rounded as the learner's progress does
+ * (`percent`); null while written answers wait to be self-marked or with no marks to divide by.
+ */
+export function percentOf(score: Score): number | null {
+  return fullyMarked(score) ? percent({ earned: score.earned, available: score.available, count: 0 }) : null;
+}
+
+/** "31 of 40 (78%)", or "4 of 8 so far" while written answers wait to be self-marked. */
 export function scoreText(score: Score): string {
-  return `${score.earned} of ${score.available} (${percentOf(score)}%)`;
+  const share = percentOf(score);
+  if (!fullyMarked(score)) return `${score.earned} of ${score.available} so far`;
+  return share === null ? `${score.earned} of ${score.available}` : `${score.earned} of ${score.available} (${share}%)`;
+}
+
+/** "31 of 40 marks", or "4 of 8 marks so far". */
+export function marksText(score: Score): string {
+  return `${score.earned} of ${plural(score.available, "mark", "marks")}${fullyMarked(score) ? "" : " so far"}`;
+}
+
+/** "6 marks still to self-mark", or null when every answer is marked. */
+export function awaitingText(score: Score): string | null {
+  return score.awaiting ? `${plural(score.awaiting, "mark", "marks")} still to self-mark` : null;
+}
+
+export interface SourceScore {
+  readonly source: SourceId;
+  readonly score: Score;
+  /** Null while not fully marked. */
+  readonly percent: number | null;
+}
+
+/** A result's (or a topic's) marks, one entry per source it has, answer key first. Never a total across sources. */
+export function sourceScores(marks: Pick<ResultRecord, SourceId>): SourceScore[] {
+  return SOURCES.flatMap((source) => {
+    const score = marks[source];
+    return score ? [{ source, score, percent: percentOf(score) }] : [];
+  });
+}
+
+/** "Answer key: 31 of 40 marks (78%)": one source, labelled. */
+export function sourceText({ source, score, percent: share }: SourceScore): string {
+  return `${SOURCE_LABELS[source]}: ${marksText(score)}${share === null ? "" : ` (${share}%)`}`;
+}
+
+/** Some written answers are still to be self-marked. */
+export function stillMarking(result: Pick<ResultRecord, SourceId>): boolean {
+  return SOURCES.some((source) => Boolean(result[source]?.awaiting));
+}
+
+/** Every result, newest first; on the same day, in the record's own (newest first) order. */
+export function resultsNewestFirst(results: readonly ResultRecord[]): ResultRecord[] {
+  return results.map((result, index) => ({ result, index })).sort((a, b) => compareDates(b.result.day, a.result.day) || a.index - b.index).map((item) => item.result);
 }
 
 /** The newest mock, for the key figures. */
 export function latestMock(record: ChildRecord): ResultRecord | null {
-  return [...record.results].filter((result) => result.kind === "mock").sort((a, b) => compareDates(b.day, a.day))[0] ?? null;
+  return resultsNewestFirst(record.results).find((result) => result.kind === "mock") ?? null;
 }
 
 export function recentResults(record: ChildRecord): ResultRecord[] {
-  return [...record.results].sort((a, b) => compareDates(b.day, a.day)).slice(0, RESULTS_LIMIT);
+  return resultsNewestFirst(record.results).slice(0, RESULTS_LIMIT);
+}
+
+/** One result by its opaque id, only among the results this record holds (so never another child's). */
+export function findResult(results: readonly ResultRecord[], id: string): ResultRecord | null {
+  return results.find((result) => result.id === id) ?? null;
+}
+
+/** Every attempt of the same mock or test as `result` (itself included), oldest first. */
+export function attemptsOf(result: ResultRecord, results: readonly ResultRecord[]): ResultRecord[] {
+  return resultsNewestFirst(results)
+    .filter((item) => item.kind === result.kind && item.assessment === result.assessment)
+    .reverse();
+}
+
+/** The attempt of the same mock or test just before this one, whatever its version. */
+export function previousAttempt(result: ResultRecord, results: readonly ResultRecord[]): ResultRecord | null {
+  const attempts = attemptsOf(result, results);
+  const at = attempts.findIndex((item) => item.id === result.id);
+  return at > 0 ? attempts[at - 1]! : null;
+}
+
+export type ChangeDirection = "up" | "down" | "same";
+
+export interface SourceChange {
+  readonly source: SourceId;
+  readonly from: Score;
+  readonly to: Score;
+  /** Marks gained (negative: fewer). The same assessment and version, so out of the same marks. */
+  readonly delta: number;
+  readonly direction: ChangeDirection;
 }
 
 /**
- * The change from the earlier attempt of the same mock, within one marking source only: the
- * answer key when both attempts have key marks, otherwise self-marked when both have those.
+ * Why two attempts aren't compared: a different content version of the mock or test; no marking
+ * source in common; written answers still to self-mark in a source they share; or, in the sources
+ * they share, marks out of different totals (which the same version shouldn't have: never guessed at).
  */
-export function changeFromEarlier(result: ResultRecord): { readonly source: "answer key" | "self-marked"; readonly from: Score; readonly day: string; readonly delta: number } | null {
-  const earlier = result.earlier;
-  if (!earlier) return null;
-  if (result.answerKey && earlier.answerKey) return { source: "answer key", from: earlier.answerKey, day: earlier.day, delta: result.answerKey.earned - earlier.answerKey.earned };
-  if (result.selfMarked && earlier.selfMarked) return { source: "self-marked", from: earlier.selfMarked, day: earlier.day, delta: result.selfMarked.earned - earlier.selfMarked.earned };
-  return null;
+export type NotComparedReason = "version" | "marking" | "unmarked" | "total";
+
+export type AttemptComparison =
+  | { readonly kind: "compared"; readonly previous: ResultRecord; readonly changes: readonly SourceChange[] }
+  | { readonly kind: "not-compared"; readonly previous: ResultRecord; readonly reason: NotComparedReason };
+
+/**
+ * This attempt against the one before it (the learner's rule): only the same assessment at the same
+ * content version, each marking source on its own, and only once both attempts are fully marked in
+ * it. Otherwise it says why, and no trend is made up. Null for a first attempt.
+ */
+export function compareWithPrevious(result: ResultRecord, results: readonly ResultRecord[]): AttemptComparison | null {
+  const previous = previousAttempt(result, results);
+  if (!previous) return null;
+  if (previous.version !== result.version) return { kind: "not-compared", previous, reason: "version" };
+  const shared = SOURCES.filter((source) => result[source] && previous[source]);
+  if (!shared.length) return { kind: "not-compared", previous, reason: "marking" };
+  const changes = shared.flatMap((source): SourceChange[] => {
+    const to = result[source]!;
+    const from = previous[source]!;
+    if (!fullyMarked(to) || !fullyMarked(from) || to.available !== from.available) return [];
+    const delta = to.earned - from.earned;
+    return [{ source, from, to, delta, direction: delta > 0 ? "up" : delta < 0 ? "down" : "same" }];
+  });
+  if (changes.length) return { kind: "compared", previous, changes };
+  const waiting = shared.some((source) => !fullyMarked(result[source]!) || !fullyMarked(previous[source]!));
+  return { kind: "not-compared", previous, reason: waiting ? "unmarked" : "total" };
+}
+
+/** "Up 5 marks", "3 marks fewer", "No change". */
+export function changeText(change: Pick<SourceChange, "delta">): string {
+  if (change.delta === 0) return "No change";
+  return change.delta > 0 ? `Up ${plural(change.delta, "mark", "marks")}` : `${plural(-change.delta, "mark", "marks")} fewer`;
+}
+
+/** Why an earlier attempt isn't compared, in a parent's words. */
+export const NOT_COMPARED_TEXT: Readonly<Record<NotComparedReason, string>> = {
+  version: "The questions were updated between the two attempts, so their marks aren’t compared.",
+  marking: "The two attempts were marked in different ways (answer key and self-marked), so their marks aren’t compared.",
+  unmarked: "Some written answers are still to be self-marked, so the change isn’t worked out yet.",
+  total: "The two attempts weren’t marked out of the same total, so their marks aren’t compared.",
+};
+
+/**
+ * The change from the earlier attempt of the same mock, for the overview's one line: the first
+ * source compared (the answer key when both attempts have key marks), or null when nothing is.
+ */
+export function changeFromEarlier(
+  result: ResultRecord,
+  results: readonly ResultRecord[],
+): { readonly source: "answer key" | "self-marked"; readonly from: Score; readonly day: string; readonly delta: number } | null {
+  const comparison = compareWithPrevious(result, results);
+  if (comparison?.kind !== "compared") return null;
+  const change = comparison.changes[0]!;
+  return { source: SOURCE_WORDS[change.source], from: change.from, day: comparison.previous.day, delta: change.delta };
+}
+
+export interface TopicMarks {
+  /** Topics with enough questions to show on their own, in the result's order. */
+  readonly shown: readonly ResultTopic[];
+  /** Topics with fewer than `MIN_QUESTIONS` questions: named, their marks never shown on their own. */
+  readonly few: readonly ResultTopic[];
+}
+
+/**
+ * A result's topics, split by the learner's evidence minimum (`MIN_QUESTIONS`, 3): a topic with fewer
+ * questions in the attempt is too small to judge, and its marks would show how single questions went,
+ * so it is named without its marks (they stay in the result's totals).
+ */
+export function topicMarks(result: ResultRecord): TopicMarks {
+  const topics = result.topics ?? [];
+  return { shown: topics.filter((topic) => topic.questions >= MIN_QUESTIONS), few: topics.filter((topic) => topic.questions < MIN_QUESTIONS) };
+}
+
+/* ---------- Periods (1D.5): the Results filter and Reports share them ---------- */
+
+/**
+ * Reporting periods, a reversible prototype default (G27 is open): whole weeks, Monday to Sunday,
+ * counted back from the record's current week, because study days and finished activities are kept
+ * by week (G22) and a period that split a week would have to guess. How often reports are made and
+ * how long they're kept are not decided.
+ */
+export const PERIODS = [
+  { id: "this-week", label: "This week", weeks: 1, back: 0 },
+  { id: "last-week", label: "Last week", weeks: 1, back: 1 },
+  { id: "last-4-weeks", label: "Last 4 weeks", weeks: 4, back: 0 },
+  { id: "last-8-weeks", label: "Last 8 weeks", weeks: 8, back: 0 },
+] as const;
+
+export type PeriodId = (typeof PERIODS)[number]["id"];
+
+export interface Period {
+  readonly id: PeriodId;
+  readonly label: string;
+  /** Monday of the first week and Sunday of the last. */
+  readonly start: IsoDate;
+  readonly end: IsoDate;
+  /** Each week's Monday, newest first. */
+  readonly weeks: readonly IsoDate[];
+}
+
+export function isPeriodId(value: string | null | undefined): value is PeriodId {
+  return PERIODS.some((period) => period.id === value);
+}
+
+/** A period's dates, counted back from `weekStart`, the Monday of the record's current week. */
+export function periodFor(id: PeriodId, weekStart: string): Period {
+  const spec = PERIODS.find((period) => period.id === id)!;
+  const last = addDays(weekStart, -7 * spec.back);
+  const weeks = Array.from({ length: spec.weeks }, (_, index) => addDays(last, -7 * index));
+  return { id, label: spec.label, start: weeks[weeks.length - 1]!, end: addDays(last, 6), weeks };
+}
+
+export function inPeriod(day: string, period: Pick<Period, "start" | "end">): boolean {
+  return compareDates(day, period.start) >= 0 && compareDates(day, period.end) <= 0;
+}
+
+/* ---------- Results list and filters (1D.5) ---------- */
+
+export interface ResultFilter {
+  /** A subject's address segment ("physics-0625"), or every subject. */
+  readonly subject: string | "all";
+  readonly kind: ResultRecord["kind"] | "all";
+  readonly period: PeriodId | "all";
+}
+
+export const NO_FILTER: ResultFilter = { subject: "all", kind: "all", period: "all" };
+
+/** "physics-0625": the same address segment the subject has under Progress. */
+export function resultSubject(result: Pick<ResultRecord, "subject" | "code">): string {
+  return subjectSegment({ name: result.subject, code: result.code });
+}
+
+export function matchesFilter(result: ResultRecord, filter: ResultFilter, weekStart: string): boolean {
+  if (filter.subject !== "all" && resultSubject(result) !== filter.subject) return false;
+  if (filter.kind !== "all" && result.kind !== filter.kind) return false;
+  return filter.period === "all" || inPeriod(result.day, periodFor(filter.period, weekStart));
+}
+
+export interface FilterOption<V extends string> {
+  readonly value: V;
+  readonly label: string;
+  /** Results it would show on its own. */
+  readonly count: number;
+}
+
+export interface ResultFilterOptions {
+  /** Each offered only when it narrows the list: two or more subjects, both kinds, or a period holding fewer than all. */
+  readonly subjects: readonly FilterOption<string>[];
+  readonly kinds: readonly FilterOption<ResultRecord["kind"]>[];
+  readonly periods: readonly FilterOption<PeriodId>[];
+}
+
+/**
+ * The filters the shared results support, built from those results alone (never from another child's
+ * or a hidden category): subjects that have results, both kinds only when both occur, and periods
+ * holding at least one result but not every one.
+ */
+export function resultFilterOptions(results: readonly ResultRecord[], weekStart: string): ResultFilterOptions {
+  const subjects = new Map<string, FilterOption<string>>();
+  for (const result of resultsNewestFirst(results)) {
+    const value = resultSubject(result);
+    const known = subjects.get(value);
+    subjects.set(value, { value, label: `${result.subject} ${result.code}`, count: (known?.count ?? 0) + 1 });
+  }
+  const kinds = (["mock", "test"] as const).map((kind) => ({ value: kind, label: RESULT_KIND_LABELS[kind].many, count: results.filter((result) => result.kind === kind).length }));
+  const periods = PERIODS.map((spec) => {
+    const period = periodFor(spec.id, weekStart);
+    return { value: spec.id, label: spec.label, count: results.filter((result) => inPeriod(result.day, period)).length };
+  });
+  return {
+    subjects: subjects.size > 1 ? [...subjects.values()].sort((a, b) => a.label.localeCompare(b.label)) : [],
+    kinds: kinds.every((kind) => kind.count > 0) ? kinds : [],
+    periods: periods.filter((period) => period.count > 0 && period.count < results.length),
+  };
+}
+
+/** A filter from the address: unknown or unsupported values are ignored (they show everything). */
+export function filterFrom(params: { get(name: string): string | null }, options: ResultFilterOptions): ResultFilter {
+  const subject = params.get("subject");
+  const kind = params.get("type");
+  const period = params.get("period");
+  return {
+    subject: subject && options.subjects.some((option) => option.value === subject) ? subject : "all",
+    kind: kind && options.kinds.some((option) => option.value === kind) ? (kind as ResultRecord["kind"]) : "all",
+    period: period && options.periods.some((option) => option.value === period) ? (period as PeriodId) : "all",
+  };
+}
+
+export interface ResultsSummary {
+  readonly total: number;
+  readonly mocks: number;
+  readonly tests: number;
+  readonly subjects: number;
+  /** Results with written answers still to self-mark. */
+  readonly marking: number;
+  /** Results with marks from each source: counts of results, never marks added up. */
+  readonly bySource: Readonly<Record<SourceId, number>>;
+  readonly first: string | null;
+}
+
+/** What the shared results hold, as counts: never an overall score, average or ranking. */
+export function resultsSummary(results: readonly ResultRecord[]): ResultsSummary {
+  const ordered = resultsNewestFirst(results);
+  return {
+    total: results.length,
+    mocks: results.filter((result) => result.kind === "mock").length,
+    tests: results.filter((result) => result.kind === "test").length,
+    subjects: new Set(results.map(resultSubject)).size,
+    marking: results.filter(stillMarking).length,
+    bySource: { answerKey: results.filter((result) => result.answerKey).length, selfMarked: results.filter((result) => result.selfMarked).length },
+    first: ordered[ordered.length - 1]?.day ?? null,
+  };
 }
 
 export interface ActivityDay {

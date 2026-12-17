@@ -151,7 +151,9 @@ describe("guardian prototype isolation", () => {
     expect(valueSpecs(read("lib/progress/catalog.ts"))).toEqual([]);
     expect(valueSpecs(read("lib/progress/days.ts"))).toEqual(["@/lib/calendar-date"]);
     expect(valueSpecs(read("lib/calendar-date.ts"))).toEqual([]);
-    expect(read("components/parent/overview-model.ts")).toMatch(/import \{ CATEGORY_LABELS, CATEGORY_ORDER, categoryFor, type Category \} from "@\/lib\/progress\/aggregate"/);
+    expect(read("components/parent/overview-model.ts")).toMatch(/import \{ CATEGORY_LABELS, CATEGORY_ORDER, categoryFor, MIN_QUESTIONS, percent, type Category \} from "@\/lib\/progress\/aggregate"/);
+    // Reports derive from the same model, and load nothing beyond it (1D.5).
+    expect(valueSpecs(read("components/parent/report-model.ts")).sort()).toEqual(["./overview-model", "@/lib/calendar-date"]);
   });
 
   it("loads parent modules in app/parent only behind the literal production check", () => {
@@ -163,10 +165,13 @@ describe("guardian prototype isolation", () => {
         "app/parent/page.tsx",
         "app/parent/children/page.tsx",
         "app/parent/children/[child]/page.tsx",
-        "app/parent/children/[child]/[section]/page.tsx",
         "app/parent/children/[child]/progress/page.tsx",
         "app/parent/children/[child]/progress/[subject]/page.tsx",
         "app/parent/children/[child]/activity/page.tsx",
+        "app/parent/children/[child]/results/page.tsx",
+        "app/parent/children/[child]/results/[result]/page.tsx",
+        "app/parent/children/[child]/reports/page.tsx",
+        "app/parent/children/[child]/reports/[period]/page.tsx",
         "app/parent/children/[child]/plan/page.tsx",
         "app/parent/children/[child]/plan/buy/page.tsx",
         "app/parent/children/[child]/plan/checkout/page.tsx",
@@ -216,6 +221,12 @@ describe("guardian prototype isolation", () => {
     expect(bundleCheck).toContain(JSON.stringify(SAMPLE_FAMILY.weeksNote));
     const noor = SAMPLE_FAMILY.children.find((child) => child.name === "Noor")!;
     expect(bundleCheck).toContain(JSON.stringify(noor.id));
+    // The sample results and their earlier attempts (1D.5) ship only with the family.
+    const results = Object.values(SAMPLE_FAMILY.records).flatMap((record) => record?.results ?? []);
+    expect(bundleCheck).toContain(JSON.stringify(results.find((result) => result.id === "rs-29f")!.id));
+    expect(bundleCheck).toContain(JSON.stringify(results.find((result) => result.id === "rs-41a")!.assessment));
+    expect(bundleCheck).toContain('"A result with marks still to self-mark: Aisha"');
+    expect(read("components/parent/reviewer-controls.tsx")).toContain("A result with marks still to self-mark: Aisha");
   });
 
   it("uses the site's form fields, which load no store", () => {
@@ -290,11 +301,24 @@ describe("guardian prototype isolation", () => {
     }
   });
 
-  it("keeps the planned section routes in step with the navigation config", async () => {
+  it("serves Results, one result, Reports and one report from their own routes, each behind the production check (1D.5)", () => {
+    for (const [path, module, component] of [
+      ["app/parent/children/[child]/results/page.tsx", "child-results", "ChildResults"],
+      ["app/parent/children/[child]/results/[result]/page.tsx", "child-results", "ResultDetail"],
+      ["app/parent/children/[child]/reports/page.tsx", "child-reports", "ChildReports"],
+      ["app/parent/children/[child]/reports/[period]/page.tsx", "child-reports", "PeriodReportPage"],
+    ] as const) {
+      const code = read(path);
+      expect(code).toContain(`${GUARD}\n    ? dynamic(() => import("@/components/parent/${module}").then((module) => module.${component}))`);
+      expect(code).toMatch(/if \(!\w+\) notFound\(\)/);
+    }
+  });
+
+  it("has no planned child sections left, and no catch-all section route (1D.5)", async () => {
     const { PLANNED_SECTION_IDS } = await import("@/components/parent/nav-config");
-    const route = read("app/parent/children/[child]/[section]/page.tsx");
-    const literal = route.match(/const SECTIONS = \[([^\]]+)\] as const/)![1]!;
-    expect(literal.split(",").map((item) => item.trim().replace(/"/g, ""))).toEqual([...PLANNED_SECTION_IDS]);
+    expect(PLANNED_SECTION_IDS).toEqual([]);
+    // An unknown section now falls to app/parent/[...rest], the portal's own "page not found".
+    expect(all.map(rel)).not.toContain("app/parent/children/[child]/[section]/page.tsx");
   });
 });
 

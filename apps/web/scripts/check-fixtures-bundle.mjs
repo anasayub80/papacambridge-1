@@ -68,6 +68,11 @@ const MUST_NOT_SHIP = [
   // and data/parent/sample-family.ts).
   "Sample weeks: earlier study days and finished activities are made up.",
   "lk-3d6f1b94",
+  // The sample mock and test results, their earlier attempts and the reviewer's direct links to
+  // Results and Reports (1D.5, data/parent/sample-family.ts and components/parent/reviewer-controls.tsx).
+  "rs-29f",
+  "as-6e1d",
+  "A result with marks still to self-mark: Aisha",
 ];
 
 /** Reported only: fixture data that still ships as labelled sample content. */

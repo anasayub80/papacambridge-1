@@ -1,9 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChildHeadSkeleton, NotAvailable } from "./child-overview";
-import { childHref, getAccountDestination, getChildSection, portalTitle, PORTAL_NAME, type AccountDestinationId, type ChildSectionId, type PlannedDestination } from "./nav-config";
-import { useParentUi } from "./parent-context";
+import { getAccountDestination, portalTitle, PORTAL_NAME, type AccountDestinationId, type PlannedDestination } from "./nav-config";
 import { PageHead, PlannedTag, usePortalTitle } from "./parts";
 
 function PlannedBody({ planned, back }: { planned: PlannedDestination; back: { href: string; label: string } }) {
@@ -25,29 +23,6 @@ function PlannedBody({ planned, back }: { planned: PlannedDestination; back: { h
         </Link>
       </p>
     </>
-  );
-}
-
-/** A child's section that a later subphase builds: honest, nothing pretends to work. */
-export function PlannedChildSection({ linkId, section }: { linkId: string; section: ChildSectionId }) {
-  const { childAccess } = useParentUi();
-  const access = childAccess(linkId);
-  const item = getChildSection(section);
-  const name = access.status === "ready" ? access.link.name : null;
-  usePortalTitle(name ? portalTitle(item.label, name) : null);
-  if (access.status === "unavailable") return <NotAvailable />;
-  if (access.status === "loading") return <ChildHeadSkeleton />;
-  const planned = item.planned!;
-  return (
-    <div className="gd-plannedpage">
-      <PageHead
-        eyebrow={`${access.link.name} · ${access.link.board} · ${access.link.level}`}
-        title={item.label}
-        tags={<PlannedTag phase={planned.phase} />}
-        lede={`Not built yet: ${item.label} for each child comes in Phase ${planned.phase}. Nothing on this page works yet.`}
-      />
-      <PlannedBody planned={planned} back={{ href: childHref(linkId), label: `${access.link.name}’s overview` }} />
-    </div>
   );
 }
 

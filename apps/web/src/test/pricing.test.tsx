@@ -684,12 +684,12 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
   it("asks for the plan's subject, then sets up each product the plan includes, saved once every option is chosen, with nothing chosen for the student (owner brief, 16 Dec 2026; PC_FIXTURES=1)", async () => {
     vi.stubEnv("PC_FIXTURES", "1");
     const { unmount } = renderPage("level=igcse&plan=go&step=add-ons");
-    // No subject is assumed: the plan waits for one.
-    const choose = await screen.findByRole("combobox", { name: "Subject your plan covers" });
-    expect(choose).toHaveValue("");
-    expect(screen.getByText("Choose your subject, then set up what Go includes for it.")).toBeInTheDocument();
-    fireEvent.change(choose, { target: { value: SUBJECT } });
-    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=add-ons&subject=${SUBJECT}`, { scroll: false });
+    // No subject is assumed: a link to the add-ons without one opens the subjects step (owner brief "Separate
+    // Subject Selection", 17 Dec 2026) with nothing ticked, and the student's pick keeps the URL there.
+    expect(await screen.findByRole("heading", { level: 2, name: "Choose your subjects" })).toBeInTheDocument();
+    expect(screen.getAllByRole("checkbox").filter((box) => (box as HTMLInputElement).checked)).toEqual([]);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Mathematics 0580" }));
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=subjects&subject=${SUBJECT}`, { scroll: false });
     unmount();
     nav.replace.mockClear();
 
@@ -896,33 +896,16 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     expect(done.total).toEqual(usd(138.5));
     expect(quoteReady(done)).toBe(true);
 
-    // On the page (fixtures): the paid line waits, "Not charged yet", the total stays $129, and nothing more can be added.
+    // On the plans page (fixtures) a paid product with no subject opens the subjects step first (owner brief "Separate
+    // Subject Selection", 17 Dec 2026): nothing is charged while no subject is chosen. (A purchase for a child, one
+    // subject chosen beside the add-ons, keeps the add-ons waiting: parent-plan.test.tsx.)
     vi.stubEnv("PC_FIXTURES", "1");
     const first = renderPage(`level=igcse&plan=plus&step=add-ons&${new URLSearchParams({ products: SETUPS.compiled })}`);
-    const sum = screen.getByRole("complementary", { name: "Your Plus plan" });
-    const cart = await within(sum).findByRole("list", { name: "Your add-ons" });
-    expect(within(cart).getByRole("listitem")).toHaveTextContent("Not charged yet");
-    expect(within(cart).getByRole("button", { name: /^Remove / })).toBeEnabled();
-    expect(sum).toHaveTextContent("Add-ons marked “Not charged yet” wait until Plus is set up");
-    expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("$129.00");
-    // Before the subject, every card is folded and says what comes first.
-    const products = await screen.findByRole("region", { name: "Compiled Past Papers" });
-    expect(products).toHaveTextContent("Included with PlusNeeds optionsChoose your subject first");
-    expect(cardToggle("Compiled Past Papers")).toHaveAttribute("aria-expanded", "false");
-    expect(within(screen.getByRole("region", { name: "Practice/Mock Papers" })).getByRole("group", { name: "Practice/Mock Papers · optional" })).toHaveTextContent("Opens once Plus is set up");
-    const locked = within(products).getByRole("group", { name: "Add more · optional" });
-    expect(within(locked).queryByRole("combobox")).toBeNull();
-    // It says why, and what is left, with a way straight there (owner, 16 Dec 2026).
-    expect(locked).toHaveTextContent("Opens once Plus is set up");
-    expect(locked).toHaveTextContent(
-      "Plus includes products for your subject at no extra charge. Set those up first, so you're never charged for something Plus already gives you. Then you can add CAIE IGCSE products for any subject here, each at its own price.",
-    );
-    expect(within(locked).getAllByRole("button").map((button) => button.textContent)).toEqual(["Choose your subject"]);
-    const variants = within(screen.getByRole("region", { name: "Predicted Paper variants" })).getByRole("group", { name: "More variants · optional" });
-    expect(variants).toHaveTextContent("Opens once your included variant is chosen");
-    expect(within(variants).queryByRole("combobox")).toBeNull();
-    fireEvent.click(within(locked).getByRole("button", { name: "Choose your subject" }));
-    await waitFor(() => expect(document.activeElement).toHaveAttribute("id", "plan-subject"));
+    expect(await screen.findByRole("heading", { level: 2, name: "Choose your subjects" })).toBeInTheDocument();
+    const none = screen.getByRole("complementary", { name: "Your purchase" });
+    expect(none).toHaveTextContent("No subjects selected yet");
+    expect(none.querySelector(".spcw-totals__total")).toHaveTextContent(/^TotalNone yet$/);
+    expect(document.body.textContent).not.toMatch(/\$0\.00/);
     first.unmount();
     // The subject chosen: it is Plus's own Compiled Past Papers now, included, and the summary says so.
     renderPage(`level=igcse&plan=plus&step=add-ons&${new URLSearchParams({ subject: SUBJECT, products: SETUPS.compiled })}`);
@@ -1160,10 +1143,10 @@ describe("plans page: step 1, Student Plan", () => {
     window.localStorage.removeItem("pc_recent_qualifications");
   });
 
-  it("shows three steps with the first current, and the later ones closed until a plan is chosen", () => {
+  it("shows four steps with the first current, and the later ones closed until a plan is chosen (owner brief \"Separate Subject Selection\", 17 Dec 2026)", () => {
     renderPage("level=igcse");
     const steps = screen.getByRole("navigation", { name: "Plan steps" });
-    expect(within(steps).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["1Student Plan", "2Add-ons", "3Review & checkout"]);
+    expect(within(steps).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["1Student Plan", "2Subjects", "3Add-ons", "4Review & checkout"]);
     expect(within(steps).getByText("Student Plan").closest("[aria-current]")).toHaveAttribute("aria-current", "step");
     expect(within(steps).queryAllByRole("button")).toHaveLength(0);
     // No add-ons tab or add-on cards beside the plans (owner brief, 14 Dec 2026). The comparison table below names the pass.
@@ -1203,13 +1186,13 @@ describe("plans page: step 1, Student Plan", () => {
     expect(container.textContent).not.toMatch(OLD_PLANS);
   });
 
-  it("chooses a plan and moves to the add-ons step, for Go too, without starting checkout", () => {
+  it("chooses a plan and moves to the subjects step, for Go too, without starting checkout", () => {
     renderPage("level=igcse");
     const [go, , , ultra] = planCards();
     fireEvent.click(within(ultra!).getByRole("button", { name: "Get started: Ultra" }));
-    expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=ultra&step=add-ons", { scroll: false });
+    expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=ultra&step=subjects", { scroll: false });
     fireEvent.click(within(go!).getByRole("button", { name: "Get started: Go" }));
-    expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=go&step=add-ons", { scroll: false });
+    expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=go&step=subjects", { scroll: false });
   });
 
   it("lists every benefit on each card, and links See more benefits on every card to the comparison table (owner, 15 Dec 2026)", () => {
@@ -1327,7 +1310,8 @@ describe("plans page: step 2, add-ons beside a live preview", () => {
     renderPage("level=igcse&plan=go&step=add-ons");
     expect(screen.getByRole("heading", { level: 2, name: "Add-ons for Go" })).toBeInTheDocument();
     // Set up what the plan includes; add-ons are optional (owner brief "Subject-Based Student Plans", 16 Dec 2026).
-    expect(screen.getByText("Choose your subjects, configure the products included in each subject's plan, then personalize your purchase with optional add-ons.")).toBeInTheDocument();
+    // The subjects are chosen in a step of their own before this one (owner brief "Separate Subject Selection", 17 Dec 2026).
+    expect(screen.getByText("Configure the products included in each subject's plan, then personalize your purchase with optional add-ons.")).toBeInTheDocument();
     expect(screen.queryByText(/All optional/)).toBeNull();
     for (const name of ["AI Pro pass", "AI credits"]) expect(screen.queryByRole("region", { name })).toBeNull();
     // Go includes one variant at its level for the plan's subject (owner, 16 Dec 2026); more are charged at their full prices.
@@ -1387,13 +1371,16 @@ describe("plans page: step 2, add-ons beside a live preview", () => {
   });
 
   it("goes back to the plans and on to the review, keeping every choice", async () => {
-    // A normal build has nothing to set up, but a plan still covers one subject: chosen first.
+    // A normal build has nothing to set up, but a plan still covers a subject: chosen first, in the subjects step,
+    // which a link to the add-ons without one opens (owner brief "Separate Subject Selection", 17 Dec 2026).
     const { unmount } = renderPage("level=igcse&plan=plus&step=add-ons&variants=v1");
-    await waitFor(() => expect(screen.queryByText("Loading products…")).toBeNull());
-    fireEvent.click(screen.getByRole("button", { name: "Continue to review" }));
+    expect(await screen.findByRole("heading", { level: 2, name: "Choose your subjects" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Continue to add-ons" }));
     expect(nav.replace).not.toHaveBeenCalled();
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Subject your plan covers" })));
-    expect(screen.getByText("Choose the subject your plan covers to set up what Plus includes.")).toBeInTheDocument();
+    const search = screen.getByRole("searchbox", { name: "Search subjects" });
+    await waitFor(() => expect(document.activeElement).toBe(search));
+    expect(search).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByText("Choose at least one subject to continue.")).toBeInTheDocument();
     unmount();
     const chosen = `level=igcse&plan=plus&step=add-ons&subject=${SUBJECT}&variants=v1`;
     renderPage(chosen);
@@ -1405,9 +1392,12 @@ describe("plans page: step 2, add-ons beside a live preview", () => {
     expect(screen.getByRole("region", { name: "Compiled Past Papers" })).toHaveTextContent("Included with PlusOptions not confirmed yet");
     fireEvent.click(screen.getByRole("button", { name: "Continue to review" }));
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?${chosen.replace("step=add-ons", "step=review")}`, { scroll: false });
-    fireEvent.click(screen.getByRole("button", { name: "Change plan" }));
-    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=plus&subject=${SUBJECT}&variants=v1`, { scroll: false });
+    expect(screen.queryByRole("button", { name: "Change plan" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Back to subjects" }));
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?${chosen.replace("step=add-ons", "step=subjects")}`, { scroll: false });
     const steps = screen.getByRole("navigation", { name: "Plan steps" });
+    fireEvent.click(within(steps).getByRole("button", { name: /^Student Plan/ }));
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=plus&subject=${SUBJECT}&variants=v1`, { scroll: false });
     fireEvent.click(within(steps).getByRole("button", { name: /Review & checkout/ }));
     // Built on the URL just written, so the step comes back at its end.
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=plus&subject=${SUBJECT}&variants=v1&step=review`, { scroll: false });

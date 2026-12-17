@@ -10,8 +10,10 @@ import type { EarlierWeek } from "./model";
  *
  * Each week runs Monday to Sunday, newest first, the Monday before the one above it. A week holds
  * only the days with any study and how many activities of each kind were finished: no times of day,
- * durations, sessions or titles (G22). Mocks match the earlier attempts in the sample results (Aisha's
- * Physics Paper 2 on 26 November, Leo's Mathematics Paper 1 on 21 November).
+ * durations, sessions or titles (G22). Each week's mocks and tests are the sample results that fall in
+ * it (tested): Aisha's Electricity and magnetism test on 3 December (1D.5), her first Physics Paper 2
+ * mock on 26 November and first Stoichiometry test on 4 November; Leo's first Mathematics Paper 1
+ * mock on 21 November.
  */
 
 export const SAMPLE_WEEKS_NOTE = "Sample weeks: earlier study days and finished activities are made up.";
@@ -20,7 +22,7 @@ export const AISHA_EARLIER: readonly EarlierWeek[] = [
   {
     start: d("2026-11-30"),
     studied: [d("2026-11-30"), d("2026-12-02"), d("2026-12-03"), d("2026-12-05")],
-    finished: { mcq: 3, questions: 2, video: 2, note: 1 },
+    finished: { mcq: 3, questions: 2, test: 1, video: 2, note: 1 },
   },
   {
     start: d("2026-11-23"),

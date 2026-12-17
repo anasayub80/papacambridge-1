@@ -283,6 +283,30 @@ describe("buying a plan for a child: the plans journey at their board and level"
     expect(status).toHaveTextContent("isn’t decided yet");
   });
 
+  it("keeps three steps, the subject chosen beside the add-ons, and a paid product waiting, uncharged, until the subject and set-up (owner briefs, 16 and 17 Dec 2026)", async () => {
+    const compiled = "caie-igcse-mathematics-0580-compiled-past-papers~0580-yr-y5-p1-v1";
+    renderPortal(planStepHref(AISHA.id, "buy"), <ParentPlanBuy linkId={AISHA.id} />, `plan=plus&step=add-ons&products=${compiled}`);
+    // No subjects step: a child's plan covers one subject, chosen here (the plans page has a step of its own for it).
+    const steps = await screen.findByRole("navigation", { name: "Plan steps" });
+    expect(within(steps).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Student Plan (done)", "2Add-ons", "3Review & checkout"]);
+    const sum = screen.getByRole("complementary", { name: "Your Plus plan" });
+    const cart = await within(sum).findByRole("list", { name: "Your add-ons" });
+    expect(within(cart).getByRole("listitem")).toHaveTextContent("Not charged yet");
+    expect(sum).toHaveTextContent("Add-ons marked “Not charged yet” wait until Plus is set up");
+    expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("$129.00");
+    // Before the subject, every card is folded and says what comes first, with a way straight there.
+    const products = await screen.findByRole("region", { name: "Compiled Past Papers" });
+    expect(products).toHaveTextContent("Included with PlusNeeds optionsChoose your subject first");
+    const locked = within(products).getByRole("group", { name: "Add more · optional" });
+    expect(locked).toHaveTextContent("Opens once Plus is set up");
+    expect(within(locked).getAllByRole("button").map((button) => button.textContent)).toEqual(["Choose your subject"]);
+    const variants = within(screen.getByRole("region", { name: "Predicted Paper variants" })).getByRole("group", { name: "More variants · optional" });
+    expect(variants).toHaveTextContent("Opens once your included variant is chosen");
+    fireEvent.click(within(locked).getByRole("button", { name: "Choose your subject" }));
+    await waitFor(() => expect(document.activeElement).toHaveAttribute("id", "plan-subject"));
+    expect(screen.getByRole("combobox", { name: "Subject your plan covers" })).toHaveValue("");
+  });
+
   it("is not available for a child the guardian isn't linked to", async () => {
     renderPortal(planStepHref(MAYA.id, "buy"), <ParentPlanBuy linkId={MAYA.id} />);
     expect(await screen.findByRole("heading", { level: 1, name: "This isn’t available" })).toBeInTheDocument();

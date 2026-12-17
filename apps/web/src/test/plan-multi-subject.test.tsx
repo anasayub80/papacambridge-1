@@ -208,6 +208,27 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
     expect(within(summary).getByRole("region", { name: "Accounting 0452" })).toBeInTheDocument();
   });
 
+  it("opens one subject's group in the summary at a time (owner, 17 Dec 2026)", async () => {
+    renderPage(`step=add-ons&${plusQuery([MATHS, ACCOUNTING, { subject: "biology-0610" }]).toString()}`);
+    const list = await screen.findByRole("tablist", { name: "Your subjects" });
+    const summary = screen.getByRole("complementary", { name: "Your purchase" });
+    const group = (name: string) => within(within(summary).getByRole("region", { name })).getByRole("button", { name });
+    const expanded = () => ["Mathematics 0580", "Accounting 0452", "Biology 0610"].filter((name) => group(name).getAttribute("aria-expanded") === "true");
+    // The subject being set up is the open one.
+    expect(expanded()).toEqual(["Mathematics 0580"]);
+    // Opening another closes it.
+    fireEvent.click(group("Accounting 0452"));
+    expect(expanded()).toEqual(["Accounting 0452"]);
+    fireEvent.click(group("Biology 0610"));
+    expect(expanded()).toEqual(["Biology 0610"]);
+    // Closing the open one leaves all closed.
+    fireEvent.click(group("Biology 0610"));
+    expect(expanded()).toEqual([]);
+    // Another tab opens its own group, and only that one.
+    fireEvent.click(within(list).getByRole("tab", { name: /Accounting 0452/ }));
+    expect(expanded()).toEqual(["Accounting 0452"]);
+  });
+
   it("switches subjects without losing anything, by click or arrow keys, and each subject's products are its own", async () => {
     renderPage(twoSubjects());
     const list = await screen.findByRole("tablist", { name: "Your subjects" });
@@ -222,15 +243,14 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
   });
 
   it("adds a subject only once chosen, never one already in the purchase, as its own plan with nothing copied", async () => {
-    renderPage(`step=add-ons&${plusQuery([MATHS]).toString()}`);
-    fireEvent.click(await screen.findByRole("button", { name: "Add subject" }));
-    const choose = screen.getByRole("combobox", { name: "Add a subject" });
-    expect(within(choose).queryByRole("option", { name: "Mathematics 0580" })).toBeNull();
-    const add = screen.getAllByRole("button", { name: "Add subject" }).at(-1)!;
-    expect(add).toBeDisabled();
-    fireEvent.change(choose, { target: { value: "accounting-0452" } });
-    fireEvent.click(add);
+    renderPage(`step=subjects&${plusQuery([MATHS]).toString()}`);
+    expect(await screen.findByRole("heading", { level: 2, name: "Choose your subjects" })).toBeInTheDocument();
+    // Already in the purchase: ticked, never offered twice.
+    expect(screen.getByRole("checkbox", { name: "Mathematics 0580" })).toBeChecked();
+    expect(screen.getAllByRole("checkbox", { name: "Mathematics 0580" })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Accounting 0452" }));
     const written = new URLSearchParams(nav.replace.mock.lastCall![0].split("?")[1]);
+    expect(written.get("step")).toBe("subjects");
     expect(written.get("subject")).toBe("mathematics-0580");
     expect(written.get("includes")).toBe(MATHS.includes);
     expect(written.get("subject2")).toBe("accounting-0452");
@@ -239,28 +259,87 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
   });
 
   it("asks before removing a subject with set-ups, then keeps every other subject as it is", async () => {
-    renderPage(twoSubjects());
-    await screen.findByRole("tablist", { name: "Your subjects" });
-    fireEvent.click(screen.getByRole("button", { name: "Remove subject Mathematics 0580" }));
+    renderPage(twoSubjects().replace("step=add-ons", "step=subjects"));
+    const chosen = await screen.findByRole("list", { name: "Selected subjects" });
+    fireEvent.click(within(chosen).getByRole("button", { name: "Remove Mathematics 0580" }));
     const confirm = screen.getByRole("group", { name: "Remove Mathematics 0580?" });
-    expect(confirm).toHaveTextContent("This takes its Plus plan ($129) and 3 set-up products out of this purchase.");
+    expect(confirm).toHaveTextContent("This takes its Plus plan ($129) and 3 set-up products out of this purchase. Your other subjects stay as they are.");
     expect(nav.replace).not.toHaveBeenCalled();
-    fireEvent.click(within(confirm).getByRole("button", { name: "Remove Mathematics 0580" }));
+    // "Keep it" changes nothing; unticking the subject asks the same.
+    fireEvent.click(within(confirm).getByRole("button", { name: "Keep it" }));
+    expect(screen.queryByRole("group", { name: "Remove Mathematics 0580?" })).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Mathematics 0580" }));
+    const again = screen.getByRole("group", { name: "Remove Mathematics 0580?" });
+    expect(nav.replace).not.toHaveBeenCalled();
+    fireEvent.click(within(again).getByRole("button", { name: "Remove Mathematics 0580" }));
     const written = new URLSearchParams(nav.replace.mock.lastCall![0].split("?")[1]);
     expect(written.get("subject")).toBe("accounting-0452");
     expect(written.get("includes")).toBe(ACCOUNTING.includes);
     expect(written.get("subject2")).toBeNull();
+    expect(written.get("step")).toBe("subjects");
   });
 
   it("removes a subject with nothing chosen yet straight away", async () => {
-    renderPage(`step=add-ons&${plusQuery([MATHS, { subject: "biology-0610" }]).toString()}`);
-    const list = await screen.findByRole("tablist", { name: "Your subjects" });
-    expect(within(list).getByRole("tab", { name: /Biology 0610/ })).toHaveTextContent("Configuration required");
-    fireEvent.click(within(list).getByRole("tab", { name: /Biology 0610/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Remove subject Biology 0610" }));
+    renderPage(`step=subjects&${plusQuery([MATHS, { subject: "biology-0610" }]).toString()}`);
+    const chosen = await screen.findByRole("list", { name: "Selected subjects" });
+    fireEvent.click(within(chosen).getByRole("button", { name: "Remove Biology 0610" }));
     const written = new URLSearchParams(nav.replace.mock.lastCall![0].split("?")[1]);
     expect(written.get("subject")).toBe("mathematics-0580");
     expect(written.get("subject2")).toBeNull();
+  });
+
+  it("chooses subjects in a step of their own: searchable, priced at once in the one billing card, then on to their tabs (owner brief, 17 Dec 2026)", async () => {
+    renderPage(`step=subjects&${plusQuery([]).toString()}`);
+    expect(await screen.findByRole("heading", { level: 2, name: "Choose your subjects" })).toBeInTheDocument();
+    expect(screen.getByText("Select the subjects you want your Student Plan to cover. You can configure each subject and personalize your purchase in the next step.")).toBeInTheDocument();
+    const facts = document.querySelector(".spcw-facts")!;
+    expect(facts).toHaveTextContent("Exam boardCAIEQualificationIGCSEStudent PlanPlus · $129 per subject");
+    // No product, variant or add-on on this page.
+    expect(screen.queryByRole("region", { name: "Predicted Paper variants" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Compiled Past Papers" })).toBeNull();
+    // None chosen: nothing to pay, never "$0.00".
+    const empty = screen.getByRole("complementary", { name: "Your purchase" });
+    expect(empty).toHaveTextContent("No subjects selected yet");
+    expect(empty.querySelector(".spcw-totals__total")).toHaveTextContent(/^TotalNone yet$/);
+    expect(document.body.textContent).not.toMatch(/\$0\.00/);
+    // Search by name or syllabus code.
+    const search = screen.getByRole("searchbox", { name: "Search subjects" });
+    fireEvent.change(search, { target: { value: "062" } });
+    expect(screen.getAllByRole("checkbox").map((box) => box.closest("label")!.textContent)).toEqual(["Chemistry 0620", "Physics 0625"]);
+    fireEvent.change(search, { target: { value: "accounting" } });
+    expect(screen.getAllByRole("checkbox").map((box) => box.closest("label")!.textContent)).toEqual(["Accounting 0452"]);
+    fireEvent.change(search, { target: { value: "zzz" } });
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
+    expect(screen.getByText("No CAIE IGCSE subject matches “zzz”.")).toBeInTheDocument();
+    // Continue without a subject says so, at the search.
+    fireEvent.click(screen.getByRole("button", { name: "Continue to add-ons" }));
+    expect(nav.replace).not.toHaveBeenCalled();
+    expect(screen.getByText("Choose at least one subject to continue.")).toBeInTheDocument();
+  });
+
+  it("prices every subject chosen as its own plan, and goes on to the add-ons with a tab for each and Edit subjects back", async () => {
+    const three = plusQuery([MATHS, ACCOUNTING, { subject: "additional-mathematics-0606" }]);
+    const { unmount } = renderPage(`step=subjects&${three.toString()}`);
+    await screen.findByRole("list", { name: "Selected subjects" });
+    const summary = screen.getByRole("complementary", { name: "Your purchase" });
+    expect(summary).toHaveTextContent("Student Plans (3 × $129)$387.00");
+    expect(summary).toHaveTextContent("DiscountsNone");
+    expect(summary.querySelector(".spcw-totals__total")).toHaveTextContent("$387.00");
+    const steps = screen.getByRole("navigation", { name: "Plan steps" });
+    expect(within(steps).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Student Plan (done)", "2Subjects", "3Add-ons", "4Review & checkout"]);
+    fireEvent.click(screen.getByRole("button", { name: "Continue to add-ons" }));
+    // The first subject still to set up opens.
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?step=add-ons&${three.toString()}`, { scroll: false });
+    unmount();
+    nav.replace.mockClear();
+    renderPage(`step=add-ons&${three.toString()}`);
+    const list = await screen.findByRole("tablist", { name: "Your subjects" });
+    expect(within(list).getAllByRole("tab").map((tab) => tab.textContent!.split(",")[0])).toEqual(["Mathematics 0580", "Accounting 0452", "Additional Mathematics 0606"]);
+    // No subject menu, Add subject or Remove subject here: only Edit subjects, back to the subjects step.
+    expect(screen.queryByRole("combobox", { name: /subject/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Add subject|Remove subject/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Edit subjects" }));
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?step=subjects&${three.toString()}`, { scroll: false });
   });
 
   it("won't review while a subject is still to set up: opens that subject's tab at what is missing", async () => {
@@ -287,5 +366,11 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
     const href = new URLSearchParams(link.getAttribute("href")!.split("?")[1]);
     expect([href.get("subject"), href.get("subject2")]).toEqual(["mathematics-0580", "accounting-0452"]);
     expect(href.get("variants2")).toContain(ACCOUNTING_V2);
+    // Edit subjects goes back to the subjects step, everything kept.
+    fireEvent.click(screen.getByRole("button", { name: "Edit subjects" }));
+    const written = new URLSearchParams(nav.replace.mock.lastCall![0].split("?")[1]);
+    expect(written.get("step")).toBe("subjects");
+    expect([written.get("subject"), written.get("subject2")]).toEqual(["mathematics-0580", "accounting-0452"]);
+    expect(written.get("variants2")).toContain(ACCOUNTING_V2);
   });
 });

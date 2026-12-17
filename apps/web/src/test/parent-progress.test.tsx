@@ -170,11 +170,18 @@ describe("the sample records agree with each other", () => {
         // A week with nothing finished may still have study; a week with finished items always has study days.
         if (total > 0) expect(week.studied.length).toBeGreaterThan(0);
       });
-      // An earlier attempt of a mock falls on a studied day of a week with a mock finished.
+      // Every result falls on a studied day of a recorded week, and each week's finished mocks and
+      // tests are exactly that week's results (1D.5: Activity and Results agree).
+      const weeks = studyWeeks(record);
       for (const result of record.results) {
-        if (!result.earlier) continue;
-        const week = record.earlier!.find((item) => item.studied.includes(result.earlier!.day));
-        expect(week?.finished.mock ?? 0).toBeGreaterThan(0);
+        const week = weeks.find((item) => compareDates(result.day, item.start) >= 0 && compareDates(result.day, addDays(item.start, 6)) <= 0);
+        expect(week, `${result.id} falls in a recorded week`).toBeDefined();
+        expect(week!.days.find((day) => day.date === result.day)?.state, `${result.id} is on a studied day`).toBe("studied");
+      }
+      for (const week of weeks) {
+        const inWeek = record.results.filter((result) => compareDates(result.day, week.start) >= 0 && compareDates(result.day, addDays(week.start, 6)) <= 0);
+        expect(week.finished.mock ?? 0, `mocks in the week of ${week.start}`).toBe(inWeek.filter((result) => result.kind === "mock").length);
+        expect(week.finished.test ?? 0, `tests in the week of ${week.start}`).toBe(inWeek.filter((result) => result.kind === "test").length);
       }
     }
   });

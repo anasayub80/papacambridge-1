@@ -1,4 +1,4 @@
-/* Parent / Guardian Portal prototype (Phases 1D.2 to 1D.4): its own top-bar shell on the shared tokens. No
+/* Parent / Guardian Portal prototype (Phases 1D.2 to 1D.5): its own top-bar shell on the shared tokens. No
    sidebar, public header or footer, board picker, cart or bottom bar (G3). Loaded with the shell only,
    so a build without the prototype drops it. Route-stylesheet layering (UI_GUIDELINES §2). */
 @layer theme, base, components, utilities;
@@ -49,16 +49,16 @@
 
   /* ---------- Page ---------- */
   .gd-main { container-type: inline-size; max-width: calc(var(--gd-wrap) + 2 * var(--gd-gutter)); margin: 0 auto; padding: 40px var(--gd-gutter) 96px; outline: none; }
-  .gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-center { display: flow-root; }
-  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity) > * + * { margin-top: var(--space-section); }
-  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity) > .gd-head + * { margin-top: 32px; }
-  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity) > .gd-notices + * { margin-top: 24px; }
-  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity) > .gd-more { margin-top: var(--space-group); }
-  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity) > .gd-note { margin-top: var(--space-group); }
+  .gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage, .gd-report, .gd-center { display: flow-root; }
+  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > * + * { margin-top: var(--space-section); }
+  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > .gd-head + * { margin-top: 32px; }
+  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > .gd-notices + * { margin-top: 24px; }
+  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > .gd-more { margin-top: var(--space-group); }
+  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > .gd-note { margin-top: var(--space-group); }
   .gd-entry, .gd-plannedpage, .gd-access { max-width: 820px; }
   .gd-children { max-width: 880px; }
   .gd-linkpage { max-width: 640px; }
-  .gd-plan, .gd-progress, .gd-activity { max-width: 880px; }
+  .gd-plan, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage { max-width: 880px; }
 
   .gd-head__eyebrow { color: var(--muted); font-size: 13px; line-height: 18px; font-weight: 600; }
   .gd-head__row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: var(--space-label); }
@@ -493,7 +493,8 @@
   .gd-chart__table { margin-top: 12px; }
   .gd-chart__table > summary { display: inline-flex; align-items: center; min-height: 32px; color: var(--accent-text); font-size: 14px; line-height: 22px; font-weight: 600; cursor: pointer; border-radius: 8px; }
   .gd-chart__table > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .gd-tablewrap { margin-top: 8px; overflow-x: auto; border-radius: 8px; }
+  /* Positioned, so screen-reader-only labels inside a scrolling table stay inside it (1D.5: they widened phones by 15px). */
+  .gd-tablewrap { position: relative; margin-top: 8px; overflow-x: auto; border-radius: 8px; }
   .gd-tablewrap:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .gd-tablewrap table { width: 100%; min-width: 560px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .gd-tablewrap th, .gd-tablewrap td { padding: 6px 8px; border-bottom: 1px solid var(--line-2); color: var(--text-2); font-size: 13px; line-height: 20px; text-align: right; }
@@ -504,6 +505,141 @@
   .gd-course__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
   .gd-course__name { min-width: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
   .gd-course__meter { margin-top: 6px; color: var(--text-2); font-size: 14px; line-height: 22px; }
+
+
+  /* ---------- Results and one result (1D.5) ---------- */
+  .gd-res--row { position: relative; padding-right: 88px; }
+  .gd-res__link { color: var(--text); }
+  .gd-res--row .gd-res__link::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+  .gd-res--row .gd-res__link:focus-visible { outline: none; }
+  .gd-res--row .gd-res__link:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .gd-res--row:hover .gd-res__name, .gd-res__link:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .gd-res__open { position: absolute; top: 50%; right: 0; display: inline-flex; align-items: center; gap: 4px; color: var(--accent-text); font-size: 14px; line-height: 20px; font-weight: 600; transform: translateY(-50%); }
+  .gd-res__open > svg { transition: transform var(--motion-fast); }
+  .gd-res--row:hover .gd-res__open > svg { transform: translateX(3px); }
+  .gd-res__src { color: var(--text-2); }
+  .gd-res__wait { color: var(--muted); }
+  .gd-res__change { display: flex; align-items: flex-start; gap: 6px; }
+  .gd-res__change--none { display: block; }
+  .gd-chg { flex: none; margin-top: 2px; color: var(--text-2); }
+  .gd-muted { color: var(--muted); }
+
+  .gd-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 12px; }
+  .gd-fsel { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 40px; padding: 0 12px 0 14px; border: 1px solid var(--line); border-radius: 100px; background: var(--card); color: var(--text); font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; transition: border-color var(--motion-fast), background-color var(--motion-fast); }
+  .gd-fsel:hover { border-color: var(--control-line); }
+  .gd-fsel[data-set] { border-color: var(--accent); background: var(--accent-tint); color: var(--accent-deep-text); }
+  .gd-fsel__k { flex: none; color: var(--muted); font-weight: 500; }
+  .gd-fsel[data-set] .gd-fsel__k { color: inherit; }
+  .gd-fsel__v { min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  .gd-fsel__chev { flex: none; color: var(--muted); }
+  .gd-textbtn { min-height: 40px; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--accent-text); font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; }
+  .gd-textbtn:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .gd-count { margin-bottom: 8px; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .gd-nomatch { display: grid; justify-items: start; gap: 12px; }
+  .gd-nomatch .gd-empty { width: 100%; }
+
+  .gd-srcs { display: grid; gap: 0; margin: 0; }
+  .gd-src { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 24px; padding: 16px 0; border-top: 1px solid var(--line-2); }
+  .gd-src:last-child { border-bottom: 1px solid var(--line-2); }
+  .gd-src dt { font-size: 16px; line-height: 24px; font-weight: 600; }
+  .gd-src__how { display: block; color: var(--muted); font-size: 13px; line-height: 20px; font-weight: 400; }
+  /* A grid, so the meter keeps its 160px on its own line (a flex basis of 100% overrode its width). */
+  .gd-src dd { display: grid; grid-template-columns: auto; justify-content: end; justify-items: end; align-items: baseline; gap: 2px 12px; margin: 0; text-align: right; }
+  .gd-src dd:has(> .gd-src__pct) { grid-template-columns: auto auto; }
+  .gd-src__marks { color: var(--text-2); font-size: 15px; line-height: 24px; font-variant-numeric: tabular-nums; }
+  .gd-src__pct { color: var(--text); font-size: 24px; line-height: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .gd-src__track { grid-column: 1 / -1; width: 160px; max-width: 100%; margin-top: 6px; }
+  .gd-src__note { max-width: 320px; color: var(--muted); font-size: 13px; line-height: 20px; }
+  /* A few columns: no 560px floor, so its marks show on a phone instead of sitting off to the side. */
+  .gd-tablewrap .gd-ttable { min-width: 0; }
+  .gd-tablewrap .gd-ttable th:first-child { white-space: normal; }
+  .gd-ttable td { white-space: nowrap; }
+
+  .gd-cmp { margin: 0; padding: 0; list-style: none; }
+  .gd-cmp__row, .gd-cmp__none { display: flex; align-items: flex-start; gap: 10px; padding: 14px 0; border-top: 1px solid var(--line-2); color: var(--text-2); font-size: 15px; line-height: 24px; }
+  .gd-cmp__none { display: block; border-bottom: 1px solid var(--line-2); }
+  .gd-cmp__row:last-child { border-bottom: 1px solid var(--line-2); }
+  .gd-cmp__row b, .gd-cmp__none b { color: var(--text); font-weight: 600; }
+  .gd-cmp__row .gd-chg { margin-top: 4px; }
+  .gd-attempts { margin: 20px 0 0; padding: 0; list-style: none; }
+  .gd-attempt { display: grid; grid-template-columns: 96px minmax(0, 168px) minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--line-2); color: var(--text-2); font-size: 14px; line-height: 22px; }
+  .gd-attempt:last-child { border-bottom: 1px solid var(--line-2); }
+  .gd-attempt__n { color: var(--muted); font-weight: 600; }
+  .gd-attempt__day a { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .gd-attempt[aria-current] .gd-attempt__day { color: var(--text); font-weight: 600; }
+  .gd-attempt__day .tag { margin-left: 4px; vertical-align: 1px; }
+  .gd-attempt__marks { font-variant-numeric: tabular-nums; }
+  .gd-attempt__ver { color: var(--muted); }
+
+  /* ---------- Reports (1D.5) ---------- */
+  .gd-period { display: grid; gap: 2px; }
+  .gd-period__name { font-size: 16px; line-height: 24px; font-weight: 600; }
+  .gd-period__link { color: var(--accent-text); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .gd-period__dates { color: var(--text-2); font-size: 14px; line-height: 22px; }
+  .gd-period__cover { color: var(--muted); font-size: 13px; line-height: 20px; }
+  .gd-period__cover[data-gaps] { color: var(--text-2); }
+
+  .gd-rtools { display: grid; gap: 16px; }
+  .gd-rtools .gd-head__links { margin: 0; }
+  .gd-rperiods ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .gd-rperiods__link { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 100px; background: var(--card); color: var(--text-2); font-size: 14px; line-height: 20px; font-weight: 500; transition: border-color var(--motion-fast); }
+  .gd-rperiods__link:hover { border-color: var(--control-line); }
+  .gd-rperiods__link[aria-current] { border-color: var(--accent); background: var(--accent-tint); color: var(--accent-deep-text); font-weight: 600; }
+  .gd-rtools__print { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  .gd-rtools__print .gd-caption { margin: 0; }
+  .gd-reportpage > .gd-report { margin-top: 32px; }
+
+  /* The report itself: a plain document (headings, facts, hairline tables), never dashboard cards. */
+  .gd-report { padding: 40px 48px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); }
+  .gd-report > * + * { margin-top: 40px; }
+  .gd-report > .gd-rgap { margin-top: 24px; }
+  .gd-rhead__brand { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .gd-rhead__brand .brand { --logo-h: 30px; }
+  .gd-rhead__portal { color: var(--muted); font-size: 13px; line-height: 18px; font-weight: 600; }
+  .gd-rhead__title { margin-top: 24px; }
+  .gd-rfacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; margin: 20px 0 0; }
+  .gd-rfacts > div { min-width: 0; }
+  .gd-rfacts dt { color: var(--muted); font-size: 13px; line-height: 20px; font-weight: 600; }
+  .gd-rfacts dd { margin: 2px 0 0; color: var(--text); font-size: 15px; line-height: 22px; }
+  .gd-rhead__note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 20px; color: var(--text-2); font-size: 13px; line-height: 20px; }
+  .gd-rgap { padding: 14px 18px; border: 1px dashed var(--line); border-radius: 12px; color: var(--text-2); font-size: 14px; line-height: 22px; }
+  .gd-rgap b { color: var(--text); font-weight: 600; }
+  .gd-scope { font-weight: 600; }
+  .gd-report .gd-sec__action { align-self: center; }
+
+  .gd-rtable-wrap table { min-width: 0; }
+  .gd-rtable th, .gd-rtable td { padding: 10px 12px 10px 0; color: var(--text-2); font-size: 14px; line-height: 22px; text-align: left; vertical-align: top; }
+  .gd-rtable thead th { padding-top: 0; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .gd-rtable tbody th, .gd-rtable tfoot th { color: var(--text); font-weight: 600; }
+  .gd-tablewrap .gd-rtable th:first-child { white-space: normal; }
+  .gd-rtable tfoot th, .gd-rtable tfoot td { border-top: 1px solid var(--line); border-bottom: 0; color: var(--text); font-weight: 600; }
+  .gd-rtable--sum th:first-child { width: 38%; }
+  .gd-rtable__scope { width: 22%; color: var(--muted); white-space: nowrap; }
+  .gd-rtable__line { display: block; }
+  .gd-rtable__date { white-space: nowrap; }
+  .gd-rtable__link { color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .gd-rtable__link:hover { text-decoration-color: currentColor; }
+  .gd-rdays th:not(:first-child), .gd-rdays td { text-align: center; }
+  .gd-rdays td:last-child, .gd-rdays th:last-child { text-align: right; white-space: nowrap; }
+  .gd-rdays tr[data-none] td { text-align: left; }
+  .gd-rfin th:not(:first-child), .gd-rfin td { padding-left: 12px; text-align: right; }
+  /* The week's total stands apart from the last type, so "1" and "11" never read as one number. */
+  .gd-rfin :is(th, td):last-child { padding-right: 0; padding-left: 24px; }
+  .gd-rfin tbody tr:not([data-none]) td:last-child { color: var(--text); font-weight: 600; }
+  .gd-rfin tr[data-none] td { padding-left: 12px; text-align: left; }
+  .gd-rfin thead th { font-size: 12px; line-height: 16px; }
+  .gd-rlist { margin: 0; padding: 0; list-style: none; }
+  .gd-rlist > li { padding: 12px 0; border-top: 1px solid var(--line-2); }
+  .gd-rlist > li:last-child { border-bottom: 1px solid var(--line-2); }
+  .gd-rlist__subj { font-size: 15px; line-height: 22px; font-weight: 600; }
+  .gd-rlist__items { margin: 4px 0 0; padding: 0; list-style: none; color: var(--text-2); font-size: 14px; line-height: 22px; }
+  .gd-rlist__items b { color: var(--text); font-weight: 600; }
+  .gd-rchart { background: transparent; }
+  .gd-rchart .gd-chart__col[data-none] .gd-chart__n { color: var(--muted); }
+  .gd-about--open { margin-top: 0; }
+  .gd-rabout .gd-about { margin-top: 0; }
+  .gd-rfoot { padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; line-height: 19px; }
+  .gd-rfoot > p + p { margin-top: 4px; }
 
   /* ---------- Widths ---------- */
   @media (max-width: 1060px) {
@@ -528,7 +664,7 @@
     .gd-main { padding: 24px var(--gd-gutter) 72px; }
     .gd-head__title { font-size: 28px; line-height: 36px; }
     .gd-entry .gd-head__title { font-size: 30px; line-height: 38px; }
-    :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity) > * + * { margin-top: 40px; }
+    :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > * + * { margin-top: 40px; }
     .gd-grid { row-gap: 40px; }
     .gd-bar { width: 96px; }
     .gd-kid__open { font-size: 0; gap: 0; }
@@ -538,6 +674,27 @@
     .gd-course__top { flex-direction: column; align-items: flex-start; }
     .gd-kid__facts { flex-direction: column; }
     .gd-center { margin-top: 24px; }
+    .gd-res--row { padding-right: 28px; }
+    /* The date always under the title on phones, never beside some titles and under others. */
+    .gd-res--row .gd-res__top { flex-direction: column; align-items: flex-start; gap: 0; }
+    .gd-res__cue { display: none; }
+    .gd-src { grid-template-columns: minmax(0, 1fr); }
+    .gd-src dd { justify-content: start; justify-items: start; text-align: left; }
+    .gd-ttable td { white-space: normal; }
+    .gd-tablewrap .gd-ttable :is(th, td) { padding-left: 4px; padding-right: 4px; }
+    .gd-tablewrap .gd-ttable :is(th, td):first-child { padding-left: 0; }
+    .gd-tablewrap .gd-ttable :is(th, td):last-child { padding-right: 0; }
+    .gd-attempt { grid-template-columns: minmax(0, 1fr); }
+    .gd-report { padding: 0; border: 0; border-radius: 0; }
+    .gd-report > * + * { margin-top: 32px; }
+    /* Wide report tables scroll sideways on phones, like Activity's, rather than squeeze to a word a line
+       (scoped to the wrap: `.gd-rtable-wrap table` would otherwise win). Print drops these minimums. */
+    .gd-rtable-wrap .gd-rtable { min-width: 520px; }
+    .gd-rtable-wrap .gd-rtable--sum { min-width: 0; }
+    .gd-rtable-wrap .gd-rres { min-width: 640px; }
+    .gd-rtable-wrap .gd-rfin { min-width: 700px; }
+    .gd-rtable-wrap .gd-rdays { min-width: 520px; }
+    .gd-rtable-wrap :is(.gd-rdays, .gd-rfin) tbody th { white-space: nowrap; }
     .gd-link__acts { width: 100%; }
     .gd-hist > li { grid-template-columns: minmax(0, 1fr); }
     .gd-purchase { grid-template-columns: minmax(0, 1fr); padding: 16px; }
@@ -545,16 +702,52 @@
     .gd-buy .spc-band.gd-buy__band { margin-inline: calc(-1 * var(--gd-gutter)); padding: 24px var(--gd-gutter) 40px; border-radius: 0; }
   }
   @media (max-width: 400px) {
+    .gd-rfacts { grid-template-columns: minmax(0, 1fr); }
     .gd-switch { font-size: 14px; }
     .gd-fact { padding: 14px 16px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .gd-switch, .gd-ib, .gd-nav__link, .gd-kid__open > svg, .gd-topics > summary::after, .gd-more > summary::after, .gd-choice, .gd-choice__go, .gd-opt, .gd-link__name a, .gd-subj__link, .gd-chip { transition: none; }
-    .gd-kid:hover .gd-kid__open > svg, .gd-prow:hover .gd-prow__open > svg, .gd-choice:hover .gd-choice__go { transform: none; }
+    .gd-switch, .gd-ib, .gd-nav__link, .gd-kid__open > svg, .gd-topics > summary::after, .gd-more > summary::after, .gd-choice, .gd-choice__go, .gd-opt, .gd-link__name a, .gd-subj__link, .gd-chip, .gd-fsel, .gd-res__open > svg, .gd-rperiods__link { transition: none; }
+    .gd-kid:hover .gd-kid__open > svg, .gd-prow:hover .gd-prow__open > svg, .gd-choice:hover .gd-choice__go, .gd-res--row:hover .gd-res__open > svg { transform: none; }
   }
 
+  /* Printing (1D.5): the page alone, light and monochrome whatever the portal's theme (paper is
+     light, as for receipts), with no navigation or controls, headings kept with what follows,
+     table headers repeated and rows never split. Only the browser's own print: no file is made. */
   @media print {
-    .gd-top, .gd-nav, .gd-proto, .gd-sim { display: none; }
+    .gd-top, .gd-nav, .gd-proto, .gd-sim, .skip-link, [data-print="hide"], .gd-fail .btn, .gd-reportpage > .gd-note { display: none !important; }
+    .gd {
+      --bg: #fff; --card: #fff; --panel: #fff; --text: #000; --text-2: #1f1f1f; --muted: #444; --line: #8c8c8c; --line-2: #c4c4c4; --gray-50: #fff; --gray-100: #e6e6e6;
+      --control-line: #6b6b6b; --accent: #000; --accent-text: #000; --accent-tint: #fff; --accent-deep-text: #000; --accent-soft-ink: #000; --amber: #000; --amber-tint: #fff;
+      --green: #000; --green-tint: #fff; --focus: #000;
+      color-scheme: light; min-height: 0; background: #fff; color: #000;
+    }
+    .gd .logo--dark { display: none !important; }
+    .gd .logo--light { display: block !important; }
+    .gd-main { max-width: none; padding: 0; }
+    .gd-results, .gd-result, .gd-reports, .gd-reportpage { max-width: none; }
+    .gd-report { padding: 0; border: 0; border-radius: 0; }
+    .gd-reportpage > .gd-report { margin-top: 0; }
+    .gd-report > * + * { margin-top: 22px; }
+    .gd-rhead { break-inside: avoid; }
+    .gd-rhead__title { margin-top: 14px; font-size: 26px; line-height: 32px; }
+    .gd-sec__head, .gd-sec__title, .gd-rlist__subj, .gd-chart__title { break-after: avoid; }
+    .gd-sec__head + *, .gd-sentence { break-before: avoid; }
+    .gd-rtable tr, .gd-rlist > li, .gd-rfacts > div, .gd-chart, .gd-rgap, .gd-ns, .gd-fail, .gd-about > div, .gd-legend, .gd-rfoot { break-inside: avoid; }
+    .gd-rtable thead { display: table-header-group; }
+    .gd-rtable tfoot { display: table-row-group; }
+    .gd-tablewrap { overflow: visible !important; }
+    .gd-tablewrap table, .gd-rtable { min-width: 0 !important; width: 100%; }
+    .gd-rtable th, .gd-rtable td { padding: 6px 8px 6px 0; font-size: 12px; line-height: 17px; }
+    .gd-rfin thead th { font-size: 11px; line-height: 14px; }
+    .gd-chart__plot { height: 130px; }
+    .gd-dm, .gd-chart__bar, .gd-chart__none, .gd-meter__fill, .gd-meter__track, .gd-bar__seg { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .gd-report .tag { border: 1px solid #000; background: none; color: #000; }
+    .gd-rtable__link { color: #000; text-decoration: none; }
+    .gd-ns { border-style: solid; }
   }
 }
+
+/* Outside the layer: page margins for the browser's print (A4 and US Letter alike; the size is the printer's). */
+@page { margin: 16mm 14mm; }

@@ -71,6 +71,7 @@ import {
   subjectTabId,
   type SubjectTab,
 } from "./plan-product-addons";
+import { SUBJECT_SEARCH_ID, SubjectChooser } from "./plan-subjects";
 
 type AddonModule = typeof import("@/lib/plan-addons");
 
@@ -97,10 +98,11 @@ function useAddonModule(needed: boolean): AddonModule | null {
 /*
  * The plans page's purchase journey (owner briefs, 14 Dec 2026): the board (the header's board
  * button) and level (the header's Plans menu since 15 Dec 2026; always one chosen, by default the
- * last browsed or the board's first), then three steps, 1 Student Plan → 2 Add-ons → 3 Review &
- * checkout. The add-ons are Predicted Paper variants only (owner, 15 Dec 2026: no AI Pro pass or AI
- * credits here), offered inside the journey for the chosen plan, beside a live preview of the plan
- * and its price; there is no separate add-ons tab or page. Every figure
+ * last browsed or the board's first), then four steps, 1 Student Plan → 2 Subjects → 3 Add-ons → 4
+ * Review & checkout (owner brief "Separate Subject Selection", 17 Dec 2026; a Parent / Guardian purchase,
+ * one subject, keeps three: its subject is chosen with the add-ons). The add-ons (no AI Pro pass or AI
+ * credits, owner 15 Dec 2026) are offered inside the journey for the chosen plan, beside a live preview of
+ * the purchase and its price; there is no separate add-ons tab or page. Every figure
  * comes from `data/student-plans.ts` and its one calculation (`planQuote`), shared by the cards, the
  * preview and the review. The choices live in the URL (`?level=&plan=&step=&subject=&variants=&includes=&products=`,
  * then `subject2=&variants2=…` for each further subject, owner brief "Multi-Subject Student Plans", 16 Dec 2026),
@@ -182,21 +184,20 @@ export function FixedPlanConfigurator({ board, level, purchase }: { board: ExamB
 
 /* ---------- Steps ---------- */
 
-type StepId = "plan" | "add-ons" | "review";
-const STEPS: readonly { id: StepId; label: string }[] = [
-  { id: "plan", label: "Student Plan" },
-  { id: "add-ons", label: "Add-ons" },
-  { id: "review", label: "Review & checkout" },
-];
+type StepId = "plan" | "subjects" | "add-ons" | "review";
+const STEP_LABELS: Readonly<Record<StepId, string>> = { plan: "Student Plan", subjects: "Subjects", "add-ons": "Add-ons", review: "Review & checkout" };
+/** The plans page's four steps; a purchase for someone else (one subject, chosen with the add-ons) has no subjects step. */
+const stepsFor = (multi: boolean): readonly StepId[] => (multi ? ["plan", "subjects", "add-ons", "review"] : ["plan", "add-ons", "review"]);
 
-function Stepper({ current, canLeavePlan, canReview, onGo }: { current: StepId; canLeavePlan: boolean; canReview: boolean; onGo: (step: StepId) => void }) {
-  const at = STEPS.findIndex((step) => step.id === current);
+function Stepper({ steps, current, canReach, onGo }: { steps: readonly StepId[]; current: StepId; canReach: (step: StepId) => boolean; onGo: (step: StepId) => void }) {
+  const at = steps.indexOf(current);
   return (
     <nav className="spcw-steps" aria-label="Plan steps">
       <ol>
-        {STEPS.map((step, index) => {
+        {steps.map((id, index) => {
+          const step = { id, label: STEP_LABELS[id] };
           const state = index < at ? "done" : index === at ? "current" : "todo";
-          const reachable = index === 0 || (step.id === "review" ? canReview : canLeavePlan);
+          const reachable = index === 0 || canReach(step.id);
           const body = (
             <>
               <span className="spcw-steps__n" aria-hidden="true">
@@ -369,10 +370,18 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   const quote = quotes[activeIndex] ?? null;
   const lineSubject = new Map(lines.map((line) => [line.id, line.subjectId]));
   const order = tier ? purchaseQuote(tier, quotes, (id) => lineSubject.get(id) ?? null) : null;
-  // Review only once every subject is chosen and set up; a link straight to it before then opens step 2.
+  // Review only once every subject is chosen and set up; a link straight to it before then opens the add-ons.
   const ready = Boolean(addonModule && order && purchaseReady(order));
-  const wanted: StepId = tier && (stepParam === "add-ons" || stepParam === "review") ? stepParam : "plan";
-  const step: StepId = wanted === "review" && addonModule && !ready ? "add-ons" : wanted;
+  // On the plans page the add-ons and review need a subject first, once the level's subjects are known and it
+  // sells some (with none on sale, as without the sample products, there is none to choose and none is asked
+  // for): a link to them without one opens the subjects step.
+  const hasSubject = selections.some((entry) => Boolean(entry.subject) && (!subjects || knownSubject(entry.subject)));
+  const needsSubject = multi && Boolean(subjects?.length);
+  const steps = stepsFor(multi);
+  const asked = steps.find((entry) => entry !== "plan" && entry === stepParam) ?? (stepParam === "subjects" ? "add-ons" : null);
+  const wanted: StepId = tier && asked ? asked : "plan";
+  const afterReview: StepId = wanted === "review" && addonModule && !ready ? "add-ons" : wanted;
+  const step: StepId = needsSubject && (afterReview === "add-ons" || afterReview === "review") && !hasSubject ? "subjects" : afterReview;
   const setup = quote ? planSetup(quote.tier, quote.selection, lines) : null;
   // A subject's products whose options aren't confirmed yet: never "nothing to set up".
   const noSetupFor = (forSubject: string | null) => {
@@ -446,10 +455,16 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
 
   const top = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
+  // A move to the add-ons to show one set-up there (from the subjects step's summary): focus goes to it, not the heading.
+  const toTarget = useRef(false);
   const headingId = useId();
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
+    if (toTarget.current) {
+      toTarget.current = false;
+      return;
+    }
     const box = top.current;
     const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (box && box.getBoundingClientRect().top < 0) box.scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" });
@@ -458,6 +473,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
 
   const go = (next: StepId, change: Update = {}) => {
     moved.current = true;
+    toTarget.current = false;
     update({ ...change, step: next === "plan" ? null : next });
   };
   // Until the products have loaded, the URL's products and variants are kept as they are, never dropped unread.
@@ -482,24 +498,56 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   const writeSelection = (next: AddonSelection) => writeSelectionAt(activeIndex, next);
   /** Every subject from the newest URL, so a choice made a moment ago is kept. */
   const latestSubjects = () => subjectSelectionsFromParams(latest()).selections.filter((entry) => entry.subject);
-  /** Adds a subject the student chose (never assumed), as its own plan with nothing copied, and opens its tab. */
+  /** Adds a subject the student chose in the subjects step (never assumed), as its own plan with nothing copied. */
   const addSubject = (id: string) => {
-    const now = latestSubjects();
+    // A subject the level doesn't sell (from an edited link) goes as soon as the student picks a real one.
+    const now = latestSubjects().filter((entry) => !subjects || knownSubject(entry.subject));
     if (now.some((entry) => entry.subject === id) || now.length >= PLAN_MAX_SUBJECTS) return;
-    update(subjectSelectionsToParams([...now, { ...NO_ADDONS, subject: id }]));
-    setActiveId(id);
-    focusNext.current = { id: subjectTabId(id), block: "nearest" };
+    // The URL names the subjects step too: a link to the add-ons without a subject opens here, and must stay here.
+    update({ ...subjectSelectionsToParams([...now, { ...NO_ADDONS, subject: id }]), step: "subjects" });
+    setNeedSubject(false);
   };
   /** Takes a subject out with its plan, set-ups and add-ons; every other subject stays as it is. */
   const removeSubject = (id: string) => {
+    const left = latestSubjects().filter((entry) => entry.subject !== id);
+    update({ ...subjectSelectionsToParams(left.length ? left : [NO_ADDONS]), step: "subjects" });
+    if (activeId === id) setActiveId(null);
+  };
+  // The subjects step: a subject is needed before the add-ons.
+  const [needSubject, setNeedSubject] = useState(false);
+  const subjectsErrorId = useId();
+  /**
+   * On to the add-ons with the subjects chosen (a subject the level doesn't sell, from an edited link, is
+   * dropped), the first one still to set up open; without a subject, says one is needed.
+   */
+  const continueToAddons = () => {
+    if (!subjects) return;
+    // None on sale at this level: nothing to choose, on to the add-ons.
+    if (!subjects.length) return go("add-ons");
     const now = latestSubjects();
-    const at = now.findIndex((entry) => entry.subject === id);
-    const left = now.filter((entry) => entry.subject !== id);
-    update(subjectSelectionsToParams(left.length ? left : [NO_ADDONS]));
-    const stay = (left[at] ?? left[at - 1])?.subject ?? null;
-    setActiveId(stay);
-    // Focus to the tab now open, or to the subject list when none is left.
-    focusNext.current = { id: stay ? subjectTabId(stay) : SUBJECT_FIELD_ID, block: "nearest" };
+    const known = now.filter((entry) => knownSubject(entry.subject));
+    if (!known.length) {
+      setNeedSubject(true);
+      focusNext.current = { id: SUBJECT_SEARCH_ID, block: "center" };
+      setRevealed((count) => count + 1);
+      return;
+    }
+    const open = quotes.find((entry) => entry.selection.subject === activeId && knownSubject(activeId));
+    if (!open || quoteReady(open)) {
+      const todo = quotes.find((entry) => knownSubject(entry.selection.subject) && !quoteReady(entry));
+      if (todo) setActiveId(todo.selection.subject ?? null);
+    }
+    go("add-ons", known.length === now.length ? {} : subjectSelectionsToParams(known));
+  };
+  /** From the subjects step's summary: that subject's tab in the add-ons, and with a target, its set-up there. */
+  const editInAddons = (index: number, target?: string) => {
+    const forSubject = selections[index]?.subject ?? null;
+    setActiveId(forSubject);
+    go("add-ons");
+    if (target) {
+      toTarget.current = true;
+      reveal(target, knownSubject(forSubject));
+    }
   };
   /** Saves (or clears) one included product's set-up, keeping the others. */
   const writeInclude = (slotId: string, id: string | null) => {
@@ -531,7 +579,8 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
     const target = quotes[index];
     if (!target) return;
     if (index !== activeIndex) setActiveId(target.selection.subject ?? null);
-    if (!target.selection.subject) reveal("subject", null);
+    if (multi && !knownSubject(target.selection.subject)) go("subjects");
+    else if (!target.selection.subject) reveal("subject", null);
     else {
       const missing = target.slots.find((slot) => !slot.lineId);
       if (missing) reveal(missing.id, knownSubject(target.selection.subject));
@@ -556,10 +605,49 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
     ];
   });
 
+  // The one billing card beside the subjects and the add-ons, and the phone's sticky total with Continue.
+  const fromSubjects = step === "subjects";
+  const noneChosen = fromSubjects && needsSubject && !hasSubject;
+  const side =
+    tier && level && quote ? (
+      <aside className="spcw-side" aria-label={noneChosen || (order && order.subjects.length > 1) ? "Your purchase" : `Your ${tier.name} plan`}>
+        {noneChosen ? (
+          <NoSubjectsPreview board={board} level={level} tier={tier} />
+        ) : order && order.subjects.length > 1 ? (
+          <PurchasePreview
+            board={board}
+            level={level}
+            order={order}
+            active={activeIndex}
+            labelOf={(entry) => subjectLabel(entry.selection.subject) ?? "Subject not chosen yet"}
+            statusOf={(entry) => tabs.find((tab) => tab.id === entry.selection.subject)?.status ?? "required"}
+            onEdit={(index, target) => (fromSubjects ? editInAddons(index, target) : openSubject(index, target))}
+            onRemove={(index, lineId) => writeSelectionAt(index, selectionWithout(order.subjects[index]!.selection, lineId))}
+          />
+        ) : (
+          <PlanPreview
+            board={board}
+            level={level}
+            quote={quote}
+            subject={subject?.label ?? null}
+            onReveal={(target) => (fromSubjects ? editInAddons(activeIndex, target) : reveal(target))}
+            onRemove={(lineId) => writeSelection(selectionWithout(quote.selection, lineId))}
+          />
+        )}
+      </aside>
+    ) : null;
+  const barLabel = !noneChosen && order && purchaseHasSamplePrices(order) ? "Demo total" : "Total";
+  const barTotal = noneChosen ? "None yet" : order?.total ? priceAmountLabel(order.total) : "Not available";
+
   return (
     <div className="pcfg spcw" ref={top}>
       {purchase ? <div className="pcfg__for">{purchase.banner}</div> : null}
-      <Stepper current={step} canLeavePlan={Boolean(tier)} canReview={ready} onGo={(next) => go(next)} />
+      <Stepper
+        steps={steps}
+        current={step}
+        canReach={(next) => (next === "review" ? ready : next === "add-ons" ? Boolean(tier) && (!needsSubject || hasSubject) : Boolean(tier))}
+        onGo={(next) => go(next)}
+      />
 
       <div className="spcw-panel" key={step}>
         {step === "plan" ? (
@@ -577,7 +665,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                       purchaseText={entry.id === tier?.id && order && order.subjects.length > 1 ? purchaseCardText(order) : undefined}
                       chosen={entry.id === tier?.id}
                       access={planAccessLine(board)}
-                      onChoose={() => go("add-ons", { plan: entry.id })}
+                      onChoose={() => go(multi ? "subjects" : "add-ons", { plan: entry.id })}
                     />
                   ))}
                 </div>
@@ -603,6 +691,42 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
           </>
         ) : null}
 
+        {step === "subjects" && tier && level && quote ? (
+          <div className="spcw-cols">
+            <section className="spcw-main" aria-labelledby={headingId}>
+              <h2 id={headingId} tabIndex={-1} className="spcw-h">
+                Choose your subjects
+              </h2>
+              <p className="spcw-lede">Select the subjects you want your Student Plan to cover. You can configure each subject and personalize your purchase in the next step.</p>
+              <SubjectChooser
+                tier={tier}
+                boardCode={board.code}
+                levelName={level.name}
+                price={priceLabel(tier.price)}
+                subjects={subjects}
+                chosen={tabs}
+                max={PLAN_MAX_SUBJECTS}
+                missing={needSubject}
+                errorId={subjectsErrorId}
+                onAdd={addSubject}
+                onRemove={removeSubject}
+              />
+              <div className="spcw-nav">
+                <button type="button" className="spcw-back" onClick={() => go("plan")}>
+                  <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                  Change plan
+                </button>
+                <button type="button" className="spc-btn spcw-next" aria-disabled={(needsSubject && !tabs.length) || undefined} onClick={continueToAddons}>
+                  Continue to add-ons
+                  <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                </button>
+              </div>
+            </section>
+            {side}
+            <ContinueBar label={barLabel} total={barTotal} onContinue={continueToAddons} />
+          </div>
+        ) : null}
+
         {step === "add-ons" && tier && level && quote ? (
           <div className="spcw-cols">
             <section className="spcw-main" aria-labelledby={headingId}>
@@ -611,7 +735,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
               </h2>
               <p className="spcw-lede">
                 {multi
-                  ? "Choose your subjects, configure the products included in each subject's plan, then personalize your purchase with optional add-ons."
+                  ? "Configure the products included in each subject's plan, then personalize your purchase with optional add-ons."
                   : "Configure the products included in your plan, then personalize your purchase with optional add-ons."}
               </p>
               <div className="spcw-addons">
@@ -628,10 +752,8 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                           tabs,
                           active: subject.id,
                           price: priceLabel(tier.price),
-                          max: PLAN_MAX_SUBJECTS,
                           onSelect: (id) => setActiveId(id),
-                          onAdd: addSubject,
-                          onRemove: removeSubject,
+                          onEdit: () => go("subjects"),
                         }
                       : undefined
                   }
@@ -777,9 +899,9 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                 </p>
               ) : null}
               <div className="spcw-nav">
-                <button type="button" className="spcw-back" onClick={() => go("plan")}>
+                <button type="button" className="spcw-back" onClick={() => go(multi ? "subjects" : "plan")}>
                   <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
-                  Change plan
+                  {multi ? "Back to subjects" : "Change plan"}
                 </button>
                 <button type="button" className="spc-btn spcw-next" aria-disabled={!ready || undefined} onClick={continueToReview}>
                   Continue to review
@@ -787,38 +909,8 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                 </button>
               </div>
             </section>
-            <aside className="spcw-side" aria-label={order && order.subjects.length > 1 ? "Your purchase" : `Your ${tier.name} plan`}>
-              {order && order.subjects.length > 1 ? (
-                <PurchasePreview
-                  board={board}
-                  level={level}
-                  order={order}
-                  active={activeIndex}
-                  labelOf={(entry) => subjectLabel(entry.selection.subject) ?? "Subject not chosen yet"}
-                  statusOf={(entry) => tabs.find((tab) => tab.id === entry.selection.subject)?.status ?? "required"}
-                  onEdit={(index, target) => openSubject(index, target)}
-                  onRemove={(index, lineId) => writeSelectionAt(index, selectionWithout(order.subjects[index]!.selection, lineId))}
-                />
-              ) : (
-                <PlanPreview
-                  board={board}
-                  level={level}
-                  quote={quote}
-                  subject={subject?.label ?? null}
-                  onReveal={(target) => reveal(target)}
-                  onRemove={(lineId) => writeSelection(selectionWithout(quote.selection, lineId))}
-                />
-              )}
-            </aside>
-            <div className="spcw-bar" aria-hidden="true">
-              <span className="spcw-bar__total">
-                <span>{order && purchaseHasSamplePrices(order) ? "Demo total" : "Total"}</span>
-                <b className="pc-tabular">{order?.total ? priceAmountLabel(order.total) : "Not available"}</b>
-              </span>
-              <button type="button" className="spc-btn" tabIndex={-1} onClick={continueToReview}>
-                Continue
-              </button>
-            </div>
+            {side}
+            <ContinueBar label={barLabel} total={barTotal} onContinue={continueToReview} />
           </div>
         ) : null}
 
@@ -833,6 +925,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
               ready={ready}
               headingId={headingId}
               onEdit={(next) => go(next)}
+              onEditSubjects={() => go("subjects")}
               onEditSubject={(index) => {
                 setActiveId(order.subjects[index]?.selection.subject ?? null);
                 go("add-ons");
@@ -849,6 +942,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
               checkoutHref={purchase?.checkoutHref ?? planCheckoutHref}
               noSetup={noSetup}
               onEdit={(next) => go(next)}
+              onEditSubjects={multi ? () => go("subjects") : undefined}
             />
           )
         ) : null}
@@ -1271,6 +1365,61 @@ function PlanPreview({
   );
 }
 
+/** The phone's sticky total and Continue (the page's own Continue button does the same; hidden from screen readers). */
+function ContinueBar({ label, total, onContinue }: { label: string; total: string; onContinue: () => void }) {
+  return (
+    <div className="spcw-bar" aria-hidden="true">
+      <span className="spcw-bar__total">
+        <span>{label}</span>
+        <b className="pc-tabular">{total}</b>
+      </span>
+      <button type="button" className="spc-btn" tabIndex={-1} onClick={onContinue}>
+        Continue
+      </button>
+    </div>
+  );
+}
+
+/**
+ * The billing card in the subjects step before any subject is chosen: each subject is its own plan, so none
+ * chosen is nothing to pay yet (owner brief "Separate Subject Selection", 17 Dec 2026: the summary changes as
+ * soon as a subject is selected or removed). Never "$0.00" (Batch 5): no amount, in words.
+ */
+function NoSubjectsPreview({ board, level, tier }: { board: ExamBoardCandidate; level: PlanLevel; tier: StudentPlanTier }) {
+  return (
+    <div className="spcw-sum">
+      <div className="spcw-sum__head">
+        <p className="spcw-sum__eyebrow">Your purchase</p>
+        <p className="spcw-sum__name">{tier.name}</p>
+        <p className="spcw-sum__for">
+          {board.code} · {level.name}
+        </p>
+        <p className="spcw-sum__subject" data-missing="">
+          No subjects selected yet
+        </p>
+        <p className="spcw-sum__base">
+          <span className="spcw-sum__amount" data-neutral={tier.neutral ? "" : undefined}>
+            {priceLabel(tier.price)}
+          </span>{" "}
+          {tier.priceUnit} per subject
+        </p>
+      </div>
+      <Included tier={tier} collapsed />
+      <div className="spcw-totals" aria-live="polite">
+        <p>
+          <span>Student Plans (0 × {priceLabel(tier.price)})</span>
+          <span className="pc-tabular">None</span>
+        </p>
+        <p className="spcw-totals__total">
+          <span>Total</span>
+          <span>None yet</span>
+        </p>
+        <p className="pcfg__note">{`Select a subject to add its ${tier.name} plan to your purchase.`}</p>
+      </div>
+    </div>
+  );
+}
+
 /* ---------- Several subjects in one purchase (owner brief "Multi-Subject Student Plans", 16 Dec 2026) ---------- */
 
 const SUBJECT_STATUS_TEXT = {
@@ -1403,9 +1552,10 @@ function SubjectGroup({
 }
 
 /**
- * Step 2's live summary for several subjects (owner brief "Multi-Subject Student Plans", 16 Dec 2026): one card,
- * not one per subject. Each subject is a group (open for the subject being set up, any can be opened), then one
- * payment summary and one total, for one checkout.
+ * The live summary for several subjects (owner brief "Multi-Subject Student Plans", 16 Dec 2026): one card,
+ * not one per subject. Each subject is a group, one open at a time (owner, 17 Dec 2026: "when i open one subject
+ * it should close the other ones"): the subject being set up, until another is opened; closing the open one
+ * leaves all closed. Then one payment summary and one total, for one checkout.
  */
 function PurchasePreview({
   board,
@@ -1420,7 +1570,7 @@ function PurchasePreview({
   board: ExamBoardCandidate;
   level: PlanLevel;
   order: PurchaseQuote;
-  /** The open subject's index: its group is unfolded unless folded by hand. */
+  /** The open subject's index: its group is the open one until another is opened or it is closed by hand. */
   active: number;
   labelOf: (quote: PlanQuote) => string;
   statusOf: (quote: PlanQuote) => SubjectStatus;
@@ -1428,8 +1578,11 @@ function PurchasePreview({
   onRemove: (index: number, lineId: string) => void;
 }) {
   const { tier } = order;
-  const [folds, setFolds] = useState<Readonly<Record<string, boolean>>>({});
   const keyOf = (quote: PlanQuote, index: number) => quote.selection.subject ?? `#${index}`;
+  // The group opened or closed by hand, while that subject's tab was the open one; a new tab opens its own group.
+  const [picked, setPicked] = useState<{ readonly key: string | null; readonly active: number } | null>(null);
+  const activeQuote = order.subjects[active];
+  const openKey = picked && picked.active === active ? picked.key : activeQuote ? keyOf(activeQuote, active) : null;
   return (
     <div className="spcw-sum">
       <div className="spcw-sum__head">
@@ -1450,7 +1603,7 @@ function PurchasePreview({
       <div className="spcw-sgroups">
         {order.subjects.map((quote, index) => {
           const key = keyOf(quote, index);
-          const open = folds[key] ?? index === active;
+          const open = key === openKey;
           return (
             <SubjectGroup
               key={key}
@@ -1458,7 +1611,7 @@ function PurchasePreview({
               label={labelOf(quote)}
               status={statusOf(quote)}
               open={open}
-              onToggle={() => setFolds((all) => ({ ...all, [key]: !open }))}
+              onToggle={() => setPicked({ key: open ? null : key, active })}
               onEdit={(target) => onEdit(index, target)}
               onRemove={(lineId) => onRemove(index, lineId)}
             />
@@ -1480,6 +1633,7 @@ function PurchaseReview({
   ready,
   headingId,
   onEdit,
+  onEditSubjects,
   onEditSubject,
 }: {
   board: ExamBoardCandidate;
@@ -1490,7 +1644,9 @@ function PurchaseReview({
   ready: boolean;
   headingId: string;
   onEdit: (step: StepId) => void;
-  /** Opens that subject's tab in step 2. */
+  /** Back to the subjects step, to add or remove a subject. */
+  onEditSubjects: () => void;
+  /** Opens that subject's tab in the add-ons. */
   onEditSubject: (index: number) => void;
 }) {
   const { tier } = order;
@@ -1527,6 +1683,10 @@ function PurchaseReview({
                 <dt>Subjects</dt>
                 <dd>
                   {names.length}: {names.join(", ")}
+                  <br />
+                  <button type="button" className="spcw-link" onClick={onEditSubjects}>
+                    Edit subjects
+                  </button>
                 </dd>
               </div>
               <div>
@@ -1640,6 +1800,7 @@ function Review({
   checkoutHref,
   noSetup,
   onEdit,
+  onEditSubjects,
 }: {
   board: ExamBoardCandidate;
   level: PlanLevel;
@@ -1653,6 +1814,8 @@ function Review({
   /** The demo checkout for this choice: the student's own, or the purchaser's (`PlanPurchaseFor`). */
   checkoutHref: typeof planCheckoutHref;
   onEdit: (step: StepId) => void;
+  /** The plans page: back to the subjects step (a purchase for someone else chooses its subject with the add-ons). */
+  onEditSubjects?: () => void;
 }) {
   const { tier } = quote;
   const paid = isPaidPlan(tier) || quote.lines.some((line) => line.kind !== "plan" && !line.included);
@@ -1687,7 +1850,17 @@ function Review({
               </div>
               <div>
                 <dt>Subject</dt>
-                <dd>{subject ?? "Not chosen"}</dd>
+                <dd>
+                  {subject ?? "Not chosen"}
+                  {onEditSubjects ? (
+                    <>
+                      <br />
+                      <button type="button" className="spcw-link" onClick={onEditSubjects}>
+                        Edit subjects
+                      </button>
+                    </>
+                  ) : null}
+                </dd>
               </div>
               <div>
                 <dt>Price</dt>

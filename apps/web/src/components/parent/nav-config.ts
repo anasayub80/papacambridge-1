@@ -5,8 +5,9 @@ import { PARENT_ROOT } from "@/lib/parent-paths";
  * switcher, the account menu, the bell and the planned pages all read this one list. Names follow
  * the approved information architecture (1D.1 §6, G2 and G4): Overview, Progress, Results, Activity
  * and Reports per child; Children; Notifications as a bell; Settings in the account menu; no
- * "Analytics". Overview (1D.2), Children with linking (1D.3), and Progress with a page per subject
- * and Activity (1D.4) are built; the rest are honest "Planned · 1D.x" pages.
+ * "Analytics". Overview (1D.2), Children with linking (1D.3), Progress with a page per subject and
+ * Activity (1D.4), and Results with a page per result and Reports with a page per period (1D.5) are
+ * built; Notifications and Settings are honest "Planned · 1D.6" pages.
  */
 
 /** A destination not built yet: its page says which subphase adds it and what it will hold. */
@@ -28,32 +29,12 @@ export interface ChildSection {
 export const CHILD_SECTIONS: readonly ChildSection[] = [
   { id: "overview", label: "Overview", segment: "" },
   { id: "progress", label: "Progress", segment: "progress" },
-  {
-    id: "results",
-    label: "Results",
-    segment: "results",
-    planned: {
-      phase: "1D.5",
-      holds: [
-        "Mocks and practice tests: subject, day, timed or untimed, and the score by marking source",
-        "One result: the total and each section or topic, with earlier attempts of the same mock",
-        "No answers or question text, and never an official or predicted grade",
-      ],
-    },
-  },
+  { id: "results", label: "Results", segment: "results" },
   { id: "activity", label: "Activity", segment: "activity" },
-  {
-    id: "reports",
-    label: "Reports",
-    segment: "reports",
-    planned: {
-      phase: "1D.5",
-      holds: ["A printable summary for a period you choose", "Practice on PapaCambridge, never official results"],
-    },
-  },
+  { id: "reports", label: "Reports", segment: "reports" },
 ];
 
-/** The planned per-child sections, each with its own static route segment. */
+/** The planned per-child sections: none since 1D.5 (each section has its own route). */
 export const PLANNED_SECTION_IDS = CHILD_SECTIONS.filter((section) => section.planned).map((section) => section.segment);
 
 export type AccountDestinationId = "children" | "notifications" | "settings";
@@ -119,6 +100,16 @@ export function subjectHref(linkId: string, subject: { readonly name: string; re
   return `${childHref(linkId, "progress")}/${subjectSegment(subject)}`;
 }
 
+/** `/parent/children/[child]/results/[result]`: one mock or test result (S11, 1D.5), by its opaque id. */
+export function resultHref(linkId: string, resultId: string): string {
+  return `${childHref(linkId, "results")}/${encodeURIComponent(resultId)}`;
+}
+
+/** `/parent/children/[child]/reports/[period]`: one period's printable report (S14, 1D.5). */
+export function reportHref(linkId: string, periodId: string): string {
+  return `${childHref(linkId, "reports")}/${encodeURIComponent(periodId)}`;
+}
+
 /** Link a child (S4): a static segment, which Next matches before a child's link id. */
 export const LINK_CHILD_HREF = `${PARENT_ROOT}/children/link`;
 
@@ -165,7 +156,15 @@ export function planStepHref(linkId: string, step: PlanStep, query = ""): string
 
 export type ParentLocation =
   | { readonly kind: "home" }
-  | { readonly kind: "child"; readonly linkId: string; readonly section: ChildSectionId | null; readonly subject?: string }
+  | {
+      readonly kind: "child";
+      readonly linkId: string;
+      readonly section: ChildSectionId | null;
+      /** A page inside the section (1D.4, 1D.5): one subject, one result or one report period. */
+      readonly subject?: string;
+      readonly result?: string;
+      readonly period?: string;
+    }
   | { readonly kind: "child-page"; readonly linkId: string; readonly page: ChildPageId; readonly step?: PlanStep }
   | { readonly kind: "link" }
   | { readonly kind: "sign-in" }
@@ -208,10 +207,12 @@ export function parentLocation(pathname: string | null): ParentLocation {
       /* a malformed id is simply an unknown link */
     }
     const segment = match[2] ?? "";
-    // Under a child, only Progress has subjects (1D.4) and the Student Plan page steps (1D.3C); any
-    // other third segment is the portal's 404.
+    // Under a child, Progress has subjects (1D.4), Results has results and Reports has periods
+    // (1D.5), and the Student Plan page has steps (1D.3C); any other third segment is the portal's 404.
     if (match[3] !== undefined) {
       if (segment === getChildSection("progress").segment) return { kind: "child", linkId, section: "progress", subject: match[3] };
+      if (segment === getChildSection("results").segment) return { kind: "child", linkId, section: "results", result: match[3] };
+      if (segment === getChildSection("reports").segment) return { kind: "child", linkId, section: "reports", period: match[3] };
       const step = (Object.keys(PLAN_STEPS) as PlanStep[]).find((id) => PLAN_STEPS[id].segment === match[3]);
       return segment === CHILD_PAGES.plan.segment && step ? { kind: "child-page", linkId, page: "plan", step } : { kind: "other" };
     }
@@ -237,8 +238,9 @@ export function locationLinkId(location: ParentLocation): string | null {
  * The same section or page for another child: switching keeps where you are (1D.1 §6). Part-way
  * through buying a plan (1D.3C), it opens the other child's Student Plan page: the choice and the
  * checkout stay with the child they were started for, never moved to another. On one subject's page
- * (1D.4), it opens the other child's Progress: a subject, a topic filter or any other query never
- * follows to another child.
+ * (1D.4), it opens the other child's Progress, and on one result or report (1D.5) the other child's
+ * Results or Reports: a subject, a result, a period, a filter or any other query never follows to
+ * another child.
  */
 export function switchChildHref(pathname: string | null, nextLinkId: string): string {
   const location = parentLocation(pathname);

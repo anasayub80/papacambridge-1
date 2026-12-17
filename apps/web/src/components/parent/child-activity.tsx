@@ -38,7 +38,7 @@ const shortDay = (date: string) => SHORT.format(new Date(`${date}T00:00:00Z`));
 const weekShort = (week: StudyWeek) => (week.current ? "This week" : shortDay(week.start));
 const weekLong = (week: StudyWeek) => `${week.current ? "This week, " : ""}week of ${formatDay(week.start)}`;
 
-const DAY_STATE_LABELS: Readonly<Record<DayState, string>> = { studied: "Studied", none: "No study", "no-data": "No data" };
+export const DAY_STATE_LABELS: Readonly<Record<DayState, string>> = { studied: "Studied", none: "No study", "no-data": "No data" };
 
 const COURSE_STATE_TAGS: Readonly<Record<CourseState, string>> = { "not-started": "", "in-progress": " tag--accent", finished: " tag--green" };
 
@@ -49,7 +49,8 @@ function weekDaysText(week: StudyWeek): string {
   return week.recorded === 7 ? `${week.studied} of 7 days` : `${week.studied} of ${days(week.recorded)} with data`;
 }
 
-function DayMark({ state }: { state: DayState }) {
+/** A day's mark (decorative: its words sit beside it). Reports (1D.5) use the same marks. */
+export function DayMark({ state }: { state: DayState }) {
   return <span className="gd-dm" data-state={state} aria-hidden="true" />;
 }
 

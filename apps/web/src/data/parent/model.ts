@@ -13,7 +13,8 @@ import type { IsoDate } from "@/lib/calendar-date";
  * notes, AI conversations or estimates, the study plan, mistakes, history or the student's purchases.
  * From 1D.3C (G25): the Student Plans the child holds (always shown) and only the purchases this
  * guardian made. From 1D.4: earlier weeks by day and activity kind, and course, video and topic note
- * completion as counts (a percentage only where a course's number of lessons is known).
+ * completion as counts (a percentage only where a course's number of lessons is known). From 1D.5:
+ * each mock and test attempt as its own result, with its marks by topic and source.
  */
 
 /** Display labels chosen at linking (G9). They grant nothing: every link has the same scope. */
@@ -160,14 +161,47 @@ export interface SubjectRecord extends ChildSubject {
   readonly resources?: ResourceCompletion;
 }
 
+/**
+ * Marks from one marking source in one result (the learner's sources: the answer key, and the
+ * student's own marks against the mark scheme; AI estimates are never a source, 1B.8C).
+ */
 export interface Score {
   readonly earned: number;
+  /** Marks available in the questions this source has marked so far. */
   readonly available: number;
+  /**
+   * Self-marked only (1D.5): marks of written answers the student hasn't marked yet, the learner's
+   * "awaiting self-marking". Never counted as earned or lost; while any are left the source's marks
+   * are "so far" and have no percentage.
+   */
+  readonly awaiting?: number;
 }
 
+/**
+ * One topic of a result (1D.5, 1D.1 §5 "Total and by topic"): what happened in this attempt only, by
+ * marking source. `questions` says how many questions the topic had, so a topic with too few to
+ * judge is never shown on its own (and never reveals one question's mark). Never the questions,
+ * answers or which ones were wrong.
+ */
+export interface ResultTopic {
+  readonly name: string;
+  readonly questions: number;
+  readonly answerKey?: Score;
+  readonly selfMarked?: Score;
+}
+
+/**
+ * A mock exam or practice (custom) test result, one per attempt (1D.5). Attempts of the same mock or
+ * test share `assessment`, an opaque id for what was sat; `version` is its content version. Two
+ * attempts are compared only when both match and within one marking source (the learner's rule in
+ * lib/assessment/results.ts `previousAttempt`).
+ */
 export interface ResultRecord {
+  /** Opaque, made up: the result's address under the child's Results. */
   readonly id: string;
   readonly kind: "mock" | "test";
+  readonly assessment: string;
+  readonly version: string;
   /** "Paper 2 mock", "Custom test: Stoichiometry". */
   readonly title: string;
   readonly subject: string;
@@ -176,8 +210,8 @@ export interface ResultRecord {
   readonly timed: boolean;
   readonly answerKey?: Score;
   readonly selfMarked?: Score;
-  /** The earlier attempt of the same mock, compared within one marking source only. */
-  readonly earlier?: { readonly day: IsoDate; readonly answerKey?: Score; readonly selfMarked?: Score };
+  /** By topic, in the syllabus order; absent where the result has no breakdown. */
+  readonly topics?: readonly ResultTopic[];
 }
 
 export type ActivityKind = "mock" | "test" | "questions" | "mcq" | "video" | "note";

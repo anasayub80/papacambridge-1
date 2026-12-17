@@ -328,6 +328,10 @@
   .spcw-steps li[data-state="current"] .spcw-steps__item { color: var(--text); }
   .spcw-steps li[data-state="current"] .spcw-steps__n { border-color: transparent; background: var(--plan-cta-grad); color: var(--plan-cta-ink); }
   .spcw-steps li[data-state="done"] .spcw-steps__n { border-color: var(--accent); color: var(--accent-text); }
+  /* Four steps (since 17 Dec 2026) no longer fit one row below 960px: there, as on phones, only the current step's label shows. */
+  @media (max-width: 960px) {
+    .spcw-steps li:not([data-state="current"]) .spcw-steps__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
   .spcw-panel { animation: spcw-in .35s var(--ease) both; }
   @keyframes spcw-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .spcw-h { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -.4px; text-align: center; scroll-margin-top: calc(var(--header) + 16px); }
@@ -491,16 +495,11 @@
   .spcw-tab { position: relative; display: grid; justify-items: start; gap: 2px; flex: none; min-height: 56px; padding: 8px 12px 12px; color: var(--muted); text-align: left; cursor: pointer; transition: color .2s var(--ease); }
   .spcw-tab:hover, .spcw-tab[aria-selected="true"] { color: var(--text); }
   .spcw-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--accent); }
-  .spcw-tab:focus-visible, .spcw-tabs__add:focus-visible, .spcw-sgroup__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; border-radius: 10px; }
+  .spcw-tab:focus-visible, .spcw-sgroup__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; border-radius: 10px; }
   .spcw-tab__name { font-size: 15px; line-height: 22px; font-weight: 600; white-space: nowrap; }
   .spcw-tab__status { display: inline-flex; align-items: center; gap: 4px; color: var(--amber); font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; }
   .spcw-tab[data-status="ready"] .spcw-tab__status { color: var(--green); }
-  .spcw-tabs__add { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; margin-bottom: 6px; padding: 0 14px; border: 1px dashed var(--line); border-radius: 999px; color: var(--accent-text); font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; transition: border-color .2s var(--ease), background-color .2s var(--ease); }
-  .spcw-tabs__add:hover, .spcw-tabs__add[aria-expanded="true"] { border-style: solid; border-color: var(--accent); background: var(--accent-tint); }
-  .spcw-tabs__add-panel { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--raised); }
-  .spcw-tabs__add-panel[hidden] { display: none; }
   .spcw-tabs__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 4px; }
-  .spcw-tabs__current { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; color: var(--text-2); font-size: 14px; line-height: 20px; }
   .spcw-addons__panel { display: grid; gap: 16px; min-width: 0; }
   .spcw-addons__panel > .spcw-progress { margin-top: 0; }
   .spcw-addons__panel > .spcw-addons__group:first-of-type { margin-top: 0; }
@@ -519,7 +518,31 @@
   .spcw-sgroup__body[hidden] { display: none; }
   .spcw-sgroup__sub { display: flex; justify-content: space-between; gap: 16px; padding-top: 10px; border-top: 1px solid var(--line-2); color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; }
   .spcw-review__sub { margin-top: 4px; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
-  @media (prefers-reduced-motion: reduce) { .spcw-tab, .spcw-tabs__add, .spcw-sgroup__chev { transition: none; } }
+  /* The subjects step (owner brief "Separate Subject Selection from the Add-ons Page", 17 Dec 2026): the board,
+     qualification and plan; the chosen subjects as removable chips; a searchable checkbox list of the level's
+     subjects (`.spcw-check`'s chosen state). On the add-ons, a compact card: the tabs and "Edit subjects". */
+  .spcw-subjects { display: grid; gap: 16px; margin-top: 24px; }
+  .spcw-facts { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+  .spcw-facts > div { display: grid; gap: 2px; }
+  .spcw-facts dt { color: var(--muted); font-size: 13px; line-height: 18px; }
+  .spcw-facts dd { color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; }
+  .spcw-schips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .spcw-schip { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 0 4px 0 14px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent-tint); color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
+  .spcw-schip__x { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; color: var(--accent-text); cursor: pointer; transition: background-color .2s var(--ease); }
+  .spcw-schip__x:hover { background: var(--card); }
+  .spcw-schip__x:focus-visible, .spcw-search:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .spcw-search { display: flex; align-items: center; gap: 10px; max-width: 420px; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--muted); }
+  .spcw-search:has(input[aria-invalid="true"]) { border-color: var(--danger); }
+  .spcw-search input { flex: 1; min-width: 0; height: 46px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 15px; outline: none; }
+  .spcw-search input::placeholder { color: var(--muted); }
+  .spcw-slist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 8px; }
+  .spcw-subj { min-width: 0; }
+  .spcw-subj:has(input:disabled) { cursor: default; opacity: .6; }
+  .spcw-subj__name { flex: 1; min-width: 0; overflow-wrap: break-word; }
+  .spcw-subj__code { flex: none; color: var(--muted); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .spcw-subject--tabs { gap: 4px; }
+  .spcw-subject--tabs .spcw-addon__head { align-items: center; }
+  @media (prefers-reduced-motion: reduce) { .spcw-tab, .spcw-schip__x, .spcw-sgroup__chev { transition: none; } }
   .spcw-bar { display: none; }
   @media (max-width: 1024px) {
     .spcw-cols { grid-template-columns: minmax(0, 1fr); }

@@ -191,18 +191,19 @@ export interface SubjectTab {
   readonly addons: number;
 }
 
-/** Several subjects in one purchase: their tabs, which one is open, and how to add or remove one. */
+/**
+ * Several subjects in one purchase: their tabs and which one is open. Subjects are chosen, added and removed
+ * in the subjects step (owner brief "Separate Subject Selection", 17 Dec 2026); "Edit subjects" goes back there.
+ */
 export interface SubjectTabsControl {
   readonly tabs: readonly SubjectTab[];
   /** The open tab's subject id. */
   readonly active: string;
   /** The plan's price, once per subject ("$129"). */
   readonly price: string;
-  /** At most this many subjects in one purchase (`PLAN_MAX_SUBJECTS`). */
-  readonly max: number;
   readonly onSelect: (id: string) => void;
-  readonly onAdd: (id: string) => void;
-  readonly onRemove: (id: string) => void;
+  /** Back to the subjects step. */
+  readonly onEdit: () => void;
 }
 
 const SUBJECT_STATUS: Readonly<Record<SubjectTab["status"], string>> = {
@@ -214,8 +215,6 @@ const SUBJECT_STATUS: Readonly<Record<SubjectTab["status"], string>> = {
 /** A subject tab's id; the panel below the tabs shows the open subject's products. */
 export const subjectTabId = (id: string) => `plan-subject-tab-${id}`;
 export const SUBJECT_PANEL_ID = "plan-subject-panel";
-/** "+ Add subject", where focus returns when adding is cancelled. */
-export const ADD_SUBJECT_ID = "plan-subject-add";
 
 export function SubjectPicker({
   tier,
@@ -235,31 +234,40 @@ export function SubjectPicker({
   flag: boolean;
   onChange: (subject: string | null) => void;
   /**
-   * Several subjects in one purchase (owner brief "Multi-Subject Student Plans", 16 Dec 2026): once the first
-   * subject is chosen, a tab for each, "+ Add subject" and "Remove subject". Without it, one subject only.
+   * Several subjects in one purchase (owner briefs "Multi-Subject Student Plans", 16 Dec 2026, and "Separate
+   * Subject Selection", 17 Dec 2026): a compact card with a tab for each subject chosen in the subjects step,
+   * and "Edit subjects". Without it, one subject, chosen here (a Parent / Guardian purchase).
    */
   tabs?: SubjectTabsControl;
 }) {
   const headingId = useId();
   const errorId = useId();
   const missing = flag && !subject;
+  if (tabs) {
+    return (
+      <section className="spcw-addon spcw-subject spcw-subject--tabs" aria-labelledby={headingId}>
+        <div className="spcw-addon__head">
+          <h3 id={headingId} className="spcw-addon__name">
+            Your subjects
+          </h3>
+          <button type="button" className="spcw-link" onClick={tabs.onEdit}>
+            Edit subjects
+          </button>
+        </div>
+        <SubjectTabs control={tabs} />
+      </section>
+    );
+  }
   return (
     <section className="spcw-addon spcw-subject" data-on={subject ? "" : undefined} aria-labelledby={headingId}>
       <div className="spcw-addon__head">
         <h3 id={headingId} className="spcw-addon__name">
-          {tabs ? "Your subjects" : "Your subject"}
+          Your subject
         </h3>
-        {tabs ? <p className="spcw-addon__price">{`${tabs.price} per subject`}</p> : null}
       </div>
-      <p className="spcw-addon__desc">
-        {tabs
-          ? `Each subject is its own ${tier.name} plan, set up on its own. Add every ${levelName} subject you need: they are paid together, in one checkout.`
-          : `${tier.name} covers one ${levelName} subject. Products for other subjects can be added below, each at its own price.`}
-      </p>
+      <p className="spcw-addon__desc">{`${tier.name} covers one ${levelName} subject. Products for other subjects can be added below, each at its own price.`}</p>
       {!subjects ? (
         <p className="spcw-prod__wait">Loading subjects…</p>
-      ) : tabs && subject ? (
-        <SubjectTabs tier={tier} levelName={levelName} subjects={subjects} control={tabs} />
       ) : (
         <>
           <label className="spcw-prod__field" htmlFor={SUBJECT_FIELD_ID}>
@@ -293,17 +301,10 @@ export function SubjectPicker({
 
 /**
  * The tabs of a purchase for several subjects (owner brief "Multi-Subject Student Plans", 16 Dec 2026):
- * one per subject, each saying how far it is set up; arrow keys move between them. "+ Add subject" asks
- * for one more subject, never assumed; "Remove subject" asks first when it would take set-ups or add-ons.
+ * one per subject, each saying how far it is set up; arrow keys, Home and End move between them.
  */
-function SubjectTabs({ tier, levelName, subjects, control }: { tier: StudentPlanTier; levelName: string; subjects: readonly PlanSubject[]; control: SubjectTabsControl }) {
+function SubjectTabs({ control }: { control: SubjectTabsControl }) {
   const { tabs, active } = control;
-  const [adding, setAdding] = useState(false);
-  const [choice, setChoice] = useState("");
-  const [confirming, setConfirming] = useState<string | null>(null);
-  const addPanelId = useId();
-  const addSelectId = useId();
-  const confirmId = useId();
   const focusAfter = useRef<string | null>(null);
   useEffect(() => {
     const id = focusAfter.current;
@@ -311,10 +312,6 @@ function SubjectTabs({ tier, levelName, subjects, control }: { tier: StudentPlan
     focusAfter.current = null;
     document.getElementById(id)?.focus();
   });
-  // Adding or removing a subject moves focus from the plans page (its tab shows once the URL is written).
-  const chosen = new Set(tabs.map((tab) => tab.id));
-  const available = subjects.filter((entry) => !chosen.has(entry.id));
-  const full = tabs.length >= control.max;
   const current = tabs.find((tab) => tab.id === active) ?? tabs[0]!;
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const at = tabs.findIndex((tab) => tab.id === current.id);
@@ -326,23 +323,6 @@ function SubjectTabs({ tier, levelName, subjects, control }: { tier: StudentPlan
     control.onSelect(tab.id);
     focusAfter.current = subjectTabId(tab.id);
   };
-  const add = () => {
-    if (!choice) return;
-    control.onAdd(choice);
-    setAdding(false);
-    setChoice("");
-  };
-  const remove = (id: string) => {
-    setConfirming(null);
-    control.onRemove(id);
-  };
-  const asking = confirming ? tabs.find((tab) => tab.id === confirming) : undefined;
-  const takes = (tab: SubjectTab) =>
-    [
-      `its ${tier.name} plan (${control.price})`,
-      tab.configured ? `${tab.configured} set-up ${tab.configured === 1 ? "product" : "products"}` : null,
-      tab.addons ? `${tab.addons} ${tab.addons === 1 ? "add-on" : "add-ons"}` : null,
-    ].filter(Boolean) as string[];
   return (
     <div className="spcw-tabs">
       <div className="spcw-tabs__bar">
@@ -369,116 +349,10 @@ function SubjectTabs({ tier, levelName, subjects, control }: { tier: StudentPlan
             </button>
           ))}
         </div>
-        {!full && available.length ? (
-          <button
-            type="button"
-            id={ADD_SUBJECT_ID}
-            className="spcw-tabs__add"
-            aria-expanded={adding}
-            aria-controls={addPanelId}
-            onClick={() => {
-              setAdding((value) => !value);
-              setConfirming(null);
-              if (!adding) focusAfter.current = addSelectId;
-            }}
-          >
-            <Plus width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
-            Add subject
-          </button>
-        ) : null}
       </div>
-      {full ? (
-        <p className="spcw-prod__note">Up to {control.max} subjects in one purchase. Check these out first to add more.</p>
-      ) : !available.length ? (
-        <p className="spcw-prod__note">Every {levelName} subject is in this purchase.</p>
-      ) : null}
-      <div className="spcw-tabs__add-panel" id={addPanelId} hidden={!adding}>
-        <label className="spcw-prod__field" htmlFor={addSelectId}>
-          Add a subject
-        </label>
-        <select id={addSelectId} className="spcw-prod__select" value={choice} onChange={(event) => setChoice(event.target.value)}>
-          <option value="">Choose a subject</option>
-          {available.map((entry) => (
-            <option key={entry.id} value={entry.id}>
-              {entry.label}
-            </option>
-          ))}
-        </select>
-        <p className="spcw-prod__note">
-          {`It is its own ${tier.name} plan, ${control.price}, set up on its own: nothing is copied from your other subjects.`}
-        </p>
-        <div className="spcw-tabs__actions">
-          <button type="button" className="spcw-prod__add" disabled={!choice} onClick={add}>
-            Add subject
-          </button>
-          <button
-            type="button"
-            className="spcw-link"
-            onClick={() => {
-              setAdding(false);
-              setChoice("");
-              focusAfter.current = ADD_SUBJECT_ID;
-            }}
-          >
-            Cancel
-          </button>
-        </div>
-      </div>
-      {asking ? (
-        <div className="spcw-lock spcw-tabs__confirm" role="group" aria-labelledby={confirmId}>
-          <p className="spcw-lock__h" id={confirmId} tabIndex={-1}>
-            Remove {asking.label}?
-          </p>
-          <p className="spcw-prod__note">
-            {`This takes ${listText(takes(asking))} out of this purchase. ${tabs.length > 1 ? "Your other subjects stay as they are." : "You can then choose another subject."}`}
-          </p>
-          <div className="spcw-tabs__actions">
-            <button type="button" className="spcw-prod__add" onClick={() => remove(asking.id)}>
-              Remove {asking.label}
-            </button>
-            <button
-              type="button"
-              className="spcw-link"
-              onClick={() => {
-                setConfirming(null);
-                focusAfter.current = `${confirmId}-remove`;
-              }}
-            >
-              Keep it
-            </button>
-          </div>
-        </div>
-      ) : (
-        <p className="spcw-tabs__current">
-          <span>
-            {current.label} · {tier.name} plan · <span className="pc-tabular">{control.price}</span>
-          </span>
-          <button
-            type="button"
-            id={`${confirmId}-remove`}
-            className="spcw-link"
-            onClick={() => {
-              setAdding(false);
-              if (current.configured || current.addons) {
-                setConfirming(current.id);
-                focusAfter.current = confirmId;
-              } else remove(current.id);
-            }}
-          >
-            Remove subject{" "}<span className="sr-only">{current.label}</span>
-          </button>
-        </p>
-      )}
     </div>
   );
 }
-
-/** "a, b and c". */
-function listText(parts: readonly string[]): string {
-  return parts.length < 2 ? (parts[0] ?? "") : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
-}
-
-/* ---------- Study products, one card each ---------- */
 
 /** One study product's card in step 2: a product the plan includes (`slot`) or an optional one, with its shop category (null when none is sold at the level). */
 export interface ProductCardEntry {
