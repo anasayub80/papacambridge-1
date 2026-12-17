@@ -79,7 +79,7 @@ describe("no standalone Revision Notes in navigation", () => {
     expect(CATALOG_SECTIONS.find((section) => section.id === "notes-and-books")).toMatchObject({ title: "Premium Notes/Books", types: ["notes-and-books"] });
     const product = getProduct("caie-igcse-mathematics-0580-notes-and-books");
     expect(product).toMatchObject({ type: "notes-and-books" });
-    expect(product!.title).toMatch(/Premium Notes/Books /);
+    expect(product!.title).toMatch(/Premium Notes\/Books/);
   });
 
   it("shows no Revision Notes link in the desktop drawer or the phone menu", async () => {
@@ -93,13 +93,13 @@ describe("no standalone Revision Notes in navigation", () => {
     const drawer = within(document.getElementById(trigger.getAttribute("aria-controls")!)!);
     expect(drawer.queryByRole("link", { name: STANDALONE })).toBeNull();
     expect(drawer.getByRole("link", { name: /^MCQ Practice/ })).toBeInTheDocument();
-    expect(drawer.getByRole("link", { name: /^Premium Notes/Books / })).toBeInTheDocument();
+    expect(drawer.getByRole("link", { name: /^Premium Notes\/Books/ })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
     const dialog = within(await screen.findByRole("dialog", { name: "Navigation" }));
     expect(dialog.queryByRole("link", { name: STANDALONE })).toBeNull();
     for (const link of dialog.getAllByRole("link")) expect(link.getAttribute("href") ?? "").not.toMatch(/revision-notes/);
-    expect(dialog.getByRole("link", { name: /^Premium Notes/Books / })).toHaveAttribute("href", "/products?type=notes-and-books&board=caie");
+    expect(dialog.getByRole("link", { name: /^Premium Notes\/Books/ })).toHaveAttribute("href", "/products?type=notes-and-books&board=caie");
   });
 
   it("leaves it out of the footer, the homepage study library and the search examples", () => {

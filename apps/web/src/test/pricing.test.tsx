@@ -785,7 +785,7 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     expect(setups).toHaveLength(3);
     expect(setups[0]).toHaveTextContent(/Basic Predicted Papers: Mathematics 0580.*May\/Jun 2027 · Variant 1.*Included/);
     expect(setups[1]).toHaveTextContent(/Mathematics 0580 Compiled Past Papers.*5 years · Paper 1 · Variant 1.*Included/);
-    expect(setups[2]).toHaveTextContent(/Mathematics 0580 Premium Notes/Books.* Included /);
+    expect(setups[2]).toHaveTextContent(/Mathematics 0580 Premium Notes\/Books.*Included/);
     const changes = within(included).getAllByRole("button");
     expect(changes.map((button) => button.textContent?.split(" ")[0])).toEqual(["Change", "Change", "Change"]);
     const addons = [extra!, ...lines].reduce((all, line) => all + Math.round(line.price.amount! * 100), 0) / 100;

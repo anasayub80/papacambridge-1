@@ -12,7 +12,7 @@ import { contentReviewEnabled } from "./review";
 
 /** The private content folder: PC_CONTENT_DIR, or `content/` at the repository root. */
 export function contentDir(): string {
-  return resolve(process.env.PC_CONTENT_DIR || join(process.cwd(), "..", "..", "content"));
+  return resolve(/*turbopackIgnore: true*/ process.env.PC_CONTENT_DIR || join(process.cwd(), "..", "..", "content"));
 }
 
 /** A subject's build folder name: "caie/igcse/mathematics-0580" → "caie-igcse-mathematics-0580". */

@@ -222,7 +222,7 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     expect(within(panel).getByRole("link", { name: /^MCQ Practice/ })).toHaveAttribute("href", "/mcq");
     expect(within(panel).getByRole("link", { name: "All CAIE resources" })).toHaveAttribute("href", "/boards/caie/resources");
     expect(within(panel).queryByRole("link", { name: /^Revision Notes/i })).toBeNull();
-    expect(within(panel).getByRole("link", { name: /^Premium Notes/Books / })).toHaveAttribute("href", "/products?type=notes-and-books&board=caie");
+    expect(within(panel).getByRole("link", { name: /^Premium Notes\/Books/ })).toHaveAttribute("href", "/products?type=notes-and-books&board=caie");
     expect(within(panel).getByRole("link", { name: "All CAIE products" })).toHaveAttribute("href", "/products?board=caie");
     // Only one drawer is open; the others are inert.
     expect(document.querySelectorAll(".gh__menu.is-open")).toHaveLength(1);
@@ -271,7 +271,7 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     expect(plans.querySelector(".plans-ic")).not.toBeNull();
     expect(within(plans).getAllByRole("link").map((link) => link.textContent)).toEqual(CAIE_PLAN_LEVELS);
     expect(within(plans).getByRole("link", { name: "Both AS & A Level" })).toHaveAttribute("href", "/pricing?board=caie&level=as-and-a-level");
-    expect(within(dialog).getByRole("link", { name: /^Practice/Mock Papers/ })).toHaveAttribute("href", "/products?type=practice-papers&board=caie");
+    expect(within(dialog).getByRole("link", { name: /^Practice\/Mock Papers/ })).toHaveAttribute("href", "/products?type=practice-papers&board=caie");
 expect(within(dialog).getByRole("link", { name: /^Grade Thresholds/ })).toHaveAttribute("href", "/preview/grade-thresholds");
 expect(within(dialog).getByRole("link", { name: /^MCQ Practice/ })).toHaveAttribute("href", "/mcq");
 expect(within(dialog).queryByRole("link", { name: /PapaCambridge Pro/ })).toBeNull();

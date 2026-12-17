@@ -463,7 +463,7 @@ describe("My Library page", () => {
     fireEvent.click(screen.getByRole("radio", { name: /^All/ }));
     fireEvent.change(screen.getByRole("searchbox", { name: "Search what you saved" }), { target: { value: "mock papers" } });
     expect(within(list).getAllByRole("listitem")).toHaveLength(1);
-    expect(within(list).getByRole("link", { name: /Physics 0625 Practice/Mock Papers/ })).toBeInTheDocument();
+    expect(within(list).getByRole("link", { name: /Physics 0625 Practice\/Mock Papers/ })).toBeInTheDocument();
   });
 
 it("labels the Pro state on saved Pro items and says purchases stay when Pro ends", async () => {
