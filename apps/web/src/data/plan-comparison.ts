@@ -100,7 +100,7 @@ const CATEGORIES: readonly { readonly id: string; readonly title: string; readon
     id: "ai",
     title: "AI tools",
     icon: "bot-message-square",
-    rows: ["AI Instructor 24/7 Calling", "Higher AI Usage Limits", "Ultra AI Reasoning", "Near-Unlimited AI Usage"],
+    rows: ["Enhanced AI Usage", "AI Instructor 24/7 Calling", "Ultra AI Reasoning", "Near-Unlimited AI Usage"],
   },
 ];
 

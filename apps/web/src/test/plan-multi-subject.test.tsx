@@ -463,7 +463,7 @@ describe("Student Plans: each subject on its own plan", () => {
     renderPage(`step=subjects&${plusQuery([MATHS, ACCOUNTING]).toString()}`);
     const chosen = await screen.findByRole("list", { name: "Selected subjects" });
     const accounting = within(chosen).getByRole("radiogroup", { name: "Student Plan for Accounting 0452" });
-    expect(within(accounting).getAllByRole("radio").map((radio) => radio.closest("label")!.textContent)).toEqual(["Go $79", "Plus $99", "Pro $149", "Ultra $199"]);
+    expect(within(accounting).getAllByRole("radio").map((radio) => radio.closest("label")!.textContent)).toEqual(["Go $19", "Plus $99", "Pro $149", "Ultra $199"]);
     expect(within(accounting).getByRole("radio", { name: /^Plus/ })).toBeChecked();
     fireEvent.click(within(accounting).getByRole("radio", { name: /^Pro/ }));
     let written = new URLSearchParams(nav.replace.mock.lastCall![0].split("?")[1]);
@@ -529,7 +529,7 @@ describe("Student Plans: each subject on its own plan", () => {
     expect(snapshot.subjectPlans).toEqual(["plus", "go"]);
     expect(snapshot.lines.filter((line) => line.kind === "plan").map((line) => [line.label, line.amount])).toEqual([
       ["Plus plan · Mathematics 0580", 9900],
-      ["Go plan · Accounting 0452", 7900],
+      ["Go plan · Accounting 0452", 1900],
     ]);
     expect(planOrderTitle(snapshot)).toBe("Student Plans for 2 subjects, CAIE IGCSE: Mathematics 0580 (Plus), Accounting 0452 (Go)");
     expect(parsePlanSnapshot(JSON.parse(JSON.stringify(snapshot)))).toEqual(snapshot);

@@ -16,7 +16,7 @@ import type { ProductType } from "./products";
  * restoring "one-time" after that day's "per session"), for one subject at one exam board and level
  * (owner, 16 Dec 2026), until 30 June 2027 (the approved date; the matrix's "30 June 2022" is not used). The owner's final update (15 Dec 2026)
  * replaced those prices (Go $59, Plus $109, Pro $169, Ultra $219; then Go $79, Plus $129, Pro $199 and
- * Ultra $249, owner 16 Dec 2026; now Plus $99, Pro $149 and Ultra $199, owner 17 Dec 2026, Go unchanged).
+ * Ultra $249, owner 16 Dec 2026; now Go $19, Plus $99, Pro $149 and Ultra $199, owner 17 Dec 2026).
  * Since 17 Dec 2026 (owner) no plan includes Predicted Papers, as a variant or an add-on: they are sold
  * one at a time only. Plus and Pro include every paper and video benefit except Yearly Solved Past
  * Papers and Yearly Video Solutions, which only Ultra has; Plus covers 3 years of topicals (Topical Past
@@ -157,7 +157,7 @@ export interface PlanFeature {
   readonly note?: number;
   /**
    * A lower plan's benefit this one replaces on the cards: the same benefit at a higher level, so a card
-   * never lists both (Ultra's Near-Unlimited AI Usage over Pro's Higher AI Usage Limits). The plan still
+   * never lists both (Ultra's Near-Unlimited AI Usage over Plus's and Pro's Enhanced AI Usage). The plan still
    * has it: the comparison table, which compares one benefit per row, ticks both.
    */
   readonly supersedes?: string;
@@ -249,9 +249,8 @@ const topicals = (years: number): readonly PlanFeature[] => [
 const PLUS_FEATURES: readonly PlanFeature[] = [
   { name: "Full Syllabus Video Course", detail: "Watch video lessons that cover the full syllabus", icon: "monitor-play" },
   ...topicals(TOPICAL_YEARS.plus!),
-  { name: "Practice/Mock Papers", detail: "Practice using full-length Practice/Mock Papers with structured questions and mark schemes", icon: "practice-papers" },
-  { name: "AI Instructor 24/7 Calling", detail: "Call an AI instructor at any hour for a guided lesson", icon: "phone-call", note: 3 },
-  { name: "Higher AI Usage Limits", detail: "Use AI marking and study tools more often than on Go", icon: "trending-up", note: 1 },
+  // Owner, 17 Dec 2026: Practice/Mock Papers and AI Instructor 24/7 Calling are Ultra's only; Plus and Pro have Enhanced AI Usage.
+  { name: "Enhanced AI Usage", detail: "Use AI marking and study tools more often than on Go", icon: "trending-up", note: 1 },
 ];
 
 const PRO_FEATURES: readonly PlanFeature[] = topicals(TOPICAL_YEARS.pro!);
@@ -259,13 +258,15 @@ const PRO_FEATURES: readonly PlanFeature[] = topicals(TOPICAL_YEARS.pro!);
 const ULTRA_FEATURES: readonly PlanFeature[] = [
   { name: "Yearly Solved Past Papers", detail: "3 years of full past papers with written solutions", icon: "solved-papers" },
   { name: "Yearly Video Solutions", detail: "3 years of video walkthroughs for full past papers", icon: "circle-play" },
+  { name: "Practice/Mock Papers", detail: "Practice using full-length Practice/Mock Papers with structured questions and mark schemes", icon: "practice-papers" },
+  { name: "AI Instructor 24/7 Calling", detail: "Call an AI instructor at any hour for a guided lesson", icon: "phone-call", note: 3 },
   { name: "Ultra AI Reasoning", detail: "Top-tier AI models work through complex questions step by step", icon: "brain-circuit", note: 3 },
   {
     name: "Near-Unlimited AI Usage",
     detail: "Use AI study and marking tools freely, even during intensive revision",
     icon: "sparkles",
     note: 1,
-    supersedes: "Higher AI Usage Limits",
+    supersedes: "Enhanced AI Usage",
   },
 ];
 
@@ -280,7 +281,7 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     id: "go",
     name: "Go",
     summary: "Access revision notes, compiled past papers and essential AI study tools in an ad-free learning experience.",
-    price: usd(79),
+    price: usd(19),
     priceUnit: "USD · one-time",
     billing: "one-time",
     neutral: true,
@@ -294,7 +295,7 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
   {
     id: "plus",
     name: "Plus",
-    summary: "Master your syllabus with full video courses and 3 years of topical past papers, solutions and video walkthroughs, plus mock papers and a 24/7 AI instructor.",
+    summary: "Master your syllabus with full video courses and 3 years of topical past papers, solutions and video walkthroughs, with enhanced AI usage.",
     price: usd(99),
     priceUnit: "USD · one-time",
     billing: "one-time",
@@ -325,7 +326,7 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     name: "Ultra",
     tag: "A* Pass",
     tagIcon: "crown",
-    summary: "Unlock our most complete exam preparation experience with yearly solved past papers, yearly video solutions and advanced AI reasoning.",
+    summary: "Unlock our most complete exam preparation experience with yearly solved past papers, yearly video solutions, mock papers, a 24/7 AI instructor and advanced AI reasoning.",
     price: usd(199),
     priceUnit: "USD · one-time",
     billing: "one-time",
@@ -377,7 +378,7 @@ export function studentPlan(id: StudentPlanId): StudentPlanTier {
   return STUDENT_PLAN_TIERS.find((tier) => tier.id === id)!;
 }
 
-/** Whether a plan costs anything (every plan since the owner's matrix of 15 Dec 2026, Go $79 too). */
+/** Whether a plan costs anything (every plan since the owner's matrix of 15 Dec 2026, Go $19 too). */
 export function isPaidPlan(tier: StudentPlanTier): boolean {
   return (tier.price.amount ?? 0) > 0;
 }
@@ -1618,7 +1619,7 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
   {
     id: "included",
     q: "What is included in PapaCambridge Student Plans?",
-    a: `Every plan includes Revision Notes, ${BULK_DOWNLOAD_BENEFIT}, Write Papers Online, Full Featured Annotation, the MCQ Solver, Mark My Answers, the Study Assistant, progress tracking, an ad-free study experience and the Parent / Guardian Dashboard. Plus adds the Full Syllabus Video Course, ${TOPICAL_YEARS.plus} years of Topical Past Papers, Topical Solved Past Papers and Topical Video Solutions, Practice/Mock Papers, AI Instructor 24/7 Calling and higher AI usage limits. Pro has everything in Plus with ${TOPICAL_YEARS.pro} years of topicals instead of ${TOPICAL_YEARS.plus}. Ultra adds Yearly Solved Past Papers, Yearly Video Solutions, Ultra AI Reasoning and near-unlimited AI usage. No plan includes Predicted Papers.`,
+    a: `Every plan includes Revision Notes, ${BULK_DOWNLOAD_BENEFIT}, Write Papers Online, Full Featured Annotation, the MCQ Solver, Mark My Answers, the Study Assistant, progress tracking, an ad-free study experience and the Parent / Guardian Dashboard. Plus adds the Full Syllabus Video Course, ${TOPICAL_YEARS.plus} years of Topical Past Papers, Topical Solved Past Papers and Topical Video Solutions, and enhanced AI usage. Pro has everything in Plus with ${TOPICAL_YEARS.pro} years of topicals instead of ${TOPICAL_YEARS.plus}. Ultra adds Yearly Solved Past Papers, Yearly Video Solutions, Practice/Mock Papers, AI Instructor 24/7 Calling, Ultra AI Reasoning and near-unlimited AI usage. No plan includes Predicted Papers.`,
   },
   {
     id: "subscription",
@@ -1639,7 +1640,7 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
   },
   {
     id: "ai-usage",
-    q: "What do higher and near-unlimited AI usage mean?",
+    q: "What do enhanced and near-unlimited AI usage mean?",
     // The AI credits sentence and the "What is the AI Pro pass?" question were removed (owner, 15 Dec 2026);
     // the 2x, 5x and 10x multiples went with the matrix of 15 Dec 2026, which sets no quotas.
     a: "Every plan has a limit on how much you can use PapaCambridge AI. Plus and Pro let you use AI marking and study tools more often than Go, and Ultra’s near-unlimited usage is the highest, though not unlimited. The exact limits are not set yet.",

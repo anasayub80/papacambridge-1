@@ -351,7 +351,7 @@ describe("the demo checkout for a child", () => {
     const review = screen.getByRole("region", { name: /Review and place the demo order/ });
     expect(within(review).getByText("Included resources")).toBeInTheDocument();
     expect(within(review).getByText("Optional add-ons")).toBeInTheDocument();
-    expect(within(review).getByText("Mathematics 0580 Practice/Mock Papers")).toBeInTheDocument();
+    expect(within(review).getAllByText("Mathematics 0580 Compiled Past Papers").length).toBeGreaterThan(0);
     // The receipt is the guardian's; there is no parent or guardian email field and no invitation.
     expect(screen.getByLabelText("Your email for the receipt")).toHaveValue(GUARDIAN.address);
     expect(screen.queryByLabelText(/parent or guardian email/i)).toBeNull();

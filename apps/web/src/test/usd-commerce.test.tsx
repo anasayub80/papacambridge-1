@@ -88,7 +88,7 @@ afterEach(() => {
 describe("one US-dollar formatter (Batch 5)", () => {
   it("shows cents on every commerce amount and whole dollars on plan headline prices", () => {
     expect([500, 1000, 2000, 2500].map((amount) => formatMoney({ amount, currency: "USD" }))).toEqual(["$5.00", "$10.00", "$20.00", "$25.00"]);
-    expect(STUDENT_PLAN_TIERS.map((tier) => priceLabel(tier.price))).toEqual(["$79", "$99", "$149", "$199"]);
+    expect(STUDENT_PLAN_TIERS.map((tier) => priceLabel(tier.price))).toEqual(["$19", "$99", "$149", "$199"]);
     // Lines and totals in the plan summary and checkout carry cents.
     expect(priceAmountLabel({ amount: 149, currency: "USD" })).toBe("$149.00");
     expect(priceAmountLabel({ amount: 20, currency: "USD" })).toBe("$20.00");
