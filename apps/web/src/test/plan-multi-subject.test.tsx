@@ -8,11 +8,15 @@ import { AppProviders } from "@/components/providers";
 import { PlanOrderSummary } from "@/components/checkout/plan-order-summary";
 import {
   NO_ADDONS,
+  normalizeSelection,
   PLAN_MAX_SUBJECTS,
   planLevels,
+  planOf,
   planQuote,
+  productsToParam,
   purchaseQuote,
   purchaseReady,
+  selectionToParam,
   studentPlan,
   subjectParamKey,
   subjectSelectionsFromParams,
@@ -291,15 +295,16 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
   it("chooses subjects in a step of their own: searchable, priced at once in the one billing card, then on to their tabs (owner brief, 17 Dec 2026)", async () => {
     renderPage(`step=subjects&${plusQuery([]).toString()}`);
     expect(await screen.findByRole("heading", { level: 2, name: "Choose your subjects" })).toBeInTheDocument();
-    expect(screen.getByText("Select the subjects you want your Student Plan to cover. You can configure each subject and personalize your purchase in the next step.")).toBeInTheDocument();
+    expect(screen.getByText("Select your subjects and choose a Student Plan for each one. You can configure each subject and personalize your purchase in the next step.")).toBeInTheDocument();
     const facts = document.querySelector(".spcw-facts")!;
-    expect(facts).toHaveTextContent("Exam boardCAIEQualificationIGCSEStudent PlanPlus · $129 per subject");
+    expect(facts).toHaveTextContent(/^Exam boardCAIEQualificationIGCSE$/);
     // No product, variant or add-on on this page.
     expect(screen.queryByRole("region", { name: "Predicted Paper variants" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Compiled Past Papers" })).toBeNull();
     // None chosen: nothing to pay, never "$0.00".
     const empty = screen.getByRole("complementary", { name: "Your purchase" });
     expect(empty).toHaveTextContent("No subjects selected yet");
+    expect(empty.querySelector(".spcw-sum__amount")).toHaveTextContent(/^None yet$/);
     expect(empty.querySelector(".spcw-totals__total")).toHaveTextContent(/^TotalNone yet$/);
     expect(document.body.textContent).not.toMatch(/\$0\.00/);
     // Search by name or syllabus code.
@@ -322,9 +327,14 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
     const { unmount } = renderPage(`step=subjects&${three.toString()}`);
     await screen.findByRole("list", { name: "Selected subjects" });
     const summary = screen.getByRole("complementary", { name: "Your purchase" });
-    expect(summary).toHaveTextContent("Student Plans (3 × $129)$387.00");
-    expect(summary).toHaveTextContent("DiscountsNone");
-    expect(summary.querySelector(".spcw-totals__total")).toHaveTextContent("$387.00");
+    // A plain bill: the total at the top, each subject with its plan and price, then the total.
+    expect(summary.querySelector(".spcw-sum__base")).toHaveTextContent(/^\$387\.00 USD · one-time$/);
+    expect([...summary.querySelectorAll(".spcw-bill")].map((row) => row.textContent)).toEqual([
+      "Mathematics 0580Plus — $129.00",
+      "Accounting 0452Plus — $129.00",
+      "Additional Mathematics 0606Plus — $129.00",
+    ]);
+    expect(summary.querySelector(".spcw-totals__total")).toHaveTextContent(/^Total\$387\.00$/);
     const steps = screen.getByRole("navigation", { name: "Plan steps" });
     expect(within(steps).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Student Plan (done)", "2Subjects", "3Add-ons", "4Review & checkout"]);
     fireEvent.click(screen.getByRole("button", { name: "Continue to add-ons" }));
@@ -372,5 +382,128 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
     expect(written.get("step")).toBe("subjects");
     expect([written.get("subject"), written.get("subject2")]).toEqual(["mathematics-0580", "accounting-0452"]);
     expect(written.get("variants2")).toContain(ACCOUNTING_V2);
+  });
+});
+
+/*
+ * Each subject its own plan (owner brief "Simplify the Subject Selection Page and Purchase Summary", 17 Dec 2026):
+ * the student picks Go, Plus, Pro or Ultra per subject on the subjects step, whose billing card is a plain bill
+ * with the real total on top; the add-ons, the review and the one checkout follow each subject's plan.
+ */
+describe("Student Plans: each subject on its own plan", () => {
+  const igcse = () => planLevels("caie").find((entry) => entry.id === "igcse")!;
+  /** Accounting set up for Go: the Plus set-up, less what Go doesn't include. */
+  const accountingOnGo = () => {
+    const go = studentPlan("go");
+    const accounting = subjectSelectionsFromParams(plusQuery([ACCOUNTING])).selections[0]!;
+    const forGo = normalizeSelection(go, accounting, planAddonOffer("caie", igcse(), go, accounting));
+    const variants = selectionToParam(forGo);
+    const includes = productsToParam(forGo.includes);
+    return { subject: "accounting-0452", tier: "go", ...(variants ? { variants } : {}), ...(includes ? { includes } : {}) };
+  };
+
+  it("reads and writes a subject's own plan, and prices each subject at its own plan's price", () => {
+    const { selections } = subjectSelectionsFromParams(plusQuery([MATHS, { ...ACCOUNTING, tier: "pro" }]));
+    expect(selections.map((entry) => entry.plan ?? null)).toEqual([null, "pro"]);
+    const written = subjectSelectionsToParams(selections);
+    expect(written.tier).toBeNull();
+    expect(written.tier2).toBe("pro");
+    // A plan a link names that doesn't exist is no plan of its own: the subject is on the purchase's plan.
+    expect(subjectSelectionsFromParams(plusQuery([{ ...MATHS, tier: "gold" }])).selections[0]!.plan).toBeNull();
+    const plus = studentPlan("plus");
+    expect(planOf(selections[0]!, plus)).toBe(plus);
+    expect(planOf(selections[1]!, plus)).toBe(studentPlan("pro"));
+    const quotes = selections.map((entry) => {
+      const own = planOf(entry, plus);
+      return planQuote(own, entry, planAddonOffer("caie", igcse(), own, entry));
+    });
+    const order = purchaseQuote(plus, quotes, () => null);
+    expect(order.planTotal?.amount).toBe(129 + 199);
+    expect(order.total?.amount).toBe((quotes[0]!.total?.amount ?? NaN) + (quotes[1]!.total?.amount ?? NaN));
+  });
+
+  it("gives each chosen subject a Go, Plus, Pro or Ultra choice; another plan is written for that subject only", async () => {
+    renderPage(`step=subjects&${plusQuery([MATHS, ACCOUNTING]).toString()}`);
+    const chosen = await screen.findByRole("list", { name: "Selected subjects" });
+    const accounting = within(chosen).getByRole("radiogroup", { name: "Student Plan for Accounting 0452" });
+    expect(within(accounting).getAllByRole("radio").map((radio) => radio.closest("label")!.textContent)).toEqual(["Go $79", "Plus $129", "Pro $199", "Ultra $249"]);
+    expect(within(accounting).getByRole("radio", { name: /^Plus/ })).toBeChecked();
+    fireEvent.click(within(accounting).getByRole("radio", { name: /^Pro/ }));
+    let written = new URLSearchParams(nav.replace.mock.lastCall![0].split("?")[1]);
+    expect(written.get("tier2")).toBe("pro");
+    expect(written.get("tier")).toBeNull();
+    expect(written.get("plan")).toBe("plus");
+    expect(written.get("subject")).toBe("mathematics-0580");
+    expect(written.get("step")).toBe("subjects");
+    // Back to the purchase's own plan: no plan of its own is stored.
+    nav.replace.mockClear();
+    fireEvent.click(within(within(chosen).getByRole("radiogroup", { name: "Student Plan for Mathematics 0580" })).getByRole("radio", { name: /^Plus/ }));
+    fireEvent.click(within(accounting).getByRole("radio", { name: /^Plus/ }));
+    written = new URLSearchParams(nav.replace.mock.lastCall?.[0].split("?")[1] ?? "");
+    expect(written.get("tier2")).toBeNull();
+  });
+
+  it("bills subjects on different plans plainly: the real total on top, each subject with its plan and price, nothing to set up", async () => {
+    renderPage(`step=subjects&${plusQuery([MATHS, { ...ACCOUNTING, tier: "pro" }]).toString()}`);
+    await screen.findByRole("list", { name: "Selected subjects" });
+    expect(screen.getByRole("radiogroup", { name: "Student Plan for Accounting 0452" })).toHaveTextContent("Pro");
+    expect(within(screen.getByRole("radiogroup", { name: "Student Plan for Accounting 0452" })).getByRole("radio", { name: /^Pro/ })).toBeChecked();
+    const bill = screen.getByRole("complementary", { name: "Your purchase" });
+    expect(bill.querySelector(".spcw-sum__eyebrow")).toHaveTextContent("Your purchase");
+    expect(bill).toHaveTextContent("CAIE · IGCSE");
+    expect(bill).toHaveTextContent("2 subjects");
+    expect(bill.querySelector(".spcw-sum__base")).toHaveTextContent(/^\$328\.00 USD · one-time$/);
+    expect([...bill.querySelectorAll(".spcw-bill")].map((row) => row.textContent)).toEqual(["Mathematics 0580Plus — $129.00", "Accounting 0452Pro — $199.00"]);
+    expect(bill.querySelector(".spcw-totals__total")).toHaveTextContent(/^Total\$328\.00$/);
+    // A bill, not a set-up: no status, Set up, Edit, included products, add-ons or notes.
+    expect(bill).not.toHaveTextContent(/Configuration|Set up|Edit|Included|Predicted|Add-ons|per subject/);
+    expect(within(bill).queryAllByRole("button")).toHaveLength(0);
+    expect(within(bill).queryAllByRole("link")).toHaveLength(0);
+    // The phone's sticky total says the same.
+    expect(document.querySelector(".spcw-bar__total")).toHaveTextContent("Total$328.00");
+  });
+
+  it("follows each subject's plan in the add-ons and the review, and choosing another plan in step 1 puts every subject on it", async () => {
+    const mixed = plusQuery([MATHS, { ...ACCOUNTING, tier: "pro" }]);
+    const { unmount } = renderPage(`step=add-ons&${mixed.toString()}`);
+    // Different plans: the heading names none; the Pro subject's tab says its plan and lists what Pro includes.
+    expect(await screen.findAllByRole("heading", { level: 2, name: "Add-ons" })).not.toHaveLength(0);
+    fireEvent.click(within(screen.getByRole("tablist", { name: "Your subjects" })).getByRole("tab", { name: /^Accounting 0452/ }));
+    expect(screen.getByText("Accounting 0452 is on Pro: set each one up, at no extra charge.")).toBeInTheDocument();
+    const summary = screen.getByRole("complementary", { name: "Your purchase" });
+    expect(summary).toHaveTextContent("Student Plans (2 subjects)$328.00");
+    expect(summary).toHaveTextContent("Pro plan · ");
+    unmount();
+    // Step 1: the same plan keeps each subject's own; another one puts them all on it.
+    renderPage(mixed.toString());
+    fireEvent.click(await screen.findByRole("button", { name: /: Ultra$/ }));
+    const written = new URLSearchParams(nav.replace.mock.lastCall![0].split("?")[1]);
+    expect(written.get("plan")).toBe("ultra");
+    expect(written.get("tier2")).toBeNull();
+    expect(written.get("subject2")).toBe("accounting-0452");
+  });
+
+  it("checks out subjects on different plans together: each plan line at its own price, the order named Student Plans", () => {
+    const result = planCheckoutFromParams(plusQuery([MATHS, accountingOnGo()]), planAddonOffer, { multiSubject: true });
+    if (!result.ok) throw new Error(result.reason);
+    const { snapshot } = result;
+    expect(snapshot.planName).toBe("Student Plans");
+    expect(snapshot.planId).toBe("plus");
+    expect(snapshot.subjectPlans).toEqual(["plus", "go"]);
+    expect(snapshot.lines.filter((line) => line.kind === "plan").map((line) => [line.label, line.amount])).toEqual([
+      ["Plus plan · Mathematics 0580", 12900],
+      ["Go plan · Accounting 0452", 7900],
+    ]);
+    expect(planOrderTitle(snapshot)).toBe("Student Plans for 2 subjects, CAIE IGCSE: Mathematics 0580 (Plus), Accounting 0452 (Go)");
+    expect(parsePlanSnapshot(JSON.parse(JSON.stringify(snapshot)))).toEqual(snapshot);
+    // A stored order whose plans don't match its subjects is refused.
+    expect(parsePlanSnapshot({ ...snapshot, subjectPlans: ["plus"] })).toBeNull();
+    expect(parsePlanSnapshot({ ...snapshot, subjectPlans: ["plus", "gold"] })).toBeNull();
+    // The link back keeps each subject's plan.
+    const back = new URLSearchParams(planCheckoutHref({ board: "caie", level: "igcse", plan: snapshot.planId, selection: result.selection, more: result.more }).split("?")[1]);
+    expect(back.get("tier")).toBeNull();
+    expect(back.get("tier2")).toBe("go");
+    // A Parent / Guardian purchase is one subject on the plan in \`plan\`: a subject's own plan there is refused.
+    expect(planCheckoutFromParams(plusQuery([{ ...MATHS, tier: "pro" }]), planAddonOffer)).toMatchObject({ ok: false, reason: "Choose a plan first." });
   });
 });

@@ -1,6 +1,8 @@
 import { getBoardBySlug, isBoardSlug, type BoardSlug } from "@/data/boards";
 import {
   isPaidPlan,
+  isStudentPlanId,
+  planOf,
   PLAN_MAX_SUBJECTS,
   PLAN_PAYMENT_TERMS,
   planLevel,
@@ -11,6 +13,7 @@ import {
   quoteProblemText,
   selectionToParam,
   STUDENT_PLAN_TIERS,
+  studentPlan,
   subjectParamKey,
   subjectSelectionsFromParams,
   type AddonSelection,
@@ -60,6 +63,11 @@ export interface DemoPlanSnapshot {
   readonly subjectName?: string;
   /** In an order for several subjects, each one's name in order (two or more); each line names its own. */
   readonly subjects?: readonly string[];
+  /**
+   * In an order for several subjects whose plans differ (owner brief "Simplify the Subject Selection Page",
+   * 17 Dec 2026), each one's plan id, in the order of `subjects`; `planName` is then "Student Plans".
+   */
+  readonly subjectPlans?: readonly string[];
   /** "one-time" for every plan (owner, 16 Dec 2026). */
   readonly billing: StudentPlanTier["billing"];
   readonly lines: readonly DemoPlanLine[];
@@ -101,7 +109,7 @@ export function planReviewFromSearch(search: Params): string {
     ["plan", 40],
   ];
   for (let index = 0; index < PLAN_MAX_SUBJECTS; index++) {
-    keys.push([subjectParamKey("subject", index), 80]);
+    keys.push([subjectParamKey("subject", index), 80], [subjectParamKey("tier", index), 40]);
     for (const key of ["variants", "includes", "products"] as const) keys.push([subjectParamKey(key, index), 9000]);
   }
   for (const [key, max] of keys) {
@@ -112,10 +120,11 @@ export function planReviewFromSearch(search: Params): string {
   return `/pricing?${params.toString()}`;
 }
 
-/** Each subject's own URL parameters: its subject, then variants, included products and added products (`subject2`, … after the first). */
+/** Each subject's own URL parameters: its subject and own plan, then variants, included products and added products (`subject2`, … after the first). */
 function setSelections(params: URLSearchParams, selections: readonly AddonSelection[]) {
   selections.slice(0, PLAN_MAX_SUBJECTS).forEach((selection, index) => {
     if (selection.subject) params.set(subjectParamKey("subject", index), selection.subject);
+    if (selection.plan && selection.plan !== params.get("plan")) params.set(subjectParamKey("tier", index), selection.plan);
     const variants = selectionToParam(selection);
     if (variants) params.set(subjectParamKey("variants", index), variants);
     const includes = productsToParam(selection.includes);
@@ -221,9 +230,13 @@ export function planCheckoutFromParams(params: Params, resolveOffer: PlanProduct
   // A subject twice, one without a subject or past the limit: refused, never dropped without a word.
   if (ignored) return { ok: false, reason: "One of your subjects is listed twice or has no subject. Review your subjects." };
   if (selections.length > 1 && !options.multiSubject) return { ok: false, reason: "This checkout takes one subject at a time." };
+  // A subject's own plan only on the plans page's own checkout; the Parent / Guardian checkout buys the plan in `plan`.
+  if (!options.multiSubject && selections.some((chosen) => chosen.plan && chosen.plan !== tier.id)) return { ok: false, reason: "Choose a plan first." };
   const priced: { quote: PlanQuote; offer: PlanAddonOffer }[] = [];
   for (const chosen of selections) {
-    const one = priceSubject(boardSlug, level, tier, chosen, resolveOffer);
+    const own = planOf(chosen, tier);
+    if (!isPaidPlan(own)) return { ok: false, reason: "Choose a plan first." };
+    const one = priceSubject(boardSlug, level, own, chosen, resolveOffer);
     if (!one.ok) return one;
     priced.push(one);
   }
@@ -235,6 +248,9 @@ export function planCheckoutFromParams(params: Params, resolveOffer: PlanProduct
   );
   // A product for one subject listed under another of this order may already be in that subject's plan: refused.
   if (purchase.misplaced.length) return { ok: false, reason: quoteProblemText("other-subject", tier) };
+  // One plan for every subject, or each subject's own: then the order is for "Student Plans" and names each one's.
+  const plans = priced.map(({ quote }) => quote.tier);
+  const mixed = plans.some((plan) => plan.id !== plans[0]!.id);
   if (!purchase.total || purchase.total.amount === null) return { ok: false, reason: "This plan has no total yet." };
   // Predicted Papers, included and added shop products and any approved discount: the AI Pro pass and AI credits are not sold with a plan.
   const kinds: readonly string[] = ["plan", "included-variant", "included-product", "variant", "product", "discount"];
@@ -253,7 +269,7 @@ export function planCheckoutFromParams(params: Params, resolveOffer: PlanProduct
         // One plan line per subject, each with its own id.
         id: many && line.kind === "plan" ? `${line.id}~${quote.selection.subject}` : line.id,
         kind: line.kind as DemoPlanLine["kind"],
-        label: line.kind === "plan" ? `${tier.name} plan${subjectName ? ` · ${subjectName}` : ""}` : line.label,
+        label: line.kind === "plan" ? `${quote.tier.name} plan${subjectName ? ` · ${subjectName}` : ""}` : line.label,
         ...(line.detail ? { detail: line.detail } : {}),
         amount: line.included || !line.price || line.price.amount === null ? null : cents(line.price.amount),
         included: Boolean(line.included),
@@ -264,16 +280,18 @@ export function planCheckoutFromParams(params: Params, resolveOffer: PlanProduct
   const [first, ...rest] = priced;
   return {
     ok: true,
-    selection: first!.quote.selection,
-    more: rest.map(({ quote }) => quote.selection),
+    // Each subject's own plan where it isn't the first subject's (`plan` above), so a link back opens the same choice.
+    selection: withOwnPlan(first!.quote, plans[0]!),
+    more: rest.map(({ quote }) => withOwnPlan(quote, plans[0]!)),
     snapshot: {
-      planId: tier.id,
-      planName: tier.name,
+      planId: plans[0]!.id,
+      planName: mixed ? MIXED_PLANS_NAME : plans[0]!.name,
       board: board.slug,
       boardCode: board.code,
       level: level.id,
       levelName: level.name,
       ...(many ? { subjects: names.map((name, index) => name ?? `Subject ${index + 1}`) } : names[0] ? { subjectName: names[0] } : {}),
+      ...(mixed ? { subjectPlans: plans.map((plan) => plan.id) } : {}),
       billing: tier.billing,
       lines,
       total: cents(purchase.total.amount),
@@ -287,13 +305,30 @@ export function planTermsText(snapshot: Pick<DemoPlanSnapshot, "billing" | "plan
   return snapshot.billing === "one-time" ? PLAN_PAYMENT_TERMS : `${snapshot.planName}’s payment terms and access period are not set yet`;
 }
 
+/** The name of an order whose subjects are on different plans. */
+export const MIXED_PLANS_NAME = "Student Plans";
+
+/** A subject's selection with its own plan named, where it isn't the order's first plan. */
+function withOwnPlan(quote: PlanQuote, first: StudentPlanTier): AddonSelection {
+  return { ...quote.selection, plan: quote.tier.id === first.id ? null : quote.tier.id };
+}
+
+/** Each subject's plan name in an order whose plans differ, else null. */
+export function subjectPlanNames(snapshot: Pick<DemoPlanSnapshot, "subjectPlans">): readonly string[] | null {
+  return snapshot.subjectPlans ? snapshot.subjectPlans.map((id) => (isStudentPlanId(id) ? studentPlan(id).name : id)) : null;
+}
+
 /**
  * The order in a few words: "Plus plan for CAIE IGCSE", or for several subjects "Plus plan for 3 subjects,
- * CAIE IGCSE: Accounting 0452, Biology 0610, Mathematics 0580".
+ * CAIE IGCSE: Accounting 0452, Biology 0610, Mathematics 0580", and with different plans "Student Plans for
+ * 2 subjects, CAIE A Level: Accounting 9706 (Plus), Business 9609 (Pro)".
  */
-export function planOrderTitle(snapshot: Pick<DemoPlanSnapshot, "planName" | "boardCode" | "levelName" | "subjects">): string {
+export function planOrderTitle(snapshot: Pick<DemoPlanSnapshot, "planName" | "boardCode" | "levelName" | "subjects" | "subjectPlans">): string {
   const where = `${snapshot.boardCode} ${snapshot.levelName}`;
-  return snapshot.subjects ? `${snapshot.planName} plan for ${snapshot.subjects.length} subjects, ${where}: ${snapshot.subjects.join(", ")}` : `${snapshot.planName} plan for ${where}`;
+  if (!snapshot.subjects) return `${snapshot.planName} plan for ${where}`;
+  const plans = subjectPlanNames(snapshot);
+  const list = snapshot.subjects.map((name, index) => (plans?.[index] ? `${name} (${plans[index]})` : name)).join(", ");
+  return plans ? `${snapshot.planName} for ${snapshot.subjects.length} subjects, ${where}: ${list}` : `${snapshot.planName} plan for ${snapshot.subjects.length} subjects, ${where}: ${list}`;
 }
 
 /** A stable demo reference for the same plan choice. */
@@ -331,6 +366,13 @@ export function parsePlanSnapshot(value: unknown): DemoPlanSnapshot | null {
         v.subjects.length >= 2 &&
         v.subjects.length <= PLAN_MAX_SUBJECTS &&
         v.subjects.every((name) => typeof name === "string" && name.length <= 120))
+    ) ||
+    !(
+      v.subjectPlans === undefined ||
+      (Array.isArray(v.subjectPlans) &&
+        Array.isArray(v.subjects) &&
+        v.subjectPlans.length === v.subjects.length &&
+        v.subjectPlans.every((id) => isStudentPlanId(id)))
     ) ||
     v.billing !== "one-time" ||
     !Array.isArray(v.lines) ||

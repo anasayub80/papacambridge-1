@@ -5,13 +5,13 @@ import { SAMPLE_YEARS } from "@/data/past-papers";
 import { getProduct, getProductType, productConfiguration } from "@/data/products";
 import { INTERACTIVE_PAPERS, type InteractivePaperEntry } from "@/data/papers/interactive/catalog";
 import { SAMPLE_TODAY } from "@/data/pro-sessions";
-import { isStudentPlanId, planBenefits, studentPlan } from "@/data/student-plans";
+import { planBenefits, STUDENT_PLAN_TIERS } from "@/data/student-plans";
 import type { OwnedProduct } from "@/data/library-fixtures";
 import { aiMarkingOffered, aiMarkingPapers, variationCoverage } from "@/lib/access/ai-marking-access";
 import { variationById } from "@/lib/commerce/selection";
 import { previewProductView } from "@/lib/library/sources";
 import { isPlanOrder, useDemoOrder } from "@/lib/demo-state";
-import { planTermsText, type DemoPlanLine, type DemoPlanSnapshot } from "@/lib/plan-checkout";
+import { planTermsText, subjectPlanNames, type DemoPlanLine, type DemoPlanSnapshot } from "@/lib/plan-checkout";
 import { routes } from "@/lib/routes";
 import { useHydrated } from "@/lib/tab-store";
 import { ArrowRight, Check } from "lucide-react";
@@ -93,9 +93,12 @@ export function PlanConfirmationPreview() {
 }
 
 export function PlanAccessPreview({ plan }: { plan: DemoPlanSnapshot }) {
-  const tier = isStudentPlanId(plan.planId) ? studentPlan(plan.planId) : null;
+  // Each plan in the order (subjects may be on different plans, owner brief 17 Dec 2026), in plan order, with its benefits.
+  const ids = new Set(plan.subjectPlans ?? [plan.planId]);
+  const tiers = STUDENT_PLAN_TIERS.filter((entry) => ids.has(entry.id));
   const items = previewProducts(plan);
-  const benefits = tier ? (({ own, also }) => [...own, ...also])(planBenefits(tier)) : [];
+  const benefitsOf = (tier: (typeof tiers)[number]) => (({ own, also }) => [...own, ...also])(planBenefits(tier));
+  const subjectPlans = subjectPlanNames(plan);
   const marked = aiMarkingOffered() ? markedPapers(items) : [];
   const sampleAnswer = INTERACTIVE_PAPERS[0];
 
@@ -117,7 +120,11 @@ export function PlanAccessPreview({ plan }: { plan: DemoPlanSnapshot }) {
             <dt>Plan</dt>
             <dd>
               {plan.planName} · {plan.boardCode} {plan.levelName}
-              {plan.subjects ? ` · ${plan.subjects.join(", ")}` : plan.subjectName ? ` · ${plan.subjectName}` : null}
+              {plan.subjects
+                ? ` · ${plan.subjects.map((name, index) => (subjectPlans?.[index] ? `${name} (${subjectPlans[index]})` : name)).join(", ")}`
+                : plan.subjectName
+                  ? ` · ${plan.subjectName}`
+                  : null}
             </dd>
           </div>
           <div>
@@ -149,19 +156,22 @@ export function PlanAccessPreview({ plan }: { plan: DemoPlanSnapshot }) {
         </div>
       ) : null}
 
-      {benefits.length ? (
-        <div className="ocf-prev__block">
-          <h3 className="ocf-prev__h">What {plan.planName} gives you</h3>
-          <ul className="ocf-prev__benefits" aria-label={`${plan.planName} benefits (preview)`}>
-            {benefits.map((feature) => (
-              <li key={feature.name}>
-                <Check width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
-                {feature.name}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      {tiers.map((tier) => {
+        const benefits = benefitsOf(tier);
+        return benefits.length ? (
+          <div key={tier.id} className="ocf-prev__block">
+            <h3 className="ocf-prev__h">What {tier.name} gives you</h3>
+            <ul className="ocf-prev__benefits" aria-label={`${tier.name} benefits (preview)`}>
+              {benefits.map((feature) => (
+                <li key={feature.name}>
+                  <Check width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
+                  {feature.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null;
+      })}
 
       {aiMarkingOffered() ? (
         <div className="ocf-prev__block">

@@ -669,6 +669,17 @@ export interface AddonSelection {
   readonly pass?: boolean;
   /** The chosen AI credit pack's id. */
   readonly credits?: string | null;
+  /**
+   * This subject's own Student Plan, when the student chose one for it on the plans page's Subjects step
+   * (owner brief "Simplify the Subject Selection Page", 17 Dec 2026: each subject its own Go, Plus, Pro or
+   * Ultra). Null or absent: the purchase's plan, the one chosen in step 1 (`planOf`).
+   */
+  readonly plan?: StudentPlanId | null;
+}
+
+/** The plan a subject is bought on: its own, else the purchase's (step 1's). */
+export function planOf(selection: Pick<AddonSelection, "plan">, purchase: StudentPlanTier): StudentPlanTier {
+  return selection.plan ? studentPlan(selection.plan) : purchase;
 }
 
 export const NO_ADDONS: AddonSelection = { included: null, added: [], subject: null, includes: [], products: [], pass: false, credits: null };
@@ -1047,13 +1058,15 @@ function cleanSelection(tier: StudentPlanTier, selection: AddonSelection, offer:
   }
   const includes = slots.flatMap((slot) => (filled.has(slot.id) ? [filled.get(slot.id)!.id] : []));
 
-  if (tier.predicted === "none") return { selection: { included: null, added: [], subject, includes, pass, credits, products }, alreadyIncluded, nowIncluded, notIncluded };
+  // The subject's own plan rides along unchanged, so a link built from the quote keeps it.
+  const own = selection.plan ? { plan: selection.plan } : {};
+  if (tier.predicted === "none") return { selection: { included: null, added: [], subject, includes, pass, credits, products, ...own }, alreadyIncluded, nowIncluded, notIncluded };
   const moved = tier.predicted === "add-on" && selection.included ? [selection.included] : [];
   const added = [...new Set([...moved, ...selection.added])].filter((id) => {
     const line = predicted(id);
     return line !== undefined && id !== included?.id && !(included && coveredByIncluded(included.facts, line.facts));
   });
-  return { selection: { included: included?.id ?? null, added, subject, includes, pass, credits, products }, alreadyIncluded, nowIncluded, notIncluded };
+  return { selection: { included: included?.id ?? null, added, subject, includes, pass, credits, products, ...own }, alreadyIncluded, nowIncluded, notIncluded };
 }
 
 /**
@@ -1183,10 +1196,11 @@ export const PLAN_MAX_SUBJECTS = 10;
  * order with one total. No discount comes from buying several (none is approved).
  */
 export interface PurchaseQuote {
+  /** The purchase's plan, chosen in step 1: each subject's unless it has its own (`PlanQuote.tier`). */
   readonly tier: StudentPlanTier;
-  /** One quote per subject, in the order the subjects were added. */
+  /** One quote per subject, in the order the subjects were added, each at its own plan. */
   readonly subjects: readonly PlanQuote[];
-  /** The plans alone: the plan's price once per subject. */
+  /** The plans alone: each subject's plan price, added up. */
   readonly planTotal: PricingPrice | null;
   /** True when any subject has a charged add-on. */
   readonly hasAddons: boolean;
@@ -1231,7 +1245,8 @@ export function purchaseQuote(tier: StudentPlanTier, quotes: readonly PlanQuote[
   const problems = order.filter((problem) => raised.has(problem));
   const charged = (quote: PlanQuote) => quote.lines.some((line) => line.kind !== "plan" && line.kind !== "discount" && !line.included);
   const hasAddons = quotes.some(charged);
-  const plans = sum(quotes.map(() => tier.price));
+  // Each subject at its own plan's price (they may differ: owner brief, 17 Dec 2026).
+  const plans = sum(quotes.map((quote) => quote.tier.price));
   const addons = sum(quotes.filter(charged).map((quote) => quote.addonTotal));
   const saved = quotes.flatMap((quote) => (quote.savings ? [quote.savings] : []));
   const savings = saved.length ? sum(saved).total : null;
@@ -1239,7 +1254,7 @@ export function purchaseQuote(tier: StudentPlanTier, quotes: readonly PlanQuote[
   return {
     tier,
     subjects: quotes,
-    planTotal: tier.price.amount === null ? null : plans.total,
+    planTotal: quotes.some((quote) => quote.tier.price.amount === null) ? null : plans.total,
     hasAddons,
     addonTotal: hasAddons ? addons.total : null,
     savings,
@@ -1467,8 +1482,9 @@ export function selectionFromParam(value: string | null | undefined): AddonSelec
  * Several subjects in the URL (owner brief "Multi-Subject Student Plans", 16 Dec 2026): the first subject keeps
  * the keys a single-subject link always had (`subject`, `variants`, `includes`, `products`), so every earlier
  * link still opens the same choice; the second uses `subject2`, `variants2`, …, up to `PLAN_MAX_SUBJECTS`.
+ * `tier`, `tier2`, … name a subject's own plan where it differs from the purchase's `plan` (17 Dec 2026).
  */
-const SUBJECT_PARAM_KEYS = ["subject", "variants", "includes", "products"] as const;
+const SUBJECT_PARAM_KEYS = ["subject", "variants", "includes", "products", "tier"] as const;
 export type SubjectParamKey = (typeof SUBJECT_PARAM_KEYS)[number];
 
 /** The URL key of one subject's part of the choice: `subject`, `subject2`, `subject3`, … */
@@ -1476,13 +1492,15 @@ export function subjectParamKey(key: SubjectParamKey, index: number): string {
   return index ? `${key}${index + 1}` : key;
 }
 
-/** One subject's choice from the URL: its subject, Predicted Papers variants, set-ups and added products. */
+/** One subject's choice from the URL: its subject, Predicted Papers variants, set-ups, added products and own plan. */
 function subjectSelectionFromParams(params: { get(name: string): string | null }, index: number): AddonSelection {
+  const plan = params.get(subjectParamKey("tier", index));
   return {
     ...selectionFromParam(params.get(subjectParamKey("variants", index))),
     subject: subjectFromParam(params.get(subjectParamKey("subject", index))),
     includes: productsFromParam(params.get(subjectParamKey("includes", index))),
     products: productsFromParam(params.get(subjectParamKey("products", index))),
+    plan: isStudentPlanId(plan) ? plan : null,
   };
 }
 
@@ -1525,6 +1543,7 @@ export function subjectSelectionsToParams(selections: readonly AddonSelection[])
     out[subjectParamKey("variants", index)] = entry ? selectionToParam(entry) : null;
     out[subjectParamKey("includes", index)] = entry ? productsToParam(entry.includes) : null;
     out[subjectParamKey("products", index)] = entry ? productsToParam(entry.products) : null;
+    out[subjectParamKey("tier", index)] = entry?.plan ?? null;
   }
   return out;
 }

@@ -1,24 +1,29 @@
 "use client";
 
 import { listText } from "@/components/store/configurator";
+import { priceLabel } from "@/data/pricing";
 import { Search, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import type { StudentPlanTier } from "@/data/student-plans";
+import type { StudentPlanId, StudentPlanTier } from "@/data/student-plans";
 import type { PlanSubject } from "@/lib/plan-addons";
 
 /*
  * The plans page's subjects step (owner brief "Separate Subject Selection from the Add-ons Page", 17 Dec
  * 2026): step 2 of 1 Student Plan → 2 Subjects → 3 Add-ons → 4 Review & checkout. The student picks every
- * subject the plan covers, each its own plan of the chosen tier, from a searchable list of the level's
- * subjects; nothing is chosen for them. No product, variant or add-on is shown here: each subject is set up
- * in the next step, in its own tab. Removing a subject the student has set up asks first, as it takes that
- * subject's set-ups and add-ons with it; every other subject stays as it is.
+ * subject from a searchable list of the level's subjects; nothing is chosen for them. Each chosen subject is
+ * its own Student Plan, and the student picks Go, Plus, Pro or Ultra for each one in its row (owner brief
+ * "Simplify the Subject Selection Page", 17 Dec 2026): a new subject starts on the plan chosen in step 1.
+ * No product, variant or add-on is shown here: each subject is set up in the next step, in its own tab.
+ * Removing a subject the student has set up asks first, as it takes that subject's set-ups and add-ons with
+ * it; every other subject stays as it is.
  */
 
 /** A subject in the purchase: what removing it would take with it (`SubjectTab`'s counts). */
 export interface ChosenSubject {
   readonly id: string;
   readonly label: string;
+  /** The subject's own Student Plan. */
+  readonly plan: StudentPlanTier;
   /** Included products the student set up for it. */
   readonly configured: number;
   /** Its paid add-ons. */
@@ -28,6 +33,8 @@ export interface ChosenSubject {
 /** The subject search, where focus goes when the student tries to continue without a subject. */
 export const SUBJECT_SEARCH_ID = "plan-subject-search";
 const removeId = (id: string) => `plan-subject-remove-${id}`;
+/** A subject's plan choice, by subject and plan ("plan-subject-plan-biology-0610-pro"). */
+export const subjectPlanId = (id: string, plan: string) => `plan-subject-plan-${id}-${plan}`;
 const checkId = (id: string) => `plan-subject-check-${id}`;
 
 /** "Mathematics 0580" → name "Mathematics", code "0580"; a label with no syllabus code keeps it all as the name. */
@@ -40,9 +47,9 @@ const normalize = (text: string) => text.toLocaleLowerCase().replace(/\s+/g, " "
 
 export function SubjectChooser({
   tier,
+  plans,
   boardCode,
   levelName,
-  price,
   subjects,
   chosen,
   max,
@@ -50,15 +57,17 @@ export function SubjectChooser({
   errorId,
   onAdd,
   onRemove,
+  onPlan,
 }: {
+  /** The plan chosen in step 1: each new subject starts on it. */
   tier: StudentPlanTier;
+  /** The plans a subject can be bought on, in order (Go, Plus, Pro, Ultra). */
+  plans: readonly StudentPlanTier[];
   boardCode: string;
   levelName: string;
-  /** The plan's price, once per subject ("$129"). */
-  price: string;
   /** The level's subjects; null while they load. */
   subjects: readonly PlanSubject[] | null;
-  /** The subjects in the purchase, in the order chosen. */
+  /** The subjects in the purchase, in the order chosen, each with its plan. */
   chosen: readonly ChosenSubject[];
   /** At most this many subjects in one purchase (`PLAN_MAX_SUBJECTS`). */
   max: number;
@@ -67,6 +76,8 @@ export function SubjectChooser({
   errorId: string;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
+  /** Puts one subject on another plan; every other subject keeps its own. */
+  onPlan: (id: string, plan: StudentPlanId) => void;
 }) {
   const [query, setQuery] = useState("");
   // A subject the student set up, waiting for "Remove" or "Keep it", and the control that asked.
@@ -98,12 +109,6 @@ export function SubjectChooser({
       <div>
         <dt>Qualification</dt>
         <dd>{levelName}</dd>
-      </div>
-      <div>
-        <dt>Student Plan</dt>
-        <dd>
-          {tier.name} · <span className="pc-tabular">{price}</span> per subject
-        </dd>
       </div>
     </dl>
   );
@@ -140,7 +145,7 @@ export function SubjectChooser({
   };
   const takes = (entry: ChosenSubject) =>
     [
-      `its ${tier.name} plan (${price})`,
+      `its ${entry.plan.name} plan (${priceLabel(entry.plan.price)})`,
       entry.configured ? `${entry.configured} set-up ${entry.configured === 1 ? "product" : "products"}` : null,
       entry.addons ? `${entry.addons} ${entry.addons === 1 ? "add-on" : "add-ons"}` : null,
     ].filter(Boolean) as string[];
@@ -159,24 +164,41 @@ export function SubjectChooser({
           </p>
         </div>
         {chosen.length ? (
-          <ul className="spcw-schips" aria-label="Selected subjects">
+          <ul className="spcw-srows" aria-label="Selected subjects">
             {chosen.map((entry) => (
-              <li key={entry.id} className="spcw-schip">
-                <span>{entry.label}</span>
+              <li key={entry.id} className="spcw-srow">
+                <span className="spcw-srow__name">{entry.label}</span>
                 <button
                   type="button"
                   id={removeId(entry.id)}
-                  className="spcw-schip__x"
+                  className="spcw-schip__x spcw-srow__x"
                   aria-label={`Remove ${entry.label}`}
                   onClick={() => remove(entry, removeId(entry.id), afterChip(entry.id))}
                 >
                   <X width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
                 </button>
+                {/* Its plan: one choice of four, each with its price; arrow keys move between them. */}
+                <div className="spcw-pseg" role="radiogroup" aria-label={`Student Plan for ${entry.label}`}>
+                  {plans.map((plan) => (
+                    <label key={plan.id} className="spcw-pseg__opt" htmlFor={subjectPlanId(entry.id, plan.id)}>
+                      <input
+                        id={subjectPlanId(entry.id, plan.id)}
+                        type="radio"
+                        name={`plan-subject-plan-${entry.id}`}
+                        value={plan.id}
+                        checked={entry.plan.id === plan.id}
+                        onChange={() => onPlan(entry.id, plan.id)}
+                      />
+                      <span className="spcw-pseg__name">{plan.name}</span>{" "}
+                      <span className="spcw-pseg__price pc-tabular">{priceLabel(plan.price)}</span>
+                    </label>
+                  ))}
+                </div>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="spcw-addon__desc">Select at least one subject below. Each one you select is its own {tier.name} plan.</p>
+          <p className="spcw-addon__desc">Select at least one subject below, then choose its plan.</p>
         )}
         {missing && !chosen.length ? (
           <p className="cfg__err" id={errorId}>
@@ -226,7 +248,7 @@ export function SubjectChooser({
           </h3>
         </div>
         <p className="spcw-addon__desc">
-          {`Each subject you select is its own ${tier.name} plan at ${price}, set up on its own in the next step. All of them are paid together, in one checkout.`}
+          {`Each subject you select is its own Student Plan, ${tier.name} to start with: change it in Your subjects above. Each is set up on its own in the next step, and all of them are paid together, in one checkout.`}
         </p>
         {!subjects ? (
           <p className="spcw-prod__wait">Loading subjects…</p>

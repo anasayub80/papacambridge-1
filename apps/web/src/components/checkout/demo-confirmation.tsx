@@ -249,7 +249,7 @@ function PlanConfirmation({ order }: { order: DemoPlanOrder }) {
                 <p className="ocf__step-h">No plan is activated</p>
                 <p>
                   A demo plan order isn&rsquo;t added to your account, My Library or your order history, and it gives no access
-                  to {plan.planName}&rsquo;s features{variants ? " or to any Predicted Papers variant" : ""}.
+                  to {plan.subjectPlans ? "these plans’ features" : `${plan.planName}’s features`}{variants ? " or to any Predicted Papers variant" : ""}.
                 </p>
                 <Link className="link-arrow" href={PRICING_PATH}>
                   Back to {STUDENT_PLANS}

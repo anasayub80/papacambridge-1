@@ -477,6 +477,10 @@
   .spcw-totals > p { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; color: var(--text-2); font-size: 15px; line-height: 22px; }
   .spcw-totals > .spcw-totals__total { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--text); font-size: 18px; line-height: 26px; font-weight: 600; }
   .spcw-totals .pcfg__why { margin-top: 6px; }
+  /* The subjects step's bill: each subject, then its plan and price, on one line where it fits. */
+  .spcw-totals > .spcw-bill { flex-wrap: wrap; column-gap: 12px; row-gap: 0; }
+  .spcw-bill__name { min-width: 0; color: var(--text); font-weight: 600; overflow-wrap: break-word; }
+  .spcw-bill__plan { margin-left: auto; white-space: nowrap; }
   .spcw-blocks { display: grid; gap: 16px; }
   .spcw-block { display: grid; gap: 12px; min-width: 0; padding: 24px; border-radius: 24px; background: var(--card); box-shadow: var(--shadow-ui); }
   .spcw-block .spcw-group { padding-top: 0; border-top: 0; }
@@ -518,16 +522,27 @@
   .spcw-sgroup__body[hidden] { display: none; }
   .spcw-sgroup__sub { display: flex; justify-content: space-between; gap: 16px; padding-top: 10px; border-top: 1px solid var(--line-2); color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; }
   .spcw-review__sub { margin-top: 4px; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
-  /* The subjects step (owner brief "Separate Subject Selection from the Add-ons Page", 17 Dec 2026): the board,
-     qualification and plan; the chosen subjects as removable chips; a searchable checkbox list of the level's
-     subjects (`.spcw-check`'s chosen state). On the add-ons, a compact card: the tabs and "Edit subjects". */
+  /* The subjects step (owner brief "Separate Subject Selection from the Add-ons Page", 17 Dec 2026): the board and
+     qualification; each chosen subject as a row with its own plan (Go, Plus, Pro or Ultra, each with its price:
+     owner brief "Simplify the Subject Selection Page", 17 Dec 2026) and a remove button; a searchable checkbox
+     list of the level's subjects (`.spcw-check`'s chosen state). On the add-ons, a compact card: the tabs and
+     "Edit subjects". */
   .spcw-subjects { display: grid; gap: 16px; margin-top: 24px; }
   .spcw-facts { display: flex; flex-wrap: wrap; gap: 8px 28px; }
   .spcw-facts > div { display: grid; gap: 2px; }
   .spcw-facts dt { color: var(--muted); font-size: 13px; line-height: 18px; }
   .spcw-facts dd { color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; }
-  .spcw-schips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .spcw-schip { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 0 4px 0 14px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent-tint); color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
+  .spcw-srows { display: grid; gap: 8px; }
+  .spcw-srow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name plan x"; align-items: center; gap: 8px 16px; padding: 8px 8px 8px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+  .spcw-srow__name { grid-area: name; min-width: 0; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; overflow-wrap: break-word; }
+  .spcw-srow__x { grid-area: x; }
+  .spcw-pseg { grid-area: plan; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--gray-50); }
+  .spcw-pseg__opt { position: relative; display: grid; justify-items: center; min-width: 68px; padding: 5px 10px; border-radius: 9px; color: var(--muted); font-size: 14px; line-height: 20px; font-weight: 600; text-align: center; cursor: pointer; transition: background-color .2s var(--ease), color .2s var(--ease); }
+  .spcw-pseg__opt input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+  .spcw-pseg__opt:hover { color: var(--text); }
+  .spcw-pseg__opt:has(input:checked) { background: var(--accent-tint); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+  .spcw-pseg__opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .spcw-pseg__price { color: var(--muted); font-size: 12px; line-height: 16px; font-weight: 500; }
   .spcw-schip__x { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; color: var(--accent-text); cursor: pointer; transition: background-color .2s var(--ease); }
   .spcw-schip__x:hover { background: var(--card); }
   .spcw-schip__x:focus-visible, .spcw-search:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -542,7 +557,12 @@
   .spcw-subj__code { flex: none; color: var(--muted); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
   .spcw-subject--tabs { gap: 4px; }
   .spcw-subject--tabs .spcw-addon__head { align-items: center; }
-  @media (prefers-reduced-motion: reduce) { .spcw-tab, .spcw-schip__x, .spcw-sgroup__chev { transition: none; } }
+  @media (max-width: 720px) {
+    .spcw-srow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name x" "plan plan"; padding: 8px; }
+    .spcw-srow__name { padding-left: 8px; }
+    .spcw-pseg__opt { min-width: 0; padding: 5px 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .spcw-tab, .spcw-schip__x, .spcw-sgroup__chev, .spcw-pseg__opt { transition: none; } }
   .spcw-bar { display: none; }
   @media (max-width: 1024px) {
     .spcw-cols { grid-template-columns: minmax(0, 1fr); }
