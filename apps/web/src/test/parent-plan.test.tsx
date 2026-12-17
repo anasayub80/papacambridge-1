@@ -295,12 +295,12 @@ describe("buying a plan for a child: the plans journey at their board and level"
     const steps = await screen.findByRole("navigation", { name: "Plan steps" });
     expect(within(steps).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Student Plan (done)", "2Add-ons", "3Review & checkout"]);
     const sum = screen.getByRole("complementary", { name: "Your Plus plan" });
-    const cart = await within(sum).findByRole("list", { name: "Your add-ons" });
+    const cart = await within(sum).findByRole("list", { name: "Your Predicted Papers" });
     expect(within(cart).getAllByRole("listitem")).toHaveLength(1);
     expect(within(cart).getByRole("listitem")).toHaveTextContent("Predicted Papers: Mathematics 0580");
     expect(within(cart).getByRole("listitem")).toHaveTextContent("Not charged yet");
     expect(document.body.textContent).not.toContain("Compiled Past Papers");
-    expect(sum).toHaveTextContent("Add-ons marked “Not charged yet” wait until your subject and its details are chosen");
+    expect(sum).toHaveTextContent("Predicted Papers marked “Not charged yet” wait until your subject and its details are chosen");
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("$99.00");
     // Step 3 offers Predicted Papers only: no product cards and nothing about what's included until there is a subject.
     const main = document.querySelector(".spcw-main")!;
@@ -323,7 +323,7 @@ describe("buying a plan for a child: the plans journey at their board and level"
     expect(within(question).getAllByRole("checkbox").every((box) => !(box as HTMLInputElement).checked)).toBe(true);
     expect(screen.queryByText(/administrative zone|Which tier|Which papers/i)).toBeNull();
     expect(within(document.querySelector(".spcw-pred .spcw-lock") as HTMLElement).getByRole("button", { name: "Answer the questions about Mathematics 0580" })).toBeInTheDocument();
-    expect(within(screen.getByRole("complementary", { name: "Your Plus plan" })).getByRole("list", { name: "Your add-ons" })).toHaveTextContent("Not charged yet");
+    expect(within(screen.getByRole("complementary", { name: "Your Plus plan" })).getByRole("list", { name: "Your Predicted Papers" })).toHaveTextContent("Not charged yet");
     chosen.unmount();
 
     // Variant given: the summary names it (not what Plus includes, owner 17 Dec 2026), and the Predicted Papers variant is charged at its shop price.
@@ -338,8 +338,8 @@ describe("buying a plan for a child: the plans journey at their board and level"
     const compiledLines = result.ok ? result.snapshot.lines.filter((line) => line.kind === "included-product" && line.label === "Mathematics 0580 Compiled Past Papers") : [];
     expect(compiledLines.map((line) => line.detail)).toEqual([1, 2, 3, 4].map((n) => `Latest 3 years · Paper ${n} · Variant 2`));
     for (const line of compiledLines) expect(line).toMatchObject({ included: true, amount: null });
-    expect(within(side).getByRole("list", { name: "Your add-ons" })).not.toHaveTextContent("Not charged yet");
-    expect(within(side).getByRole("list", { name: "Your add-ons" })).toHaveTextContent("$11.50");
+    expect(within(side).getByRole("list", { name: "Your Predicted Papers" })).not.toHaveTextContent("Not charged yet");
+    expect(within(side).getByRole("list", { name: "Your Predicted Papers" })).toHaveTextContent("$11.50");
     expect(side.querySelector(".spcw-totals__total")).toHaveTextContent("$110.50");
   });
 

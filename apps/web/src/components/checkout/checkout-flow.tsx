@@ -557,7 +557,7 @@ export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSna
                     <b>
                       {planOrderTitle(plan.snapshot)}: {plan.snapshot.sampleTotal ? "demo total" : "total"} {totalText}
                     </b>
-                    {plan.snapshot.sampleTotal ? " (includes sample add-on prices)" : ""}. Nothing is charged in this demo.
+                    {plan.snapshot.sampleTotal ? " (includes sample Predicted Papers prices)" : ""}. Nothing is charged in this demo.
                   </li>
                   <li>{planTermsText(plan.snapshot)}.</li>
                   <li>No plan is activated: a demo order adds nothing to your account, My Library or orders.</li>
@@ -645,7 +645,7 @@ export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSna
                 <div className="otot__notes">
                   <p>
                     Prices in US dollars. {plan.snapshot.subjectPlans ? "Each subject's plan price is that plan's own price" : `The plan price is the ${plan.snapshot.planName} price`}
-                    {plan.snapshot.sampleTotal ? "; add-on prices are samples for this demo" : ""}. Nothing is ever
+                    {plan.snapshot.sampleTotal ? "; Predicted Papers prices are samples for this demo" : ""}. Nothing is ever
                     charged.
                   </p>
                 </div>

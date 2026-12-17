@@ -120,7 +120,7 @@ export function PlanOrderSummary({ plan, changeHref }: { plan: DemoPlanSnapshot;
       {changeHref ? (
         <p className="cko__edit">
           <Link className="link-arrow" href={changeHref}>
-            {plan.subjects ? "Change plan, subjects or add-ons" : "Change plan or add-ons"}
+            {plan.subjects ? "Change plan, subjects or Predicted Papers" : "Change plan or Predicted Papers"}
           </Link>
         </p>
       ) : null}

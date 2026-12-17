@@ -983,7 +983,7 @@ function Totals({ quote }: { quote: PlanQuote }) {
         <span className="pc-tabular">{priceAmountLabel(quote.planPrice)}</span>
       </p>
       <p>
-        <span>Add-ons</span>
+        <span>Predicted Papers</span>
         <span className="pc-tabular">{!addons ? "None" : quote.addonTotal ? priceAmountLabel(quote.addonTotal) : "Price at checkout"}</span>
       </p>
       {/* Always shown, so the order says plainly that nothing is taken off (none is approved yet). */}
@@ -999,7 +999,7 @@ function Totals({ quote }: { quote: PlanQuote }) {
         </span>
         <span className="pc-tabular">{quote.total ? priceAmountLabel(quote.total) : "Not available"}</span>
       </p>
-      {sample ? <p className="pcfg__note">Includes sample add-on prices for this demo. The plan price is the real price.</p> : null}
+      {sample ? <p className="pcfg__note">Includes sample Predicted Papers prices for this demo. The plan price is the real price.</p> : null}
       {quote.total && quote.problems.length ? <p className="pcfg__note">The total so far. Checkout needs the remaining choices below.</p> : null}
       {quote.problems.length ? (
         <ul className="pcfg__why">
@@ -1033,7 +1033,7 @@ function LineText({ line, detail }: { line: PlanQuote["lines"][number]; detail: 
 
 function AddonLines({ quote, details = false }: { quote: PlanQuote; details?: boolean }) {
   const lines = quote.lines.filter((line) => line.kind !== "plan");
-  if (!lines.length) return <p className="spcw-empty">No add-ons chosen.</p>;
+  if (!lines.length) return <p className="spcw-empty">No Predicted Papers added.</p>;
   const detail = (line: PlanQuote["lines"][number]) =>
     !details
       ? null
@@ -1080,7 +1080,7 @@ function CartLines({ quote, onRemove }: { quote: PlanQuote; onRemove: (lineId: s
   return (
     <div className="spcw-group">
       <p className="spcw-group__h" id={headingId} tabIndex={-1}>
-        Your add-ons
+        Your Predicted Papers
       </p>
       {lines.length ? (
         <ul className="pcfg__lines spcw-cart" aria-labelledby={headingId} ref={listRef}>
@@ -1109,7 +1109,7 @@ function CartLines({ quote, onRemove }: { quote: PlanQuote; onRemove: (lineId: s
       )}
       {held.size ? (
         <p className="spcw-cart__note">
-          {`Add-ons marked “Not charged yet” wait until your subject and its details are chosen. Then each is priced, or left out if ${quote.tier.name} already includes it.`}
+          {`Predicted Papers marked “Not charged yet” wait until your subject and its details are chosen. Then each is priced, or left out if ${quote.tier.name} already includes it.`}
         </p>
       ) : null}
       {quote.alreadyIncluded.length ? (
@@ -1245,7 +1245,7 @@ function SubjectsBill({ board, level, order, labelOf }: { board: ExamBoardCandid
         ))}
         {count && order?.hasAddons ? (
           <p>
-            <span>Add-ons</span>
+            <span>Predicted Papers</span>
             <span className="pc-tabular">{order.addonTotal ? priceAmountLabel(order.addonTotal) : "Price at checkout"}</span>
           </p>
         ) : null}
@@ -1280,7 +1280,7 @@ type SubjectStatus = keyof typeof SUBJECT_STATUS_TEXT;
 function purchaseCardText(order: PurchaseQuote): string {
   const count = `${order.subjects.length} subjects`;
   if (!order.total) return `${count} · total at checkout`;
-  return purchaseHasSamplePrices(order) ? `${count} · demo total ${priceAmountLabel(order.total)} with sample add-on prices` : `${count} · ${priceAmountLabel(order.total)} in all`;
+  return purchaseHasSamplePrices(order) ? `${count} · demo total ${priceAmountLabel(order.total)} with sample Predicted Papers prices` : `${count} · ${priceAmountLabel(order.total)} in all`;
 }
 
 /** The plans row: "Student Plans (3 × $129)", or with different plans, "Student Plans (3 subjects)". */
@@ -1327,7 +1327,7 @@ function PurchaseTotals({ order, labelOf }: { order: PurchaseQuote; labelOf: (qu
         <span className="pc-tabular">{order.planTotal ? priceAmountLabel(order.planTotal) : "Not set"}</span>
       </p>
       <p>
-        <span>Additional products</span>
+        <span>Predicted Papers</span>
         <span className="pc-tabular">{!order.hasAddons ? "None" : order.addonTotal ? priceAmountLabel(order.addonTotal) : "Price at checkout"}</span>
       </p>
       <p>
@@ -1341,7 +1341,7 @@ function PurchaseTotals({ order, labelOf }: { order: PurchaseQuote; labelOf: (qu
         </span>
         <span className="pc-tabular">{order.total ? priceAmountLabel(order.total) : "Not available"}</span>
       </p>
-      {sample ? <p className="pcfg__note">Includes sample add-on prices for this demo. The plan price is the real price.</p> : null}
+      {sample ? <p className="pcfg__note">Includes sample Predicted Papers prices for this demo. The plan price is the real price.</p> : null}
       {order.total && rows.length ? <p className="pcfg__note">The total so far. Checkout needs the remaining choices below.</p> : null}
       {rows.length ? (
         <ul className="pcfg__why">
@@ -1596,7 +1596,7 @@ function PurchaseReview({
                     <span className="pc-tabular">{priceAmountLabel(quote.planPrice)}</span>
                   </li>
                 </ul>
-                <p className="spcw-review__sub">Add-ons</p>
+                <p className="spcw-review__sub">Predicted Papers</p>
                 <AddonLines quote={{ ...quote, lines: paidLines }} details />
                 <p className="spcw-sgroup__sub">
                   <span>Subject subtotal</span>
@@ -1628,7 +1628,7 @@ function PurchaseReview({
                 )}
                 <p className="pcfg__avail">
                   Demo only: nothing is charged and no plan is activated.
-                  {purchaseHasSamplePrices(order) ? " Add-on prices are samples." : ""}
+                  {purchaseHasSamplePrices(order) ? " Predicted Papers prices are samples." : ""}
                 </p>
               </>
             ) : (
@@ -1747,11 +1747,11 @@ function Review({
             </dl>
           </section>
           {/* No benefits or included products in the review (owner, 17 Dec 2026): the plan, its variants and add-ons. */}
-          <section className="spcw-block" aria-label="Add-ons">
+          <section className="spcw-block" aria-label="Predicted Papers">
             <div className="spcw-block__head">
-              <p className="spcw-group__h">Add-ons</p>
+              <p className="spcw-group__h">Predicted Papers</p>
               <button type="button" className="spcw-link" onClick={() => onEdit("add-ons")}>
-                Change add-ons
+                Change Predicted Papers
               </button>
             </div>
             <AddonLines quote={{ ...quote, lines: paidLines }} details />
@@ -1781,7 +1781,7 @@ function Review({
                 )}
                 <p className="pcfg__avail">
                   Demo only: nothing is charged and no plan is activated.
-                  {quoteHasSamplePrices(quote) ? " Add-on prices are samples." : ""}
+                  {quoteHasSamplePrices(quote) ? " Predicted Papers prices are samples." : ""}
                 </p>
                 <p className="spc-terms">
                   By buying a plan you agree to the <Link href={routes.legal("terms")}>Terms of use</Link>. See how PapaCambridge{" "}

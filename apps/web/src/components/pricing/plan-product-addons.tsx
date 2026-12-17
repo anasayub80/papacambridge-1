@@ -507,7 +507,7 @@ export function PredictedPicker({
   if (!products) return <p className="spcw-prod__wait">Loading variants…</p>;
   const priced = products.filter((product) => product.view);
   if (!priced.length) {
-    return <p className="pcfg__note">The Predicted Papers variants and their add-on prices are not confirmed yet, so none can be chosen here.</p>;
+    return <p className="pcfg__note">The Predicted Papers variants and their prices are not confirmed yet, so none can be chosen here.</p>;
   }
   const includedVariation = (product: PlanAddonProduct) =>
     included && product.slug === included.product && product.config ? (variationById(product.config, included.id.split("~")[1] ?? "") ?? null) : null;

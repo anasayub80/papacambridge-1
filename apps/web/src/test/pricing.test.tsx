@@ -893,7 +893,7 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     const base = setUp([extraId]);
     renderPage(`level=igcse&plan=go&step=add-ons&${base}&${new URLSearchParams({ products: practice })}`);
     const sum = screen.getByRole("complementary", { name: "Your Go plan" });
-    const cart = await within(sum).findByRole("list", { name: "Your add-ons" });
+    const cart = await within(sum).findByRole("list", { name: "Your Predicted Papers" });
     expect(sum.querySelector(".spcw-sum__subject")).toHaveTextContent("Mathematics 0580");
     const [line] = resolvePlanProducts("caie", IGCSE(), [extraId]);
     // The paid variant, with its options and its own shop price.
@@ -908,7 +908,7 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     expect(within(sum).queryByRole("list", { name: "Included in your plan" })).toBeNull();
     expect(sum.querySelector(".spcw-sum__variants")).toHaveTextContent(/^Variant 2$/);
     const addons = line!.price.amount!;
-    expect(sum.querySelector(".spcw-totals")).toHaveTextContent(`Go plan$19.00Add-ons$${addons.toFixed(2)}DiscountsNone`);
+    expect(sum.querySelector(".spcw-totals")).toHaveTextContent(`Go plan$19.00Predicted Papers$${addons.toFixed(2)}DiscountsNone`);
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent(`Demo totalSample$${(19 + addons).toFixed(2)}`);
     // Remove from the summary changes the same selection as step 3's own Remove: one URL, one quote.
     // (The earlier link's `products=` is left in the URL as it was; it is never read into a plan.)
@@ -921,7 +921,7 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     const first = renderPage(`level=igcse&plan=go&step=add-ons&${setUp()}`);
     const go = screen.getByRole("complementary", { name: "Your Go plan" });
     expect(await within(go).findByText("No Predicted Papers added yet.")).toBeInTheDocument();
-    expect(within(go).queryByRole("list", { name: "Your add-ons" })).toBeNull();
+    expect(within(go).queryByRole("list", { name: "Your Predicted Papers" })).toBeNull();
     expect(go.querySelector(".spcw-totals__total")).toHaveTextContent("Total$19.00");
     first.unmount();
     // Products in an earlier link, then the plan changed to Ultra: Ultra includes the latest 5 years of Topical Solved (Basic)
@@ -935,14 +935,14 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     expect(within(already).getAllByRole("listitem").map((row) => row.textContent)).toEqual(resolvePlanProducts("caie", IGCSE(), [INCLUDED.solvedTopical[0]!, practice]).map(named));
     expect(within(sum).queryByRole("list", { name: "Included in your plan" })).toBeNull();
     expect(includedAt(`plan=ultra&level=igcse&${setUp()}`).map((line) => line.label)).toContain("Mathematics 0580 Topical Solved Past Papers");
-    expect(within(sum).queryByRole("list", { name: "Your add-ons" })).toBeNull();
+    expect(within(sum).queryByRole("list", { name: "Your Predicted Papers" })).toBeNull();
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("Total$199.00");
     second.unmount();
     // Back to Go, which includes neither: they are left out, never charged (only Predicted Papers can be added).
     renderPage(`level=igcse&plan=go&step=add-ons&${setUp()}&${chosen}`);
     const back = screen.getByRole("complementary", { name: "Your Go plan" });
     expect(await within(back).findByText("No Predicted Papers added yet.")).toBeInTheDocument();
-    expect(within(back).queryByRole("list", { name: "Your add-ons" })).toBeNull();
+    expect(within(back).queryByRole("list", { name: "Your Predicted Papers" })).toBeNull();
     expect(back.querySelector(".spcw-totals__total")).toHaveTextContent("Total$19.00");
   });
 
@@ -1031,7 +1031,7 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     const now = screen.getByRole("complementary", { name: "Your Plus plan" });
     const already = await within(now).findByRole("list", { name: "Already in Plus, so not charged:" });
     expect(already).toHaveTextContent("Mathematics 0580 Compiled Past Papers");
-    expect(within(now).queryByRole("list", { name: "Your add-ons" })).toBeNull();
+    expect(within(now).queryByRole("list", { name: "Your Predicted Papers" })).toBeNull();
     expect(now.querySelector(".spcw-totals__total")).toHaveTextContent("$99.00");
   });
 
@@ -1390,7 +1390,7 @@ describe("plans page: step 3, Predicted Papers beside a live preview", () => {
     expect(screen.getByText("Each subject's plan is set up for you. Add Predicted Papers for any of your subjects if you'd like.")).toBeInTheDocument();
     for (const name of ["AI Pro pass", "AI credits", "More Predicted Paper variants", "Predicted Paper variants", "Included in your plan"]) expect(screen.queryByRole("region", { name })).toBeNull();
     expect(screen.getByRole("heading", { level: 3, name: "Predicted Papers" })).toBeInTheDocument();
-    expect(await screen.findByText("The Predicted Papers variants and their add-on prices are not confirmed yet, so none can be chosen here.")).toBeInTheDocument();
+    expect(await screen.findByText("The Predicted Papers variants and their prices are not confirmed yet, so none can be chosen here.")).toBeInTheDocument();
     expect(within(preview("Go")).getByText("No Predicted Papers added yet.")).toBeInTheDocument();
     expect(preview("Go").querySelector(".spcw-totals__total")).toHaveTextContent("$19");
   });
@@ -1407,7 +1407,7 @@ describe("plans page: step 3, Predicted Papers beside a live preview", () => {
     fireEvent.click(toggle);
     expect(within(sum).getByRole("button", { name: "Hide what Plus includes" })).toHaveAttribute("aria-expanded", "true");
     expect(within(sum).getByText("MCQ Solver")).toBeVisible();
-    expect(within(sum).getByText("Your add-ons")).toBeInTheDocument();
+    expect(within(sum).getByText("Your Predicted Papers")).toBeInTheDocument();
     // Discounts always have a row: none is approved, so none.
     expect(sum.querySelector(".spcw-totals")).toHaveTextContent("DiscountsNone");
     expect(sum.querySelector(".spcw-totals__total")).not.toBeNull();
@@ -1425,7 +1425,7 @@ describe("plans page: step 3, Predicted Papers beside a live preview", () => {
     const plan = screen.getByRole("region", { name: "Student Plan" });
     const row = within(plan).getByText("Variants").parentElement!;
     expect(row).toHaveTextContent(/^VariantsVariant 2$/);
-    expect(screen.getByRole("region", { name: "Add-ons" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Predicted Papers" })).toBeInTheDocument();
   });
 
   it("ignores an AI Pro pass or AI credits in the URL: nothing to tick and nothing in the total", () => {
@@ -1472,7 +1472,7 @@ describe("plans page: step 3, Predicted Papers beside a live preview", () => {
     expect(screen.queryByRole("region", { name: "Included in your plan" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Compiled Past Papers" })).toBeNull();
     expect(screen.getByRole("heading", { level: 3, name: "Predicted Papers" })).toBeInTheDocument();
-    expect(screen.getByText("The Predicted Papers variants and their add-on prices are not confirmed yet, so none can be chosen here.")).toBeInTheDocument();
+    expect(screen.getByText("The Predicted Papers variants and their prices are not confirmed yet, so none can be chosen here.")).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(/nothing to set up/i);
     fireEvent.click(screen.getByRole("button", { name: "Continue to review" }));
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?${chosen.replace("step=add-ons", "step=review")}`, { scroll: false });
@@ -1548,7 +1548,7 @@ describe("plans page: step 3, Predicted Papers beside a live preview", () => {
     expect(screen.queryByRole("group", { name: "AI credits · optional" })).toBeNull();
     expect(sum).not.toHaveTextContent(/AI credits/);
     // The variant in the link is a Predicted Papers add-on, charged at its full shop price on top of Ultra's $199.
-    const cart = within(sum).getByRole("list", { name: "Your add-ons" });
+    const cart = within(sum).getByRole("list", { name: "Your Predicted Papers" });
     expect(cart).toHaveTextContent(`Predicted Papers: Mathematics 0580`);
     expect(cart).toHaveTextContent(`$${line!.price.amount!.toFixed(2)}`);
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent(`$${(199 + line!.price.amount!).toFixed(2)}`);
@@ -1580,7 +1580,7 @@ describe("plans page: step 3, review & checkout", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Review your order" })).toBeInTheDocument();
     const plan = screen.getByRole("region", { name: "Student Plan" });
     for (const text of ["Plus", "CAIE", "Both AS & A Level", "$99 USD · one-time", "Until 30 June 2027, no automatic renewal"]) expect(plan).toHaveTextContent(text);
-    const addons = screen.getByRole("region", { name: "Add-ons" });
+    const addons = screen.getByRole("region", { name: "Predicted Papers" });
     expect(addons).not.toHaveTextContent(/AI Pro pass|AI credits/);
     const pay = screen.getByRole("complementary", { name: "Payment summary" });
     expect(pay.querySelector(".spcw-totals__total")).toHaveTextContent("$99");
@@ -1605,7 +1605,7 @@ describe("plans page: step 3, review & checkout", () => {
 
   it("goes back to change the plan or the add-ons", () => {
     renderPage("level=igcse&plan=pro&step=review");
-    fireEvent.click(screen.getByRole("button", { name: "Change add-ons" }));
+    fireEvent.click(screen.getByRole("button", { name: "Change Predicted Papers" }));
     expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=pro&step=add-ons", { scroll: false });
     fireEvent.click(screen.getByRole("button", { name: "Change plan" }));
     expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=pro", { scroll: false });

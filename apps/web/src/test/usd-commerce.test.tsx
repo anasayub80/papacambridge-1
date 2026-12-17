@@ -197,7 +197,7 @@ describe("no $0.00 anywhere (Batch 5)", () => {
     window.localStorage.setItem("pc_selected_board", "caie");
     renderUi(<PricingPage />);
     const pay = document.querySelector(".spcw-totals")!;
-    expect(pay).toHaveTextContent(/Add-ons\s*None/);
+    expect(pay).toHaveTextContent(/Predicted Papers\s*None/);
     expect(pay).toHaveTextContent(/Total\s*\$199\.00/);
     expect(document.body.textContent).not.toMatch(/\$0\.00/);
   });
@@ -291,7 +291,7 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
     window.localStorage.setItem("pc_selected_board", "caie");
     const { unmount } = renderUi(<PricingPage />);
     expect(await screen.findByRole("link", { name: "Continue to demo checkout" })).toHaveAttribute("href", href);
-    expect(screen.getByText(/Demo only: nothing is charged and no plan is activated\. Add-on prices are samples\./)).toBeInTheDocument();
+    expect(screen.getByText(/Demo only: nothing is charged and no plan is activated\. Predicted Papers prices are samples\./)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Proceed to checkout" })).toBeNull();
     unmount();
 
@@ -341,7 +341,7 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
     expect(within(summary).getAllByText("Sample price")).toHaveLength(1);
     expect(within(summary).getByText(/Demo total/).closest(".otot__total")).toHaveTextContent("Demo totalSample$215.50");
     expect(within(summary).getByText("215 US dollars and 50 cents, sample price")).toBeInTheDocument();
-    expect(within(summary).getByRole("link", { name: "Change plan or add-ons" })).toHaveAttribute(
+    expect(within(summary).getByRole("link", { name: "Change plan or Predicted Papers" })).toHaveAttribute(
       "href",
       `/pricing?${new URLSearchParams({ board: "caie", level: "igcse", plan: "ultra", step: "review", subject: SUBJECT, answers: ULTRA.answers, variants: ULTRA.variants })}`,
     );
