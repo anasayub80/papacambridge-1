@@ -1,22 +1,21 @@
 /**
  * Several subjects in one Student Plan purchase (owner brief "Multi-Subject Student Plans & Unified Checkout",
- * 16 Dec 2026): each subject is its own plan of the chosen tier, set up on its own in its own tab, and every
- * subject is paid together in one demo checkout. Fixture products and sample prices only (PC_FIXTURES=1).
+ * 16 Dec 2026): each subject is its own plan of the chosen tier, in its own tab, and every subject is paid
+ * together in one demo checkout. What each plan includes is set up from the subject, the purchase's zone and
+ * the subject's answers (owner brief "Simplify Student Plan Checkout", 17 Dec 2026). Fixture products, sample
+ * zones and sample prices only (PC_FIXTURES=1).
  */
 import PricingPage from "@/app/pricing/page";
 import { AppProviders } from "@/components/providers";
 import { PlanOrderSummary } from "@/components/checkout/plan-order-summary";
 import {
   NO_ADDONS,
-  normalizeSelection,
   PLAN_MAX_SUBJECTS,
   planLevels,
   planOf,
   planQuote,
-  productsToParam,
   purchaseQuote,
   purchaseReady,
-  selectionToParam,
   studentPlan,
   subjectParamKey,
   subjectSelectionsFromParams,
@@ -52,22 +51,21 @@ function renderPage(search: string) {
   );
 }
 
-/* Synthetic fixture lines for IGCSE Mathematics 0580 and Accounting 0452 (sample prices, never real). */
-const MATHS = {
-  subject: "mathematics-0580",
-  variants: "+caie-igcse-mathematics-0580-predicted-papers~0580-pred-2027-may-jun-v1-pkg-basic",
-  includes: ["caie-igcse-mathematics-0580-compiled-past-papers~0580-yr-y5-p1-v1", "caie-igcse-mathematics-0580-topical-papers~0580-top-y3-p1-v1"].join(","),
-};
-const ACCOUNTING = {
-  subject: "accounting-0452",
-  variants: "+caie-igcse-accounting-0452-predicted-papers~caie-igcse-accounting-0452-pred-2027-may-jun-v1-pkg-basic",
-  includes: ["caie-igcse-accounting-0452-compiled-past-papers~caie-igcse-accounting-0452-yr-y5-p1-v1", "caie-igcse-accounting-0452-topical-papers~caie-igcse-accounting-0452-top-p1-y3"].join(","),
-};
+/*
+ * Synthetic fixture lines and sample zones for IGCSE Mathematics 0580 and Accounting 0452 (sample prices, never
+ * real). One zone for the purchase (Zone 1): Mathematics asks only its tier; Accounting's papers and variant are
+ * settled by the zone, so it asks nothing. Their included products are worked out, never in a link.
+ */
+const MATHS = { subject: "mathematics-0580", answers: "tier:extended" };
+const ACCOUNTING = { subject: "accounting-0452" };
+/** Physics asks its tier and practical paper: without the answers its plan can't be set up. */
+const PHYSICS = { subject: "physics-0625" };
+/** A paid variant on top of the one Accounting's plan includes (Zone 1: Variant 1). */
 const ACCOUNTING_V2 = "caie-igcse-accounting-0452-predicted-papers~caie-igcse-accounting-0452-pred-2027-may-jun-v2-pkg-basic";
 
-/** Plus for IGCSE with each subject's own keys (the first bare, then `subject2`, `variants2`…). */
+/** Plus for IGCSE in sample Zone 1, with each subject's own keys (the first bare, then `subject2`, `variants2`…). */
 function plusQuery(subjects: readonly Record<string, string>[], extra: Record<string, string> = {}): URLSearchParams {
-  const params = new URLSearchParams({ board: "caie", level: "igcse", plan: "plus", ...extra });
+  const params = new URLSearchParams({ board: "caie", level: "igcse", plan: "plus", zone: "1", ...extra });
   subjects.forEach((entry, index) => {
     for (const [key, value] of Object.entries(entry)) params.set(subjectParamKey(key as "subject", index), value);
   });
@@ -76,11 +74,14 @@ function plusQuery(subjects: readonly Record<string, string>[], extra: Record<st
 
 describe("multi-subject Student Plans: the URL and the one combined quote", () => {
   it("reads each subject's own keys, keeps the first subject's bare keys for older links, and writes every subject back", () => {
-    const params = plusQuery([MATHS, { ...ACCOUNTING, variants: `${ACCOUNTING.variants},${ACCOUNTING_V2}` }]);
+    const params = plusQuery([MATHS, { ...ACCOUNTING, variants: ACCOUNTING_V2 }]);
     const { selections, ignored } = subjectSelectionsFromParams(params);
     expect(ignored).toBe(false);
     expect(selections.map((entry) => entry.subject)).toEqual(["mathematics-0580", "accounting-0452"]);
     expect(selections[1]!.added).toEqual([ACCOUNTING_V2]);
+    // One zone for the purchase, on every subject; each subject's own answers.
+    expect(selections.map((entry) => entry.zone)).toEqual(["1", "1"]);
+    expect(selections[0]!.answers).toEqual({ tier: ["extended"] });
     // A one-subject link from before is exactly one subject.
     expect(subjectSelectionsFromParams(plusQuery([MATHS])).selections).toHaveLength(1);
     // Written back: each subject's keys at its own place, and the keys of a subject taken out cleared.
@@ -88,13 +89,14 @@ describe("multi-subject Student Plans: the URL and the one combined quote", () =
     expect(written.subject).toBe("accounting-0452");
     expect(written.subject2).toBeNull();
     expect(written.variants2).toBeNull();
+    expect(written.answers2).toBeNull();
   });
 
   it("drops a subject listed twice, or a later entry with no subject, and says so (never two plans for one subject)", () => {
     const twice = subjectSelectionsFromParams(plusQuery([MATHS, MATHS]));
     expect(twice.selections).toHaveLength(1);
     expect(twice.ignored).toBe(true);
-    const empty = subjectSelectionsFromParams(plusQuery([MATHS, { variants: ACCOUNTING.variants }]));
+    const empty = subjectSelectionsFromParams(plusQuery([MATHS, { variants: ACCOUNTING_V2 }]));
     expect(empty.selections).toHaveLength(1);
     expect(empty.ignored).toBe(true);
     const tooMany = new URLSearchParams({ [subjectParamKey("subject", PLAN_MAX_SUBJECTS)]: "biology-0610" });
@@ -108,7 +110,7 @@ describe("multi-subject Student Plans: the URL and the one combined quote", () =
       const selection = subjectSelectionsFromParams(search).selections[index]!;
       return planQuote(plus, selection, planAddonOffer("caie", level, plus, selection));
     };
-    const search = plusQuery([MATHS, { ...ACCOUNTING, variants: `${ACCOUNTING.variants},${ACCOUNTING_V2}` }]);
+    const search = plusQuery([MATHS, { ...ACCOUNTING, variants: ACCOUNTING_V2 }]);
     const quotes = [quoteFor(search, 0), quoteFor(search, 1)];
     const subjectOf = (id: string) => (id.includes("accounting-0452") ? "accounting-0452" : id.includes("mathematics-0580") ? "mathematics-0580" : null);
     const order = purchaseQuote(plus, quotes, subjectOf);
@@ -118,10 +120,10 @@ describe("multi-subject Student Plans: the URL and the one combined quote", () =
     expect(order.total?.amount).toBe(258 + (order.addonTotal?.amount ?? NaN));
     expect(order.total?.amount).toBe((quotes[0]!.total?.amount ?? NaN) + (quotes[1]!.total?.amount ?? NaN));
     expect(purchaseReady(order)).toBe(true);
-    // A subject not set up keeps the whole purchase from checkout.
+    // A subject whose zone and answers aren't given keeps the whole purchase from checkout.
     const unset = purchaseQuote(plus, [quotes[0]!, planQuote(plus, { ...NO_ADDONS, subject: "biology-0610" }, planAddonOffer("caie", level, plus, { ...NO_ADDONS, subject: "biology-0610" }))], subjectOf);
     expect(purchaseReady(unset)).toBe(false);
-    expect(unset.problems).toContain("configuration-required");
+    expect(unset.problems).toContain("details-required");
     // A product of one subject in the purchase, listed under the other: flagged, never charged to the wrong plan.
     const underMaths = { ...quotes[0]!.selection, added: [ACCOUNTING_V2] };
     const misplaced = planQuote(plus, underMaths, planAddonOffer("caie", level, plus, underMaths));
@@ -134,7 +136,7 @@ describe("multi-subject Student Plans: the URL and the one combined quote", () =
 
 describe("multi-subject Student Plans: one demo checkout for every subject", () => {
   it("checks out every subject together: one total, each line tagged with its subject, and the plan line once per subject", () => {
-    const result = planCheckoutFromParams(plusQuery([MATHS, { ...ACCOUNTING, variants: `${ACCOUNTING.variants},${ACCOUNTING_V2}` }]), planAddonOffer, { multiSubject: true });
+    const result = planCheckoutFromParams(plusQuery([MATHS, { ...ACCOUNTING, variants: ACCOUNTING_V2 }]), planAddonOffer, { multiSubject: true });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const { snapshot } = result;
@@ -157,20 +159,31 @@ describe("multi-subject Student Plans: one demo checkout for every subject", () 
     expect(parsePlanSnapshot(JSON.parse(JSON.stringify(snapshot)))).toEqual(snapshot);
     // And the link the review sends there carries every subject.
     const href = planCheckoutHref({ board: "caie", level: "igcse", plan: "plus", selection: result.selection, more: result.more });
-    expect(new URLSearchParams(href.split("?")[1]).get("subject2")).toBe("accounting-0452");
+    const back = new URLSearchParams(href.split("?")[1]);
+    expect(back.get("subject2")).toBe("accounting-0452");
+    // With the zone once and each subject's answers, never what the plans include.
+    expect([back.get("zone"), back.get("answers"), back.get("answers2")]).toEqual(["1", "tier:extended", null]);
+    expect([...back.keys()].some((key) => key.startsWith("includes"))).toBe(false);
   });
 
-  it("refuses a purchase the plans page wouldn't allow: a subject twice, one not set up, a product under the wrong subject", () => {
+  it("refuses a purchase the plans page wouldn't allow: a subject twice, one without its details, a product under the wrong subject", () => {
     const options = { multiSubject: true };
     expect(planCheckoutFromParams(plusQuery([MATHS, MATHS]), planAddonOffer, options)).toMatchObject({
       ok: false,
       reason: "One of your subjects is listed twice or has no subject. Review your subjects.",
     });
-    expect(planCheckoutFromParams(plusQuery([MATHS, { subject: "accounting-0452" }]), planAddonOffer, options)).toMatchObject({
-      ok: false,
-      reason: "Set up every product Plus includes before checkout.",
-    });
-    const wrong = plusQuery([{ ...MATHS, variants: `${MATHS.variants},${ACCOUNTING_V2}` }, ACCOUNTING]);
+    // Physics without its answers, or every subject without the zone: what its plan includes isn't known.
+    for (const unset of [plusQuery([MATHS, PHYSICS]), (() => {
+      const params = plusQuery([MATHS, ACCOUNTING]);
+      params.delete("zone");
+      return params;
+    })()]) {
+      expect(planCheckoutFromParams(unset, planAddonOffer, options)).toMatchObject({
+        ok: false,
+        reason: "Choose your zone and answer the questions for this subject on the Subjects step.",
+      });
+    }
+    const wrong = plusQuery([{ ...MATHS, variants: ACCOUNTING_V2 }, ACCOUNTING]);
     expect(planCheckoutFromParams(wrong, planAddonOffer, options)).toMatchObject({
       ok: false,
       reason: "A product for one of your subjects is listed under another subject. Remove it, then add it in its own subject’s tab.",
@@ -184,7 +197,7 @@ describe("multi-subject Student Plans: one demo checkout for every subject", () 
   });
 
   it("groups the order summary by subject, each with its subtotal", () => {
-    const result = planCheckoutFromParams(plusQuery([MATHS, { ...ACCOUNTING, variants: `${ACCOUNTING.variants},${ACCOUNTING_V2}` }]), planAddonOffer, { multiSubject: true });
+    const result = planCheckoutFromParams(plusQuery([MATHS, { ...ACCOUNTING, variants: ACCOUNTING_V2 }]), planAddonOffer, { multiSubject: true });
     if (!result.ok) throw new Error(result.reason);
     render(<PlanOrderSummary plan={result.snapshot} />);
     const maths = screen.getByRole("region", { name: "Mathematics 0580" });
@@ -198,7 +211,7 @@ describe("multi-subject Student Plans: one demo checkout for every subject", () 
 describe("multi-subject Student Plans: step 2's subject tabs and combined summary", () => {
   const twoSubjects = () => `step=add-ons&${plusQuery([MATHS, ACCOUNTING]).toString()}`;
 
-  it("shows a tab per subject with how far it is set up, and one summary for the purchase with one total", async () => {
+  it("shows a tab per subject saying it is ready, and one summary for the purchase with one total", async () => {
     renderPage(twoSubjects());
     const list = await screen.findByRole("tablist", { name: "Your subjects" });
     const tabs = within(list).getAllByRole("tab");
@@ -213,7 +226,7 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
   });
 
   it("opens one subject's group in the summary at a time (owner, 17 Dec 2026)", async () => {
-    renderPage(`step=add-ons&${plusQuery([MATHS, ACCOUNTING, { subject: "biology-0610" }]).toString()}`);
+    renderPage(`step=add-ons&${plusQuery([MATHS, ACCOUNTING, { subject: "biology-0610", answers: "papers:p2.p4,variant:v1" }]).toString()}`);
     const list = await screen.findByRole("tablist", { name: "Your subjects" });
     const summary = screen.getByRole("complementary", { name: "Your purchase" });
     const group = (name: string) => within(within(summary).getByRole("region", { name })).getByRole("button", { name });
@@ -240,10 +253,12 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
     const accounting = within(list).getByRole("tab", { name: /Accounting 0452/ });
     expect(accounting).toHaveAttribute("aria-selected", "true");
     expect(document.activeElement).toBe(accounting);
-    expect(screen.getByText("Set each one up for Accounting 0452, at no extra charge.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Plus includes for Accounting 0452" })).toBeInTheDocument();
+    expect(screen.getByText("Set up for Accounting 0452 in Zone 1, for the May/June 2027 exams. Nothing to choose here.")).toBeInTheDocument();
     expect(nav.replace).not.toHaveBeenCalled();
     fireEvent.click(within(list).getByRole("tab", { name: /Mathematics 0580/ }));
-    expect(screen.getByText("Set each one up for Mathematics 0580, at no extra charge.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Plus includes for Mathematics 0580" })).toBeInTheDocument();
+    expect(screen.getByText("Set up for Mathematics 0580 in Zone 1, for the May/June 2027 exams. Nothing to choose here.")).toBeInTheDocument();
   });
 
   it("adds a subject only once chosen, never one already in the purchase, as its own plan with nothing copied", async () => {
@@ -256,18 +271,19 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
     const written = new URLSearchParams(nav.replace.mock.lastCall![0].split("?")[1]);
     expect(written.get("step")).toBe("subjects");
     expect(written.get("subject")).toBe("mathematics-0580");
-    expect(written.get("includes")).toBe(MATHS.includes);
+    expect(written.get("answers")).toBe(MATHS.answers);
+    expect(written.get("zone")).toBe("1");
     expect(written.get("subject2")).toBe("accounting-0452");
     expect(written.get("variants2")).toBeNull();
-    expect(written.get("includes2")).toBeNull();
+    expect(written.get("answers2")).toBeNull();
   });
 
-  it("asks before removing a subject with set-ups, then keeps every other subject as it is", async () => {
+  it("asks before removing a subject with answers, then keeps every other subject as it is", async () => {
     renderPage(twoSubjects().replace("step=add-ons", "step=subjects"));
     const chosen = await screen.findByRole("list", { name: "Selected subjects" });
     fireEvent.click(within(chosen).getByRole("button", { name: "Remove Mathematics 0580" }));
     const confirm = screen.getByRole("group", { name: "Remove Mathematics 0580?" });
-    expect(confirm).toHaveTextContent("This takes its Plus plan ($129) and 3 set-up products out of this purchase. Your other subjects stay as they are.");
+    expect(confirm).toHaveTextContent("This takes its Plus plan ($129) and your answer about its papers out of this purchase. Your other subjects stay as they are.");
     expect(nav.replace).not.toHaveBeenCalled();
     // "Keep it" changes nothing; unticking the subject asks the same.
     fireEvent.click(within(confirm).getByRole("button", { name: "Keep it" }));
@@ -278,7 +294,9 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
     fireEvent.click(within(again).getByRole("button", { name: "Remove Mathematics 0580" }));
     const written = new URLSearchParams(nav.replace.mock.lastCall![0].split("?")[1]);
     expect(written.get("subject")).toBe("accounting-0452");
-    expect(written.get("includes")).toBe(ACCOUNTING.includes);
+    // Mathematics's answer goes with it; the purchase's zone stays.
+    expect(written.get("answers")).toBeNull();
+    expect(written.get("zone")).toBe("1");
     expect(written.get("subject2")).toBeNull();
     expect(written.get("step")).toBe("subjects");
   });
@@ -295,7 +313,11 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
   it("chooses subjects in a step of their own: searchable, priced at once in the one billing card, then on to their tabs (owner brief, 17 Dec 2026)", async () => {
     renderPage(`step=subjects&${plusQuery([]).toString()}`);
     expect(await screen.findByRole("heading", { level: 2, name: "Choose your subjects" })).toBeInTheDocument();
-    expect(screen.getByText("Select your subjects and choose a Student Plan for each one. You can configure each subject and personalize your purchase in the next step.")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Select your subjects, choose a Student Plan for each one and your administrative zone. What each plan includes is set up for you; you can add optional products in the next step.",
+      ),
+    ).toBeInTheDocument();
     const facts = document.querySelector(".spcw-facts")!;
     expect(facts).toHaveTextContent(/^Exam boardCAIEQualificationIGCSE$/);
     // No product, variant or add-on on this page.
@@ -323,7 +345,8 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
   });
 
   it("prices every subject chosen as its own plan, and goes on to the add-ons with a tab for each and Edit subjects back", async () => {
-    const three = plusQuery([MATHS, ACCOUNTING, { subject: "additional-mathematics-0606" }]);
+    // Additional Mathematics has no zone details: it asks its papers and variant instead, answered here.
+    const three = plusQuery([MATHS, ACCOUNTING, { subject: "additional-mathematics-0606", answers: "papers:p1.p2,variant:v1" }]);
     const { unmount } = renderPage(`step=subjects&${three.toString()}`);
     await screen.findByRole("list", { name: "Selected subjects" });
     const summary = screen.getByRole("complementary", { name: "Your purchase" });
@@ -338,7 +361,6 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
     const steps = screen.getByRole("navigation", { name: "Plan steps" });
     expect(within(steps).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Student Plan (done)", "2Subjects", "3Add-ons", "4Review & checkout"]);
     fireEvent.click(screen.getByRole("button", { name: "Continue to add-ons" }));
-    // The first subject still to set up opens.
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?step=add-ons&${three.toString()}`, { scroll: false });
     unmount();
     nav.replace.mockClear();
@@ -352,20 +374,42 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?step=subjects&${three.toString()}`, { scroll: false });
   });
 
-  it("won't review while a subject is still to set up: opens that subject's tab at what is missing", async () => {
-    renderPage(`step=add-ons&${plusQuery([MATHS, { subject: "accounting-0452" }]).toString()}`);
-    const list = await screen.findByRole("tablist", { name: "Your subjects" });
-    fireEvent.click(screen.getByRole("button", { name: "Continue to review" }));
+  it("won't open the add-ons or the review while a subject's details are missing: the subjects step says which and moves there", async () => {
+    // A link straight to the add-ons or the review while Physics's answers are missing opens the subjects step instead.
+    for (const step of ["add-ons", "review"]) {
+      const { unmount } = renderPage(`step=${step}&${plusQuery([MATHS, PHYSICS]).toString()}`);
+      expect(await screen.findByRole("heading", { level: 2, name: "Choose your subjects" }), step).toBeInTheDocument();
+      unmount();
+    }
+    renderPage(`step=subjects&${plusQuery([MATHS, PHYSICS]).toString()}`);
+    await screen.findByRole("list", { name: "Selected subjects" });
+    expect(screen.getByRole("button", { name: "Continue to add-ons" })).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Continue to add-ons" }));
     expect(nav.replace).not.toHaveBeenCalled();
-    expect(within(list).getByRole("tab", { name: /Accounting 0452/ })).toHaveAttribute("aria-selected", "true");
-    await waitFor(() => expect(document.activeElement?.id).toBe("plan-slot-predicted-papers"));
-    // A link straight to the review while one subject is unfinished opens step 2 instead.
-    renderPage(`step=review&${plusQuery([MATHS, { subject: "accounting-0452" }]).toString()}`);
-    expect(await screen.findAllByRole("heading", { level: 2, name: "Add-ons for Plus" })).not.toHaveLength(0);
+    // Focus moves to Physics's first question, and each unanswered one says so; nothing is chosen for the student.
+    await waitFor(() => expect(document.activeElement?.id).toBe("plan-q-physics-0625-tier"));
+    // Each question is named with its subject (hidden visually), as several subjects can ask the same one.
+    const tier = screen.getByRole("group", { name: /Which tier do you sit\?\s*\(Physics 0625\)/ });
+    expect(tier).toHaveTextContent("Choose one.");
+    expect(within(tier).getAllByRole("radio").some((radio) => (radio as HTMLInputElement).checked)).toBe(false);
+    expect(screen.getByRole("group", { name: /Which practical paper do you sit\?\s*\(Physics 0625\)/ })).toHaveTextContent("Choose one.");
+  });
+
+  it("asks for the zone once for every subject, and won't continue without it", async () => {
+    const noZone = plusQuery([MATHS, ACCOUNTING]);
+    noZone.delete("zone");
+    renderPage(`step=subjects&${noZone.toString()}`);
+    expect(await screen.findByRole("heading", { name: "Your administrative zone" })).toBeInTheDocument();
+    expect(screen.getByText("Sample zones")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Your administrative zone" })).toHaveTextContent("Choose your zone");
+    fireEvent.click(screen.getByRole("button", { name: "Continue to add-ons" }));
+    expect(nav.replace).not.toHaveBeenCalled();
+    await waitFor(() => expect(document.activeElement?.id).toBe("plan-zone"));
+    expect(screen.getByText("Choose your zone to continue.")).toBeInTheDocument();
   });
 
   it("reviews every subject with its subtotal, then one payment summary and one checkout link for all of them", async () => {
-    renderPage(`step=review&${plusQuery([MATHS, { ...ACCOUNTING, variants: `${ACCOUNTING.variants},${ACCOUNTING_V2}` }]).toString()}`);
+    renderPage(`step=review&${plusQuery([MATHS, { ...ACCOUNTING, variants: ACCOUNTING_V2 }]).toString()}`);
     expect(await screen.findByRole("heading", { level: 2, name: "Review your order" })).toBeInTheDocument();
     expect(screen.getByText("2: Mathematics 0580, Accounting 0452")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Mathematics 0580" })).toHaveTextContent("Subject subtotal$129.00");
@@ -392,15 +436,8 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
  */
 describe("Student Plans: each subject on its own plan", () => {
   const igcse = () => planLevels("caie").find((entry) => entry.id === "igcse")!;
-  /** Accounting set up for Go: the Plus set-up, less what Go doesn't include. */
-  const accountingOnGo = () => {
-    const go = studentPlan("go");
-    const accounting = subjectSelectionsFromParams(plusQuery([ACCOUNTING])).selections[0]!;
-    const forGo = normalizeSelection(go, accounting, planAddonOffer("caie", igcse(), go, accounting));
-    const variants = selectionToParam(forGo);
-    const includes = productsToParam(forGo.includes);
-    return { subject: "accounting-0452", tier: "go", ...(variants ? { variants } : {}), ...(includes ? { includes } : {}) };
-  };
+  /** Accounting on Go: what Go includes is set up from the subject and zone, as for any plan. */
+  const accountingOnGo = () => ({ ...ACCOUNTING, tier: "go" });
 
   it("reads and writes a subject's own plan, and prices each subject at its own plan's price", () => {
     const { selections } = subjectSelectionsFromParams(plusQuery([MATHS, { ...ACCOUNTING, tier: "pro" }]));
@@ -469,7 +506,7 @@ describe("Student Plans: each subject on its own plan", () => {
     // Different plans: the heading names none; the Pro subject's tab says its plan and lists what Pro includes.
     expect(await screen.findAllByRole("heading", { level: 2, name: "Add-ons" })).not.toHaveLength(0);
     fireEvent.click(within(screen.getByRole("tablist", { name: "Your subjects" })).getByRole("tab", { name: /^Accounting 0452/ }));
-    expect(screen.getByText("Accounting 0452 is on Pro: set each one up, at no extra charge.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Pro includes for Accounting 0452" })).toBeInTheDocument();
     const summary = screen.getByRole("complementary", { name: "Your purchase" });
     expect(summary).toHaveTextContent("Student Plans (2 subjects)$328.00");
     expect(summary).toHaveTextContent("Pro plan · ");

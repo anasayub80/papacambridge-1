@@ -284,7 +284,7 @@ export interface ChildPlan {
  * A Student Plan this guardian bought for a linked child: their own purchase and receipt (G25). The
  * purchaser (`purchaser`, the guardian's address) is kept apart from the student who holds the plan
  * (`linkId`) and from the plan itself (`choice`). `choice` is the plan checkout's own keys (board,
- * level, plan, subject, variants, includes, products), so its lines and total come from the one
+ * level, plan, zone, subject, answers, variants, products), so its lines and total come from the one
  * price calculation (`planQuote`), never from a figure typed here.
  */
 export interface GuardianPurchase {

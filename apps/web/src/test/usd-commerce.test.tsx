@@ -56,25 +56,17 @@ const UNPRICED: PrototypeCartItem = { id: "pro", kind: "pro", title: "PapaCambri
 
 /** The fixture shop's IGCSE Mathematics 0580 Predicted Papers, May/June 2027: a variant at a package (sample prices). */
 const PRED = (variant: string, pkg: string) => `caie-igcse-mathematics-0580-predicted-papers~0580-pred-2027-may-jun-${variant}-${pkg}`;
-// Ultra's included variant (Variant 1, Premium) and one paid one ($21.50): every plan includes one variant at its own level.
-const ULTRA_INCLUDED = PRED("v1", "pkg-premium");
-const ULTRA_EXTRA = PRED("v3", "pkg-premium");
-// A plan covers one subject, with each product it includes set up for it (owner brief "Subject-Based Student
-// Plans", 16 Dec 2026): Ultra's set-ups for Mathematics 0580 (Practice/Mock Papers and Premium Notes/Books
-// have one option each, so need none).
+// A plan covers one subject, and what it includes is set up from the subject, the zone and the answers (owner brief
+// "Simplify Student Plan Checkout", 17 Dec 2026), never from the link: in the sample zones, Mathematics 0580 in
+// Zone 1, Extended, sits Paper 2 and Paper 4 in Variant 2, so Ultra includes Variant 2 at its own level (Premium).
+// One paid variant ($21.50) on top.
 const SUBJECT = "mathematics-0580";
-const SOLVED = "caie-igcse-mathematics-0580-solved-papers";
-const ULTRA_SETUPS = [
-  "caie-igcse-mathematics-0580-compiled-past-papers~0580-yr-y5-p1-v1",
-  "caie-igcse-mathematics-0580-topical-papers~0580-top-y3-p1-v1",
-  `${SOLVED}~0580-sol-topical-y3-p1-v1-pkg-basic`,
-  `${SOLVED}~0580-sol-yearly-y3-p1-v1-pkg-basic`,
-];
-const PLUS_SETUPS = ULTRA_SETUPS.slice(0, 2);
-// Once read, the single-option products count as set up too, and the links carry them.
-const ULTRA_INCLUDES = [...ULTRA_SETUPS, "caie-igcse-mathematics-0580-practice-papers", "caie-igcse-mathematics-0580-notes-and-books"];
-const ULTRA = { board: "caie", level: "igcse", plan: "ultra", subject: SUBJECT, variants: `+${ULTRA_INCLUDED},${ULTRA_EXTRA}`, includes: ULTRA_SETUPS.join(",") };
-const ULTRA_SELECTION = { subject: SUBJECT, included: ULTRA_INCLUDED, added: [ULTRA_EXTRA], includes: ULTRA_INCLUDES };
+const ULTRA_INCLUDED = PRED("v2", "pkg-premium");
+const ULTRA_EXTRA = PRED("v3", "pkg-premium");
+const ULTRA = { board: "caie", level: "igcse", plan: "ultra", zone: "1", subject: SUBJECT, answers: "tier:extended", variants: ULTRA_EXTRA };
+const ULTRA_SELECTION = { subject: SUBJECT, zone: "1", answers: { tier: ["extended"] }, included: ULTRA_INCLUDED, added: [ULTRA_EXTRA] };
+/** The same choice without one of its keys. */
+const without = (key: keyof typeof ULTRA) => Object.fromEntries(Object.entries(ULTRA).filter(([entry]) => entry !== key));
 const params = (values: Record<string, string>) => ({ get: (key: string) => values[key] ?? null });
 const ultra = () => {
   const result = planCheckoutFromParams(params(ULTRA), planAddonOffer);
@@ -232,15 +224,19 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
     expect(snapshot.lines.map(({ kind, amount, included, sample }) => ({ kind, amount, included, sample }))).toEqual([
       { kind: "plan", amount: 24900, included: false, sample: false },
       { kind: "included-variant", amount: null, included: true, sample: true },
-      // Ultra's six included products, as set up: never charged.
-      ...Array.from({ length: 6 }, () => product),
+      // Ultra's six included products, set up for Paper 2 and Paper 4 (one line per paper where the product is sold by paper): never charged.
+      ...Array.from({ length: 10 }, () => product),
       { kind: "variant", amount: 2150, included: false, sample: true },
     ]);
+    // The latest 3 years, the zone's variant and the papers sat: nothing chosen by the student.
+    expect(snapshot.lines.filter((line) => line.kind === "included-product" && line.detail).map((line) => line.detail)).toEqual(
+      expect.arrayContaining(["Latest 3 years · Paper 2 · Variant 2", "Latest 3 years · Paper 4 · Variant 2"]),
+    );
     // $249 and one $21.50 sample variant: the included variant and products are never charged.
     expect(snapshot.total).toBe(27050);
     expect(snapshot.sampleTotal).toBe(true);
-    // Plus with only its included variant (Basic): the plan price alone.
-    const plus = planCheckoutFromParams(params({ board: "caie", level: "igcse", plan: "plus", subject: SUBJECT, variants: `+${PRED("v2", "pkg-basic")}`, includes: PLUS_SETUPS.join(",") }), planAddonOffer);
+    // Plus with no add-ons: its included variant (Basic) and products, at the plan price alone.
+    const plus = planCheckoutFromParams(params({ board: "caie", level: "igcse", plan: "plus", zone: "1", subject: SUBJECT, answers: "tier:extended" }), planAddonOffer);
     expect(plus.ok && plus.snapshot.total).toBe(12900);
   });
 
@@ -252,19 +248,28 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
     ]) {
       expect(planCheckoutFromParams(params(bad), planAddonOffer).ok, JSON.stringify(bad)).toBe(false);
     }
-    // A plan with variants on offer must have its included one chosen first, and the old add-on links ask for it too.
-    for (const variants of ["", `${ULTRA_INCLUDED},${ULTRA_EXTRA}`]) {
-      const refused = planCheckoutFromParams(params({ ...ULTRA, variants }), planAddonOffer);
-      expect(refused.ok, variants).toBe(false);
-      expect(!refused.ok && refused.reason, variants).toBe("Set up every product Ultra includes before checkout.");
+    // Without the zone, or an answer the zone leaves open, what Ultra includes isn't known: refused, never assumed.
+    for (const key of ["zone", "answers"] as const) {
+      expect(planCheckoutFromParams(params(without(key)), planAddonOffer), key).toMatchObject({
+        ok: false,
+        reason: "Choose your zone and answer the questions for this subject on the Subjects step.",
+      });
     }
-    // No subject, or an included product not set up: refused, never assumed.
+    // The included variant bought again is refused, never charged twice.
+    expect(planCheckoutFromParams(params({ ...ULTRA, variants: `${ULTRA_INCLUDED},${ULTRA_EXTRA}` }), planAddonOffer)).toMatchObject({
+      ok: false,
+      reason: "One of the Predicted Papers variants is already part of this plan. Review your add-ons.",
+    });
+    // An old link's included set-ups are never read: what Ultra includes comes from the subject, zone and answers alone.
+    const old = planCheckoutFromParams(params({ ...ULTRA, includes: "caie-igcse-mathematics-0580-compiled-past-papers~0580-yr-y5-p1-v1" }), planAddonOffer);
+    expect(old.ok && old.snapshot.total).toBe(27050);
+    expect(old.ok && old.snapshot.lines.some((line) => line.id.includes("0580-yr-y5-p1-v1"))).toBe(false);
+    // No subject: refused, never assumed.
     expect(planCheckoutFromParams(params({ ...ULTRA, subject: "" }), planAddonOffer)).toMatchObject({ ok: false, reason: "Choose the subject your Ultra plan covers." });
-    expect(planCheckoutFromParams(params({ ...ULTRA, includes: PLUS_SETUPS.join(",") }), planAddonOffer)).toMatchObject({ ok: false, reason: "Set up every product Ultra includes before checkout." });
   });
 
   it("pays Go once like every plan, never per session (owner, 16 Dec 2026)", () => {
-    const go = planCheckoutFromParams(params({ board: "caie", level: "igcse", plan: "go", subject: SUBJECT, variants: `+${PRED("v1", "pkg-basic")}`, includes: ULTRA_SETUPS[0]! }), planAddonOffer);
+    const go = planCheckoutFromParams(params({ board: "caie", level: "igcse", plan: "go", zone: "1", subject: SUBJECT, answers: "tier:extended" }), planAddonOffer);
     expect(go.ok).toBe(true);
     if (!go.ok) return;
     expect(go.snapshot.billing).toBe("one-time");
@@ -274,9 +279,9 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
 
   it("links the plans page's review to the demo checkout in the fixture environment only", async () => {
     const href = planCheckoutHref({ board: "caie", level: "igcse", plan: "ultra", selection: ULTRA_SELECTION });
-    expect(href).toBe(`/checkout/plan?${new URLSearchParams({ ...ULTRA, includes: ULTRA_INCLUDES.join(",") })}`);
+    expect(href).toBe(`/checkout/plan?${new URLSearchParams(ULTRA)}`);
     vi.stubEnv("PC_FIXTURES", "1");
-    nav.search = new URLSearchParams({ level: "igcse", plan: "ultra", step: "review", subject: SUBJECT, variants: ULTRA.variants, includes: ULTRA.includes });
+    nav.search = new URLSearchParams({ level: "igcse", plan: "ultra", step: "review", zone: ULTRA.zone, subject: SUBJECT, answers: ULTRA.answers, variants: ULTRA.variants });
     window.localStorage.setItem("pc_selected_board", "caie");
     const { unmount } = renderUi(<PricingPage />);
     expect(await screen.findByRole("link", { name: "Continue to demo checkout" })).toHaveAttribute("href", href);
@@ -321,14 +326,15 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
     const summary = screen.getByRole("complementary", { name: "Order summary" });
     expect(within(summary).getByText("Ultra plan · Mathematics 0580")).toBeInTheDocument();
     expect(within(summary).getByText("CAIE IGCSE · One-time payment, access until 30 June 2027, no automatic renewal")).toBeInTheDocument();
-    // Ultra's included variant and products are shown as included; only the additional variant carries a sample price.
+    // Ultra's included variant and products are shown as included, each product once with its papers; only the additional variant carries a sample price.
     expect(within(summary).getAllByText("Included")).toHaveLength(7);
+    expect(within(summary).getAllByText("Latest 3 years · Paper 2, Paper 4 · Variant 2").length).toBeGreaterThan(0);
     expect(within(summary).getAllByText("Sample price")).toHaveLength(1);
     expect(within(summary).getByText(/Demo total/).closest(".otot__total")).toHaveTextContent("Demo totalSample$270.50");
     expect(within(summary).getByText("270 US dollars and 50 cents, sample price")).toBeInTheDocument();
     expect(within(summary).getByRole("link", { name: "Change plan or add-ons" })).toHaveAttribute(
       "href",
-      `/pricing?${new URLSearchParams({ board: "caie", level: "igcse", plan: "ultra", step: "review", subject: SUBJECT, variants: ULTRA.variants, includes: ULTRA_INCLUDES.join(",") })}`,
+      `/pricing?${new URLSearchParams({ board: "caie", level: "igcse", plan: "ultra", step: "review", zone: ULTRA.zone, subject: SUBJECT, answers: ULTRA.answers, variants: ULTRA.variants })}`,
     );
     // Four steps: there is nothing to deliver, so no Delivery step and no address fields.
     expect(screen.queryByText("Delivery")).toBeNull();

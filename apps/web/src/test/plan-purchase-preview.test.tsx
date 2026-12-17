@@ -27,26 +27,22 @@ vi.mock("next/navigation", () => ({
 const SRC = resolve(__dirname, "..");
 const PRED = "caie-igcse-mathematics-0580-predicted-papers";
 const SOLVED = "caie-igcse-mathematics-0580-solved-papers";
-/** What Ultra includes for Mathematics 0580, set up (Practice/Mock Papers and Premium Notes/Books have one option each). */
-const ULTRA_SETUPS = [
-  "caie-igcse-mathematics-0580-compiled-past-papers~0580-yr-y5-p1-v1",
-  "caie-igcse-mathematics-0580-topical-papers~0580-top-y3-p1-v1",
-  `${SOLVED}~0580-sol-topical-y3-p1-v1-pkg-basic`,
-  `${SOLVED}~0580-sol-yearly-y3-p1-v1-pkg-basic`,
-];
-
 function ultraOrder(): DemoPlanSnapshot {
   const params = new URLSearchParams({
     board: "caie",
     level: "igcse",
     plan: "ultra",
-    // A plan covers one subject, with every product it includes set up for it (owner brief, 16 Dec 2026).
+    // A plan covers one subject, and what it includes is set up from the subject, the zone and the answers (owner
+    // brief "Simplify Student Plan Checkout", 17 Dec 2026): in the sample zones, Zone 1 Extended sits Paper 2 and
+    // Paper 4 in Variant 2, so Ultra includes Premium Variant 2 and the latest 3 years of those papers.
+    zone: "1",
     subject: "mathematics-0580",
-    variants: `+${PRED}~0580-pred-2027-may-jun-v1-pkg-premium,${PRED}~0580-pred-2027-may-jun-v2-pkg-basic`,
-    includes: ULTRA_SETUPS.join(","),
+    answers: "tier:extended",
+    // One more Predicted Papers variant at its full price.
+    variants: `${PRED}~0580-pred-2027-may-jun-v1-pkg-basic`,
     // Five years of yearly solved Paper 4, Variant 2: more than the 3 Ultra includes, and it covers the
     // Answer Online paper (May/June 2025 · Paper 4 · Variant 2).
-    // And five years of topical solved Paper 2, which Ultra doesn't include either (it has 3).
+    // And five years of topical solved Paper 2, Variant 1, which Ultra doesn't include either (it has 3, Variant 2).
     products: `${SOLVED}~0580-sol-yearly-y5-p4-v2-pkg-basic,${SOLVED}~0580-sol-topical-y5-p2-v1-pkg-basic`,
   });
   const result = planCheckoutFromParams(params, planAddonOffer);
@@ -71,20 +67,25 @@ describe("plan purchase access preview", () => {
   it("turns each product line of the order into a library card, never the plan line itself", () => {
     const items = previewProducts(ultraOrder());
     const included = "Included with your plan";
+    // Each included product sold by paper is one card per paper sat (Paper 2 and Paper 4), as the order holds them.
+    const bothPapers = (title: string, category: string) => [[title, category, included], [title, category, included]];
     expect(items.map((item) => [item.title, item.category, item.terms])).toEqual([
       ["Premium Predicted Papers: Mathematics 0580", "Predicted Papers", included],
-      ["Mathematics 0580 Compiled Past Papers", "Compiled Past Papers", included],
-      ["Mathematics 0580 Topical Past Papers", "Topical Past Papers", included],
-      ["Mathematics 0580 Topical Solved Past Papers", "Topical Solved Past Papers", included],
-      ["Mathematics 0580 Yearly Solved Past Papers", "Yearly Solved Past Papers", included],
+      ...bothPapers("Mathematics 0580 Compiled Past Papers", "Compiled Past Papers"),
+      ...bothPapers("Mathematics 0580 Topical Past Papers", "Topical Past Papers"),
+      ...bothPapers("Mathematics 0580 Topical Solved Past Papers", "Topical Solved Past Papers"),
+      ...bothPapers("Mathematics 0580 Yearly Solved Past Papers", "Yearly Solved Past Papers"),
       ["Mathematics 0580 Practice/Mock Papers", "Practice/Mock Papers", included],
       ["Mathematics 0580 Premium Notes/Books", "Premium Notes/Books", included],
       ["Predicted Papers: Mathematics 0580", "Predicted Papers", "Sample terms"],
       ["Mathematics 0580 Yearly Solved Past Papers", "Yearly Solved Past Papers", "Sample terms"],
       ["Mathematics 0580 Topical Solved Past Papers", "Topical Solved Past Papers", "Sample terms"],
     ]);
+    // The included compiled papers: the latest 3 years of Paper 2, then Paper 4, in the zone's Variant 2.
+    expect(items[1]!.paperCoverage).toEqual({ papers: [2], variants: [2], years: { from: 2024, to: 2026 } });
+    expect(items[2]!.paperCoverage).toEqual({ papers: [4], variants: [2], years: { from: 2024, to: 2026 } });
     // The solved pack holds whole papers: five years back from the latest series, Paper 4, Variant 2.
-    expect(items[8]!.paperCoverage).toEqual({ papers: [4], variants: [2], years: { from: 2022, to: 2026 } });
+    expect(items[12]!.paperCoverage).toEqual({ papers: [4], variants: [2], years: { from: 2022, to: 2026 } });
     expect(items.every((item) => item.status === "available" && item.open?.href === `/products/${item.productSlug}`)).toBe(true);
   });
 
@@ -100,8 +101,8 @@ describe("plan purchase access preview", () => {
     expect(within(region).getByRole("link", { name: "My Library" })).toHaveAttribute("href", "/learn/library");
     // My Library's own cards, each tagged as a preview.
     const cards = within(region).getByRole("list", { name: "Products in this order (preview)" });
-    expect(within(cards).getAllByRole("listitem")).toHaveLength(10);
-    expect(within(cards).getAllByText("Preview · not owned")).toHaveLength(10);
+    expect(within(cards).getAllByRole("listitem")).toHaveLength(14);
+    expect(within(cards).getAllByText("Preview · not owned")).toHaveLength(14);
     // Neutral, never the green of a purchase.
     for (const tag of within(cards).getAllByText("Preview · not owned")) expect(tag).not.toHaveClass("tag--green");
     // The plan's benefits.
@@ -176,7 +177,7 @@ describe("plan demo checkout: cancelled payment, then the confirmation with its 
     expect(await screen.findByRole("heading", { level: 1, name: "Demo order complete" })).toBeInTheDocument();
     expect(screen.getByText(planDemoReference(snapshot))).toBeInTheDocument();
     const region = screen.getByRole("region", { name: "How your purchase would appear" });
-    expect(within(region).getAllByText("Preview · not owned")).toHaveLength(10);
+    expect(within(region).getAllByText("Preview · not owned")).toHaveLength(14);
     // Still nothing owned.
     expect(window.sessionStorage.getItem(DEMO_OWNED_KEY)).toBeNull();
   });
@@ -189,22 +190,27 @@ describe("plan demo checkout: cancelled payment, then the confirmation with its 
 });
 
 describe("plan demo checkout: Back to plans", () => {
-  it("keeps the whole choice, variants included, when going back from the checkout to the review step", () => {
+  it("keeps the whole choice, zone, answers and variants included, when going back from the checkout to the review step", () => {
     const selection = {
       subject: "mathematics-0580",
-      includes: ULTRA_SETUPS,
-      included: `${PRED}~0580-pred-2027-may-jun-v1-pkg-premium`,
-      added: [`${PRED}~0580-pred-2027-may-jun-v2-pkg-basic`, `${PRED}~0580-pred-2027-may-jun-v3-pkg-premium`],
+      zone: "1",
+      answers: { tier: ["extended"] },
+      // Derived from the subject, zone and answers: never written into a link.
+      included: `${PRED}~0580-pred-2027-may-jun-v2-pkg-premium`,
+      added: [`${PRED}~0580-pred-2027-may-jun-v1-pkg-basic`, `${PRED}~0580-pred-2027-may-jun-v3-pkg-premium`],
       products: [`${SOLVED}~0580-sol-yearly-y10-p4-v2-pkg-basic`],
     };
     const checkout = new URL(planCheckoutHref({ board: "caie", level: "igcse", plan: "ultra", selection }), "http://x");
     const back = new URL(planReviewFromSearch(checkout.searchParams), "http://x");
     expect(back.pathname).toBe("/pricing");
     expect(back.searchParams.get("step")).toBe("review");
-    for (const key of ["board", "level", "plan", "subject", "variants", "includes", "products"]) expect(back.searchParams.get(key), key).toBe(checkout.searchParams.get(key));
+    for (const key of ["board", "level", "plan", "zone", "subject", "answers", "variants", "products"]) expect(back.searchParams.get(key), key).toBe(checkout.searchParams.get(key));
     expect(back.searchParams.get("subject")).toBe("mathematics-0580");
-    expect(back.searchParams.get("includes")).toBe(ULTRA_SETUPS.join(","));
-    expect(back.searchParams.get("variants")).toBe(`+${selection.included},${selection.added.join(",")}`);
+    expect(back.searchParams.get("zone")).toBe("1");
+    expect(back.searchParams.get("answers")).toBe("tier:extended");
+    // Only what was added: the included variant and products are worked out again, never carried in the link.
+    expect(back.searchParams.get("variants")).toBe(selection.added.join(","));
+    expect(back.searchParams.has("includes")).toBe(false);
   });
 });
 

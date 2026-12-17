@@ -3,8 +3,6 @@ import { getProducts, getProductType, productConfiguration, type Product, type P
 import {
   includedPackage,
   PLAN_PRODUCT_CATEGORIES,
-  planSlots,
-  PREDICTED_SLOT,
   type AddonSelection,
   type PlanAddonOffer,
   type PlanLevel,
@@ -14,7 +12,8 @@ import {
 import { isPurchasable, valueText, variationValues, type ProductConfiguration, type Variation } from "@/lib/commerce/configuration";
 import { isSimpleConfiguration, variationById } from "@/lib/commerce/selection";
 import { lineIdFor } from "@/lib/commerce/store-product";
-import { includedPredictedView, includedView, isBundleVariation, levelAllows, slotProduct, variationFacts, viewConfig } from "@/lib/plan-addon-view";
+import { includedPredictedView, isBundleVariation, levelAllows, variationFacts, viewConfig } from "@/lib/plan-addon-view";
+import { includedLineIds, subjectPlanDetails } from "@/lib/plan-included";
 
 /*
  * The shop products a Student Plan's step 2 offers as add-ons (owner briefs, 16 Dec 2026): the board's
@@ -192,21 +191,33 @@ export function resolvePlanProducts(board: BoardSlug, level: PlanLevel, ids: rea
 
 /**
  * What a selection can be priced from at a board and level, for the plan checkout on the server: every
- * line it names, resolved, and whether the plan must have its included variant chosen.
+ * line it names, resolved, and what the plan includes for its subject, worked out from the subject, its
+ * zone and answers exactly as the plans page does (lib/plan-included.ts).
  */
 export function planAddonOffer(board: BoardSlug, level: PlanLevel, tier: StudentPlanTier, selection: AddonSelection): PlanAddonOffer {
   const catalogue = planAddonCatalogue(board, level);
   const predicted = planPredictedCatalogue(board, level);
-  const subject = selection.subject ?? null;
-  const implicit = planImplicitIncludes(tier, catalogue, predicted, subject);
-  const ids = [...(selection.included ? [selection.included] : []), ...(selection.includes ?? []), ...implicit, ...selection.added, ...(selection.products ?? [])];
   const subjects = planSubjects(catalogue, predicted);
+  const subject = selection.subject && subjects.some((entry) => entry.id === selection.subject) ? selection.subject : null;
+  const details = subjectPlanDetails({
+    board,
+    level,
+    tier,
+    subject,
+    subjectName: subjects.find((entry) => entry.id === subject)?.label,
+    zone: selection.zone,
+    answers: selection.answers,
+    catalogue,
+    predicted,
+  });
+  const included = includedLineIds(details);
+  const ids = [...included, ...selection.added, ...(selection.products ?? [])];
   return {
     lines: resolvePlanProducts(board, level, ids),
     subjects: subjects.map((entry) => entry.id),
     subjectLabels: Object.fromEntries(subjects.map((entry) => [entry.id, entry.label])),
-    required: planRequiredSlots(tier, catalogue, predicted, subject),
-    implicit,
+    included,
+    detailsMissing: Boolean(subject) && details.missing.length > 0,
   };
 }
 
@@ -224,43 +235,4 @@ export function planSubjects(catalogue: readonly PlanAddonCategory[], predicted:
   const seen = new Map<string, string>();
   for (const product of [...catalogue.flatMap((category) => category.products), ...predicted]) if (!seen.has(product.subjectId)) seen.set(product.subjectId, product.subject);
   return [...seen].map(([id, label]) => ({ id, label })).sort((a, b) => a.label.localeCompare(b.label));
-}
-
-/**
- * The included products the plan's subject must have set up before checkout: each the subject is sold
- * with options the plan allows and a price. One it isn't sold with (or whose options aren't confirmed)
- * can't be set up, so it isn't asked for; nothing is guessed in its place.
- */
-export function planRequiredSlots(
-  tier: StudentPlanTier,
-  catalogue: readonly PlanAddonCategory[],
-  predicted: readonly PlanAddonProduct[],
-  subject: string | null,
-): readonly string[] {
-  if (!subject) return [];
-  return planSlots(tier).flatMap((slot) => {
-    if (slot.id === PREDICTED_SLOT) return predictedIncludable(predicted, tier, subject) ? [slot.id] : [];
-    const product = slotProduct(catalogue, slot.id, subject);
-    return product && slot.rule && includedView(product, slot.rule) ? [slot.id] : [];
-  });
-}
-
-/**
- * The included products the subject offers exactly one option of: nothing to choose, so they count as
- * set up (never one picked from several). Line ids, for `PlanAddonOffer.implicit`.
- */
-export function planImplicitIncludes(
-  tier: StudentPlanTier,
-  catalogue: readonly PlanAddonCategory[],
-  predicted: readonly PlanAddonProduct[],
-  subject: string | null,
-): readonly string[] {
-  if (!subject) return [];
-  return planSlots(tier).flatMap((slot) => {
-    const product = slot.id === PREDICTED_SLOT ? (predicted.find((entry) => entry.subjectId === subject) ?? null) : slotProduct(catalogue, slot.id, subject);
-    if (!product?.config) return [];
-    const view = slot.id === PREDICTED_SLOT ? includedPredictedView(product, tier) : slot.rule ? includedView(product, slot.rule) : null;
-    const only = view?.variations.length === 1 ? view.variations[0]! : null;
-    return only ? [lineIdFor(product.slug, only.id, isSimpleConfiguration(product.config))] : [];
-  });
 }

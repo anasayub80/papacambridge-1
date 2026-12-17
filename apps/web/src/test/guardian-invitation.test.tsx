@@ -169,15 +169,15 @@ describe("the checkout invitation rule (G25)", () => {
 
 describe("the plan checkout's parent or guardian field", () => {
   function planCheckout() {
-    // The Plus plan for one subject, with the Predicted Papers variant and the other products it includes set up
-    // (fixture catalogue), priced by the checkout page's own resolver.
+    // The Plus plan for one subject, its zone and answer (sample zones): the Predicted Papers variant and the other
+    // products it includes are set up from them (fixture catalogue), priced by the checkout page's own resolver.
     const params = new URLSearchParams({
       board: "caie",
       level: "igcse",
       plan: "plus",
+      zone: "1",
       subject: "mathematics-0580",
-      variants: "+caie-igcse-mathematics-0580-predicted-papers~0580-pred-2027-may-jun-v1-pkg-basic",
-      includes: "caie-igcse-mathematics-0580-compiled-past-papers~0580-yr-y5-p1-v1,caie-igcse-mathematics-0580-topical-papers~0580-top-y3-p1-v1",
+      answers: "tier:extended",
     });
     const result = planCheckoutFromParams({ get: (key) => params.get(key) }, planAddonOffer);
     if (!result.ok) throw new Error(result.reason);

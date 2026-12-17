@@ -4,30 +4,32 @@ import { BoardPrompt } from "@/components/board/board-prompt";
 import { useBoard, useBoardParam, useRecentQualification } from "@/context/board-provider";
 import type { BoardSlug, ExamBoardCandidate } from "@/data/boards";
 import { COMPARE_ID } from "@/data/plan-comparison";
+import { zoneScheme } from "@/data/plan-zones";
 import { PRICING_AVAILABILITY, PRICING_PAYMENT, priceAmountLabel, priceLabel } from "@/data/pricing";
+import { listText } from "@/components/store/configurator";
 import { planCheckoutHref } from "@/lib/plan-checkout";
+import { includedLineIds, subjectPlanDetails, type SubjectPlanDetails } from "@/lib/plan-included";
 import {
   addonsFor,
+  answersToParam,
   addonUnlocks,
   aiAddon,
   creditPacks,
   isPaidPlan,
   isStudentPlanId,
+  mergeIncludedLines,
   NO_ADDONS,
   normalizeSelection,
   PLAN_ACCESS_UNTIL,
   PLAN_MAX_SUBJECTS,
   planAccessLine,
   planBenefits,
-  PREDICTED_DEPTH,
-  PREDICTED_SLOT,
+  PLAN_EXAM_SERIES,
   planLevel,
   planLevels,
   planOf,
   planQuote,
   planSetup,
-  planSlots,
-  productsFromParam,
   productsToParam,
   purchaseHasSamplePrices,
   purchaseQuote,
@@ -35,7 +37,6 @@ import {
   quoteHasSamplePrices,
   quoteProblemText,
   quoteReady,
-  ruleAllows,
   selectionToParam,
   selectionWithout,
   STUDENT_PLAN_TIERS,
@@ -44,6 +45,7 @@ import {
   subjectSelectionsFromParams,
   subjectSelectionsToParams,
   addonsOpen,
+  zoneFromParam,
   type AddonSelection,
   type PlanLevel,
   type PlanAddonOffer,
@@ -61,18 +63,17 @@ import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type
 import { jumpToComparison, PlanCard, PlanNotes } from "./plan-cards";
 import {
   AddonCard,
+  IncludedCard,
   PredictedPicker,
   ProductCard,
   productCards,
-  slotAvailability,
-  slotFieldId,
   SUBJECT_FIELD_ID,
   SUBJECT_PANEL_ID,
   SubjectPicker,
   subjectTabId,
   type SubjectTab,
 } from "./plan-product-addons";
-import { SUBJECT_SEARCH_ID, SubjectChooser, type ChosenSubject } from "./plan-subjects";
+import { PLAN_ZONE_ID, questionId, SUBJECT_SEARCH_ID, SubjectChooser, SubjectDetails, ZoneField, type ChosenSubject } from "./plan-subjects";
 
 type AddonModule = typeof import("@/lib/plan-addons");
 
@@ -105,9 +106,11 @@ function useAddonModule(needed: boolean): AddonModule | null {
  * credits, owner 15 Dec 2026) are offered inside the journey for the chosen plan, beside a live preview of
  * the purchase and its price; there is no separate add-ons tab or page. Every figure
  * comes from `data/student-plans.ts` and its one calculation (`planQuote`), shared by the cards, the
- * preview and the review. The choices live in the URL (`?level=&plan=&step=&subject=&variants=&includes=&products=`,
- * then `subject2=&variants2=…` for each further subject, owner brief "Multi-Subject Student Plans", 16 Dec 2026),
- * so Back, refresh and a shared link keep them; changing the board or level clears them.
+ * preview and the review. The choices live in the URL (`?level=&plan=&step=&zone=&subject=&answers=&variants=&products=`,
+ * then `subject2=&answers2=…` for each further subject, owner brief "Multi-Subject Student Plans", 16 Dec 2026),
+ * so Back, refresh and a shared link keep them; changing the board or level clears them. What each plan
+ * includes is never in the URL: it is set up from the subject, the zone and the answers (owner brief "Simplify
+ * Student Plan Checkout", 17 Dec 2026; lib/plan-included.ts).
  * UI only: nothing can be bought, and checkout is not connected.
  */
 
@@ -323,9 +326,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   const activeIndex = Math.max(0, selections.findIndex((entry) => entry.subject && entry.subject === activeId));
   const chosenHere = selections[activeIndex]!;
   const subjectParam = chosenHere.subject ?? null;
-  const addonModule = useAddonModule(
-    (tier !== null && stepParam !== null) || selections.some((entry) => (entry.products?.length ?? 0) > 0 || (entry.includes?.length ?? 0) > 0 || Boolean(entry.included) || entry.added.length > 0),
-  );
+  const addonModule = useAddonModule((tier !== null && stepParam !== null) || selections.some((entry) => (entry.products?.length ?? 0) > 0 || entry.added.length > 0));
   const catalogue = useMemo(() => (addonModule && level ? addonModule.planAddonCatalogue(board.slug, level) : null), [addonModule, board.slug, level]);
   const predicted = useMemo(() => (addonModule && level ? addonModule.planPredictedCatalogue(board.slug, level) : null), [addonModule, board.slug, level]);
   const subjects = useMemo(() => (addonModule && catalogue && predicted ? addonModule.planSubjects(catalogue, predicted) : null), [addonModule, catalogue, predicted]);
@@ -334,36 +335,51 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   const subjectLabel = (id: string | null | undefined) => subjects?.find((entry) => entry.id === id)?.label ?? null;
   const subject = subjects?.find((entry) => entry.id === subjectParam) ?? null;
   const subjectId = knownSubject(subjectParam);
-  // The included products a plan has only one option of for a subject: set up, as nothing is left to choose.
-  const implicitFor = (entry: StudentPlanTier, forSubject: string | null) =>
-    addonModule && catalogue && predicted ? addonModule.planImplicitIncludes(entry, catalogue, predicted, forSubject) : [];
+  // The purchase's administrative zone (one for every subject), where the level's exams are timed by zone.
+  const zone = zoneFromParam(params.get("zone"));
+  const scheme = level ? zoneScheme(board.slug, level.qualification) : null;
+  // The exam session the plan's products are set up for: the zone scheme's, else the board's plan series.
+  const examSeries = scheme?.session.label ?? PLAN_EXAM_SERIES[board.slug] ?? null;
+  /**
+   * What a subject's plan includes, set up from its subject, the zone and its answers (lib/plan-included.ts):
+   * its essential questions, then its included Predicted Papers variant and products. Null until the products load.
+   */
+  const detailsFor = (entry: AddonSelection, own: StudentPlanTier | null): SubjectPlanDetails | null =>
+    addonModule && catalogue && predicted && level && own
+      ? subjectPlanDetails({
+          board: board.slug,
+          level,
+          tier: own,
+          subject: knownSubject(entry.subject),
+          subjectName: subjectLabel(entry.subject) ?? undefined,
+          zone,
+          answers: entry.answers,
+          catalogue,
+          predicted,
+        })
+      : null;
+  const subjectDetails = selections.map((entry) => detailsFor(entry, tier ? planOf(entry, tier) : null));
   // The level's own products and Predicted Papers only, each one exact priced variation (never another board's or level's), for every subject.
   const lines: readonly PlanProductAddon[] = (() => {
     if (!addonModule || !catalogue || !predicted || !level) return [];
     const all = [...catalogue.flatMap((category) => category.products), ...predicted];
     const ids = [
       ...new Set(
-        selections.flatMap((entry) => [
-          ...(entry.included ? [entry.included] : []),
-          ...(entry.includes ?? []),
-          ...(tier ? implicitFor(planOf(entry, tier), knownSubject(entry.subject)) : []),
-          ...entry.added,
-          ...(entry.products ?? []),
-        ]),
+        selections.flatMap((entry, index) => [...(subjectDetails[index] ? includedLineIds(subjectDetails[index]) : []), ...entry.added, ...(entry.products ?? [])]),
       ),
     ];
     return ids.flatMap((id) => addonModule.planAddonLine(all, id, board.slug, level) ?? []);
   })();
-  const offerFor = (entry: StudentPlanTier, forSubject: string | null): PlanAddonOffer =>
+  const offerFor = (details: SubjectPlanDetails | null, withLines: readonly PlanProductAddon[] = lines): PlanAddonOffer =>
     addonModule && catalogue && predicted && subjects
       ? {
-          lines,
+          lines: withLines,
           packs,
           subjects: subjects.map((entry) => entry.id),
-          required: addonModule.planRequiredSlots(entry, catalogue, predicted, forSubject),
-          implicit: implicitFor(entry, forSubject),
+          included: details ? includedLineIds(details) : [],
+          detailsMissing: Boolean(details && details.missing.length),
         }
-      : { lines, packs };
+      : { lines: withLines, packs };
   /** A subject's choice as its quote reads it (the retired AI Pro pass and credits ride on the first only, to be dropped). */
   const selectionAt = (index: number): AddonSelection => ({
     ...selections[index]!,
@@ -372,12 +388,8 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   const selection = selectionAt(activeIndex);
   // One quote per subject, each priced on its own plan (owner brief "Simplify the Subject Selection Page", 17 Dec
   // 2026: each subject its own Go, Plus, Pro or Ultra; step 1's plan unless it has its own), then added up once.
-  const quotes = tier
-    ? selections.map((entry, index) => {
-        const own = planOf(entry, tier);
-        return planQuote(own, selectionAt(index), offerFor(own, knownSubject(entry.subject)));
-      })
-    : [];
+  const quotes = tier ? selections.map((entry, index) => planQuote(planOf(entry, tier), selectionAt(index), offerFor(subjectDetails[index] ?? null))) : [];
+  const details = subjectDetails[activeIndex] ?? null;
   const quote = quotes[activeIndex] ?? null;
   /** The open subject's plan (step 1's until a subject is chosen). */
   const activeTier = quote?.tier ?? tier;
@@ -394,37 +406,24 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   // for): a link to them without one opens the subjects step.
   const hasSubject = selections.some((entry) => Boolean(entry.subject) && (!subjects || knownSubject(entry.subject)));
   const needsSubject = multi && Boolean(subjects?.length);
+  // A subject whose zone or essential answer is still to give: the add-ons wait for it (its products aren't known yet).
+  const detailsNeeded = quotes.some((entry) => entry.problems.includes("details-required"));
   const steps = stepsFor(multi);
   const asked = steps.find((entry) => entry !== "plan" && entry === stepParam) ?? (stepParam === "subjects" ? "add-ons" : null);
   const wanted: StepId = tier && asked ? asked : "plan";
   const afterReview: StepId = wanted === "review" && addonModule && !ready ? "add-ons" : wanted;
-  const step: StepId = needsSubject && (afterReview === "add-ons" || afterReview === "review") && !hasSubject ? "subjects" : afterReview;
-  const setup = quote ? planSetup(quote.tier, quote.selection, lines) : null;
-  // A subject's products whose options aren't confirmed yet: never "nothing to set up".
-  const noSetupFor = (forSubject: string | null, forTier: StudentPlanTier | null = activeTier) => {
-    if (!forTier) return "";
-    const unconfirmed =
-      forSubject && catalogue && predicted ? planSlots(forTier).filter((slot) => slotAvailability(forTier, slot, catalogue, predicted, forSubject) === "unconfirmed").length : 0;
-    return noSetupText(forTier, subjectLabel(forSubject) ?? "your subject", unconfirmed);
-  };
-  const noSetup = noSetupFor(subjectId);
+  const step: StepId = needsSubject && (afterReview === "add-ons" || afterReview === "review") && (!hasSubject || detailsNeeded) ? "subjects" : afterReview;
+  const setup = quote ? planSetup(quote, lines) : null;
 
-  // Step 2's cards, one per product (owner brief "Individual Product Cards", 16 Dec 2026), fold away without
-  // losing anything. Folded unless opened: the first included product still to set up opens once the
-  // subject is known, each one set up stays open and opens the next, and a missing choice opens its card.
-  // Each subject keeps its own open cards (its own tab).
+  // The add-ons step's cards, one per product (owner brief "Individual Product Cards", 16 Dec 2026), fold away
+  // without losing anything; folded unless opened. Each subject keeps its own open cards (its own tab).
   const [openCards, setOpenCards] = useState<Readonly<Record<string, boolean>>>({});
   const cardKey = (id: string, forSubject: string | null = subjectId) => `${forSubject ?? ""}|${id}`;
   const isOpen = (id: string) => openCards[cardKey(id)] ?? false;
   const toggleCard = (id: string) => setOpenCards((cards) => ({ ...cards, [cardKey(id)]: !(cards[cardKey(id)] ?? false) }));
-  const firstTodo = subject && quote ? (quote.slots.find((slot) => !slot.lineId)?.id ?? null) : null;
-  const autoKey = step === "add-ons" && subjects && activeTier ? `${activeTier.id}:${subjectId ?? ""}` : null;
-  const [autoFor, setAutoFor] = useState<string | null>(null);
-  if (autoKey !== null && autoKey !== autoFor) {
-    setAutoFor(autoKey);
-    if (firstTodo) setOpenCards((cards) => ({ ...cards, [cardKey(firstTodo)]: true }));
-  }
   const [flag, setFlag] = useState(false);
+  // The subjects step: say which zone or answer is missing once the student tried to continue without it.
+  const [flagDetails, setFlagDetails] = useState(false);
   const focusNext = useRef<{ readonly id: string; readonly block: ScrollLogicalPosition } | null>(null);
   // Renders once more after a reveal that changes nothing else (the subject), so the focus below still moves.
   const [, setRevealed] = useState(0);
@@ -439,31 +438,31 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
     element?.scrollIntoView?.({ block: target.block, behavior: reduce ? "auto" : "smooth" });
     element?.focus({ preventScroll: true });
   });
-  /** Shows the subject or one included product's set-up (of the open subject, or another one's): opens its card and moves focus there. */
-  const reveal = (target: string, forSubject: string | null = subjectId) => {
-    if (target !== "subject") setOpenCards((cards) => ({ ...cards, [cardKey(target, forSubject)]: true }));
-    focusNext.current = { id: target === "subject" ? SUBJECT_FIELD_ID : slotFieldId(target), block: "center" };
+  /** Where a subject's first missing detail is: the zone, else its first unanswered question. */
+  const detailsTarget = (index: number) => {
+    const missing = subjectDetails[index]?.missing ?? [];
+    const id = selections[index]?.subject;
+    const first = missing.find((entry) => entry !== "zone");
+    return missing.includes("zone") || !first || !id ? PLAN_ZONE_ID : questionId(id, first);
+  };
+  /**
+   * Shows a missing choice and moves focus there: the subject (a purchase for one subject chooses it in the
+   * add-ons step), or a subject's details (on the subjects step, or beside the one subject's choice).
+   */
+  const reveal = (target: string, index: number = activeIndex) => {
+    setFlagDetails(true);
+    if (target !== "subject" && multi && step !== "subjects") go("subjects");
+    focusNext.current = { id: target === "subject" ? SUBJECT_FIELD_ID : detailsTarget(index), block: "center" };
     setRevealed((count) => count + 1);
   };
-  /** Opens a subject's tab (step 2), and with a target, that subject's set-up there. */
-  const openSubject = (index: number, target?: string) => {
+  /** Opens a subject's tab in the add-ons step and moves focus to it. */
+  const openSubject = (index: number) => {
     const forSubject = selections[index]?.subject ?? null;
     setActiveId(forSubject);
-    if (target) reveal(target, knownSubject(forSubject));
-    else if (forSubject) {
+    if (forSubject) {
       focusNext.current = { id: subjectTabId(forSubject), block: "center" };
       setRevealed((count) => count + 1);
     }
-  };
-  /**
-   * Once an included product is set up, the next one still to set up opens too. Its own card stays open,
-   * with its "Add more · optional" in view (owner, 17 Dec 2026: cards folding once set up hid the add-ons),
-   * and focus stays where the student chose; they fold it when they like.
-   */
-  const advanceFrom = (slotId: string) => {
-    if (!quote) return;
-    const next = quote.slots.find((slot) => slot.id !== slotId && !slot.lineId)?.id ?? null;
-    if (next) setOpenCards((cards) => ({ ...cards, [cardKey(next)]: true }));
   };
 
   const top = useRef<HTMLDivElement>(null);
@@ -493,7 +492,6 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
     put(subjectParamKey("subject", index), next.subject ?? null, was.subject ?? null);
     if (addonModule) {
       put(subjectParamKey("variants", index), selectionToParam(next), selectionToParam(was));
-      put(subjectParamKey("includes", index), productsToParam(next.includes), productsToParam(was.includes));
       put(subjectParamKey("products", index), productsToParam(next.products), productsToParam(was.products));
     }
     // The AI Pro pass and credits aren't sold with a plan: a leftover in the URL is dropped with any change.
@@ -513,7 +511,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
     update({ ...subjectSelectionsToParams([...now, { ...NO_ADDONS, subject: id }]), step: "subjects" });
     setNeedSubject(false);
   };
-  /** Takes a subject out with its plan, set-ups and add-ons; every other subject stays as it is. */
+  /** Takes a subject out with its plan, answers and add-ons; every other subject stays as it is. */
   const removeSubject = (id: string) => {
     const left = latestSubjects().filter((entry) => entry.subject !== id);
     update({ ...subjectSelectionsToParams(left.length ? left : [NO_ADDONS]), step: "subjects" });
@@ -521,25 +519,38 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   };
   /**
    * Puts one subject on another plan; every other subject keeps its own. Step 1's plan is stored as no plan of
-   * its own. What the new plan doesn't include for the subject is left out of its set-ups, and a paid product
-   * it now includes becomes an included one, so nothing is charged twice.
+   * its own. What the new plan includes is set up for the subject again, and a paid product it now includes is
+   * left out, so nothing is charged twice.
    */
   const setSubjectPlan = (id: string, planId: StudentPlanId) => {
     if (!tier) return;
     const next = studentPlan(planId);
     const now = latestSubjects().map((entry) => {
       if (entry.subject !== id) return entry;
-      const kept = addonModule && catalogue && predicted && subjects ? normalizeSelection(next, entry, offerFor(next, knownSubject(entry.subject))) : entry;
+      const own = detailsFor(entry, next);
+      const withLines = addonModule && level && own ? addonModule.resolvePlanProducts(board.slug, level, [...includedLineIds(own), ...entry.added, ...(entry.products ?? [])]) : lines;
+      const kept = addonModule && catalogue && predicted && subjects ? normalizeSelection(next, entry, offerFor(own, withLines)) : entry;
       return { ...kept, pass: undefined, credits: undefined, plan: planId === tier.id ? null : planId };
     });
     update({ ...subjectSelectionsToParams(now), step: "subjects" });
+  };
+  /** The purchase's zone: every subject's included products are set up for it again. */
+  const setZone = (value: string) => update({ zone: value });
+  /** Answers one of a subject's questions; answers to questions it no longer asks are dropped. */
+  const setAnswer = (id: string, question: string, values: readonly string[]) => {
+    const now = latestSubjects();
+    const index = now.findIndex((entry) => entry.subject === id);
+    if (index < 0) return;
+    const asked = subjectDetails[selections.findIndex((entry) => entry.subject === id)]?.questions.map((entry) => entry.id) ?? [];
+    const kept = Object.entries(now[index]!.answers ?? {}).filter(([key]) => asked.includes(key) && key !== question);
+    update({ [subjectParamKey("answers", index)]: answersToParam({ ...Object.fromEntries(kept), [question]: values }) });
   };
   // The subjects step: a subject is needed before the add-ons.
   const [needSubject, setNeedSubject] = useState(false);
   const subjectsErrorId = useId();
   /**
    * On to the add-ons with the subjects chosen (a subject the level doesn't sell, from an edited link, is
-   * dropped), the first one still to set up open; without a subject, says one is needed.
+   * dropped); without a subject, or with a zone or essential answer missing, says which and moves there.
    */
   const continueToAddons = () => {
     if (!subjects) return;
@@ -553,30 +564,18 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
       setRevealed((count) => count + 1);
       return;
     }
-    const open = quotes.find((entry) => entry.selection.subject === activeId && knownSubject(activeId));
-    if (!open || quoteReady(open)) {
-      const todo = quotes.find((entry) => knownSubject(entry.selection.subject) && !quoteReady(entry));
-      if (todo) setActiveId(todo.selection.subject ?? null);
+    const lacking = quotes.findIndex((entry) => knownSubject(entry.selection.subject) && entry.problems.includes("details-required"));
+    if (lacking >= 0) {
+      setFlagDetails(true);
+      focusNext.current = { id: detailsTarget(lacking), block: "center" };
+      setRevealed((count) => count + 1);
+      return;
     }
     go("add-ons", known.length === now.length ? {} : subjectSelectionsToParams(known));
   };
-  /** Saves (or clears) one included product's set-up, keeping the others. */
-  const writeInclude = (slotId: string, id: string | null) => {
-    if (!quote) return;
-    // From the newest URL, so a set-up saved a moment ago is kept; then this product's own set-up replaced.
-    const rule = planSlots(quote.tier).find((slot) => slot.id === slotId)?.rule;
-    const known = new Map(lines.map((line) => [line.id, line]));
-    const key = subjectParamKey("includes", activeIndex);
-    const others = [...new Set([...productsFromParam(latest().get(key)), ...(quote.selection.includes ?? [])])].filter((entry) => {
-      const line = known.get(entry);
-      return !(line && rule && ruleAllows(rule, line.facts));
-    });
-    update({ [key]: productsToParam(id ? [...others, id] : others) });
-    if (id) advanceFrom(slotId);
-  };
   /**
    * Continues to the review, or shows the first missing choice: the open subject's first, else the first
-   * subject still to set up (its tab opened), its subject, then its included products in order.
+   * subject with one, its subject, then its zone and questions.
    */
   const continueToReview = () => {
     if (!quote) return;
@@ -585,39 +584,46 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
       return;
     }
     setFlag(true);
-    const unready = (entry: PlanQuote) => !entry.selection.subject || entry.slots.some((slot) => !slot.lineId);
+    const unready = (entry: PlanQuote) => !entry.selection.subject || entry.problems.includes("details-required");
     const index = quote && unready(quote) ? activeIndex : quotes.findIndex(unready);
     const target = quotes[index];
     if (!target) return;
     if (index !== activeIndex) setActiveId(target.selection.subject ?? null);
     if (multi && !knownSubject(target.selection.subject)) go("subjects");
-    else if (!target.selection.subject) reveal("subject", null);
-    else {
-      const missing = target.slots.find((slot) => !slot.lineId);
-      if (missing) reveal(missing.id, knownSubject(target.selection.subject));
-    }
+    else if (!target.selection.subject) reveal("subject");
+    else reveal("details", index);
   };
-  // Each subject's tab: its name and how far it is set up; what removing it would take with it.
+  // Each subject's tab: its name and whether it is ready; its add-ons, for what removing it would take with it.
   const tabs: readonly SubjectTab[] = quotes.flatMap((entry) => {
     const id = entry.selection.subject;
     const label = subjectLabel(id);
     if (!id || !label) return [];
-    // What the student set up themselves (a product with nothing to choose is set up on its own, and is no work to lose).
-    const implicit = new Set(implicitFor(entry.tier, knownSubject(id)).flatMap((line) => [`includes-${line}`, `included-${line}`]));
-    const configured = entry.slots.filter((slot) => slot.lineId && !implicit.has(slot.lineId)).length;
     return [
       {
         id,
         label,
-        status: quoteReady(entry) ? "ready" : configured ? "progress" : "required",
-        configured,
+        status: quoteReady(entry) ? "ready" : "required",
         addons: entry.lines.filter((line) => line.kind === "variant" || line.kind === "product").length + entry.held.length,
       } satisfies SubjectTab,
     ];
   });
 
-  // The subjects chosen, each with its plan, for the subjects step and its bill.
-  const chosenSubjects: readonly ChosenSubject[] = tabs.map((tab) => ({ ...tab, plan: quotes.find((entry) => entry.selection.subject === tab.id)?.tier ?? tier! }));
+  // The subjects chosen, each with its plan and its essential questions, for the subjects step and its bill.
+  const chosenSubjects: readonly ChosenSubject[] = tabs.map((tab) => {
+    const index = quotes.findIndex((entry) => entry.selection.subject === tab.id);
+    const own = subjectDetails[index] ?? null;
+    const answers = selections[index]?.answers ?? {};
+    return {
+      ...tab,
+      plan: quotes[index]?.tier ?? tier!,
+      answered: Object.keys(answers).filter((key) => own?.questions.some((question) => question.id === key)).length,
+      questions: own?.questions ?? [],
+      answers,
+      missing: own?.missing.filter((entry) => entry !== "zone") ?? [],
+      notes: own?.notes ?? [],
+      decided: own ? decidedText(own) : null,
+    };
+  });
   const billQuotes = quotes.filter((entry) => tabs.some((tab) => tab.id === entry.selection.subject));
   const bill = tier ? purchaseQuote(tier, billQuotes, (id) => lineSubject.get(id) ?? null) : null;
 
@@ -637,7 +643,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
             active={activeIndex}
             labelOf={(entry) => subjectLabel(entry.selection.subject) ?? "Subject not chosen yet"}
             statusOf={(entry) => tabs.find((tab) => tab.id === entry.selection.subject)?.status ?? "required"}
-            onEdit={(index, target) => openSubject(index, target)}
+            onEdit={(index) => openSubject(index)}
             onRemove={(index, lineId) => writeSelectionAt(index, selectionWithout(order.subjects[index]!.selection, lineId))}
           />
         ) : (
@@ -646,7 +652,6 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
             level={level}
             quote={quote}
             subject={subject?.label ?? null}
-            onReveal={(target) => reveal(target)}
             onRemove={(lineId) => writeSelection(selectionWithout(quote.selection, lineId))}
           />
         )}
@@ -663,7 +668,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
       <Stepper
         steps={steps}
         current={step}
-        canReach={(next) => (next === "review" ? ready : next === "add-ons" ? Boolean(tier) && (!needsSubject || hasSubject) : Boolean(tier))}
+        canReach={(next) => (next === "review" ? ready : next === "add-ons" ? Boolean(tier) && (!needsSubject || (hasSubject && !detailsNeeded)) : Boolean(tier))}
         onGo={(next) => go(next)}
       />
 
@@ -679,7 +684,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                     <PlanCard
                       key={entry.id}
                       tier={entry}
-                      quote={planQuote(entry, entry.id === tier?.id ? selection : { included: null, added: [] }, offerFor(entry, subjectId))}
+                      quote={planQuote(entry, entry.id === tier?.id ? selection : { included: null, added: [] }, offerFor(entry.id === tier?.id ? detailsFor(selection, entry) : null))}
                       purchaseText={entry.id === tier?.id && onePlan && order && order.subjects.length > 1 ? purchaseCardText(order) : undefined}
                       chosen={entry.id === tier?.id}
                       access={planAccessLine(board)}
@@ -716,7 +721,11 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
               <h2 id={headingId} tabIndex={-1} className="spcw-h">
                 Choose your subjects
               </h2>
-              <p className="spcw-lede">Select your subjects and choose a Student Plan for each one. You can configure each subject and personalize your purchase in the next step.</p>
+              <p className="spcw-lede">
+                {scheme
+                  ? "Select your subjects, choose a Student Plan for each one and your administrative zone. What each plan includes is set up for you; you can add optional products in the next step."
+                  : "Select your subjects and choose a Student Plan for each one. What each plan includes is set up for you; you can add optional products in the next step."}
+              </p>
               <SubjectChooser
                 tier={tier}
                 plans={STUDENT_PLAN_TIERS}
@@ -730,13 +739,16 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                 onAdd={addSubject}
                 onRemove={removeSubject}
                 onPlan={setSubjectPlan}
+                zone={scheme ? { scheme, value: zone, onChange: setZone } : undefined}
+                flagDetails={flagDetails}
+                onAnswer={setAnswer}
               />
               <div className="spcw-nav">
                 <button type="button" className="spcw-back" onClick={() => go("plan")}>
                   <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
                   Change plan
                 </button>
-                <button type="button" className="spc-btn spcw-next" aria-disabled={(needsSubject && !tabs.length) || undefined} onClick={continueToAddons}>
+                <button type="button" className="spc-btn spcw-next" aria-disabled={(needsSubject && (!tabs.length || detailsNeeded)) || undefined} onClick={continueToAddons}>
                   Continue to add-ons
                   <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
                 </button>
@@ -755,8 +767,8 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
               </h2>
               <p className="spcw-lede">
                 {multi
-                  ? "Configure the products included in each subject's plan, then personalize your purchase with optional add-ons."
-                  : "Configure the products included in your plan, then personalize your purchase with optional add-ons."}
+                  ? "Each subject's plan is set up for you. See what it includes, then add any optional products you'd like."
+                  : "Your plan is set up for you. See what it includes, then add any optional products you'd like."}
               </p>
               <div className="spcw-addons">
                 <SubjectPicker
@@ -778,54 +790,50 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                       : undefined
                   }
                 />
-                {/* The open subject's own plan (its tab's panel): its progress, then its products. */}
+                {/* The open subject's own plan (its tab's panel): what it includes, then its optional add-ons. */}
                 <div
                   className="spcw-addons__panel"
                   {...(multi && subject ? { role: "tabpanel", id: SUBJECT_PANEL_ID, "aria-labelledby": subjectTabId(subject.id) } : {})}
                 >
-                <SetupProgress quote={quote} subjectChosen={Boolean(subject)} loaded={Boolean(subjects)} empty={noSetup} onReveal={reveal} />
                 {purchase?.subjectNote?.(subjectId)}
+                {/* A purchase for one subject (no subjects step) chooses its zone and answers here, beside the subject. */}
+                {!multi && subject && scheme ? <ZoneField control={{ scheme, value: zone, onChange: setZone }} missing={flagDetails && !zone} /> : null}
+                {!multi && subject && chosenSubjects[0] ? (
+                  <SubjectDetails
+                    subject={{ ...chosenSubjects[0], decided: null }}
+                    flag={flagDetails}
+                    onAnswer={(question, values) => setAnswer(subject.id, question, values)}
+                  />
+                ) : null}
                 {(() => {
                   const levelName = `${board.code} ${level.name}`;
                   const cards = productCards(subjectTier, catalogue);
-                  const predictedIncluded = subjectTier.predicted === "includes-one";
+                  const included = mergeIncludedLines(quote.lines.filter((line) => line.kind === "included-variant" || line.kind === "included-product"));
+                  const includedState = !subject ? "subject" : !details ? "loading" : details.missing.length ? "details" : "ready";
                   const predictedCards = addonsFor(subjectTier).map((addon) => {
-                    const slot = quote.slots.find((entry) => entry.id === PREDICTED_SLOT);
                     const includedLine = lines.find((line) => line.id === quote.selection.included) ?? null;
                     const addedLines = lines.filter((line) => quote.selection.added.includes(line.id));
-                    const more = addedLines.length ? `${addedLines.length} more ${addedLines.length === 1 ? "variant" : "variants"}` : "No more variants";
-                    const summary =
-                      subjectTier.predicted !== "includes-one"
-                        ? more
-                        : !subject
-                          ? "Choose your subject first"
-                          : slot?.lineId && includedLine
-                            ? `Included: ${includedLine.detail} · ${more}`
-                            : slot
-                              ? `Your included variant needs its options · ${more}`
-                              : `No included variant for ${subject.label} yet · ${more}`;
+                    const summary = addedLines.length ? `${addedLines.length} more ${addedLines.length === 1 ? "variant" : "variants"} added` : "Optional add-on";
                     return (
                       <AddonCard
                         key={addon.id}
-                        cardId={PREDICTED_SLOT}
+                        cardId="predicted"
                         level={4}
-                        title={addon.title}
+                        title={subjectTier.predicted === "includes-one" ? `More ${addon.title}` : addon.title}
                         price={addon.price ? `${priceLabel(addon.price)} ${addon.priceUnit}` : (addon.priceText ?? undefined)}
-                        status={subjectTier.predicted !== "includes-one" ? null : !subject ? "todo" : slot ? (slot.lineId ? "done" : "todo") : null}
                         summary={summary}
-                        open={isOpen(PREDICTED_SLOT)}
-                        onToggle={() => toggleCard(PREDICTED_SLOT)}
-                        on={Boolean(quote.selection.included) || addedLines.length > 0}
+                        open={isOpen("predicted")}
+                        onToggle={() => toggleCard("predicted")}
+                        on={addedLines.length > 0}
                       >
                         <p className="spcw-addon__desc">{addon.summary}</p>
                         <p className="spcw-addon__rule">
                           {subjectTier.predicted === "includes-one"
-                            ? `${subjectTier.name} includes 1 variant for your subject, at no extra charge${subjectTier.predictedDepth ? `: ${PREDICTED_DEPTH[subjectTier.predictedDepth].name}, ${PREDICTED_DEPTH[subjectTier.predictedDepth].content}` : ""}. More variants are charged at their full individual prices.`
+                            ? `Your included variant is listed under Included in your plan. More variants are charged at their full individual prices.`
                             : "Each variant is priced on its own."}
                         </p>
                         <PredictedPicker
                           tier={subjectTier}
-                          levelName={levelName}
                           products={predicted}
                           subject={subject}
                           included={includedLine}
@@ -834,61 +842,55 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                           waiting={quote.held.map((line) => line.id)}
                           quote={quote}
                           onReveal={(target) => reveal(target)}
-                          flag={flag}
                           scoped={multi}
-                          onInclude={(id) => {
-                            writeSelection({ ...quote.selection, included: id, added: quote.selection.added.filter((entry) => entry !== id) });
-                            if (id) advanceFrom(PREDICTED_SLOT);
-                          }}
                           onAdd={(id) => writeSelection({ ...quote.selection, added: [...quote.selection.added, id] })}
                           onRemove={(id) => writeSelection({ ...quote.selection, added: quote.selection.added.filter((entry) => entry !== id) })}
                         />
                       </AddonCard>
                     );
                   });
-                  const productCard = (entry: (typeof cards.included)[number]) =>
+                  const productCard = (entry: (typeof cards)[number]) =>
                     setup ? (
                       <ProductCard
                         key={entry.id}
                         tier={subjectTier}
                         levelName={levelName}
                         entry={entry}
-                        catalogue={catalogue ?? []}
                         subject={subject}
                         quote={quote}
                         setup={setup}
                         lines={lines}
                         open={isOpen(entry.id)}
                         onToggle={() => toggleCard(entry.id)}
-                        flag={flag}
                         scoped={multi}
-                        onInclude={writeInclude}
                         onAdd={(id) => writeSelection({ ...quote.selection, products: [...(quote.selection.products ?? []), id] })}
                         onRemove={(id) => writeSelection({ ...quote.selection, products: (quote.selection.products ?? []).filter((entry) => entry !== id) })}
                         onReveal={(target) => reveal(target)}
                       />
                     ) : null;
-                  const optional = [...(predictedIncluded ? [] : predictedCards), ...cards.optional.map(productCard)];
+                  const optional = [...predictedCards, ...cards.map(productCard)];
                   return (
                     <>
-                      {predictedIncluded || cards.included.length ? (
-                        <section className="spcw-addons__group" aria-labelledby={`${headingId}-incl`}>
-                          <div className="spcw-addons__head">
-                            <h3 className="spcw-addons__h" id={`${headingId}-incl`}>
-                              Included with your plan
-                            </h3>
-                            <p className="spcw-addons__lede">
-                              {subject
-                                ? onePlan
-                                  ? `Set each one up for ${subject.label}, at no extra charge.`
-                                  : `${subject.label} is on ${subjectTier.name}: set each one up, at no extra charge.`
-                                : "Choose your subject above, then set each one up, at no extra charge."}
-                            </p>
-                          </div>
-                          {predictedIncluded ? predictedCards : null}
-                          {cards.included.map(productCard)}
-                        </section>
-                      ) : null}
+                      <section className="spcw-addons__group" aria-labelledby={`${headingId}-incl`}>
+                        <div className="spcw-addons__head">
+                          <h3 className="spcw-addons__h" id={`${headingId}-incl`}>
+                            Included in your plan
+                          </h3>
+                          <p className="spcw-addons__lede">
+                            {subject && includedState === "ready"
+                              ? `Set up for ${subject.label}${details?.zone ? ` in ${details.zone.label}` : ""}${examSeries ? `, for the ${examSeries} exams` : ""}. Nothing to choose here.`
+                              : "Set up for you from your subject and its details. Nothing to choose here."}
+                          </p>
+                        </div>
+                        <IncludedCard
+                          tier={subjectTier}
+                          subject={subject}
+                          state={includedState}
+                          lines={included}
+                          unresolved={details?.unresolved ?? []}
+                          onReveal={multi ? (target) => reveal(target) : undefined}
+                        />
+                      </section>
                       <section className="spcw-addons__group" aria-labelledby={`${headingId}-opt`}>
                         <div className="spcw-addons__head">
                           <h3 className="spcw-addons__h" id={`${headingId}-opt`}>
@@ -896,19 +898,13 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                           </h3>
                           <p className="spcw-addons__lede">
                             {multi && subject
-                              ? `More ${subject.label} products, each at its own price.`
+                              ? `More ${subject.label} products, each at its own price: longer coverage, more papers or variants, and products ${subjectTier.name} doesn't include.`
                               : addonsOpen(quote)
                                 ? `More ${levelName} products for any subject, each at its own price.`
-                                : `More ${levelName} products for any subject, each at its own price, once your subject is chosen.`}
+                                : `More ${levelName} products for any subject, each at its own price, once your subject's details are given.`}
                           </p>
                         </div>
-                        {!catalogue ? (
-                          <p className="spcw-prod__wait">Loading products…</p>
-                        ) : optional.length ? (
-                          optional
-                        ) : (
-                          <p className="spcw-addons__lede">{`${subjectTier.name} includes every product sold at ${levelName}. Add more of any of them in its card above.`}</p>
-                        )}
+                        {!catalogue ? <p className="spcw-prod__wait">Loading products…</p> : optional}
                       </section>
                     </>
                   );
@@ -943,7 +939,6 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
               level={level}
               order={order}
               labelOf={(entry) => subjectLabel(entry.selection.subject) ?? "Subject not chosen"}
-              noSetupFor={(entry) => noSetupFor(knownSubject(entry.selection.subject), entry.tier)}
               ready={ready}
               headingId={headingId}
               onEdit={(next) => go(next)}
@@ -962,7 +957,6 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
               ready={ready}
               headingId={headingId}
               checkoutHref={purchase?.checkoutHref ?? planCheckoutHref}
-              noSetup={noSetup}
               onEdit={(next) => go(next)}
               onEditSubjects={multi ? () => go("subjects") : undefined}
             />
@@ -975,73 +969,20 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   );
 }
 
-/* ---------- Step 2: what is set up ---------- */
+/* ---------- The subjects step: what each subject's plan is set up for ---------- */
 
 /**
- * What to say when a subject has no included product to set up (owner brief "Individual Product Cards",
- * 16 Dec 2026): "Nothing to set up" only when the plan includes no product sold for it, never when its
- * products are sold but their options and prices aren't confirmed yet.
+ * What a subject's included products are set up for, once nothing is left to answer (owner brief "Simplify
+ * Student Plan Checkout", 17 Dec 2026): "Paper 2 and Paper 4, Variant 1", or each paper with its own variant.
+ * Null while something is missing or the subject's papers aren't known.
  */
-function noSetupText(tier: StudentPlanTier, subject: string, unconfirmed: number): string {
-  if (!unconfirmed) return `Nothing to set up for this subject: ${tier.name} includes no product sold for it.`;
-  const one = unconfirmed === 1;
-  return `${tier.name} includes ${one ? "1 product" : `${unconfirmed} products`} for ${subject}, but ${one ? "its" : "their"} options and prices aren't confirmed yet, so ${one ? "it" : "they"} can't be set up here.`;
-}
-
-/**
- * How far the plan is set up (owner brief "Subject-Based Student Plans", 16 Dec 2026): the included
- * products configured out of those the subject has, counted from the quote, never a fixed number; each
- * one a button to its set-up.
- */
-function SetupProgress({
-  quote,
-  subjectChosen,
-  loaded,
-  empty,
-  onReveal,
-}: {
-  quote: PlanQuote;
-  subjectChosen: boolean;
-  loaded: boolean;
-  /** What to say when the subject has nothing to set up (`noSetupText`). */
-  empty: string;
-  onReveal: (target: string) => void;
-}) {
-  if (!loaded) return null;
-  const done = quote.slots.filter((slot) => slot.lineId).length;
-  const total = quote.slots.length;
-  const complete = subjectChosen && done === total;
-  return (
-    <div className="spcw-progress" data-done={complete ? "" : undefined}>
-      <p role="status">
-        {!subjectChosen ? (
-          `Choose your subject, then set up what ${quote.tier.name} includes for it.`
-        ) : total === 0 ? (
-          empty
-        ) : complete ? (
-          <>
-            <Check width={16} height={16} strokeWidth={2.6} aria-hidden="true" />
-            All {total} included {total === 1 ? "product" : "products"} configured
-          </>
-        ) : (
-          `${done} of ${total} included ${total === 1 ? "product" : "products"} configured`
-        )}
-      </p>
-      {subjectChosen && total ? (
-        <ul className="spcw-progress__list" aria-label="Included products">
-          {quote.slots.map((slot) => (
-            <li key={slot.id}>
-              <button type="button" className="spcw-chip" data-done={slot.lineId ? "" : undefined} onClick={() => onReveal(slot.id)}>
-                {slot.lineId ? <Check width={14} height={14} strokeWidth={2.8} aria-hidden="true" /> : null}
-                {slot.title}
-                <span className="sr-only">{slot.lineId ? ", set up" : ", needs options"}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </div>
-  );
+function decidedText(details: SubjectPlanDetails): string | null {
+  if (details.missing.length || !details.papers?.length) return null;
+  const variants = [...new Set(details.papers.map((paper) => paper.variant))];
+  const papers = details.papers.map((paper) => paper.label);
+  const named = (variant: string | null) => (variant ? `Variant ${variant.replace(/^v/, "")}` : null);
+  if (variants.length === 1) return [listText(papers), named(variants[0] ?? null)].filter(Boolean).join(", ");
+  return listText(details.papers.map((paper) => [paper.label, named(paper.variant)].filter(Boolean).join(" ")));
 }
 
 /* ---------- The live preview and the order ---------- */
@@ -1248,22 +1189,8 @@ function CartLines({ quote, onRemove }: { quote: PlanQuote; onRemove: (lineId: s
       )}
       {held.size ? (
         <p className="spcw-cart__note">
-          {`Add-ons marked “Not charged yet” wait until you choose your subject. Then each is priced, or moved to your plan if ${quote.tier.name} includes it.`}
+          {`Add-ons marked “Not charged yet” wait until your subject and its details are chosen. Then each is priced, or left out if ${quote.tier.name} already includes it.`}
         </p>
-      ) : null}
-      {quote.nowIncluded.length ? (
-        // A paid add-on the plan now includes (its subject chosen after it): moved to the plan and no longer charged.
-        <div className="spcw-cart__note" role="status">
-          <p id={`${headingId}-now`}>Now included with {quote.tier.name}, so no longer charged:</p>
-          <ul aria-labelledby={`${headingId}-now`}>
-            {quote.nowIncluded.map((line) => (
-              <li key={line.id}>
-                {line.label}
-                {line.detail ? <span> · {line.detail}</span> : null}
-              </li>
-            ))}
-          </ul>
-        </div>
       ) : null}
       {quote.alreadyIncluded.length ? (
         <div className="spcw-cart__note">
@@ -1278,51 +1205,30 @@ function CartLines({ quote, onRemove }: { quote: PlanQuote; onRemove: (lineId: s
           </ul>
         </div>
       ) : null}
-      {quote.notIncluded.length ? (
-        // A change of plan or subject: what the plan no longer includes is named, never swapped for something else.
-        <div className="spcw-cart__note">
-          <p id={`${headingId}-out`}>Not included in {quote.tier.name} for your subject, so left out:</p>
-          <ul aria-labelledby={`${headingId}-out`}>
-            {quote.notIncluded.map((line) => (
-              <li key={line.id}>
-                {line.label}
-                {line.detail ? <span> · {line.detail}</span> : null}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
     </div>
   );
 }
 
 /**
- * What the plan includes for its subject, as set up so far (owner brief "Subject-Based Student Plans",
- * 16 Dec 2026): each included product with its options and "Included", or "Select options"; each with
- * a button to its set-up in step 2. Never charged, never removed here.
+ * What the plan includes for its subject (owner brief "Simplify Student Plan Checkout", 17 Dec 2026), one row
+ * per product with its coverage, papers and variants, marked "Included": never charged, never changed here.
  */
-function IncludedSetups({ quote, onReveal }: { quote: PlanQuote; onReveal: (target: string) => void }) {
+function IncludedLines({ quote }: { quote: PlanQuote }) {
   const headingId = useId();
-  if (!quote.slots.length) return null;
+  const lines = mergeIncludedLines(quote.lines.filter((line) => line.kind === "included-variant" || line.kind === "included-product"));
+  if (!lines.length) return null;
   return (
     <div className="spcw-group">
       <p className="spcw-group__h" id={headingId}>
-        Included with your plan
+        Included in your plan
       </p>
       <ul className="pcfg__lines spcw-cart spcw-setups" aria-labelledby={headingId}>
-        {quote.slots.map((slot) => {
-          const line = quote.lines.find((entry) => entry.id === slot.lineId);
-          return (
-            <li key={slot.id} data-state={line ? "done" : "todo"}>
-              {line ? <LineText line={line} detail={line.detail ?? null} /> : <LineText line={{ id: slot.id, kind: "included-product", label: slot.title, price: null }} detail="Select options" />}
-              <span className="pc-tabular">{line ? "Included" : ""}</span>
-              <button type="button" className="spcw-link spcw-setups__go" onClick={() => onReveal(slot.id)}>
-                {line ? "Change" : "Set up"}
-                <span className="sr-only"> {line ? line.label : slot.title}</span>
-              </button>
-            </li>
-          );
-        })}
+        {lines.map((line) => (
+          <li key={line.id} data-state="done">
+            <LineText line={line} detail={line.detail ?? null} />
+            <span className="pc-tabular">Included</span>
+          </li>
+        ))}
       </ul>
     </div>
   );
@@ -1333,7 +1239,6 @@ function PlanPreview({
   level,
   quote,
   subject,
-  onReveal,
   onRemove,
 }: {
   board: ExamBoardCandidate;
@@ -1341,7 +1246,6 @@ function PlanPreview({
   quote: PlanQuote;
   /** The plan's subject ("Mathematics 4024"), or null before it is chosen. */
   subject: string | null;
-  onReveal: (target: string) => void;
   onRemove: (lineId: string) => void;
 }) {
   const { tier } = quote;
@@ -1380,7 +1284,7 @@ function PlanPreview({
         </div>
       ) : null}
       {/* The included variant and products apart from what is charged: they never add to the total. */}
-      <IncludedSetups quote={quote} onReveal={onReveal} />
+      <IncludedLines quote={quote} />
       <CartLines quote={quote} onRemove={onRemove} />
       <Totals quote={quote} />
     </div>
@@ -1470,8 +1374,7 @@ function SubjectsBill({ board, level, order, labelOf }: { board: ExamBoardCandid
 /* ---------- Several subjects in one purchase (owner brief "Multi-Subject Student Plans", 16 Dec 2026) ---------- */
 
 const SUBJECT_STATUS_TEXT = {
-  required: "Configuration required",
-  progress: "Configuration in progress",
+  required: "Details needed",
   ready: "Ready for checkout",
 } as const;
 
@@ -1497,9 +1400,9 @@ function purchaseProblemRows(order: PurchaseQuote, labelOf: (quote: PlanQuote) =
   const rows: string[] = [];
   for (const entry of order.subjects) {
     if (!entry.selection.subject) rows.push(quoteProblemText("subject-required", entry.tier));
-    else if (entry.problems.includes("configuration-required")) rows.push(`Set up what ${entry.tier.name} includes for ${labelOf(entry)} before checkout.`);
+    else if (entry.problems.includes("details-required")) rows.push(`Choose your zone and answer the questions about ${labelOf(entry)} on the Subjects step before checkout.`);
   }
-  for (const problem of order.problems) if (problem !== "subject-required" && problem !== "configuration-required") rows.push(quoteProblemText(problem, tier));
+  for (const problem of order.problems) if (problem !== "subject-required" && problem !== "details-required") rows.push(quoteProblemText(problem, tier));
   return rows;
 }
 
@@ -1544,7 +1447,7 @@ function PurchaseTotals({ order, labelOf }: { order: PurchaseQuote; labelOf: (qu
   );
 }
 
-/** One subject in the live summary: its plan, its set-ups, its add-ons and subtotal, folding away; Edit opens its tab. */
+/** One subject in the live summary: its plan, what it includes, its add-ons and subtotal, folding away; Edit opens its tab. */
 function SubjectGroup({
   quote,
   label,
@@ -1560,8 +1463,8 @@ function SubjectGroup({
   status: SubjectStatus;
   open: boolean;
   onToggle: () => void;
-  /** Opens the subject's tab, and with a target, that set-up there. */
-  onEdit: (target?: string) => void;
+  /** Opens the subject's tab. */
+  onEdit: () => void;
   onRemove: (lineId: string) => void;
 }) {
   const bodyId = useId();
@@ -1592,7 +1495,7 @@ function SubjectGroup({
             <span className="pc-tabular">{priceAmountLabel(quote.tier.price)}</span>
           </li>
         </ul>
-        <IncludedSetups quote={quote} onReveal={(target) => onEdit(target)} />
+        <IncludedLines quote={quote} />
         <CartLines quote={quote} onRemove={onRemove} />
         <p className="spcw-sgroup__sub">
           <span>Subject subtotal</span>
@@ -1626,7 +1529,7 @@ function PurchasePreview({
   active: number;
   labelOf: (quote: PlanQuote) => string;
   statusOf: (quote: PlanQuote) => SubjectStatus;
-  onEdit: (index: number, target?: string) => void;
+  onEdit: (index: number) => void;
   onRemove: (index: number, lineId: string) => void;
 }) {
   const keyOf = (quote: PlanQuote, index: number) => quote.selection.subject ?? `#${index}`;
@@ -1668,7 +1571,7 @@ function PurchasePreview({
               status={statusOf(quote)}
               open={open}
               onToggle={() => setPicked({ key: open ? null : key, active })}
-              onEdit={(target) => onEdit(index, target)}
+              onEdit={() => onEdit(index)}
               onRemove={(lineId) => onRemove(index, lineId)}
             />
           );
@@ -1679,13 +1582,12 @@ function PurchasePreview({
   );
 }
 
-/** Step 3 for several subjects: each subject's plan, set-ups and add-ons with its subtotal, one payment summary and one checkout. */
+/** Step 3 for several subjects: each subject's plan, what it includes and its add-ons with its subtotal, one payment summary and one checkout. */
 function PurchaseReview({
   board,
   level,
   order,
   labelOf,
-  noSetupFor,
   ready,
   headingId,
   onEdit,
@@ -1696,7 +1598,6 @@ function PurchaseReview({
   level: PlanLevel;
   order: PurchaseQuote;
   labelOf: (quote: PlanQuote) => string;
-  noSetupFor: (quote: PlanQuote) => string;
   ready: boolean;
   headingId: string;
   onEdit: (step: StepId) => void;
@@ -1765,7 +1666,7 @@ function PurchaseReview({
           </section>
           {order.subjects.map((quote, index) => {
             const label = names[index]!;
-            const includedLines = quote.lines.filter((line) => line.included);
+            const includedLines = mergeIncludedLines(quote.lines.filter((line) => line.included));
             const paidLines = quote.lines.filter((line) => line.kind !== "plan" && !line.included);
             return (
               <section key={quote.selection.subject ?? index} className="spcw-block" aria-label={label}>
@@ -1785,8 +1686,8 @@ function PurchaseReview({
                     <span className="pc-tabular">{priceAmountLabel(quote.tier.price)}</span>
                   </li>
                 </ul>
-                <p className="spcw-review__sub">Set up for {label}</p>
-                {includedLines.length ? <AddonLines quote={{ ...quote, lines: includedLines }} details /> : <p className="spcw-empty">{noSetupFor(quote)}</p>}
+                <p className="spcw-review__sub">Included in your plan</p>
+                {includedLines.length ? <AddonLines quote={{ ...quote, lines: includedLines }} details /> : <p className="spcw-empty">{`Nothing ${quote.tier.name} includes is sold for ${label} yet.`}</p>}
                 <p className="spcw-review__sub">Add-ons</p>
                 <AddonLines quote={{ ...quote, lines: paidLines }} details />
                 <p className="spcw-sgroup__sub">
@@ -1857,7 +1758,6 @@ function Review({
   ready,
   headingId,
   checkoutHref,
-  noSetup,
   onEdit,
   onEditSubjects,
 }: {
@@ -1865,9 +1765,7 @@ function Review({
   level: PlanLevel;
   quote: PlanQuote;
   subject: string | null;
-  /** What to say when the subject has nothing to set up (`noSetupText`). */
-  noSetup: string;
-  /** The products have loaded and everything the plan includes is set up. */
+  /** The products have loaded and every subject's details are given. */
   ready: boolean;
   headingId: string;
   /** The demo checkout for this choice: the student's own, or the purchaser's (`PlanPurchaseFor`). */
@@ -1878,7 +1776,7 @@ function Review({
 }) {
   const { tier } = quote;
   const paid = isPaidPlan(tier) || quote.lines.some((line) => line.kind !== "plan" && !line.included);
-  const includedLines = quote.lines.filter((line) => line.included);
+  const includedLines = mergeIncludedLines(quote.lines.filter((line) => line.included));
   const paidLines = quote.lines.filter((line) => line.kind !== "plan" && !line.included);
   return (
     <div className="spcw-review">
@@ -1940,12 +1838,13 @@ function Review({
           </section>
           <section className="spcw-block" aria-label="Included products">
             <div className="spcw-block__head">
-              <p className="spcw-group__h">Set up for {subject ?? "your subject"}</p>
-              <button type="button" className="spcw-link" onClick={() => onEdit("add-ons")}>
-                Change
-              </button>
+              <p className="spcw-group__h">Included in your plan{subject ? ` for ${subject}` : ""}</p>
             </div>
-            {includedLines.length ? <AddonLines quote={{ ...quote, lines: includedLines }} details /> : <p className="spcw-empty">{noSetup}</p>}
+            {includedLines.length ? (
+              <AddonLines quote={{ ...quote, lines: includedLines }} details />
+            ) : (
+              <p className="spcw-empty">{`Nothing ${tier.name} includes is sold for ${subject ?? "your subject"} yet.`}</p>
+            )}
           </section>
           <section className="spcw-block" aria-label="Add-ons">
             <div className="spcw-block__head">

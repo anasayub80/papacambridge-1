@@ -21,10 +21,12 @@ import {
   PREDICTED_DEPTH,
   planLevels,
   planCoverKind,
-  planSlots,
   quoteReady,
   setupComplete,
   addonsOpen,
+  answersFromParam,
+  answersToParam,
+  zoneFromParam,
   planCoverageRules,
   planIncludesCategory,
   planQuote,
@@ -55,6 +57,7 @@ import { createElement } from "react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { chooseOption } from "./select-helpers";
 
 const nav = vi.hoisted(() => ({ replace: vi.fn(), search: new URLSearchParams() }));
 vi.mock("next/navigation", () => ({
@@ -118,39 +121,48 @@ const pred = (variant: string, pkg: Pkg, amount: number | null, extra: Partial<P
 });
 /** A plan's variant 1, 2 or 3 at its own package ($25, $25, $30). */
 const vid = (plan: PlanId, variant: "v1" | "v2" | "v3") => `${PRED}~${variant}-${PKG[plan]}`;
-/** Variants 1 to 3 at a plan's own package, and any other lines, as the plans page prices them. */
-const offerFor = (plan: PlanId, extra: readonly PlanProductAddon[] = []) => ({
+/**
+ * Variants 1 to 3 at a plan's own package, and any other lines, as the plans page prices them, and the one variant
+ * the plan includes for the subject, if any: worked out from the subject and its zone (lib/plan-included.ts), never
+ * chosen by the student (owner brief "Simplify Student Plan Checkout", 17 Dec 2026).
+ */
+const offerFor = (plan: PlanId, extra: readonly PlanProductAddon[] = [], included: string | null = null) => ({
   lines: [pred("v1", PKG[plan], 25), pred("v2", PKG[plan], 25), pred("v3", PKG[plan], 30), ...extra],
   subjects: [SUBJECT],
-  required: ["predicted-papers"],
+  included: included ? [included] : [],
 });
 /** The real fixture shop lines for IGCSE Mathematics 0580 Predicted Papers, May/June 2027 (PC_FIXTURES=1). */
 const fixtureVariant = (variant: "v1" | "v2" | "v3" | "all", pkg: Pkg) => `${PRED}~0580-pred-2027-may-jun-${variant}-${pkg}`;
-const variantsParam = (value: string) => new URLSearchParams({ variants: value }).toString();
-/** One set-up of each product a plan includes for IGCSE Mathematics 0580, as step 2 saves them (PC_FIXTURES=1). */
-/** Step 2's cards in a group ("Included with your plan", "Optional add-ons"), by name; and one card's fold button. */
+/** The add-ons step's cards in a group ("Included in your plan", "Optional add-ons"), by name; and one card's fold button. */
 const cardNames = (group: string) => within(screen.getByRole("region", { name: group })).getAllByRole("heading", { level: 4 }).map((heading) => heading.textContent);
 const cardToggle = (name: string) => within(screen.getByRole("region", { name })).getByRole("button", { name });
-const UNCONFIRMED_PLUS = "Plus includes 4 products for Mathematics 0580, but their options and prices aren't confirmed yet, so they can't be set up here.";
-
-const SETUPS = {
-  compiled: "caie-igcse-mathematics-0580-compiled-past-papers~0580-yr-y5-p1-v1",
-  topical: "caie-igcse-mathematics-0580-topical-papers~0580-top-y3-p1-v1",
-  solvedTopical: "caie-igcse-mathematics-0580-solved-papers~0580-sol-topical-y3-p1-v1-pkg-basic",
-  solvedYearly: "caie-igcse-mathematics-0580-solved-papers~0580-sol-yearly-y3-p1-v1-pkg-basic",
+/** A sample IGCSE Mathematics 0580 shop line id (PC_FIXTURES=1): its product, and its variation where it has options. */
+const m0580 = (product: string, variation?: string) => `caie-igcse-mathematics-0580-${product}${variation ? `~0580-${variation}` : ""}`;
+/**
+ * The sample zone and answer for IGCSE Mathematics 0580 (data/plan-zone-fixtures.ts, PC_FIXTURES=1): Zone 1 sits
+ * Variant 2, and the Extended tier Papers 2 and 4. Every plan's past paper products are then set up for those
+ * papers and that variant, the latest 3 years, and its Predicted Papers for Variant 2 at its own package.
+ */
+const ZONE = "1";
+const ANSWERS = "tier:extended";
+const INCLUDED = {
+  compiled: [m0580("compiled-past-papers", "yr-y3-p2-v2"), m0580("compiled-past-papers", "yr-y3-p4-v2")],
+  topical: [m0580("topical-papers", "top-y3-p2-v2"), m0580("topical-papers", "top-y3-p4-v2")],
+  solvedTopical: [m0580("solved-papers", "sol-topical-y3-p2-v2-pkg-basic"), m0580("solved-papers", "sol-topical-y3-p4-v2-pkg-basic")],
+  solvedYearly: [m0580("solved-papers", "sol-yearly-y3-p2-v2-pkg-basic"), m0580("solved-papers", "sol-yearly-y3-p4-v2-pkg-basic")],
+  practice: [m0580("practice-papers")],
+  notes: [m0580("notes-and-books")],
 };
-/** What each plan has the student set up (Practice/Mock Papers and Premium Notes/Books have one option, so need none). */
-const PLAN_SETUPS: Record<PlanId, readonly string[]> = {
-  go: [SETUPS.compiled],
-  plus: [SETUPS.compiled, SETUPS.topical],
-  pro: [SETUPS.compiled, SETUPS.topical, SETUPS.solvedTopical],
-  ultra: [SETUPS.compiled, SETUPS.topical, SETUPS.solvedTopical, SETUPS.solvedYearly],
+/** What each plan includes for Mathematics 0580 in Zone 1, Extended, as the quote lists it (never in a link). */
+const PLAN_INCLUDES: Record<PlanId, readonly string[]> = {
+  go: [...INCLUDED.compiled, ...INCLUDED.notes],
+  plus: [...INCLUDED.compiled, ...INCLUDED.topical, ...INCLUDED.notes],
+  pro: [...INCLUDED.compiled, ...INCLUDED.topical, ...INCLUDED.solvedTopical, ...INCLUDED.practice, ...INCLUDED.notes],
+  ultra: [...INCLUDED.compiled, ...INCLUDED.topical, ...INCLUDED.solvedTopical, ...INCLUDED.solvedYearly, ...INCLUDED.practice, ...INCLUDED.notes],
 };
-/** A plan set up for IGCSE Mathematics 0580: the subject, Variant 1 included (May/June 2027), any more variants, and every included product. */
-const setUp = (plan: PlanId, more: readonly string[] = []) =>
-  new URLSearchParams({ subject: SUBJECT, variants: [`+${fixtureVariant("v1", PKG[plan])}`, ...more].join(","), includes: PLAN_SETUPS[plan].join(",") }).toString();
-/** The included products a plans page URL holds. */
-const includesOf = (url: string) => (new URLSearchParams(url.split("?")[1]).get("includes") ?? "").split(",");
+/** A plan's link for IGCSE Mathematics 0580 in the sample Zone 1, Extended, with any paid variants: what it includes is never in it. */
+const setUp = (more: readonly string[] = []) =>
+  new URLSearchParams({ zone: ZONE, subject: SUBJECT, answers: ANSWERS, ...(more.length ? { variants: more.join(",") } : {}) }).toString();
 /** A copy of a plan at another price, to check the arithmetic and a missing price. */
 const priced = (tier: StudentPlanTier, amount: number | null): StudentPlanTier => ({ ...tier, price: amount === null ? { amount: null, currency: null } : usd(amount) });
 /** The four plan cards (the AI add-ons tab has its own cards). */
@@ -204,7 +216,8 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
       "Everything in Plus, and:",
       "Everything in Pro, and:",
     ]);
-    // Every plan includes one variant the student chooses, deeper on the higher plans; more are bought separately.
+    // Every plan includes one variant, matched to the subject and zone (never chosen by the student), deeper on the
+    // higher plans; more are bought separately (owner brief "Simplify Student Plan Checkout", 17 Dec 2026).
     expect(STUDENT_PLAN_TIERS.map((tier) => tier.predicted)).toEqual(["includes-one", "includes-one", "includes-one", "includes-one"]);
     expect(STUDENT_PLAN_TIERS.map((tier) => tier.predictedDepth)).toEqual(["basic", "basic", "pro", "premium"]);
     expect(PREDICTED_DEPTH).toEqual({
@@ -228,25 +241,25 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
       [["Premium Predicted Papers", "Questions with Mark Scheme and Detailed Answers plus Latest Cambridge Candidate Responses"]],
     ]);
     expect(PLAN_NOTES.find((note) => note.n === 2)!.text).toContain(
-      "One variant is included with your plan. Choose your variant and purchase additional variants at their individual prices.",
+      "One variant is included with your plan, matched to your subject and zone. Additional variants can be added at their individual prices.",
     );
     expect(JSON.stringify([PLAN_FAQS, PLAN_NOTES, AI_ADDONS])).not.toMatch(/no plan includes a variant|add-on with every plan|\$(49|59|99|109|149|169|219)\b/);
     // The approved date stays; the matrix's "30 June 2022" is not used.
     expect(PLAN_ACCESS_UNTIL).toBe("30 June 2027");
     for (const [id, amount] of [["go", 79], ["plus", 129], ["pro", 199], ["ultra", 249]] as const) {
-      const quote = planQuote(studentPlan(id), { subject: SUBJECT, included: vid(id, "v1"), added: [vid(id, "v2"), vid(id, "v3")] }, offerFor(id));
+      const quote = planQuote(studentPlan(id), { subject: SUBJECT, included: null, added: [vid(id, "v2"), vid(id, "v3")] }, offerFor(id, [], vid(id, "v1")));
       expect(quote.total, id).toEqual(usd(amount + 55));
       expect(quote.addonTotal, id).toEqual(usd(55));
       expect(quote.lines.filter((line) => line.included).map((line) => [line.kind, line.price]), id).toEqual([["included-variant", null]]);
       expect(quote.problems, id).toEqual([]);
     }
-    // A link from the add-on rule (no included variant marked, no subject): nothing is charged before the plan is
-    // set up (owner, 16 Dec 2026), so both variants wait, uncharged, and checkout first needs the subject.
+    // A link from the add-on rule (no subject): nothing is charged before the subject and its details are known
+    // (owner, 16 and 17 Dec 2026), so both variants wait, uncharged, and checkout first needs the subject.
     const old = planQuote(studentPlan("ultra"), selectionFromParam(`${vid("ultra", "v1")},${vid("ultra", "v3")}`), offerFor("ultra"));
     expect(old.total).toEqual(usd(249));
     expect(old.held.map((line) => line.id)).toEqual([`added-${vid("ultra", "v1")}`, `added-${vid("ultra", "v3")}`]);
     expect(old.lines.map((line) => line.kind)).toEqual(["plan"]);
-    expect(old.problems).toEqual(["subject-required", "configuration-required"]);
+    expect(old.problems).toEqual(["subject-required"]);
     expect(quoteReady(old)).toBe(false);
   });
 
@@ -371,7 +384,8 @@ describe("the shared plan price calculation", () => {
 
   it("charges only the additional variants, never the included one", () => {
     const ultra = studentPlan("ultra");
-    const quote = planQuote(ultra, { subject: SUBJECT, included: vid("ultra", "v1"), added: [vid("ultra", "v2"), vid("ultra", "v3")] }, offerFor("ultra"));
+    // The included variant is the one worked out for the subject and its zone (owner brief "Simplify Student Plan Checkout", 17 Dec 2026).
+    const quote = planQuote(ultra, { subject: SUBJECT, included: null, added: [vid("ultra", "v2"), vid("ultra", "v3")] }, offerFor("ultra", [], vid("ultra", "v1")));
     expect(quote.total).toEqual(usd(304));
     expect(quote.addonTotal).toEqual(usd(55));
     expect(quote.variantCount).toBe(3);
@@ -386,8 +400,11 @@ describe("the shared plan price calculation", () => {
     expect(quote.lines[1]!.detail).toBe("Variant 1 · Questions with Mark Scheme and Detailed Answers plus Latest Cambridge Candidate Responses");
     expect(quote.lines[2]!.detail).toBe("Variant 2");
     expect(quote.lines.slice(1).map((line) => line.category)).toEqual(["predicted-papers", "predicted-papers", "predicted-papers"]);
-    expect(planQuote(ultra, { subject: SUBJECT, included: vid("ultra", "v2"), added: [] }, offerFor("ultra")).total).toEqual(usd(249));
-    expect(planQuote(studentPlan("pro"), { subject: SUBJECT, included: vid("pro", "v2"), added: [vid("pro", "v3")] }, offerFor("pro")).total).toEqual(usd(229));
+    expect(planQuote(ultra, { subject: SUBJECT, included: null, added: [] }, offerFor("ultra", [], vid("ultra", "v2"))).total).toEqual(usd(249));
+    expect(planQuote(studentPlan("pro"), { subject: SUBJECT, included: null, added: [vid("pro", "v3")] }, offerFor("pro", [], vid("pro", "v2"))).total).toEqual(usd(229));
+    // Never chosen by the student: a selection naming an included variant of its own is ignored for the one worked out.
+    expect(planQuote(ultra, { subject: SUBJECT, included: vid("ultra", "v3"), added: [] }, offerFor("ultra", [], vid("ultra", "v1"))).selection.included).toBe(vid("ultra", "v1"));
+    expect(planQuote(ultra, { subject: SUBJECT, included: vid("ultra", "v3"), added: [] }, offerFor("ultra")).selection.included).toBeNull();
   });
 
   it("includes one variant at the plan's own level only, never a bundle, and never sells it again (owner brief, 16 Dec 2026)", () => {
@@ -395,29 +412,30 @@ describe("the shared plan price calculation", () => {
     const pro = pred("v1", "pkg-pro", 16.5);
     const premium = pred("v1", "pkg-premium", 21.5);
     const bundle = pred("all", "pkg-pro", 39, { bundle: true, facts: { product: PRED, category: "predicted-papers", values: { variant: ["all"], package: ["pkg-pro"] } } });
-    const offer = { lines: [basic, pro, premium, bundle], subjects: [SUBJECT] };
+    // The variant worked out for the subject and its zone (`included`) is taken only when the plan may include it.
+    const offer = (included: string) => ({ lines: [basic, pro, premium, bundle], subjects: [SUBJECT], included: [included] });
     const plan = studentPlan("pro");
     // Pro includes the Pro package: not Basic, not Premium, not "All variants".
-    for (const wrong of [basic, premium, bundle]) expect(planQuote(plan, { subject: SUBJECT, included: wrong.id, added: [] }, offer).selection.included, wrong.id).toBeNull();
-    expect(planQuote(plan, { subject: SUBJECT, included: pro.id, added: [] }, offer).selection.included).toBe(pro.id);
+    for (const wrong of [basic, premium, bundle]) expect(planQuote(plan, { subject: SUBJECT, included: null, added: [] }, offer(wrong.id)).selection.included, wrong.id).toBeNull();
+    expect(planQuote(plan, { subject: SUBJECT, included: null, added: [] }, offer(pro.id)).selection.included).toBe(pro.id);
     // Never charged again: the same variant at the same or a lower package is dropped. One that holds it
     // and more (Premium, or all variants) is a different product option, sold at its full price.
-    const quote = planQuote(plan, { subject: SUBJECT, included: pro.id, added: [basic.id, pro.id, premium.id, bundle.id] }, offer);
+    const quote = planQuote(plan, { subject: SUBJECT, included: null, added: [basic.id, pro.id, premium.id, bundle.id] }, offer(pro.id));
     expect(quote.selection.added).toEqual([premium.id, bundle.id]);
     expect(quote.total).toEqual(usd(199 + 21.5 + 39));
     // Go and Plus include Basic.
-    expect(planQuote(studentPlan("go"), { subject: SUBJECT, included: basic.id, added: [] }, offer).selection.included).toBe(basic.id);
-    expect(planQuote(studentPlan("plus"), { subject: SUBJECT, included: pro.id, added: [] }, offer).selection.included).toBeNull();
+    expect(planQuote(studentPlan("go"), { subject: SUBJECT, included: null, added: [] }, offer(basic.id)).selection.included).toBe(basic.id);
+    expect(planQuote(studentPlan("plus"), { subject: SUBJECT, included: null, added: [] }, offer(pro.id)).selection.included).toBeNull();
   });
 
   it("never selects or charges a variant twice", () => {
     const v = (variant: "v1" | "v2" | "v3") => vid("ultra", variant);
-    const quote = planQuote(studentPlan("ultra"), { subject: SUBJECT, included: v("v1"), added: [v("v1"), v("v2"), v("v2"), "nope"] }, offerFor("ultra"));
+    const quote = planQuote(studentPlan("ultra"), { subject: SUBJECT, included: null, added: [v("v1"), v("v2"), v("v2"), "nope"] }, offerFor("ultra", [], v("v1")));
     expect(quote.selection).toMatchObject({ included: v("v1"), added: [v("v2")] });
     expect(quote.total).toEqual(usd(274));
   });
 
-  it("asks for the plan's subject, then its included variant, before checkout, showing the total so far (owner brief, 16 Dec 2026)", () => {
+  it("asks for the plan's subject, then its zone and answers, before checkout, showing the total so far (owner brief \"Simplify Student Plan Checkout\", 17 Dec 2026)", () => {
     for (const tier of STUDENT_PLAN_TIERS) {
       const offer = offerFor(tier.id);
       // Nothing is assumed: no subject and no variant are chosen for the student.
@@ -425,38 +443,44 @@ describe("the shared plan price calculation", () => {
       expect(none.selection.subject, tier.id).toBeNull();
       expect(none.selection.included, tier.id).toBeNull();
       expect(none.total, tier.id).toEqual(tier.price);
-      expect(none.problems, tier.id).toEqual(["subject-required", "configuration-required"]);
-      expect(none.slots, tier.id).toEqual([{ id: "predicted-papers", title: planSlots(tier)[0]!.title, lineId: null }]);
-      const subjectOnly = planQuote(tier, { ...NO_ADDONS, subject: SUBJECT }, offer);
-      expect(subjectOnly.problems, tier.id).toEqual(["configuration-required"]);
-      const ready = planQuote(tier, { ...NO_ADDONS, subject: SUBJECT, included: vid(tier.id, "v3") }, offer);
+      expect(none.problems, tier.id).toEqual(["subject-required"]);
+      // The subject chosen, its zone or an essential answer still to give: what the plan includes isn't known yet.
+      const subjectOnly = planQuote(tier, { ...NO_ADDONS, subject: SUBJECT }, { ...offer, detailsMissing: true });
+      expect(subjectOnly.problems, tier.id).toEqual(["details-required"]);
+      expect(subjectOnly.selection.included, tier.id).toBeNull();
+      expect(setupComplete(subjectOnly), tier.id).toBe(false);
+      expect(addonsOpen(subjectOnly), tier.id).toBe(false);
+      expect(subjectOnly.total, tier.id).toEqual(tier.price);
+      // Given: what the plan includes is worked out (here Variant 3), and nothing is left to choose.
+      const ready = planQuote(tier, { ...NO_ADDONS, subject: SUBJECT }, offerFor(tier.id, [], vid(tier.id, "v3")));
       expect(ready.problems, tier.id).toEqual([]);
       expect(ready.total, tier.id).toEqual(tier.price);
-      expect(ready.slots[0]!.lineId, tier.id).toBe(`included-${vid(tier.id, "v3")}`);
+      expect(ready.selection.included, tier.id).toBe(vid(tier.id, "v3"));
+      expect(ready.lines[1], tier.id).toMatchObject({ id: `included-${vid(tier.id, "v3")}`, kind: "included-variant", price: null, included: true });
       expect(quoteReady(ready), tier.id).toBe(true);
-      // Another subject's variant is never the included one: it is named as left out, not swapped.
-      const other = planQuote(tier, { ...NO_ADDONS, subject: "physics-0625", included: vid(tier.id, "v3") }, { ...offer, subjects: [SUBJECT, "physics-0625"] });
+      // Another subject's variant is never the included one, and nothing is swapped in for it.
+      const other = planQuote(tier, { ...NO_ADDONS, subject: "physics-0625" }, { ...offerFor(tier.id, [], vid(tier.id, "v3")), subjects: [SUBJECT, "physics-0625"] });
       expect(other.selection.included, tier.id).toBeNull();
-      expect(other.notIncluded.map((line) => line.id), tier.id).toEqual([vid(tier.id, "v3")]);
+      expect(other.lines.map((line) => line.kind), tier.id).toEqual(["plan"]);
       // An unknown or malformed subject is dropped, never kept.
       expect(planQuote(tier, { ...NO_ADDONS, subject: "<x>" }, offer).selection.subject, tier.id).toBeNull();
       expect(planQuote(tier, { ...NO_ADDONS, subject: "biology-0610" }, offer).selection.subject, tier.id).toBeNull();
-      // With nothing on sale to set up (a normal build today), the plan price is the total and nothing is asked.
+      // With nothing on sale (a normal build today), the plan price is the total and nothing is asked.
       expect(planQuote(tier, NO_ADDONS, {}).total, tier.id).toEqual(tier.price);
       expect(planQuote(tier, NO_ADDONS, {}).problems, tier.id).toEqual([]);
     }
   });
 
   it("adds Go's and Plus's further variants on top of the one they include", () => {
-    const plus = planQuote(studentPlan("plus"), { subject: SUBJECT, included: vid("plus", "v1"), added: [vid("plus", "v3")] }, offerFor("plus"));
+    const plus = planQuote(studentPlan("plus"), { subject: SUBJECT, included: null, added: [vid("plus", "v3")] }, offerFor("plus", [], vid("plus", "v1")));
     expect(plus.total).toEqual(usd(159));
     expect(plus.lines.filter((line) => line.included)).toHaveLength(1);
-    expect(planQuote(studentPlan("go"), { subject: SUBJECT, included: vid("go", "v2"), added: [vid("go", "v1"), vid("go", "v3")] }, offerFor("go")).total).toEqual(usd(134));
+    expect(planQuote(studentPlan("go"), { subject: SUBJECT, included: null, added: [vid("go", "v1"), vid("go", "v3")] }, offerFor("go", [], vid("go", "v2"))).total).toEqual(usd(134));
     // A plan without Predicted Papers would take none, and one selling them only as add-ons would charge every variant.
-    const without = planQuote(offering(studentPlan("go"), "none"), { included: vid("go", "v1"), added: [vid("go", "v3")] }, offerFor("go"));
+    const without = planQuote(offering(studentPlan("go"), "none"), { included: vid("go", "v1"), added: [vid("go", "v3")] }, offerFor("go", [], vid("go", "v1")));
     expect(without.selection).toEqual(NO_ADDONS);
     expect(without.total).toEqual(usd(79));
-    const addOnOnly = planQuote(offering(studentPlan("plus"), "add-on"), { subject: SUBJECT, included: vid("plus", "v1"), added: [vid("plus", "v3")] }, offerFor("plus"));
+    const addOnOnly = planQuote(offering(studentPlan("plus"), "add-on"), { subject: SUBJECT, included: null, added: [vid("plus", "v1"), vid("plus", "v3")] }, offerFor("plus", [], vid("plus", "v1")));
     expect(addOnOnly.selection).toMatchObject({ included: null, added: [vid("plus", "v1"), vid("plus", "v3")] });
     expect(addOnOnly.total).toEqual(usd(184));
   });
@@ -492,14 +516,24 @@ describe("the shared plan price calculation", () => {
     expect(planQuote(priced(studentPlan("plus"), 0), { subject: SUBJECT, included: vid("plus", "v3"), added: [vid("plus", "v1"), vid("plus", "v2")] }, cents).total).toEqual(usd(0.3));
   });
 
-  it("keeps the choice in the URL: the included variant first, marked +, shop line ids only", () => {
+  it("keeps the paid variants, the zone and the answers in the URL, never the included variant (owner brief \"Simplify Student Plan Checkout\", 17 Dec 2026)", () => {
     const selection = { included: vid("pro", "v2"), added: [vid("pro", "v1"), vid("pro", "v3")] };
-    expect(selectionToParam(selection)).toBe(`+${vid("pro", "v2")},${vid("pro", "v1")},${vid("pro", "v3")}`);
-    expect(selectionFromParam(selectionToParam(selection))).toEqual(selection);
+    expect(selectionToParam(selection)).toBe(`${vid("pro", "v1")},${vid("pro", "v3")}`);
+    expect(selectionFromParam(selectionToParam(selection))).toEqual({ included: null, added: selection.added });
+    // An earlier link's included variant (marked +) is ignored: the subject and zone decide it now.
+    expect(selectionFromParam(`+${vid("pro", "v2")},${vid("pro", "v1")}`)).toEqual({ included: null, added: [vid("pro", "v1")] });
     // Anything that isn't a shop line id is dropped before it is looked up.
     expect(selectionFromParam(`+bad id,<x>,${vid("pro", "v1")}`)).toEqual({ included: null, added: [vid("pro", "v1")] });
     expect(selectionToParam(NO_ADDONS)).toBeNull();
     expect(selectionFromParam(null)).toEqual(NO_ADDONS);
+    // The answers and the zone: short lowercase ids and values only, each once.
+    expect(answersToParam({ tier: ["extended"], papers: ["p1", "p2"] })).toBe("tier:extended,papers:p1.p2");
+    expect(answersFromParam("tier:extended,papers:p1.p2")).toEqual({ tier: ["extended"], papers: ["p1", "p2"] });
+    expect(answersFromParam("tier:Extended,<x>:y,papers:p1.p1.<b>")).toEqual({ papers: ["p1"] });
+    expect(answersToParam({})).toBeNull();
+    expect(zoneFromParam("2")).toBe("2");
+    expect(zoneFromParam("<x>")).toBeNull();
+    expect(zoneFromParam(null)).toBeNull();
   });
 });
 
@@ -525,65 +559,79 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
 
   it("reads what a plan includes per product option, never for a whole category", () => {
     expect(PLAN_PRODUCT_CATEGORIES).toEqual(["compiled-past-papers", "topical-papers", "solved-papers", "practice-papers", "notes-and-books"]);
-    // Whole categories only where a benefit is the whole category; Solved Past Papers never are.
+    // Whole categories only where a benefit is the whole category. Compiled, Topical and Solved Past Papers never are:
+    // every plan includes the latest 3 years of them (owner brief "Simplify Student Plan Checkout", 17 Dec 2026).
     const whole = (id: PlanId) => PLAN_PRODUCT_CATEGORIES.filter((category) => planIncludesCategory(studentPlan(id), category));
-    expect(whole("go")).toEqual(["compiled-past-papers", "notes-and-books"]);
-    expect(whole("plus")).toEqual(["compiled-past-papers", "topical-papers", "notes-and-books"]);
-    expect(whole("pro")).toEqual(["compiled-past-papers", "topical-papers", "practice-papers", "notes-and-books"]);
+    expect(whole("go")).toEqual(["notes-and-books"]);
+    expect(whole("plus")).toEqual(["notes-and-books"]);
+    expect(whole("pro")).toEqual(["practice-papers", "notes-and-books"]);
     expect(whole("ultra")).toEqual(whole("pro"));
-    // A plan covers one subject, and includes the products the student sets up for it (owner brief "Subject-Based
-    // Student Plans", 16 Dec 2026). Until set up, the plan's option is "open": chosen there, never charged.
+    const years = (id: PlanId, category: ProductType) => planCoverageRules(studentPlan(id)).filter((rule) => rule.category === category).map((rule) => rule.where?.years);
+    expect(years("go", "compiled-past-papers")).toEqual([["y3"]]);
+    expect(years("plus", "topical-papers")).toEqual([["y3"]]);
+    expect(years("ultra", "solved-papers")).toEqual([["y3"], ["y3"]]);
+    // A plan covers one subject, and includes the products worked out for it from the subject, its zone and its
+    // answers (owner brief "Simplify Student Plan Checkout", 17 Dec 2026). Until those are given, the subject's own
+    // product of a kind the plan includes is "pending": never sold, as the plan may give it.
     const facts = (values: VariationFacts["values"]): VariationFacts => ({ product: "s", category: "solved-papers", values });
-    const setup = (included: readonly VariationFacts["values"][] = [], filled: readonly string[] = []) => ({ subject: SUBJECT, included: included.map(facts), filled });
+    const setup = (included: readonly VariationFacts["values"][] = [], ready = true): PlanSetup => ({ subject: SUBJECT, included: included.map(facts), ready });
     const kind = (id: PlanId, values: VariationFacts["values"], given: PlanSetup = setup(), subjectId = SUBJECT) => planCoverKind(studentPlan(id), { subjectId, facts: facts(values) }, given);
-    // Pro: the latest 3 years of Topical Solved, Basic package. Longer or fuller options hold that and more; Yearly is extra.
-    expect(kind("pro", solvedFacts("topical", "y3"))).toBe("open");
-    expect(kind("pro", solvedFacts("topical", "y5"))).toBe("coverage");
-    expect(kind("pro", solvedFacts("topical", "y3", "pkg-pro"))).toBe("upgrade");
-    expect(kind("pro", solvedFacts("topical", "y5", "pkg-premium"))).toBe("upgrade");
-    expect(kind("pro", solvedFacts("yearly", "y3"))).toBe("extra");
-    // Once set up it is "included", never sold again; more years stay coverage at full price.
-    const proSet = setup([solvedFacts("topical", "y3")], ["solved-topical"]);
+    const waiting = setup([], false);
+    expect(kind("pro", solvedFacts("topical", "y3"), waiting)).toBe("pending");
+    expect(kind("pro", solvedFacts("topical", "y5"), waiting)).toBe("pending");
+    expect(kind("go", solvedFacts("topical", "y3"), waiting)).toBe("extra");
+    // Pro: the latest 3 years of Topical Solved, Basic package. Once worked out it is "included", never sold again;
+    // longer or fuller options hold that and more, at full price; Yearly is extra.
+    const proSet = setup([solvedFacts("topical", "y3")]);
     expect(kind("pro", solvedFacts("topical", "y3"), proSet)).toBe("included");
     expect(kind("pro", solvedFacts("topical", "y5"), proSet)).toBe("coverage");
+    expect(kind("pro", solvedFacts("topical", "y3", "pkg-pro"), proSet)).toBe("upgrade");
+    expect(kind("pro", solvedFacts("topical", "y5", "pkg-premium"), proSet)).toBe("upgrade");
+    expect(kind("pro", solvedFacts("yearly", "y3"), proSet)).toBe("extra");
     // Ultra adds 3 years of Yearly Solved; 5 and 10 years, or a fuller package, are still for sale.
-    expect(kind("ultra", solvedFacts("yearly", "y3"))).toBe("open");
-    expect(kind("ultra", solvedFacts("yearly", "y10"))).toBe("coverage");
-    expect(kind("ultra", solvedFacts("topical", "y5", "pkg-premium"))).toBe("upgrade");
+    const ultraSet = setup([solvedFacts("topical", "y3"), solvedFacts("yearly", "y3")]);
+    expect(kind("ultra", solvedFacts("yearly", "y3"), ultraSet)).toBe("included");
+    expect(kind("ultra", solvedFacts("yearly", "y10"), ultraSet)).toBe("coverage");
+    expect(kind("ultra", solvedFacts("topical", "y5", "pkg-premium"), ultraSet)).toBe("upgrade");
     expect(kind("go", solvedFacts("topical", "y3"))).toBe("extra");
     expect(kind("plus", solvedFacts("topical", "y3"))).toBe("extra");
-    // Another subject's products are add-ons at their own prices.
-    expect(kind("pro", solvedFacts("topical", "y3"), setup(), "physics-0625")).toBe("extra");
-    // Before the subject is chosen, a product the plan includes is a set-up still to make, never an add-on
-    // (owner brief "Fix Incorrect Charges for Included Student Plan Products", 16 Dec 2026); one it doesn't is extra.
-    const noSubject = { subject: null, included: [], filled: [] };
+    // Another subject's products (its own shop product) are add-ons at their own prices.
+    const physics = { subjectId: "physics-0625", facts: { ...facts(solvedFacts("topical", "y3")), product: "physics-s" } };
+    expect(planCoverKind(studentPlan("pro"), physics, proSet)).toBe("extra");
+    // Before the subject is chosen, a product the plan includes is never an add-on (owner brief "Fix Incorrect
+    // Charges for Included Student Plan Products", 16 Dec 2026); one it doesn't is extra.
+    const noSubject: PlanSetup = { subject: null, included: [], ready: false };
     expect(kind("pro", solvedFacts("topical", "y3"), noSubject)).toBe("pending");
     expect(kind("pro", solvedFacts("yearly", "y10"), noSubject)).toBe("pending");
     expect(kind("plus", solvedFacts("topical", "y3"), noSubject)).toBe("extra");
-    // What a plan includes is never charged, even when the URL asks for it as an add-on: an option the plan gives
-    // for its subject becomes the included one; an option holding more is charged at its full price.
+    // What a plan includes is never charged, even when the URL asks for it as an add-on: it is left out and named.
+    // Only what the plan's rules give is included (Ultra's Yearly Solved is the latest 3 years, so 5 years is sold).
     const y3 = product("solved~y3", "solved-papers", 10, solvedFacts("yearly", "y3"));
-    const ultra = planQuote(studentPlan("ultra"), { subject: SUBJECT, included: vid("ultra", "v1"), added: [], products: [y3.id, "solved~b", "practice"] }, offerFor("ultra", [...PRODUCTS, y3]));
+    const ultraOffer = { ...offerFor("ultra", [...PRODUCTS, y3]), included: [vid("ultra", "v1"), y3.id, "practice", "solved~b"] };
+    const ultra = planQuote(studentPlan("ultra"), { subject: SUBJECT, included: null, added: [], products: [y3.id, "solved~b", "practice"] }, ultraOffer);
+    expect(ultra.selection.included).toBe(vid("ultra", "v1"));
     expect(ultra.selection.products).toEqual(["solved~b"]);
     expect(ultra.selection.includes).toEqual([y3.id, "practice"]);
+    expect(ultra.alreadyIncluded.map((line) => line.id)).toEqual([y3.id, "practice"]);
     expect(ultra.total).toEqual(usd(260));
-    // Another subject's same products are add-ons, charged once the plan is set up (here nothing is left to set up).
-    const elsewhere = planQuote(studentPlan("ultra"), { subject: "physics-0625", included: null, added: [], products: [y3.id] }, { ...offerFor("ultra", [y3]), subjects: [SUBJECT, "physics-0625"], required: [] });
+    // Another subject's same products are add-ons, charged once that subject's details are known.
+    const elsewhere = planQuote(studentPlan("ultra"), { subject: "physics-0625", included: null, added: [], products: [y3.id] }, { ...ultraOffer, subjects: [SUBJECT, "physics-0625"] });
+    expect(elsewhere.selection.includes).toEqual([]);
     expect(elsewhere.selection.products).toEqual([y3.id]);
     expect(elsewhere.total).toEqual(usd(259));
-    // Before it is (its included variant still to choose), the same add-on is charged too: add-ons don't wait for the
-    // set-ups (owner, 17 Dec 2026, "in any order"); only checkout waits for them.
-    const early = planQuote(studentPlan("ultra"), { subject: "physics-0625", included: null, added: [], products: [y3.id] }, { ...offerFor("ultra", [y3]), subjects: [SUBJECT, "physics-0625"] });
-    expect(early.total).toEqual(usd(259));
-    expect(early.held).toEqual([]);
+    // Before they are (its zone or an essential answer still to give), the same add-on waits, uncharged, as the
+    // plan may include it; checkout waits too.
+    const early = planQuote(studentPlan("ultra"), { subject: "physics-0625", included: null, added: [], products: [y3.id] }, { ...offerFor("ultra", [y3]), subjects: [SUBJECT, "physics-0625"], detailsMissing: true });
+    expect(early.total).toEqual(usd(249));
+    expect(early.held.map((line) => line.id)).toEqual([`product-${y3.id}`]);
     expect(quoteReady(early)).toBe(false);
     // And never through the products list: a Predicted Papers line there is dropped.
     expect(planQuote(studentPlan("go"), { ...NO_ADDONS, products: [vid("go", "v3")] }, offerFor("go")).selection.products).toEqual([]);
   });
 
   it("charges each chosen product once at its own price, and ignores unknown ones", () => {
-    const selection = { subject: SUBJECT, included: vid("go", "v1"), added: [vid("go", "v3")], products: ["topical~a", "topical~a", "nope", "practice"] };
-    const go = planQuote(studentPlan("go"), selection, offerFor("go", PRODUCTS));
+    const selection = { subject: SUBJECT, included: null, added: [vid("go", "v3")], products: ["topical~a", "topical~a", "nope", "practice"] };
+    const go = planQuote(studentPlan("go"), selection, offerFor("go", PRODUCTS, vid("go", "v1")));
     expect(go.selection.products).toEqual(["topical~a", "practice"]);
     expect(go.lines.map((line) => [line.kind, line.price])).toEqual([
       ["plan", usd(79)],
@@ -682,62 +730,77 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     expect(levelsOf(both).size).toBeGreaterThan(1);
   });
 
-  it("asks for the plan's subject, then sets up each product the plan includes, saved once every option is chosen, with nothing chosen for the student (owner brief, 16 Dec 2026; PC_FIXTURES=1)", async () => {
+  it("asks for the plan's subject, then its zone and answers, and sets up what the plan includes from them, with nothing chosen for the student (owner brief \"Simplify Student Plan Checkout\", 17 Dec 2026; PC_FIXTURES=1)", async () => {
     vi.stubEnv("PC_FIXTURES", "1");
-    const { unmount } = renderPage("level=igcse&plan=go&step=add-ons");
+    const checked = (input: HTMLElement) => (input as HTMLInputElement).checked;
+    const first = renderPage("level=igcse&plan=go&step=add-ons");
     // No subject is assumed: a link to the add-ons without one opens the subjects step (owner brief "Separate
     // Subject Selection", 17 Dec 2026) with nothing ticked, and the student's pick keeps the URL there.
     expect(await screen.findByRole("heading", { level: 2, name: "Choose your subjects" })).toBeInTheDocument();
-    expect(screen.getAllByRole("checkbox").filter((box) => (box as HTMLInputElement).checked)).toEqual([]);
+    expect(screen.getAllByRole("checkbox").filter(checked)).toEqual([]);
     fireEvent.click(screen.getByRole("checkbox", { name: "Mathematics 0580" }));
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=subjects&subject=${SUBJECT}`, { scroll: false });
-    unmount();
+    first.unmount();
     nav.replace.mockClear();
 
+    // The subject chosen, its zone and its questions are still to give: the add-ons wait for them, and nothing is
+    // chosen for the student (no zone, no tier).
     const second = renderPage(`level=igcse&plan=go&step=add-ons&subject=${SUBJECT}`);
-    // One card per product (owner brief "Individual Product Cards", 16 Dec 2026): what Go includes first, then
-    // every other product as an optional add-on; no combined card and no category buttons.
-    const region = await screen.findByRole("region", { name: "Compiled Past Papers" });
-    expect(cardNames("Included with your plan")).toEqual(["Predicted Paper variants", "Compiled Past Papers", "Premium Notes/Books"]);
-    expect(cardNames("Optional add-ons")).toEqual(["Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice/Mock Papers"]);
-    expect(screen.queryByRole("region", { name: "Study products" })).toBeNull();
-    expect(screen.queryByRole("group", { name: "Product category" })).toBeNull();
-    expect(screen.getByText("1 of 3 included products configured")).toBeInTheDocument();
-    // Each says whether it is included and set up (Premium Notes/Books has one option, so it is), or optional.
-    expect(screen.getByRole("region", { name: "Premium Notes/Books" })).toHaveTextContent("Included with GoSet upNothing to choose");
-    expect(region).toHaveTextContent("Included with GoNeeds optionsSelect options");
-    expect(region).toHaveTextContent("Multi-year paper bundles organized cleanly by component.");
-    expect(screen.getByRole("region", { name: "Practice/Mock Papers" })).toHaveTextContent("Priced per productOptional add-on");
-    // The first one still to set up is open (the Predicted Papers variant); every other card is folded.
-    expect(cardToggle("Predicted Paper variants")).toHaveAttribute("aria-expanded", "true");
-    for (const name of ["Compiled Past Papers", "Premium Notes/Books", "Topical Past Papers", "Practice/Mock Papers"]) expect(cardToggle(name)).toHaveAttribute("aria-expanded", "false");
-    // Its options: none chosen, and no button to confirm them.
-    fireEvent.click(cardToggle("Compiled Past Papers"));
-    const setup = within(region).getByRole("group", { name: "Included with Go · Mathematics 0580" });
-    expect(within(setup).getAllByRole("radio").filter((radio) => (radio as HTMLInputElement).checked)).toEqual([]);
-    expect(within(region).queryByRole("button", { name: /Choose as included/ })).toBeNull();
-    const pick = (group: string, value: RegExp) =>
-      fireEvent.click(within(within(setup).getByRole("group", { name: `Mathematics 0580 Compiled Past Papers: ${group}` })).getByRole("radio", { name: value }));
-    pick("Years", /5 years/);
-    pick("Paper", /^Paper 1/);
-    // Nothing is saved until every option is chosen.
-    expect(nav.replace).not.toHaveBeenCalled();
-    expect(setup).toHaveTextContent("Choose variant to include it.");
-    pick("Variant", /^Variant 1/);
-    expect(includesOf(nav.replace.mock.lastCall![0])).toContain(SETUPS.compiled);
-    // Set up, it stays open with its "Add more · optional" in view (owner, 17 Dec 2026), and the next one still to
-    // set up stays open too.
-    expect(cardToggle("Compiled Past Papers")).toHaveAttribute("aria-expanded", "true");
-    expect(within(region).getByRole("group", { name: "Add more · optional" })).toBeInTheDocument();
-    expect(cardToggle("Predicted Paper variants")).toHaveAttribute("aria-expanded", "true");
+    expect(await screen.findByRole("heading", { level: 2, name: "Choose your subjects" })).toBeInTheDocument();
+    const zone = screen.getByRole("combobox", { name: "Your administrative zone" });
+    expect(zone).toHaveTextContent("Choose your zone");
+    const tier = screen.getByRole("group", { name: /^Which tier do you sit\?/ });
+    expect(within(tier).getAllByRole("radio").filter(checked)).toEqual([]);
+    expect(screen.queryByText(/Included products set up for/)).toBeNull();
+    // Continue says what is missing and moves there, never on to the add-ons.
+    fireEvent.click(screen.getByRole("button", { name: "Continue to add-ons" }));
+    expect(screen.getByText("Choose your zone to continue.")).toBeInTheDocument();
+    expect(nav.replace).not.toHaveBeenCalledWith(expect.stringContaining("step=add-ons"), expect.anything());
+    // The zone once for the purchase, then the subject's answer: each saved in the URL as it is given.
+    chooseOption(zone, "Zone 1");
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=add-ons&subject=${SUBJECT}&zone=1`, { scroll: false });
+    fireEvent.click(within(tier).getByRole("radio", { name: "Extended" }));
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=add-ons&subject=${SUBJECT}&zone=1&answers=tier%3Aextended`, { scroll: false });
     second.unmount();
 
+    // Given, the subjects step says what the plan's included products are set up for.
+    const third = renderPage(`level=igcse&plan=go&step=subjects&${setUp()}`);
+    expect(await screen.findByText("Included products set up for Paper 2 and Paper 4, Variant 2")).toBeInTheDocument();
+    third.unmount();
+
+    // In the add-ons: what Go includes, set up for the subject and zone, read-only; then one card per product
+    // (owner brief "Individual Product Cards", 16 Dec 2026), each optional, with no set-up to make.
+    renderPage(`level=igcse&plan=go&step=add-ons&${setUp()}`);
+    const included = await screen.findByRole("region", { name: "Included in your plan" });
+    expect(included).toHaveTextContent("Set up for Mathematics 0580 in Zone 1, for the May/June 2027 exams. Nothing to choose here.");
+    expect(cardNames("Included in your plan")).toEqual(["Go includes for Mathematics 0580"]);
+    const list = within(included).getByRole("list", { name: "Included with Go" });
+    const items = within(list).getAllByRole("listitem");
+    expect(items.map((item) => item.querySelector(".spcw-incl-item__name")?.textContent)).toEqual(["Basic Predicted Papers", "Compiled Past Papers", "Premium Notes/Books"]);
+    expect(items[0]).toHaveTextContent("Exam sessionMay/Jun 2027VariantVariant 2");
+    expect(items[1]).toHaveTextContent("CoverageLatest 3 yearsPapersPaper 2, Paper 4VariantVariant 2");
+    for (const item of items) expect(item).toHaveTextContent("Included");
+    expect(within(included).queryAllByRole("button")).toEqual([]);
+    expect(within(included).queryAllByRole("radio")).toEqual([]);
+    expect(cardNames("Optional add-ons")).toEqual([
+      "More Predicted Paper variants",
+      "Compiled Past Papers",
+      "Topical Past Papers",
+      "Topical Solved Past Papers",
+      "Yearly Solved Past Papers",
+      "Practice/Mock Papers",
+      "Premium Notes/Books",
+    ]);
+    expect(screen.queryByRole("region", { name: "Study products" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Product category" })).toBeNull();
+    expect(screen.queryByText(/Needs options|included products configured|Select options/)).toBeNull();
+    // Each says whether the plan includes some of it, to add more, or is optional.
+    expect(screen.getByRole("region", { name: "Compiled Past Papers" })).toHaveTextContent("Priced per productPart of Go · add more");
+    expect(screen.getByRole("region", { name: "Compiled Past Papers" })).toHaveTextContent("Multi-year paper bundles organized cleanly by component.");
+    expect(screen.getByRole("region", { name: "Practice/Mock Papers" })).toHaveTextContent("Priced per productOptional add-on");
+    // Nothing to set up, so every card is folded until the student opens one.
+    for (const name of cardNames("Optional add-ons")) expect(cardToggle(name!)).toHaveAttribute("aria-expanded", "false");
     // A product Go doesn't include is an add-on at its own price, in its own card, added only with "Add to plan".
-    renderPage(`level=igcse&plan=go&step=add-ons&${setUp("go")}`);
-    expect(await screen.findByText("All 3 included products configured")).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Compiled Past Papers" })).toHaveTextContent("Included with GoSet upLatest 5 years · Paper 1 · Variant 1");
-    // Everything set up: every card is folded until the student opens one.
-    for (const name of [...cardNames("Included with your plan"), ...cardNames("Optional add-ons")]) expect(cardToggle(name!)).toHaveAttribute("aria-expanded", "false");
     const again = screen.getByRole("region", { name: "Practice/Mock Papers" });
     fireEvent.click(cardToggle("Practice/Mock Papers"));
     const optional = within(again).getByRole("group", { name: "Practice/Mock Papers · optional" });
@@ -745,13 +808,13 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     expect(within(optional).queryByRole("combobox", { name: "Subject" })).toBeNull();
     expect(optional.querySelector(".spcw-prod__verdict")).toHaveTextContent("Optional add-on");
     fireEvent.click(within(optional).getByRole("button", { name: "Add to plan" }));
-    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=add-ons&${setUp("go")}&products=caie-igcse-mathematics-0580-practice-papers`, { scroll: false });
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=add-ons&${setUp()}&products=caie-igcse-mathematics-0580-practice-papers`, { scroll: false });
   });
 
   it("lists an added product in its own card and counts it there, folded or open (owner brief, 16 Dec 2026; PC_FIXTURES=1)", async () => {
     vi.stubEnv("PC_FIXTURES", "1");
     const solved = "caie-igcse-mathematics-0580-solved-papers~0580-sol-topical-y5-p1-v1-pkg-basic";
-    renderPage(`level=igcse&plan=go&step=add-ons&${setUp("go")}&${new URLSearchParams({ products: `${solved},caie-igcse-mathematics-0580-practice-papers` })}`);
+    renderPage(`level=igcse&plan=go&step=add-ons&${setUp()}&${new URLSearchParams({ products: `${solved},caie-igcse-mathematics-0580-practice-papers` })}`);
     const topicalSolved = await screen.findByRole("region", { name: "Topical Solved Past Papers" });
     // A solved product goes to its own type's card, never to another solved card.
     expect(topicalSolved).toHaveTextContent("Optional add-on · 1 added");
@@ -760,12 +823,13 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     expect(screen.getByRole("region", { name: "Practice/Mock Papers" })).toHaveTextContent("Optional add-on · 1 added");
   });
 
-  it("keeps a live cart beside step 2: the plan's subject and set-ups apart from each paid add-on with its options and price, removable there, and the total from one quote (PC_FIXTURES=1)", async () => {
+  it("keeps a live cart beside step 2: what the plan includes apart from each paid add-on with its options and price, removable there, and the total from one quote (PC_FIXTURES=1)", async () => {
     vi.stubEnv("PC_FIXTURES", "1");
-    const extraId = fixtureVariant("v2", "pkg-basic");
+    // Go includes Variant 2 in Zone 1; Variant 1 is an add-on at its own price.
+    const extraId = fixtureVariant("v1", "pkg-basic");
     const solved = "caie-igcse-mathematics-0580-solved-papers~0580-sol-topical-y5-p1-v1-pkg-basic";
     const practice = "caie-igcse-mathematics-0580-practice-papers";
-    const base = setUp("go", [extraId]);
+    const base = setUp([extraId]);
     renderPage(`level=igcse&plan=go&step=add-ons&${base}&${new URLSearchParams({ products: `${solved},${practice}` })}`);
     const sum = screen.getByRole("complementary", { name: "Your Go plan" });
     const cart = await within(sum).findByRole("list", { name: "Your add-ons" });
@@ -781,15 +845,14 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     });
     expect(rows[0]).toHaveTextContent("Predicted Papers: Mathematics 0580");
     expect(cart).not.toHaveTextContent("Included");
-    // What Go includes, as set up for the subject: each "Included", with Change and never Remove.
-    const included = within(sum).getByRole("list", { name: "Included with your plan" });
+    // What Go includes, set up for the subject and zone: each "Included", one row per product, with nothing to change or remove.
+    const included = within(sum).getByRole("list", { name: "Included in your plan" });
     const setups = within(included).getAllByRole("listitem");
     expect(setups).toHaveLength(3);
-    expect(setups[0]).toHaveTextContent(/Basic Predicted Papers: Mathematics 0580.*May\/Jun 2027 · Variant 1.*Included/);
-    expect(setups[1]).toHaveTextContent(/Mathematics 0580 Compiled Past Papers.*5 years · Paper 1 · Variant 1.*Included/);
+    expect(setups[0]).toHaveTextContent(/Basic Predicted Papers: Mathematics 0580.*May\/Jun 2027 · Variant 2.*Included/);
+    expect(setups[1]).toHaveTextContent(/Mathematics 0580 Compiled Past Papers.*Latest 3 years · Paper 2, Paper 4 · Variant 2.*Included/);
     expect(setups[2]).toHaveTextContent(/Mathematics 0580 Premium Notes\/Books.*Included/);
-    const changes = within(included).getAllByRole("button");
-    expect(changes.map((button) => button.textContent?.split(" ")[0])).toEqual(["Change", "Change", "Change"]);
+    expect(within(included).queryAllByRole("button")).toEqual([]);
     const addons = [extra!, ...lines].reduce((all, line) => all + Math.round(line.price.amount! * 100), 0) / 100;
     expect(sum.querySelector(".spcw-totals")).toHaveTextContent(`Go plan$79.00Add-ons$${addons.toFixed(2)}DiscountsNone`);
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent(`Demo totalSample$${(79 + addons).toFixed(2)}`);
@@ -799,47 +862,45 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=add-ons&${base}&${new URLSearchParams({ products: solved })}`, { scroll: false });
     // A second change builds on the first, so neither is lost.
     fireEvent.click(within(cart).getByRole("button", { name: `Remove Predicted Papers: Mathematics 0580, ${extra!.detail}` }));
-    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=add-ons&${setUp("go")}&${new URLSearchParams({ products: solved })}`, { scroll: false });
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=add-ons&${setUp()}&${new URLSearchParams({ products: solved })}`, { scroll: false });
   });
 
-  it("shows an empty cart until something is added; after a change of plan, an add-on the plan includes becomes its included product, and what it no longer takes is named (PC_FIXTURES=1)", async () => {
+  it("shows an empty cart until something is added; after a change of plan, an add-on the new plan includes is left out, uncharged and named, and one it doesn't is charged (PC_FIXTURES=1)", async () => {
     vi.stubEnv("PC_FIXTURES", "1");
-    const first = renderPage(`level=igcse&plan=go&step=add-ons&${setUp("go")}`);
+    const first = renderPage(`level=igcse&plan=go&step=add-ons&${setUp()}`);
     const go = screen.getByRole("complementary", { name: "Your Go plan" });
     expect(await within(go).findByText("No add-ons yet. Predicted Papers variants and study products you add show here, with their prices.")).toBeInTheDocument();
     expect(within(go).queryByRole("list", { name: "Your add-ons" })).toBeNull();
     expect(go.querySelector(".spcw-totals__total")).toHaveTextContent("Total$79.00");
     first.unmount();
-    // Chosen with Go, then the plan changed to Pro: Pro includes the latest 3 years of Topical Solved (Basic), not set up
-    // yet, so that add-on becomes it; and Practice/Mock Papers, which has one option, so it is already included.
-    const practice = "caie-igcse-mathematics-0580-practice-papers";
-    const pro = new URLSearchParams({ subject: SUBJECT, variants: `+${fixtureVariant("v1", "pkg-pro")}`, includes: [SETUPS.compiled, SETUPS.topical].join(","), products: `${SETUPS.solvedTopical},${practice}` });
-    const second = renderPage(`level=igcse&plan=pro&step=add-ons&${pro}`);
+    // Chosen with Go, then the plan changed to Pro: Pro includes the latest 3 years of Topical Solved (Basic) for the
+    // subject's papers and variant, and Practice/Mock Papers, so neither add-on is charged: each is named.
+    const practice = INCLUDED.practice[0]!;
+    const chosen = new URLSearchParams({ products: `${INCLUDED.solvedTopical[0]},${practice}` });
+    const second = renderPage(`level=igcse&plan=pro&step=add-ons&${setUp()}&${chosen}`);
     const sum = screen.getByRole("complementary", { name: "Your Pro plan" });
     const already = await within(sum).findByRole("list", { name: "Already in Pro, so not charged:" });
-    const [practiceLine] = resolvePlanProducts("caie", IGCSE(), [practice]);
     const named = (line: { label: string; detail?: string }) => (line.detail ? `${line.label} · ${line.detail}` : line.label);
-    expect(within(already).getAllByRole("listitem").map((row) => row.textContent)).toEqual([named(practiceLine!)]);
-    expect(within(sum).getByRole("list", { name: "Included with your plan" })).toHaveTextContent("Mathematics 0580 Topical Solved Past Papers");
+    expect(within(already).getAllByRole("listitem").map((row) => row.textContent)).toEqual(resolvePlanProducts("caie", IGCSE(), [INCLUDED.solvedTopical[0]!, practice]).map(named));
+    expect(within(sum).getByRole("list", { name: "Included in your plan" })).toHaveTextContent("Mathematics 0580 Topical Solved Past Papers");
     expect(within(sum).queryByRole("list", { name: "Your add-ons" })).toBeNull();
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("Total$199.00");
-    expect(screen.getByText("All 6 included products configured")).toBeInTheDocument();
     second.unmount();
-    // Back to Go: Pro's variant and Topical Solved aren't Go's, so they are left out and named, never swapped.
-    renderPage(`level=igcse&plan=go&step=add-ons&${new URLSearchParams({ subject: SUBJECT, variants: `+${fixtureVariant("v1", "pkg-pro")}`, includes: [SETUPS.compiled, SETUPS.solvedTopical].join(",") })}`);
+    // Back to Go, which includes neither: both are add-ons again, each at its own price, never dropped.
+    renderPage(`level=igcse&plan=go&step=add-ons&${setUp()}&${chosen}`);
     const back = screen.getByRole("complementary", { name: "Your Go plan" });
-    const out = await within(back).findByRole("list", { name: "Not included in Go for your subject, so left out:" });
-    expect(within(out).getAllByRole("listitem")).toHaveLength(2);
-    expect(screen.getByText("2 of 3 included products configured")).toBeInTheDocument();
-    expect(back.querySelector(".spcw-totals__total")).toHaveTextContent("Total$79.00");
-    expect(back).toHaveTextContent("The total so far. Checkout needs the remaining choices below.");
+    const cart = await within(back).findByRole("list", { name: "Your add-ons" });
+    expect(within(cart).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(back).queryByRole("list", { name: "Already in Go, so not charged:" })).toBeNull();
+    const paid = resolvePlanProducts("caie", IGCSE(), [INCLUDED.solvedTopical[0]!, practice]).reduce((all, line) => all + Math.round(line.price.amount! * 100), 0) / 100;
+    expect(back.querySelector(".spcw-totals__total")).toHaveTextContent(`$${(79 + paid).toFixed(2)}`);
   });
 
   it("keeps every sample option's id in the URL, however long its subject's name", () => {
     // O Level Mathematics (Syllabus D) 4024: a 72-character variation id, once dropped by a 60-character limit.
-    const included = "caie-o-level-mathematics-syllabus-d-4024-predicted-papers~caie-o-level-mathematics-syllabus-d-4024-pred-2027-may-jun-v1-pkg-basic";
+    const variant = "caie-o-level-mathematics-syllabus-d-4024-predicted-papers~caie-o-level-mathematics-syllabus-d-4024-pred-2027-may-jun-v1-pkg-basic";
     const longest = "caie-igcse-information-and-communication-technology-0417-predicted-papers~caie-igcse-information-and-communication-technology-0417-pred-2027-may-jun-all-pkg-premium";
-    expect(selectionFromParam(`+${included},${longest}`)).toEqual({ included, added: [longest] });
+    expect(selectionFromParam(`${variant},${longest}`)).toEqual({ included: null, added: [variant, longest] });
     const product = "caie-o-level-mathematics-syllabus-d-4024-solved-papers~caie-o-level-mathematics-syllabus-d-4024-sol-topical-y3-p1-pkg-basic";
     expect(productsFromParam(product)).toEqual([product]);
     // Ids are still only lowercase letters, digits and hyphens.
@@ -855,138 +916,124 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     expect(selectionWithout(selection, "go")).toBe(selection);
   });
 
-  it("never charges what a plan includes: paid add-ons wait, uncharged, for the subject, then are charged in any order (owner briefs, 16 and 17 Dec 2026)", async () => {
+  it("never charges what a plan includes: paid add-ons wait, uncharged, for the subject and its details, then are charged in any order (owner briefs, 16 and 17 Dec 2026)", async () => {
     // The owner's example: Plus ($129) includes Compiled Past Papers. Added as a paid product before the subject, it cost $13.
-    const compiled = product("compiled~a", "compiled-past-papers", 13, { years: ["y10"], paper: ["p2"], variant: ["v2"] });
+    const compiled = product("compiled~a", "compiled-past-papers", 13, { years: ["y3"], paper: ["p2"], variant: ["v2"] });
     const other = { ...product("physics-topical~a", "topical-papers", 9.5), subject: "Physics 0625", subjectId: "physics-0625" };
-    const topical = product("topical~mine", "topical-papers", 9.5);
+    const topical = product("topical~mine", "topical-papers", 9.5, { years: ["y3"], paper: ["p2"], variant: ["v2"] });
     const lines = [pred("v1", PKG.plus, 25), pred("v2", PKG.plus, 25), compiled, other, topical];
-    const offer = { lines, subjects: [SUBJECT, "physics-0625"], required: [] as string[] };
+    const offer = { lines, subjects: [SUBJECT, "physics-0625"] };
     const before = planQuote(studentPlan("plus"), { ...NO_ADDONS, products: [compiled.id, other.id] }, offer);
     expect(before.total).toEqual(usd(129));
     expect(before.addonTotal).toEqual(usd(0));
     expect(before.lines.map((line) => line.kind)).toEqual(["plan"]);
-    // Kept and shown, never dropped without a word: they wait for the set-up.
+    // Kept and shown, never dropped without a word: they wait for the subject.
     expect(before.selection.products).toEqual([compiled.id, other.id]);
     expect(before.held.map((line) => line.id)).toEqual([`product-${compiled.id}`, `product-${other.id}`]);
     expect(before.problems).toEqual(["subject-required"]);
-    // The subject chosen: the paid Compiled Past Papers become Plus's own set-up, at no charge, and are named.
-    const required = ["predicted-papers", "compiled-past-papers", "topical-papers"];
-    const chosen = planQuote(studentPlan("plus"), { ...NO_ADDONS, subject: SUBJECT, products: [compiled.id, other.id] }, { ...offer, required });
-    expect(chosen.selection.includes).toEqual([compiled.id]);
+    expect(addonsOpen(before)).toBe(false);
+    // The subject chosen, its zone or an essential answer still to give: what Plus includes isn't known yet, so they still wait.
+    const waiting = planQuote(studentPlan("plus"), { ...NO_ADDONS, subject: SUBJECT, products: [compiled.id, other.id] }, { ...offer, detailsMissing: true });
+    expect(waiting.problems).toEqual(["details-required"]);
+    expect(waiting.held.map((line) => line.id)).toEqual([`product-${compiled.id}`, `product-${other.id}`]);
+    expect(waiting.total).toEqual(usd(129));
+    expect(addonsOpen(waiting)).toBe(false);
+    // Given: Plus's own Compiled Past Papers and Topical Past Papers are worked out for the subject (`included`). The paid
+    // Compiled Past Papers are what Plus includes, so they are left out, at no charge, and named; the genuine extra is charged.
+    const given = { ...offer, included: [vid("plus", "v1"), compiled.id, topical.id] };
+    const chosen = planQuote(studentPlan("plus"), { ...NO_ADDONS, subject: SUBJECT, products: [compiled.id, other.id] }, given);
+    expect(chosen.selection.includes).toEqual([compiled.id, topical.id]);
     expect(chosen.selection.products).toEqual([other.id]);
-    expect(chosen.nowIncluded.map((line) => line.id)).toEqual([compiled.id]);
-    expect(chosen.lines.filter((line) => line.kind === "included-product").map((line) => line.price)).toEqual([null]);
-    // With the subject chosen, a genuine extra is charged at once, Plus's other set-ups done or not (owner, 17 Dec
-    // 2026: "anyone can add remove optional items or anything in any order"); checkout still waits for them.
+    expect(chosen.alreadyIncluded.map((line) => line.id)).toEqual([compiled.id]);
+    expect(chosen.lines.filter((line) => line.kind === "included-product").map((line) => line.price)).toEqual([null, null]);
     expect(chosen.held).toEqual([]);
     expect(chosen.lines.filter((line) => line.kind === "product").map((line) => line.id)).toEqual([`product-${other.id}`]);
     expect(chosen.total).toEqual(usd(138.5));
-    expect(chosen.problems).toEqual(["configuration-required"]);
+    expect(chosen.problems).toEqual([]);
     expect(addonsOpen(chosen)).toBe(true);
-    expect(addonsOpen(before)).toBe(false);
-    // One that an open set-up could be is never charged: it becomes that set-up, at no charge.
-    const fits = planQuote(studentPlan("plus"), { ...NO_ADDONS, subject: SUBJECT, products: [topical.id] }, { ...offer, required });
-    expect(fits.selection.includes).toEqual([topical.id]);
-    expect(fits.selection.products).toEqual([]);
-    expect(fits.total).toEqual(usd(129));
-    // More variants and products, in any order, before the included variant or any study product is set up.
-    const variantsFirst = planQuote(studentPlan("plus"), { ...NO_ADDONS, subject: SUBJECT, included: vid("plus", "v1"), added: [vid("plus", "v2")], products: [other.id] }, { ...offer, required });
-    expect(setupComplete(variantsFirst)).toBe(false);
-    expect(variantsFirst.lines.filter((line) => line.kind === "variant").map((line) => line.id)).toEqual([`added-${vid("plus", "v2")}`]);
-    expect(variantsFirst.held).toEqual([]);
-    expect(variantsFirst.total).toEqual(usd(163.5));
-    // A variant added before the included one is chosen, then chosen as it: never charged twice.
-    const later = planQuote(studentPlan("plus"), { ...NO_ADDONS, subject: SUBJECT, included: vid("plus", "v2"), added: [vid("plus", "v2")] }, { ...offer, required });
-    expect(later.selection.added).toEqual([]);
-    expect(later.lines.filter((line) => line.kind === "variant")).toEqual([]);
-    // Set up: only the genuine extra is charged.
-    const done = planQuote(studentPlan("plus"), { ...NO_ADDONS, subject: SUBJECT, included: vid("plus", "v1"), includes: [compiled.id, topical.id], products: [other.id] }, { ...offer, required });
-    expect(done.held).toEqual([]);
-    expect(done.lines.filter((line) => !line.included && line.kind !== "plan").map((line) => line.id)).toEqual([`product-${other.id}`]);
-    expect(done.total).toEqual(usd(138.5));
-    expect(quoteReady(done)).toBe(true);
+    expect(quoteReady(chosen)).toBe(true);
+    // More variants and products, in any order (owner, 17 Dec 2026: "anyone can add remove optional items or anything
+    // in any order"): each charged once the details are given, never the included variant again.
+    const anyOrder = planQuote(studentPlan("plus"), { ...NO_ADDONS, subject: SUBJECT, added: [vid("plus", "v2"), vid("plus", "v1")], products: [other.id, topical.id] }, given);
+    expect(anyOrder.selection.added).toEqual([vid("plus", "v2")]);
+    expect(anyOrder.selection.products).toEqual([other.id]);
+    expect(anyOrder.alreadyIncluded.map((line) => line.id)).toEqual([topical.id]);
+    expect(anyOrder.lines.filter((line) => !line.included && line.kind !== "plan").map((line) => line.id)).toEqual([`added-${vid("plus", "v2")}`, `product-${other.id}`]);
+    expect(anyOrder.total).toEqual(usd(163.5));
 
     // On the plans page (fixtures) a paid product with no subject opens the subjects step first (owner brief "Separate
     // Subject Selection", 17 Dec 2026): nothing is charged while no subject is chosen. (A purchase for a child, one
     // subject chosen beside the add-ons, keeps the add-ons waiting: parent-plan.test.tsx.)
     vi.stubEnv("PC_FIXTURES", "1");
-    const first = renderPage(`level=igcse&plan=plus&step=add-ons&${new URLSearchParams({ products: SETUPS.compiled })}`);
+    const first = renderPage(`level=igcse&plan=plus&step=add-ons&${new URLSearchParams({ products: INCLUDED.compiled[0]! })}`);
     expect(await screen.findByRole("heading", { level: 2, name: "Choose your subjects" })).toBeInTheDocument();
     const none = screen.getByRole("complementary", { name: "Your purchase" });
     expect(none).toHaveTextContent("No subjects selected yet");
     expect(none.querySelector(".spcw-totals__total")).toHaveTextContent(/^TotalNone yet$/);
     expect(document.body.textContent).not.toMatch(/\$0\.00/);
     first.unmount();
-    // The subject chosen: it is Plus's own Compiled Past Papers now, included, and the summary says so.
-    renderPage(`level=igcse&plan=plus&step=add-ons&${new URLSearchParams({ subject: SUBJECT, products: SETUPS.compiled })}`);
+    // The subject chosen without its zone: still the subjects step, nothing charged.
+    const second = renderPage(`level=igcse&plan=plus&step=add-ons&${new URLSearchParams({ subject: SUBJECT, products: INCLUDED.compiled[0]! })}`);
+    expect(await screen.findByRole("heading", { level: 2, name: "Choose your subjects" })).toBeInTheDocument();
+    second.unmount();
+    // Given: it is Plus's own Compiled Past Papers, included, and the summary says so.
+    renderPage(`level=igcse&plan=plus&step=add-ons&${setUp()}&${new URLSearchParams({ products: INCLUDED.compiled[0]! })}`);
     const now = screen.getByRole("complementary", { name: "Your Plus plan" });
-    expect(await within(now).findByText(/Now included with Plus, so no longer charged/)).toBeInTheDocument();
+    const already = await within(now).findByRole("list", { name: "Already in Plus, so not charged:" });
+    expect(already).toHaveTextContent("Mathematics 0580 Compiled Past Papers");
     expect(within(now).queryByRole("list", { name: "Your add-ons" })).toBeNull();
     expect(now.querySelector(".spcw-totals__total")).toHaveTextContent("$129.00");
   });
 
   it("tells Pro what it includes for the subject, and still sells more coverage and upgrades at their full prices (PC_FIXTURES=1)", async () => {
     vi.stubEnv("PC_FIXTURES", "1");
-    const proUrl = new URLSearchParams({ subject: SUBJECT, variants: `+${fixtureVariant("v1", "pkg-pro")}`, includes: [SETUPS.compiled, SETUPS.topical].join(",") });
-    const { unmount } = renderPage(`level=igcse&plan=pro&step=add-ons&${proUrl}`);
-    const pro = await screen.findByRole("region", { name: "Topical Solved Past Papers" });
-    expect(cardNames("Included with your plan")).toEqual([
-      "Predicted Paper variants",
+    const proSet = renderPage(`level=igcse&plan=pro&step=add-ons&${setUp()}`);
+    // What Pro includes for Mathematics 0580 in Zone 1, Extended: set up for the student, read-only.
+    const list = await screen.findByRole("list", { name: "Included with Pro" });
+    const items = within(list).getAllByRole("listitem");
+    expect(items.map((item) => item.querySelector(".spcw-incl-item__name")?.textContent)).toEqual([
+      "Pro Predicted Papers",
       "Compiled Past Papers",
       "Topical Past Papers",
       "Topical Solved Past Papers",
       "Practice/Mock Papers",
       "Premium Notes/Books",
     ]);
-    expect(cardNames("Optional add-ons")).toEqual(["Yearly Solved Past Papers"]);
-    // The one still to set up is open; the others are folded and say they are set up.
-    expect(cardToggle("Topical Solved Past Papers")).toHaveAttribute("aria-expanded", "true");
-    for (const name of ["Compiled Past Papers", "Topical Past Papers", "Practice/Mock Papers", "Premium Notes/Books"]) {
-      expect(cardToggle(name)).toHaveAttribute("aria-expanded", "false");
-      expect(screen.getByRole("region", { name })).toHaveTextContent("Set up");
+    expect(items[3]).toHaveTextContent("CoverageLatest 3 yearsPapersPaper 2, Paper 4VariantVariant 2PackageBasic");
+    // Every product is still on sale for more: Pro's own say so; Yearly Solved, which Pro doesn't include, is optional.
+    expect(cardNames("Optional add-ons")).toEqual([
+      "More Predicted Paper variants",
+      "Compiled Past Papers",
+      "Topical Past Papers",
+      "Topical Solved Past Papers",
+      "Yearly Solved Past Papers",
+      "Practice/Mock Papers",
+      "Premium Notes/Books",
+    ]);
+    for (const name of ["Compiled Past Papers", "Topical Past Papers", "Topical Solved Past Papers", "Practice/Mock Papers", "Premium Notes/Books"]) {
+      expect(screen.getByRole("region", { name }).querySelector(".spcw-addon__sum"), name).toHaveTextContent(/^Part of Pro · add more$/);
     }
-    const setup = within(pro).getByRole("group", { name: "Included with Pro · Mathematics 0580" });
-    expect(setup).toHaveTextContent("Pro includes the latest 3 years of Topical Solved Past Papers, Basic package, at no extra charge.");
-    // What the plan decides (the type, 3 years, the Basic package) shows as facts; the student chooses the rest.
-    expect(within(setup).queryByRole("group", { name: /: Years$/ })).toBeNull();
-    expect(within(setup).queryByRole("group", { name: /: Package$/ })).toBeNull();
-    const own = (group: string, value: RegExp) =>
-      fireEvent.click(within(within(setup).getByRole("group", { name: `Mathematics 0580 Topical Solved Past Papers: ${group}` })).getByRole("radio", { name: value }));
-    own("Paper", /^Paper 1/);
-    own("Variant", /^Variant 1/);
-    expect(includesOf(nav.replace.mock.lastCall![0])).toEqual(expect.arrayContaining([SETUPS.compiled, SETUPS.topical, SETUPS.solvedTopical]));
-    // More can be added before Pro is set up (owner, 17 Dec 2026: "in any order"), and still nothing Pro includes
-    // can be bought: an option the open set-up could be says to choose it there.
-    unmount();
-    const before = renderPage(`level=igcse&plan=pro&step=add-ons&${proUrl}`);
-    const early = within(await screen.findByRole("region", { name: "Topical Solved Past Papers" })).getByRole("group", { name: "Add more · optional" });
-    expect(early).not.toHaveTextContent("Opens once");
-    const earlyPick = (group: string, value: RegExp) =>
-      fireEvent.click(within(within(early).getByRole("group", { name: `Mathematics 0580 Topical Solved Past Papers: ${group}` })).getByRole("radio", { name: value }));
-    for (const [group, value] of [["Years", /3 years/], ["Paper", /^Paper 2/], ["Variant", /^Variant 1/], ["Package", /^Basic/]] as const) earlyPick(group, value);
-    expect(early.querySelector(".spcw-prod__price")).toHaveTextContent("Included with Pro: choose it under Included");
-    expect(within(early).getByRole("button", { name: "Included" })).toBeDisabled();
-    earlyPick("Years", /5 years/);
-    expect(early.querySelector(".spcw-prod__verdict")).toHaveTextContent("Additional coverage");
-    expect(within(early).getByRole("button", { name: "Add to plan" })).toBeEnabled();
-    before.unmount();
-
-    // Once set up, each option says what it is to Pro: included, more coverage, an upgrade, or an add-on.
-    const proSet = renderPage(`level=igcse&plan=pro&step=add-ons&${setUp("pro")}`);
-    const setProducts = await screen.findByRole("region", { name: "Topical Solved Past Papers" });
+    expect(screen.getByRole("region", { name: "Yearly Solved Past Papers" }).querySelector(".spcw-addon__sum")).toHaveTextContent(/^Optional add-on$/);
+    // Each option says what it is to Pro: included, more coverage, an upgrade, or an add-on.
+    const setProducts = screen.getByRole("region", { name: "Topical Solved Past Papers" });
+    expect(setProducts).toHaveTextContent("What Pro includes is listed under Included in your plan. Longer coverage, other papers or variants are charged at their full prices.");
     fireEvent.click(cardToggle("Topical Solved Past Papers"));
-    const more = within(setProducts).getByRole("group", { name: "Add more · optional" });
+    const more = within(setProducts).getByRole("group", { name: "Topical Solved Past Papers · optional" });
     expect(within(more).queryByRole("combobox", { name: "Subject" })).toBeNull();
     const pick = (title: string, group: string, value: RegExp) =>
       fireEvent.click(within(within(more).getByRole("group", { name: `Mathematics 0580 ${title}: ${group}` })).getByRole("radio", { name: value }));
-    for (const [group, value] of [["Years", /3 years/], ["Paper", /^Paper 1/], ["Variant", /^Variant 1/], ["Package", /^Basic/]] as const) pick("Topical Solved Past Papers", group, value);
+    for (const [group, value] of [["Years", /3 years/], ["Paper", /^Paper 2/], ["Variant", /^Variant 2/], ["Package", /^Basic/]] as const) pick("Topical Solved Past Papers", group, value);
     expect(within(more).getByRole("button", { name: "Included" })).toBeDisabled();
     expect(more.querySelector(".spcw-prod__price")).toHaveTextContent("Included with Pro");
     pick("Topical Solved Past Papers", "Years", /5 years/);
     expect(more.querySelector(".spcw-prod__verdict")).toHaveTextContent("Additional coverage");
-    expect(more).toHaveTextContent("More than Pro includes, charged at its full price: no upgrade price is set.");
+    expect(more).toHaveTextContent("More than Pro includes (longer coverage, or other papers or variants), charged at its full price: no upgrade price is set.");
+    expect(within(more).getByRole("button", { name: "Add to plan" })).toBeEnabled();
+    // Another paper than the ones Pro includes is more coverage too.
     pick("Topical Solved Past Papers", "Years", /3 years/);
+    pick("Topical Solved Past Papers", "Paper", /^Paper 1/);
+    expect(more.querySelector(".spcw-prod__verdict")).toHaveTextContent("Additional coverage");
+    pick("Topical Solved Past Papers", "Paper", /^Paper 2/);
     pick("Topical Solved Past Papers", "Package", /^Pro/);
     expect(more.querySelector(".spcw-prod__verdict")).toHaveTextContent("Upgrade");
     expect(more).toHaveTextContent("A fuller package than Pro includes, charged at its full price: no upgrade price is set.");
@@ -999,20 +1046,20 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     expect(yearly.querySelector(".spcw-prod__verdict")).toHaveTextContent("Optional add-on");
     proSet.unmount();
 
-    // Ultra, set up: its 3 years of Yearly Solved are included and never sold again; 10 years are, at full price.
-    renderPage(`level=igcse&plan=ultra&step=add-ons&${setUp("ultra")}`);
+    // Ultra: its 3 years of Yearly Solved are included and never sold again; 10 years are, at full price.
+    renderPage(`level=igcse&plan=ultra&step=add-ons&${setUp()}`);
     const ultra = await screen.findByRole("region", { name: "Yearly Solved Past Papers" });
-    // Ultra includes every product IGCSE sells (no combined Topical & Yearly card), so nothing is optional.
-    const optionalGroup = screen.getByRole("region", { name: "Optional add-ons" });
-    expect(within(optionalGroup).queryAllByRole("heading", { level: 4 })).toEqual([]);
-    expect(optionalGroup).toHaveTextContent("Ultra includes every product sold at CAIE IGCSE. Add more of any of them in its card above.");
+    // Ultra includes every product IGCSE sells (no combined Topical & Yearly card): each card adds more of it.
+    for (const name of cardNames("Optional add-ons").slice(1)) {
+      expect(screen.getByRole("region", { name: name! }).querySelector(".spcw-addon__sum"), name!).toHaveTextContent(/^Part of Ultra · add more$/);
+    }
     fireEvent.click(cardToggle("Yearly Solved Past Papers"));
-    const add = within(ultra).getByRole("group", { name: "Add more · optional" });
+    const add = within(ultra).getByRole("group", { name: "Yearly Solved Past Papers · optional" });
     expect(within(add).queryByRole("combobox", { name: "Subject" })).toBeNull();
     const choose = (group: string, value: RegExp) =>
       fireEvent.click(within(within(add).getByRole("group", { name: `Mathematics 0580 Yearly Solved Past Papers: ${group}` })).getByRole("radio", { name: value }));
-    choose("Paper", /^Paper 1/);
-    choose("Variant", /^Variant 1/);
+    choose("Paper", /^Paper 2/);
+    choose("Variant", /^Variant 2/);
     choose("Package", /^Basic/);
     choose("Years", /3 years/);
     expect(within(add).getByRole("button", { name: "Included" })).toBeDisabled();
@@ -1022,52 +1069,61 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     expect(button).toBeEnabled();
     expect(add.querySelector(".spcw-prod__verdict")).toHaveTextContent("Additional coverage");
     fireEvent.click(button);
-    const longer = new URLSearchParams({ products: "caie-igcse-mathematics-0580-solved-papers~0580-sol-yearly-y10-p1-v1-pkg-basic" }).toString();
+    const longer = new URLSearchParams({ products: "caie-igcse-mathematics-0580-solved-papers~0580-sol-yearly-y10-p2-v2-pkg-basic" }).toString();
     expect(nav.replace).toHaveBeenLastCalledWith(expect.stringContaining(longer), { scroll: false });
   });
 
-  it("carries the subject, the included set-ups and the add-ons into the demo checkout, and refuses what the plans page wouldn't allow (PC_FIXTURES=1)", () => {
+  it("carries the subject, its zone and answers and the add-ons into the demo checkout, works out what the plan includes there again, and refuses what the plans page wouldn't allow (PC_FIXTURES=1)", () => {
     vi.stubEnv("PC_FIXTURES", "1");
     const params = (extra: Record<string, string> = {}) =>
-      new URLSearchParams({ board: "caie", level: "igcse", plan: "plus", subject: SUBJECT, variants: `+${fixtureVariant("v1", "pkg-basic")}`, includes: PLAN_SETUPS.plus.join(","), ...extra });
+      new URLSearchParams({ board: "caie", level: "igcse", plan: "plus", zone: ZONE, subject: SUBJECT, answers: ANSWERS, ...extra });
     const practice = "caie-igcse-mathematics-0580-practice-papers";
     const ok = planCheckoutFromParams(params({ products: practice }), planAddonOffer);
     expect(ok.ok).toBe(true);
     if (ok.ok) {
       expect(ok.snapshot.subjectName).toBe("Mathematics 0580");
       expect(ok.snapshot.lines[0]).toMatchObject({ kind: "plan", label: "Plus plan · Mathematics 0580", amount: 12900 });
-      expect(ok.snapshot.lines.find((line) => line.kind === "included-variant")).toMatchObject({ label: "Basic Predicted Papers: Mathematics 0580", amount: null, included: true });
-      // Each included product with the options chosen, never charged (Premium Notes/Books has one option only).
-      const notes = "caie-igcse-mathematics-0580-notes-and-books";
-      const expected = resolvePlanProducts("caie", IGCSE(), [...PLAN_SETUPS.plus, notes]).map((line) => [line.label, line.detail || null, null]);
+      expect(ok.snapshot.lines.find((line) => line.kind === "included-variant")).toMatchObject({ id: `included-${fixtureVariant("v2", "pkg-basic")}`, label: "Basic Predicted Papers: Mathematics 0580", amount: null, included: true });
+      // Each included product with the options worked out for Zone 1, Extended, never charged.
+      const expected = resolvePlanProducts("caie", IGCSE(), PLAN_INCLUDES.plus).map((line) => [line.label, line.detail || null, null]);
       expect(ok.snapshot.lines.filter((line) => line.kind === "included-product").map((line) => [line.label, line.detail ?? null, line.amount])).toEqual(expected);
       const productLine = ok.snapshot.lines.find((line) => line.kind === "product")!;
       expect(productLine).toMatchObject({ label: "Mathematics 0580 Practice/Mock Papers", included: false, sample: true });
       expect(ok.snapshot.total).toBe(12900 + productLine.amount!);
       expect(ok.snapshot.sampleTotal).toBe(true);
     }
-    // No subject, or an included product not set up: refused, saying what is missing.
+    // What the plan includes is never read from the link: an earlier link's included variant (marked +) or set-ups
+    // (`includes=`) are ignored for what the subject and zone give.
+    const old = planCheckoutFromParams(params({ variants: `+${fixtureVariant("v1", "pkg-premium")}`, includes: INCLUDED.topical.join(",") }), planAddonOffer);
+    expect(old.ok).toBe(true);
+    if (old.ok) {
+      expect(old.snapshot.lines.find((line) => line.kind === "included-variant")).toMatchObject({ id: `included-${fixtureVariant("v2", "pkg-basic")}` });
+      expect(old.snapshot.total).toBe(12900);
+    }
+    // No subject, or no zone or answer: refused, saying what is missing.
     expect(planCheckoutFromParams(params({ subject: "" }), planAddonOffer)).toMatchObject({ ok: false, reason: "Choose the subject your Plus plan covers." });
-    expect(planCheckoutFromParams(params({ includes: SETUPS.compiled }), planAddonOffer)).toMatchObject({ ok: false, reason: "Set up every product Plus includes before checkout." });
-    // Another subject: the set-ups aren't part of the plan for it, so they are refused, never swapped.
-    const other = planAddonCatalogue("caie", IGCSE()).flatMap((category) => category.products).find((product) => product.subjectId !== SUBJECT)!.subjectId;
-    expect(planCheckoutFromParams(params({ subject: other }), planAddonOffer)).toMatchObject({ ok: false, reason: "One of the included products isn’t part of this plan for your subject. Review your add-ons." });
+    const details = "Choose your zone and answer the questions for this subject on the Subjects step.";
+    expect(planCheckoutFromParams(params({ zone: "" }), planAddonOffer)).toMatchObject({ ok: false, reason: details });
+    expect(planCheckoutFromParams(params({ answers: "" }), planAddonOffer)).toMatchObject({ ok: false, reason: details });
+    expect(planCheckoutFromParams(params({ zone: "", products: practice }), planAddonOffer)).toMatchObject({ ok: false, reason: details });
     // Unknown, or without the shop's lookup: refused, never dropped silently.
-    expect(planCheckoutFromParams(params({ products: "nope" }), planAddonOffer)).toMatchObject({ ok: false });
+    expect(planCheckoutFromParams(params({ products: "nope" }), planAddonOffer)).toMatchObject({ ok: false, reason: "One of the products isn’t offered with this plan. Review your add-ons." });
     expect(planCheckoutFromParams(params({ products: practice }))).toMatchObject({ ok: false });
     // A product the plan already includes, asked for again as an add-on.
-    expect(planCheckoutFromParams(params({ products: SETUPS.topical }), planAddonOffer)).toMatchObject({ ok: false, reason: "One of the products is already part of this plan. Review your add-ons." });
-    // An included variant at the wrong level, a variant asked for twice, or an unknown one: refused.
-    expect(planCheckoutFromParams(params({ variants: `+${fixtureVariant("v1", "pkg-premium")}` }), planAddonOffer)).toMatchObject({
+    expect(planCheckoutFromParams(params({ products: INCLUDED.topical[0]! }), planAddonOffer)).toMatchObject({ ok: false, reason: "One of the products is already part of this plan. Review your add-ons." });
+    // The included variant asked for as a paid one, or an unknown one: refused.
+    expect(planCheckoutFromParams(params({ variants: fixtureVariant("v2", "pkg-basic") }), planAddonOffer)).toMatchObject({
       ok: false,
-      reason: "One of the included products isn’t part of this plan for your subject. Review your add-ons.",
+      reason: "One of the Predicted Papers variants is already part of this plan. Review your add-ons.",
     });
-    const twice = `+${fixtureVariant("v1", "pkg-basic")},${fixtureVariant("v1", "pkg-basic")}`;
-    expect(planCheckoutFromParams(params({ variants: twice }), planAddonOffer)).toMatchObject({ ok: false, reason: "One of the Predicted Papers variants is already part of this plan. Review your add-ons." });
-    expect(planCheckoutFromParams(params({ variants: `+${fixtureVariant("v1", "pkg-basic")},${PRED}~nope` }), planAddonOffer)).toMatchObject({
+    expect(planCheckoutFromParams(params({ variants: `${fixtureVariant("v1", "pkg-basic")},${PRED}~nope` }), planAddonOffer)).toMatchObject({
       ok: false,
       reason: "One of the Predicted Papers variants isn’t offered with this plan. Review your add-ons.",
     });
+    // A paid variant that isn't the included one is charged at its own price.
+    const extra = planCheckoutFromParams(params({ variants: fixtureVariant("v1", "pkg-basic") }), planAddonOffer);
+    expect(extra.ok).toBe(true);
+    if (extra.ok) expect(extra.snapshot.lines.filter((line) => line.kind === "variant").map((line) => line.id)).toEqual([`added-${fixtureVariant("v1", "pkg-basic")}`]);
   });
 });
 
@@ -1324,18 +1380,22 @@ describe("plans page: step 1, Student Plan", () => {
 describe("plans page: step 2, add-ons beside a live preview", () => {
   const preview = (name: string) => screen.getByRole("complementary", { name: `Your ${name} plan` });
 
-  it("offers Go the Predicted Paper variants like every plan, and nothing else (owner, 15 Dec 2026)", () => {
-    renderPage("level=igcse&plan=go&step=add-ons");
+  it("offers Go the Predicted Paper variants like every plan, and nothing else (owner, 15 Dec 2026)", async () => {
+    renderPage(`level=igcse&plan=go&step=add-ons&subject=${SUBJECT}`);
     expect(screen.getByRole("heading", { level: 2, name: "Add-ons for Go" })).toBeInTheDocument();
-    // Set up what the plan includes; add-ons are optional (owner brief "Subject-Based Student Plans", 16 Dec 2026).
-    // The subjects are chosen in a step of their own before this one (owner brief "Separate Subject Selection", 17 Dec 2026).
-    expect(screen.getByText("Configure the products included in each subject's plan, then personalize your purchase with optional add-ons.")).toBeInTheDocument();
+    // What the plan includes is set up for the student; add-ons are optional (owner brief "Simplify Student Plan
+    // Checkout", 17 Dec 2026). The subjects are chosen in a step of their own before this one (owner brief "Separate
+    // Subject Selection", 17 Dec 2026).
+    expect(screen.getByText("Each subject's plan is set up for you. See what it includes, then add any optional products you'd like.")).toBeInTheDocument();
     expect(screen.queryByText(/All optional/)).toBeNull();
     for (const name of ["AI Pro pass", "AI credits"]) expect(screen.queryByRole("region", { name })).toBeNull();
     // Go includes one variant at its level for the plan's subject (owner, 16 Dec 2026); more are charged at their full prices.
-    expect(screen.getByRole("region", { name: "Predicted Paper variants" })).toHaveTextContent(
-      "Go includes 1 variant for your subject, at no extra charge: Basic Predicted Papers, Questions with Mark Scheme. More variants are charged at their full individual prices.",
-    );
+    const predicted = await screen.findByRole("region", { name: "More Predicted Paper variants" });
+    expect(predicted).toHaveTextContent("Your included variant is listed under Included in your plan. More variants are charged at their full individual prices.");
+    // A normal build has no confirmed Predicted Papers variant: none is set up, and nothing is chosen in its place.
+    const included = screen.getByRole("region", { name: "Included in your plan" });
+    await waitFor(() => expect(included).toHaveTextContent("Basic Predicted Papers · Its options and prices aren’t confirmed yet."));
+    expect(included).toHaveTextContent("These aren’t charged, and nothing is chosen in their place.");
     expect(screen.queryByText(/Predicted Papers aren’t part of Go/)).toBeNull();
     expect(within(preview("Go")).getByText("No add-ons yet. Predicted Papers variants and study products you add show here, with their prices.")).toBeInTheDocument();
     expect(preview("Go").querySelector(".spcw-totals__total")).toHaveTextContent("$79");
@@ -1375,17 +1435,22 @@ describe("plans page: step 2, add-ons beside a live preview", () => {
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("$79");
   });
 
-  it("offers Pro and Ultra only paper variants, one included at the plan's depth and more priced on their own", () => {
-    renderPage("level=igcse&plan=pro&step=add-ons&pass=1");
+  it("offers Pro and Ultra only paper variants, one included at the plan's depth and more priced on their own", async () => {
+    const { unmount } = renderPage(`level=igcse&plan=pro&step=add-ons&subject=${SUBJECT}&pass=1`);
     expect(screen.queryByRole("region", { name: "AI Pro pass" })).toBeNull();
     expect(screen.queryByRole("region", { name: "AI credits" })).toBeNull();
-    const predicted = screen.getByRole("region", { name: "Predicted Paper variants" });
-    expect(predicted).toHaveTextContent(
-      "Pro includes 1 variant for your subject, at no extra charge: Pro Predicted Papers, Questions with Mark Scheme and Detailed Answers. More variants are charged at their full individual prices.",
-    );
+    expect(await screen.findByRole("region", { name: "More Predicted Paper variants" })).toHaveTextContent("More variants are charged at their full individual prices.");
+    // The one Pro includes is at Pro's own depth (here not yet confirmed for sale in a normal build).
+    const notSetUp = (name: string) => expect(screen.getByRole("region", { name: "Included in your plan" })).toHaveTextContent(`${name} · Its options and prices aren’t confirmed yet.`);
+    await waitFor(() => notSetUp("Pro Predicted Papers"));
     const sum = preview("Pro");
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("$199");
     expect(within(sum).queryByText("Unlocked through your add-ons")).toBeNull();
+    unmount();
+    renderPage(`level=igcse&plan=ultra&step=add-ons&subject=${SUBJECT}&pass=1`);
+    await waitFor(() => notSetUp("Premium Predicted Papers"));
+    expect(screen.queryByRole("region", { name: "AI Pro pass" })).toBeNull();
+    expect(preview("Ultra").querySelector(".spcw-totals__total")).toHaveTextContent("$249");
   });
 
   it("goes back to the plans and on to the review, keeping every choice", async () => {
@@ -1404,10 +1469,15 @@ describe("plans page: step 2, add-ons beside a live preview", () => {
     renderPage(chosen);
     await waitFor(() => expect(screen.queryByText("Loading products…")).toBeNull());
     // Plus's products are sold for the subject, but their options and prices aren't confirmed in a normal build:
-    // said so, never "nothing to set up" (owner brief "Individual Product Cards", 16 Dec 2026).
-    expect(screen.getByText(UNCONFIRMED_PLUS)).toBeInTheDocument();
+    // said so, never "nothing to set up" (owner brief "Individual Product Cards", 16 Dec 2026), and nothing is
+    // chosen in their place.
+    const included = screen.getByRole("region", { name: "Included in your plan" });
+    expect(included).toHaveTextContent("Not set up for Mathematics 0580");
+    expect(included).toHaveTextContent("Compiled Past Papers · Its options and prices aren’t confirmed yet.");
+    expect(included).toHaveTextContent("These aren’t charged, and nothing is chosen in their place.");
     expect(document.body).not.toHaveTextContent(/nothing to set up/i);
-    expect(screen.getByRole("region", { name: "Compiled Past Papers" })).toHaveTextContent("Included with PlusOptions not confirmed yet");
+    expect(screen.getByRole("region", { name: "Compiled Past Papers" })).toHaveTextContent("Part of Plus · add more");
+    expect(screen.getByRole("region", { name: "Compiled Past Papers" })).toHaveTextContent("This product’s options and price aren’t confirmed yet, so it can’t be added.");
     fireEvent.click(screen.getByRole("button", { name: "Continue to review" }));
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?${chosen.replace("step=add-ons", "step=review")}`, { scroll: false });
     expect(screen.queryByRole("button", { name: "Change plan" })).toBeNull();
@@ -1421,124 +1491,123 @@ describe("plans page: step 2, add-ons beside a live preview", () => {
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=plus&subject=${SUBJECT}&variants=v1&step=review`, { scroll: false });
   });
 
-  it("folds each card away with its choices kept, says what is set up, and takes Continue to whatever is missing (owner brief, 16 Dec 2026; PC_FIXTURES=1)", async () => {
+  it("folds each card away with its choices kept, says what is added, and takes Continue to whatever is missing: the subject's zone or answers (owner briefs, 16 and 17 Dec 2026; PC_FIXTURES=1)", async () => {
     vi.stubEnv("PC_FIXTURES", "1");
-    renderPage(`level=igcse&plan=plus&step=add-ons&${new URLSearchParams({ subject: SUBJECT, variants: `+${fixtureVariant("v1", "pkg-basic")}`, includes: SETUPS.compiled })}`);
+    const { unmount } = renderPage(`level=igcse&plan=plus&step=add-ons&${setUp()}`);
     const products = await screen.findByRole("region", { name: "Topical Past Papers" });
     const toggle = cardToggle("Topical Past Papers");
-    // The one product still to set up is open; the rest are folded.
+    // Nothing to set up: every card starts folded.
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(document.getElementById(toggle.getAttribute("aria-controls")!)).toHaveAttribute("inert");
+    fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(cardToggle("Compiled Past Papers")).toHaveAttribute("aria-expanded", "false");
+    const years = within(products).getByRole("group", { name: "Mathematics 0580 Topical Past Papers: Years" });
+    fireEvent.click(within(years).getByRole("radio", { name: /5 years/ }));
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "false");
-    // Folded: whether it is set up and what is chosen, in one line; the choices stay, out of reach until it opens again.
-    expect(products).toHaveTextContent("Included with PlusNeeds optionsSelect options");
-    expect(screen.getByRole("region", { name: "Compiled Past Papers" })).toHaveTextContent("Set upLatest 5 years · Paper 1 · Variant 1");
+    // Folded: what it is to Plus and what is added, in one line; the choices stay, out of reach until it opens again.
+    expect(products.querySelector(".spcw-addon__sum")).toHaveTextContent(/^Part of Plus · add more$/);
     expect(document.getElementById(toggle.getAttribute("aria-controls")!)).toHaveAttribute("inert");
-    expect(screen.getByText("3 of 4 included products configured")).toBeInTheDocument();
-    // The Predicted Papers card says its included variant is set up.
-    const predicted = screen.getByRole("region", { name: "Predicted Paper variants" });
-    expect(predicted).toHaveTextContent("Set up");
-    // The review can't be reached yet, from the steps or with Continue: Continue opens the folded card at the
-    // missing product and moves focus there.
-    expect(within(screen.getByRole("navigation", { name: "Plan steps" })).queryByRole("button", { name: /Review & checkout/ })).toBeNull();
+    fireEvent.click(toggle);
+    expect(within(years).getByRole("radio", { name: /5 years/ })).toBeChecked();
+    // Nothing left to choose: the subject's tab says so, and the review can be reached from the steps or with Continue.
+    expect(screen.getByRole("tab", { name: /^Mathematics 0580/ })).toHaveTextContent("Ready for checkout");
+    expect(within(screen.getByRole("navigation", { name: "Plan steps" })).getByRole("button", { name: /Review & checkout/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continue to review" }));
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=plus&step=review&${setUp()}`, { scroll: false });
+    unmount();
+    nav.replace.mockClear();
+
+    // The zone given but not the subject's answer: the add-ons and the review can't be reached yet. Continue says
+    // which answer is missing and moves focus to it.
+    renderPage(`level=igcse&plan=plus&step=add-ons&${new URLSearchParams({ zone: ZONE, subject: SUBJECT })}`);
+    expect(await screen.findByRole("heading", { level: 2, name: "Choose your subjects" })).toBeInTheDocument();
+    const steps = screen.getByRole("navigation", { name: "Plan steps" });
+    expect(within(steps).queryByRole("button", { name: /Review & checkout/ })).toBeNull();
+    expect(within(steps).queryByRole("button", { name: /Add-ons/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Continue to add-ons" }));
     expect(nav.replace).not.toHaveBeenCalled();
-    expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await waitFor(() => expect(document.activeElement).toBe(document.getElementById("plan-slot-topical-papers")));
-    expect(within(within(products).getByRole("group", { name: "Included with Plus · Mathematics 0580" })).getByRole("group", { name: "Mathematics 0580 Topical Past Papers: Years" })).toBeInTheDocument();
-    // A progress chip goes to the same place.
-    const chips = screen.getByRole("list", { name: "Included products" });
-    expect(within(chips).getAllByRole("button").map((chip) => chip.textContent)).toEqual([
-      "Basic Predicted Papers, set up",
-      "Compiled Past Papers, set up",
-      "Topical Past Papers, needs options",
-      "Premium Notes/Books, set up",
-    ]);
+    const question = document.getElementById(`plan-q-${SUBJECT}-tier`)!;
+    await waitFor(() => expect(document.activeElement).toBe(question));
+    expect(question).toHaveAttribute("aria-invalid", "true");
+    expect(within(question).getByText("Choose one.")).toBeInTheDocument();
   });
 
-  it("includes Ultra's chosen variant free and charges the others, with no AI credits on offer, in a labelled demo total (PC_FIXTURES=1)", async () => {
+  it("includes Ultra's variant for the subject and zone free and charges the others, with no AI credits on offer, in a labelled demo total (PC_FIXTURES=1)", async () => {
     vi.stubEnv("PC_FIXTURES", "1");
     const v3 = fixtureVariant("v3", "pkg-premium");
-    renderPage(`level=igcse&plan=ultra&step=add-ons&${setUp("ultra", [v3])}&credits=c1`);
-    const predicted = screen.getByRole("region", { name: "Predicted Paper variants" });
-    expect(predicted).toHaveTextContent(
-      "Ultra includes 1 variant for your subject, at no extra charge: Premium Predicted Papers, Questions with Mark Scheme and Detailed Answers plus Latest Cambridge Candidate Responses.",
+    renderPage(`level=igcse&plan=ultra&step=add-ons&${setUp([v3])}&credits=c1`);
+    // The included variant, for the plan's subject and zone (Zone 1 sits Variant 2), at Ultra's own depth.
+    const list = await screen.findByRole("list", { name: "Included with Ultra" });
+    const [variant] = within(list).getAllByRole("listitem");
+    expect(variant!.querySelector(".spcw-incl-item__name")).toHaveTextContent("Premium Predicted Papers");
+    expect(variant).toHaveTextContent(
+      "Exam sessionMay/Jun 2027VariantVariant 2ContentQuestions with Mark Scheme and Detailed Answers plus Latest Cambridge Candidate Responses",
     );
-    // The included variant, for the plan's subject, with its options as chosen.
-    const included = await within(predicted).findByRole("group", { name: "Your included variant · Mathematics 0580" });
-    expect(included).toHaveTextContent("May/Jun 2027 · Variant 1 · Questions with Mark Scheme and Detailed Answers plus Latest Cambridge Candidate Responses");
-    expect(within(within(included).getByRole("group", { name: "Mathematics 0580 Predicted Papers: Variant" })).getByRole("radio", { name: /^Variant 1/ })).toBeChecked();
-    expect(included).toHaveTextContent("Included with Ultra");
+    const predicted = screen.getByRole("region", { name: "More Predicted Paper variants" });
+    expect(predicted.querySelector(".spcw-addon__sum")).toHaveTextContent(/^1 more variant added$/);
     const added = within(predicted).getByRole("list", { name: "Predicted Papers variants added" });
     expect(within(added).getAllByRole("listitem")).toHaveLength(1);
-    expect(within(predicted).getByRole("status")).toHaveTextContent(/^2 variants chosen · 1 included$/);
     // Sample credit packs exist in this build, but credits are not an add-on here (owner, 15 Dec 2026).
     expect(screen.queryByRole("group", { name: "AI credits · optional" })).toBeNull();
     const sum = preview("Ultra");
     expect(sum).not.toHaveTextContent("AI credits");
-    // $249 and one $21.50 sample variant: the included Variant 1 and Ultra's included products are never charged.
+    // $249 and one $21.50 sample variant: the included Variant 2 and Ultra's included products are never charged.
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("Demo totalSample$270.50");
     expect(sum).toHaveTextContent("Includes sample add-on prices for this demo. The plan price is the real price.");
     // Removing the paid one keeps the included one, and drops the leftover credits from the URL.
     fireEvent.click(within(added).getByRole("button", { name: "Remove Mathematics 0580 Predicted Papers" }));
-    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=ultra&step=add-ons&${setUp("ultra")}`, { scroll: false });
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=ultra&step=add-ons&${setUp()}`, { scroll: false });
   });
 
-  it("chooses the included variant for the plan's subject at its own level, saved once chosen, and sells more at their full prices (PC_FIXTURES=1)", async () => {
+  it("includes the variant the subject's zone sits at the plan's own level, chosen by no one, and sells more at their full prices (owner brief \"Simplify Student Plan Checkout\", 17 Dec 2026; PC_FIXTURES=1)", async () => {
     vi.stubEnv("PC_FIXTURES", "1");
-    const { unmount } = renderPage(`level=igcse&plan=pro&step=add-ons&subject=${SUBJECT}`);
-    const predicted = screen.getByRole("region", { name: "Predicted Paper variants" });
-    const included = await within(predicted).findByRole("group", { name: "Your included variant · Mathematics 0580" });
-    const group = (scope: HTMLElement, name: string) => within(scope).getByRole("group", { name: `Mathematics 0580 Predicted Papers: ${name}` });
-    // More variants can be added before the included one is chosen (owner, 17 Dec 2026: "in any order"); one that
-    // could be the included one says to choose it there, so it is never bought.
-    const early = within(predicted).getByRole("group", { name: "More variants · optional" });
-    expect(early).not.toHaveTextContent("Opens once");
-    fireEvent.click(within(group(early, "Exam session")).getByRole("radio", { name: /^May\/June 2027/ }));
-    fireEvent.click(within(group(early, "Variant")).getByRole("radio", { name: /^Variant 1/ }));
-    fireEvent.click(within(group(early, "Package")).getByRole("radio", { name: /^Pro/ }));
-    expect(early).toHaveTextContent("Included with Pro: choose it under Your included variant");
-    expect(within(early).getByRole("button", { name: "Included" })).toBeDisabled();
-    fireEvent.click(within(group(early, "Package")).getByRole("radio", { name: /^Premium/ }));
-    expect(within(early).getByRole("button", { name: "Add variant" })).toBeEnabled();
-    // The plan's subject decides the product, Pro's package is fixed, and no "All variants" bundle can be the included one.
-    expect(within(included).queryByRole("combobox")).toBeNull();
-    expect(within(included).queryByRole("group", { name: /Package/ })).toBeNull();
-    expect(within(group(included, "Variant")).queryByRole("radio", { name: /All/ })).toBeNull();
-    fireEvent.click(within(group(included, "Exam session")).getByRole("radio", { name: /^May\/June 2027/ }));
-    expect(nav.replace).not.toHaveBeenCalled();
-    fireEvent.click(within(group(included, "Variant")).getByRole("radio", { name: /^Variant 1/ }));
-    // Saved as soon as it is complete: no "Choose as included" button.
-    expect(within(predicted).queryByRole("button", { name: /Choose as included/ })).toBeNull();
-    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=pro&step=add-ons&subject=${SUBJECT}&${variantsParam(`+${fixtureVariant("v1", "pkg-pro")}`)}`, { scroll: false });
-    unmount();
+    const includedVariant = async () => {
+      const list = await screen.findByRole("list", { name: "Included with Pro" });
+      return within(list).getAllByRole("listitem")[0]!;
+    };
+    // Zone 2 sits Variant 1: Pro includes it at Pro's package, read-only, with nothing to choose.
+    const zone2 = renderPage(`level=igcse&plan=pro&step=add-ons&${new URLSearchParams({ zone: "2", subject: SUBJECT, answers: ANSWERS })}`);
+    const inZone2 = await includedVariant();
+    expect(inZone2.querySelector(".spcw-incl-item__name")).toHaveTextContent("Pro Predicted Papers");
+    expect(inZone2).toHaveTextContent("Exam sessionMay/Jun 2027VariantVariant 1");
+    const included = screen.getByRole("region", { name: "Included in your plan" });
+    expect(within(included).queryAllByRole("radio")).toEqual([]);
+    expect(within(included).queryAllByRole("combobox")).toEqual([]);
+    expect(screen.queryByRole("button", { name: /Choose as included/ })).toBeNull();
+    zone2.unmount();
 
-    // With the included variant chosen, more can be added before any study product is set up.
-    const base = `level=igcse&plan=pro&step=add-ons&subject=${SUBJECT}`;
-    renderPage(`${base}&${variantsParam(`+${fixtureVariant("v1", "pkg-pro")}`)}`);
-    const again = screen.getByRole("region", { name: "Predicted Paper variants" });
-    const more = await within(again).findByRole("group", { name: "More variants · optional" });
+    // Zone 1 sits Variant 2. More variants can be added at their full prices, never the included one again.
+    const base = `level=igcse&plan=pro&step=add-ons&${setUp()}`;
+    renderPage(base);
+    expect(await includedVariant()).toHaveTextContent("VariantVariant 2");
+    fireEvent.click(cardToggle("More Predicted Paper variants"));
+    const more = within(screen.getByRole("region", { name: "More Predicted Paper variants" })).getByRole("group", { name: "More variants · optional" });
+    const group = (name: string) => within(more).getByRole("group", { name: `Mathematics 0580 Predicted Papers: ${name}` });
     expect(within(more).queryByRole("combobox", { name: "Subject" })).toBeNull();
-    fireEvent.click(within(group(more, "Exam session")).getByRole("radio", { name: /^May\/June 2027/ }));
-    fireEvent.click(within(group(more, "Variant")).getByRole("radio", { name: /^Variant 1/ }));
+    fireEvent.click(within(group("Exam session")).getByRole("radio", { name: /^May\/June 2027/ }));
+    fireEvent.click(within(group("Variant")).getByRole("radio", { name: /^Variant 2/ }));
     // The same variant at Basic gives nothing beyond the included one: never sold.
-    fireEvent.click(within(group(more, "Package")).getByRole("radio", { name: /^Basic/ }));
+    fireEvent.click(within(group("Package")).getByRole("radio", { name: /^Basic/ }));
     expect(within(more).getByRole("button", { name: "Included" })).toBeDisabled();
+    expect(more.querySelector(".spcw-prod__price")).toHaveTextContent("Included with Pro");
     // Pro again is the included one itself.
-    fireEvent.click(within(group(more, "Package")).getByRole("radio", { name: /^Pro/ }));
+    fireEvent.click(within(group("Package")).getByRole("radio", { name: /^Pro/ }));
     expect(more).toHaveTextContent("Your included variant");
+    expect(within(more).getByRole("button", { name: "Included" })).toBeDisabled();
     // Premium holds it and more: sold at its full price, and it says so.
-    fireEvent.click(within(group(more, "Package")).getByRole("radio", { name: /^Premium/ }));
+    fireEvent.click(within(group("Package")).getByRole("radio", { name: /^Premium/ }));
     expect(more).toHaveTextContent("$21.50");
     expect(more).toHaveTextContent("This holds your included variant too. It is charged at its full price, as no upgrade price is set.");
+    expect(within(more).getByRole("button", { name: "Add variant" })).toBeEnabled();
     // Another variant is simply an extra.
-    fireEvent.click(within(group(more, "Variant")).getByRole("radio", { name: /^Variant 2/ }));
-    fireEvent.click(within(group(more, "Package")).getByRole("radio", { name: /^Basic/ }));
+    fireEvent.click(within(group("Variant")).getByRole("radio", { name: /^Variant 1/ }));
+    fireEvent.click(within(group("Package")).getByRole("radio", { name: /^Basic/ }));
     expect(more).toHaveTextContent("$11.50");
+    expect(more.querySelector(".spcw-prod__verdict")).toHaveTextContent("Additional variant");
     expect(more).not.toHaveTextContent("This holds your included variant");
     fireEvent.click(within(more).getByRole("button", { name: "Add variant" }));
-    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?${base}&${variantsParam(`+${fixtureVariant("v1", "pkg-pro")},${fixtureVariant("v2", "pkg-basic")}`)}`, { scroll: false });
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=pro&step=add-ons&${setUp([fixtureVariant("v1", "pkg-basic")])}`, { scroll: false });
   });
 });
 

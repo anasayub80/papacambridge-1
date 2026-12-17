@@ -391,12 +391,13 @@ describe("the synthetic family", () => {
       }
     }
     // A guardian's own purchase: their address, the child it was for, the day, and the plan
-    // checkout's own keys, so its lines and total come from `planQuote`, never a typed amount.
+    // checkout's own keys, so its lines and total come from `planQuote`, never a typed amount. What the
+    // plan includes is worked out from the subject, zone and answers, never stored (17 Dec 2026).
     for (const purchase of guardianPurchases) {
       expect(Object.keys(purchase).sort()).toEqual(["choice", "day", "linkId", "purchaser", "receiptEmail", "ref"]);
       expect(purchase.purchaser).toMatch(/@example\.com$/);
       expect(childIds.has(purchase.linkId)).toBe(true);
-      expect(Object.keys(purchase.choice).filter((key) => !["board", "level", "plan", "subject", "variants", "includes", "products"].includes(key))).toEqual([]);
+      expect(Object.keys(purchase.choice).filter((key) => !["board", "level", "plan", "zone", "subject", "answers", "variants", "products"].includes(key))).toEqual([]);
     }
   });
 });

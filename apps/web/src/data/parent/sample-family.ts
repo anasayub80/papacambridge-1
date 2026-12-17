@@ -463,10 +463,10 @@ export const SAMPLE_FAMILY: SampleFamily = {
         board: "caie",
         level: "igcse",
         plan: "plus",
+        // The sample zone and answer (data/plan-zone-fixtures.ts): the plan's included products follow from them.
+        zone: "2",
         subject: "mathematics-0580",
-        variants: "+caie-igcse-mathematics-0580-predicted-papers~0580-pred-2027-feb-mar-v2-pkg-basic",
-        includes:
-          "caie-igcse-mathematics-0580-compiled-past-papers~0580-yr-y5-p1-v1,caie-igcse-mathematics-0580-topical-papers~0580-top-y3-p1-v1,caie-igcse-mathematics-0580-notes-and-books",
+        answers: "tier:extended",
       },
     },
   ],

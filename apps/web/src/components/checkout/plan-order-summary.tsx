@@ -10,10 +10,36 @@ import Link from "next/link";
  * Every figure is the snapshot's, which `planQuote` worked out. Shared by the student's checkout and
  * confirmation and the Parent / Guardian prototype's plan checkout (1D.3C); it reads no state.
  */
+/**
+ * An included product holds one shop variation per paper sat (owner brief "Simplify Student Plan Checkout",
+ * 17 Dec 2026): shown as one row, each option listed once ("Latest 3 years · Paper 2, Paper 4 · Variant 1").
+ * Rows of one product share their options' order, so they are joined option by option. For showing only.
+ */
+export function joinIncludedRows(lines: readonly DemoPlanLine[]): DemoPlanLine[] {
+  const out: DemoPlanLine[] = [];
+  const seen = new Map<string, { index: number; parts: string[][] }>();
+  for (const line of lines) {
+    const key = line.kind === "included-product" && line.detail ? `${line.subject ?? ""}|${line.label}` : null;
+    const parts = line.detail?.split(" · ") ?? [];
+    const first = key ? seen.get(key) : undefined;
+    if (!key) out.push(line);
+    else if (!first || first.parts.length !== parts.length) {
+      if (!first) seen.set(key, { index: out.length, parts: parts.map((part) => [part]) });
+      out.push(line);
+    } else {
+      parts.forEach((part, index) => {
+        if (!first.parts[index]!.includes(part)) first.parts[index]!.push(part);
+      });
+      out[first.index] = { ...out[first.index]!, detail: first.parts.map((texts) => texts.join(", ")).join(" · ") };
+    }
+  }
+  return out;
+}
+
 function PlanLines({ plan, lines }: { plan: DemoPlanSnapshot; lines: readonly DemoPlanLine[] }) {
   return (
     <ul className="plines">
-      {lines.map((line) => (
+      {joinIncludedRows(lines).map((line) => (
         <li key={line.id} className="plines__row">
           <span className="plines__name">
             <b>{line.label}</b>

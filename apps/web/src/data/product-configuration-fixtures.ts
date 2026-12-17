@@ -265,12 +265,13 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     slug: "caie-igcse-mathematics-0580-compiled-past-papers",
     sku: "0580-yr",
     groups: [
-      group("years", "years", "Years", years([5, 7, 10])),
+      // The latest 3 years too, what every plan includes (owner brief "Simplify Student Plan Checkout", 17 Dec 2026).
+      group("years", "years", "Years", years([3, 5, 7, 10])),
       group("paper", "paper", "Paper", papers([1, 2, 3, 4], false)),
       group("variant", "variant", "Variant", variants(3)),
     ],
-    axes: { years: ["y5", "y7", "y10"], paper: ["p1", "p2", "p3", "p4"], variant: ["v1", "v2", "v3", "all"] },
-    price: (c) => pick({ y5: 700, y7: 950, y10: 1300 }, String(c.years))! * (c.variant === "all" ? 2 : 1),
+    axes: { years: ["y3", "y5", "y7", "y10"], paper: ["p1", "p2", "p3", "p4"], variant: ["v1", "v2", "v3", "all"] },
+    price: (c) => pick({ y3: 500, y5: 700, y7: 950, y10: 1300 }, String(c.years))! * (c.variant === "all" ? 2 : 1),
     coverage: yearCoverage,
     delivery: FILES_DELIVERY,
   });
@@ -356,12 +357,12 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     slug: "caie-as-a-level-accounting-9706-compiled-past-papers",
     sku: "9706-yr",
     groups: [
-      group("years", "years", "Years", years([5, 7, 10])),
+      group("years", "years", "Years", years([3, 5, 7, 10])),
       group("paper", "paper", "Paper", papers([1, 2, 3, 4], false)),
       group("variant", "variant", "Variant", variants(3)),
     ],
-    axes: { years: ["y5", "y7", "y10"], paper: ["p1", "p2", "p3", "p4"], variant: ["v1", "v2", "v3", "all"] },
-    price: (c) => pick({ y5: 750, y7: 1000, y10: 1400 }, String(c.years))! * (c.variant === "all" ? 2 : 1),
+    axes: { years: ["y3", "y5", "y7", "y10"], paper: ["p1", "p2", "p3", "p4"], variant: ["v1", "v2", "v3", "all"] },
+    price: (c) => pick({ y3: 550, y5: 750, y7: 1000, y10: 1400 }, String(c.years))! * (c.variant === "all" ? 2 : 1),
     coverage: yearCoverage,
     delivery: FILES_DELIVERY,
   });
@@ -473,8 +474,8 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
   const p0625Yearly = expand({
     slug: "caie-igcse-physics-0625-compiled-past-papers",
     sku: "0625-yr",
-    groups: [group("years", "years", "Years", years([5, 10])), group("paper", "paper", "Paper", papers([1, 2, 3, 4, 5, 6], false))],
-    axes: { years: ["y5", "y10"], paper: ["p1", "p2", "p3", "p4", "p5", "p6"] },
+    groups: [group("years", "years", "Years", years([3, 5, 10])), group("paper", "paper", "Paper", papers([1, 2, 3, 4, 5, 6], false))],
+    axes: { years: ["y3", "y5", "y10"], paper: ["p1", "p2", "p3", "p4", "p5", "p6"] },
     price: () => null, // no confirmed price: shown as such and can't be bought
     coverage: yearCoverage,
     delivery: FILES_DELIVERY,
@@ -741,8 +742,8 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
           delivery: FILES_DELIVERY,
         });
       case "compiled-past-papers":
-        return spec([levelGroup, tierGroup, yearsGroup([5, 10]), partGroup(false), variantGroup], {
-          price: (c) => round50((pick({ y5: 700, y10: 1300 }, String(c.years))! + offset) * variantFactor(c) * levelFactor(c)),
+        return spec([levelGroup, tierGroup, yearsGroup([3, 5, 10]), partGroup(false), variantGroup], {
+          price: (c) => round50((pick({ y3: 500, y5: 700, y10: 1300 }, String(c.years))! + offset) * variantFactor(c) * levelFactor(c)),
           coverage: yearCoverage,
           delivery: FILES_DELIVERY,
         });
