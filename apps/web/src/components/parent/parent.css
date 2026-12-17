@@ -1,4 +1,4 @@
-/* Parent / Guardian Portal prototype (Phases 1D.2 to 1D.5): its own top-bar shell on the shared tokens. No
+/* Parent / Guardian Portal prototype (Phases 1D.2 to 1D.6): its own top-bar shell on the shared tokens. No
    sidebar, public header or footer, board picker, cart or bottom bar (G3). Loaded with the shell only,
    so a build without the prototype drops it. Route-stylesheet layering (UI_GUIDELINES §2). */
 @layer theme, base, components, utilities;
@@ -49,13 +49,14 @@
 
   /* ---------- Page ---------- */
   .gd-main { container-type: inline-size; max-width: calc(var(--gd-wrap) + 2 * var(--gd-gutter)); margin: 0 auto; padding: 40px var(--gd-gutter) 96px; outline: none; }
-  .gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage, .gd-report, .gd-center { display: flow-root; }
-  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > * + * { margin-top: var(--space-section); }
-  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > .gd-head + * { margin-top: 32px; }
-  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > .gd-notices + * { margin-top: 24px; }
-  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > .gd-more { margin-top: var(--space-group); }
-  :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > .gd-note { margin-top: var(--space-group); }
-  .gd-entry, .gd-plannedpage, .gd-access { max-width: 820px; }
+  .gd-entry, .gd-glance, .gd-overview, .gd-notes, .gd-settings, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage, .gd-report, .gd-center { display: flow-root; }
+  :is(.gd-entry, .gd-glance, .gd-overview, .gd-notes, .gd-settings, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > * + * { margin-top: var(--space-section); }
+  :is(.gd-entry, .gd-glance, .gd-overview, .gd-notes, .gd-settings, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > .gd-head + * { margin-top: 32px; }
+  :is(.gd-entry, .gd-glance, .gd-overview, .gd-notes, .gd-settings, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > .gd-notices + * { margin-top: 24px; }
+  :is(.gd-entry, .gd-glance, .gd-overview, .gd-notes, .gd-settings, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > .gd-more { margin-top: var(--space-group); }
+  :is(.gd-entry, .gd-glance, .gd-overview, .gd-notes, .gd-settings, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > .gd-note { margin-top: var(--space-group); }
+  .gd-entry, .gd-notes, .gd-access { max-width: 820px; }
+  .gd-settings { max-width: 760px; }
   .gd-children { max-width: 880px; }
   .gd-linkpage { max-width: 640px; }
   .gd-plan, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage { max-width: 880px; }
@@ -86,9 +87,9 @@
     .gd-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 48px; }
   }
 
-  .gd-rows, .gd-kids, .gd-days, .gd-planned, .gd-topics__list { margin: 0; padding: 0; list-style: none; }
-  .gd-rows > li, .gd-days > li, .gd-planned > li { padding: 16px 0; border-top: 1px solid var(--line-2); }
-  .gd-rows > li:last-child, .gd-days > li:last-child, .gd-planned > li:last-child { border-bottom: 1px solid var(--line-2); }
+  .gd-rows, .gd-kids, .gd-days, .gd-topics__list { margin: 0; padding: 0; list-style: none; }
+  .gd-rows > li, .gd-days > li { padding: 16px 0; border-top: 1px solid var(--line-2); }
+  .gd-rows > li:last-child, .gd-days > li:last-child { border-bottom: 1px solid var(--line-2); }
   .gd-empty { padding: 16px 0; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); color: var(--muted); font-size: 15px; line-height: 24px; }
 
   /* ---------- This week: sentence and key figures (the 1B.9 strip) ---------- */
@@ -295,10 +296,6 @@
   .gd-sim__code { letter-spacing: .08em; font-variant-numeric: tabular-nums; }
   .gd-rev__opt:disabled { opacity: .55; cursor: not-allowed; }
 
-  /* ---------- Planned pages ---------- */
-  .gd-planned > li { color: var(--text-2); font-size: 15px; line-height: 24px; }
-  .gd-planned__back { margin-top: 32px; }
-
   /* ---------- Sign-in and invitations (1D.3B) ---------- */
   .gd-bullets { display: flex; flex-direction: column; gap: 8px; margin: 16px 0 0; padding-left: 20px; list-style: disc; color: var(--text-2); font-size: 15px; line-height: 24px; }
   .gd-bullets + .gd-form__acts { margin-top: 24px; }
@@ -329,7 +326,6 @@
 
   /* ---------- Menus ---------- */
   .gd-mi { display: flex; min-width: 0; flex: 1; flex-direction: column; }
-  .gd-mi--row { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
   .gd-mi__name { font-weight: 600; }
   .gd-mi__sub { color: var(--muted); font-size: 13px; line-height: 18px; }
   .gd-mi__check { margin-left: auto; color: var(--accent-text); }
@@ -641,6 +637,90 @@
   .gd-rfoot { padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; line-height: 19px; }
   .gd-rfoot > p + p { margin-top: 4px; }
 
+  /* ---------- Notifications: the bell and the notification centre (1D.6) ---------- */
+  .gd-bell { position: relative; }
+  .gd-bell[aria-current] { background: var(--gray-100); color: var(--text); }
+  .gd-bell__n { position: absolute; top: 3px; right: 1px; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid var(--bg); border-radius: 100px; background: var(--accent); color: var(--on-accent); font-size: 11px; line-height: 16px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+  .gd-filters > .gd-filter { margin-bottom: 0; }
+  .gd-ntday + .gd-ntday { margin-top: 24px; }
+  .gd-ntday__title { margin-bottom: 4px; color: var(--text-2); font-size: 14px; line-height: 22px; font-weight: 600; }
+  .gd-nts { margin: 0; padding: 0; list-style: none; }
+  .gd-nt { position: relative; display: grid; grid-template-columns: 8px 20px minmax(0, 1fr) auto; align-items: start; gap: 0 12px; padding: 16px 0; border-top: 1px solid var(--line-2); }
+  .gd-nt:last-child { border-bottom: 1px solid var(--line-2); }
+  .gd-nt__dot { width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: var(--accent); visibility: hidden; }
+  .gd-nt[data-unread] .gd-nt__dot { visibility: visible; }
+  .gd-nt__icon { margin-top: 1px; color: var(--muted); }
+  .gd-nt__main { min-width: 0; }
+  .gd-nt__title { color: var(--text); font-size: 15px; line-height: 22px; font-weight: 500; overflow-wrap: anywhere; }
+  .gd-nt[data-unread] .gd-nt__title { font-weight: 600; }
+  .gd-nt__title a { color: inherit; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; text-decoration-thickness: 1px; transition: text-decoration-color var(--motion-fast); }
+  .gd-nt__title a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+  .gd-nt__title a:focus-visible { outline: none; }
+  .gd-nt__title a:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .gd-nt:hover .gd-nt__title a { text-decoration-color: currentColor; }
+  .gd-nt__body { margin-top: 2px; color: var(--text-2); font-size: 14px; line-height: 22px; overflow-wrap: anywhere; }
+  .gd-nt__meta { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .gd-nt__end { position: relative; z-index: 1; align-self: center; }
+  .gd-empty--act { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
+
+  /* ---------- Settings (1D.6): the 1B.10 settings rows, in the portal's own classes ---------- */
+  .gd-acct { display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .gd-acct__avatar { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 100px; background: var(--gray-100); color: var(--text); font-size: 20px; line-height: 1; font-weight: 700; letter-spacing: .02em; }
+  .gd-acct__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .gd-acct__name { font-size: 20px; line-height: 28px; font-weight: 600; overflow-wrap: anywhere; }
+  .gd-acct__email { color: var(--muted); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+  .gd-sets { border-top: 1px solid var(--line-2); }
+  .gd-set { position: relative; display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 56px; padding: 14px 4px; border-bottom: 1px solid var(--line-2); color: var(--text); text-align: left; }
+  .gd-set--go { cursor: pointer; transition: background-color var(--motion-fast) var(--ease); }
+  .gd-set--go:hover { background: var(--hover); }
+  .gd-set--go:focus-visible { outline-offset: -2px; border-radius: 8px; }
+  .gd-set__icon { flex: none; margin-top: 1px; color: var(--muted); }
+  .gd-set__body { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+  .gd-set__k { color: var(--text-2); font-size: 13px; line-height: 20px; font-weight: 500; }
+  .gd-set__v { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--text); font-size: 14px; line-height: 22px; overflow-wrap: anywhere; }
+  .gd-set__line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .gd-set__note { color: var(--muted); font-size: 13px; line-height: 20px; }
+  .gd-set__end { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 8px; align-self: center; }
+  .gd-set__chev { flex: none; align-self: center; color: var(--muted); }
+  .gd-set--off .gd-set__v { color: var(--text-2); }
+  /* In a group where some rows have icons, the others line up with them. */
+  .gd-sets:has(.gd-set__icon) .gd-set:not(:has(.gd-set__icon)) .gd-set__body { padding-left: 32px; }
+  @container (min-width: 560px) {
+    .gd-sets:has(.gd-set__icon) .gd-set:not(:has(.gd-set__icon)) .gd-set__body { padding-left: 36px; }
+    .gd-set { align-items: center; gap: 16px; padding: 14px 12px; }
+    .gd-set__icon { margin-top: 0; }
+    .gd-set:has(.gd-set__note) .gd-set__icon { align-self: flex-start; margin-top: 1px; }
+    .gd-set__body { flex-direction: row; align-items: baseline; gap: 16px; }
+    .gd-set__k { flex: none; width: 184px; font-size: 14px; line-height: 22px; }
+    .gd-set__v { flex: 1; }
+  }
+  /* Narrow content: a row's one control (the theme switch, Change) goes under its text. */
+  @container (max-width: 479px) {
+    .gd-set:has(.gd-set__end) { flex-wrap: wrap; }
+    .gd-set:has(.gd-set__end) .gd-set__end { flex-basis: 100%; padding-left: 32px; }
+    .gd-sets:not(:has(.gd-set__icon)) .gd-set__end { padding-left: 0; }
+  }
+  /* The smallest phones: the theme switch needs the row's full width, so controls start at its edge. */
+  @container (max-width: 359px) {
+    .gd-set:has(.gd-set__end) .gd-set__end { padding-left: 0; }
+  }
+  .gd-setform { max-width: 520px; }
+  .gd-sub { font-size: 16px; line-height: 24px; font-weight: 600; outline: none; }
+  .gd-sub--gap { margin-top: 28px; margin-bottom: 8px; }
+  .gd-emailstep { display: grid; gap: 12px; }
+  .gd-emailstep .gd-sec__lede { margin-bottom: 4px; }
+  .gd-alert--ok, .gd-alert--info { margin-bottom: 16px; color: var(--text); }
+  .gd-alert--ok { border-color: var(--green); }
+  .gd-alert__row { display: flex; align-items: flex-start; gap: 10px; }
+  .gd-alert__row > svg { flex: none; margin-top: 2px; color: var(--accent-text); }
+  .gd-alert--ok .gd-alert__row > svg { color: var(--green); }
+  .gd-checks { min-width: 0; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--line-2); }
+  .gd-check { display: flex; align-items: flex-start; gap: 12px; padding: 14px 4px; border-bottom: 1px solid var(--line-2); }
+  .gd-check > button { flex: none; margin-top: 1px; }
+  .gd-check__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .gd-check__text label { color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; cursor: pointer; }
+  .gd-check__text span { color: var(--text-2); font-size: 14px; line-height: 22px; }
+
   /* ---------- Widths ---------- */
   @media (max-width: 1060px) {
     .gd { --gd-gutter: 24px; }
@@ -664,7 +744,7 @@
     .gd-main { padding: 24px var(--gd-gutter) 72px; }
     .gd-head__title { font-size: 28px; line-height: 36px; }
     .gd-entry .gd-head__title { font-size: 30px; line-height: 38px; }
-    :is(.gd-entry, .gd-glance, .gd-overview, .gd-plannedpage, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > * + * { margin-top: 40px; }
+    :is(.gd-entry, .gd-glance, .gd-overview, .gd-notes, .gd-settings, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > * + * { margin-top: 40px; }
     .gd-grid { row-gap: 40px; }
     .gd-bar { width: 96px; }
     .gd-kid__open { font-size: 0; gap: 0; }
@@ -697,6 +777,10 @@
     .gd-rtable-wrap :is(.gd-rdays, .gd-rfin) tbody th:first-child { white-space: nowrap; }
     .gd-link__acts { width: 100%; }
     .gd-hist > li { grid-template-columns: minmax(0, 1fr); }
+    /* Notifications (1D.6): Mark as read goes under the text on phones. */
+    .gd-nt { grid-template-columns: 8px 20px minmax(0, 1fr); gap: 0 10px; }
+    .gd-nt__end { grid-column: 3; justify-self: start; margin-top: 4px; }
+    .gd-bell__n { right: -1px; }
     .gd-purchase { grid-template-columns: minmax(0, 1fr); padding: 16px; }
     .gd-facts > div { grid-template-columns: minmax(0, 1fr); }
     .gd-buy .spc-band.gd-buy__band { margin-inline: calc(-1 * var(--gd-gutter)); padding: 24px var(--gd-gutter) 40px; border-radius: 0; }
@@ -708,7 +792,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .gd-switch, .gd-ib, .gd-nav__link, .gd-kid__open > svg, .gd-topics > summary::after, .gd-more > summary::after, .gd-choice, .gd-choice__go, .gd-opt, .gd-link__name a, .gd-subj__link, .gd-chip, .gd-fsel, .gd-res__open > svg, .gd-rperiods__link { transition: none; }
+    .gd-switch, .gd-ib, .gd-nav__link, .gd-kid__open > svg, .gd-topics > summary::after, .gd-more > summary::after, .gd-choice, .gd-choice__go, .gd-opt, .gd-link__name a, .gd-subj__link, .gd-chip, .gd-fsel, .gd-res__open > svg, .gd-rperiods__link, .gd-nt__title a, .gd-set--go { transition: none; }
     .gd-kid:hover .gd-kid__open > svg, .gd-prow:hover .gd-prow__open > svg, .gd-choice:hover .gd-choice__go, .gd-res--row:hover .gd-res__open > svg { transform: none; }
   }
 
@@ -716,8 +800,9 @@
      light, as for receipts), with no navigation or controls, headings kept with what follows,
      table headers repeated and rows never split. Only the browser's own print: no file is made. */
   @media print {
-    /* The page itself is white too, so a dark-theme print with background graphics on isn't black. */
-    html, body { background: #fff !important; color-scheme: light; }
+    /* The page is light too: the theme sets color-scheme on <html> (unlayered, and inline from the theme script),
+       and a dark scheme makes Chrome fill the page margins with its dark canvas when background graphics are on. */
+    html, body { background: #fff !important; color-scheme: light !important; }
     .gd-top, .gd-nav, .gd-proto, .gd-sim, .skip-link, [data-print="hide"], .gd-fail .btn, .gd-reportpage > .gd-note { display: none !important; }
     .gd {
       --bg: #fff; --card: #fff; --panel: #fff; --text: #000; --text-2: #1f1f1f; --muted: #444; --line: #8c8c8c; --line-2: #c4c4c4; --gray-50: #fff; --gray-100: #e6e6e6;

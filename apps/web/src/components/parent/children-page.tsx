@@ -5,10 +5,10 @@ import { formatDay } from "@/lib/calendar-date";
 import { ConfirmDialog } from "@papacambridge/ui/confirm-dialog";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LIMITS_NOTE, requestOpenUntil } from "./links";
-import { childHref, childPageHref, LINK_CHILD_HREF, portalTitle, PORTAL_NAME } from "./nav-config";
-import { useParentUi } from "./parent-context";
+import { childHref, childPageHref, invitationHref, LINK_CHILD_HREF, portalTitle, PORTAL_NAME } from "./nav-config";
+import { useParentUi, type InvitationToYou } from "./parent-context";
 import { DataSection, PageHead, SampleTag, usePortalTitle } from "./parts";
 import { ALL_CATEGORIES, sharedFor } from "./sharing";
 
@@ -108,6 +108,36 @@ function NotAcceptedRow({ request, onSendAgain, onDismiss }: { request: ClosedRe
   );
 }
 
+/**
+ * An invitation to the guardian's own address (1D.3B, shown here from 1D.6): the student is never
+ * named before the guardian opens it and confirms the address, as on the invitation page itself.
+ */
+function InvitationRow({ item }: { item: InvitationToYou }) {
+  const open = item.status === "open";
+  const sent = formatDay(item.invitation.sent);
+  return (
+    <li className="gd-link">
+      <div className="gd-link__main">
+        <h3 className="gd-link__name">Invitation from a PapaCambridge student</h3>
+        <p className="gd-link__meta">
+          <span className="tag">{open ? "Waiting for you" : "Expired"}</span>
+          <span>
+            Sent {sent} · {open ? `Open until ${formatDay(item.openUntil)}` : `Ran out of time on ${formatDay(item.openUntil)}`}
+          </span>
+        </p>
+        {open ? null : <p className="gd-link__ctx">Ask your child to invite you again, or to make a link code in their account.</p>}
+      </div>
+      {open ? (
+        <div className="gd-link__acts">
+          <Link className="btn btn--primary btn--sm" href={invitationHref(item.invitation.token)} aria-label={`Review the invitation sent on ${sent}`}>
+            Review invitation
+          </Link>
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
 function EndedRow({ link }: { link: EndedLink }) {
   return (
     <li className="gd-link">
@@ -129,9 +159,13 @@ function EndedRow({ link }: { link: EndedLink }) {
  * history row with no information. Other guardians never appear (G17).
  */
 export function ChildrenPage() {
-  const { view, act, announce } = useParentUi();
+  const { view, act, announce, invitationsToYou, takeTitleFocus } = useParentUi();
   const [cancelling, setCancelling] = useState<PendingRequest | null>(null);
   usePortalTitle(portalTitle("Children"));
+  // Arriving from End access: its button left with the page, so the title takes focus.
+  useEffect(() => {
+    if (takeTitleFocus("children")) requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-page-title]")?.focus());
+  }, [takeTitleFocus]);
   const empty = view.linked.length === 0 && view.pending.length === 0 && view.notAccepted.length === 0;
 
   const confirmCancel = () => {
@@ -174,6 +208,21 @@ export function ChildrenPage() {
           )
         }
       </DataSection>
+
+      {invitationsToYou.length ? (
+        <DataSection id="gd-invited" title="Invitations to you" skeletonRows={1}>
+          {() => (
+            <>
+              <p className="gd-sec__lede">A child can invite you by adding your email address when they buy a Student Plan. Open an invitation to see who it is, then accept or decline.</p>
+              <ul className="gd-links" aria-label="Invitations to you">
+                {invitationsToYou.map((item) => (
+                  <InvitationRow key={item.invitation.token} item={item} />
+                ))}
+              </ul>
+            </>
+          )}
+        </DataSection>
+      ) : null}
 
       {view.pending.length ? (
         <DataSection id="gd-waiting" title="Waiting for a response" skeletonRows={1}>

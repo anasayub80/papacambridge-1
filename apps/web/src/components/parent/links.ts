@@ -185,7 +185,11 @@ export function applyLinkAction(state: LinkState, action: LinkAction, family: Sa
       const closed = state.notAccepted.find((request) => request.id === action.id);
       if (!closed) return { state, outcome: { kind: "none" } };
       return {
-        state: { ...state, notAccepted: state.notAccepted.filter((request) => request.id !== action.id), pending: [...state.pending, { ...closed, sent: today }] },
+        state: {
+          ...state,
+          notAccepted: state.notAccepted.filter((request) => request.id !== action.id),
+          pending: [...state.pending, { id: closed.id, address: closed.address, label: closed.label, sent: today }],
+        },
         outcome: { kind: "sent", address: closed.address },
       };
     }
@@ -225,7 +229,8 @@ export function applyLinkAction(state: LinkState, action: LinkAction, family: Sa
       const request = state.pending.find((item) => item.id === action.id);
       if (!request) return { state, outcome: { kind: "none" } };
       return {
-        state: { ...state, pending: state.pending.filter((item) => item.id !== request.id), notAccepted: [...state.notAccepted, request] },
+        // The day it closed dates its notification (1D.6); declined and expired still read the same (G15).
+        state: { ...state, pending: state.pending.filter((item) => item.id !== request.id), notAccepted: [...state.notAccepted, { ...request, closed: today }] },
         outcome: { kind: "done" },
       };
     }

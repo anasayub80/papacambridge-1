@@ -69,6 +69,8 @@ export interface ClosedRequest {
   readonly address: string;
   readonly sent: IsoDate;
   readonly label: RelationshipLabel;
+  /** The day it stopped waiting, whichever way (1D.6: the day of its notification). */
+  readonly closed?: IsoDate;
 }
 
 /**
@@ -295,6 +297,21 @@ export interface GuardianPurchase {
   readonly choice: Readonly<Record<string, string>>;
 }
 
+/**
+ * A sample academic update (1D.6; the event types are proposed, G26 open): a new mock or test result
+ * for a linked child, as a server would hold it: an opaque id, the link and the result's id, never
+ * its words or marks. The portal writes what the guardian reads only when they read it, from the
+ * child's record scoped to what the student shares now (`components/parent/notifications.ts`), so a
+ * result the student stops sharing, or a link that ends, leaves nothing behind. Notifications about
+ * links, invitations and Student Plans come from the link state, the invitations and the guardian's
+ * purchases themselves: there is no second copy to go stale.
+ */
+export interface ResultUpdate {
+  readonly id: string;
+  readonly linkId: string;
+  readonly resultId: string;
+}
+
 export interface SampleFamily {
   /** Shown wherever the sample family is: it is made up. */
   readonly note: string;
@@ -321,6 +338,10 @@ export interface SampleFamily {
   readonly plans: Readonly<Record<string, readonly ChildPlan[]>>;
   /** Student Plans sample guardians bought for their linked children (1D.3C): the guardians' own purchases, never a child's. */
   readonly guardianPurchases: readonly GuardianPurchase[];
+  /** Sample academic updates (1D.6): a new result for a linked child, by id only. */
+  readonly resultUpdates: readonly ResultUpdate[];
+  /** Sample: the guardian has read every notification dated on or before this day (1D.6). */
+  readonly notificationsReadUpTo: IsoDate;
   /** The sample's last day: "this week" ends here. */
   readonly asOf: IsoDate;
 }

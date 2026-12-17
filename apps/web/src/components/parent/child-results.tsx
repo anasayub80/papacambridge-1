@@ -3,8 +3,7 @@
 import type { ChildLink, ChildRecord, ResultRecord, ShareCategory } from "@/data/parent/model";
 import { formatDay } from "@/lib/calendar-date";
 import { MIN_QUESTIONS } from "@/lib/progress/aggregate";
-import { Select } from "@papacambridge/ui/select";
-import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, Equal } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, Equal } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
@@ -32,7 +31,6 @@ import {
   stillMarking,
   topicMarks,
   type AttemptComparison,
-  type FilterOption,
   type ResultFilter,
   type ResultFilterOptions,
   type SourceChange,
@@ -40,7 +38,7 @@ import {
   type SourceScore,
 } from "./overview-model";
 import { useParentUi } from "./parent-context";
-import { DataSection, longDay, NotShared, PageHead, PracticeNote, SampleTag, SectionSkeleton, usePortalTitle } from "./parts";
+import { DataSection, FilterPill, longDay, NotShared, PageHead, PracticeNote, SampleTag, SectionSkeleton, usePortalTitle } from "./parts";
 
 /*
  * Results (S10) and one result (S11), Phase 1D.5. Mock exams and practice tests, each with its marks
@@ -239,43 +237,6 @@ function writeFilter(filter: ResultFilter) {
   } catch {
     /* throttled by the browser: the page's own state is still right */
   }
-}
-
-/** A filter pill: its label is the control's name, the choice its value (the site's themed select). */
-function FilterPill<V extends string>({
-  id,
-  label,
-  allLabel,
-  value,
-  options,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  allLabel: string;
-  value: V | "all";
-  options: readonly FilterOption<V>[];
-  onChange: (value: V | "all") => void;
-}) {
-  const items = [{ value: "all", label: allLabel }, ...options.map((option) => ({ value: option.value as string, label: `${option.label} (${option.count})` }))];
-  const current = options.find((option) => option.value === value);
-  return (
-    <Select
-      id={id}
-      className="gd-fsel"
-      data-set={current ? "" : undefined}
-      aria-label={label}
-      value={value}
-      options={items}
-      onValueChange={(raw) => onChange(raw === "all" ? "all" : (options.find((option) => option.value === raw)?.value ?? "all"))}
-    >
-      <span className="gd-fsel__k" aria-hidden="true">
-        {label}
-      </span>
-      <span className="gd-fsel__v">{current?.label ?? allLabel}</span>
-      <ChevronDown className="gd-fsel__chev" width={16} height={16} strokeWidth={2} aria-hidden="true" />
-    </Select>
-  );
 }
 
 function ResultsList({ linkId, results, weekStart, options }: { linkId: string; results: readonly ResultRecord[]; weekStart: string; options: ResultFilterOptions }) {

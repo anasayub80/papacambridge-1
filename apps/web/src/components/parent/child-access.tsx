@@ -62,7 +62,7 @@ function SharedList({ link, hidden }: { link: ChildLink; hidden: ReadonlySet<Sha
  * history (G19) and ending access (G16). An ended, unknown or foreign link is "not available" (S22).
  */
 export function ChildAccess({ linkId }: { linkId: string }) {
-  const { childAccess, view, act, announce } = useParentUi();
+  const { childAccess, view, act, announce, focusTitleOn } = useParentUi();
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -80,6 +80,8 @@ export function ChildAccess({ linkId }: { linkId: string }) {
     setConfirming(false);
     act({ type: "end", linkId: link.id });
     announce(`Access to ${link.name}’s information ended.`);
+    // End access leaves with this page, so Children's title takes focus when it opens.
+    focusTitleOn("children");
     router.push(getAccountDestination("children").href);
   };
 
@@ -152,7 +154,8 @@ export function ChildAccess({ linkId }: { linkId: string }) {
           End access
         </h2>
         <p className="gd-sec__lede">
-          You’ll stop seeing {link.name}’s information straight away, and {link.name} will see the link has ended. To see it again, you’d need a new link that {link.name} accepts.
+          You’ll stop seeing {link.name}’s information straight away, and {link.name} will see the link has ended. It only ends what you can see: it doesn’t close {link.name}’s
+          account, cancel a Student Plan or give a refund. To see their information again, you’d need a new link that {link.name} accepts.
         </p>
         <button type="button" className="btn btn--outline btn--sm gd-btn-danger" onClick={() => setConfirming(true)}>
           End access to {link.name}
@@ -166,7 +169,7 @@ export function ChildAccess({ linkId }: { linkId: string }) {
         onOpenChange={setConfirming}
         tone="danger"
         title={`End access to ${link.name}?`}
-        description={`You’ll stop seeing ${link.name}’s progress, results and activity straight away. This can’t be undone: to see them again, you’d need a new link that ${link.name} accepts.`}
+        description={`You’ll stop seeing ${link.name}’s progress, results and activity straight away, and updates about ${link.name} leave your notifications. It doesn’t close ${link.name}’s account, cancel a Student Plan or give a refund. This can’t be undone: to see their information again, you’d need a new link that ${link.name} accepts.`}
         confirmLabel="End access"
         onConfirm={endAccess}
       />

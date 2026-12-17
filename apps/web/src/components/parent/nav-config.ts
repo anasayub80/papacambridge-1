@@ -2,19 +2,12 @@ import { PARENT_ROOT } from "@/lib/parent-paths";
 
 /*
  * Parent / Guardian navigation (Phase 1D.2), configuration only: the section row, the child
- * switcher, the account menu, the bell and the planned pages all read this one list. Names follow
+ * switcher, the account menu, the bell and the Settings pages all read this one list. Names follow
  * the approved information architecture (1D.1 §6, G2 and G4): Overview, Progress, Results, Activity
- * and Reports per child; Children; Notifications as a bell; Settings in the account menu; no
- * "Analytics". Overview (1D.2), Children with linking (1D.3), Progress with a page per subject and
- * Activity (1D.4), and Results with a page per result and Reports with a page per period (1D.5) are
- * built; Notifications and Settings are honest "Planned · 1D.6" pages.
+ * and Reports per child; Children; Notifications as a bell and a page; Settings in the account menu;
+ * no "Analytics". Every destination is built since 1D.6 (Notifications, Settings and its pages): none
+ * is a planned placeholder any more, so the placeholder pages and their tags are gone.
  */
-
-/** A destination not built yet: its page says which subphase adds it and what it will hold. */
-export interface PlannedDestination {
-  readonly phase: string;
-  readonly holds: readonly string[];
-}
 
 export type ChildSectionId = "overview" | "progress" | "results" | "activity" | "reports";
 
@@ -23,7 +16,6 @@ export interface ChildSection {
   readonly label: string;
   /** The path after `/parent/children/[child]`: empty for the overview. */
   readonly segment: string;
-  readonly planned?: PlannedDestination;
 }
 
 export const CHILD_SECTIONS: readonly ChildSection[] = [
@@ -34,40 +26,44 @@ export const CHILD_SECTIONS: readonly ChildSection[] = [
   { id: "reports", label: "Reports", segment: "reports" },
 ];
 
-/** The planned per-child sections: none since 1D.5 (each section has its own route). */
-export const PLANNED_SECTION_IDS = CHILD_SECTIONS.filter((section) => section.planned).map((section) => section.segment);
-
 export type AccountDestinationId = "children" | "notifications" | "settings";
 
 export interface AccountDestination {
   readonly id: AccountDestinationId;
   readonly label: string;
   readonly href: string;
-  /** Not built yet; absent once the page exists. */
-  readonly planned?: PlannedDestination;
 }
 
 export const ACCOUNT_DESTINATIONS: readonly AccountDestination[] = [
   { id: "children", label: "Children", href: `${PARENT_ROOT}/children` },
-  {
-    id: "notifications",
-    label: "Notifications",
-    href: `${PARENT_ROOT}/notifications`,
-    planned: {
-      phase: "1D.6",
-      holds: ["Updates grouped by day, filtered by child, each opening its page", "In-app only in the prototype"],
-    },
-  },
-  {
-    id: "settings",
-    label: "Settings",
-    href: `${PARENT_ROOT}/settings`,
-    planned: {
-      phase: "1D.6",
-      holds: ["Your profile", "Which updates you get", "Privacy and data", "Security and sign-out"],
-    },
-  },
+  { id: "notifications", label: "Notifications", href: `${PARENT_ROOT}/notifications` },
+  { id: "settings", label: "Settings", href: `${PARENT_ROOT}/settings` },
 ];
+
+/**
+ * The guardian's own Settings pages (1D.6; 1D.1 §7 and S17–S21, the 1B.10 drill-down pattern): the
+ * overview at `/parent/settings`, then one page each. Children stays the one place to manage links;
+ * Settings links to it and never repeats it.
+ */
+export type SettingsPageId = "profile" | "security" | "notifications" | "privacy";
+
+export const SETTINGS_PAGES: Readonly<Record<SettingsPageId, { readonly label: string; readonly segment: string }>> = {
+  profile: { label: "Profile", segment: "profile" },
+  security: { label: "Email and sign-in", segment: "security" },
+  notifications: { label: "Notification settings", segment: "notifications" },
+  privacy: { label: "Privacy and data", segment: "privacy" },
+};
+
+export function settingsHref(page?: SettingsPageId): string {
+  const base = getAccountDestination("settings").href;
+  return page ? `${base}/${SETTINGS_PAGES[page].segment}` : base;
+}
+
+/** The notification centre (S16), with its filters in the query when given ("show=unread&child=lk-…"). */
+export function notificationsHref(query = ""): string {
+  const base = getAccountDestination("notifications").href;
+  return query ? `${base}?${query.replace(/^\?/, "")}` : base;
+}
 
 export function getChildSection(id: ChildSectionId): ChildSection {
   return CHILD_SECTIONS.find((section) => section.id === id)!;
@@ -169,7 +165,7 @@ export type ParentLocation =
   | { readonly kind: "link" }
   | { readonly kind: "sign-in" }
   | { readonly kind: "invitation"; readonly token: string; readonly email: boolean }
-  | { readonly kind: "account"; readonly id: AccountDestinationId }
+  | { readonly kind: "account"; readonly id: AccountDestinationId; readonly page?: SettingsPageId }
   | { readonly kind: "other" };
 
 function cleanPath(pathname: string | null): string {
@@ -197,6 +193,11 @@ export function parentLocation(pathname: string | null): ParentLocation {
   }
   for (const destination of ACCOUNT_DESTINATIONS) {
     if (path === destination.href) return { kind: "account", id: destination.id };
+  }
+  const settings = path.match(/^\/parent\/settings\/([^/]+)$/);
+  if (settings) {
+    const page = (Object.keys(SETTINGS_PAGES) as SettingsPageId[]).find((id) => SETTINGS_PAGES[id].segment === settings[1]);
+    return page ? { kind: "account", id: "settings", page } : { kind: "other" };
   }
   const match = path.match(/^\/parent\/children\/([^/]+)(?:\/([^/]+))?(?:\/([^/]+))?$/);
   if (match) {

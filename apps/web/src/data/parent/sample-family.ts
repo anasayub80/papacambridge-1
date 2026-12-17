@@ -399,7 +399,7 @@ export const SAMPLE_FAMILY: SampleFamily = {
   ],
   pending: { id: "rq-5d20e7", address: "j.sample@example.com", sent: d("2026-12-12"), label: "Parent" },
   pendingStudent: "lk-e81d4f30",
-  notAccepted: { id: "rq-a93c1b", address: "r.sample@example.com", sent: d("2026-11-20"), label: "Guardian" },
+  notAccepted: { id: "rq-a93c1b", address: "r.sample@example.com", sent: d("2026-11-20"), label: "Guardian", closed: d("2026-12-04") },
   history: {
     "lk-7f3a9c2e": [
       { day: d("2026-09-12"), kind: "requested" },
@@ -434,6 +434,8 @@ export const SAMPLE_FAMILY: SampleFamily = {
     { token: "iv-8d31b6c05e", linkId: "lk-2c9e5a71", address: "sam.morgan@example.com", sent: d("2026-12-12"), label: "Parent", state: "open" },
     { token: "iv-1a7e5d9c33", linkId: "lk-e81d4f30", address: "p.sample@example.com", sent: d("2026-11-20"), label: "Guardian", state: "expired" },
     { token: "iv-6b2f80c4d9", linkId: "lk-2c9e5a71", address: "p.sample@example.com", sent: d("2026-12-01"), label: "Parent", state: "used" },
+    // 1D.6: an invitation to the sample guardian's own address that ran out of time (shown under Children).
+    { token: "iv-5c0e93a8f2", linkId: "lk-e81d4f30", address: "sam.morgan@example.com", sent: d("2026-11-16"), label: "Parent", state: "expired" },
   ],
   signInCodes: { works: "123456", expired: "111111" },
   records: { "lk-7f3a9c2e": AISHA, "lk-b41d06f8": LEO, "lk-2c9e5a71": null, "lk-3d6f1b94": NOOR, "lk-90a4c7e2": null, "lk-e81d4f30": null },
@@ -468,5 +470,15 @@ export const SAMPLE_FAMILY: SampleFamily = {
       },
     },
   ],
+  // Sample academic updates (1D.6, proposed examples): new results, by id only. Their words are written
+  // when the guardian reads them, from what the student shares then (components/parent/notifications.ts).
+  resultUpdates: [
+    { id: "nt-7a41c2", linkId: "lk-7f3a9c2e", resultId: "rs-41a" },
+    { id: "nt-3c88e0", linkId: "lk-7f3a9c2e", resultId: "rs-38c" },
+    { id: "nt-b52d17", linkId: "lk-b41d06f8", resultId: "rs-52b" },
+    { id: "nt-49f6a3", linkId: "lk-b41d06f8", resultId: "rs-49d" },
+  ],
+  // The sample guardian last read their notifications on 9 December 2026: later ones are unread.
+  notificationsReadUpTo: d("2026-12-09"),
   asOf: d("2026-12-13"),
 };

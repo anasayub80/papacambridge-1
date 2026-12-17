@@ -1,11 +1,12 @@
 "use client";
 
 import { formatDay } from "@/lib/calendar-date";
-import { CircleCheck, CircleDashed, CircleHelp, EyeOff, RotateCw, TriangleAlert } from "lucide-react";
+import { Select } from "@papacambridge/ui/select";
+import { ChevronDown, CircleCheck, CircleDashed, CircleHelp, EyeOff, RotateCw, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import type { CourseCompletion } from "@/data/parent/model";
 import { portalTitle } from "./nav-config";
-import { CATEGORY_LABELS, courseShare, courseText, type Category, type CategoryMix } from "./overview-model";
+import { CATEGORY_LABELS, courseShare, courseText, type Category, type CategoryMix, type FilterOption } from "./overview-model";
 import { useSectionStatus } from "./parent-context";
 
 const WEEKDAY = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" });
@@ -85,10 +86,6 @@ export function PageHead({
 /** Marks synthetic content. Every sample family view carries one. */
 export function SampleTag({ children = "Sample" }: { children?: ReactNode }) {
   return <span className="tag tag--amber">{children}</span>;
-}
-
-export function PlannedTag({ phase }: { phase: string }) {
-  return <span className="tag">Planned · {phase}</span>;
 }
 
 const CATEGORY_ICONS = { "needs-practice": TriangleAlert, developing: CircleDashed, stronger: CircleCheck, insufficient: CircleHelp } as const;
@@ -266,5 +263,42 @@ export function PracticeNote({ children }: { children?: ReactNode }) {
     <p className="gd-note">
       Practice on PapaCambridge, not official, predicted or exam board grades.{children ? <> {children}</> : null}
     </p>
+  );
+}
+
+/** A filter pill: its label is the control's name, the choice its value (the site's themed select). Results (1D.5) and Notifications (1D.6). */
+export function FilterPill<V extends string>({
+  id,
+  label,
+  allLabel,
+  value,
+  options,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  allLabel: string;
+  value: V | "all";
+  options: readonly FilterOption<V>[];
+  onChange: (value: V | "all") => void;
+}) {
+  const items = [{ value: "all", label: allLabel }, ...options.map((option) => ({ value: option.value as string, label: `${option.label} (${option.count})` }))];
+  const current = options.find((option) => option.value === value);
+  return (
+    <Select
+      id={id}
+      className="gd-fsel"
+      data-set={current ? "" : undefined}
+      aria-label={label}
+      value={value}
+      options={items}
+      onValueChange={(raw) => onChange(raw === "all" ? "all" : (options.find((option) => option.value === raw)?.value ?? "all"))}
+    >
+      <span className="gd-fsel__k" aria-hidden="true">
+        {label}
+      </span>
+      <span className="gd-fsel__v">{current?.label ?? allLabel}</span>
+      <ChevronDown className="gd-fsel__chev" width={16} height={16} strokeWidth={2} aria-hidden="true" />
+    </Select>
   );
 }

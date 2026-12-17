@@ -177,6 +177,10 @@ describe("guardian prototype isolation", () => {
         "app/parent/children/[child]/plan/checkout/page.tsx",
         "app/parent/notifications/page.tsx",
         "app/parent/settings/page.tsx",
+        "app/parent/settings/profile/page.tsx",
+        "app/parent/settings/security/page.tsx",
+        "app/parent/settings/notifications/page.tsx",
+        "app/parent/settings/privacy/page.tsx",
         "app/parent/[...rest]/page.tsx",
         "app/parent/not-found.tsx",
         "app/parent/error.tsx",
@@ -227,6 +231,11 @@ describe("guardian prototype isolation", () => {
     expect(bundleCheck).toContain(JSON.stringify(results.find((result) => result.id === "rs-41a")!.assessment));
     expect(bundleCheck).toContain('"A result with marks still to self-mark: Aisha"');
     expect(read("components/parent/reviewer-controls.tsx")).toContain("A result with marks still to self-mark: Aisha");
+    // The sample notification sources (1D.6): result updates, and the expired invitation to the sample guardian.
+    expect(bundleCheck).toContain(JSON.stringify(SAMPLE_FAMILY.resultUpdates[0]!.id));
+    expect(bundleCheck).toContain(JSON.stringify(SAMPLE_FAMILY.invitations.find((invitation) => invitation.state === "expired" && invitation.address === SAMPLE_FAMILY.guardian.address)!.token));
+    expect(bundleCheck).toContain('"Children, with an invitation to you and an expired one"');
+    expect(read("components/parent/reviewer-controls.tsx")).toContain("Children, with an invitation to you and an expired one");
   });
 
   it("uses the site's form fields, which load no store", () => {
@@ -314,10 +323,29 @@ describe("guardian prototype isolation", () => {
     }
   });
 
-  it("has no planned child sections left, and no catch-all section route (1D.5)", async () => {
-    const { PLANNED_SECTION_IDS } = await import("@/components/parent/nav-config");
-    expect(PLANNED_SECTION_IDS).toEqual([]);
-    // An unknown section now falls to app/parent/[...rest], the portal's own "page not found".
+  it("serves Notifications and each Settings page from its own route, behind the production check (1D.6)", () => {
+    for (const [path, module, component] of [
+      ["app/parent/notifications/page.tsx", "notifications-page", "NotificationsPage"],
+      ["app/parent/settings/page.tsx", "guardian-settings", "SettingsOverview"],
+      ["app/parent/settings/profile/page.tsx", "guardian-settings", "ProfileSettings"],
+      ["app/parent/settings/security/page.tsx", "guardian-settings", "EmailSettings"],
+      ["app/parent/settings/notifications/page.tsx", "guardian-settings", "NotificationSettings"],
+      ["app/parent/settings/privacy/page.tsx", "guardian-settings", "PrivacySettings"],
+    ] as const) {
+      const code = read(path);
+      expect(code).toContain(`${GUARD}\n    ? dynamic(() => import("@/components/parent/${module}").then((module) => module.${component}))`);
+      expect(code).toMatch(/if \(!\w+\) notFound\(\)/);
+    }
+  });
+
+  it("has no planned destination left anywhere: the nav config, a placeholder page or its copy (1D.5, 1D.6)", async () => {
+    const config = await import("@/components/parent/nav-config");
+    expect(Object.keys(config)).not.toContain("PLANNED_SECTION_IDS");
+    expect(JSON.stringify([config.CHILD_SECTIONS, config.ACCOUNT_DESTINATIONS])).not.toMatch(/planned/i);
+    const parentFiles = all.filter(isParent).map(rel);
+    expect(parentFiles).not.toContain("components/parent/planned-page.tsx");
+    expect(parentFiles.filter((path) => /Planned ·|PlannedTag|PlannedAccountPage/.test(read(path)))).toEqual([]);
+    // An unknown section falls to app/parent/[...rest], the portal's own "page not found".
     expect(all.map(rel)).not.toContain("app/parent/children/[child]/[section]/page.tsx");
   });
 });

@@ -4,7 +4,6 @@ import { ACCOUNT_DESTINATIONS, CHILD_SECTIONS, childHref, parentLocation, switch
 import { attentionTopics, changeFromEarlier, subjectView, summarySentence } from "@/components/parent/overview-model";
 import { guardianView, PARENT_PREVIEW_KEY, parsePreview, SCENARIOS, type GuardianScenario, type SectionMode } from "@/components/parent/parent-context";
 import { ParentShell } from "@/components/parent/parent-shell";
-import { PlannedAccountPage } from "@/components/parent/planned-page";
 import { usePortalTitle } from "@/components/parent/parts";
 import { PortalHome } from "@/components/parent/portal-home";
 import { AppProviders } from "@/components/providers";
@@ -18,7 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 /*
  * The Parent / Guardian Portal prototype (Phase 1D.2): the shell and its navigation, the child
  * switcher, the portal home's states, the child overview and its sections that load and fail on
- * their own, the non-disclosing "not available" state and the planned destinations. Synthetic
+ * their own, the non-disclosing "not available" state and the account destinations. Synthetic
  * family only (PC_FIXTURES=1 in tests; stubbed to "0" for the ordinary experience).
  */
 
@@ -85,8 +84,8 @@ describe("portal paths and navigation config", () => {
   it("names the approved sections, in order, with no Analytics", () => {
     expect(CHILD_SECTIONS.map((section) => section.label)).toEqual(["Overview", "Progress", "Results", "Activity", "Reports"]);
     expect(JSON.stringify(CHILD_SECTIONS)).not.toMatch(/Analytics|Dashboard|Exam Performance/);
-    // Since 1D.5 every child section is built: none is a planned placeholder.
-    expect(CHILD_SECTIONS.filter((section) => section.planned)).toEqual([]);
+    // Since 1D.5 every child section is built, and since 1D.6 nothing in the nav config is planned.
+    expect(CHILD_SECTIONS.every((section) => !("planned" in section))).toBe(true);
   });
 
   it("keeps the child in the path and the section when switching child", () => {
@@ -174,7 +173,8 @@ describe("the portal shell", () => {
     expect(within(bar).getByText("Parent / Guardian")).toBeInTheDocument();
     expect(within(bar).getByRole("link", { name: "PapaCambridge Parent / Guardian home" })).toHaveAttribute("href", "/parent");
     expect(await within(bar).findByRole("button", { name: "Child: Aisha, CAIE IGCSE. Switch child" })).toBeInTheDocument();
-    expect(within(bar).getByRole("link", { name: "Notifications (planned)" })).toHaveAttribute("href", "/parent/notifications");
+    // The bell names its unread count (1D.6): two results and an invitation since the sample's last read.
+    expect(await within(bar).findByRole("link", { name: "Notifications, 3 unread" })).toHaveAttribute("href", "/parent/notifications");
     expect(within(bar).getByRole("button", { name: "Account menu, Sam Morgan, sample guardian" })).toBeInTheDocument();
     // No board picker, cart, search or sidebar.
     expect(screen.queryByRole("button", { name: /board/i })).not.toBeInTheDocument();
@@ -202,7 +202,7 @@ describe("the portal shell", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Account menu, Sam Morgan, sample guardian" }));
     expect(await screen.findByText("Sample guardian, not a sign-in")).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: /Children/ })).not.toHaveTextContent("Planned");
-    expect(screen.getByRole("menuitem", { name: /Settings/ })).toHaveTextContent("Planned · 1D.6");
+    expect(screen.getByRole("menuitem", { name: /Settings/ })).not.toHaveTextContent("Planned");
     expect(screen.getAllByRole("menuitemradio").map((item) => item.textContent)).toEqual(["System", "Light", "Dark"]);
     expect(screen.getByRole("menuitem", { name: "Sign out" })).not.toHaveAttribute("aria-disabled");
     fireEvent.click(screen.getByRole("menuitem", { name: /Settings/ }));
@@ -382,7 +382,8 @@ describe("access that ended, unknown links and planned destinations", () => {
     const endedText = screen.getByRole("main").textContent;
     expect(endedText).not.toMatch(/Leo|A Level/);
     expect(screen.queryByRole("navigation", { name: /sections/ })).not.toBeInTheDocument();
-    expect(document.title).toBe("Not available · Parent / Guardian · PapaCambridge");
+    // The title is set by an effect after the page renders: wait for it rather than race it.
+    await waitFor(() => expect(document.title).toBe("Not available · Parent / Guardian · PapaCambridge"));
     ended.unmount();
 
     const unknown = renderPortal(childHref("lk-0000unknown"), <ChildOverview linkId="lk-0000unknown" />);
@@ -405,14 +406,13 @@ describe("access that ended, unknown links and planned destinations", () => {
     expect(screen.queryByRole("menuitem", { name: /Leo/ })).not.toBeInTheDocument();
   });
 
-  it("names each planned account destination's subphase", () => {
-    expect(ACCOUNT_DESTINATIONS.filter((destination) => destination.planned).map((destination) => `${destination.id} ${destination.planned!.phase}`)).toEqual([
-      "notifications 1D.6",
-      "settings 1D.6",
+  it("builds every account destination: none is a planned placeholder (1D.6)", () => {
+    expect(ACCOUNT_DESTINATIONS.map((destination) => `${destination.id} ${destination.href}`)).toEqual([
+      "children /parent/children",
+      "notifications /parent/notifications",
+      "settings /parent/settings",
     ]);
-    renderPortal("/parent/notifications", <PlannedAccountPage id="notifications" />);
-    expect(screen.getByText("Planned · 1D.6")).toBeInTheDocument();
-    expect(screen.getByText(/In-app only in the prototype/)).toBeInTheDocument();
+    expect(ACCOUNT_DESTINATIONS.every((destination) => !("planned" in destination))).toBe(true);
   });
 
   it("keeps a page's tab title when the route's own title is streamed in after it", async () => {

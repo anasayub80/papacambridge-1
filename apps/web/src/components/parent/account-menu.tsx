@@ -7,7 +7,6 @@ import { Globe, LogOut, Settings, UsersRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { getAccountDestination } from "./nav-config";
 import { useParentUi } from "./parent-context";
-import { PlannedTag } from "./parts";
 
 const THEMES: ReadonlyArray<{ value: ThemePreference; label: string }> = [
   { value: "system", label: "System" },
@@ -16,7 +15,7 @@ const THEMES: ReadonlyArray<{ value: ThemePreference; label: string }> = [
 ];
 
 /**
- * The guardian's account menu (1D.1 §6): the sample guardian, Children, Settings (planned, 1D.6),
+ * The guardian's account menu (1D.1 §6): the sample guardian, Children, Settings (1D.6),
  * the colour theme with System, the public website, and Sign out (1D.3B: back to the signed-out entry,
  * in this tab only; no session exists to end). The name is a labelled sample, never a real sign-in.
  */
@@ -52,10 +51,7 @@ export function AccountMenu() {
       </MenuItem>
       <MenuItem onClick={() => router.push(settings.href)}>
         <Settings width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
-        <span className="gd-mi gd-mi--row">
-          {settings.label}
-          {settings.planned ? <PlannedTag phase={settings.planned.phase} /> : null}
-        </span>
+        {settings.label}
       </MenuItem>
       <MenuSeparator />
       <MenuRadioGroup label="Theme" value={preference} onValueChange={(next) => setPreference(next)} options={THEMES} />

@@ -12,6 +12,7 @@ import { AccountMenu } from "./account-menu";
 import { ChildSwitcher } from "./child-switcher";
 import { SignedOutEntry } from "./entry-screens";
 import { getAccountDestination, isOpenWhileSignedOut, locationLinkId, parentLocation, PORTAL_NAME } from "./nav-config";
+import { bellLabel } from "./notifications";
 import { ParentProvider, useParentUi } from "./parent-context";
 import { SectionNav } from "./section-nav";
 
@@ -31,10 +32,33 @@ function PrototypeLabel() {
   );
 }
 
+/**
+ * The bell (1D.6): opens the notification centre, with the unread count as a badge and in its name.
+ * The count is the scoped one (notifications.ts), so nothing restricted or ended is counted; while
+ * the notifications load it shows no count rather than a zero.
+ */
+function NotificationBell() {
+  const { notifications } = useParentUi();
+  const pathname = usePathname();
+  const destination = getAccountDestination("notifications");
+  const unread = notifications.status === "ready" ? notifications.unread : null;
+  const location = parentLocation(pathname);
+  const here = location.kind === "account" && location.id === "notifications";
+  return (
+    <Link className="gd-ib gd-bell" href={destination.href} aria-label={bellLabel(unread)} aria-current={here ? "page" : undefined} title={destination.label}>
+      <Bell width={20} height={20} strokeWidth={1.9} aria-hidden="true" />
+      {unread ? (
+        <span className="gd-bell__n" aria-hidden="true">
+          {unread > 9 ? "9+" : unread}
+        </span>
+      ) : null}
+    </Link>
+  );
+}
+
 function TopBar() {
   const { view } = useParentUi();
   const signedIn = view.status !== "signed-out";
-  const notifications = getAccountDestination("notifications");
   return (
     <header className="gd-top" data-signed-in={signedIn || undefined}>
       <div className="gd-top__in">
@@ -55,11 +79,7 @@ function TopBar() {
         </div>
         <div className="gd-top__end">
           <PrototypeLabel />
-          {view.status === "signed-in" ? (
-            <Link className="gd-ib" href={notifications.href} aria-label={`${notifications.label} (planned)`} title={notifications.label}>
-              <Bell width={20} height={20} strokeWidth={1.9} aria-hidden="true" />
-            </Link>
-          ) : null}
+          {view.status === "signed-in" ? <NotificationBell /> : null}
           <span className="gd-top__theme">
             <ThemeToggle />
           </span>

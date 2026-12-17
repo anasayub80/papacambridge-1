@@ -73,6 +73,11 @@ const MUST_NOT_SHIP = [
   "rs-29f",
   "as-6e1d",
   "A result with marks still to self-mark: Aisha",
+  // The sample notification sources (result updates, an expired invitation to the sample guardian) and the
+  // reviewer's Children link (1D.6, data/parent/sample-family.ts and components/parent/reviewer-controls.tsx).
+  "nt-7a41c2",
+  "iv-5c0e93a8f2",
+  "Children, with an invitation to you and an expired one",
 ];
 
 /** Reported only: fixture data that still ships as labelled sample content. */

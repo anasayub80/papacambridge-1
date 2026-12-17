@@ -2,7 +2,7 @@
 
 import { NavPopover, useRadioGroup } from "@papacambridge/ui";
 import Link from "next/link";
-import { childHref, childPageHref, invitationHref, LINK_CHILD_HREF, reportHref, resultHref, SIGN_IN_HREF, subjectHref } from "./nav-config";
+import { childHref, childPageHref, getAccountDestination, invitationHref, LINK_CHILD_HREF, notificationsHref, reportHref, resultHref, settingsHref, SIGN_IN_HREF, subjectHref } from "./nav-config";
 import { SCENARIOS, SECTION_MODES, useParentUi, type GuardianScenario, type SectionMode } from "./parent-context";
 
 const SCENARIO_LABELS: Record<GuardianScenario, string> = {
@@ -104,6 +104,30 @@ export function ReviewerControls() {
           </li>
           <li>
             <Link href={reportHref("lk-3d6f1b94", "last-4-weeks")}>Report with weeks that have no records: Noor</Link>
+          </li>
+          <li>
+            <Link href={notificationsHref()}>Notifications</Link>
+          </li>
+          <li>
+            <Link href={notificationsHref("show=unread")}>Notifications, unread only</Link>
+          </li>
+          <li>
+            <Link href={notificationsHref("child=lk-b41d06f8")}>Notifications about Leo (all children once Leo’s link has ended)</Link>
+          </li>
+          <li>
+            <Link href={getAccountDestination("children").href}>Children, with an invitation to you and an expired one</Link>
+          </li>
+          <li>
+            <Link href={settingsHref()}>Settings</Link>
+          </li>
+          <li>
+            <Link href={settingsHref("security")}>Email and sign-in: change your email (code 123456 works, 111111 has expired)</Link>
+          </li>
+          <li>
+            <Link href={settingsHref("notifications")}>Notification settings</Link>
+          </li>
+          <li>
+            <Link href={settingsHref("privacy")}>Privacy and data</Link>
           </li>
           <li>
             <Link href={SIGN_IN_HREF}>Sign in (sam.morgan@example.com has an account)</Link>
