@@ -262,19 +262,12 @@ describe("product page", () => {
     expect(document.body.textContent).not.toMatch(REAL_MONEY);
   });
 
-  it("offers Predicted Papers two ways, a Student Plan or on its own, and keeps other products out of the plans (owner brief, 14 Dec 2026)", async () => {
+  it("sells Predicted Papers on their own only, like every other product: no plan includes them (owner, 17 Dec 2026)", async () => {
     renderWithProviders(await page("caie-igcse-mathematics-0580-predicted-papers"));
-    const route = screen.getByRole("region", { name: "Two ways to get Mathematics 0580 Predicted Papers" });
-    // One variant in every plan since the owner's final update of 15 Dec 2026, in the plans' own words.
-    expect(
-      within(route).getByText("Every plan includes one Predicted Papers variant you choose: Basic Predicted Papers on Go and Plus, Pro Predicted Papers on Pro and Premium Predicted Papers on Ultra. More variants can be bought separately at their own prices."),
-    ).toBeInTheDocument();
-    expect(route).not.toHaveTextContent(/add-on with every plan|no plan includes/);
-    expect(within(route).getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing?board=caie&level=igcse#plans");
-    expect(within(route).getByRole("link", { name: "Choose options" })).toHaveAttribute("href", "#options");
+    expect(screen.queryByRole("region", { name: /^Two ways to get/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Not included: compare the Student Plans" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Also with a Student Plan: compare the Student Plans" })).toBeNull();
     expect(document.getElementById("options")).not.toBeNull();
-    expect(screen.getByRole("link", { name: "Also with a Student Plan: compare the Student Plans" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Not included: compare the Student Plans" })).toBeNull();
     cleanup();
 
     // Topical papers are not part of any plan: one way only, and the plan line says so.
@@ -288,12 +281,8 @@ describe("product page", () => {
     try {
       renderWithProviders(await page("caie-igcse-mathematics-0580-predicted-papers"));
       expect(document.querySelector(".sbuy__amount")).toHaveTextContent("Not available to buy yet");
-      const route = screen.getByRole("region", { name: "Two ways to get Mathematics 0580 Predicted Papers" });
-      expect(within(route).getByText(/Not available to buy yet: its options and price haven’t been confirmed/)).toBeInTheDocument();
-      expect(within(route).queryByRole("link", { name: "Choose options" })).toBeNull();
-      expect(within(route).queryByText(/Choose this product’s options above/)).toBeNull();
+      expect(screen.queryByRole("link", { name: "Choose options" })).toBeNull();
       expect(document.getElementById("options")).toBeNull();
-      expect(within(route).getByRole("link", { name: "See Student Plans" })).toBeInTheDocument();
     } finally {
       vi.unstubAllEnvs();
     }

@@ -8,7 +8,6 @@ import { StickyBuyBar } from "@/components/store/sticky-buy-bar";
 import { getBoardTerms } from "@/data/curriculum";
 import { getPastPapers, hasPastPapers } from "@/data/past-papers";
 import { PLANS_COMPARE_HREF } from "@/data/pricing";
-import { PlanRoute } from "@/components/store/plan-route";
 import { getProduct, getProducts, getProductType, productAiMarking, toConfiguredProduct } from "@/data/products";
 import { sectionOf } from "@/data/resource-catalog";
 import { currentProductAddress } from "@/data/compiled-past-papers";
@@ -94,7 +93,6 @@ export default async function ProductPage({ params, searchParams }: Props) {
           />
         </div>
 
-        {found.type === "predicted-papers" ? <PlanRoute board={found.board} qualification={qualification.slug} title={product.title} /> : null}
 
         <PairingSection pool={pool} />
 

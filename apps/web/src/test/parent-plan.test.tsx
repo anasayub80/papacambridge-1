@@ -55,7 +55,8 @@ const CHOICE = {
   zone: "1",
   subject: "mathematics-0580",
   answers: "tier:extended",
-  products: "caie-igcse-mathematics-0580-practice-papers",
+  // Yearly Solved Past Papers: Ultra's only since 17 Dec 2026 (owner), so an add-on with Plus.
+  products: "caie-igcse-mathematics-0580-solved-papers~0580-sol-yearly-y5-p4-v2-pkg-basic",
 };
 const query = (choice: Record<string, string> = CHOICE) => new URLSearchParams(choice);
 const priced = (choice: Record<string, string> = CHOICE): PlanCheckoutResult => planCheckoutFromParams(query(choice), planAddonOffer);
@@ -194,7 +195,7 @@ describe("the Student Plan page", () => {
     // The guardian's own purchase, priced by planQuote from its saved choice.
     const purchases = within(screen.getByRole("list", { name: `Your purchases for ${AISHA.name}` }));
     const purchase = purchases.getAllByRole("listitem")[0]!;
-    expect(await within(purchase).findByText("Total $129.00")).toBeInTheDocument();
+    expect(await within(purchase).findByText("Total $99.00")).toBeInTheDocument();
     expect(purchase).toHaveTextContent("Plus · Mathematics 0580 for Aisha");
     expect(purchase).toHaveTextContent("Reference DEMO-GD4-81KC");
     const view = within(purchase).getByRole("button", { name: /View purchase details/ });
@@ -212,7 +213,7 @@ describe("the Student Plan page", () => {
       ["Receipt sent to", GUARDIAN.address],
       ["Reference", "DEMO-GD4-81KC"],
     ]);
-    expect(details.querySelector(".otot__total dd")).toHaveTextContent("$129.00");
+    expect(details.querySelector(".otot__total dd")).toHaveTextContent("$99.00");
 
     // Upgrade, renewal, cancellation, refund, replacement and overlap: none is decided, none can be done.
     const undecided = within(screen.getByRole("list", { name: "Plan changes not decided yet" })).getAllByRole("listitem");
@@ -295,15 +296,14 @@ describe("buying a plan for a child: the plans journey at their board and level"
     const cart = await within(sum).findByRole("list", { name: "Your add-ons" });
     expect(within(cart).getByRole("listitem")).toHaveTextContent("Not charged yet");
     expect(sum).toHaveTextContent("Add-ons marked “Not charged yet” wait until your subject and its details are chosen");
-    expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("$129.00");
+    expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("$99.00");
     // Before the subject, nothing is set up and nothing more can be added: each card says what comes first, with a way straight there.
     expect(screen.getByRole("region", { name: "Included in your plan" })).toHaveTextContent("Choose your subject to see what Plus includes for it.");
     const products = await screen.findByRole("region", { name: "Compiled Past Papers" });
     const locked = within(products).getByRole("group", { name: "Compiled Past Papers · optional" });
     expect(locked).toHaveTextContent("Opens once your subject's details are given");
     expect(within(locked).getAllByRole("button").map((button) => button.textContent)).toEqual(["Choose your subject"]);
-    const variants = within(screen.getByRole("region", { name: "More Predicted Paper variants" })).getByRole("group", { name: "More variants · optional" });
-    expect(variants).toHaveTextContent("Opens once your subject's details are given");
+    expect(screen.queryByRole("region", { name: "More Predicted Paper variants" })).toBeNull();
     fireEvent.click(within(locked).getByRole("button", { name: "Choose your subject" }));
     await waitFor(() => expect(document.activeElement).toHaveAttribute("id", "plan-subject"));
     expect(screen.getByRole("combobox", { name: "Subject your plan covers" })).toHaveValue("");
@@ -321,7 +321,7 @@ describe("buying a plan for a child: the plans journey at their board and level"
     const included = await screen.findByRole("list", { name: "Included with Plus" });
     expect(included).toHaveTextContent("Latest 3 years");
     const total = screen.getByRole("complementary", { name: "Your Plus plan" }).querySelector(".spcw-totals__total");
-    expect(total).not.toHaveTextContent("$129.00");
+    expect(total).not.toHaveTextContent("$99.00");
     expect(within(screen.getByRole("complementary", { name: "Your Plus plan" })).getByRole("list", { name: "Your add-ons" })).not.toHaveTextContent("Not charged yet");
   });
 
@@ -508,7 +508,7 @@ describe("one price for the same choice (planQuote)", () => {
     expect(student.ok && parent.ok).toBe(true);
     expect(parent).toEqual(student);
     if (!student.ok) return;
-    expect(student.snapshot.total).toBeGreaterThan(12900);
+    expect(student.snapshot.total).toBeGreaterThan(9900);
 
     // And both checkouts show the same summary.
     const summary = () => [...document.querySelectorAll(".cko__aside .plines__row, .cko__aside .otot > div")].map((row) => row.textContent);

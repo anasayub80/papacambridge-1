@@ -172,7 +172,7 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
         planned: {
           phase: "1C.9",
           holds: [
-            "Go, Plus, Pro and Ultra by board and level: price, currency, access end date, included features and Predicted Papers add-ons",
+            "Go, Plus, Pro and Ultra by board and level: price, currency, access end date, included features and add-ons",
             "Pro session packages (today's /pro) and products, listed apart until the owner reconciles them",
             "A price change creates a new offer version; orders keep the version they bought",
           ],

@@ -705,8 +705,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                 <p className="spc-foot">
                   {multi
                     ? `Each Student Plan covers one subject at one exam board and level (${board.code} ${level.name} here): you choose your subjects in step 2, each its own plan, and pay for them together.`
-                    : `Each Student Plan covers one subject at one exam board and level (${board.code} ${level.name} here): you choose the subject in step 2, and can add products for other subjects there.`} Each plan is a one-time payment and covers it until {PLAN_ACCESS_UNTIL}. Prices are in US dollars. Past papers and MCQ practice stay free, with or without a plan. Products such as solved and
-                  predicted papers can also be <Link href={routes.products()}>bought one at a time</Link>.
+                    : `Each Student Plan covers one subject at one exam board and level (${board.code} ${level.name} here): you choose the subject in step 2, and can add products for other subjects there.`} Each plan is a one-time payment and covers it until {PLAN_ACCESS_UNTIL}. Prices are in US dollars. Past papers and MCQ practice stay free, with or without a plan. Predicted Papers aren&rsquo;t part of any plan. They, and products such as solved papers, can be <Link href={routes.products()}>bought one at a time</Link>.
                 </p>
               </div>
             ) : (
@@ -913,7 +912,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
               </div>
               {subjectTier.predicted === "none" ? (
                 <p className="spcw-aside-note">
-                  Predicted Papers aren&rsquo;t part of {subjectTier.name}. They can still be <Link href={routes.products()}>bought one at a time</Link>.
+                  Predicted Papers aren&rsquo;t part of any Student Plan. They can still be <Link href={routes.products()}>bought one at a time</Link>.
                 </p>
               ) : null}
               <div className="spcw-nav">
@@ -1185,7 +1184,7 @@ function CartLines({ quote, onRemove }: { quote: PlanQuote; onRemove: (lineId: s
           ))}
         </ul>
       ) : (
-        <p className="spcw-empty">No add-ons yet. Predicted Papers variants and study products you add show here, with their prices.</p>
+        <p className="spcw-empty">No add-ons yet. Study products you add show here, with their prices.</p>
       )}
       {held.size ? (
         <p className="spcw-cart__note">

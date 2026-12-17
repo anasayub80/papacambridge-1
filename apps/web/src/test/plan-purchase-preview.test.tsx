@@ -34,15 +34,13 @@ function ultraOrder(): DemoPlanSnapshot {
     plan: "ultra",
     // A plan covers one subject, and what it includes is set up from the subject, the zone and the answers (owner
     // brief "Simplify Student Plan Checkout", 17 Dec 2026): in the sample zones, Zone 1 Extended sits Paper 2 and
-    // Paper 4 in Variant 2, so Ultra includes Premium Variant 2 and the latest 3 years of those papers.
+    // Paper 4 in Variant 2, so Ultra includes those papers: the latest 5 years of topicals and 3 of the rest (owner, 17 Dec 2026).
     zone: "1",
     subject: "mathematics-0580",
     answers: "tier:extended",
-    // One more Predicted Papers variant at its full price.
-    variants: `${PRED}~0580-pred-2027-may-jun-v1-pkg-basic`,
     // Five years of yearly solved Paper 4, Variant 2: more than the 3 Ultra includes, and it covers the
     // Answer Online paper (May/June 2025 · Paper 4 · Variant 2).
-    // And five years of topical solved Paper 2, Variant 1, which Ultra doesn't include either (it has 3, Variant 2).
+    // And five years of topical solved Paper 2, Variant 1, which Ultra doesn't include either (it has Variant 2).
     products: `${SOLVED}~0580-sol-yearly-y5-p4-v2-pkg-basic,${SOLVED}~0580-sol-topical-y5-p2-v1-pkg-basic`,
   });
   const result = planCheckoutFromParams(params, planAddonOffer);
@@ -70,22 +68,22 @@ describe("plan purchase access preview", () => {
     // Each included product sold by paper is one card per paper sat (Paper 2 and Paper 4), as the order holds them.
     const bothPapers = (title: string, category: string) => [[title, category, included], [title, category, included]];
     expect(items.map((item) => [item.title, item.category, item.terms])).toEqual([
-      ["Premium Predicted Papers: Mathematics 0580", "Predicted Papers", included],
       ...bothPapers("Mathematics 0580 Compiled Past Papers", "Compiled Past Papers"),
       ...bothPapers("Mathematics 0580 Topical Past Papers", "Topical Past Papers"),
       ...bothPapers("Mathematics 0580 Topical Solved Past Papers", "Topical Solved Past Papers"),
       ...bothPapers("Mathematics 0580 Yearly Solved Past Papers", "Yearly Solved Past Papers"),
       ["Mathematics 0580 Practice/Mock Papers", "Practice/Mock Papers", included],
       ["Mathematics 0580 Premium Notes/Books", "Premium Notes/Books", included],
-      ["Predicted Papers: Mathematics 0580", "Predicted Papers", "Sample terms"],
       ["Mathematics 0580 Yearly Solved Past Papers", "Yearly Solved Past Papers", "Sample terms"],
       ["Mathematics 0580 Topical Solved Past Papers", "Topical Solved Past Papers", "Sample terms"],
     ]);
     // The included compiled papers: the latest 3 years of Paper 2, then Paper 4, in the zone's Variant 2.
-    expect(items[1]!.paperCoverage).toEqual({ papers: [2], variants: [2], years: { from: 2024, to: 2026 } });
-    expect(items[2]!.paperCoverage).toEqual({ papers: [4], variants: [2], years: { from: 2024, to: 2026 } });
+    expect(items[0]!.paperCoverage).toEqual({ papers: [2], variants: [2], years: { from: 2024, to: 2026 } });
+    expect(items[1]!.paperCoverage).toEqual({ papers: [4], variants: [2], years: { from: 2024, to: 2026 } });
+    // No Predicted Papers: no plan includes them (owner, 17 Dec 2026).
+    expect(items.some((item) => item.category === "Predicted Papers")).toBe(false);
     // The solved pack holds whole papers: five years back from the latest series, Paper 4, Variant 2.
-    expect(items[12]!.paperCoverage).toEqual({ papers: [4], variants: [2], years: { from: 2022, to: 2026 } });
+    expect(items[10]!.paperCoverage).toEqual({ papers: [4], variants: [2], years: { from: 2022, to: 2026 } });
     expect(items.every((item) => item.status === "available" && item.open?.href === `/products/${item.productSlug}`)).toBe(true);
   });
 
@@ -101,8 +99,8 @@ describe("plan purchase access preview", () => {
     expect(within(region).getByRole("link", { name: "My Library" })).toHaveAttribute("href", "/learn/library");
     // My Library's own cards, each tagged as a preview.
     const cards = within(region).getByRole("list", { name: "Products in this order (preview)" });
-    expect(within(cards).getAllByRole("listitem")).toHaveLength(14);
-    expect(within(cards).getAllByText("Preview · not owned")).toHaveLength(14);
+    expect(within(cards).getAllByRole("listitem")).toHaveLength(12);
+    expect(within(cards).getAllByText("Preview · not owned")).toHaveLength(12);
     // Neutral, never the green of a purchase.
     for (const tag of within(cards).getAllByText("Preview · not owned")) expect(tag).not.toHaveClass("tag--green");
     // The plan's benefits.
@@ -124,8 +122,8 @@ describe("plan purchase access preview", () => {
 
   it("says when no product in the order covers an Answer Online paper", () => {
     const order = ultraOrder();
-    // Predicted Papers only: no paper they cover is on Answer Online.
-    render(<PlanAccessPreview plan={{ ...order, lines: order.lines.filter((line) => line.kind === "plan" || line.id.includes(PRED)) }} />);
+    // Premium Notes/Books only: they cover no paper on Answer Online.
+    render(<PlanAccessPreview plan={{ ...order, lines: order.lines.filter((line) => line.kind === "plan" || line.id.includes("notes-and-books")) }} />);
     expect(screen.getByRole("region", { name: "How your purchase would appear" })).toHaveTextContent(
       "No product in this order covers an Answer Online paper, so it would add no AI marking there.",
     );
@@ -177,7 +175,7 @@ describe("plan demo checkout: cancelled payment, then the confirmation with its 
     expect(await screen.findByRole("heading", { level: 1, name: "Demo order complete" })).toBeInTheDocument();
     expect(screen.getByText(planDemoReference(snapshot))).toBeInTheDocument();
     const region = screen.getByRole("region", { name: "How your purchase would appear" });
-    expect(within(region).getAllByText("Preview · not owned")).toHaveLength(14);
+    expect(within(region).getAllByText("Preview · not owned")).toHaveLength(12);
     // Still nothing owned.
     expect(window.sessionStorage.getItem(DEMO_OWNED_KEY)).toBeNull();
   });

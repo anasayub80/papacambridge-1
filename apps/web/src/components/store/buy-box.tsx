@@ -184,25 +184,14 @@ export function BuyBox({
         </li>
         <li>
           <Library width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
-          {/* Predicted Papers are also part of the Student Plans: every plan includes one variant, more are
-              bought separately (owner's final update, 15 Dec 2026). Nothing else is confirmed. */}
-          {product.type === "predicted-papers" ? (
-            <span>
-              Student Plans:{" "}
-              <Link href={plansHref} aria-label="Also with a Student Plan: compare the Student Plans">
-                also available with a plan
-              </Link>
-              . Buying this product on its own never includes a Student Plan.
-            </span>
-          ) : (
-            <span>
-              Student Plans:{" "}
-              <Link href={plansHref} aria-label="Not included: compare the Student Plans">
-                Not included
-              </Link>
-              . Products and their packages are sold separately and never include a Student Plan.
-            </span>
-          )}
+          {/* No plan includes a product, Predicted Papers included (owner, 17 Dec 2026). */}
+          <span>
+            Student Plans:{" "}
+            <Link href={plansHref} aria-label="Not included: compare the Student Plans">
+              Not included
+            </Link>
+            . Products and their packages are sold separately and never include a Student Plan.
+          </span>
         </li>
         <li>
           <ShieldCheck width={18} height={18} strokeWidth={1.9} aria-hidden="true" />

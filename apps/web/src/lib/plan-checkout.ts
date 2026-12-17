@@ -204,6 +204,10 @@ function priceSubject(boardSlug: BoardSlug, level: PlanLevel, tier: StudentPlanT
   if (quote.alreadyIncluded.length || productIds.some((id) => !kept.has(id))) {
     return { ok: false, reason: "One of the products is already part of this plan. Review your add-ons." };
   }
+  // No plan offers Predicted Papers since 17 Dec 2026 (owner): a variant in the link is refused, never dropped silently.
+  if (tier.predicted === "none" && variantIds.length) {
+    return { ok: false, reason: "Predicted Papers aren’t part of any Student Plan, so they can’t be added here. Review your add-ons." };
+  }
   if (quote.selection.added.length !== new Set(variantIds).size) {
     return { ok: false, reason: "One of the Predicted Papers variants is already part of this plan. Review your add-ons." };
   }

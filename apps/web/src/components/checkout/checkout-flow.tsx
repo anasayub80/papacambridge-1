@@ -645,7 +645,7 @@ export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSna
                 <div className="otot__notes">
                   <p>
                     Prices in US dollars. {plan.snapshot.subjectPlans ? "Each subject's plan price is that plan's own price" : `The plan price is the ${plan.snapshot.planName} price`}
-                    {plan.snapshot.sampleTotal ? "; Predicted Papers add-on prices are samples for this demo" : ""}. Nothing is ever
+                    {plan.snapshot.sampleTotal ? "; add-on prices are samples for this demo" : ""}. Nothing is ever
                     charged.
                   </p>
                 </div>

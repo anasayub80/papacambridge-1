@@ -15,12 +15,14 @@ import type { ProductType } from "./products";
  * plan is a one-time payment with no automatic renewal (owner brief "Pricing Card Payment & Exam Access Wording", 16 Dec 2026,
  * restoring "one-time" after that day's "per session"), for one subject at one exam board and level
  * (owner, 16 Dec 2026), until 30 June 2027 (the approved date; the matrix's "30 June 2022" is not used). The owner's final update (15 Dec 2026)
- * replaced those prices (Go $59, Plus $109, Pro $169, Ultra $219; now Go $79, Plus $129, Pro $199 and
- * Ultra $249, owner 16 Dec 2026), and makes Predicted Papers part
- * of every plan: each includes one variant the student chooses, at the plan's depth (`PREDICTED_DEPTH`),
- * and further variants are bought separately at their own prices (replacing the same day's "add-on in
- * all plans"). The variant names and add-on prices, and the AI credit pack prices, are not set. No AI usage quota is set: the
- * matrix says only "higher" (Pro) and "near-unlimited" (Ultra).
+ * replaced those prices (Go $59, Plus $109, Pro $169, Ultra $219; then Go $79, Plus $129, Pro $199 and
+ * Ultra $249, owner 16 Dec 2026; now Plus $99, Pro $149 and Ultra $199, owner 17 Dec 2026, Go unchanged).
+ * Since 17 Dec 2026 (owner) no plan includes Predicted Papers, as a variant or an add-on: they are sold
+ * one at a time only. Plus and Pro include every paper and video benefit except Yearly Solved Past
+ * Papers and Yearly Video Solutions, which only Ultra has; Plus covers 3 years of topicals (Topical Past
+ * Papers, Topical Solved Past Papers and Topical Video Solutions) and Pro 5 (`TOPICAL_YEARS`).
+ * The AI credit pack prices are not set. No AI usage quota is set: the matrix says only "higher" and
+ * "near-unlimited" (Ultra).
  *
  * UI only: nothing here sells, grants or checks access.
  */
@@ -195,21 +197,6 @@ export interface StudentPlanTier {
   readonly includes: readonly string[];
 }
 
-/** The level below each Predicted Papers level, which a plan at that level replaces on its card. */
-const PREDICTED_BELOW: Readonly<Record<PredictedDepth, PredictedDepth | null>> = { basic: null, pro: "basic", premium: "pro" };
-
-/** A plan's Predicted Papers benefit at its level, named and worded as the owner gave it (16 Dec 2026). */
-const predictedPapers = (depth: PredictedDepth): PlanFeature => {
-  const below = PREDICTED_BELOW[depth];
-  return {
-    name: PREDICTED_DEPTH[depth].name,
-    detail: PREDICTED_DEPTH[depth].content,
-    icon: "predicted-papers",
-    note: 2,
-    ...(below ? { supersedes: PREDICTED_DEPTH[below].name } : {}),
-  };
-};
-
 /* Benefits that appear on more than one card, written once (owner's matrix, 15 Dec 2026). */
 // "Revision Notes" is the plans' name for Premium Notes/Books, the one notes product (owner, 14 Dec 2026).
 const REVISION_NOTES: PlanFeature = { name: "Revision Notes", detail: "Revise topic by topic with notes that follow your syllabus", icon: "notes-and-books" };
@@ -229,7 +216,6 @@ const GO_FEATURES: readonly PlanFeature[] = [
   REVISION_NOTES,
   // The compiled product (the matrix called it Yearly Past Papers), named in the plans as Bulk Download Past Papers (owner, 16 Dec 2026).
   { name: BULK_DOWNLOAD_BENEFIT, detail: "The latest 3 years of question papers and mark schemes, by session and paper", icon: "compiled-past-papers" },
-  predictedPapers("basic"),
   { name: "Write Papers Online", detail: "Write your answers directly in your browser", icon: "keyboard" },
   { name: "Full Featured Annotation", detail: "Annotate papers as you work through them", icon: "highlighter" },
   { name: "MCQ Solver", detail: "Solve multiple-choice papers and see why each answer is right", icon: "list-checks" },
@@ -241,28 +227,39 @@ const GO_FEATURES: readonly PlanFeature[] = [
   GUARDIAN_DASHBOARD,
 ];
 
-// Each later plan's own benefits only: what it has of the plans below is added by `planBenefits`, each once.
-// Predicted Papers are on every plan's own list, at its own depth, so every card describes them.
-const PLUS_FEATURES: readonly PlanFeature[] = [
-  { name: "Full Syllabus Video Course", detail: "Watch video lessons that cover the full syllabus", icon: "monitor-play" },
-  { name: "Topical Past Papers", detail: "3 years of questions and mark schemes, grouped by syllabus topic", icon: "topical-papers" },
-  predictedPapers("basic"),
+/**
+ * Years of topicals each plan covers (owner, 17 Dec 2026): Topical Past Papers, Topical Solved Past
+ * Papers and Topical Video Solutions, 3 years on Plus and 5 on Pro and Ultra. The benefit names are the
+ * same on both plans; the cards, the comparison table and the included products read the years here.
+ */
+export const TOPICAL_YEARS: Readonly<Record<StudentPlanId, number | null>> = { go: null, plus: 3, pro: 5, ultra: 5 };
+
+/** The benefits whose years differ by plan (`TOPICAL_YEARS`). */
+export const TOPICAL_BENEFITS: readonly string[] = ["Topical Past Papers", "Topical Solved Past Papers", "Topical Video Solutions"];
+
+const topicals = (years: number): readonly PlanFeature[] => [
+  { name: "Topical Past Papers", detail: `${years} years of questions and mark schemes, grouped by syllabus topic`, icon: "topical-papers" },
+  { name: "Topical Solved Past Papers", detail: `${years} years of written solutions, grouped by syllabus topic`, icon: "solved-papers" },
+  { name: "Topical Video Solutions", detail: `${years} years of video walkthroughs, grouped by syllabus topic`, icon: "circle-play" },
 ];
 
-const PRO_FEATURES: readonly PlanFeature[] = [
-  { name: "Topical Solved Past Papers", detail: "3 years of written solutions, grouped by syllabus topic", icon: "solved-papers" },
-  { name: "Topical Video Solutions", detail: "3 years of video walkthroughs, grouped by syllabus topic", icon: "circle-play" },
+// Each later plan's own benefits only: what it has of the plans below is added by `planBenefits`, each once.
+// Plus and Pro differ only in years of topicals (owner, 17 Dec 2026): Pro lists its 5-year topicals, which
+// replace Plus's 3-year ones by name on its card.
+const PLUS_FEATURES: readonly PlanFeature[] = [
+  { name: "Full Syllabus Video Course", detail: "Watch video lessons that cover the full syllabus", icon: "monitor-play" },
+  ...topicals(TOPICAL_YEARS.plus!),
   { name: "Practice/Mock Papers", detail: "Practice using full-length Practice/Mock Papers with structured questions and mark schemes", icon: "practice-papers" },
-  predictedPapers("pro"),
-  { name: "AI Instructor 24/7 Calling", detail: "Call an AI instructor at any hour for a guided lesson", icon: "phone-call", note: 4 },
-  { name: "Higher AI Usage Limits", detail: "Use AI marking and study tools more often than on Plus", icon: "trending-up", note: 1 },
+  { name: "AI Instructor 24/7 Calling", detail: "Call an AI instructor at any hour for a guided lesson", icon: "phone-call", note: 3 },
+  { name: "Higher AI Usage Limits", detail: "Use AI marking and study tools more often than on Go", icon: "trending-up", note: 1 },
 ];
+
+const PRO_FEATURES: readonly PlanFeature[] = topicals(TOPICAL_YEARS.pro!);
 
 const ULTRA_FEATURES: readonly PlanFeature[] = [
   { name: "Yearly Solved Past Papers", detail: "3 years of full past papers with written solutions", icon: "solved-papers" },
   { name: "Yearly Video Solutions", detail: "3 years of video walkthroughs for full past papers", icon: "circle-play" },
-  predictedPapers("premium"),
-  { name: "Ultra AI Reasoning", detail: "Top-tier AI models work through complex questions step by step", icon: "brain-circuit", note: 4 },
+  { name: "Ultra AI Reasoning", detail: "Top-tier AI models work through complex questions step by step", icon: "brain-circuit", note: 3 },
   {
     name: "Near-Unlimited AI Usage",
     detail: "Use AI study and marking tools freely, even during intensive revision",
@@ -282,13 +279,13 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
   {
     id: "go",
     name: "Go",
-    summary: "Access revision notes, compiled past papers, predicted papers and essential AI study tools in an ad-free learning experience.",
+    summary: "Access revision notes, compiled past papers and essential AI study tools in an ad-free learning experience.",
     price: usd(79),
     priceUnit: "USD · one-time",
     billing: "one-time",
     neutral: true,
-    predicted: "includes-one",
-    predictedDepth: "basic",
+    predicted: "none",
+    predictedDepth: null,
     cta: "Get started",
     listHeading: "Everything in Free, and:",
     features: GO_FEATURES,
@@ -297,12 +294,12 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
   {
     id: "plus",
     name: "Plus",
-    summary: "Master your syllabus with full video courses, topical past papers, revision notes and AI-powered study tools.",
-    price: usd(129),
+    summary: "Master your syllabus with full video courses and 3 years of topical past papers, solutions and video walkthroughs, plus mock papers and a 24/7 AI instructor.",
+    price: usd(99),
     priceUnit: "USD · one-time",
     billing: "one-time",
-    predicted: "includes-one",
-    predictedDepth: "basic",
+    predicted: "none",
+    predictedDepth: null,
     cta: "Get started",
     listHeading: "Everything in Go, and:",
     features: PLUS_FEATURES,
@@ -312,12 +309,12 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     id: "pro",
     name: "Pro",
     tag: "Popular",
-    summary: "Prepare confidently with topical solutions, video walkthroughs, mock exams and a 24/7 AI instructor.",
-    price: usd(199),
+    summary: "Everything in Plus with 5 years of topical past papers, solutions and video walkthroughs.",
+    price: usd(149),
     priceUnit: "USD · one-time",
     billing: "one-time",
-    predicted: "includes-one",
-    predictedDepth: "pro",
+    predicted: "none",
+    predictedDepth: null,
     cta: "Get started",
     listHeading: "Everything in Plus, and:",
     features: PRO_FEATURES,
@@ -328,12 +325,12 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     name: "Ultra",
     tag: "A* Pass",
     tagIcon: "crown",
-    summary: "Unlock our most complete exam preparation experience with yearly solutions, premium predicted papers and advanced AI reasoning.",
-    price: usd(249),
+    summary: "Unlock our most complete exam preparation experience with yearly solved past papers, yearly video solutions and advanced AI reasoning.",
+    price: usd(199),
     priceUnit: "USD · one-time",
     billing: "one-time",
-    predicted: "includes-one",
-    predictedDepth: "premium",
+    predicted: "none",
+    predictedDepth: null,
     cta: "Get started",
     listHeading: "Everything in Pro, and:",
     features: ULTRA_FEATURES,
@@ -459,7 +456,7 @@ export const AI_ADDONS: readonly AiAddon[] = [
     features: [
       { name: "Study Assistant", detail: "Ask anything about your syllabus and get a written answer", icon: "bot-message-square" },
       { name: "Track Your Progress", detail: "See your strengths, gaps and what to revise next", icon: "chart-column" },
-      { name: "AI Instructor 24/7 Calling", detail: "Call an AI instructor at any hour for a guided lesson", icon: "phone-call", note: 4 },
+      { name: "AI Instructor 24/7 Calling", detail: "Call an AI instructor at any hour for a guided lesson", icon: "phone-call", note: 3 },
       { name: "AI Voice Calling", detail: "Ask quick questions by voice, hands-free", icon: "mic" },
       { name: "AI Speak", detail: "Talk a topic through out loud and hear it explained back", icon: "audio-lines" },
     ],
@@ -484,8 +481,8 @@ export const AI_ADDONS: readonly AiAddon[] = [
   },
   {
     id: "predicted-variants",
-    // Every plan includes one variant; further ones are added here (owner, 15 Dec 2026), or bought one at a time as products.
-    plans: ["go", "plus", "pro", "ultra"],
+    // No plan offers Predicted Papers, included or as an add-on (owner, 17 Dec 2026): they are bought one at a time as products.
+    plans: [],
     eyebrow: "Add-on",
     title: "Predicted Paper variants",
     summary: "Exam-style practice for the upcoming session, one variant at a time.",
@@ -495,7 +492,7 @@ export const AI_ADDONS: readonly AiAddon[] = [
     priceNote: "Each variant is priced on its own",
     cta: "Choose a variant",
     listHeading: "With your plan:",
-    features: [{ name: "Every plan", detail: "One variant included at the plan's level; add more at their own prices", icon: "predicted-papers", note: 2 }],
+    features: [{ name: "Sold on its own", detail: "Each variant is bought one at a time, without a plan", icon: "predicted-papers" }],
   },
 ];
 
@@ -512,6 +509,7 @@ export function predictedPapersInPlans(): string {
   const addOn = named("add-on");
   if (addOn.length === STUDENT_PLAN_TIERS.length) return "Predicted Papers are an add-on with every plan, each variant priced on its own.";
   const one = named("includes-one");
+  if (!one.length && !addOn.length) return "Student Plans don’t include Predicted Papers. Each variant is bought on its own.";
   if (one.length === STUDENT_PLAN_TIERS.length)
     return "Every plan includes one Predicted Papers variant you choose: Basic Predicted Papers on Go and Plus, Pro Predicted Papers on Pro and Premium Predicted Papers on Ultra. More variants can be bought separately at their own prices.";
   return [
@@ -567,21 +565,16 @@ export const PLAN_NOTES: readonly PlanNote[] = [
     label: "AI usage limits",
     // No AI Pro pass or AI credits here: neither is sold on the plans page (owner, 15 Dec 2026). No
     // multiples or quotas either: the owner's matrix of 15 Dec 2026 states none.
-    text: "Every plan has a limit on how much you can use PapaCambridge AI. Pro’s limit is higher than Plus’s, and Ultra’s is the highest: near-unlimited, not unlimited.",
+    text: "Every plan has a limit on how much you can use PapaCambridge AI. Plus and Pro have higher limits than Go, and Ultra’s is the highest: near-unlimited, not unlimited.",
   },
   {
     n: 2,
-    label: "Predicted Papers",
-    text: "Exam-style practice papers written for upcoming sessions. They are not real exam papers. One variant is included with your plan, matched to your subject and zone. Additional variants can be added at their individual prices. Basic Predicted Papers (Go and Plus) come with the mark scheme, Pro Predicted Papers with detailed answers too, and Premium Predicted Papers (Ultra) with the latest Cambridge candidate responses as well.",
-  },
-  {
-    n: 3,
     label: "Access period",
     // The confirmed date (Batch 4B, owner decision D4), for every plan, each a one-time payment (owner, 16 Dec 2026).
     text: `Every plan is a one-time payment and gives access until ${PLAN_ACCESS_UNTIL}, shown on the plan before you pay.`,
   },
   {
-    n: 4,
+    n: 3,
     label: "PapaCambridge AI",
     text: "Study Assistant, Mark My Answers, AI Instructor 24/7 Calling and Ultra AI Reasoning give AI-generated help and estimated marks. Check answers against your syllabus and mark schemes.",
   },
@@ -725,6 +718,8 @@ export interface VariationFacts {
  */
 export interface PlanCoverageRule {
   readonly benefits: readonly string[];
+  /** The plans the rule is for; left out, every plan with its benefits (the topicals' years differ by plan, `TOPICAL_YEARS`). */
+  readonly plans?: readonly StudentPlanId[];
   readonly category: ProductType;
   readonly where?: Readonly<Partial<Record<"type" | "years" | "package", readonly string[]>>>;
   /** What it includes, in words, for the picker's note: "the latest 3 years, Basic package". */
@@ -745,20 +740,28 @@ export const PLAN_COVERAGE: readonly PlanCoverageRule[] = [
     summary: "the latest 3 years of Compiled Past Papers",
     title: "Compiled Past Papers",
   },
-  {
-    benefits: ["Topical Past Papers"],
-    category: "topical-papers",
-    where: { years: ["y3"] },
-    summary: "the latest 3 years of Topical Past Papers",
-    title: "Topical Past Papers",
-  },
-  {
-    benefits: ["Topical Solved Past Papers"],
-    category: "solved-papers",
-    where: { type: ["topical"], years: ["y3"], package: ["pkg-basic"] },
-    summary: "the latest 3 years of Topical Solved Past Papers, Basic package",
-    title: "Topical Solved Past Papers",
-  },
+  // Topicals: 3 years on Plus, 5 on Pro and Ultra (owner, 17 Dec 2026; `TOPICAL_YEARS`).
+  ...([["plus"], ["pro", "ultra"]] as const).flatMap((plans): PlanCoverageRule[] => {
+    const years = TOPICAL_YEARS[plans[0]]!;
+    return [
+      {
+        benefits: ["Topical Past Papers"],
+        plans,
+        category: "topical-papers",
+        where: { years: [`y${years}`] },
+        summary: `the latest ${years} years of Topical Past Papers`,
+        title: "Topical Past Papers",
+      },
+      {
+        benefits: ["Topical Solved Past Papers"],
+        plans,
+        category: "solved-papers",
+        where: { type: ["topical"], years: [`y${years}`], package: ["pkg-basic"] },
+        summary: `the latest ${years} years of Topical Solved Past Papers, Basic package`,
+        title: "Topical Solved Past Papers",
+      },
+    ];
+  }),
   {
     benefits: ["Yearly Solved Past Papers"],
     category: "solved-papers",
@@ -773,7 +776,7 @@ export const PLAN_COVERAGE: readonly PlanCoverageRule[] = [
 
 /** The rules a plan has every benefit of. */
 export function planCoverageRules(tier: StudentPlanTier): readonly PlanCoverageRule[] {
-  return PLAN_COVERAGE.filter((rule) => rule.benefits.every((name) => tier.includes.includes(name)));
+  return PLAN_COVERAGE.filter((rule) => (!rule.plans || rule.plans.includes(tier.id)) && rule.benefits.every((name) => tier.includes.includes(name)));
 }
 
 /**
@@ -904,8 +907,9 @@ export function coveredByIncluded(included: VariationFacts, candidate: Variation
   for (const attribute of attributes) {
     const a = (included.values[attribute] ?? []).join("+");
     const b = (candidate.values[attribute] ?? []).join("+");
-    if (attribute === "package") {
-      if (!contains("package", a, b)) return false;
+    // A fuller package, or more years, holds the candidate's (a plan's 5 years of topicals hold the latest 3).
+    if (attribute === "package" || attribute === "years") {
+      if (!contains(attribute, a, b)) return false;
     } else if (a !== b) return false;
   }
   return true;
@@ -1614,7 +1618,7 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
   {
     id: "included",
     q: "What is included in PapaCambridge Student Plans?",
-    a: `Every plan includes Revision Notes, ${BULK_DOWNLOAD_BENEFIT}, one Predicted Papers variant (Basic Predicted Papers on Go and Plus, Pro Predicted Papers on Pro, Premium Predicted Papers on Ultra), Write Papers Online, Full Featured Annotation, the MCQ Solver, Mark My Answers, the Study Assistant, progress tracking, an ad-free study experience and the Parent / Guardian Dashboard. Plus adds the Full Syllabus Video Course and Topical Past Papers. Pro adds Topical Solved Past Papers, Topical Video Solutions, Practice/Mock Papers, AI Instructor 24/7 Calling and higher AI usage limits. Ultra adds Yearly Solved Past Papers, Yearly Video Solutions, Ultra AI Reasoning and near-unlimited AI usage.`,
+    a: `Every plan includes Revision Notes, ${BULK_DOWNLOAD_BENEFIT}, Write Papers Online, Full Featured Annotation, the MCQ Solver, Mark My Answers, the Study Assistant, progress tracking, an ad-free study experience and the Parent / Guardian Dashboard. Plus adds the Full Syllabus Video Course, ${TOPICAL_YEARS.plus} years of Topical Past Papers, Topical Solved Past Papers and Topical Video Solutions, Practice/Mock Papers, AI Instructor 24/7 Calling and higher AI usage limits. Pro has everything in Plus with ${TOPICAL_YEARS.pro} years of topicals instead of ${TOPICAL_YEARS.plus}. Ultra adds Yearly Solved Past Papers, Yearly Video Solutions, Ultra AI Reasoning and near-unlimited AI usage. No plan includes Predicted Papers.`,
   },
   {
     id: "subscription",
@@ -1626,19 +1630,19 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
     id: "level",
     q: "Does a plan cover all my subjects?",
     // Plans are subject-based (owner brief "Subject-Based Student Plans", 16 Dec 2026).
-    a: "No. Each plan covers one subject at the exam board and level you choose, for example Cambridge IGCSE Mathematics. You choose the subject in step 2, with your administrative zone where your exams have one, and the products the plan includes are set up for it automatically, with the latest 3 years of past papers. You only answer a question where the zone doesn’t settle your papers or variant. Products for other subjects, and more years, papers or variants, can be added in step 3 at their own prices. You can change your exam board from the board button in the header, and your level from the Plans menu.",
+    a: "No. Each plan covers one subject at the exam board and level you choose, for example Cambridge IGCSE Mathematics. You choose the subject in step 2, with your administrative zone where your exams have one, and the products the plan includes are set up for it automatically: the latest 3 years of past papers, and 3 years of topicals on Plus or 5 on Pro and Ultra. You only answer a question where the zone doesn’t settle your papers or variant. Products for other subjects, and more years, papers or variants, can be added in step 3 at their own prices. You can change your exam board from the board button in the header, and your level from the Plans menu.",
   },
   {
     id: "predicted",
-    q: "How do Predicted Papers work with a plan?",
-    a: "Every plan includes one Predicted Papers variant for your subject, matched to your zone, at no extra cost: Basic Predicted Papers on Go and Plus (questions with mark scheme), Pro Predicted Papers on Pro (with detailed answers too) and Premium Predicted Papers on Ultra (with the latest Cambridge candidate responses as well). Further variants can be added in step 3 at their full individual prices, or bought one at a time without a plan.",
+    q: "Do plans include Predicted Papers?",
+    a: "No. Predicted Papers aren’t part of any Student Plan. Each variant can be bought on its own, with or without a plan.",
   },
   {
     id: "ai-usage",
     q: "What do higher and near-unlimited AI usage mean?",
     // The AI credits sentence and the "What is the AI Pro pass?" question were removed (owner, 15 Dec 2026);
     // the 2x, 5x and 10x multiples went with the matrix of 15 Dec 2026, which sets no quotas.
-    a: "Every plan has a limit on how much you can use PapaCambridge AI. Pro lets you use AI marking and study tools more often than Plus, and Ultra’s near-unlimited usage is the highest, though not unlimited. The exact limits are not set yet.",
+    a: "Every plan has a limit on how much you can use PapaCambridge AI. Plus and Pro let you use AI marking and study tools more often than Go, and Ultra’s near-unlimited usage is the highest, though not unlimited. The exact limits are not set yet.",
   },
   {
     id: "separately",
