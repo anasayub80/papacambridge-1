@@ -66,7 +66,7 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
     );
   });
 
-  it("renders the homepage sections with labelled sample previews and zero reference-brand leakage", () => {
+  it("renders the homepage sections with labelled feature previews and zero reference-brand leakage", () => {
     window.localStorage.setItem("pc_selected_board", "caie");
     const { container } = render(
       <AppProviders>
@@ -110,25 +110,28 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
     expect(screen.getByRole("heading", { name: /Start with your exam board/i })).toBeInTheDocument();
 
     // The search and board picker come before any decorative preview in the page order. All five
-    // tiles are sample screens (the owner removed the hero's book illustration, 8 Dec 2026).
+    // tiles are captures of implemented features (owner brief, 17 Dec 2026; the book illustration
+    // went on 8 Dec 2026), each opening its own demo.
     const search = screen.getByRole("combobox", { name: /search subjects, syllabus codes/i });
-    const previewButtons = screen.getAllByRole("button", { name: /^View sample preview:/ });
+    const previewButtons = screen.getAllByRole("button", { name: /^View feature demo:/ });
     expect(previewButtons).toHaveLength(5);
-    expect(screen.getByRole("button", { name: "View sample preview: Study resources" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^View illustration:/ })).toBeNull();
-    expect(container.querySelector(".gx picture")).toBeNull(); // no asset-pack artwork in the hero
+    expect(screen.getByRole("button", { name: "View feature demo: MCQ solver" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^View (illustration|sample preview):/ })).toBeNull();
+    // The hero's only pictures are those captures: no asset-pack artwork.
+    for (const picture of container.querySelectorAll(".gx picture")) expect(picture.closest(".pv__shot")).not.toBeNull();
     for (const button of previewButtons) {
       expect(button).toHaveAttribute("aria-haspopup", "dialog");
       expect(search.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(boards[7]!.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
 
-    // Sample screens are drawn in HTML: decorative, and each one visibly tagged "Sample".
+    // Sample screens elsewhere are drawn in HTML, tagged "Sample"; the hero's captures are tagged
+    // "Prototype". All are decorative.
     const previews = [...container.querySelectorAll(".pv")];
-    expect(previews.length).toBeGreaterThanOrEqual(5);
+    expect(container.querySelectorAll(".gx .pv--shot")).toHaveLength(5);
     for (const preview of previews) {
       expect(preview).toHaveAttribute("aria-hidden", "true");
-      expect(preview.querySelector(".pv__tag")?.textContent).toBe("Sample");
+      expect(preview.querySelector(".pv__tag")?.textContent).toBe(preview.classList.contains("pv--shot") ? "Prototype" : "Sample");
     }
     // Images are the official logo or standalone asset-pack art (decorative, lazy, explicit
     // native size, a light and a dark file each); never flattened mockups, the rejected student
@@ -139,6 +142,11 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
       const src = img.getAttribute("src") ?? "";
       expect(img).toHaveAttribute("alt", "");
       if ([BRAND_MANIFEST.logo.src, BRAND_MANIFEST.wordmark.src, BRAND_MANIFEST.wordmarkDark.src].includes(src)) continue;
+      // Feature captures: lazy, at the tile's size, AVIF first (homepage-showcase.test.tsx).
+      if (/^\/showcase\/[a-z]+\/thumb-(light|dark)-640\.webp$/.test(src)) {
+        expect(img).toHaveAttribute("loading", "lazy");
+        continue;
+      }
       const match = /^\/art\/([a-z-]+)-(light|dark)\.webp$/.exec(src);
       expect(match, src).not.toBeNull();
       expect(src).not.toMatch(/concept|section|student|emblem|original/);
@@ -155,12 +163,15 @@ describe("PapaCambridge Phase 1A.1 refined public homepage", () => {
     expect([...art.keys()].sort()).toEqual(["pro-laptop"]);
     for (const themes of art.values()) expect([...themes].sort()).toEqual(["dark", "light"]);
 
-    // The lightbox is only in the page while open; Escape closes it and focus goes back.
+    // The lightbox is only in the page while open; Escape closes it and focus goes back. (jsdom
+    // cannot play the demo video.)
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.resolve());
     expect(screen.queryByRole("dialog")).toBeNull();
     fireEvent.click(previewButtons[1]!);
-    const lightbox = screen.getByRole("dialog", { name: "Sample previews" });
-    expect(lightbox).toHaveTextContent(/Sample preview, not a live feature/);
-    fireEvent.click(within(lightbox).getByRole("button", { name: "Next preview" }));
+    const lightbox = screen.getByRole("dialog", { name: "Feature demos" });
+    expect(lightbox).toHaveTextContent(/Recorded from the PapaCambridge prototype\. Papers, questions and lessons are synthetic samples\./);
+    expect(lightbox).not.toHaveTextContent(/not a live feature/);
+    fireEvent.click(within(lightbox).getByRole("button", { name: "Next feature" }));
     expect(within(lightbox).getByText("3 / 5")).toBeInTheDocument();
     fireEvent.keyDown(lightbox, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();

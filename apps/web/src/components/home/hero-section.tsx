@@ -2,6 +2,7 @@
 
 import { useBoard } from "@/context/board-provider";
 import { useSearch } from "@/context/search-provider";
+import { useTheme } from "@/context/theme-provider";
 import type { SearchableItem } from "@/data/synthetic-catalog";
 import { ArrowRight, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -9,20 +10,30 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { runSyntheticSearch } from "../search/search-engine";
 import { searchExamples } from "../search/search-shared";
 import { BoardDiscoverySection } from "./board-discovery";
-import { PREVIEW_INFO, ProductPreview, type PreviewName } from "./product-preview";
+import {
+  ShowcaseControls,
+  ShowcaseMedia,
+  ShowcaseThumb,
+  SLIDE_ASPECT,
+  VIDEO_ASPECT,
+  usePortraitStage,
+  type SeekRequest,
+} from "./feature-showcase";
+import { SHOWCASE, SHOWCASE_DISCLOSURE, type ShowcaseFeature, type ShowcaseId } from "./showcase-data";
 
 const SUGGESTIONS_ID = "hero-search-suggestions";
 const SEARCH_ALL_OPTION_ID = "hero-opt-search-all";
 
 /*
- * Five sample previews around the headline. Wide screens place them in percentages of the hero
- * (lg, then md at 1240px and below), widths in vw. At 1060px and below they sit in bands above
- * and below the copy; phones (720px and below) drop the top band so the headline, search and
- * board picker come first. Previews are never in the way: they sit behind the copy and come
- * after it in the tab order.
+ * Five feature previews around the headline: real captures of implemented features (owner brief,
+ * 17 Dec 2026), in the places the sample screens had. Wide screens place them in percentages of
+ * the hero (lg, then md at 1240px and below), widths in vw. At 1060px and below they sit in bands
+ * above and below the copy; phones (720px and below) drop the top band so the headline, search
+ * and board picker come first. Previews are never in the way: they sit behind the copy and come
+ * after it in the tab order. Each opens its own demo in the lightbox.
  */
 type Tile = {
-  preview: PreviewName;
+  feature: ShowcaseId;
   lg: [x: number, y: number, w: number];
   md: [x: number, y: number, w: number];
   sm?: { x: number; w: number; top?: number; bottom?: number };
@@ -31,21 +42,15 @@ type Tile = {
 };
 
 const TILES: Tile[] = [
-  { preview: "finder", lg: [2, 10, 18], md: [2, 10, 19], sm: { x: 4, w: 44, top: 16 }, depth: 0, float: [9, 0, 1] },
-  { preview: "compare", lg: [80, 9, 18], md: [79, 8, 19], sm: { x: 52, w: 44, top: 40 }, depth: 0.1, float: [12, -1.7, -1] },
-  { preview: "pro", lg: [80, 67, 18], md: [80, 70, 18], sm: { x: 52, w: 44, bottom: 16 }, depth: 0.2, float: [10, -3.4, 1] },
-  { preview: "resources", lg: [2, 64, 18], md: [2, 68, 18], sm: { x: 4, w: 44, bottom: 40 }, depth: 0.05, float: [13, -5.1, -1] },
-  { preview: "course", lg: [86, 38, 12], md: [83, 37, 15], depth: 0.15, float: [11, -6.8, 1] },
+  { feature: "finder", lg: [2, 10, 18], md: [2, 10, 19], sm: { x: 4, w: 44, top: 16 }, depth: 0, float: [9, 0, 1] },
+  { feature: "viewer", lg: [80, 9, 18], md: [79, 8, 19], sm: { x: 52, w: 44, top: 40 }, depth: 0.1, float: [12, -1.7, -1] },
+  { feature: "answer", lg: [80, 67, 18], md: [80, 70, 18], sm: { x: 52, w: 44, bottom: 16 }, depth: 0.2, float: [10, -3.4, 1] },
+  { feature: "mcq", lg: [2, 64, 18], md: [2, 68, 18], sm: { x: 4, w: 44, bottom: 40 }, depth: 0.05, float: [13, -5.1, -1] },
+  { feature: "course", lg: [86, 38, 12], md: [83, 37, 15], depth: 0.15, float: [11, -6.8, 1] },
 ];
 
-/** What a tile is called and what its lightbox caption says. */
-function tileInfo(tile: Tile): { label: string; caption: string; kind: string } {
-  return { ...PREVIEW_INFO[tile.preview], kind: "Sample preview, not a live feature." };
-}
-
-function TileMedia({ tile }: { tile: Tile }) {
-  return <ProductPreview name={tile.preview} />;
-}
+const FEATURES = new Map<ShowcaseId, ShowcaseFeature>(SHOWCASE.map((f) => [f.id, f]));
+const featureOf = (tile: Tile): ShowcaseFeature => FEATURES.get(tile.feature)!;
 
 const TITLE = ["Your", "exams.", "Your", "preparation."];
 const SUBTITLE: { w: string; b?: boolean }[] = [
@@ -59,33 +64,53 @@ const DURATION = 600;
 
 type Rect = { left: number; top: number; width: number; height: number };
 
-/** The largest 16:10 box that fits between the caption, the close button and the controls. */
-function stageRect(): Rect {
+/** The largest box of the demo's shape that fits between the caption, the close button and the
+ * controls (both measured, so a longer description or wrapped controls never overlap it). */
+function stageRect(aspect: number, dialog: HTMLElement | null): Rect {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const small = vw <= 720;
-  const [top, side, bottom] = small ? [80, 16, 24] : [96, 120, 32];
-  const controls = 40 + 24;
+  const side = small ? 16 : vw <= 1060 ? 32 : 120;
+  const gap = small ? 12 : 20;
+  const cap = dialog?.querySelector(".gx__caption")?.getBoundingClientRect();
+  const dock = dialog?.querySelector(".gx__dock")?.getBoundingClientRect();
+  const top = (cap && cap.height ? cap.bottom : small ? 64 : 84) + gap;
+  const bottom = (dock && dock.height ? dock.top : vh - (small ? 96 : 112)) - gap;
   const availW = Math.min(vw - side * 2, 1440);
-  const availH = vh - top - bottom - controls;
-  const width = Math.max(0, Math.min(availW, availH * 1.6));
-  const height = width / 1.6;
+  const availH = Math.max(0, bottom - top);
+  const width = Math.max(0, Math.min(availW, availH * aspect));
+  const height = width / aspect;
   return { left: (vw - width) / 2, top: top + (availH - height) / 2, width, height };
 }
 
 const px = (r: Rect) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
 const reducedMotion = () =>
   typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** A tile can be hidden by the layout (the top band on phones, the course tile below 1060px). */
+const shown = (el: HTMLElement | null | undefined): el is HTMLElement =>
+  Boolean(el) && window.getComputedStyle(el!).display !== "none";
 
 /** Floating previews plus the full-size lightbox. The dialog is only in the page while open. */
 function HeroPreviews({ rootRef }: { rootRef: React.RefObject<HTMLElement | null> }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
   const busy = useRef(false);
+  const opener = useRef(0);
   const [active, setActive] = useState<number | null>(null);
   const [phase, setPhase] = useState<"idle" | "open" | "closing">("idle");
   const [swap, setSwap] = useState(0);
+  // The demo: which step shows, whether it plays, and where the video should jump to.
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [seek, setSeek] = useState<SeekRequest | null>(null);
+  const [failed, setFailed] = useState<"none" | "video" | "all">("none");
+  const { resolved: theme } = useTheme();
+  const portraitStage = usePortraitStage();
+  // Phones and portrait tablets get the phone screens; so does a desktop whose video will not load.
+  const slides = portraitStage || failed !== "none";
+  const aspect = slides ? SLIDE_ASPECT : VIDEO_ASPECT;
 
   // The hero section carries the open/closing state so its CSS can fade the copy and tiles.
   useEffect(() => {
@@ -124,7 +149,7 @@ function HeroPreviews({ rootRef }: { rootRef: React.RefObject<HTMLElement | null
   const tileRect = (i: number): Rect => {
     const media = items.current[i]?.querySelector(".gx__media");
     const r = media?.getBoundingClientRect();
-    return r ? { left: r.left, top: r.top, width: r.width, height: r.height } : stageRect();
+    return r ? { left: r.left, top: r.top, width: r.width, height: r.height } : stageRect(aspect, dialog.current);
   };
 
   const finish = useCallback((index: number | null) => {
@@ -137,8 +162,16 @@ function HeroPreviews({ rootRef }: { rootRef: React.RefObject<HTMLElement | null
     setPhase("idle");
     setActive(null);
     setSwap(0);
+    setPlaying(false);
+    setSeek(null);
+    setFailed("none");
     busy.current = false;
-    if (index !== null) items.current[index]?.focus({ preventScroll: true });
+    if (index !== null) {
+      // Focus goes back to the demo's tile, or to the one that opened the lightbox when the
+      // layout hides that tile.
+      const tile = items.current[index];
+      (shown(tile) ? tile : items.current[opener.current])?.focus({ preventScroll: true });
+    }
   }, []);
 
   /** Runs the stage animation and calls `done` once: when it finishes, or after a short timer if
@@ -159,6 +192,12 @@ function HeroPreviews({ rootRef }: { rootRef: React.RefObject<HTMLElement | null
   const open = (i: number) => {
     if (busy.current || active !== null) return;
     busy.current = true;
+    opener.current = i;
+    setStep(0);
+    setSeek(null);
+    setFailed("none");
+    // Demos play by themselves, except with reduced motion: then nothing moves until asked.
+    setPlaying(!reducedMotion());
     setActive(i);
   };
 
@@ -175,7 +214,7 @@ function HeroPreviews({ rootRef }: { rootRef: React.RefObject<HTMLElement | null
     document.documentElement.style.overflow = "hidden";
     // Without motion the stage is simply placed and the lightbox is ready at once.
     if (reducedMotion() || typeof s.animate !== "function") {
-      Object.assign(s.style, px(stageRect()));
+      Object.assign(s.style, px(stageRect(aspect, d)));
       busy.current = false;
       setPhase("open");
       return;
@@ -188,7 +227,7 @@ function HeroPreviews({ rootRef }: { rootRef: React.RefObject<HTMLElement | null
       started = true;
       setPhase("open");
       const from = tileRect(active);
-      const to = stageRect();
+      const to = stageRect(aspect, d);
       Object.assign(s.style, px(to));
       animateStage(s, from, to, "none", () => {
         busy.current = false;
@@ -207,34 +246,70 @@ function HeroPreviews({ rootRef }: { rootRef: React.RefObject<HTMLElement | null
   const close = useCallback(() => {
     if (busy.current || active === null) return;
     const s = stage.current;
-    if (!s || reducedMotion() || typeof s.animate !== "function") {
+    // A hidden tile has no place to shrink into: the lightbox then just closes.
+    if (!s || reducedMotion() || typeof s.animate !== "function" || !shown(items.current[active])) {
       finish(active);
       return;
     }
     busy.current = true;
     setPhase("closing");
+    setPlaying(false);
     const from = s.getBoundingClientRect();
     animateStage(s, from, tileRect(active), "forwards", (a) => {
       finish(active);
       a.cancel();
     });
-  }, [active, finish]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, finish, aspect]);
 
-  const step = (d: number) => {
-    if (active === null || busy.current) return;
-    setActive((active + d + TILES.length) % TILES.length);
-    setSwap((n) => n + 1);
+  const current = active === null ? null : featureOf(TILES[active]!);
+  const steps = current?.steps.length ?? 0;
+
+  /** Show one step: the video jumps to it (to its start while playing, else to its result). */
+  const goStep = (i: number, feature = current, keepPlaying = playing) => {
+    if (!feature) return;
+    const timing = feature.timing[theme].steps[i];
+    setStep(i);
+    // Paused, the video shows the step's result, so its segment reads as complete.
+    dock.current?.style.setProperty("--seg", keepPlaying ? "0" : "1");
+    if (timing) setSeek((prev) => ({ time: keepPlaying ? (i === 0 ? 0 : timing.start) : timing.still, n: (prev?.n ?? 0) + 1 }));
   };
 
-  // Keep the stage centred if the window changes size while it is open.
-  useEffect(() => {
+  /** Another feature's demo; `last` opens it on its last step (going back from a first step). */
+  const stepFeature = (d: number, last = false) => {
+    if (active === null || busy.current) return;
+    const next = (active + d + TILES.length) % TILES.length;
+    const feature = featureOf(TILES[next]!);
+    setActive(next);
+    setSwap((n) => n + 1);
+    setFailed("none");
+    if (last) goStep(feature.steps.length - 1, feature);
+    else {
+      setStep(0);
+      setSeek(null);
+      dock.current?.style.setProperty("--seg", "0");
+    }
+  };
+
+  const nextStep = () => (step + 1 < steps ? goStep(step + 1) : stepFeature(1));
+  const prevStep = () => (step > 0 ? goStep(step - 1) : stepFeature(-1, true));
+
+  // The video reports its time; the dock's segment follows it without re-rendering the page.
+  const onTime = useCallback((at: number, progress: number) => {
+    setStep((prev) => (prev === at ? prev : at));
+    dock.current?.style.setProperty("--seg", String(progress));
+  }, []);
+
+  // Keep the stage centred and sized when the window, the demo or its caption changes.
+  useLayoutEffect(() => {
     if (phase !== "open") return;
-    const onResize = () => {
-      if (stage.current) Object.assign(stage.current.style, px(stageRect()));
+    const place = () => {
+      if (stage.current) Object.assign(stage.current.style, px(stageRect(aspect, dialog.current)));
     };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [phase]);
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [phase, aspect, active]);
 
   // Never leave the page scroll-locked if the hero unmounts mid-animation.
   useEffect(
@@ -243,8 +318,6 @@ function HeroPreviews({ rootRef }: { rootRef: React.RefObject<HTMLElement | null
     },
     [],
   );
-
-  const current = active === null ? null : TILES[active];
 
   return (
     <>
@@ -277,7 +350,7 @@ function HeroPreviews({ rootRef }: { rootRef: React.RefObject<HTMLElement | null
             .join(" ");
           return (
             <button
-              key={t.preview}
+              key={t.feature}
               ref={(el) => {
                 items.current[i] = el;
               }}
@@ -285,13 +358,13 @@ function HeroPreviews({ rootRef }: { rootRef: React.RefObject<HTMLElement | null
               className={cls}
               style={style}
               onClick={() => open(i)}
-              aria-label={`View sample preview: ${tileInfo(t).label}`}
+              aria-label={`View feature demo: ${featureOf(t).label}`}
               aria-haspopup="dialog"
             >
               <span className="gx__enter">
                 <span className="gx__float">
                   <span className="gx__media">
-                    <TileMedia tile={t} />
+                    <ShowcaseThumb feature={featureOf(t)} />
                   </span>
                   <span className="gx__expand" aria-hidden="true">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -309,7 +382,7 @@ function HeroPreviews({ rootRef }: { rootRef: React.RefObject<HTMLElement | null
         <dialog
           ref={dialog}
           className="gx__lightbox"
-          aria-label="Sample previews"
+          aria-label="Feature demos"
           aria-describedby="gx-caption"
           onCancel={(e) => {
             e.preventDefault();
@@ -321,33 +394,75 @@ function HeroPreviews({ rootRef }: { rootRef: React.RefObject<HTMLElement | null
               close();
             } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
               e.preventDefault();
-              step(e.key === "ArrowLeft" ? -1 : 1);
+              if (e.key === "ArrowLeft") prevStep();
+              else nextStep();
+            } else if (e.key === " " && !(e.target instanceof HTMLButtonElement)) {
+              // Space plays or pauses, except on a button, where it presses that button.
+              e.preventDefault();
+              setPlaying((p) => !p);
             }
           }}
           onClick={(e) => {
             if (e.target === e.currentTarget) close();
           }}
         >
-          <p className="gx__caption" id="gx-caption">
-            <b>{tileInfo(current).label}</b> · {tileInfo(current).kind} {tileInfo(current).caption}.
-          </p>
-          <div className="gx__stage" ref={stage}>
-            <div className={`gx__pan${swap ? " is-swap" : ""}`} key={`${current.preview}-${swap}`}>
-              <TileMedia tile={current} />
+          <div className="gx__caption" id="gx-caption">
+            <p>
+              <b>{current.label}</b> · {current.description}
+            </p>
+            <p className="gx__note">{SHOWCASE_DISCLOSURE}</p>
+          </div>
+          <div className={`gx__stage${slides ? " gx__stage--phone" : ""}`} ref={stage}>
+            <div className={`gx__pan${swap ? " is-swap" : ""}`} key={`${current.id}-${swap}`}>
+              {failed === "all" ? (
+                <p className="gx__fail">This demo could not load. {current.description}</p>
+              ) : (
+                <ShowcaseMedia
+                  feature={current}
+                  theme={theme}
+                  portrait={slides}
+                  step={step}
+                  playing={playing && phase !== "closing"}
+                  seek={seek}
+                  onTime={onTime}
+                  onFail={() => setFailed((f) => (f === "none" && !portraitStage ? "video" : "all"))}
+                />
+              )}
             </div>
           </div>
-          <div className="gx__controls">
-            <button type="button" className="gx__ctl" aria-label="Previous preview" onClick={() => step(-1)}>
-              <ChevronLeft width={20} height={20} strokeWidth={2} aria-hidden="true" />
-            </button>
-            <span className="gx__count" aria-live="polite">
-              {`${(active ?? 0) + 1} / ${TILES.length}`}
-            </span>
-            <button type="button" className="gx__ctl" aria-label="Next preview" onClick={() => step(1)}>
-              <ChevronRight width={20} height={20} strokeWidth={2} aria-hidden="true" />
-            </button>
+          <div className="gx__dock" ref={dock}>
+            <p className="gx__step" aria-live={playing ? "off" : "polite"}>
+              <span>
+                Step {step + 1} of {steps}
+              </span>{" "}
+              · {current.steps[step]}
+            </p>
+            <div className="gx__bar">
+              <ShowcaseControls
+                feature={current}
+                step={step}
+                playing={playing}
+                portrait={slides}
+                onToggle={() => setPlaying((p) => !p)}
+                onStep={(i) => goStep(i)}
+                onPrev={prevStep}
+                onNext={nextStep}
+                onSlideEnd={() => goStep((step + 1) % steps)}
+              />
+              <div className="gx__controls">
+                <button type="button" className="gx__ctl" aria-label="Previous feature" onClick={() => stepFeature(-1)}>
+                  <ChevronLeft width={20} height={20} strokeWidth={2} aria-hidden="true" />
+                </button>
+                <span className="gx__count" aria-live="polite">
+                  {`${(active ?? 0) + 1} / ${TILES.length}`}
+                </span>
+                <button type="button" className="gx__ctl" aria-label="Next feature" onClick={() => stepFeature(1)}>
+                  <ChevronRight width={20} height={20} strokeWidth={2} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
           </div>
-          <button type="button" className="gx__close" aria-label="Close preview" onClick={close}>
+          <button type="button" className="gx__close" aria-label="Close feature demo" onClick={close}>
             <X width={20} height={20} strokeWidth={2} aria-hidden="true" />
           </button>
         </dialog>

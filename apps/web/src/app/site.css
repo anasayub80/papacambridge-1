@@ -350,11 +350,31 @@ main { position: relative; }
 .gx__pan { position: absolute; inset: 0; }
 .gx__pan.is-swap { animation: fade .35s ease; }
 @keyframes fade { from { opacity: 0; } }
-.gx__controls, .gx__close, .gx__caption { opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s linear .4s; }
-.gx.open .gx__controls, .gx.open .gx__close, .gx.open .gx__caption { opacity: 1; visibility: visible; transition: opacity .3s .25s, visibility 0s; }
-.gx__controls { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; background: var(--gray-100); }
-.gx__caption { position: fixed; left: 50%; top: 36px; transform: translateX(-50%); max-width: calc(100% - 160px); text-align: center; font-size: 15px; line-height: 22px; color: var(--muted); }
+.gx__dock, .gx__close, .gx__caption { opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s linear .4s; }
+.gx.open .gx__dock, .gx.open .gx__close, .gx.open .gx__caption { opacity: 1; visibility: visible; transition: opacity .3s .25s, visibility 0s; }
+/* Feature demos (owner brief, 17 Dec 2026): the step and its controls under the stage. The demo
+   pill (play or pause, previous and next step, a segment per step) sits beside the feature pill. */
+.gx__dock { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.gx__step { font-size: 14px; line-height: 20px; color: var(--text); text-align: center; }
+.gx__step span { color: var(--muted); }
+.gx__bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.gx__controls { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; background: var(--gray-100); }
+.gx__segs { display: flex; align-items: center; gap: 4px; padding: 0 4px; }
+.gx__seg { display: grid; place-items: center; width: 32px; height: 36px; border-radius: 8px; cursor: pointer; }
+.gx__seg:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.gx__seg-bar { position: relative; display: block; width: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--line); transition: background-color .2s; }
+.gx__seg:hover .gx__seg-bar { background: var(--control-line); }
+.gx__seg.is-done .gx__seg-bar { background: var(--text); }
+.gx__seg-fill { position: absolute; inset: 0; background: var(--text); transform-origin: left center; transform: scaleX(var(--seg, 0)); }
+.gx__seg-fill.is-timed { transform: scaleX(0); animation: gxSeg linear forwards; }
+@keyframes gxSeg { to { transform: scaleX(1); } }
+.gx__video, .gx__slide { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; background: var(--card); }
+.gx__slides { position: absolute; inset: 0; background: var(--card); }
+.gx__slide { animation: fade .45s ease; }
+.gx__fail { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font-size: 15px; line-height: 22px; color: var(--muted); }
+.gx__caption { position: fixed; left: 50%; top: 28px; transform: translateX(-50%); width: max-content; max-width: min(880px, calc(100% - 160px)); text-align: center; font-size: 15px; line-height: 22px; color: var(--muted); text-wrap: balance; }
 .gx__caption b { color: var(--text); font-weight: 500; }
+.gx__note { margin-top: 2px; font-size: 13px; line-height: 18px; }
 .gx__count { min-width: 44px; font-size: 14px; line-height: 20px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
 .gx__ctl, .gx__close { display: grid; place-items: center; border-radius: 50%; color: var(--text); cursor: pointer; transition: background-color .2s; }
 .gx__ctl { width: 36px; height: 36px; }
@@ -392,11 +412,17 @@ main { position: relative; }
   .gx__boards [role="radiogroup"] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
   .gx__boards .bchip { padding: 0 6px; font-size: 14px; }
   .gx__close { top: 16px; right: 16px; }
-  .gx__caption { top: 28px; max-width: calc(100% - 96px); font-size: 13px; line-height: 18px; text-align: left; left: 16px; transform: none; }
-  .gx__controls { bottom: 24px; }
+  .gx__caption { top: 20px; width: auto; max-width: calc(100% - 96px); font-size: 13px; line-height: 18px; text-align: left; left: 16px; transform: none; }
+  .gx__note { font-size: 12px; line-height: 16px; }
+  .gx__dock { bottom: 16px; gap: 8px; }
+  .gx__step { font-size: 13px; line-height: 18px; }
+  .gx__ctl { width: 32px; height: 32px; }
+  .gx__count { min-width: 36px; }
+  .gx__segs { gap: 3px; padding: 0 2px; }
+  .gx__seg { width: 18px; height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gx__float, .gx__enter, .gx__title .gx__line > span, .gx__subtitle span[style] { animation: none; }
+  .gx__float, .gx__enter, .gx__title .gx__line > span, .gx__subtitle span[style], .gx__slide, .gx__pan.is-swap { animation: none; }
   .gx__item { translate: none; }
 }
 
@@ -411,6 +437,10 @@ main { position: relative; }
 .pv__url { flex: 1; height: 3.4cqw; border-radius: 2cqw; background: var(--card); border: .15cqw solid var(--line-2); display: flex; align-items: center; padding: 0 1.6cqw; font-size: 1.5cqw; color: var(--muted); }
 .pv__tag { flex: none; padding: .3cqw 1.2cqw; border-radius: 2cqw; background: var(--amber-tint); color: var(--amber); font-size: 1.4cqw; font-weight: 600; }
 .pv__body { position: absolute; inset: 6.2cqw 0 0 0; display: flex; }
+/* Feature showcase tiles: a real capture (16:9, so it fills the space under the bar exactly). */
+.pv__shot { position: absolute; inset: 6.2cqw 0 0 0; background: var(--card); }
+.pv__shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.pv--shot .pv__url { display: block; min-width: 0; line-height: 3.1cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pv__side { width: 22cqw; flex: none; padding: 2.4cqw 2cqw; border-right: .15cqw solid var(--line-2); background: var(--gray-50); display: flex; flex-direction: column; gap: 1.2cqw; }
 .pv__brand { display: flex; align-items: center; margin-bottom: 1cqw; }
 .pv__brand img { height: 2.4cqw; width: auto; max-width: 100%; }
