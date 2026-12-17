@@ -5,7 +5,9 @@ import { createTabStore, useTabStore, type TabStore } from "./tab-store";
  * The guardian invitation a student's Student Plan purchase makes (Phase 1D.3B, owner decision G25,
  * 16 Dec 2026), as a prototype: the student may type a parent's or guardian's address at checkout;
  * after a successful payment, and only then, one invitation is made for that purchase. A failed or
- * cancelled payment makes none, and the same purchase reported twice makes no second one.
+ * cancelled payment makes none, and the same purchase reported twice makes no second one. Two orders
+ * of the same plan choice share a reference but are two purchases: each invites its own address, and
+ * each confirmation shows its own (1D.7, PQA-003).
  *
  * FIXTURE AND PROTOTYPE ONLY. It is kept in this tab (sessionStorage) and never sent: no email goes
  * out, no account or link is created, and the address alone opens nothing. Its holder proves it with
@@ -14,9 +16,9 @@ import { createTabStore, useTabStore, type TabStore } from "./tab-store";
  */
 
 export interface CheckoutInvitation {
-  /** Opaque, from the purchase reference: the same purchase always gives the same token. */
+  /** Opaque, from the purchase (its reference, address and student): the same purchase always gives the same token. */
   readonly token: string;
-  /** The demo order it came from. */
+  /** The demo order it came from (the same plan choice gives the same reference). */
   readonly ref: string;
   readonly address: string;
   /** The day the payment succeeded (the demo's sample day). */
@@ -38,8 +40,10 @@ function fnv(text: string): string {
   return hash.toString(16).padStart(8, "0");
 }
 
-export function invitationToken(ref: string): string {
-  return `iv-${fnv(`invite:${ref}`)}${fnv(ref).slice(0, 2)}`;
+/** One purchase's token: its order reference, the address it invites and the student who paid. */
+export function invitationToken(ref: string, address: string, student: string): string {
+  const purchase = `${ref}|${address.trim().toLowerCase()}|${student}`;
+  return `iv-${fnv(`invite:${purchase}`)}${fnv(purchase).slice(0, 2)}`;
 }
 
 /** The prototype's preview of the invitation email (the Parent / Guardian portal's own page). */
@@ -65,57 +69,112 @@ export interface PurchaseResult {
 /**
  * The one rule: an invitation only after a successful payment, only with an address, and only once
  * per purchase. The same student inviting the same address while an earlier invitation is waiting
- * gets that one back instead of a second.
+ * (the same purchase reported twice included) gets that one back instead of a second. Another order,
+ * even of the same plan choice, with another address makes its own (PQA-003).
  */
 export function invitationsAfter(list: readonly CheckoutInvitation[], result: PurchaseResult): readonly CheckoutInvitation[] {
   const address = result.address.trim().toLowerCase();
   if (!result.paid || !address) return list;
-  if (list.some((item) => item.ref === result.ref)) return list;
-  if (list.some((item) => item.address === address && item.student === result.student)) return list;
+  if (invitationFor(list, result)) return list;
   return [
     ...list,
-    { token: invitationToken(result.ref), ref: result.ref, address, sent: result.day, student: result.student, boardCode: result.boardCode, levelName: result.levelName },
+    {
+      token: invitationToken(result.ref, address, result.student),
+      ref: result.ref,
+      address,
+      sent: result.day,
+      student: result.student,
+      boardCode: result.boardCode,
+      levelName: result.levelName,
+    },
   ];
 }
 
 /** The invitation a purchase made, or that an earlier one made for the same address and student. */
-export function invitationFor(list: readonly CheckoutInvitation[], ref: string, address?: string, student?: string): CheckoutInvitation | null {
-  return list.find((item) => item.ref === ref) ?? (address && student ? (list.find((item) => item.address === address.trim().toLowerCase() && item.student === student) ?? null) : null);
+export function invitationFor(list: readonly CheckoutInvitation[], result: Pick<PurchaseResult, "address" | "student">): CheckoutInvitation | null {
+  const address = result.address.trim().toLowerCase();
+  return address ? (list.find((item) => item.address === address && item.student === result.student) ?? null) : null;
 }
 
-function parseInvitations(raw: string): readonly CheckoutInvitation[] {
-  if (!raw) return [];
+/** The plan order last placed in this tab, by its reference, and the token of the invitation it made or got back. */
+export interface PlacedOrder {
+  readonly ref: string;
+  readonly token: string;
+}
+
+/** The invitation the order a confirmation shows made: only that order's, never another of the same reference. */
+export function placedInvitation(list: readonly CheckoutInvitation[], placed: PlacedOrder | null, ref: string): CheckoutInvitation | null {
+  if (!placed || placed.ref !== ref) return null;
+  return list.find((item) => item.token === placed.token) ?? null;
+}
+
+/**
+ * What this tab keeps: the invitations demo orders made, and which one the plan order last placed
+ * here made or got back (its confirmation shows that one, or none). Read from earlier tabs' list too.
+ */
+export interface InviteBook {
+  readonly invitations: readonly CheckoutInvitation[];
+  readonly placed: PlacedOrder | null;
+}
+
+const EMPTY_BOOK: InviteBook = { invitations: [], placed: null };
+
+function parseList(value: unknown): readonly CheckoutInvitation[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (item): item is CheckoutInvitation =>
+      typeof item === "object" &&
+      item !== null &&
+      ["token", "ref", "address", "sent", "student", "boardCode", "levelName"].every((key) => typeof (item as Record<string, unknown>)[key] === "string") &&
+      isDemoEmail((item as CheckoutInvitation).address),
+  );
+}
+
+function parseBook(raw: string): InviteBook {
+  if (!raw) return EMPTY_BOOK;
   try {
     const value = JSON.parse(raw) as unknown;
-    if (!Array.isArray(value)) return [];
-    return value.filter(
-      (item): item is CheckoutInvitation =>
-        typeof item === "object" &&
-        item !== null &&
-        ["token", "ref", "address", "sent", "student", "boardCode", "levelName"].every((key) => typeof (item as Record<string, unknown>)[key] === "string") &&
-        isDemoEmail((item as CheckoutInvitation).address),
-    );
+    // The list alone, as tabs kept it before 1D.7.
+    if (Array.isArray(value)) return { invitations: parseList(value), placed: null };
+    if (typeof value !== "object" || value === null) return EMPTY_BOOK;
+    const { invitations, placed } = value as Record<string, unknown>;
+    const order = placed as Record<string, unknown> | null | undefined;
+    return {
+      invitations: parseList(invitations),
+      placed: order && typeof order.ref === "string" && typeof order.token === "string" ? { ref: order.ref, token: order.token } : null,
+    };
   } catch {
-    return [];
+    return EMPTY_BOOK;
   }
 }
 
-let store: TabStore<readonly CheckoutInvitation[]> | null = null;
+let store: TabStore<InviteBook> | null = null;
 
 /** Made on first use, so this module has no side effects and a build that never invites drops it. */
-export function guardianInviteStore(): TabStore<readonly CheckoutInvitation[]> {
-  store ??= createTabStore<readonly CheckoutInvitation[]>(GUARDIAN_INVITES_KEY, parseInvitations, (value) => (value.length ? JSON.stringify(value) : null));
+export function guardianInviteStore(): TabStore<InviteBook> {
+  store ??= createTabStore<InviteBook>(GUARDIAN_INVITES_KEY, parseBook, (value) => (value.invitations.length || value.placed ? JSON.stringify(value) : null));
   return store;
 }
 
 export function useCheckoutInvitations(): readonly CheckoutInvitation[] {
-  return useTabStore(guardianInviteStore(), parseInvitations);
+  return useTabStore(guardianInviteStore(), parseBook).invitations;
 }
 
-/** Called once the demo payment has succeeded (never on failure): records the invitation, if any. */
+/** The invitation the order with this reference made, if it is the plan order last placed in this tab. */
+export function usePlacedInvitation(ref: string): CheckoutInvitation | null {
+  const book = useTabStore(guardianInviteStore(), parseBook);
+  return placedInvitation(book.invitations, book.placed, ref);
+}
+
+/**
+ * Called for every demo plan order once its payment has succeeded (never on failure): records the
+ * invitation, if any, and which one this order's confirmation shows (none for an order without an address).
+ */
 export function recordPurchase(result: PurchaseResult): void {
+  if (!result.paid) return;
   guardianInviteStore().update((current) => {
-    const next = invitationsAfter(current, result);
-    return next === current ? current : next;
+    const invitations = invitationsAfter(current.invitations, result);
+    const made = invitationFor(invitations, result);
+    return { invitations, placed: made ? { ref: result.ref, token: made.token } : null };
   });
 }

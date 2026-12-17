@@ -242,8 +242,9 @@ export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSna
         // A plan demo: nothing is activated, and the cart is left exactly as it was.
         const ref = planDemoReference(planSnapshot);
         demoOrderStore.write({ kind: "plan", ref, plan: planSnapshot, date: SAMPLE_TODAY });
-        // Only now, after the payment succeeded: at most one guardian invitation for this purchase.
-        if ((process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1") && guardianAddress) {
+        // Only now, after the payment succeeded: at most one guardian invitation for this purchase. Every
+        // plan order is reported, so its confirmation shows its own invitation or none (1D.7).
+        if (process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1") {
           const purchase = {
             paid: true,
             ref,

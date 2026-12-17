@@ -70,11 +70,43 @@ export function ensureAccount(accounts: readonly GuardianIdentity[], address: st
 }
 
 /**
- * The links an account starts with in the sample: the sample guardian has their sample children
- * (the "two children" state); a new account has none until a link is made.
+ * Each account's key on the sample server, by the address it signs in with now (1D.7, PQA-001). A key
+ * stands in for an account id: made once and never given to another account. It moves with the
+ * account when its email changes, so an address an account gave up opens a new account with nothing
+ * in it, at its first sign-in and every one after.
  */
-export function accountLinks(family: SampleFamily, account: GuardianIdentity): LinkState {
-  if (normalizeAddress(account.address) !== normalizeAddress(family.guardian.address)) return EMPTY_LINKS;
+export type AccountKeys = Readonly<Record<string, string>>;
+
+/** The sample guardian's key is the address their sample purchases were made with. */
+export function sampleAccountKeys(family: SampleFamily): AccountKeys {
+  return { [normalizeAddress(family.guardian.address)]: family.guardian.address };
+}
+
+/** The key of the account that signs in with this address, or a new key no account has had. */
+export function accountKey(keys: AccountKeys, address: string): { key: string; keys: AccountKeys } {
+  const at = normalizeAddress(address);
+  const known = keys[at];
+  if (known) return { key: known, keys };
+  const used = new Set(Object.values(keys));
+  let next = used.size + 1;
+  while (used.has(`ga-${next}`)) next += 1;
+  return { key: `ga-${next}`, keys: { ...keys, [at]: `ga-${next}` } };
+}
+
+/** After an email change: the account's key moves to its new address, and the old address leads to no account. */
+export function moveAccountKey(keys: AccountKeys, from: string, to: string): AccountKeys {
+  const key = keys[normalizeAddress(from)];
+  if (!key) return keys;
+  const rest = Object.fromEntries(Object.entries(keys).filter(([at]) => at !== normalizeAddress(from)));
+  return { ...rest, [normalizeAddress(to)]: key };
+}
+
+/**
+ * The links an account starts with in the sample, by its key: the sample guardian has their sample
+ * children (the "two children" state); any other account has none until a link is made.
+ */
+export function accountLinks(family: SampleFamily, key: string): LinkState {
+  if (key !== family.guardian.address) return EMPTY_LINKS;
   const [first, second] = family.children;
   return { ...EMPTY_LINKS, linked: [first!, second!], history: family.history };
 }

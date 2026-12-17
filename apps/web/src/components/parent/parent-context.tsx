@@ -5,7 +5,20 @@ import { isoDate } from "@/lib/calendar-date";
 import { createTabStore, useTabStore } from "@/lib/tab-store";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useCheckoutInvitations } from "@/lib/guardian-invitation";
-import { acceptInvitation, accountLinks, ensureAccount, findAccount, initialsOf, invitationChild, invitationStatus, type InvitationStatus } from "./accounts";
+import {
+  acceptInvitation,
+  accountKey,
+  accountLinks,
+  ensureAccount,
+  findAccount,
+  initialsOf,
+  invitationChild,
+  invitationStatus,
+  moveAccountKey,
+  sampleAccountKeys,
+  type AccountKeys,
+  type InvitationStatus,
+} from "./accounts";
 import { loadSampleFamily } from "./family";
 import { applyLinkAction, EMPTY_LINKS, normalizeAddress, type LinkAction, type LinkOutcome, type LinkState } from "./links";
 import {
@@ -92,8 +105,9 @@ export interface GuardianView extends LinkState {
   readonly status: "loading" | "signed-out" | "signed-in";
   readonly guardian: GuardianIdentity | null;
   /**
-   * The account's own key (1D.6): the address the sample account was made with. It stands in for an
-   * account id, so an email change never moves the guardian's purchases or links to another account.
+   * The account's own key (1D.6; 1D.7): the sample guardian's is the address their account was made
+   * with, a new account's an opaque one (never shown). It stands in for an account id, so an email
+   * change never moves the guardian's purchases or links to another account.
    */
   readonly accountAddress: string | null;
   /** The sample's last day, for "this week" and for every simulated change. */
@@ -203,6 +217,14 @@ function useScenarioState<T>(scenario: unknown, initial: T): [T, (next: (current
 }
 
 const NO_IDS: ReadonlySet<string> = new Set();
+/** Per-account state, by account key (empty until an account has some). */
+const NO_ACCOUNTS: Readonly<Record<string, never>> = {};
+
+/** Only the link state of a guardian's view: what the sample server holds for their account. */
+function linkStateOf(state: LinkState): LinkState {
+  const { linked, pending, notAccepted, ended, sharing, history, failedCodes, usedCodes } = state;
+  return { linked, pending, notAccepted, ended, sharing, history, failedCodes, usedCodes };
+}
 
 /* ---------- Portal state ---------- */
 
@@ -293,16 +315,20 @@ export function ParentProvider({ children }: { children: ReactNode }) {
   // Simulated linking changes apply on top of the scenario they were made in; a new scenario starts clean.
   const [changed, setChanged] = useState<{ from: GuardianView; view: GuardianView } | null>(null);
   const view = changed && changed.from === scenarioView ? changed.view : scenarioView;
-  // The sample server's accounts, closed invitations and changed addresses (new address → the address
-  // the account was made with, 1D.6), for this tab until reload.
+  // The sample server's accounts, closed invitations and each account's key by the address it signs in
+  // with (1D.7), for this tab until reload.
   const [server, setServer] = useState<{
     accounts: readonly GuardianIdentity[];
     closed: Readonly<Record<string, "used" | "declined">>;
-    renamed?: Readonly<Record<string, string>>;
+    keys: AccountKeys;
   } | null>(null);
   const accounts = useMemo(() => server?.accounts ?? (family.value ? [family.value.guardian] : []), [server, family.value]);
   const closed = useMemo(() => server?.closed ?? {}, [server]);
-  const renamed = useMemo(() => server?.renamed ?? {}, [server]);
+  const keys = useMemo(() => server?.keys ?? (family.value ? sampleAccountKeys(family.value) : NO_ACCOUNTS), [server, family.value]);
+  // Each account's links as it left them (1D.7, PQA-002): kept when it signs out or another account
+  // signs in, and given back at its next sign-in, ended links, sharing and history included. A new
+  // scenario starts clean.
+  const [savedLinks, setSavedLinks] = useScenarioState<Readonly<Record<string, LinkState>>>(scenarioView, NO_ACCOUNTS);
   // Invitations a demo Student Plan purchase made in this tab (lib/guardian-invitation.ts).
   const checkout = useCheckoutInvitations();
 
@@ -319,18 +345,24 @@ export function ParentProvider({ children }: { children: ReactNode }) {
     [family.value],
   );
   const accountFor = useCallback((address: string) => findAccount(accounts, address), [accounts]);
+  /** The saved links, with the signed-in account's as they are now (kept before another account signs in). */
+  const remember = useCallback(
+    (saved: Readonly<Record<string, LinkState>>) => (view.status === "signed-in" && view.accountAddress ? { ...saved, [view.accountAddress]: linkStateOf(view) } : saved),
+    [view],
+  );
   /**
-   * Which links and purchases an account holds on the sample server (1D.6). An account keeps the
-   * address it was made with as its key when its email changes. An address an account gave up opens a
-   * new account with nothing in it: never the old account's children, plans or notifications.
+   * The links an account holds on the sample server, by its key (1D.7): as it left them, else the
+   * scenario's own for the sample guardian, else what the sample starts it with. An address an
+   * account gave up has a new key, so it never opens the old account's children, plans or notifications.
    */
-  const accountKey = useCallback(
-    (account: GuardianIdentity, created: boolean): string => {
-      const address = normalizeAddress(account.address);
-      if (!created) return renamed[address] ?? account.address;
-      return Object.values(renamed).some((original) => normalizeAddress(original) === address) ? `released:${address}` : account.address;
+  const linksFor = useCallback(
+    (saved: Readonly<Record<string, LinkState>>, key: string): LinkState => {
+      const kept = saved[key];
+      if (kept) return kept;
+      if (scenarioView.status === "signed-in" && scenarioView.accountAddress === key) return linkStateOf(scenarioView);
+      return family.value ? accountLinks(family.value, key) : EMPTY_LINKS;
     },
-    [renamed],
+    [scenarioView, family.value],
   );
   const signIn = useCallback(
     (address: string, name?: string): GuardianIdentity | null => {
@@ -338,14 +370,15 @@ export function ParentProvider({ children }: { children: ReactNode }) {
       const existing = findAccount(accounts, address);
       if (!existing && !name) return null;
       const made = ensureAccount(accounts, address, name ?? "");
-      if (made.created) setServer({ accounts: made.accounts, closed, renamed });
-      const key = accountKey(made.account, made.created);
-      setChanged({ from: scenarioView, view: signedInAs(made.account, accountLinks(family.value, { ...made.account, address: key }), key) });
+      const keyed = accountKey(keys, made.account.address);
+      if (made.created || keyed.keys !== keys) setServer({ accounts: made.accounts, closed, keys: keyed.keys });
+      const saved = remember(savedLinks);
+      setSavedLinks(remember);
+      setChanged({ from: scenarioView, view: signedInAs(made.account, linksFor(saved, keyed.key), keyed.key) });
       return made.account;
     },
-    [accounts, closed, renamed, family.value, scenarioView, signedInAs, accountKey],
+    [accounts, closed, keys, family.value, scenarioView, signedInAs, remember, savedLinks, setSavedLinks, linksFor],
   );
-  const signOut = useCallback(() => setChanged({ from: scenarioView, view: SIGNED_OUT }), [scenarioView]);
   const invitation = useCallback(
     (token: string): InvitationLookup => {
       if (!family.ready) return { status: "loading" };
@@ -364,17 +397,18 @@ export function ParentProvider({ children }: { children: ReactNode }) {
       if (found.status !== "open" || !family.value) return "unavailable" as const;
       const made = ensureAccount(accounts, found.invitation.address, name ?? "");
       if (made.created && !name) return "unavailable" as const;
-      const key = accountKey(made.account, made.created);
-      // Signed in to the invited account already: its links go on; otherwise that account's own links.
-      const current = view.status === "signed-in" && view.guardian && findAccount([view.guardian], made.account.address) ? view : accountLinks(family.value, { ...made.account, address: key });
-      const result = acceptInvitation(current, family.value, found.invitation, label, found.child);
-      setServer({ accounts: made.accounts, closed: { ...closed, [token]: "used" }, renamed });
-      setChanged({ from: scenarioView, view: signedInAs(made.account, result.links, key) });
+      const keyed = accountKey(keys, made.account.address);
+      // The invited account's own links: as they are now if it is the one signed in, else as it left them.
+      const saved = remember(savedLinks);
+      const result = acceptInvitation(linksFor(saved, keyed.key), family.value, found.invitation, label, found.child);
+      setSavedLinks(remember);
+      setServer({ accounts: made.accounts, closed: { ...closed, [token]: "used" }, keys: keyed.keys });
+      setChanged({ from: scenarioView, view: signedInAs(made.account, result.links, keyed.key) });
       return result.outcome;
     },
-    [invitation, accounts, closed, renamed, family.value, view, scenarioView, signedInAs, accountKey],
+    [invitation, accounts, closed, keys, family.value, scenarioView, signedInAs, remember, savedLinks, setSavedLinks, linksFor],
   );
-  const declineInvite = useCallback((token: string) => setServer({ accounts, closed: { ...closed, [token]: "declined" }, renamed }), [accounts, closed, renamed]);
+  const declineInvite = useCallback((token: string) => setServer({ accounts, closed: { ...closed, [token]: "declined" }, keys }), [accounts, closed, keys]);
 
   const act = useCallback(
     (action: LinkAction): LinkOutcome => {
@@ -407,9 +441,15 @@ export function ParentProvider({ children }: { children: ReactNode }) {
     [view, family.value],
   );
 
-  /* Notifications (1D.6): read state and preferences belong to the scenario's view, like link changes. */
-  const [readIds, setReadIds] = useScenarioState<ReadonlySet<string>>(scenarioView, NO_IDS);
-  const [preferences, setPreferences] = useScenarioState<NotificationPreferences>(scenarioView, DEFAULT_PREFERENCES);
+  /*
+   * Notifications (1D.6): read state and preferences belong to the scenario's view, like link changes,
+   * and to one account (1D.7): another account signing in never starts with them.
+   */
+  const ownKey = view.status === "signed-in" ? view.accountAddress : null;
+  const [readBy, setReadBy] = useScenarioState<Readonly<Record<string, ReadonlySet<string>>>>(scenarioView, NO_ACCOUNTS);
+  const [preferencesBy, setPreferencesBy] = useScenarioState<Readonly<Record<string, NotificationPreferences>>>(scenarioView, NO_ACCOUNTS);
+  const readIds = (ownKey && readBy[ownKey]) || NO_IDS;
+  const preferences = (ownKey && preferencesBy[ownKey]) || DEFAULT_PREFERENCES;
   const notifications = useMemo<NotificationsState>(() => {
     if (view.status === "loading") return { status: "loading" };
     if (view.status !== "signed-in" || !view.guardian || !family.value) return { status: "signed-out" };
@@ -427,15 +467,21 @@ export function ParentProvider({ children }: { children: ReactNode }) {
   }, [view, family.value, checkout, closed, readIds, preferences]);
   const markRead = useCallback(
     (ids: readonly string[]) =>
-      setReadIds((current) => {
-        if (ids.every((id) => current.has(id))) return current;
-        const next = new Set(current);
+      setReadBy((current) => {
+        if (!ownKey) return current;
+        const mine = current[ownKey] ?? NO_IDS;
+        if (ids.every((id) => mine.has(id))) return current;
+        const next = new Set(mine);
         for (const id of ids) next.add(id);
-        return next;
+        return { ...current, [ownKey]: next };
       }),
-    [setReadIds],
+    [setReadBy, ownKey],
   );
-  const setPreference = useCallback((group: NotificationGroup, on: boolean) => setPreferences((current) => ({ ...current, [group]: on })), [setPreferences]);
+  const setPreference = useCallback(
+    (group: NotificationGroup, on: boolean) =>
+      setPreferencesBy((current) => (ownKey ? { ...current, [ownKey]: { ...(current[ownKey] ?? DEFAULT_PREFERENCES), [group]: on } } : current)),
+    [setPreferencesBy, ownKey],
+  );
   const invitationsToYou = useMemo(
     () => (view.status === "signed-in" && view.guardian && family.value ? invitationsTo(family.value, view.guardian.address, view, closed, checkout) : []),
     [view, family.value, closed, checkout],
@@ -443,13 +489,13 @@ export function ParentProvider({ children }: { children: ReactNode }) {
 
   /* The guardian's own account (1D.6): name and sign-in email, simulated in this tab. */
   const replaceGuardian = useCallback(
-    (next: GuardianIdentity, renamedTo?: Readonly<Record<string, string>>) => {
+    (next: GuardianIdentity, keysTo?: AccountKeys) => {
       if (view.status !== "signed-in" || !view.guardian) return;
       const before = normalizeAddress(view.guardian.address);
-      setServer({ accounts: accounts.map((account) => (normalizeAddress(account.address) === before ? next : account)), closed, renamed: renamedTo ?? renamed });
+      setServer({ accounts: accounts.map((account) => (normalizeAddress(account.address) === before ? next : account)), closed, keys: keysTo ?? keys });
       setChanged({ from: scenarioView, view: { ...view, guardian: next } });
     },
-    [view, accounts, closed, renamed, scenarioView],
+    [view, accounts, closed, keys, scenarioView],
   );
   const renameGuardian = useCallback(
     (name: string) => {
@@ -458,24 +504,36 @@ export function ParentProvider({ children }: { children: ReactNode }) {
     },
     [view.guardian, replaceGuardian],
   );
-  const [emailChange, setEmailChange] = useScenarioState<EmailChange | null>(scenarioView, null);
-  const startEmailChange = useCallback((address: string) => setEmailChange(() => ({ address: normalizeAddress(address) })), [setEmailChange]);
-  const cancelEmailChange = useCallback(() => setEmailChange(() => null), [setEmailChange]);
+  // A change waits for its code under the account that started it (1D.7, PQA-004): signing out ends it,
+  // and no other account ever sees or confirms it.
+  const [pendingEmail, setPendingEmail] = useScenarioState<{ account: string; address: string } | null>(scenarioView, null);
+  const emailChange = useMemo<EmailChange | null>(
+    () => (pendingEmail && ownKey && pendingEmail.account === ownKey ? { address: pendingEmail.address } : null),
+    [pendingEmail, ownKey],
+  );
+  const startEmailChange = useCallback(
+    (address: string) => setPendingEmail(() => (ownKey ? { account: ownKey, address: normalizeAddress(address) } : null)),
+    [setPendingEmail, ownKey],
+  );
+  const cancelEmailChange = useCallback(() => setPendingEmail(() => null), [setPendingEmail]);
   /** Null when the change can't be made: nothing changes, and the guardian keeps their address. */
   const confirmEmailChange = useCallback((): string | null => {
     if (!emailChange || view.status !== "signed-in" || !view.guardian) return null;
     const address = emailChange.address;
     const current = normalizeAddress(view.guardian.address);
-    setEmailChange(() => null);
+    setPendingEmail(() => null);
     // Another account's address is never taken over (said only after the new address is proved).
     const holder = findAccount(accounts, address);
     if (holder && normalizeAddress(holder.address) !== current) return null;
-    const original = view.accountAddress ?? view.guardian.address;
-    // The address given up no longer leads to this account.
-    const kept = Object.fromEntries(Object.entries(renamed).filter(([from]) => from !== current));
-    replaceGuardian({ ...view.guardian, address }, { ...kept, [address]: original });
+    // The account's key moves with it: the address given up no longer leads to this account.
+    replaceGuardian({ ...view.guardian, address }, moveAccountKey(keys, current, address));
     return address;
-  }, [emailChange, view, accounts, renamed, replaceGuardian, setEmailChange]);
+  }, [emailChange, view, accounts, keys, replaceGuardian, setPendingEmail]);
+  const signOut = useCallback(() => {
+    setSavedLinks(remember);
+    setPendingEmail(() => null);
+    setChanged({ from: scenarioView, view: SIGNED_OUT });
+  }, [scenarioView, remember, setSavedLinks, setPendingEmail]);
 
   const dismiss = useCallback((id: string) => setDismissed((current) => new Set(current).add(id)), []);
   const announce = useCallback((message: string) => {

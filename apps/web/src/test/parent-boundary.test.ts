@@ -268,13 +268,14 @@ describe("guardian prototype isolation", () => {
     expect([...code.matchAll(/["'`](pc_[a-z0-9_]+)/g)].map(([, key]) => key)).toEqual(["pc_guardian_invites_v1"]);
     expect(code).not.toMatch(/\bfetch\s*\(|XMLHttpRequest|sendBeacon|https?:\/\//);
     // The checkout loads it only after a successful demo payment, behind the prototype literal, so a
-    // build without the prototype drops it; the confirmation loads its notice the same way.
+    // build without the prototype drops it; the confirmation loads its notice the same way. Every plan
+    // order is reported, address or not, so each confirmation shows only its own invitation (1D.7).
     const checkout = read("components/checkout/checkout-flow.tsx");
     expect(checkout).not.toMatch(/^import [^;]*guardian-invitation/m);
     expect(checkout.match(/recordPurchase\(/g)).toHaveLength(1);
     expect(checkout).toMatch(/setPhase\("done"\);[\s\S]*recordPurchase\(/);
     expect(checkout).toMatch(
-      /\(process\.env\.NODE_ENV !== "production" \|\| process\.env\.PC_PARENT_PROTOTYPE === "1"\) && guardianAddress\) \{[^}]*\};\s*void import\("@\/lib\/guardian-invitation"\)\.then\(\(module\) => module\.recordPurchase\(purchase\)\);/,
+      /if \(process\.env\.NODE_ENV !== "production" \|\| process\.env\.PC_PARENT_PROTOTYPE === "1"\) \{[^}]*\};\s*void import\("@\/lib\/guardian-invitation"\)\.then\(\(module\) => module\.recordPurchase\(purchase\)\);/,
     );
     const confirmation = read("components/checkout/demo-confirmation.tsx");
     expect(confirmation).not.toMatch(/^import [^;]*guardian-invit/m);

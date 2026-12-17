@@ -1,16 +1,17 @@
 "use client";
 
-import { invitationEmailPath, invitationFor, useCheckoutInvitations } from "@/lib/guardian-invitation";
+import { invitationEmailPath, usePlacedInvitation } from "@/lib/guardian-invitation";
 import { ArrowRight, Mail } from "lucide-react";
 import Link from "next/link";
 
 /**
  * The guardian invitation this purchase made, if the student named one (Phase 1D.3B prototype, owner
- * decision G25): made only after the payment succeeded, once. No email is sent; the prototype links
- * to a preview of it.
+ * decision G25): made only after the payment succeeded, once. Only this order's: another order of the
+ * same plan choice shares its reference, never its invitation (1D.7). No email is sent; the prototype
+ * links to a preview of it.
  */
 export function GuardianInvited({ orderRef }: { orderRef: string }) {
-  const invitation = invitationFor(useCheckoutInvitations(), orderRef);
+  const invitation = usePlacedInvitation(orderRef);
   if (!invitation) return null;
   return (
     <li className="ocf__lib">

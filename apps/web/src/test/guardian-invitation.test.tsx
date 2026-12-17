@@ -1,4 +1,15 @@
-import { checkSignInCode, ensureAccount, findAccount, invitationChild, invitationStatus, signInCodeProblem, accountLinks } from "@/components/parent/accounts";
+import {
+  accountKey,
+  accountLinks,
+  checkSignInCode,
+  ensureAccount,
+  findAccount,
+  invitationChild,
+  invitationStatus,
+  moveAccountKey,
+  sampleAccountKeys,
+  signInCodeProblem,
+} from "@/components/parent/accounts";
 import { CheckoutFlow, DEMO_PROCESSING_MS } from "@/components/checkout/checkout-flow";
 import { DemoConfirmation } from "@/components/checkout/demo-confirmation";
 import { InvitationEmail, InvitationPage } from "@/components/parent/invitation";
@@ -16,6 +27,7 @@ import {
   invitationLinkId,
   invitationsAfter,
   invitationToken,
+  placedInvitation,
   type CheckoutInvitation,
   type PurchaseResult,
 } from "@/lib/guardian-invitation";
@@ -115,7 +127,7 @@ describe("the checkout invitation rule (G25)", () => {
     expect(invitationsAfter([], paid({ address: "  " }))).toEqual([]);
     const once = invitationsAfter([], paid());
     expect(once).toHaveLength(1);
-    expect(once[0]).toMatchObject({ token: invitationToken("DEMO-1"), address: "p.sample@example.com", ref: "DEMO-1" });
+    expect(once[0]).toMatchObject({ token: invitationToken("DEMO-1", "p.sample@example.com", "Sample Student"), address: "p.sample@example.com", ref: "DEMO-1" });
   });
 
   it("never makes a second one for the same purchase, or for the same address and student", () => {
@@ -125,10 +137,31 @@ describe("the checkout invitation rule (G25)", () => {
     expect(invitationsAfter(once, paid({ ref: "DEMO-2", address: "q.sample@example.com" }))).toHaveLength(2);
   });
 
+  it("makes another order of the same plan choice its own invitation, with its own token (1D.7, PQA-003)", () => {
+    const once = invitationsAfter([], paid());
+    const twice = invitationsAfter(once, paid({ address: "q.sample@example.com" }));
+    expect(twice.map((item) => [item.ref, item.address])).toEqual([
+      ["DEMO-1", "p.sample@example.com"],
+      ["DEMO-1", "q.sample@example.com"],
+    ]);
+    expect(twice[1]!.token).not.toBe(twice[0]!.token);
+    // A confirmation shows only the invitation its own order made, and none for another reference.
+    expect(placedInvitation(twice, { ref: "DEMO-1", token: twice[1]!.token }, "DEMO-1")).toBe(twice[1]);
+    expect(placedInvitation(twice, { ref: "DEMO-1", token: twice[1]!.token }, "DEMO-2")).toBeNull();
+    expect(placedInvitation(twice, null, "DEMO-1")).toBeNull();
+  });
+
+  it("still reads the list a tab kept before each order had its own invitation, with no order to show", () => {
+    const [made] = invitationsAfter([], paid());
+    window.sessionStorage.setItem(GUARDIAN_INVITES_KEY, JSON.stringify([made]));
+    expect(guardianInviteStore().read()).toEqual({ invitations: [made], placed: null });
+  });
+
   it("links the checkout's preview to the portal's own invitation address", () => {
-    const token = invitationToken("DEMO-1");
-    expect(invitationToken("DEMO-1")).toBe(token);
-    expect(invitationToken("DEMO-2")).not.toBe(token);
+    const token = invitationToken("DEMO-1", "p.sample@example.com", "Sample Student");
+    expect(invitationToken("DEMO-1", " P.Sample@Example.com ", "Sample Student")).toBe(token);
+    expect(invitationToken("DEMO-2", "p.sample@example.com", "Sample Student")).not.toBe(token);
+    expect(invitationToken("DEMO-1", "q.sample@example.com", "Sample Student")).not.toBe(token);
     expect(invitationEmailPath(token)).toBe(invitationHref(token, true));
     expect(parentLocation(invitationHref(token))).toEqual({ kind: "invitation", token, email: false });
   });
@@ -154,8 +187,9 @@ describe("the plan checkout's parent or guardian field", () => {
   }
 
   function stored(): readonly CheckoutInvitation[] {
-    return guardianInviteStore().read();
+    return guardianInviteStore().read().invitations;
   }
+  const placed = () => guardianInviteStore().read().placed;
 
   it("is optional, and refuses a malformed, real or own address", async () => {
     window.sessionStorage.setItem(DEMO_ACCOUNT_KEY, JSON.stringify(SAMPLE_STUDENT));
@@ -219,6 +253,78 @@ describe("the plan checkout's parent or guardian field", () => {
     expect(await screen.findByText("Your parent or guardian is invited")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Preview the invitation email/ })).toHaveAttribute("href", invitationEmailPath(stored()[0]!.token));
   });
+
+  /** Places one demo order of the same plan choice, with this guardian address (or none). */
+  async function placeOrder(address: string) {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const checkout = render(
+      <AppProviders>
+        <CheckoutFlow plan={planCheckout()} />
+      </AppProviders>,
+    );
+    fireEvent.change(screen.getByLabelText(/Parent or guardian email/), { target: { value: address } });
+    fireEvent.click(screen.getByRole("button", { name: /Place demo order/ }));
+    await act(async () => {
+      vi.advanceTimersByTime(DEMO_PROCESSING_MS);
+    });
+    vi.useRealTimers();
+    checkout.unmount();
+  }
+
+  function confirmation() {
+    return render(
+      <AppProviders>
+        <DemoConfirmation />
+      </AppProviders>,
+    );
+  }
+
+  it("gives each order of the same plan choice its own invitation, and each confirmation its own address (1D.7, PQA-003)", async () => {
+    window.sessionStorage.setItem(DEMO_ACCOUNT_KEY, JSON.stringify(SAMPLE_STUDENT));
+    await placeOrder("first.guardian@example.com");
+    await waitFor(() => expect(stored()).toHaveLength(1));
+    const first = confirmation();
+    expect(await screen.findByText(/We.d email first\.guardian@example\.com an invitation/)).toBeInTheDocument();
+    first.unmount();
+
+    await placeOrder("second.guardian@example.com");
+    await waitFor(() => expect(stored()).toHaveLength(2));
+    const [one, two] = stored();
+    // The same plan choice: one reference, two purchases, two invitations.
+    expect(two!.ref).toBe(one!.ref);
+    expect(two!.token).not.toBe(one!.token);
+    const second = confirmation();
+    expect(await screen.findByText(/We.d email second\.guardian@example\.com an invitation/)).toBeInTheDocument();
+    expect(screen.queryByText(/first\.guardian@example\.com/)).toBeNull();
+    expect(screen.getByRole("link", { name: /Preview the invitation email/ })).toHaveAttribute("href", invitationEmailPath(two!.token));
+    second.unmount();
+
+    // A reload of the confirmation (both stores read again from this tab) still shows its own order's.
+    expect(placed()).toEqual({ ref: two!.ref, token: two!.token });
+    confirmation();
+    expect(await screen.findByText(/We.d email second\.guardian@example\.com an invitation/)).toBeInTheDocument();
+  });
+
+  it("shows no invitation for an order without an address, even after one of the same plan choice that had one", async () => {
+    window.sessionStorage.setItem(DEMO_ACCOUNT_KEY, JSON.stringify(SAMPLE_STUDENT));
+    await placeOrder("first.guardian@example.com");
+    await waitFor(() => expect(placed()).not.toBeNull());
+    await placeOrder("");
+    await waitFor(() => expect(placed()).toBeNull());
+    expect(stored()).toHaveLength(1);
+    confirmation();
+    expect(await screen.findByText(/No plan is activated/)).toBeInTheDocument();
+    expect(screen.queryByText("Your parent or guardian is invited")).toBeNull();
+  });
+
+  it("gives the same student's later order to the same address the invitation it already has", async () => {
+    window.sessionStorage.setItem(DEMO_ACCOUNT_KEY, JSON.stringify(SAMPLE_STUDENT));
+    await placeOrder("first.guardian@example.com");
+    await waitFor(() => expect(stored()).toHaveLength(1));
+    await placeOrder("First.Guardian@Example.com");
+    await waitFor(() => expect(placed()).toEqual({ ref: stored()[0]!.ref, token: stored()[0]!.token }));
+    expect(stored()).toHaveLength(1);
+  });
 });
 
 describe("guardian accounts", () => {
@@ -234,8 +340,24 @@ describe("guardian accounts", () => {
   });
 
   it("starts a new account with no children, and the sample guardian with theirs", () => {
-    expect(accountLinks(SAMPLE_FAMILY, { name: "Pat", initials: "P", address: "p.sample@example.com" }).linked).toEqual([]);
-    expect(accountLinks(SAMPLE_FAMILY, SAMPLE_FAMILY.guardian).linked.map((child) => child.name)).toEqual(["Aisha", "Leo"]);
+    expect(accountLinks(SAMPLE_FAMILY, "ga-2").linked).toEqual([]);
+    expect(accountLinks(SAMPLE_FAMILY, SAMPLE_FAMILY.guardian.address).linked.map((child) => child.name)).toEqual(["Aisha", "Leo"]);
+  });
+
+  it("gives every new account a key no account has had, which moves with the account's email (1D.7, PQA-001)", () => {
+    const sample = sampleAccountKeys(SAMPLE_FAMILY);
+    expect(accountKey(sample, " Sam.Morgan@Example.com ")).toEqual({ key: SAM, keys: sample });
+    // The sample guardian moves to a new address: the old one leads to no account.
+    const moved = moveAccountKey(sample, SAM, "sam.new@example.com");
+    expect(moved).toEqual({ "sam.new@example.com": SAM });
+    // A new account at the address given up gets its own key, and keeps it at every later sign-in.
+    const fresh = accountKey(moved, SAM);
+    expect(fresh.key).not.toBe(SAM);
+    expect(accountLinks(SAMPLE_FAMILY, fresh.key).linked).toEqual([]);
+    expect(accountKey(fresh.keys, SAM)).toEqual({ key: fresh.key, keys: fresh.keys });
+    // And another new account never gets a key an account had.
+    const other = accountKey(fresh.keys, "p.sample@example.com");
+    expect(new Set(Object.values(other.keys)).size).toBe(3);
   });
 
   it("checks sample codes: one works, one has expired, the rest are wrong", () => {

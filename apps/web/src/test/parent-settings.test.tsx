@@ -9,7 +9,7 @@ import { NEVER_SHARED } from "@/components/parent/sharing";
 import { GuardianSignIn } from "@/components/parent/sign-in";
 import { AppProviders } from "@/components/providers";
 import { SAMPLE_FAMILY } from "@/data/parent/sample-family";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -307,6 +307,14 @@ describe("Email and sign-in", () => {
     await signInAs(ADDRESS, rerender, "Someone New");
     await waitFor(() => expect(screen.getByTestId("probe")).toHaveTextContent(`Someone New <${ADDRESS}> children: none`));
     await waitFor(() => expect(bell()).toHaveAccessibleName("Notifications, 1 unread"));
+
+    // And at every later sign-in too (1D.7, PQA-001): the new account keeps its own key, never Sam's.
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    await signInAs(ADDRESS, rerender);
+    await waitFor(() => expect(screen.getByTestId("probe")).toHaveTextContent(`Someone New <${ADDRESS}> children: none`));
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    await signInAs("sam.new@example.com", rerender);
+    await waitFor(() => expect(screen.getByTestId("probe")).toHaveTextContent("Sam Morgan <sam.new@example.com> children: Aisha, Leo"));
   });
 
   it("won't take another account's address, and says so only after the code", async () => {
@@ -450,3 +458,138 @@ describe("Children: invitations to you and ending access", () => {
     expect(document.querySelector("main")).not.toHaveTextContent(/you can change what|grant|ask for more/i);
   });
 });
+
+/** Each account's links, and probe controls that act as the portal does (end access, sign out). */
+function LinksProbe() {
+  const { view, act, signOut } = useParentUi();
+  return (
+    <>
+      <p data-testid="links">
+        {view.status === "signed-in"
+          ? `${view.guardian?.name}: linked ${view.linked.map((child) => child.name).join(", ") || "none"}; ended ${view.ended.map((child) => child.name).join(", ") || "none"}; sharing ${JSON.stringify(view.sharing)}`
+          : view.status}
+      </p>
+      <button type="button" onClick={() => act({ type: "end", linkId: AISHA.id })}>
+        Probe: end Aisha
+      </button>
+      <button type="button" onClick={signOut}>
+        Probe: sign out
+      </button>
+    </>
+  );
+}
+
+describe("signing out and in again (1D.7)", () => {
+  const links = () => screen.getByTestId("links");
+  const signOutNow = () => fireEvent.click(screen.getByRole("button", { name: "Probe: sign out" }));
+  /** Back to the probe, as the portal shows a page after sign-in. */
+  const showProbe = (rerender: (ui: ReactNode) => void, page: ReactNode = null) => {
+    nav.pathname = "/parent";
+    rerender(
+      tree(
+        <>
+          {page}
+          <LinksProbe />
+        </>,
+      ),
+    );
+  };
+
+  it("keeps an ended link ended, and the student's sharing, across sign-out (PQA-002)", async () => {
+    preview("ended");
+    const { rerender } = renderPortal(<LinksProbe />, "/parent");
+    await waitFor(() => expect(links()).toHaveTextContent(/^Sam Morgan: linked Aisha; ended Leo;/));
+    signOutNow();
+    await signInAs(ADDRESS, rerender);
+    showProbe(rerender);
+    await waitFor(() => expect(links()).toHaveTextContent(/^Sam Morgan: linked Aisha; ended Leo;/));
+
+    cleanupStorage("shares-less");
+    const shares = renderPortal(<LinksProbe />, "/parent");
+    const before = await waitFor(() => {
+      const text = links().textContent ?? "";
+      expect(text).toMatch(/sharing \{"lk-/);
+      return text;
+    });
+    signOutNow();
+    await signInAs(ADDRESS, shares.rerender);
+    showProbe(shares.rerender);
+    await waitFor(() => expect(links()).toHaveTextContent(before));
+  });
+
+  it("keeps access the guardian ended themselves ended, and another account never sees it", async () => {
+    preview("two-children");
+    const { rerender } = renderPortal(<LinksProbe />, "/parent");
+    await waitFor(() => expect(links()).toHaveTextContent(/linked Aisha, Leo; ended none/));
+    fireEvent.click(screen.getByRole("button", { name: "Probe: end Aisha" }));
+    await waitFor(() => expect(links()).toHaveTextContent(/linked Leo; ended Aisha/));
+    signOutNow();
+    await signInAs("other.guardian@example.com", rerender, "Other Guardian");
+    showProbe(rerender);
+    await waitFor(() => expect(links()).toHaveTextContent("Other Guardian: linked none; ended none; sharing {}"));
+    signOutNow();
+    await signInAs(ADDRESS, rerender);
+    showProbe(rerender);
+    await waitFor(() => expect(links()).toHaveTextContent(/^Sam Morgan: linked Leo; ended Aisha;/));
+  });
+
+  it("ends a pending email change at sign-out, and never shows it to the next account (PQA-004)", async () => {
+    preview("two-children");
+    const { rerender } = renderPortal(
+      <>
+        <EmailSettings />
+        <LinksProbe />
+      </>,
+      settingsHref("security"),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Change email" }));
+    fireEvent.change(field("New email address"), { target: { value: "sam.next@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send code" }));
+    expect(await screen.findByRole("heading", { name: "Check your new email" })).toBeInTheDocument();
+    signOutNow();
+
+    await signInAs("other.guardian@example.com", rerender, "Other Guardian");
+    nav.pathname = settingsHref("security");
+    showProbe(rerender, <EmailSettings key="other" />);
+    expect(await screen.findByRole("button", { name: "Change email" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Check your new email" })).toBeNull();
+    expect(screen.queryByText(/sam\.next@example\.com/)).toBeNull();
+    signOutNow();
+
+    await signInAs(ADDRESS, rerender);
+    showProbe(rerender, <EmailSettings key="sam-again" />);
+    expect(await screen.findByRole("button", { name: "Change email" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Check your new email" })).toBeNull();
+    expect(screen.getByText(ADDRESS).closest(".gd-set")).toHaveTextContent("Verified");
+  });
+
+  it("keeps each account's notification settings its own", async () => {
+    preview("two-children");
+    const { rerender } = renderPortal(
+      <>
+        <NotificationSettings />
+        <LinksProbe />
+      </>,
+      settingsHref("notifications"),
+    );
+    fireEvent.click(await screen.findByRole("checkbox", { name: "New results" }));
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: "New results" })).toHaveAttribute("aria-checked", "false"));
+    signOutNow();
+
+    await signInAs("other.guardian@example.com", rerender, "Other Guardian");
+    showProbe(rerender, <NotificationSettings key="other" />);
+    expect(await screen.findByRole("checkbox", { name: "New results" })).toHaveAttribute("aria-checked", "true");
+    signOutNow();
+
+    await signInAs(ADDRESS, rerender);
+    showProbe(rerender, <NotificationSettings key="sam-again" />);
+    expect(await screen.findByRole("checkbox", { name: "New results" })).toHaveAttribute("aria-checked", "false");
+  });
+});
+
+/** A fresh tab with another scenario: the earlier render's portal is unmounted first. */
+function cleanupStorage(scenario: GuardianScenario) {
+  cleanup();
+  window.sessionStorage.clear();
+  preview(scenario);
+}
