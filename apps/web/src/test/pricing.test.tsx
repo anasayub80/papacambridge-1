@@ -161,7 +161,7 @@ const INCLUDED = {
 const PLAN_INCLUDES: Record<PlanId, readonly string[]> = {
   go: [...INCLUDED.compiled, ...INCLUDED.notes],
   plus: [...INCLUDED.compiled, ...INCLUDED.topical, ...INCLUDED.solvedTopical, ...INCLUDED.notes],
-  pro: [...INCLUDED.compiled, ...INCLUDED.topical5, ...INCLUDED.solvedTopical5, ...INCLUDED.notes],
+  pro: [...INCLUDED.compiled, ...INCLUDED.topical5, ...INCLUDED.solvedTopical5, ...INCLUDED.practice, ...INCLUDED.notes],
   ultra: [...INCLUDED.compiled, ...INCLUDED.topical5, ...INCLUDED.solvedTopical5, ...INCLUDED.solvedYearly, ...INCLUDED.practice, ...INCLUDED.notes],
 };
 /** A plan's link for IGCSE Mathematics 0580 in the sample Zone 1, Extended, with any paid variants: what it includes is never in it. */
@@ -216,8 +216,8 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
     expect(STUDENT_PLAN_TIERS.map((tier) => tier.summary)).toEqual([
       "Access revision notes, compiled past papers and essential AI study tools in an ad-free learning experience.",
       "Master your syllabus with full video courses and 3 years of topical past papers, solutions and video walkthroughs, with enhanced AI usage.",
-      "Everything in Plus with 5 years of topical past papers, solutions and video walkthroughs.",
-      "Unlock our most complete exam preparation experience with yearly solved past papers, yearly video solutions, mock papers, a 24/7 AI instructor and advanced AI reasoning.",
+      "Everything in Plus with 5 years of topical past papers, solutions and video walkthroughs, plus mock papers, a 24/7 AI instructor and higher AI usage limits.",
+      "Unlock our most complete exam preparation experience with yearly solved past papers, yearly video solutions and advanced AI reasoning.",
     ]);
     // The headings name the plan below; "Free" is the free access, not a fifth plan (owner, 16 Dec 2026).
     expect(STUDENT_PLAN_TIERS.map((tier) => tier.listHeading)).toEqual([
@@ -265,8 +265,8 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
     expect(go!.features.find((feature) => feature.name === "Ad-Free Study Experience")!.detail).toBe(
       "Study without advertising interruptions and enjoy a seamless learning experience",
     );
-    // Each later plan holds only what it adds; the rest comes from the plans below (`planBenefits`). Plus and Pro differ
-    // only in years of topicals (owner, 17 Dec 2026), so Pro lists its own 5-year topicals.
+    // Each later plan holds only what it adds; the rest comes from the plans below (`planBenefits`). Pro lists its own
+    // 5-year topicals, then Practice/Mock Papers, AI Instructor 24/7 Calling and Higher AI Usage Limits (owner, 17 Dec 2026).
     expect(names(plus!)).toEqual([
       "Full Syllabus Video Course",
       "Topical Past Papers",
@@ -274,8 +274,8 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
       "Topical Video Solutions",
       "Enhanced AI Usage",
     ]);
-    expect(names(pro!)).toEqual(TOPICAL_BENEFITS);
-    expect(names(ultra!)).toEqual(["Yearly Solved Past Papers", "Yearly Video Solutions", "Practice/Mock Papers", "AI Instructor 24/7 Calling", "Ultra AI Reasoning", "Near-Unlimited AI Usage"]);
+    expect(names(pro!)).toEqual([...TOPICAL_BENEFITS, "Practice/Mock Papers", "AI Instructor 24/7 Calling", "Higher AI Usage Limits"]);
+    expect(names(ultra!)).toEqual(["Yearly Solved Past Papers", "Yearly Video Solutions", "Ultra AI Reasoning", "Near-Unlimited AI Usage"]);
     expect(TOPICAL_YEARS).toEqual({ go: null, plus: 3, pro: 5, ultra: 5 });
     for (const name of TOPICAL_BENEFITS) {
       expect(plus!.features.find((feature) => feature.name === name)!.detail).toMatch(/^3 years of /);
@@ -288,8 +288,12 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
       for (const name of lower!.includes) expect(higher!.includes, `${higher!.name} has ${name}`).toContain(name);
     }
     for (const tier of STUDENT_PLAN_TIERS) expect(new Set(tier.includes).size, tier.id).toBe(tier.includes.length);
-    // Yearly Solved Past Papers and Yearly Video Solutions are Ultra's only (owner, 17 Dec 2026).
-    expect(plus!.includes).toEqual(pro!.includes);
+    // Yearly Solved Past Papers and Yearly Video Solutions are Ultra's only; Practice/Mock Papers, AI Instructor 24/7 Calling
+    // and Higher AI Usage Limits start at Pro (owner, 17 Dec 2026).
+    for (const name of ["Practice/Mock Papers", "AI Instructor 24/7 Calling", "Higher AI Usage Limits"]) {
+      expect(plus!.includes, name).not.toContain(name);
+      expect(pro!.includes, name).toContain(name);
+    }
     expect(pro!.includes).not.toContain("Yearly Solved Past Papers");
     expect(pro!.includes).not.toContain("Yearly Video Solutions");
     expect(pro!.includes).not.toContain("Near-Unlimited AI Usage");
@@ -326,20 +330,21 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
       "Topical Video Solutions",
       "Enhanced AI Usage",
     ];
-    const PRO = [...TOPICAL_BENEFITS];
-    const ULTRA = ["Yearly Solved Past Papers", "Yearly Video Solutions", "Practice/Mock Papers", "AI Instructor 24/7 Calling", "Ultra AI Reasoning", "Near-Unlimited AI Usage"];
+    const PRO = [...TOPICAL_BENEFITS, "Practice/Mock Papers", "AI Instructor 24/7 Calling", "Higher AI Usage Limits"];
+    const ULTRA = ["Yearly Solved Past Papers", "Yearly Video Solutions", "Ultra AI Reasoning", "Near-Unlimited AI Usage"];
     const but = (list: readonly string[], ...out: string[]) => list.filter((name) => !out.includes(name));
     expect(full("go")).toEqual({ own: GO, also: [] });
     expect(full("plus")).toEqual({ own: PLUS, also: GO });
     // Pro's 5-year topicals take the place of Plus's 3-year ones, by name: each is listed once, at Pro's years.
-    expect(full("pro")).toEqual({ own: PRO, also: [...but(PLUS, ...TOPICAL_BENEFITS), ...GO] });
-    expect(planBenefits(studentPlan("pro")).own.map((feature) => feature.detail)).toEqual([
+    // Its Higher AI Usage Limits take the place of Plus's Enhanced AI Usage.
+    expect(full("pro")).toEqual({ own: PRO, also: [...but(PLUS, ...TOPICAL_BENEFITS, "Enhanced AI Usage"), ...GO] });
+    expect(planBenefits(studentPlan("pro")).own.map((feature) => feature.detail).slice(0, 3)).toEqual([
       "5 years of questions and mark schemes, grouped by syllabus topic",
       "5 years of written solutions, grouped by syllabus topic",
       "5 years of video walkthroughs, grouped by syllabus topic",
     ]);
-    // Ultra's Near-Unlimited AI Usage is Enhanced AI Usage at a higher level: its card lists it once.
-    expect(full("ultra")).toEqual({ own: ULTRA, also: [...PRO, ...but(PLUS, ...TOPICAL_BENEFITS, "Enhanced AI Usage"), ...GO] });
+    // Ultra's Near-Unlimited AI Usage is the same benefit at a higher level again: its card lists only that one.
+    expect(full("ultra")).toEqual({ own: ULTRA, also: [...but(PRO, "Higher AI Usage Limits"), ...but(PLUS, ...TOPICAL_BENEFITS, "Enhanced AI Usage"), ...GO] });
     for (const tier of STUDENT_PLAN_TIERS) {
       const { own, also } = full(tier.id);
       const listed = [...own, ...also];
@@ -348,10 +353,10 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
       expect(listed.at(-1), tier.id).toBe("Parent / Guardian Dashboard");
       for (const name of listed) expect(tier.includes, `${tier.id} ${name}`).toContain(name);
       // Everything it includes, but a benefit a higher one replaces.
-      const replaced = { go: [], plus: [], pro: [], ultra: ["Enhanced AI Usage"] }[tier.id];
+      const replaced = { go: [], plus: [], pro: ["Enhanced AI Usage"], ultra: ["Enhanced AI Usage", "Higher AI Usage Limits"] }[tier.id];
       expect(tier.includes.filter((name) => !listed.includes(name)).sort(), tier.id).toEqual([...replaced].sort());
     }
-    expect([full("go"), full("plus"), full("pro"), full("ultra")].map(({ own, also }) => own.length + also.length)).toEqual([10, 15, 15, 20]);
+    expect([full("go"), full("plus"), full("pro"), full("ultra")].map(({ own, also }) => own.length + also.length)).toEqual([10, 15, 17, 20]);
   });
 
   it("offers no add-on with any plan, not Predicted Papers variants, the AI Pro pass or AI credits, with no price invented (owner, 17 Dec 2026)", () => {
@@ -566,9 +571,9 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     const whole = (id: PlanId) => PLAN_PRODUCT_CATEGORIES.filter((category) => planIncludesCategory(studentPlan(id), category));
     expect(whole("go")).toEqual(["notes-and-books"]);
     expect(whole("plus")).toEqual(["notes-and-books"]);
-    expect(whole("pro")).toEqual(["notes-and-books"]);
+    expect(whole("pro")).toEqual(["practice-papers", "notes-and-books"]);
     // Practice/Mock Papers are Ultra's only (owner, 17 Dec 2026).
-    expect(whole("ultra")).toEqual(["practice-papers", "notes-and-books"]);
+    expect(whole("ultra")).toEqual(whole("pro"));
     const years = (id: PlanId, category: ProductType) => planCoverageRules(studentPlan(id)).filter((rule) => rule.category === category).map((rule) => rule.where?.years);
     expect(years("go", "compiled-past-papers")).toEqual([["y3"]]);
     expect(years("plus", "topical-papers")).toEqual([["y3"]]);
@@ -998,6 +1003,7 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
       "Compiled Past Papers",
       "Topical Past Papers",
       "Topical Solved Past Papers",
+      "Practice/Mock Papers",
       "Premium Notes/Books",
     ]);
     // Pro's topicals are the latest 5 years (owner, 17 Dec 2026).
@@ -1012,11 +1018,11 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
       "Practice/Mock Papers",
       "Premium Notes/Books",
     ]);
-    for (const name of ["Compiled Past Papers", "Topical Past Papers", "Topical Solved Past Papers", "Premium Notes/Books"]) {
+    for (const name of ["Compiled Past Papers", "Topical Past Papers", "Topical Solved Past Papers", "Practice/Mock Papers", "Premium Notes/Books"]) {
       expect(screen.getByRole("region", { name }).querySelector(".spcw-addon__sum"), name).toHaveTextContent(/^Part of Pro · add more$/);
     }
     // Yearly Solved and Practice/Mock Papers are Ultra's only: optional with Pro.
-    for (const name of ["Yearly Solved Past Papers", "Practice/Mock Papers"]) {
+    for (const name of ["Yearly Solved Past Papers"]) {
       expect(screen.getByRole("region", { name }).querySelector(".spcw-addon__sum"), name).toHaveTextContent(/^Optional add-on$/);
     }
     // Each option says what it is to Pro: included, more coverage, an upgrade, or an add-on.
@@ -1338,7 +1344,7 @@ describe("plans page: step 1, Student Plan", () => {
       expect(items[index]!.querySelector(".spc-notes__n")).toHaveTextContent(`${note.n}.`);
       expect(items[index]).toHaveTextContent(`${note.label}: ${note.text}`);
     });
-    // A benefit's mark still links to its note (Pro's Enhanced AI Usage to the AI usage note).
+    // A benefit's mark still links to its note (Pro's Higher AI Usage Limits to the AI usage note).
     expect(within(planCards()[2]!).getAllByRole("link", { name: "Note 1" })[0]).toHaveAttribute("href", "#plan-note-1");
     // The AI usage note states no multiples or quotas, and never calls Ultra's usage unlimited.
     expect(PLAN_NOTES[0]!.text).not.toMatch(/\b(2|5|10)x\b/);
@@ -1354,8 +1360,8 @@ describe("plans page: step 1, Student Plan", () => {
     renderPage("level=igcse");
     const [, , pro, ultra] = planCards();
     expect(ultra!.querySelector(".spc-card__lead")).toHaveTextContent("Everything in Pro, and:");
-    expect(ultra!.querySelectorAll(".spc-card__list > li")).toHaveLength(6);
-    expect(ultra!.querySelectorAll(".spc-card__also > li")).toHaveLength(14);
+    expect(ultra!.querySelectorAll(".spc-card__list > li")).toHaveLength(4);
+    expect(ultra!.querySelectorAll(".spc-card__also > li")).toHaveLength(16);
     // No plan includes Predicted Papers (owner, 17 Dec 2026).
     for (const card of planCards()) expect(card.textContent, card.dataset.plan).not.toMatch(/Predicted Papers/);
     // Pro's card lists its topicals once, at 5 years, and Plus's at 3.
@@ -1363,10 +1369,13 @@ describe("plans page: step 1, Student Plan", () => {
     expect(within(pro!).queryByText(/^3 years of/)).toBeNull();
     expect(within(planCards()[1]!).getByText("3 years of written solutions, grouped by syllabus topic")).toBeInTheDocument();
     expect(ultra!.querySelector(".spc-card__list > li b")!.firstChild?.textContent).toBe("Yearly Solved Past Papers");
-    // Its AI usage benefit once: Near-Unlimited AI Usage, which Pro's card calls Enhanced AI Usage.
+    // Its AI usage benefit once: Near-Unlimited AI Usage, which Pro's card calls Higher AI Usage Limits and Plus's Enhanced AI Usage.
     expect(within(ultra!).queryByText("Enhanced AI Usage")).toBeNull();
+    expect(within(ultra!).queryByText("Higher AI Usage Limits")).toBeNull();
     expect(within(ultra!).getByText("Near-Unlimited AI Usage")).toBeInTheDocument();
-    expect(within(pro!).getByText("Enhanced AI Usage")).toBeInTheDocument();
+    expect(within(pro!).getByText("Higher AI Usage Limits")).toBeInTheDocument();
+    expect(within(pro!).queryByText("Enhanced AI Usage")).toBeNull();
+    expect(within(planCards()[1]!).getByText("Enhanced AI Usage")).toBeInTheDocument();
     // The comparison table still ticks both for Ultra: Ultra has higher limits than Go too.
     const row = within(screen.getByRole("table", { name: /feature by feature/ })).getByText("Enhanced AI Usage").closest("tr")!;
     expect(row.querySelectorAll("td")[3]).toHaveTextContent("Included");
@@ -1640,7 +1649,7 @@ describe("plans page: comparison table (owner brief, 15 Dec 2026)", () => {
           "Parent / Guardian Dashboard",
         ],
       ],
-      ["AI tools", ["Enhanced AI Usage", "AI Instructor 24/7 Calling", "Ultra AI Reasoning", "Near-Unlimited AI Usage"]],
+      ["AI tools", ["AI Instructor 24/7 Calling", "Enhanced AI Usage", "Higher AI Usage Limits", "Ultra AI Reasoning", "Near-Unlimited AI Usage"]],
     ]);
     // The old matrix's rows are gone: no AI usage multiples, AI answer marking, payment or access rows.
     expect(JSON.stringify(planComparison())).not.toMatch(/AI answer marking|"AI usage"|\b(2|5|10)x\b|Until 30 June|Crash Courses|Answer Paper Checking/);
@@ -1664,8 +1673,10 @@ describe("plans page: comparison table (owner brief, 15 Dec 2026)", () => {
     expect(included("Full Syllabus Video Course")).toEqual(["plus", "pro", "ultra"]);
     expect(included("Topical Solved Past Papers")).toEqual(["plus", "pro", "ultra"]);
     expect(included("Enhanced AI Usage")).toEqual(["plus", "pro", "ultra"]);
-    // AI Instructor 24/7 Calling is Ultra's only (owner, 17 Dec 2026).
-    expect(included("AI Instructor 24/7 Calling")).toEqual(["ultra"]);
+    // Practice/Mock Papers, AI Instructor 24/7 Calling and Higher AI Usage Limits start at Pro (owner, 17 Dec 2026).
+    expect(included("AI Instructor 24/7 Calling")).toEqual(["pro", "ultra"]);
+    expect(included("Practice/Mock Papers")).toEqual(["pro", "ultra"]);
+    expect(included("Higher AI Usage Limits")).toEqual(["pro", "ultra"]);
     expect(included("Yearly Solved Past Papers")).toEqual(["ultra"]);
     expect(included("Yearly Video Solutions")).toEqual(["ultra"]);
     // The topicals say each plan's years: 3 on Plus, 5 on Pro and Ultra (owner, 17 Dec 2026), and the row's detail names none.
@@ -1721,7 +1732,7 @@ describe("plans page: comparison table (owner brief, 15 Dec 2026)", () => {
     const table = screen.getByRole("table", { name: /feature by feature/ });
     const mock = within(table).getByText("Practice/Mock Papers").closest("tr")!;
     const cells = within(mock).getAllByRole("cell");
-    expect(cells.map((cell) => cell.textContent)).toEqual(["–Not included", "–Not included", "–Not included", "Included"]);
+    expect(cells.map((cell) => cell.textContent)).toEqual(["–Not included", "–Not included", "Included", "Included"]);
     const topical = within(table).getByText("Topical Past Papers").closest("tr")!;
     expect(within(topical).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["–Not included", "Included3 years", "Included5 years", "Included5 years"]);
     expect(within(table).queryByText("Predicted Papers")).toBeNull();
@@ -1786,7 +1797,7 @@ describe("plans page: wording", () => {
     expect(toneOf(cardRow("ultra", "Yearly Video Solutions"))).toBe("spc-ic--media");
     expect(toneOf(cardRow("go", "Study Assistant"))).toBe("spc-ic--ai");
     expect(toneOf(cardRow("go", "Track Your Progress"))).toBe("spc-ic--ai");
-    expect(toneOf(cardRow("ultra", "AI Instructor 24/7 Calling"))).toBe("spc-ic--ai");
+    expect(toneOf(cardRow("pro", "AI Instructor 24/7 Calling"))).toBe("spc-ic--ai");
     expect(toneOf(cardRow("ultra", "Ultra AI Reasoning"))).toBe("spc-ic--ai");
     expect(toneOf(cardRow("go", "MCQ Solver"))).toBe("spc-ic--check");
     expect(toneOf(cardRow("go", "Mark My Answers"))).toBe("spc-ic--check");
@@ -1870,7 +1881,7 @@ describe("plans page: wording", () => {
         }
       }
     }
-    expect(seen).toBe(16); // Go 2, Plus 4, Pro 4, Ultra 6: every card lists its whole package
+    expect(seen).toBe(17); // Go 2, Plus 4, Pro 5, Ultra 6: every card lists its whole package
     // The table: the same rows.
     const table = screen.getByRole("table", { name: /feature by feature/ });
     for (const [name, type] of CATEGORY_BENEFITS) {

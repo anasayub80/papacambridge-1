@@ -187,11 +187,12 @@ describe("automatic set-up from the subject, the zone and the essential answers"
         .map((line) => line.id);
     expect(included("plus", "1", "extended")).not.toEqual(included("plus", "2", "extended"));
     expect(included("plus", "1", "extended")).not.toEqual(included("plus", "1", "core"));
-    // Plus and Pro both include Topical Solved Past Papers: 3 years on Plus, 5 on Pro; Practice/Mock Papers are Ultra's only (owner, 17 Dec 2026).
+    // Plus and Pro both include Topical Solved Past Papers: 3 years on Plus, 5 on Pro; Practice/Mock Papers start at Pro (owner, 17 Dec 2026).
     expect(included("plus", "1", "extended").filter((id) => id.includes("solved-papers~0580-sol-topical-y3"))).toHaveLength(2);
     expect(included("pro", "1", "extended").filter((id) => id.includes("solved-papers~0580-sol-topical-y5"))).toHaveLength(2);
     expect(included("pro", "1", "extended").filter((id) => id.includes("topical-papers~0580-top-y5"))).toHaveLength(2);
-    expect(included("pro", "1", "extended")).not.toContain("includes-caie-igcse-mathematics-0580-practice-papers");
+    expect(included("plus", "1", "extended")).not.toContain("includes-caie-igcse-mathematics-0580-practice-papers");
+    expect(included("pro", "1", "extended")).toContain("includes-caie-igcse-mathematics-0580-practice-papers");
     expect(included("ultra", "1", "extended")).toContain("includes-caie-igcse-mathematics-0580-practice-papers");
     // Yearly Solved Past Papers are Ultra's only.
     expect(included("pro", "1", "extended").some((id) => id.includes("sol-yearly"))).toBe(false);
