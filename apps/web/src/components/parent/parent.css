@@ -694,7 +694,7 @@
     .gd-rtable-wrap .gd-rres { min-width: 640px; }
     .gd-rtable-wrap .gd-rfin { min-width: 700px; }
     .gd-rtable-wrap .gd-rdays { min-width: 520px; }
-    .gd-rtable-wrap :is(.gd-rdays, .gd-rfin) tbody th { white-space: nowrap; }
+    .gd-rtable-wrap :is(.gd-rdays, .gd-rfin) tbody th:first-child { white-space: nowrap; }
     .gd-link__acts { width: 100%; }
     .gd-hist > li { grid-template-columns: minmax(0, 1fr); }
     .gd-purchase { grid-template-columns: minmax(0, 1fr); padding: 16px; }
@@ -716,6 +716,8 @@
      light, as for receipts), with no navigation or controls, headings kept with what follows,
      table headers repeated and rows never split. Only the browser's own print: no file is made. */
   @media print {
+    /* The page itself is white too, so a dark-theme print with background graphics on isn't black. */
+    html, body { background: #fff !important; color-scheme: light; }
     .gd-top, .gd-nav, .gd-proto, .gd-sim, .skip-link, [data-print="hide"], .gd-fail .btn, .gd-reportpage > .gd-note { display: none !important; }
     .gd {
       --bg: #fff; --card: #fff; --panel: #fff; --text: #000; --text-2: #1f1f1f; --muted: #444; --line: #8c8c8c; --line-2: #c4c4c4; --gray-50: #fff; --gray-100: #e6e6e6;
