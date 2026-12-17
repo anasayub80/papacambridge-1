@@ -38,13 +38,12 @@ import {
   ruleAllows,
   selectionToParam,
   selectionWithout,
-  setupComplete,
   STUDENT_PLAN_TIERS,
   studentPlan,
   subjectParamKey,
   subjectSelectionsFromParams,
   subjectSelectionsToParams,
-  variantsOpen,
+  addonsOpen,
   type AddonSelection,
   type PlanLevel,
   type PlanAddonOffer,
@@ -62,7 +61,6 @@ import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type
 import { jumpToComparison, PlanCard, PlanNotes } from "./plan-cards";
 import {
   AddonCard,
-  cardToggleId,
   PredictedPicker,
   ProductCard,
   productCards,
@@ -413,7 +411,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
 
   // Step 2's cards, one per product (owner brief "Individual Product Cards", 16 Dec 2026), fold away without
   // losing anything. Folded unless opened: the first included product still to set up opens once the
-  // subject is known, each one set up folds and opens the next, and a missing choice opens its card.
+  // subject is known, each one set up stays open and opens the next, and a missing choice opens its card.
   // Each subject keeps its own open cards (its own tab).
   const [openCards, setOpenCards] = useState<Readonly<Record<string, boolean>>>({});
   const cardKey = (id: string, forSubject: string | null = subjectId) => `${forSubject ?? ""}|${id}`;
@@ -458,18 +456,14 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
     }
   };
   /**
-   * Once an included product is set up, the next one still to set up opens. Its own card folds, with focus
-   * on its fold button so none is lost; Predicted Papers stays open, as more variants can be added there now.
+   * Once an included product is set up, the next one still to set up opens too. Its own card stays open,
+   * with its "Add more · optional" in view (owner, 17 Dec 2026: cards folding once set up hid the add-ons),
+   * and focus stays where the student chose; they fold it when they like.
    */
   const advanceFrom = (slotId: string) => {
     if (!quote) return;
     const next = quote.slots.find((slot) => slot.id !== slotId && !slot.lineId)?.id ?? null;
-    const fold = slotId !== PREDICTED_SLOT;
-    setOpenCards((cards) => ({ ...cards, ...(fold ? { [cardKey(slotId)]: false } : {}), ...(next ? { [cardKey(next)]: true } : {}) }));
-    if (fold) {
-      focusNext.current = { id: cardToggleId(slotId), block: "nearest" };
-      setRevealed((count) => count + 1);
-    }
+    if (next) setOpenCards((cards) => ({ ...cards, [cardKey(next)]: true }));
   };
 
   const top = useRef<HTMLDivElement>(null);
@@ -836,7 +830,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                           subject={subject}
                           included={includedLine}
                           added={addedLines}
-                          locked={!variantsOpen(quote)}
+                          locked={!addonsOpen(quote)}
                           waiting={quote.held.map((line) => line.id)}
                           quote={quote}
                           onReveal={(target) => reveal(target)}
@@ -902,12 +896,10 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                           </h3>
                           <p className="spcw-addons__lede">
                             {multi && subject
-                              ? setupComplete(quote)
-                                ? `More ${subject.label} products, each at its own price.`
-                                : `More ${subject.label} products, each at its own price, once its ${subjectTier.name} plan is set up.`
-                              : setupComplete(quote)
+                              ? `More ${subject.label} products, each at its own price.`
+                              : addonsOpen(quote)
                                 ? `More ${levelName} products for any subject, each at its own price.`
-                                : `More ${levelName} products for any subject, each at its own price, once ${subjectTier.name} is set up.`}
+                                : `More ${levelName} products for any subject, each at its own price, once your subject is chosen.`}
                           </p>
                         </div>
                         {!catalogue ? (
@@ -1256,7 +1248,7 @@ function CartLines({ quote, onRemove }: { quote: PlanQuote; onRemove: (lineId: s
       )}
       {held.size ? (
         <p className="spcw-cart__note">
-          {`Add-ons marked “Not charged yet” wait until ${quote.tier.name} is set up: your subject, then each product it includes. Then each is priced, or moved to your plan if ${quote.tier.name} includes it.`}
+          {`Add-ons marked “Not charged yet” wait until you choose your subject. Then each is priced, or moved to your plan if ${quote.tier.name} includes it.`}
         </p>
       ) : null}
       {quote.nowIncluded.length ? (

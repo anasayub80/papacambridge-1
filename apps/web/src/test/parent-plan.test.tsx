@@ -292,16 +292,16 @@ describe("buying a plan for a child: the plans journey at their board and level"
     const sum = screen.getByRole("complementary", { name: "Your Plus plan" });
     const cart = await within(sum).findByRole("list", { name: "Your add-ons" });
     expect(within(cart).getByRole("listitem")).toHaveTextContent("Not charged yet");
-    expect(sum).toHaveTextContent("Add-ons marked “Not charged yet” wait until Plus is set up");
+    expect(sum).toHaveTextContent("Add-ons marked “Not charged yet” wait until you choose your subject");
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("$129.00");
     // Before the subject, every card is folded and says what comes first, with a way straight there.
     const products = await screen.findByRole("region", { name: "Compiled Past Papers" });
     expect(products).toHaveTextContent("Included with PlusNeeds optionsChoose your subject first");
     const locked = within(products).getByRole("group", { name: "Add more · optional" });
-    expect(locked).toHaveTextContent("Opens once Plus is set up");
+    expect(locked).toHaveTextContent("Opens once your subject is chosen");
     expect(within(locked).getAllByRole("button").map((button) => button.textContent)).toEqual(["Choose your subject"]);
     const variants = within(screen.getByRole("region", { name: "Predicted Paper variants" })).getByRole("group", { name: "More variants · optional" });
-    expect(variants).toHaveTextContent("Opens once your included variant is chosen");
+    expect(variants).toHaveTextContent("Opens once your subject is chosen");
     fireEvent.click(within(locked).getByRole("button", { name: "Choose your subject" }));
     await waitFor(() => expect(document.activeElement).toHaveAttribute("id", "plan-subject"));
     expect(screen.getByRole("combobox", { name: "Subject your plan covers" })).toHaveValue("");

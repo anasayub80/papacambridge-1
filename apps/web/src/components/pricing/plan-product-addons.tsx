@@ -10,7 +10,7 @@ import {
   PREDICTED_SLOT,
   planCoverKind,
   planSlots,
-  setupComplete,
+  addonsOpen,
   type PlanCoverageRule,
   type PlanProductAddon,
   type PlanQuote,
@@ -42,10 +42,11 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
  * the shop's own options control narrowed to what the plan allows (an option the plan decides shows as
  * a fact). Nothing is chosen for them: an included product is saved the moment every option is chosen,
  * and needs setting up again if a change leaves an option open. Then, optional and each at its own
- * price, more Predicted Papers variants and products for any subject, with an explicit "Add". Products
- * stay locked until the plan is set up, and more variants until the subject and the included variant are
- * chosen (owner brief "Fix Incorrect Charges for Included Student Plan Products", 16 Dec 2026), so nothing
- * the plan includes can be bought; a locked panel says why and links to each choice still open.
+ * price, more Predicted Papers variants and products for any subject, with an explicit "Add", in any order
+ * once the subject is known (owner, 17 Dec 2026: "make it flexible anyone can add remove optional items or
+ * anything in any order"), the set-ups done or not. Nothing the plan includes can be bought: an option an
+ * open set-up could be says "choose it under Included" (`planCoverKind`), and each quote judges every add-on
+ * again. Only before the subject (a purchase for a child) is a section locked; it says why and links there.
  * Coverage is read for the exact variation chosen (`planCoverKind`), never for a whole category:
  * "Included with {plan}", "Additional coverage", "Upgrade" (both at full price: no upgrade price is set)
  * or "Optional add-on". Solved Past Papers are offered as Topical and Yearly solved.
@@ -57,7 +58,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 /** A choice still open before paid add-ons can be added: the subject, or one of the plan's own products. */
 type SetupTodo = { readonly id: string; readonly label: string };
 
-/** What is still to choose: the subject, then each of the plan's own products not yet set up. */
+/** What is still to choose: the subject, then each of the plan's own products not yet set up (the subject alone opens add-ons). */
 function setupTodos(quote: PlanQuote, subject: PlanSubject | null, only?: (slotId: string) => boolean): SetupTodo[] {
   if (!subject && quote.problems.includes("subject-required")) return [{ id: "subject", label: "Choose your subject" }];
   return quote.slots
@@ -419,8 +420,8 @@ function includedState(tier: StudentPlanTier, rule: PlanCoverageRule, slotId: st
 
 /**
  * One study product's card (owner brief "Individual Product Cards", 16 Dec 2026). A product the plan
- * includes is set up first, for the plan's subject, at no charge; more of it ("Add more · optional") and
- * every optional product are added at their own prices once the plan is set up.
+ * includes is set up for the plan's subject, at no charge; more of it ("Add more · optional") and every
+ * optional product are added at their own prices at any time, before or after that set-up (owner, 17 Dec 2026).
  */
 export function ProductCard({
   tier,
@@ -465,8 +466,8 @@ export function ProductCard({
 }) {
   const { slot, category } = entry;
   const added = lines.filter((line) => quote.selection.products?.includes(line.id) && cardOf(line) === entry.id);
-  // Paid add-ons only once the plan is set up; any chosen before then wait, uncharged.
-  const ready = setupComplete(quote);
+  // Paid add-ons in any order once the subject is known; any chosen before it wait, uncharged.
+  const ready = addonsOpen(quote);
   const quoteSlot = slot ? quote.slots.find((item) => item.id === slot.id) : undefined;
   const status = !slot ? null : !subject ? "todo" : quoteSlot ? (quoteSlot.lineId ? "done" : "todo") : null;
   const state = slot?.rule ? includedState(tier, slot.rule, slot.id, catalogue, subject, quote) : "Optional add-on";
@@ -508,8 +509,8 @@ export function ProductCard({
             />
           ) : (
             <SetupFirst
-              title={`Opens once ${tier.name} is set up`}
-              text={`${tier.name} includes products for ${subject ? subject.label : "your subject"} at no extra charge. Set those up first, so you're never charged for something ${tier.name} already gives you. Then you can add ${scoped && subject ? `more ${subject.label} products` : `${levelName} products for any subject`} here, each at its own price.`}
+              title="Opens once your subject is chosen"
+              text={`${tier.name} includes products for your subject at no extra charge. Choose your subject first, so you're never charged for something ${tier.name} already gives you. Then you can add ${levelName} products for any subject here, in any order, each at its own price.`}
               todos={setupTodos(quote, subject)}
               onReveal={onReveal}
             />
@@ -705,9 +706,9 @@ export function PredictedPicker({
   subject: PlanSubject | null;
   included: PlanProductAddon | null;
   added: readonly PlanProductAddon[];
-  /** True until the subject and the included variant are chosen (`variantsOpen`): no more variants before then. */
+  /** True until the subject is chosen (`addonsOpen`): no more variants before then. */
   locked?: boolean;
-  /** Quote line ids (`added-…`) of variants waiting, uncharged, for the subject and the included variant. */
+  /** Quote line ids (`added-…`) of variants waiting, uncharged, for the subject. */
   waiting?: readonly string[];
   /** The plan's quote, for what is still to choose while locked. */
   quote?: PlanQuote;
@@ -783,10 +784,10 @@ export function PredictedPicker({
         <p className="spcw-prod__note">Each is charged at its full individual price. No add-on discount applies to Predicted Papers.</p>
         {locked ? (
           <SetupFirst
-            title={tier.predicted === "includes-one" ? "Opens once your included variant is chosen" : "Opens once your subject is chosen"}
+            title="Opens once your subject is chosen"
             text={
               tier.predicted === "includes-one"
-                ? `${tier.name} includes 1 variant for ${subject ? subject.label : "your subject"} at no extra charge. Choose it first, so you're never charged for it. Then you can add more variants ${scoped && subject ? `for ${subject.label}` : "for any subject"} here.`
+                ? `${tier.name} includes 1 variant for your subject at no extra charge. Choose your subject first, so you're never charged for it. Then you can add more variants here, before or after choosing your included one.`
                 : `Choose your subject first. Then you can add Predicted Papers variants for any subject here.`
             }
             todos={quote ? setupTodos(quote, subject, (slotId) => slotId === PREDICTED_SLOT) : []}

@@ -24,7 +24,7 @@ import {
   planSlots,
   quoteReady,
   setupComplete,
-  variantsOpen,
+  addonsOpen,
   planCoverageRules,
   planIncludesCategory,
   planQuote,
@@ -571,11 +571,12 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     const elsewhere = planQuote(studentPlan("ultra"), { subject: "physics-0625", included: null, added: [], products: [y3.id] }, { ...offerFor("ultra", [y3]), subjects: [SUBJECT, "physics-0625"], required: [] });
     expect(elsewhere.selection.products).toEqual([y3.id]);
     expect(elsewhere.total).toEqual(usd(259));
-    // Until it is (its included variant still to choose), the same add-on waits, uncharged, and checkout waits too.
-    const waiting = planQuote(studentPlan("ultra"), { subject: "physics-0625", included: null, added: [], products: [y3.id] }, { ...offerFor("ultra", [y3]), subjects: [SUBJECT, "physics-0625"] });
-    expect(waiting.total).toEqual(usd(249));
-    expect(waiting.held.map((line) => line.id)).toEqual([`product-${y3.id}`]);
-    expect(quoteReady(waiting)).toBe(false);
+    // Before it is (its included variant still to choose), the same add-on is charged too: add-ons don't wait for the
+    // set-ups (owner, 17 Dec 2026, "in any order"); only checkout waits for them.
+    const early = planQuote(studentPlan("ultra"), { subject: "physics-0625", included: null, added: [], products: [y3.id] }, { ...offerFor("ultra", [y3]), subjects: [SUBJECT, "physics-0625"] });
+    expect(early.total).toEqual(usd(259));
+    expect(early.held).toEqual([]);
+    expect(quoteReady(early)).toBe(false);
     // And never through the products list: a Predicted Papers line there is dropped.
     expect(planQuote(studentPlan("go"), { ...NO_ADDONS, products: [vid("go", "v3")] }, offerFor("go")).selection.products).toEqual([]);
   });
@@ -724,9 +725,10 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     expect(setup).toHaveTextContent("Choose variant to include it.");
     pick("Variant", /^Variant 1/);
     expect(includesOf(nav.replace.mock.lastCall![0])).toContain(SETUPS.compiled);
-    // Set up, it folds with focus on its own fold button, and the next one still to set up opens.
-    expect(cardToggle("Compiled Past Papers")).toHaveAttribute("aria-expanded", "false");
-    await waitFor(() => expect(document.activeElement).toBe(cardToggle("Compiled Past Papers")));
+    // Set up, it stays open with its "Add more · optional" in view (owner, 17 Dec 2026), and the next one still to
+    // set up stays open too.
+    expect(cardToggle("Compiled Past Papers")).toHaveAttribute("aria-expanded", "true");
+    expect(within(region).getByRole("group", { name: "Add more · optional" })).toBeInTheDocument();
     expect(cardToggle("Predicted Paper variants")).toHaveAttribute("aria-expanded", "true");
     second.unmount();
 
@@ -853,7 +855,7 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     expect(selectionWithout(selection, "go")).toBe(selection);
   });
 
-  it("never charges what a plan includes: paid add-ons wait, uncharged, until the subject and every included product are set up (owner brief, 16 Dec 2026)", async () => {
+  it("never charges what a plan includes: paid add-ons wait, uncharged, for the subject, then are charged in any order (owner briefs, 16 and 17 Dec 2026)", async () => {
     // The owner's example: Plus ($129) includes Compiled Past Papers. Added as a paid product before the subject, it cost $13.
     const compiled = product("compiled~a", "compiled-past-papers", 13, { years: ["y10"], paper: ["p2"], variant: ["v2"] });
     const other = { ...product("physics-topical~a", "topical-papers", 9.5), subject: "Physics 0625", subjectId: "physics-0625" };
@@ -875,20 +877,29 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     expect(chosen.selection.products).toEqual([other.id]);
     expect(chosen.nowIncluded.map((line) => line.id)).toEqual([compiled.id]);
     expect(chosen.lines.filter((line) => line.kind === "included-product").map((line) => line.price)).toEqual([null]);
-    expect(chosen.total).toEqual(usd(129));
-    // Another subject's product still waits while Plus has products to set up.
-    expect(chosen.held.map((line) => line.id)).toEqual([`product-${other.id}`]);
+    // With the subject chosen, a genuine extra is charged at once, Plus's other set-ups done or not (owner, 17 Dec
+    // 2026: "anyone can add remove optional items or anything in any order"); checkout still waits for them.
+    expect(chosen.held).toEqual([]);
+    expect(chosen.lines.filter((line) => line.kind === "product").map((line) => line.id)).toEqual([`product-${other.id}`]);
+    expect(chosen.total).toEqual(usd(138.5));
     expect(chosen.problems).toEqual(["configuration-required"]);
-    // More variants wait only for the subject and the included variant, never for the study products (owner,
-    // 16 Dec 2026): once both are chosen no further variant can be the plan's, so each is charged at once.
+    expect(addonsOpen(chosen)).toBe(true);
+    expect(addonsOpen(before)).toBe(false);
+    // One that an open set-up could be is never charged: it becomes that set-up, at no charge.
+    const fits = planQuote(studentPlan("plus"), { ...NO_ADDONS, subject: SUBJECT, products: [topical.id] }, { ...offer, required });
+    expect(fits.selection.includes).toEqual([topical.id]);
+    expect(fits.selection.products).toEqual([]);
+    expect(fits.total).toEqual(usd(129));
+    // More variants and products, in any order, before the included variant or any study product is set up.
     const variantsFirst = planQuote(studentPlan("plus"), { ...NO_ADDONS, subject: SUBJECT, included: vid("plus", "v1"), added: [vid("plus", "v2")], products: [other.id] }, { ...offer, required });
-    expect(variantsOpen(variantsFirst)).toBe(true);
     expect(setupComplete(variantsFirst)).toBe(false);
     expect(variantsFirst.lines.filter((line) => line.kind === "variant").map((line) => line.id)).toEqual([`added-${vid("plus", "v2")}`]);
-    expect(variantsFirst.held.map((line) => line.id)).toEqual([`product-${other.id}`]);
-    expect(variantsFirst.total).toEqual(usd(154));
-    expect(variantsOpen(chosen)).toBe(false);
-    expect(variantsOpen(before)).toBe(false);
+    expect(variantsFirst.held).toEqual([]);
+    expect(variantsFirst.total).toEqual(usd(163.5));
+    // A variant added before the included one is chosen, then chosen as it: never charged twice.
+    const later = planQuote(studentPlan("plus"), { ...NO_ADDONS, subject: SUBJECT, included: vid("plus", "v2"), added: [vid("plus", "v2")] }, { ...offer, required });
+    expect(later.selection.added).toEqual([]);
+    expect(later.lines.filter((line) => line.kind === "variant")).toEqual([]);
     // Set up: only the genuine extra is charged.
     const done = planQuote(studentPlan("plus"), { ...NO_ADDONS, subject: SUBJECT, included: vid("plus", "v1"), includes: [compiled.id, topical.id], products: [other.id] }, { ...offer, required });
     expect(done.held).toEqual([]);
@@ -945,14 +956,21 @@ describe("study products as add-ons, and no discount on Predicted Papers (owner 
     own("Paper", /^Paper 1/);
     own("Variant", /^Variant 1/);
     expect(includesOf(nav.replace.mock.lastCall![0])).toEqual(expect.arrayContaining([SETUPS.compiled, SETUPS.topical, SETUPS.solvedTopical]));
-    // Until Pro is set up, nothing more can be added, so nothing it includes can be bought (owner brief
-    // "Fix Incorrect Charges for Included Student Plan Products", 16 Dec 2026).
-    const locked = within(pro).getByRole("group", { name: "Add more · optional" });
-    expect(within(locked).queryByRole("combobox")).toBeNull();
-    expect(locked).toHaveTextContent("Opens once Pro is set up");
-    expect(locked).toHaveTextContent("Pro includes products for Mathematics 0580 at no extra charge. Set those up first, so you're never charged for something Pro already gives you.");
-    expect(within(locked).getAllByRole("button").map((button) => button.textContent)).toEqual(["Set up Topical Solved Past Papers"]);
+    // More can be added before Pro is set up (owner, 17 Dec 2026: "in any order"), and still nothing Pro includes
+    // can be bought: an option the open set-up could be says to choose it there.
     unmount();
+    const before = renderPage(`level=igcse&plan=pro&step=add-ons&${proUrl}`);
+    const early = within(await screen.findByRole("region", { name: "Topical Solved Past Papers" })).getByRole("group", { name: "Add more · optional" });
+    expect(early).not.toHaveTextContent("Opens once");
+    const earlyPick = (group: string, value: RegExp) =>
+      fireEvent.click(within(within(early).getByRole("group", { name: `Mathematics 0580 Topical Solved Past Papers: ${group}` })).getByRole("radio", { name: value }));
+    for (const [group, value] of [["Years", /3 years/], ["Paper", /^Paper 2/], ["Variant", /^Variant 1/], ["Package", /^Basic/]] as const) earlyPick(group, value);
+    expect(early.querySelector(".spcw-prod__price")).toHaveTextContent("Included with Pro: choose it under Included");
+    expect(within(early).getByRole("button", { name: "Included" })).toBeDisabled();
+    earlyPick("Years", /5 years/);
+    expect(early.querySelector(".spcw-prod__verdict")).toHaveTextContent("Additional coverage");
+    expect(within(early).getByRole("button", { name: "Add to plan" })).toBeEnabled();
+    before.unmount();
 
     // Once set up, each option says what it is to Pro: included, more coverage, an upgrade, or an add-on.
     const proSet = renderPage(`level=igcse&plan=pro&step=add-ons&${setUp("pro")}`);
@@ -1428,7 +1446,7 @@ describe("plans page: step 2, add-ons beside a live preview", () => {
     expect(nav.replace).not.toHaveBeenCalled();
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     await waitFor(() => expect(document.activeElement).toBe(document.getElementById("plan-slot-topical-papers")));
-    expect(within(products).getByRole("group", { name: "Mathematics 0580 Topical Past Papers: Years" })).toBeInTheDocument();
+    expect(within(within(products).getByRole("group", { name: "Included with Plus · Mathematics 0580" })).getByRole("group", { name: "Mathematics 0580 Topical Past Papers: Years" })).toBeInTheDocument();
     // A progress chip goes to the same place.
     const chips = screen.getByRole("list", { name: "Included products" });
     expect(within(chips).getAllByRole("button").map((chip) => chip.textContent)).toEqual([
@@ -1472,15 +1490,18 @@ describe("plans page: step 2, add-ons beside a live preview", () => {
     const { unmount } = renderPage(`level=igcse&plan=pro&step=add-ons&subject=${SUBJECT}`);
     const predicted = screen.getByRole("region", { name: "Predicted Paper variants" });
     const included = await within(predicted).findByRole("group", { name: "Your included variant · Mathematics 0580" });
-    // More variants open once the included one is chosen (owner, 16 Dec 2026); until then the section says so.
-    const waiting = within(predicted).getByRole("group", { name: "More variants · optional" });
-    expect(within(waiting).queryByRole("combobox")).toBeNull();
-    expect(waiting).toHaveTextContent(
-      "Opens once your included variant is chosenPro includes 1 variant for Mathematics 0580 at no extra charge. Choose it first, so you're never charged for it. Then you can add more variants for Mathematics 0580 here.",
-    );
-    fireEvent.click(within(waiting).getByRole("button", { name: "Choose your Pro Predicted Papers variant" }));
-    await waitFor(() => expect(document.activeElement).toBe(included));
     const group = (scope: HTMLElement, name: string) => within(scope).getByRole("group", { name: `Mathematics 0580 Predicted Papers: ${name}` });
+    // More variants can be added before the included one is chosen (owner, 17 Dec 2026: "in any order"); one that
+    // could be the included one says to choose it there, so it is never bought.
+    const early = within(predicted).getByRole("group", { name: "More variants · optional" });
+    expect(early).not.toHaveTextContent("Opens once");
+    fireEvent.click(within(group(early, "Exam session")).getByRole("radio", { name: /^May\/June 2027/ }));
+    fireEvent.click(within(group(early, "Variant")).getByRole("radio", { name: /^Variant 1/ }));
+    fireEvent.click(within(group(early, "Package")).getByRole("radio", { name: /^Pro/ }));
+    expect(early).toHaveTextContent("Included with Pro: choose it under Your included variant");
+    expect(within(early).getByRole("button", { name: "Included" })).toBeDisabled();
+    fireEvent.click(within(group(early, "Package")).getByRole("radio", { name: /^Premium/ }));
+    expect(within(early).getByRole("button", { name: "Add variant" })).toBeEnabled();
     // The plan's subject decides the product, Pro's package is fixed, and no "All variants" bundle can be the included one.
     expect(within(included).queryByRole("combobox")).toBeNull();
     expect(within(included).queryByRole("group", { name: /Package/ })).toBeNull();

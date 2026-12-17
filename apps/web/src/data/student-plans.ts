@@ -1154,27 +1154,30 @@ export interface PlanQuote {
   /** Included products or variants the plan or its subject no longer takes (a change of plan or subject): left out, and named. */
   readonly notIncluded: readonly LeftOutLine[];
   /**
-   * Paid add-ons chosen before what they wait for: a product until the plan is set up (its subject and every
-   * included product), a Predicted Papers variant until the subject and the included variant are chosen
-   * (`variantsOpen`). Kept, shown and removable, but not charged or counted in any total until then, when
-   * each is judged again (owner brief "Fix Incorrect Charges…", 16 Dec 2026: the plan's own products are set
-   * up first, add-ons only after). Never in `lines`, so no order can carry one.
+   * Paid add-ons chosen before the plan's subject (a purchase for a child, whose subject is chosen beside the
+   * add-ons): kept, shown and removable, but not charged or counted in any total until the subject is chosen,
+   * when each is judged again (`addonsOpen`). Never in `lines`, so no order can carry one. Once the subject is
+   * known nothing waits for the set-ups (owner, 17 Dec 2026: add or remove optional items in any order): each
+   * quote judges every add-on again, so one the plan includes is never charged (`cleanSelection`).
    */
   readonly held: readonly QuoteLine[];
 }
 
-/** True once the plan is set up: its subject chosen and every included product set up. Paid products wait for this. */
+/** True once the plan is set up: its subject chosen and every included product set up. Checkout waits for this. */
 export function setupComplete(quote: Pick<PlanQuote, "problems">): boolean {
   return !quote.problems.some((problem) => SETUP_PROBLEMS.includes(problem));
 }
 
 /**
- * True once more Predicted Papers variants can be added: the subject and the plan's included variant are
- * chosen, so no further variant can be the plan's own and each is charged. They don't wait for the study
- * products (owner, 16 Dec 2026: a student setting those up further down shouldn't have to come back).
+ * True once add-ons can be added and charged: the plan's subject is known. They don't wait for the included
+ * products or the included variant (owner, 17 Dec 2026: "make it flexible anyone can add remove optional
+ * items or anything in any order"). Nothing the plan includes is ever charged: an add-on is offered only when
+ * the plan can't include it (`planCoverKind`: one an open set-up could be says "choose it under Included"),
+ * and each quote judges every add-on again (`cleanSelection`: one a set-up now gives is dropped, one that fits
+ * an open set-up becomes it, at no charge).
  */
-export function variantsOpen(quote: Pick<PlanQuote, "problems" | "slots">): boolean {
-  return !quote.problems.includes("subject-required") && !quote.slots.some((slot) => slot.id === PREDICTED_SLOT && !slot.lineId);
+export function addonsOpen(quote: Pick<PlanQuote, "problems">): boolean {
+  return !quote.problems.includes("subject-required");
 }
 
 /** True when nothing is left to choose: the subject, and every included product set up. */
@@ -1289,9 +1292,10 @@ function sum(prices: readonly (PricingPrice | null)[]): { total: PricingPrice | 
  * the plan's price plus only what is charged, never its included variant or included products (owner
  * briefs, 15 and 16 Dec 2026). A plan still being set up (no subject, an included product without its
  * options) keeps its total, so the summary shows the amount so far; `problems` says what checkout needs.
- * Until it is set up, no paid add-on is charged: each waits in `held` (owner brief "Fix Incorrect Charges
+ * Before the subject no paid add-on is charged: each waits in `held` (owner brief "Fix Incorrect Charges
  * for Included Student Plan Products", 16 Dec 2026), so an included product chosen as an add-on before the
  * subject can never raise the total, and is moved to the plan once the subject is chosen (`nowIncluded`).
+ * After it, add-ons are charged in any order, the included set-ups done or not (owner, 17 Dec 2026).
  */
 export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offer: PlanAddonOffer = {}, discounts: readonly AddonDiscount[] = ADDON_DISCOUNTS): PlanQuote {
   const { selection: clean, alreadyIncluded, nowIncluded, notIncluded } = cleanSelection(tier, selection, offer);
@@ -1313,11 +1317,10 @@ export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offe
   const problems: QuoteProblem[] = [];
   if (offer.subjects && offer.subjects.length > 0 && !clean.subject) problems.push("subject-required");
   if (slots.some((slot) => !slot.lineId)) problems.push("configuration-required");
-  // The plan's own products are set up first; a paid add-on chosen before then waits, uncharged (`held`).
-  // A further variant waits only for the subject and the included variant (`variantsOpen`).
+  // A paid add-on chosen before the subject waits, uncharged (`held`); after it, each is charged at once (`addonsOpen`).
   const held: QuoteLine[] = [];
-  const variantLines = variantsOpen({ problems, slots }) ? lines : held;
-  const productLines = problems.length ? held : lines;
+  const variantLines = addonsOpen({ problems }) ? lines : held;
+  const productLines = variantLines;
 
   if (clean.included) {
     const variant = byId.get(clean.included)!;
