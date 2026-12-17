@@ -1,5 +1,5 @@
 import { formatUsd, spokenSampleAmount, spokenUsd } from "@/data/commerce";
-import { planTermsText, type DemoPlanLine, type DemoPlanSnapshot } from "@/lib/plan-checkout";
+import type { DemoPlanLine, DemoPlanSnapshot } from "@/lib/plan-checkout";
 import Link from "next/link";
 
 /**
@@ -36,20 +36,20 @@ export function joinIncludedRows(lines: readonly DemoPlanLine[]): DemoPlanLine[]
   return out;
 }
 
-function PlanLines({ plan, lines }: { plan: DemoPlanSnapshot; lines: readonly DemoPlanLine[] }) {
+/**
+ * The charged lines only (owner, 17 Dec 2026: "remove all unnecessary details repeated"): the plan with its
+ * variants, then each add-on. What the plan includes is not listed; it is never charged.
+ */
+function PlanLines({ lines, subject }: { lines: readonly DemoPlanLine[]; subject?: string }) {
+  // Under its subject's own heading a line doesn't name the subject again ("Ultra plan", "Predicted Papers").
+  const label = (text: string) => (subject ? text.replace(` · ${subject}`, "").replace(`: ${subject}`, "") : text);
   return (
     <ul className="plines">
-      {joinIncludedRows(lines).map((line) => (
+      {lines.filter((line) => !line.included).map((line) => (
         <li key={line.id} className="plines__row">
           <span className="plines__name">
-            <b>{line.label}</b>
-            {line.kind === "plan" ? (
-              <small>
-                {plan.boardCode} {plan.levelName} · {planTermsText(plan)}
-              </small>
-            ) : line.detail ? (
-              <small>{line.detail}</small>
-            ) : null}
+            <b>{label(line.label)}</b>
+            {line.detail ? <small>{line.detail}</small> : null}
             {/* An included variant isn't charged: it is sample data, not a sample price. */}
             {line.sample ? <span className="tag tag--amber">{line.amount === null ? "Sample" : "Sample price"}</span> : null}
           </span>
@@ -75,13 +75,13 @@ function PlanLines({ plan, lines }: { plan: DemoPlanSnapshot; lines: readonly De
  * One subject's part of an order for several subjects (owner brief "Multi-Subject Student Plans", 16 Dec
  * 2026): its name, its own lines and its subtotal, each subject apart, all in the one order.
  */
-function SubjectGroup({ plan, name, lines }: { plan: DemoPlanSnapshot; name: string; lines: readonly DemoPlanLine[] }) {
+function SubjectGroup({ name, lines }: { name: string; lines: readonly DemoPlanLine[] }) {
   const subtotal = lines.reduce((all, line) => all + (line.amount ?? 0), 0);
   const sample = lines.some((line) => line.sample && line.amount !== null);
   return (
     <section className="plines__group" aria-label={name}>
       <p className="plines__subject">{name}</p>
-      <PlanLines plan={plan} lines={lines} />
+      <PlanLines lines={lines} subject={name} />
       <p className="plines__subtotal">
         <span>Subject subtotal</span>
         <span className="pc-tabular">
@@ -97,9 +97,9 @@ export function PlanOrderSummary({ plan, changeHref }: { plan: DemoPlanSnapshot;
   return (
     <>
       {plan.subjects ? (
-        plan.subjects.map((name) => <SubjectGroup key={name} plan={plan} name={name} lines={plan.lines.filter((line) => line.subject === name)} />)
+        plan.subjects.map((name) => <SubjectGroup key={name} name={name} lines={plan.lines.filter((line) => line.subject === name)} />)
       ) : (
-        <PlanLines plan={plan} lines={plan.lines} />
+        <PlanLines lines={plan.lines} />
       )}
       <dl className="otot">
         <div>

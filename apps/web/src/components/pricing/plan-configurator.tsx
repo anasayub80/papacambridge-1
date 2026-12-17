@@ -16,7 +16,6 @@ import {
   creditPacks,
   isPaidPlan,
   isStudentPlanId,
-  mergeIncludedLines,
   NO_ADDONS,
   normalizeSelection,
   PLAN_ACCESS_UNTIL,
@@ -1130,31 +1129,6 @@ function CartLines({ quote, onRemove }: { quote: PlanQuote; onRemove: (lineId: s
   );
 }
 
-/**
- * What the plan includes for its subject (owner brief "Simplify Student Plan Checkout", 17 Dec 2026), one row
- * per product with its coverage, papers and variants, marked "Included": never charged, never changed here.
- */
-function IncludedLines({ quote }: { quote: PlanQuote }) {
-  const headingId = useId();
-  const lines = mergeIncludedLines(quote.lines.filter((line) => line.kind === "included-variant" || line.kind === "included-product"));
-  if (!lines.length) return null;
-  return (
-    <div className="spcw-group">
-      <p className="spcw-group__h" id={headingId}>
-        Included in your plan
-      </p>
-      <ul className="pcfg__lines spcw-cart spcw-setups" aria-labelledby={headingId}>
-        {lines.map((line) => (
-          <li key={line.id} data-state="done">
-            <LineText line={line} detail={line.detail ?? null} />
-            <span className="pc-tabular">Included</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 function PlanPreview({
   board,
   level,
@@ -1204,8 +1178,8 @@ function PlanPreview({
           </ul>
         </div>
       ) : null}
-      {/* The included variant and products apart from what is charged: they never add to the total. */}
-      <IncludedLines quote={quote} />
+      {/* No list of what the plan includes here (owner, 17 Dec 2026: "no need to show whats included"): its variants, then what is charged. */}
+      {chosenVariantsText(quote) ? <p className="spcw-sum__variants">{chosenVariantsText(quote)}</p> : null}
       <CartLines quote={quote} onRemove={onRemove} />
       <Totals quote={quote} />
     </div>
@@ -1316,6 +1290,12 @@ function planCountText(order: PurchaseQuote): string {
   return same ? `Student Plans (${order.subjects.length} × ${priceLabel(first.planPrice)})` : `Student Plans (${order.subjects.length} subjects)`;
 }
 
+/** The paper variants chosen for a plan's subject, "Variant 1, Variant 2"; null before any is chosen. */
+function chosenVariantsText(quote: Pick<PlanQuote, "selection">): string | null {
+  const ids = quote.selection.answers?.variants ?? [];
+  return ids.length ? ids.map((id) => (/^v\d+$/.test(id) ? `Variant ${id.slice(1)}` : id)).join(", ") : null;
+}
+
 /** " · 2 variants" after a plan's name where it covers more than one paper variant, each at the plan's price. */
 function variantsText(quote: Pick<PlanQuote, "planVariants" | "tier">): string {
   return quote.planVariants > 1 ? ` · ${quote.planVariants} variants × ${priceLabel(quote.tier.price)}` : "";
@@ -1421,11 +1401,11 @@ function SubjectGroup({
               <span>
                 {quote.tier.name} Student Plan{variantsText(quote)}
               </span>
+              {chosenVariantsText(quote) ? <span className="spcw-line__sub">{chosenVariantsText(quote)}</span> : null}
             </span>
             <span className="pc-tabular">{priceAmountLabel(quote.planPrice)}</span>
           </li>
         </ul>
-        <IncludedLines quote={quote} />
         <CartLines quote={quote} onRemove={onRemove} />
         <p className="spcw-sgroup__sub">
           <span>Subject subtotal</span>
@@ -1591,12 +1571,9 @@ function PurchaseReview({
               </div>
             </dl>
           </section>
-          <section className="spcw-block" aria-label="Included benefits">
-            {only ? <Included tier={only} /> : plans.map((plan) => <Included key={plan.id} tier={plan} collapsed />)}
-          </section>
+          {/* No benefits or included products in the review (owner, 17 Dec 2026): the plan, its variants and add-ons. */}
           {order.subjects.map((quote, index) => {
             const label = names[index]!;
-            const includedLines = mergeIncludedLines(quote.lines.filter((line) => line.included));
             const paidLines = quote.lines.filter((line) => line.kind !== "plan" && !line.included);
             return (
               <section key={quote.selection.subject ?? index} className="spcw-block" aria-label={label}>
@@ -1614,12 +1591,11 @@ function PurchaseReview({
                       <span>
                         {quote.tier.name} Student Plan{variantsText(quote)}
                       </span>
+                      {chosenVariantsText(quote) ? <span className="spcw-line__sub">{chosenVariantsText(quote)}</span> : null}
                     </span>
                     <span className="pc-tabular">{priceAmountLabel(quote.planPrice)}</span>
                   </li>
                 </ul>
-                <p className="spcw-review__sub">Included in your plan</p>
-                {includedLines.length ? <AddonLines quote={{ ...quote, lines: includedLines }} details /> : <p className="spcw-empty">{`Nothing ${quote.tier.name} includes is sold for ${label} yet.`}</p>}
                 <p className="spcw-review__sub">Add-ons</p>
                 <AddonLines quote={{ ...quote, lines: paidLines }} details />
                 <p className="spcw-sgroup__sub">
@@ -1708,7 +1684,6 @@ function Review({
 }) {
   const { tier } = quote;
   const paid = isPaidPlan(tier) || quote.lines.some((line) => line.kind !== "plan" && !line.included);
-  const includedLines = mergeIncludedLines(quote.lines.filter((line) => line.included));
   const paidLines = quote.lines.filter((line) => line.kind !== "plan" && !line.included);
   return (
     <div className="spcw-review">
@@ -1751,6 +1726,12 @@ function Review({
                   ) : null}
                 </dd>
               </div>
+              {chosenVariantsText(quote) ? (
+                <div>
+                  <dt>Variants</dt>
+                  <dd>{chosenVariantsText(quote)}</dd>
+                </div>
+              ) : null}
               <div>
                 <dt>Price</dt>
                 <dd className="pc-tabular">
@@ -1765,19 +1746,7 @@ function Review({
               </div>
             </dl>
           </section>
-          <section className="spcw-block" aria-label="Included benefits">
-            <Included tier={tier} />
-          </section>
-          <section className="spcw-block" aria-label="Included products">
-            <div className="spcw-block__head">
-              <p className="spcw-group__h">Included in your plan{subject ? ` for ${subject}` : ""}</p>
-            </div>
-            {includedLines.length ? (
-              <AddonLines quote={{ ...quote, lines: includedLines }} details />
-            ) : (
-              <p className="spcw-empty">{`Nothing ${tier.name} includes is sold for ${subject ?? "your subject"} yet.`}</p>
-            )}
-          </section>
+          {/* No benefits or included products in the review (owner, 17 Dec 2026): the plan, its variants and add-ons. */}
           <section className="spcw-block" aria-label="Add-ons">
             <div className="spcw-block__head">
               <p className="spcw-group__h">Add-ons</p>

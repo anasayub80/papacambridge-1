@@ -326,11 +326,18 @@ describe("buying a plan for a child: the plans journey at their board and level"
     expect(within(screen.getByRole("complementary", { name: "Your Plus plan" })).getByRole("list", { name: "Your add-ons" })).toHaveTextContent("Not charged yet");
     chosen.unmount();
 
-    // Variant given: what Plus includes is set up for every paper in it, and the Predicted Papers variant is charged at its shop price.
+    // Variant given: the summary names it (not what Plus includes, owner 17 Dec 2026), and the Predicted Papers variant is charged at its shop price.
     renderPortal(planStepHref(AISHA.id, "buy"), <ParentPlanBuy linkId={AISHA.id} />, `plan=plus&step=add-ons&subject=mathematics-0580&answers=variants:v2&variants=${PREDICTED}`);
     const side = await screen.findByRole("complementary", { name: "Your Plus plan" });
-    await waitFor(() => expect(side).toHaveTextContent("Included in your plan"));
-    expect(side).toHaveTextContent("Mathematics 0580 Compiled Past PapersSample Latest 3 years · Paper 1, Paper 2, Paper 3, Paper 4 · Variant 2");
+    await waitFor(() => expect(side.querySelector(".spcw-sum__variants")).toHaveTextContent(/^Variant 2$/));
+    expect(side).not.toHaveTextContent("Included in your plan");
+    expect(side).not.toHaveTextContent("Compiled Past Papers");
+    // What Plus includes is still set up for every paper of Variant 2, never charged.
+    const result = priced();
+    expect(result.ok).toBe(true);
+    const compiledLines = result.ok ? result.snapshot.lines.filter((line) => line.kind === "included-product" && line.label === "Mathematics 0580 Compiled Past Papers") : [];
+    expect(compiledLines.map((line) => line.detail)).toEqual([1, 2, 3, 4].map((n) => `Latest 3 years · Paper ${n} · Variant 2`));
+    for (const line of compiledLines) expect(line).toMatchObject({ included: true, amount: null });
     expect(within(side).getByRole("list", { name: "Your add-ons" })).not.toHaveTextContent("Not charged yet");
     expect(within(side).getByRole("list", { name: "Your add-ons" })).toHaveTextContent("$11.50");
     expect(side.querySelector(".spcw-totals__total")).toHaveTextContent("$110.50");

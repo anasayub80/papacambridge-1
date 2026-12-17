@@ -239,7 +239,10 @@ describe("multi-subject Student Plans: one demo checkout for every subject", () 
     const maths = screen.getByRole("region", { name: "Mathematics 0580" });
     const accounting = screen.getByRole("region", { name: "Accounting 0452" });
     expect(maths).toHaveTextContent("Subject subtotal$99.00");
-    expect(accounting).toHaveTextContent("Predicted Papers: Accounting 0452");
+    // Under its own subject's heading a line doesn't repeat the subject, and nothing included is listed (owner, 17 Dec 2026).
+    expect(within(accounting).getByText("Predicted Papers")).toBeInTheDocument();
+    expect(within(accounting).getByText("Plus plan")).toBeInTheDocument();
+    expect(accounting).not.toHaveTextContent("Included");
     expect(accounting).toHaveTextContent("Subject subtotal$112.00");
     expect(within(maths).queryByText(/Accounting 0452/)).toBeNull();
   });

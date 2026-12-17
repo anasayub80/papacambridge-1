@@ -331,10 +331,12 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
     expect(screen.getByText(/no plan is\s+activated/)).toBeInTheDocument();
     const summary = screen.getByRole("complementary", { name: "Order summary" });
     expect(within(summary).getByText("Ultra plan · Mathematics 0580")).toBeInTheDocument();
-    expect(within(summary).getByText("CAIE IGCSE · One-time payment, access until 30 June 2027, no automatic renewal")).toBeInTheDocument();
-    // Ultra's included products are shown as included, each once with all the subject's papers; only the Predicted Papers add-on carries a sample price.
-    expect(within(summary).getAllByText("Included")).toHaveLength(6);
-    expect(within(summary).getByText("Latest 3 years · Paper 1, Paper 2, Paper 3, Paper 4 · Variant 2")).toBeInTheDocument();
+    // Only what is charged (owner, 17 Dec 2026: "remove all unnecessary details repeated"): no included products and no
+    // repeated board, level or terms in the card; the terms are in step 4. Only the Predicted Papers add-on carries a sample price.
+    expect(within(summary).queryByText("Included")).toBeNull();
+    expect(within(summary).queryByText(/Latest 3 years/)).toBeNull();
+    expect(within(summary).queryByText(/CAIE IGCSE ·/)).toBeNull();
+    expect(screen.getByText(/One-time payment, access until 30 June 2027, no automatic renewal/)).toBeInTheDocument();
     expect(within(summary).getByText("May/Jun 2027 · Variant 2 · Pro")).toBeInTheDocument();
     expect(within(summary).getAllByText("Sample price")).toHaveLength(1);
     expect(within(summary).getByText(/Demo total/).closest(".otot__total")).toHaveTextContent("Demo totalSample$215.50");
