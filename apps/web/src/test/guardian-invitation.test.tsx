@@ -175,9 +175,8 @@ describe("the plan checkout's parent or guardian field", () => {
       board: "caie",
       level: "igcse",
       plan: "plus",
-      zone: "1",
       subject: "mathematics-0580",
-      answers: "tier:extended",
+      answers: "variants:v2",
     });
     const result = planCheckoutFromParams({ get: (key) => params.get(key) }, planAddonOffer);
     if (!result.ok) throw new Error(result.reason);

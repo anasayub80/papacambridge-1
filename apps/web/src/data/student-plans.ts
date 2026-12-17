@@ -17,8 +17,9 @@ import type { ProductType } from "./products";
  * (owner, 16 Dec 2026), until 30 June 2027 (the approved date; the matrix's "30 June 2022" is not used). The owner's final update (15 Dec 2026)
  * replaced those prices (Go $59, Plus $109, Pro $169, Ultra $219; then Go $79, Plus $129, Pro $199 and
  * Ultra $249, owner 16 Dec 2026; now Go $19, Plus $99, Pro $149 and Ultra $199, owner 17 Dec 2026).
- * Since 17 Dec 2026 (owner) no plan includes Predicted Papers, as a variant or an add-on: they are sold
- * one at a time only. Yearly Solved Past Papers and Yearly Video Solutions are Ultra's only; Practice/Mock
+ * No plan includes Predicted Papers (owner, 17 Dec 2026); since the same day they are the one add-on in step 3
+ * (owner: "just have the predicted papers of selected subjects and that too same pricing as predicted papers
+ * product"), for each chosen subject at the shop's own prices, and no other product is added to a plan. Yearly Solved Past Papers and Yearly Video Solutions are Ultra's only; Practice/Mock
  * Papers and AI Instructor 24/7 Calling start at Pro (owner, 17 Dec 2026). Plus covers 3 years of topicals
  * (Topical Past Papers, Topical Solved Past Papers and Topical Video Solutions) and Pro 5 (`TOPICAL_YEARS`).
  * AI usage rises a level a plan: Plus's Enhanced AI Usage, Pro's Higher AI Usage Limits, Ultra's
@@ -295,7 +296,7 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     priceUnit: "USD · one-time",
     billing: "one-time",
     neutral: true,
-    predicted: "none",
+    predicted: "add-on",
     predictedDepth: null,
     cta: "Get started",
     listHeading: "Everything in Free, and:",
@@ -309,7 +310,7 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     price: usd(99),
     priceUnit: "USD · one-time",
     billing: "one-time",
-    predicted: "none",
+    predicted: "add-on",
     predictedDepth: null,
     cta: "Get started",
     listHeading: "Everything in Go, and:",
@@ -324,7 +325,7 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     price: usd(149),
     priceUnit: "USD · one-time",
     billing: "one-time",
-    predicted: "none",
+    predicted: "add-on",
     predictedDepth: null,
     cta: "Get started",
     listHeading: "Everything in Plus, and:",
@@ -340,7 +341,7 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     price: usd(199),
     priceUnit: "USD · one-time",
     billing: "one-time",
-    predicted: "none",
+    predicted: "add-on",
     predictedDepth: null,
     cta: "Get started",
     listHeading: "Everything in Pro, and:",
@@ -492,18 +493,18 @@ export const AI_ADDONS: readonly AiAddon[] = [
   },
   {
     id: "predicted-variants",
-    // No plan offers Predicted Papers, included or as an add-on (owner, 17 Dec 2026): they are bought one at a time as products.
-    plans: [],
+    // Step 3's one add-on with every plan (owner, 17 Dec 2026), each variant at the Predicted Papers product's own price.
+    plans: ["go", "plus", "pro", "ultra"],
     eyebrow: "Add-on",
-    title: "Predicted Paper variants",
-    summary: "Exam-style practice for the upcoming session, one variant at a time.",
+    title: "Predicted Papers",
+    summary: "Exam-style practice for the upcoming session, for this subject.",
     price: null,
-    priceText: "Per variant",
+    priceText: "Shop price",
     priceUnit: "",
-    priceNote: "Each variant is priced on its own",
+    priceNote: "Each variant at the same price as the Predicted Papers product",
     cta: "Choose a variant",
     listHeading: "With your plan:",
-    features: [{ name: "Sold on its own", detail: "Each variant is bought one at a time, without a plan", icon: "predicted-papers" }],
+    features: [{ name: "Shop price", detail: "Each variant at the same price as buying it on its own", icon: "predicted-papers" }],
   },
 ];
 
@@ -650,7 +651,7 @@ export function selectionWithout(selection: AddonSelection, lineId: string): Add
 
 /**
  * A subject's answers to the essential questions of the Subjects step (lib/plan-included.ts), by question
- * id ("tier" → ["extended"], "papers" → ["p1", "p2"]): only what its zone and mapping can't decide.
+ * id ("tier" → ["extended"], "variants" → ["v1", "v2"]): only what its mapping can't decide, and its variants.
  */
 export type PlanAnswers = Readonly<Record<string, readonly string[]>>;
 
@@ -658,7 +659,7 @@ export type PlanAnswers = Readonly<Record<string, readonly string[]>>;
  * The student's add-ons, each a shop variation by its cart line id (`lineIdFor`). `included` and `includes`
  * are what the plan includes for the subject: its one Predicted Papers variant and its included products'
  * variations. Never chosen by the student (owner brief "Simplify Student Plan Checkout", 17 Dec 2026): they
- * follow from the subject, its plan, the zone and the answers (`PlanAddonOffer.included`), so a quote fills
+ * follow from the subject, its plan and the answers (`PlanAddonOffer.included`), so a quote fills
  * them in and a link never carries them. `added` are paid Predicted Papers variants, never the included one twice.
  */
 export interface AddonSelection {
@@ -674,8 +675,6 @@ export interface AddonSelection {
    * sat (the latest 3 years, the plan's type and package), never charged. Filled in by the quote.
    */
   readonly includes?: readonly string[];
-  /** The administrative zone the student sits exams in (`zone=`, one per purchase), where the level has zones. */
-  readonly zone?: string | null;
   /** The subject's answers to its essential questions (`answers=`). */
   readonly answers?: PlanAnswers;
   /** Other shop products added to the plan: each one variation of one product, at its own price. */
@@ -845,7 +844,7 @@ function contains(attribute: string, value: string, wanted: string): boolean {
 /**
  * What a plan includes for its subject, which decides how a paid add-on stands to it: the plan's subject,
  * the included products' and variant's options, and whether they are known yet (`ready`: the subject's
- * zone and essential answers are given).
+ * variants and essential answers are given).
  */
 export interface PlanSetup {
   readonly subject: string | null;
@@ -857,11 +856,11 @@ export const NO_SETUP: PlanSetup = { subject: null, included: [], ready: false }
 
 /**
  * How a plan stands to one shop variation (owner brief "Simplify Student Plan Checkout", 17 Dec 2026: the
- * plan's included products follow from its subject and zone, never set up by the student):
+ * plan's included products follow from its subject and answers, never set up by the student):
  * - "included": an included product or variant already gives it, so it is never charged again;
  * - "coverage": the plan subject's included product with more (other papers or variants, 5 or 10 years);
  * - "upgrade": a fuller package than the plan includes;
- * - "pending": the subject, its zone or an essential answer isn't given yet and the plan includes products
+ * - "pending": the subject, its variants or an essential answer isn't given yet and the plan includes products
  *   of this kind, so whether the plan gives it can't be told: never an add-on until then (owner brief "Fix
  *   Incorrect Charges for Included Student Plan Products", 16 Dec 2026);
  * - "extra": anything else, another subject's products among them.
@@ -1003,12 +1002,17 @@ export interface PlanAddonOffer {
   /** Those subjects' names by slug ("Mathematics 0580"), so an order can name a subject with nothing chosen yet. */
   readonly subjectLabels?: Readonly<Record<string, string>>;
   /**
-   * What the plan includes for the chosen subject, worked out from its zone and answers: the included
+   * What the plan includes for the chosen subject, worked out from its answers (its variants among them): the included
    * Predicted Papers variant and every included product's variations (line ids, each in `lines`).
    */
   readonly included?: readonly string[];
-  /** True while the subject's zone or an essential answer is missing, so what it includes isn't known yet. */
+  /** True while the subject's variants or an essential answer are missing, so what it includes isn't known yet. */
   readonly detailsMissing?: boolean;
+  /**
+   * How many paper variants the plan covers for the subject (owner, 17 Dec 2026): each adds the plan's
+   * price again. Worked out from the subject's answers as the included products are; left out, one.
+   */
+  readonly variants?: number;
   /** AI credit packs (not sold with a plan since 15 Dec 2026; kept for the calculation). */
   readonly packs?: readonly CreditPack[];
 }
@@ -1022,7 +1026,7 @@ export interface LeftOutLine {
 
 interface CleanSelection {
   readonly selection: AddonSelection;
-  /** Products the student added that an included product already gives (after a change of plan or zone, say). */
+  /** Products the student added that an included product already gives (after a change of plan or variants, say). */
   readonly alreadyIncluded: readonly LeftOutLine[];
 }
 
@@ -1051,7 +1055,6 @@ function cleanSelection(tier: StudentPlanTier, selection: AddonSelection, offer:
   const wanted = selection.subject ?? null;
   const subject = wanted && SUBJECT_ID.test(wanted) && (!offer.subjects || offer.subjects.includes(wanted)) ? wanted : null;
   const alreadyIncluded: LeftOutLine[] = [];
-  const zone = selection.zone && ANSWER_ID.test(selection.zone) ? selection.zone : null;
   const answers = cleanAnswers(selection.answers);
 
   // What the plan includes: worked out for the subject (`offer.included`), never chosen, and only lines that
@@ -1066,17 +1069,16 @@ function cleanSelection(tier: StudentPlanTier, selection: AddonSelection, offer:
   const includes = [...new Set(fromOffer.filter((line) => line.category !== "predicted-papers" && slots.some((slot) => slot.rule && ruleAllows(slot.rule, line.facts))).map((line) => line.id))];
   const givenBy = [...includes.map((id) => byId.get(id)!), ...(included ? [included] : [])].map((line) => line.facts);
 
-  // Paid products: never one an included product already gives (it is named, and left out).
+  // No other product is added to a plan (owner, 17 Dec 2026: Predicted Papers are step 3's one add-on); an
+  // earlier link's product is left out, and one an included product already gives is named.
   const products: string[] = [];
   for (const id of new Set(selection.products ?? [])) {
     const line = byId.get(id);
-    if (!line || line.category === "predicted-papers") continue;
-    if (givenBy.some((facts) => coveredByIncluded(facts, line.facts))) alreadyIncluded.push(named(line));
-    else products.push(id);
+    if (line && line.category !== "predicted-papers" && givenBy.some((facts) => coveredByIncluded(facts, line.facts))) alreadyIncluded.push(named(line));
   }
 
-  // The subject's own plan, zone and answers ride along unchanged, so a link built from the quote keeps them.
-  const kept = { ...(selection.plan ? { plan: selection.plan } : {}), ...(zone ? { zone } : {}), ...(Object.keys(answers).length ? { answers } : {}) };
+  // The subject's own plan and answers ride along unchanged, so a link built from the quote keeps them.
+  const kept = { ...(selection.plan ? { plan: selection.plan } : {}), ...(Object.keys(answers).length ? { answers } : {}) };
   if (tier.predicted === "none") return { selection: { included: null, added: [], subject, includes, pass, credits, products, ...kept }, alreadyIncluded };
   const added = [...new Set(selection.added)].filter((id) => {
     const line = byId.get(id);
@@ -1156,7 +1158,7 @@ export function mergeIncludedLines(lines: readonly QuoteLine[]): QuoteLine[] {
 
 /**
  * Why a quote has no total ("…-missing", "mixed-currency"), or what must still be chosen before checkout
- * ("subject-required"; "details-required": the zone or an essential answer of the Subjects step). Only the
+ * ("subject-required"; "details-required": the variants or an essential answer of the Subjects step). Only the
  * first three hide the total: a plan still being chosen shows what it costs so far.
  */
 export type QuoteProblem = "plan-price-missing" | "addon-price-missing" | "mixed-currency" | "subject-required" | "details-required" | "other-subject";
@@ -1169,6 +1171,13 @@ export interface PlanQuote {
   readonly lines: readonly QuoteLine[];
   /** Every variant chosen, the included one too. */
   readonly variantCount: number;
+  /**
+   * The paper variants the plan covers for its subject ("Variant 1, Variant 2"), at least 1: each adds the
+   * plan's price again (owner, 17 Dec 2026: "every variant adds same cost"). `PlanAddonOffer.variants`.
+   */
+  readonly planVariants: number;
+  /** The plan's price for its subject: `tier.price` times `planVariants`. */
+  readonly planPrice: PricingPrice;
   /** The add-on cost on its own before any discount, when every chosen add-on has a price in one currency. */
   readonly addonTotal: PricingPrice | null;
   /** What approved add-on discounts take off (shown as a saving), or null when none applies. */
@@ -1178,11 +1187,11 @@ export interface PlanQuote {
   readonly problems: readonly QuoteProblem[];
   /**
    * Products in the selection that an included product already gives, so they are left out and never
-   * charged (after a change of plan or zone, say): named in the live summary rather than dropped without a word.
+   * charged (after a change of plan or variants, say): named in the live summary rather than dropped without a word.
    */
   readonly alreadyIncluded: readonly LeftOutLine[];
   /**
-   * Paid add-ons chosen before the subject's details are known (its subject, zone or an essential answer):
+   * Paid add-ons chosen before the subject's details are known (its subject, variants or an essential answer):
    * kept, shown and removable, but not charged or counted in any total until they are, when each is judged
    * again (`addonsOpen`), so one the plan turns out to include is never charged. Never in `lines`, so no
    * order can carry one. Once they are known, add-ons are added and removed in any order (owner, 17 Dec 2026).
@@ -1190,7 +1199,7 @@ export interface PlanQuote {
   readonly held: readonly QuoteLine[];
 }
 
-/** True once the plan's subject and its details (zone, essential answers) are given. Checkout waits for this. */
+/** True once the plan's subject and its details (variants, essential answers) are given. Checkout waits for this. */
 export function setupComplete(quote: Pick<PlanQuote, "problems">): boolean {
   return !quote.problems.some((problem) => SETUP_PROBLEMS.includes(problem));
 }
@@ -1274,7 +1283,7 @@ export function purchaseQuote(tier: StudentPlanTier, quotes: readonly PlanQuote[
   const charged = (quote: PlanQuote) => quote.lines.some((line) => line.kind !== "plan" && line.kind !== "discount" && !line.included);
   const hasAddons = quotes.some(charged);
   // Each subject at its own plan's price (they may differ: owner brief, 17 Dec 2026).
-  const plans = sum(quotes.map((quote) => quote.tier.price));
+  const plans = sum(quotes.map((quote) => quote.planPrice));
   const addons = sum(quotes.filter(charged).map((quote) => quote.addonTotal));
   const saved = quotes.flatMap((quote) => (quote.savings ? [quote.savings] : []));
   const savings = saved.length ? sum(saved).total : null;
@@ -1316,8 +1325,8 @@ function sum(prices: readonly (PricingPrice | null)[]): { total: PricingPrice | 
  * The one price calculation for the plan card, the configurator, the purchase summary and the cart:
  * the plan's price plus only what is charged, never its included variant or included products (owner
  * briefs, 15 and 16 Dec 2026). What the plan includes comes from the offer, worked out from the subject,
- * its zone and answers (owner brief "Simplify Student Plan Checkout", 17 Dec 2026). A plan still being
- * chosen (no subject, a missing zone or answer) keeps its total, so the summary shows the amount so far;
+ * its answers (owner brief "Simplify Student Plan Checkout", 17 Dec 2026). A plan still being
+ * chosen (no subject, missing variants or answer) keeps its total, so the summary shows the amount so far;
  * `problems` says what checkout needs. Until then no paid add-on is charged: each waits in `held` (owner
  * brief "Fix Incorrect Charges for Included Student Plan Products", 16 Dec 2026), so a product the plan
  * turns out to include can never raise the total. After it, add-ons are charged in any order.
@@ -1328,7 +1337,11 @@ export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offe
   const byId = new Map((offer.lines ?? []).map((line) => [line.id, line]));
   const priceOrNull = (price: PricingPrice | null) => (price && price.amount !== null ? price : null);
   const depth = tier.predictedDepth ? PREDICTED_DEPTH[tier.predictedDepth] : null;
-  const lines: QuoteLine[] = [{ id: tier.id, kind: "plan", label: `${tier.name} plan`, price: priceOrNull(tier.price) }];
+  const planVariants = Math.max(1, Math.floor(offer.variants ?? 1));
+  const planPrice: PricingPrice = tier.price.amount === null ? tier.price : { ...tier.price, amount: Math.round(tier.price.amount * planVariants * 100) / 100 };
+  const lines: QuoteLine[] = [
+    { id: tier.id, kind: "plan", label: `${tier.name} plan`, price: priceOrNull(planPrice), ...(planVariants > 1 ? { detail: `${planVariants} variants` } : {}) },
+  ];
 
   const problems: QuoteProblem[] = [];
   if (offer.subjects && offer.subjects.length > 0 && !clean.subject) problems.push("subject-required");
@@ -1415,7 +1428,7 @@ export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offe
   let total: PricingPrice | null = null;
   // A plan still being set up keeps its total so far; only a missing price or a second currency hides it.
   if (problems.every((problem) => SETUP_PROBLEMS.includes(problem))) {
-    const all = sum([tier.price, ...paid.map((line) => line.price), ...(savings ? [{ amount: -savings.amount, currency: savings.currency }] : [])]);
+    const all = sum([planPrice, ...paid.map((line) => line.price), ...(savings ? [{ amount: -savings.amount, currency: savings.currency }] : [])]);
     if (all.problem) problems.push(all.problem);
     else total = all.total;
   }
@@ -1424,6 +1437,8 @@ export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offe
     selection: clean,
     lines,
     variantCount: (clean.included ? 1 : 0) + clean.added.length,
+    planVariants,
+    planPrice,
     addonTotal,
     savings,
     total,
@@ -1491,7 +1506,7 @@ export function quoteProblemText(problem: QuoteProblem, tier: StudentPlanTier): 
     case "subject-required":
       return `Choose the subject your ${tier.name} plan covers.`;
     case "details-required":
-      return "Choose your zone and answer the questions for this subject on the Subjects step.";
+      return "Choose the variants and answer the questions for this subject on the Subjects step.";
     case "other-subject":
       return "A product for one of your subjects is listed under another subject. Remove it, then add it in its own subject’s tab.";
   }
@@ -1502,7 +1517,7 @@ export function quoteProblemText(problem: QuoteProblem, tier: StudentPlanTier): 
 /**
  * `variants=slug~v1,slug~v2`: the paid Predicted Papers variants (cart line ids). The included variant is
  * never in a link (owner brief "Simplify Student Plan Checkout", 17 Dec 2026): it follows from the subject
- * and zone. An earlier link's `+`-marked included variant is ignored.
+ * and answers. An earlier link's `+`-marked included variant is ignored.
  */
 export function selectionToParam(selection: AddonSelection): string | null {
   return selection.added.length ? selection.added.join(",") : null;
@@ -1531,19 +1546,14 @@ export function answersToParam(answers: PlanAnswers | undefined): string | null 
   return parts.length ? parts.join(",") : null;
 }
 
-/** The purchase's administrative zone in the URL (`zone=`): a short id, or null. Checked against the level's zones where it is used. */
-export function zoneFromParam(value: string | null | undefined): string | null {
-  return value && ANSWER_ID.test(value) ? value : null;
-}
-
 /*
  * Several subjects in the URL (owner brief "Multi-Subject Student Plans", 16 Dec 2026): the first subject keeps
  * the keys a single-subject link always had (`subject`, `variants`, `products`), so an earlier link opens the
  * same subjects and add-ons; the second uses `subject2`, `variants2`, …, up to `PLAN_MAX_SUBJECTS`.
  * `tier`, `tier2`, … name a subject's own plan where it differs from the purchase's `plan` (17 Dec 2026);
- * `answers`, `answers2`, … its answers to the essential questions, and `zone` the purchase's zone (owner brief
+ * `answers`, `answers2`, … its answers to the essential questions, its variants among them (owner brief
  * "Simplify Student Plan Checkout", 17 Dec 2026). The included products are never in a link: an earlier
- * link's `includes` is ignored, and its zone and answers are asked for again.
+ * link's `includes` is ignored, and so is an earlier link's `zone` (no zone since 17 Dec 2026, owner).
  */
 const SUBJECT_PARAM_KEYS = ["subject", "variants", "answers", "products", "tier"] as const;
 export type SubjectParamKey = (typeof SUBJECT_PARAM_KEYS)[number];
@@ -1553,17 +1563,15 @@ export function subjectParamKey(key: SubjectParamKey, index: number): string {
   return index ? `${key}${index + 1}` : key;
 }
 
-/** One subject's choice from the URL: its subject, paid variants and products, own plan, answers and the purchase's zone. */
+/** One subject's choice from the URL: its subject, paid variants and products, own plan and answers. */
 function subjectSelectionFromParams(params: { get(name: string): string | null }, index: number): AddonSelection {
   const plan = params.get(subjectParamKey("tier", index));
-  const zone = zoneFromParam(params.get("zone"));
   const answers = answersFromParam(params.get(subjectParamKey("answers", index)));
   return {
     ...selectionFromParam(params.get(subjectParamKey("variants", index))),
     subject: subjectFromParam(params.get(subjectParamKey("subject", index))),
     products: productsFromParam(params.get(subjectParamKey("products", index))),
     plan: isStudentPlanId(plan) ? plan : null,
-    ...(zone ? { zone } : {}),
     ...(Object.keys(answers).length ? { answers } : {}),
   };
 }
@@ -1600,7 +1608,7 @@ export function subjectSelectionsFromParams(params: { get(name: string): string 
 
 /**
  * Every subject's URL keys for a list of choices; keys of subjects no longer there are cleared, and so is an
- * earlier link's `includes`. The purchase's `zone` is its own key, left as it is.
+ * earlier link's `includes` and `zone` (no zone since 17 Dec 2026).
  */
 export function subjectSelectionsToParams(selections: readonly AddonSelection[]): Record<string, string | null> {
   const out: Record<string, string | null> = {};
@@ -1613,6 +1621,7 @@ export function subjectSelectionsToParams(selections: readonly AddonSelection[])
     out[subjectParamKey("tier", index)] = entry?.plan ?? null;
     out[index ? `includes${index + 1}` : "includes"] = null;
   }
+  out.zone = null;
   return out;
 }
 
@@ -1641,12 +1650,12 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
     id: "level",
     q: "Does a plan cover all my subjects?",
     // Plans are subject-based (owner brief "Subject-Based Student Plans", 16 Dec 2026).
-    a: "No. Each plan covers one subject at the exam board and level you choose, for example Cambridge IGCSE Mathematics. You choose the subject in step 2, with your administrative zone where your exams have one, and the products the plan includes are set up for it automatically: the latest 3 years of past papers, and 3 years of topicals on Plus or 5 on Pro and Ultra. You only answer a question where the zone doesn’t settle your papers or variant. Products for other subjects, and more years, papers or variants, can be added in step 3 at their own prices. You can change your exam board from the board button in the header, and your level from the Plans menu.",
+    a: "No. Each plan covers one subject at the exam board and level you choose, for example Cambridge IGCSE Mathematics. You choose the subject in step 2 with your paper variants, and the products the plan includes are set up for it automatically, for all its papers: the latest 3 years of past papers, and 3 years of topicals on Plus or 5 on Pro and Ultra. Each further variant you choose adds the same products in that variant at their shop prices. Predicted Papers for your subjects can be added in step 3 at their own prices. You can change your exam board from the board button in the header, and your level from the Plans menu.",
   },
   {
     id: "predicted",
     q: "Do plans include Predicted Papers?",
-    a: "No. Predicted Papers aren’t part of any Student Plan. Each variant can be bought on its own, with or without a plan.",
+    a: "No, they aren’t included in any plan. You can add them for each of your subjects in step 3 (Add-ons), at the same price as buying them on their own.",
   },
   {
     id: "ai-usage",

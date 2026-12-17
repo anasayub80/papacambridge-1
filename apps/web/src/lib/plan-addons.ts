@@ -13,7 +13,7 @@ import { isPurchasable, valueText, variationValues, type ProductConfiguration, t
 import { isSimpleConfiguration, variationById } from "@/lib/commerce/selection";
 import { lineIdFor } from "@/lib/commerce/store-product";
 import { includedPredictedView, isBundleVariation, levelAllows, variationFacts, viewConfig } from "@/lib/plan-addon-view";
-import { includedLineIds, subjectPlanDetails } from "@/lib/plan-included";
+import { includedLineIds, subjectPlanDetails, variantCount } from "@/lib/plan-included";
 
 /*
  * The shop products a Student Plan's step 2 offers as add-ons (owner briefs, 16 Dec 2026): the board's
@@ -191,8 +191,8 @@ export function resolvePlanProducts(board: BoardSlug, level: PlanLevel, ids: rea
 
 /**
  * What a selection can be priced from at a board and level, for the plan checkout on the server: every
- * line it names, resolved, and what the plan includes for its subject, worked out from the subject, its
- * zone and answers exactly as the plans page does (lib/plan-included.ts).
+ * line it names, resolved, and what the plan includes for its subject and how many variants it covers,
+ * worked out from the subject and its answers exactly as the plans page does (lib/plan-included.ts).
  */
 export function planAddonOffer(board: BoardSlug, level: PlanLevel, tier: StudentPlanTier, selection: AddonSelection): PlanAddonOffer {
   const catalogue = planAddonCatalogue(board, level);
@@ -205,7 +205,6 @@ export function planAddonOffer(board: BoardSlug, level: PlanLevel, tier: Student
     tier,
     subject,
     subjectName: subjects.find((entry) => entry.id === subject)?.label,
-    zone: selection.zone,
     answers: selection.answers,
     catalogue,
     predicted,
@@ -218,6 +217,7 @@ export function planAddonOffer(board: BoardSlug, level: PlanLevel, tier: Student
     subjectLabels: Object.fromEntries(subjects.map((entry) => [entry.id, entry.label])),
     included,
     detailsMissing: Boolean(subject) && details.missing.length > 0,
+    variants: variantCount(details),
   };
 }
 

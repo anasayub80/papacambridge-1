@@ -1,10 +1,7 @@
 "use client";
 
-import { listText } from "@/components/store/configurator";
-import type { ZoneScheme } from "@/data/plan-zones";
 import { priceLabel } from "@/data/pricing";
-import { Select } from "@papacambridge/ui/select";
-import { Check, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { PlanAnswers, StudentPlanId, StudentPlanTier } from "@/data/student-plans";
 import type { PlanSubject } from "@/lib/plan-addons";
@@ -16,10 +13,11 @@ import type { PlanQuestion } from "@/lib/plan-included";
  * subject from a searchable list of the level's subjects; nothing is chosen for them. Each chosen subject is
  * its own Student Plan, and the student picks Go, Plus, Pro or Ultra for each one in its row (owner brief
  * "Simplify the Subject Selection Page", 17 Dec 2026): a new subject starts on the plan chosen in step 1.
- * Where the level's exams are timed by administrative zone, the student chooses the zone once for the
- * purchase, and a subject asks only what the zone can't decide (owner brief "Simplify Student Plan
- * Checkout", 17 Dec 2026: Core or Extended, a paper sat in two variants): what each plan includes is then
- * set up without them, and listed in the next step. No add-on is shown here. Removing a subject with
+ * The subject list comes first (owner, 17 Dec 2026: "bring subject card on top"). No administrative zone
+ * (owner, 17 Dec 2026: "remove administrative zone, rather have only Variants option"): each subject asks
+ * which paper variants the student wants, as many as they like, each at the plan's price, and only what its
+ * papers' mapping can't decide (Core or Extended): what each plan includes is then set up, and listed in the
+ * next step. No add-on is shown here. Removing a subject with
  * answers or add-ons asks first, as it takes them with it; every other subject stays as it is.
  */
 
@@ -33,28 +31,19 @@ export interface ChosenSubject {
   readonly answered: number;
   /** Its paid add-ons. */
   readonly addons: number;
-  /** What the zone can't decide for it, asked here (lib/plan-included.ts). */
+  /** Its variants and what its mapping can't decide, asked here (lib/plan-included.ts). */
   readonly questions: readonly PlanQuestion[];
   readonly answers: PlanAnswers;
   /** Question ids still to answer. */
   readonly missing: readonly string[];
-  /** Why it asks for papers or a variant ("Zone 1 doesn't list …"). */
+  /** Why it asks for its papers. */
   readonly notes: readonly string[];
   /** What its plan is set up for, once known: "Paper 2, Paper 4 · Variant 1". */
   readonly decided: string | null;
 }
 
-/** The purchase's administrative zone, where the level's exams are timed by zone. */
-export interface ZoneControl {
-  readonly scheme: ZoneScheme;
-  readonly value: string | null;
-  readonly onChange: (zone: string) => void;
-}
-
 /** The subject search, where focus goes when the student tries to continue without a subject. */
 export const SUBJECT_SEARCH_ID = "plan-subject-search";
-/** The zone control, where focus goes when the student tries to continue without a zone. */
-export const PLAN_ZONE_ID = "plan-zone";
 /** A subject's question, where focus goes when it is still to answer. */
 export const questionId = (subject: string, question: string) => `plan-q-${subject}-${question}`;
 const removeId = (id: string) => `plan-subject-remove-${id}`;
@@ -83,7 +72,6 @@ export function SubjectChooser({
   onAdd,
   onRemove,
   onPlan,
-  zone,
   flagDetails = false,
   onAnswer,
 }: {
@@ -106,19 +94,14 @@ export function SubjectChooser({
   onRemove: (id: string) => void;
   /** Puts one subject on another plan; every other subject keeps its own. */
   onPlan: (id: string, plan: StudentPlanId) => void;
-  /** The level's zones, where its exams are timed by zone; left out, none is asked for. */
-  zone?: ZoneControl;
-  /** Say which zone or answer is missing (the student tried to continue without it). */
+  /** Say which answer is missing (the student tried to continue without it). */
   flagDetails?: boolean;
   /** Answers one of a subject's questions. */
   onAnswer: (subject: string, question: string, values: readonly string[]) => void;
 }) {
   const [query, setQuery] = useState("");
-  // A subject the student set up, waiting for "Remove" or "Keep it", and the control that asked.
-  const [confirming, setConfirming] = useState<{ readonly id: string; readonly from: string } | null>(null);
   const chosenHeading = useId();
   const listHeading = useId();
-  const confirmId = useId();
   const focusAfter = useRef<string | null>(null);
   useEffect(() => {
     const id = focusAfter.current;
@@ -133,7 +116,6 @@ export function SubjectChooser({
   const full = chosen.length >= max;
   const wanted = normalize(query);
   const shown = subjects?.filter((entry) => !wanted || normalize(entry.label).includes(wanted)) ?? [];
-  const asking = confirming ? chosen.find((entry) => entry.id === confirming.id) : undefined;
   const facts = (
     <dl className="spcw-facts">
       <div>
@@ -146,7 +128,6 @@ export function SubjectChooser({
       </div>
     </dl>
   );
-  const zoneField = zone ? <ZoneField control={zone} missing={flagDetails && !zone.value && chosen.length > 0} /> : null;
   // None on sale at this level (as without the sample products): nothing to choose, and nothing is asked for.
   if (subjects && !subjects.length) {
     return (
@@ -162,13 +143,8 @@ export function SubjectChooser({
     );
   }
 
-  /** Takes a subject out: at once when nothing of it was chosen beyond its plan, else after asking. Focus stays near. */
-  const remove = (entry: ChosenSubject, from: string, after: string) => {
-    if (entry.answered || entry.addons) {
-      setConfirming({ id: entry.id, from });
-      focusAfter.current = confirmId;
-      return;
-    }
+  /** Takes a subject out at once, never after asking (owner, 17 Dec 2026: "simple as uncheck, no double verification"). Focus stays near. */
+  const remove = (entry: ChosenSubject, after: string) => {
     focusAfter.current = after;
     onRemove(entry.id);
   };
@@ -178,105 +154,9 @@ export function SubjectChooser({
     const stay = chosen[at + 1] ?? chosen[at - 1];
     return stay ? removeId(stay.id) : SUBJECT_SEARCH_ID;
   };
-  const takes = (entry: ChosenSubject) =>
-    [
-      `its ${entry.plan.name} plan (${priceLabel(entry.plan.price)})`,
-      entry.answered ? `your ${entry.answered === 1 ? "answer" : "answers"} about its papers` : null,
-      entry.addons ? `${entry.addons} ${entry.addons === 1 ? "add-on" : "add-ons"}` : null,
-    ].filter(Boolean) as string[];
-
   return (
     <div className="spcw-subjects">
       {facts}
-      {zoneField}
-
-      <section className="spcw-addon spcw-subject" data-on={chosen.length ? "" : undefined} aria-labelledby={chosenHeading}>
-        <div className="spcw-addon__head">
-          <h3 id={chosenHeading} className="spcw-addon__name">
-            Your subjects
-          </h3>
-          <p className="spcw-addon__price">
-            {chosen.length ? `${chosen.length} selected` : "None selected yet"}
-          </p>
-        </div>
-        {chosen.length ? (
-          <ul className="spcw-srows" aria-label="Selected subjects">
-            {chosen.map((entry) => (
-              <li key={entry.id} className="spcw-srow">
-                <span className="spcw-srow__name">{entry.label}</span>
-                <button
-                  type="button"
-                  id={removeId(entry.id)}
-                  className="spcw-schip__x spcw-srow__x"
-                  aria-label={`Remove ${entry.label}`}
-                  onClick={() => remove(entry, removeId(entry.id), afterChip(entry.id))}
-                >
-                  <X width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
-                </button>
-                {/* Its plan: one choice of four, each with its price; arrow keys move between them. */}
-                <div className="spcw-pseg" role="radiogroup" aria-label={`Student Plan for ${entry.label}`}>
-                  {plans.map((plan) => (
-                    <label key={plan.id} className="spcw-pseg__opt" htmlFor={subjectPlanId(entry.id, plan.id)}>
-                      <input
-                        id={subjectPlanId(entry.id, plan.id)}
-                        type="radio"
-                        name={`plan-subject-plan-${entry.id}`}
-                        value={plan.id}
-                        checked={entry.plan.id === plan.id}
-                        onChange={() => onPlan(entry.id, plan.id)}
-                      />
-                      <span className="spcw-pseg__name">{plan.name}</span>{" "}
-                      <span className="spcw-pseg__price pc-tabular">{priceLabel(plan.price)}</span>
-                    </label>
-                  ))}
-                </div>
-                <SubjectDetails subject={entry} flag={flagDetails} onAnswer={(question, values) => onAnswer(entry.id, question, values)} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="spcw-addon__desc">Select at least one subject below, then choose its plan.</p>
-        )}
-        {missing && !chosen.length ? (
-          <p className="cfg__err" id={errorId}>
-            Choose at least one subject to continue.
-          </p>
-        ) : null}
-        {asking ? (
-          <div className="spcw-lock spcw-tabs__confirm" role="group" aria-labelledby={confirmId}>
-            <p className="spcw-lock__h" id={confirmId} tabIndex={-1}>
-              Remove {asking.label}?
-            </p>
-            <p className="spcw-prod__note">
-              {`This takes ${listText(takes(asking))} out of this purchase. ${chosen.length > 1 ? "Your other subjects stay as they are." : "You can then choose another subject."}`}
-            </p>
-            <div className="spcw-tabs__actions">
-              <button
-                type="button"
-                className="spcw-prod__add"
-                onClick={() => {
-                  const after = confirming!.from === checkId(asking.id) ? checkId(asking.id) : afterChip(asking.id);
-                  setConfirming(null);
-                  focusAfter.current = after;
-                  onRemove(asking.id);
-                }}
-              >
-                Remove {asking.label}
-              </button>
-              <button
-                type="button"
-                className="spcw-link"
-                onClick={() => {
-                  focusAfter.current = confirming!.from;
-                  setConfirming(null);
-                }}
-              >
-                Keep it
-              </button>
-            </div>
-          </div>
-        ) : null}
-      </section>
 
       <section className="spcw-addon" aria-labelledby={listHeading}>
         <div className="spcw-addon__head">
@@ -285,7 +165,7 @@ export function SubjectChooser({
           </h3>
         </div>
         <p className="spcw-addon__desc">
-          {`Each subject you select is its own Student Plan, ${tier.name} to start with: change it in Your subjects above. What each plan includes is set up for you, and all of them are paid together, in one checkout.`}
+          {`Each subject you select is its own Student Plan, ${tier.name} to start with: change it, and choose its paper variants, in Your subjects below. What each plan includes is set up for you, and all of them are paid together, in one checkout.`}
         </p>
         {!subjects ? (
           <p className="spcw-prod__wait">Loading subjects…</p>
@@ -328,7 +208,7 @@ export function SubjectChooser({
                           disabled={!on && full}
                           onChange={(event) => {
                             if (event.target.checked) onAdd(entry.id);
-                            else if (held) remove(held, checkId(entry.id), checkId(entry.id));
+                            else if (held) remove(held, checkId(entry.id));
                           }}
                         />
                         <span className="spcw-subj__name">{name}</span>
@@ -350,55 +230,68 @@ export function SubjectChooser({
           </>
         )}
       </section>
+      {/* No accent outline once subjects are chosen (owner, 17 Dec 2026: "this blue line not needed"). */}
+      <section className="spcw-addon spcw-subject" aria-labelledby={chosenHeading}>
+        <div className="spcw-addon__head">
+          <h3 id={chosenHeading} className="spcw-addon__name">
+            Your subjects
+          </h3>
+          <p className="spcw-addon__price">
+            {chosen.length ? `${chosen.length} selected` : "None selected yet"}
+          </p>
+        </div>
+        {chosen.length ? (
+          <ul className="spcw-srows" aria-label="Selected subjects">
+            {chosen.map((entry) => (
+              <li key={entry.id} className="spcw-srow">
+                <span className="spcw-srow__name">{entry.label}</span>
+                <button
+                  type="button"
+                  id={removeId(entry.id)}
+                  className="spcw-schip__x spcw-srow__x"
+                  aria-label={`Remove ${entry.label}`}
+                  onClick={() => remove(entry, afterChip(entry.id))}
+                >
+                  <X width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
+                </button>
+                {/* Its plan: one choice of four, each with its price; arrow keys move between them. */}
+                <div className="spcw-pseg" role="radiogroup" aria-label={`Student Plan for ${entry.label}`}>
+                  {plans.map((plan) => (
+                    <label key={plan.id} className="spcw-pseg__opt" htmlFor={subjectPlanId(entry.id, plan.id)}>
+                      <input
+                        id={subjectPlanId(entry.id, plan.id)}
+                        type="radio"
+                        name={`plan-subject-plan-${entry.id}`}
+                        value={plan.id}
+                        checked={entry.plan.id === plan.id}
+                        onChange={() => onPlan(entry.id, plan.id)}
+                      />
+                      <span className="spcw-pseg__name">{plan.name}</span>{" "}
+                      <span className="spcw-pseg__price pc-tabular">{priceLabel(plan.price)}</span>
+                    </label>
+                  ))}
+                </div>
+                <SubjectDetails subject={entry} flag={flagDetails} onAnswer={(question, values) => onAnswer(entry.id, question, values)} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="spcw-addon__desc">Select at least one subject above, then choose its plan and variants.</p>
+        )}
+        {missing && !chosen.length ? (
+          <p className="cfg__err" id={errorId}>
+            Choose at least one subject to continue.
+          </p>
+        ) : null}
+      </section>
+
     </div>
   );
 }
 
 /**
- * The purchase's administrative zone (owner brief "Simplify Student Plan Checkout", 17 Dec 2026): one for
- * every subject, as a student sits all their exams in one zone. Sample zones say so (fixture environment only).
- */
-export function ZoneField({ control, missing }: { control: ZoneControl; missing: boolean }) {
-  const labelId = useId();
-  const helpId = useId();
-  const errorId = useId();
-  const { scheme } = control;
-  const options = [{ value: "", label: "Choose your zone", disabled: true }, ...scheme.zones.map((zone) => ({ value: zone.id, label: zone.label }))];
-  return (
-    <section className="spcw-addon spcw-zone" data-on={control.value ? "" : undefined} aria-labelledby={labelId}>
-      <div className="spcw-addon__head">
-        <h3 className="spcw-addon__name" id={labelId}>
-          Your administrative zone
-        </h3>
-        {scheme.source.kind === "sample" ? <span className="tag tag--amber">Sample zones</span> : null}
-      </div>
-      <p className="spcw-addon__desc" id={helpId}>
-        {`The zone you sit your ${scheme.session.label} exams in decides which papers and variants your plans include. Choose it once for all your subjects.`}
-      </p>
-      <Select
-        id={PLAN_ZONE_ID}
-        className="spcw-prod__select spcw-zone__select"
-        aria-labelledby={labelId}
-        aria-describedby={missing ? `${helpId} ${errorId}` : helpId}
-        aria-invalid={missing || undefined}
-        value={control.value ?? ""}
-        options={options}
-        onValueChange={(value) => {
-          if (value) control.onChange(value);
-        }}
-      />
-      {missing ? (
-        <p className="cfg__err" id={errorId}>
-          Choose your zone to continue.
-        </p>
-      ) : null}
-    </section>
-  );
-}
-
-/**
- * A subject's essential questions, each the minimum its zone and mapping leave open, and once it is known,
- * what its plan is set up for. Options are the catalogue's own; nothing is chosen for the student.
+ * A subject's essential questions, its variants and the minimum its mapping leaves open, and once it is
+ * known, what its plan is set up for. Options are the catalogue's own; nothing is chosen for the student.
  */
 export function SubjectDetails({
   subject,
@@ -428,12 +321,7 @@ export function SubjectDetails({
           onChange={(values) => onAnswer(question.id, values)}
         />
       ))}
-      {subject.decided ? (
-        <p className="spcw-srow__done">
-          <Check width={15} height={15} strokeWidth={2.6} aria-hidden="true" />
-          <span>Included products set up for {subject.decided}</span>
-        </p>
-      ) : null}
+      {/* No "Included products set up for …" line (owner, 17 Dec 2026: "remove this green lines"). */}
     </div>
   );
 }
@@ -461,6 +349,7 @@ function QuestionField({
         {question.label}{" "}
         <span className="sr-only">({subjectLabel})</span>
       </legend>
+
       <div className="spcw-q__opts">
         {question.options.map((option) => {
           const checked = value.includes(option.id);

@@ -23,6 +23,14 @@
 
   /* ---------- Hero: centred headline and the starting price ---------- */
   .prc-hero { padding: 88px 0 0; }
+  /* After step 1 (owner, 17 Dec 2026: the hero "not needed after first plan page", "nothing below the main
+     cards"): the hero's title stays as the page's h1 for screen readers, hidden from view; the comparison and
+     questions go. Each step's own h2 takes focus when it opens. */
+  .prc:has(.spcw[data-step]:not([data-step="plan"])) .prc-hero {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .prc:has(.spcw[data-step]:not([data-step="plan"])) :is(.spc-cmp-band, .prc-faq) { display: none; }
+  .prc:has(.spcw[data-step]:not([data-step="plan"])) .spc-band.spc-band { margin-top: 0; }
   .prc-hero__title { max-width: 1200px; margin: 0 auto; font-size: 76px; line-height: 84px; font-weight: 600; letter-spacing: -2px; text-align: center; text-wrap: balance; }
   .prc-hero__title:focus { outline: none; }
   .prc-nowrap { white-space: nowrap; }
@@ -494,15 +502,20 @@
      "+ Add subject"; the open subject's products below (its panel); in the summary and review, a group per subject. */
   .spcw-tabs { display: grid; gap: 12px; min-width: 0; margin-top: 4px; }
   .spcw-tabs__bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 8px; min-width: 0; border-bottom: 1px solid var(--line-2); }
-  .spcw-tabs__list { display: flex; gap: 4px; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .spcw-tabs__list::-webkit-scrollbar { display: none; }
-  .spcw-tab { position: relative; display: grid; justify-items: start; gap: 2px; flex: none; min-height: 56px; padding: 8px 12px 12px; color: var(--muted); text-align: left; cursor: pointer; transition: color .2s var(--ease); }
-  .spcw-tab:hover, .spcw-tab[aria-selected="true"] { color: var(--text); }
-  .spcw-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--accent); }
-  .spcw-tab:focus-visible, .spcw-sgroup__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; border-radius: 10px; }
-  .spcw-tab__name { font-size: 15px; line-height: 22px; font-weight: 600; white-space: nowrap; }
+  /* The add-ons step's subjects, as step 2's subject list (`.spcw-check`, owner 17 Dec 2026): bordered buttons,
+     the open one in the chosen colours; green with a tick, and no checkbox, once its Predicted Papers are added. */
+  .spcw-tabs__list { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%; }
+  .spcw-tab { display: flex; align-items: center; gap: 12px; flex: none; min-height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); text-align: left; cursor: pointer; transition: border-color .2s var(--ease), background-color .2s var(--ease); }
+  .spcw-tab:hover { border-color: var(--accent); }
+  .spcw-tab[aria-selected="true"] { border-color: var(--accent); background: var(--accent-tint); }
+  .spcw-tab:focus-visible, .spcw-sgroup__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 14px; }
+  .spcw-tab[data-added] { border-color: var(--green); background: color-mix(in srgb, var(--green) 12%, var(--card)); }
+  .spcw-tab[data-added][aria-selected="true"] { box-shadow: inset 0 0 0 1px var(--green); }
+  .spcw-tab__tick { flex: none; color: var(--green); }
+  .spcw-tab__name { font-size: 15px; line-height: 22px; font-weight: 500; white-space: nowrap; }
+  /* No fine print beside Predicted Papers' options (owner, 17 Dec 2026: "no bullshit details there"). */
+  .spcw-pred .cfg__help { display: none; }
   .spcw-tab__status { display: inline-flex; align-items: center; gap: 4px; color: var(--amber); font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; }
-  .spcw-tab[data-status="ready"] .spcw-tab__status { color: var(--green); }
   .spcw-tabs__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 4px; }
   .spcw-addons__panel { display: grid; gap: 16px; min-width: 0; }
   .spcw-addons__panel > .spcw-progress { margin-top: 0; }
@@ -557,10 +570,8 @@
   .spcw-subj__code { flex: none; color: var(--muted); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
   .spcw-subject--tabs { gap: 4px; }
   .spcw-subject--tabs .spcw-addon__head { align-items: center; }
-  /* The administrative zone, once for the purchase, and under a subject's row only what the zone can't decide
-     (owner brief "Simplify Student Plan Checkout", 17 Dec 2026): radio or check options, never a pre-chosen one. */
-  .spcw-zone__select { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; cursor: pointer; }
-  .spcw-zone__select svg { flex: none; color: var(--text-2); }
+  /* Under a subject's row, its paper variants (owner, 17 Dec 2026: no zone, "only Variants option"; no help text,
+     "details not needed"), as many as the student likes, each at the plan's price: check options, never pre-chosen. */
   .spcw-srow:has(.spcw-srow__qs) { grid-template-areas: "name plan x" "qs qs qs"; }
   .spcw-srow__qs { grid-area: qs; display: grid; gap: 12px; padding: 4px 8px 8px 0; }
   .spcw-q { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }

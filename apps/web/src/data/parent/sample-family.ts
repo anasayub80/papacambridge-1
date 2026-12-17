@@ -463,10 +463,9 @@ export const SAMPLE_FAMILY: SampleFamily = {
         board: "caie",
         level: "igcse",
         plan: "plus",
-        // The sample zone and answer (data/plan-zone-fixtures.ts): the plan's included products follow from them.
-        zone: "2",
+        // The sample variant (data/plan-zone-fixtures.ts): the plan's included products follow from it.
         subject: "mathematics-0580",
-        answers: "tier:extended",
+        answers: "variants:v2",
       },
     },
   ],

@@ -157,9 +157,9 @@ export interface SubjectTab {
   readonly id: string;
   /** "Accounting 0452". */
   readonly label: string;
-  /** "required": its zone or an essential answer is still to give; "ready": nothing left to choose. */
+  /** "required": its variants are still to choose; "ready": nothing left to choose. */
   readonly status: "required" | "ready";
-  /** Its paid add-ons, charged or waiting. */
+  /** Its paid add-ons (Predicted Papers), charged or waiting: a tick on its tab when any. */
   readonly addons: number;
 }
 
@@ -180,7 +180,7 @@ export interface SubjectTabsControl {
 
 const SUBJECT_STATUS: Readonly<Record<SubjectTab["status"], string>> = {
   required: "Details needed",
-  ready: "Ready for checkout",
+  ready: "",
 };
 
 /** A subject tab's id; the panel below the tabs shows the open subject's products. */
@@ -236,7 +236,7 @@ export function SubjectPicker({
           Your subject
         </h3>
       </div>
-      <p className="spcw-addon__desc">{`${tier.name} covers one ${levelName} subject. Products for other subjects can be added below, each at its own price.`}</p>
+      <p className="spcw-addon__desc">{`${tier.name} covers one ${levelName} subject. Choose it and its paper variants here.`}</p>
       {!subjects ? (
         <p className="spcw-prod__wait">Loading subjects…</p>
       ) : (
@@ -306,17 +306,23 @@ function SubjectTabs({ control }: { control: SubjectTabsControl }) {
               id={subjectTabId(tab.id)}
               className="spcw-tab"
               data-status={tab.status}
+              data-added={tab.addons > 0 ? "" : undefined}
               aria-selected={tab.id === current.id}
               aria-controls={SUBJECT_PANEL_ID}
               tabIndex={tab.id === current.id ? 0 : -1}
               onClick={() => control.onSelect(tab.id)}
             >
+              {/* Bordered like step 2's subject list, no checkbox; green with a tick once Predicted Papers are added (owner, 17 Dec 2026). */}
               <span className="spcw-tab__name">{tab.label}</span>
-              <span className="spcw-tab__status">
-                {tab.status === "ready" ? <Check width={13} height={13} strokeWidth={2.8} aria-hidden="true" /> : null}
-                <span className="sr-only">, </span>
-                {SUBJECT_STATUS[tab.status]}
-              </span>
+              {tab.addons > 0 ? <Check className="spcw-tab__tick" width={16} height={16} strokeWidth={3} aria-hidden="true" /> : null}
+              {tab.addons > 0 ? <span className="sr-only">, Predicted Papers added</span> : null}
+              {/* No "Ready for checkout" (owner, 17 Dec 2026): only a subject still to finish says so. */}
+              {tab.status === "ready" ? null : (
+                <span className="spcw-tab__status">
+                  <span className="sr-only">, </span>
+                  {SUBJECT_STATUS[tab.status]}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -518,15 +524,14 @@ export function PredictedPicker({
   return (
     <div className="pcfg__addons spcw-pred">
       <fieldset className="pcfg__set">
-        <legend className="pcfg__legend">{tier.predicted === "includes-one" ? "More variants · optional" : "Add Predicted Papers · optional"}</legend>
-        <p className="spcw-prod__note">Each is charged at its full individual price. No add-on discount applies to Predicted Papers.</p>
+        <legend className="pcfg__legend">{tier.predicted === "includes-one" ? "More variants" : "Choose your variants"}</legend>
         {locked ? (
           <SetupFirst
             title="Opens once your subject's details are given"
             text={
               tier.predicted === "includes-one"
                 ? `${tier.name} includes 1 variant for your subject at no extra charge, matched to your zone. Give your subject's details first, so you're never charged for it. Then you can add more variants here.`
-                : "Give your subject's details first. Then you can add Predicted Papers variants here."
+                : "Choose your subject's variants first."
             }
             todos={quote ? setupTodos(quote, subject) : []}
             onReveal={onReveal}
@@ -616,7 +621,7 @@ export function IncludedCard({
         <p className="spcw-prod__note">Choose your subject to see what {tier.name} includes for it.</p>
       ) : state === "details" ? (
         <p className="spcw-prod__note">
-          {`Choose your zone and answer the questions about ${subject?.label ?? "your subject"}: ${tier.name}'s included products are then set up for you.`}{" "}
+          {`Choose the variants for ${subject?.label ?? "your subject"}: ${tier.name}'s included products are then set up for you.`}{" "}
           {onReveal ? (
             <button type="button" className="spcw-link" onClick={() => onReveal("details")}>
               Answer them

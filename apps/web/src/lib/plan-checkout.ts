@@ -108,7 +108,6 @@ export function planReviewFromSearch(search: Params): string {
     ["board", 40],
     ["level", 40],
     ["plan", 40],
-    ["zone", 20],
   ];
   for (let index = 0; index < PLAN_MAX_SUBJECTS; index++) {
     keys.push([subjectParamKey("subject", index), 80], [subjectParamKey("tier", index), 40], [subjectParamKey("answers", index), 1200]);
@@ -124,12 +123,10 @@ export function planReviewFromSearch(search: Params): string {
 
 /**
  * Each subject's own URL parameters: its subject and own plan, answers, paid variants and products
- * (`subject2`, … after the first), and the purchase's zone. What the plan includes is never in a link: it
+ * (`subject2`, … after the first). What the plan includes is never in a link: it
  * follows from these (owner brief "Simplify Student Plan Checkout", 17 Dec 2026).
  */
 function setSelections(params: URLSearchParams, selections: readonly AddonSelection[]) {
-  const zone = selections.find((selection) => selection.zone)?.zone;
-  if (zone) params.set("zone", zone);
   selections.slice(0, PLAN_MAX_SUBJECTS).forEach((selection, index) => {
     if (selection.subject) params.set(subjectParamKey("subject", index), selection.subject);
     if (selection.plan && selection.plan !== params.get("plan")) params.set(subjectParamKey("tier", index), selection.plan);
@@ -151,7 +148,7 @@ export interface PlanChoice {
   readonly more?: readonly AddonSelection[];
 }
 
-/** The demo checkout for a plan choice: `/checkout/plan?board=&level=&plan=&zone=&subject=&answers=&variants=&products=` (and `subject2=`, …). */
+/** The demo checkout for a plan choice: `/checkout/plan?board=&level=&plan=&subject=&answers=&variants=&products=` (and `subject2=`, …). */
 export function planCheckoutHref(choice: PlanChoice): string {
   const params = new URLSearchParams({ board: choice.board, level: choice.level, plan: choice.plan });
   setSelections(params, [choice.selection, ...(choice.more ?? [])]);
@@ -184,7 +181,7 @@ type SubjectPricing = { readonly ok: true; readonly quote: PlanQuote; readonly o
 
 /**
  * One subject's choice, priced and checked as the plans page would allow it, or refused with a reason. What
- * the plan includes is worked out here again from the subject, zone and answers (`resolveOffer`), never read
+ * the plan includes is worked out here again from the subject and answers (`resolveOffer`), never read
  * from the link.
  */
 function priceSubject(boardSlug: BoardSlug, level: PlanLevel, tier: StudentPlanTier, chosen: AddonSelection, resolveOffer: PlanProductResolver): SubjectPricing {
@@ -196,17 +193,13 @@ function priceSubject(boardSlug: BoardSlug, level: PlanLevel, tier: StudentPlanT
   if (productIds.some((id) => !known.has(id))) return { ok: false, reason: "One of the products isn’t offered with this plan. Review your add-ons." };
   if (variantIds.some((id) => !known.has(id))) return { ok: false, reason: "One of the Predicted Papers variants isn’t offered with this plan. Review your add-ons." };
   const quote = planQuote(tier, chosen, { ...offer, packs: [] });
-  // The plan's subject first, then its zone and answers: without them what the plan includes isn't known.
+  // The plan’s subject first, then its variants and answers: without them what the plan includes isn’t known.
   if (!quote.selection.subject) return { ok: false, reason: quoteProblemText("subject-required", tier) };
   if (quote.problems.includes("details-required")) return { ok: false, reason: quoteProblemText("details-required", tier) };
-  // Nothing asked for is dropped: a product or variant the plan already gives is refused, never charged twice.
-  const kept = new Set(quote.selection.products ?? []);
-  if (quote.alreadyIncluded.length || productIds.some((id) => !kept.has(id))) {
-    return { ok: false, reason: "One of the products is already part of this plan. Review your add-ons." };
-  }
-  // No plan offers Predicted Papers since 17 Dec 2026 (owner): a variant in the link is refused, never dropped silently.
+  // Predicted Papers are the one add-on (owner, 17 Dec 2026): any other product in the link is refused, never dropped silently.
+  if (productIds.length) return { ok: false, reason: "Only Predicted Papers can be added to a Student Plan. Review your add-ons." };
   if (tier.predicted === "none" && variantIds.length) {
-    return { ok: false, reason: "Predicted Papers aren’t part of any Student Plan, so they can’t be added here. Review your add-ons." };
+    return { ok: false, reason: "Predicted Papers can’t be added to this plan. Review your add-ons." };
   }
   if (quote.selection.added.length !== new Set(variantIds).size) {
     return { ok: false, reason: "One of the Predicted Papers variants is already part of this plan. Review your add-ons." };
@@ -222,7 +215,7 @@ function priceSubject(boardSlug: BoardSlug, level: PlanLevel, tier: StudentPlanT
 /**
  * Reads a plan choice from the URL and prices it with `planQuote`, one subject at a time, then adds the
  * subjects up with `purchaseQuote`. Anything unknown, a plan without a confirmed price, a subject twice or
- * without a subject, or a choice the plans page would not allow (no zone or essential answer yet) is
+ * without a subject, or a choice the plans page would not allow (no variants or essential answer yet) is
  * refused with a reason: the page then sends the student back to the plans, never guessing a choice.
  */
 export function planCheckoutFromParams(params: Params, resolveOffer: PlanProductResolver = () => ({}), options: PlanCheckoutOptions = {}): PlanCheckoutResult {

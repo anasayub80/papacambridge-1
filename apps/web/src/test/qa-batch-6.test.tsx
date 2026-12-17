@@ -198,9 +198,9 @@ describe("links on the plans band meet AA contrast (QA-46)", () => {
     nav.path = "/pricing";
     return renderUi(<PricingPage />);
   }
-  const bandLinks = () => [screen.getByRole("link", { name: /Compare all features/ }), screen.getByRole("link", { name: "bought one at a time" })];
+  const bandLinks = () => [screen.getByRole("link", { name: /Compare all features/ }), screen.getByRole("link", { name: "shop prices" })];
 
-  it("light: “Compare all features” and “bought one at a time” are the deep blue on the band, 4.5:1 or more", () => {
+  it("light: “Compare all features” and the footnote’s “shop prices” are the deep blue on the band, 4.5:1 or more", () => {
     renderPricing("level=igcse", "light");
     expect(document.documentElement.dataset.theme).toBe("light");
     for (const link of bandLinks()) {

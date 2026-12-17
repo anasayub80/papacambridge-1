@@ -44,19 +44,20 @@ const [AISHA, LEO, MAYA, JONAH] = SAMPLE_FAMILY.children as unknown as [
 ];
 const GUARDIAN = SAMPLE_FAMILY.guardian;
 
+/** The fixture shop's IGCSE Mathematics 0580 Predicted Papers, May/June 2027, Variant 2, Basic ($11.50 sample shop price). */
+const PREDICTED = "caie-igcse-mathematics-0580-predicted-papers~0580-pred-2027-may-jun-v2-pkg-basic";
 /**
- * A Plus plan for IGCSE Mathematics 0580 with its zone and answer (sample zones, PC_FIXTURES=1), from which what
- * Plus includes is set up (owner brief "Simplify Student Plan Checkout", 17 Dec 2026), and one paid add-on.
+ * A Plus plan for IGCSE Mathematics 0580 in Variant 2 (PC_FIXTURES=1), from which what Plus includes is set up for
+ * every paper of the subject (owner briefs "Simplify Student Plan Checkout" and 17 Dec 2026), and the one kind of
+ * paid add-on: a Predicted Papers variant at its shop price.
  */
 const CHOICE = {
   board: "caie",
   level: "igcse",
   plan: "plus",
-  zone: "1",
   subject: "mathematics-0580",
-  answers: "tier:extended",
-  // Yearly Solved Past Papers: Ultra's only since 17 Dec 2026 (owner), so an add-on with Plus.
-  products: "caie-igcse-mathematics-0580-solved-papers~0580-sol-yearly-y5-p4-v2-pkg-basic",
+  answers: "variants:v2",
+  variants: PREDICTED,
 };
 const query = (choice: Record<string, string> = CHOICE) => new URLSearchParams(choice);
 const priced = (choice: Record<string, string> = CHOICE): PlanCheckoutResult => planCheckoutFromParams(query(choice), planAddonOffer);
@@ -166,7 +167,7 @@ describe("a child's plans, as one guardian sees them", () => {
     // The switcher opens the other child's Student Plan page, never the choice or the checkout.
     for (const step of ["buy", "checkout"] as const) expect(switchChildHref(planStepHref(AISHA.id, step), LEO.id)).toBe(childPageHref(LEO.id, "plan"));
     // The choice never names the child.
-    expect([...query().keys()]).toEqual(["board", "level", "plan", "zone", "subject", "answers", "products"]);
+    expect([...query().keys()]).toEqual(["board", "level", "plan", "subject", "answers", "variants"]);
   });
 });
 
@@ -286,43 +287,53 @@ describe("buying a plan for a child: the plans journey at their board and level"
     expect(status).toHaveTextContent("isn’t decided yet");
   });
 
-  it("keeps three steps, the subject, zone and answers chosen beside the add-ons, and a paid product waiting, uncharged, until they are given (owner briefs, 16 and 17 Dec 2026)", async () => {
+  it("keeps three steps, the subject and its variants chosen beside Predicted Papers, and a Predicted Papers variant waiting, uncharged, until they are given (owner briefs, 16 and 17 Dec 2026)", async () => {
+    // An old link's shop product is dropped: Predicted Papers are the only add-on (owner, 17 Dec 2026).
     const compiled = "caie-igcse-mathematics-0580-compiled-past-papers~0580-yr-y5-p1-v1";
-    const view = renderPortal(planStepHref(AISHA.id, "buy"), <ParentPlanBuy linkId={AISHA.id} />, `plan=plus&step=add-ons&products=${compiled}`);
+    const view = renderPortal(planStepHref(AISHA.id, "buy"), <ParentPlanBuy linkId={AISHA.id} />, `plan=plus&step=add-ons&variants=${PREDICTED}&products=${compiled}`);
     // No subjects step: a child's plan covers one subject, chosen here (the plans page has a step of its own for it).
     const steps = await screen.findByRole("navigation", { name: "Plan steps" });
     expect(within(steps).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Student Plan (done)", "2Add-ons", "3Review & checkout"]);
     const sum = screen.getByRole("complementary", { name: "Your Plus plan" });
     const cart = await within(sum).findByRole("list", { name: "Your add-ons" });
+    expect(within(cart).getAllByRole("listitem")).toHaveLength(1);
+    expect(within(cart).getByRole("listitem")).toHaveTextContent("Predicted Papers: Mathematics 0580");
     expect(within(cart).getByRole("listitem")).toHaveTextContent("Not charged yet");
+    expect(document.body.textContent).not.toContain("Compiled Past Papers");
     expect(sum).toHaveTextContent("Add-ons marked “Not charged yet” wait until your subject and its details are chosen");
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("$99.00");
-    // Before the subject, nothing is set up and nothing more can be added: each card says what comes first, with a way straight there.
-    expect(screen.getByRole("region", { name: "Included in your plan" })).toHaveTextContent("Choose your subject to see what Plus includes for it.");
-    const products = await screen.findByRole("region", { name: "Compiled Past Papers" });
-    const locked = within(products).getByRole("group", { name: "Compiled Past Papers · optional" });
-    expect(locked).toHaveTextContent("Opens once your subject's details are given");
-    expect(within(locked).getAllByRole("button").map((button) => button.textContent)).toEqual(["Choose your subject"]);
-    expect(screen.queryByRole("region", { name: "More Predicted Paper variants" })).toBeNull();
-    fireEvent.click(within(locked).getByRole("button", { name: "Choose your subject" }));
+    // Step 3 offers Predicted Papers only: no product cards and nothing about what's included until there is a subject.
+    const main = document.querySelector(".spcw-main")!;
+    expect(within(main as HTMLElement).getByRole("heading", { level: 3, name: "Predicted Papers" })).toBeInTheDocument();
+    expect(main).not.toHaveTextContent("Included in your plan");
+    expect(screen.queryByRole("region", { name: "Compiled Past Papers" })).toBeNull();
+    // Before the subject, Predicted Papers stay locked, with a way straight to what comes first.
+    const picker = main.querySelector(".spcw-pred .spcw-lock")!;
+    expect(picker).toHaveTextContent("Opens once your subject's details are given");
+    expect(within(picker as HTMLElement).getAllByRole("button").map((button) => button.textContent)).toEqual(["Choose your subject"]);
+    fireEvent.click(within(picker as HTMLElement).getByRole("button", { name: "Choose your subject" }));
     await waitFor(() => expect(document.activeElement).toHaveAttribute("id", "plan-subject"));
     expect(screen.getByRole("combobox", { name: "Subject your plan covers" })).toHaveValue("");
     view.unmount();
 
-    // With the subject chosen, its zone and the one question the zone leaves open show beside it; the product still waits.
-    const chosen = renderPortal(planStepHref(AISHA.id, "buy"), <ParentPlanBuy linkId={AISHA.id} />, `plan=plus&step=add-ons&subject=mathematics-0580&products=${compiled}`);
-    expect(await screen.findByRole("heading", { name: "Your administrative zone" })).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: /Which tier do you sit\?/ })).toBeInTheDocument();
+    // With the subject chosen, the one question shows beside it: which variants (no zone, papers or tier). The variant still waits.
+    const chosen = renderPortal(planStepHref(AISHA.id, "buy"), <ParentPlanBuy linkId={AISHA.id} />, `plan=plus&step=add-ons&subject=mathematics-0580&variants=${PREDICTED}`);
+    const question = await screen.findByRole("group", { name: /Which variants do you want\?/ });
+    expect(within(question).getAllByRole("checkbox").map((box) => box.closest("label")!.textContent)).toEqual(["Variant 1", "Variant 2", "Variant 3"]);
+    expect(within(question).getAllByRole("checkbox").every((box) => !(box as HTMLInputElement).checked)).toBe(true);
+    expect(screen.queryByText(/administrative zone|Which tier|Which papers/i)).toBeNull();
+    expect(within(document.querySelector(".spcw-pred .spcw-lock") as HTMLElement).getByRole("button", { name: "Answer the questions about Mathematics 0580" })).toBeInTheDocument();
     expect(within(screen.getByRole("complementary", { name: "Your Plus plan" })).getByRole("list", { name: "Your add-ons" })).toHaveTextContent("Not charged yet");
     chosen.unmount();
 
-    // Zone and answer given: what Plus includes is set up for them, and the product is charged.
-    renderPortal(planStepHref(AISHA.id, "buy"), <ParentPlanBuy linkId={AISHA.id} />, `plan=plus&step=add-ons&zone=2&subject=mathematics-0580&answers=tier:extended&products=${compiled}`);
-    const included = await screen.findByRole("list", { name: "Included with Plus" });
-    expect(included).toHaveTextContent("Latest 3 years");
-    const total = screen.getByRole("complementary", { name: "Your Plus plan" }).querySelector(".spcw-totals__total");
-    expect(total).not.toHaveTextContent("$99.00");
-    expect(within(screen.getByRole("complementary", { name: "Your Plus plan" })).getByRole("list", { name: "Your add-ons" })).not.toHaveTextContent("Not charged yet");
+    // Variant given: what Plus includes is set up for every paper in it, and the Predicted Papers variant is charged at its shop price.
+    renderPortal(planStepHref(AISHA.id, "buy"), <ParentPlanBuy linkId={AISHA.id} />, `plan=plus&step=add-ons&subject=mathematics-0580&answers=variants:v2&variants=${PREDICTED}`);
+    const side = await screen.findByRole("complementary", { name: "Your Plus plan" });
+    await waitFor(() => expect(side).toHaveTextContent("Included in your plan"));
+    expect(side).toHaveTextContent("Mathematics 0580 Compiled Past PapersSample Latest 3 years · Paper 1, Paper 2, Paper 3, Paper 4 · Variant 2");
+    expect(within(side).getByRole("list", { name: "Your add-ons" })).not.toHaveTextContent("Not charged yet");
+    expect(within(side).getByRole("list", { name: "Your add-ons" })).toHaveTextContent("$11.50");
+    expect(side.querySelector(".spcw-totals__total")).toHaveTextContent("$110.50");
   });
 
   it("is not available for a child the guardian isn't linked to", async () => {

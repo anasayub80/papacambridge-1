@@ -1,5 +1,5 @@
 import type { BoardSlug } from "@/data/boards";
-import { schemeZone, subjectZoneMapping, zoneScheme, type AdministrativeZone, type MappedComponent, type SubjectZoneMapping, type ZoneScheme } from "@/data/plan-zones";
+import { subjectZoneMapping, zoneScheme, type MappedComponent, type SubjectZoneMapping, type ZoneScheme } from "@/data/plan-zones";
 import { PLAN_EXAM_SERIES, planSlots, PREDICTED_DEPTH, PREDICTED_SLOT, ruleAllows, type PlanAnswers, type PlanLevel, type PlanSlot, type StudentPlanTier } from "@/data/student-plans";
 import { variationValues, type OptionGroup, type OptionValue, type ProductConfiguration, type Variation } from "@/lib/commerce/configuration";
 import { isSimpleConfiguration } from "@/lib/commerce/selection";
@@ -9,16 +9,18 @@ import type { PlanAddonCategory, PlanAddonProduct } from "@/lib/plan-addons";
 
 /*
  * What a Student Plan includes for one subject, worked out without the student setting anything up
- * (owner brief "Simplify Student Plan Checkout — Automatic Included Products and Zone-Based
- * Configuration", 17 Dec 2026). From the subject, its plan and level, the administrative zone and any
- * essential answer, it finds the papers the student sits and the variant of each, then the one shop
- * variation of every included product for each of those papers (the latest 3 years, the plan's own type
- * and package: `PLAN_COVERAGE`), and the one included Predicted Papers variant.
+ * (owner brief "Simplify Student Plan Checkout", 17 Dec 2026). From the subject, its plan and level, the
+ * variants the student chooses and any essential answer, it finds the papers the student sits, then the
+ * one shop variation of every included product for each of those papers in each chosen variant (the
+ * plan's own years, type and package: `PLAN_COVERAGE`), and the one included Predicted Papers variant.
  *
- * It never guesses. The zone decides papers and variants only through a mapping (data/plan-zones.ts);
- * where there is none, the zone doesn't list the subject, or a choice is left open (Core or Extended, a
- * paper sat in two variants), it asks the minimum question, which the plans page shows on the Subjects
- * step. A product the catalogue doesn't sell for those papers, or sells in more than one way that fits,
+ * No administrative zone (owner, 17 Dec 2026: "remove administrative zone, rather have only Variants
+ * option"): the student chooses one or more variants ("Paper 12, 22 … are Variant 2"); each variant adds
+ * the plan's price again (`PlanAddonOffer.variants`). No paper selection either (owner, 17 Dec 2026: "No
+ * need for paper selection"): every paper of the subject at the level is included, Core and Extended, a
+ * practical and its alternative, and every tier, from the subject's mapping (data/plan-zones.ts) where it
+ * has one, else every paper its included products sell. The variants are the one question, on the
+ * Subjects step. A product the catalogue doesn't sell for those papers, or sells in more than one way that fits,
  * is named as not set up (`unresolved`), never swapped for another option.
  *
  * Pure: the same inputs give the same answer on the plans page (with the catalogue loaded on demand) and
@@ -60,16 +62,20 @@ export interface IncludedProductSet {
 }
 
 export interface SubjectPlanDetails {
-  /** The board's zones for the level, or null where its exams aren't timed by zone (or none is mapped). */
+  /** The board's mapped session and subjects for the level, or null where none is mapped. */
   readonly scheme: ZoneScheme | null;
-  readonly zone: AdministrativeZone | null;
   readonly mapping: SubjectZoneMapping | null;
-  /** How the papers are decided: by the zone's mapping, or by the student's answers. */
-  readonly source: "zone" | "answers";
+  /** Where the papers come from: the subject's mapping, or every paper its products sell. */
+  readonly source: "mapping" | "products";
   /** The essential questions, in order; one may appear once an earlier one is answered. */
   readonly questions: readonly PlanQuestion[];
-  /** What is still to answer: "zone", then question ids. Empty once the plan can be set up. */
+  /** Question ids still to answer. Empty once the plan can be set up. */
   readonly missing: readonly string[];
+  /**
+   * The variants the plan is set up for, in the catalogue's order ("v1", "v2"); [null] where the subject's
+   * products aren't sold by variant. Empty while they are still to choose. Each one is the plan's price (owner, 17 Dec 2026).
+   */
+  readonly variants: readonly (string | null)[];
   /** The papers the student sits, once known; null while a question is open (or the products have no papers). */
   readonly papers: readonly SatPaper[] | null;
   /** The exam session the plan's Predicted Papers are for (the shop's option id), or null when none matches. */
@@ -80,8 +86,16 @@ export interface SubjectPlanDetails {
   readonly products: readonly IncludedProductSet[];
   /** Included products that can't be set up for the subject, with the reason. */
   readonly unresolved: readonly UnresolvedProduct[];
-  /** Why the student is asked for papers or a variant ("Zone 1 doesn't list …"). */
+  /** Why the student is asked for papers. */
   readonly notes: readonly string[];
+}
+
+/** The question every subject sold in more than one variant asks (its answer key, `variants=` in `answers`). */
+export const VARIANTS_QUESTION = "variants";
+
+/** How many variants a subject's plan is priced for: at least one. */
+export function variantCount(details: Pick<SubjectPlanDetails, "variants">): number {
+  return Math.max(1, details.variants.length);
 }
 
 export interface PlanDetailsInput {
@@ -90,7 +104,6 @@ export interface PlanDetailsInput {
   readonly tier: StudentPlanTier;
   readonly subject: string | null;
   readonly subjectName?: string;
-  readonly zone: string | null | undefined;
   readonly answers: PlanAnswers | undefined;
   readonly catalogue: readonly PlanAddonCategory[];
   readonly predicted: readonly PlanAddonProduct[];
@@ -119,7 +132,6 @@ function unionValues(views: readonly ProductConfiguration[], attributes: readonl
   return [...seen.values()];
 }
 
-const variantId = (n: number) => `v${n}`;
 const paperId = (paper: string) => `p${paper.toLowerCase().replace(/[^a-z0-9]+/g, "")}`;
 
 interface SlotView {
@@ -144,14 +156,13 @@ function levelsWanted(level: PlanLevel, views: readonly ProductConfiguration[]):
 export function subjectPlanDetails(input: PlanDetailsInput): SubjectPlanDetails {
   const { board, level, tier, subject, answers } = input;
   const scheme = zoneScheme(board, level.qualification);
-  const zone = scheme ? schemeZone(scheme, input.zone) : null;
   const empty: SubjectPlanDetails = {
     scheme,
-    zone,
     mapping: null,
-    source: "answers",
+    source: "products",
     questions: [],
     missing: [],
+    variants: [],
     papers: null,
     session: null,
     predicted: null,
@@ -161,7 +172,6 @@ export function subjectPlanDetails(input: PlanDetailsInput): SubjectPlanDetails 
   };
   if (!subject) return empty;
   const mapping = scheme ? subjectZoneMapping(scheme, subject) : null;
-  const name = input.subjectName ?? "this subject";
 
   // Each included product of the plan, the subject's own, with only the options the plan gives.
   const slots: SlotView[] = planSlots(tier).map((slot) => {
@@ -176,36 +186,42 @@ export function subjectPlanDetails(input: PlanDetailsInput): SubjectPlanDetails 
   const session = scheme?.session.id ?? sessionFor(board, views);
   const questions: PlanQuestion[] = [];
   const notes: string[] = [];
-  const missing: string[] = scheme && !zone ? ["zone"] : [];
+  const missing: string[] = [];
   const ask = (question: PlanQuestion) => {
     questions.push(question);
     const answer = answered(question, answers);
     if (!answer) missing.push(question.id);
     return answer;
   };
-  let sat: { papers: SatPaper[]; variant: string | null } | null;
-  let source: SubjectPlanDetails["source"] = "answers";
-
-  // The zone's mapping decides the papers, for the level's own components, where the zone sits them.
+  // Every paper of the subject at the level: the mapping's, else every paper its products sell (no paper selection).
   const levelComponents = mapping
     ? mapping.components.filter((component) => !component.levels || !level.levelValues || component.levels.some((id) => level.levelValues!.includes(id)))
     : [];
-  const inZone = zone ? levelComponents.filter((component) => component.zones[zone.id] !== undefined) : levelComponents;
-  if (mapping && levelComponents.length && inZone.length) {
-    source = "zone";
-    const papers = fromMapping(mapping, levelComponents, zone, ask, views);
-    sat = papers ? { papers, variant: null } : null;
-  } else {
-    if (mapping && zone && levelComponents.length) notes.push(`${zone.label} doesn’t list ${name} in the timetable we hold, so choose its papers and variant.`);
-    else if (scheme && !mapping) notes.push(`We don’t hold zone details for ${name} yet, so choose its papers and variant.`);
-    sat = fromAnswers(views, ask);
+  const source: SubjectPlanDetails["source"] = mapping && levelComponents.length ? "mapping" : "products";
+  const papers: SatPaper[] = source === "mapping" ? fromMapping(levelComponents, views) : fromProducts(views);
+
+  // The variants: every one the student chooses, each the plan's price; one sold is simply taken.
+  const variantValues = unionValues(views, ["variant"]);
+  let variants: (string | null)[];
+  if (!variantValues.length) variants = [null];
+  else if (variantValues.length === 1) variants = [variantValues[0]!.id];
+  else {
+    const answer = ask({
+      id: VARIANTS_QUESTION,
+      label: "Which variants do you want?",
+      multiple: true,
+      options: variantValues.map((value) => ({ id: value.id, label: value.label })),
+    });
+    variants = answer ? variantValues.filter((value) => answer.includes(value.id)).map((value) => value.id) : [];
   }
+  const ready = missing.length === 0 && variants.length > 0;
+  // The papers in each chosen variant (a paper with no variant, such as coursework, once).
+  const sat = ready ? variants.map((variant) => ({ variant, papers: papers.map((paper) => ({ ...paper, variant: paper.variant === null ? null : variant })) })) : [];
 
-  // The one included Predicted Papers variant, where the plan includes one and the subject sells it.
+  // The one included Predicted Papers variant, where the plan includes one and the subject sells it: the first variant chosen.
   const predictedSlot = slots.find((entry) => entry.slot.id === PREDICTED_SLOT && entry.view);
-  const predictedVariation = predictedSlot && sat ? choosePredicted(predictedSlot.view!, sat, { session, level, tier: answers?.tier?.[0] ?? null }, ask) : null;
+  const predictedVariation = predictedSlot && sat[0] ? choosePredicted(predictedSlot.view!, sat[0], { session, level, tier: null }) : null;
 
-  const ready = missing.length === 0 && sat !== null;
   const products: IncludedProductSet[] = [];
   const unresolved: UnresolvedProduct[] = [];
   let predicted: string | null = null;
@@ -230,11 +246,17 @@ export function subjectPlanDetails(input: PlanDetailsInput): SubjectPlanDetails 
       else unresolved.push({ slot: entry.slot.id, title, reason: predictedVariation === "several" ? "More than one option fits, so it isn’t set up." : "Not sold for your exam session and variant yet." });
       continue;
     }
-    const found = linesFor(entry.view, sat!.papers, { session, levels: levelsWanted(level, [entry.view]), variant: sat!.variant, tier: answers?.tier?.[0] ?? null });
-    if (found.missing.length) unresolved.push({ slot: entry.slot.id, title, reason: found.missing.join(" ") });
-    if (found.variations.length) products.push({ slot: entry.slot.id, title, lines: found.variations.map((variation) => lineIdFor(entry.product!.slug, variation.id, simple)) });
+    const lines = new Set<string>();
+    const reasons = new Set<string>();
+    for (const unit of sat) {
+      const found = linesFor(entry.view, unit.papers, { session, levels: levelsWanted(level, [entry.view]), variant: unit.variant, tier: null });
+      for (const reason of found.missing) reasons.add(reason);
+      for (const variation of found.variations) lines.add(lineIdFor(entry.product.slug, variation.id, simple));
+    }
+    if (reasons.size) unresolved.push({ slot: entry.slot.id, title, reason: [...reasons].join(" ") });
+    if (lines.size) products.push({ slot: entry.slot.id, title, lines: [...lines] });
   }
-  return { scheme, zone, mapping, source, questions, missing, papers: ready ? sat!.papers : null, session, predicted, products, unresolved, notes };
+  return { scheme, mapping, source, questions, missing, variants: ready ? variants : [], papers: ready ? papers : null, session, predicted, products, unresolved, notes };
 }
 
 /** The plan's exam series as the shop names its session ("May/June 2027"), where one session matches it exactly. */
@@ -254,74 +276,20 @@ function notSoldReason(slot: PlanSlot, tier: StudentPlanTier, product: PlanAddon
   return "Not sold with a confirmed price for this subject yet.";
 }
 
-/** The papers the zone's mapping gives: the level's components, the student's choices, the zone's variants. */
-function fromMapping(
-  mapping: SubjectZoneMapping,
-  components: readonly MappedComponent[],
-  zone: AdministrativeZone | null,
-  ask: (question: PlanQuestion) => readonly string[] | null,
-  views: readonly ProductConfiguration[],
-): SatPaper[] | null {
-  const levelPapers = new Set(components.map((component) => component.paper));
-  const excluded = new Set<string>();
-  let open = false;
-  for (const choice of mapping.choices) {
-    // Only a choice between the level's own papers (AS Level has no A Level choice to make).
-    const options = choice.options.filter((option) => option.papers.some((paper) => levelPapers.has(paper)));
-    if (options.length < 2) continue;
-    const answer = ask({ id: choice.id, label: choice.question, multiple: false, options: options.map((option) => ({ id: option.id, label: option.label })) });
-    if (!answer) {
-      open = true;
-      continue;
-    }
-    for (const option of options) if (option.id !== answer[0]) for (const paper of option.papers) excluded.add(paper);
-  }
-  if (open || !zone) return null;
+/** Every paper of the subject's mapping at the level, each "in a variant" (any) or with none (sat in no variant). */
+function fromMapping(components: readonly MappedComponent[], views: readonly ProductConfiguration[]): SatPaper[] {
   const paperLabels = unionValues(views, PAPER_ATTRIBUTES);
-  const variantLabels = unionValues(views, ["variant"]);
-  const papers: SatPaper[] = [];
-  for (const component of components) {
-    if (excluded.has(component.paper)) continue;
-    const sat = component.zones[zone.id];
-    if (sat === undefined) continue;
+  return components.map((component) => {
     const id = paperId(component.paper);
     const label = paperLabels.find((value) => value.id === id)?.label ?? `Paper ${component.paper}`;
-    let variant: string | null = null;
-    if (sat && sat.length === 1) variant = variantId(sat[0]!);
-    else if (sat && sat.length > 1) {
-      // The timetable lists the paper in more than one variant in this zone: the student says which.
-      const options = sat.map((n) => ({ id: variantId(n), label: variantLabels.find((value) => value.id === variantId(n))?.label ?? `Variant ${n}` }));
-      const answer = ask({ id: `v-${id}`, label: `Which variant do you sit ${label} in?`, multiple: false, options });
-      if (!answer) {
-        open = true;
-        continue;
-      }
-      variant = answer[0]!;
-    }
-    papers.push({ paper: id, label, variant, ...(component.levels ? { levels: component.levels } : {}) });
-  }
-  return open ? null : papers;
+    const variant = Object.values(component.zones).some((sat) => sat && sat.length) ? "any" : null;
+    return { paper: id, label, variant, ...(component.levels ? { levels: component.levels } : {}) };
+  });
 }
 
-/**
- * Without a mapping: the student's tier, papers and variant, each asked only where the included products
- * sell more than one (one is simply taken; none, not asked).
- */
-function fromAnswers(views: readonly ProductConfiguration[], ask: (question: PlanQuestion) => readonly string[] | null): { papers: SatPaper[]; variant: string | null } | null {
-  let open = false;
-  const options = (values: readonly OptionValue[]) => values.map((value) => ({ id: value.id, label: value.label }));
-  const choose = (id: string, label: string, multiple: boolean, values: readonly OptionValue[]): readonly string[] => {
-    if (values.length <= 1) return values.map((value) => value.id);
-    const answer = ask({ id, label, multiple, options: options(values) });
-    if (!answer) open = true;
-    return answer ?? [];
-  };
-  const paperValues = unionValues(views, PAPER_ATTRIBUTES);
-  choose("tier", "Which tier do you sit?", false, unionValues(views, ["tier"]));
-  const papers = choose("papers", "Which papers do you sit?", true, paperValues);
-  const variant = choose("variant", "Which variant do you sit?", false, unionValues(views, ["variant"]))[0] ?? null;
-  if (open) return null;
-  return { papers: papers.map((id) => ({ paper: id, label: paperValues.find((value) => value.id === id)?.label ?? id, variant })), variant };
+/** Without a mapping: every paper the included products sell (none where they aren't sold by paper). */
+function fromProducts(views: readonly ProductConfiguration[]): SatPaper[] {
+  return unionValues(views, PAPER_ATTRIBUTES).map((value) => ({ paper: value.id, label: value.label, variant: "any" }));
 }
 
 /**
@@ -333,7 +301,6 @@ function choosePredicted(
   view: ProductConfiguration,
   sat: { papers: readonly SatPaper[]; variant: string | null },
   wanted: { session: string | null; level: PlanLevel; tier: string | null },
-  ask: (question: PlanQuestion) => readonly string[] | null,
 ): Variation | "none" | "several" | null {
   const group = (attribute: string) => view.groups.find((entry) => entry.attribute === attribute) ?? null;
   const variantGroup = group("variant");
@@ -347,12 +314,12 @@ function choosePredicted(
     else if (offered.length === 1) variant = offered[0]!.id;
     else {
       const choices = papersIn.length > 1 ? offered.filter((value) => papersIn.includes(value.id)) : offered;
-      const answer = ask({ id: "pv", label: "Which variant should your included Predicted Papers be?", multiple: false, options: choices.map((value) => ({ id: value.id, label: value.label })) });
-      if (!answer) return null;
-      variant = answer[0]!;
+      // No plan includes Predicted Papers since 17 Dec 2026 (owner): more than one fitting variant is left unset.
+      if (choices.length !== 1) return "several";
+      variant = choices[0]!.id;
     }
   }
-  let fits = view.variations.filter((variation) => {
+  const fits = view.variations.filter((variation) => {
     if (!matches(view, variation, "session", wanted.session) || !matches(view, variation, "tier", wanted.tier)) return false;
     if (variantGroup && variationValues(variation, variantGroup.id).join() !== variant) return false;
     if (levelGroup) {
@@ -366,9 +333,7 @@ function choosePredicted(
     // One variant for one level: a student of Both AS & A Level says which level it is for.
     const levels = plain(levelGroup).filter((value) => fits.some((variation) => same(expanded(levelGroup, variation), [value.id])));
     if (levels.length > 1) {
-      const answer = ask({ id: "pl", label: "Which level should your included Predicted Papers be for?", multiple: false, options: levels.map((value) => ({ id: value.id, label: value.label })) });
-      if (!answer) return null;
-      fits = fits.filter((variation) => same(expanded(levelGroup, variation), [answer[0]!]));
+      return "several";
     }
   }
   return fits.length === 1 ? fits[0]! : fits.length ? "several" : "none";
@@ -386,6 +351,7 @@ interface Wanted {
   readonly levels: readonly string[];
   /** The student's one variant (asked without a mapping), for a product sold by variant but not by paper. */
   readonly variant: string | null;
+  /** One tier, or null for every tier the product sells (no tier is asked since 17 Dec 2026). */
   readonly tier: string | null;
 }
 
@@ -400,16 +366,18 @@ function linesFor(view: ProductConfiguration, papers: readonly SatPaper[], wante
   const paperGroup = groupOf(PAPER_ATTRIBUTES);
   const variantGroup = groupOf(["variant"]);
   const levelGroup = groupOf(["level"]);
+  const tierGroup = groupOf(["tier"]);
+  const tiers: readonly (string | null)[] = wanted.tier !== null ? [wanted.tier] : tierGroup ? plain(tierGroup).map((value) => value.id) : [null];
   const missing: string[] = [];
   const found: Variation[] = [];
   const units: { paper: SatPaper | null; variant: string | null }[] = paperGroup
     ? papers.map((paper) => ({ paper, variant: paper.variant }))
     : [{ paper: null, variant: wanted.variant ?? soleVariant(papers) }];
-  for (const unit of units) {
+  for (const unit of units) for (const tier of tiers) {
     const levels = unit.paper?.levels ? unit.paper.levels.filter((id) => wanted.levels.includes(id)) : wanted.levels;
     const fit = (levelSet: readonly string[] | null) =>
       view.variations.filter((variation) => {
-        if (!matches(view, variation, "session", wanted.session) || !matches(view, variation, "tier", wanted.tier)) return false;
+        if (!matches(view, variation, "session", wanted.session) || !matches(view, variation, "tier", tier)) return false;
         if (levelGroup && levelSet && !same(expanded(levelGroup, variation), levelSet)) return false;
         if (paperGroup && unit.paper && variationValues(variation, paperGroup.id).join() !== unit.paper.paper) return false;
         if (variantGroup && !(unit.variant && variationValues(variation, variantGroup.id).join() === unit.variant)) return false;
