@@ -1,5 +1,6 @@
 import { ChildAccess } from "@/components/parent/child-access";
 import { ChildrenPage } from "@/components/parent/children-page";
+import { NotificationsPage } from "@/components/parent/notifications-page";
 import { EmailSettings, NotificationSettings, PrivacySettings, ProfileSettings, SettingsOverview } from "@/components/parent/guardian-settings";
 import { childPageHref, parentLocation, SETTINGS_PAGES, settingsHref, SIGN_IN_HREF } from "@/components/parent/nav-config";
 import { PARENT_PREVIEW_KEY, useParentUi, type GuardianScenario, type SectionMode } from "@/components/parent/parent-context";
@@ -10,6 +11,7 @@ import { AppProviders } from "@/components/providers";
 import { SAMPLE_FAMILY } from "@/data/parent/sample-family";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /*
@@ -106,6 +108,25 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+});
+
+describe("layout before the guardian loads (server HTML)", () => {
+  // The guardian loads after hydration. What the server sends must keep its shape, so nothing jumps when it arrives.
+  it("keeps the account block's space on the Settings overview", () => {
+    preview("two-children");
+    const html = renderToString(tree(<SettingsOverview />));
+    expect(html).toMatch(/<div class="gd-acct" aria-hidden="true"><span class="gd-acct__avatar pc-shimmer">/);
+    expect(html).not.toContain("Sam Morgan");
+  });
+
+  it("puts no footer note under a skeleton on Notifications or Children", () => {
+    preview("two-children");
+    for (const page of [<NotificationsPage key="n" />, <ChildrenPage key="c" />]) {
+      const html = renderToString(tree(page));
+      expect(html).toContain('class="gd-skel"');
+      expect(html).not.toContain('class="gd-note"');
+    }
+  });
 });
 
 describe("settings routes", () => {

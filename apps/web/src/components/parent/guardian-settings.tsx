@@ -104,6 +104,19 @@ function Who({ guardian }: { guardian: GuardianIdentity }) {
   );
 }
 
+/** The account block's space while the guardian loads, so the sections under it don't move when it arrives. */
+function WhoSkeleton() {
+  return (
+    <div className="gd-acct" aria-hidden="true">
+      <span className="gd-acct__avatar pc-shimmer" />
+      <span className="gd-acct__text">
+        <span className="gd-skel__line pc-shimmer" style={{ width: 160 }} />
+        <span className="gd-skel__line gd-skel__line--sub pc-shimmer" style={{ width: 200 }} />
+      </span>
+    </div>
+  );
+}
+
 function SignOutSection() {
   const { signOut } = useParentUi();
   return (
@@ -146,7 +159,7 @@ export function SettingsOverview() {
         tags={<SampleTag>Sample guardian</SampleTag>}
         lede="Your own guardian account. Your children’s accounts, and what they choose to share with you, stay theirs."
       />
-      {guardian ? <Who guardian={guardian} /> : null}
+      {guardian ? <Who guardian={guardian} /> : view.status === "loading" ? <WhoSkeleton /> : null}
 
       <DataSection id="gd-set-account" title="Your account" skeletonRows={2}>
         {() =>
@@ -301,7 +314,7 @@ export function ProfileSettings() {
         }
       </DataSection>
 
-      <DataSection id="gd-prof-label" title="How you’re described to each child" failsInPreview skeletonRows={2}>
+      <DataSection id="gd-prof-label" title="How you’re described to each child" failsInPreview skeletonRows={3}>
         {() => (
           <>
             <p className="gd-sec__lede">You chose Parent or Guardian when you linked each child. It’s a label only: every link shows the same information, whatever its label.</p>

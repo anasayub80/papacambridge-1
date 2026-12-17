@@ -704,6 +704,12 @@
   @container (max-width: 359px) {
     .gd-set:has(.gd-set__end) .gd-set__end { padding-left: 0; }
   }
+  /* Settings skeletons take the shape of settings rows, so the rows' arrival moves nothing under them. */
+  .gd-settings .gd-skel { gap: 0; padding: 0; }
+  .gd-settings .gd-skel__row { justify-content: center; min-height: 95px; padding: 14px 4px; border-bottom: 1px solid var(--line-2); }
+  @container (min-width: 560px) {
+    .gd-settings .gd-skel__row { min-height: 73px; }
+  }
   .gd-setform { max-width: 520px; }
   .gd-sub { font-size: 16px; line-height: 24px; font-weight: 600; outline: none; }
   .gd-sub--gap { margin-top: 28px; margin-bottom: 8px; }

@@ -282,10 +282,13 @@ export function ChildrenPage() {
         </DataSection>
       ) : null}
 
-      <p className="gd-note">
-        {LIMITS_NOTE} No email is sent in this prototype.
-        {view.note ? <span className="gd-note__sample">{view.note}</span> : null}
-      </p>
+      {/* Only once the guardian has loaded: nothing waits under the skeleton, so the lists move nothing when they arrive. */}
+      {view.status === "loading" ? null : (
+        <p className="gd-note">
+          {LIMITS_NOTE} No email is sent in this prototype.
+          {view.note ? <span className="gd-note__sample">{view.note}</span> : null}
+        </p>
+      )}
 
       {process.env.NODE_ENV !== "production" && process.env.PC_FIXTURES === "1" && StudentSim ? <StudentSim /> : null}
 

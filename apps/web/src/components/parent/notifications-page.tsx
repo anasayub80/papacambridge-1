@@ -258,11 +258,14 @@ export function NotificationsPage() {
         )}
       </DataSection>
 
-      <p className="gd-note">
-        Prototype examples, not decided yet: which events notify you, how often, how long they’re kept and whether they ever reach you outside the portal. In the portal only;
-        nothing is sent.
-        {view.note ? <span className="gd-note__sample">{view.note}</span> : null}
-      </p>
+      {/* Only once the guardian has loaded: nothing waits under the list's skeleton, so the list moves nothing when it arrives. */}
+      {view.status === "loading" ? null : (
+        <p className="gd-note">
+          Prototype examples, not decided yet: which events notify you, how often, how long they’re kept and whether they ever reach you outside the portal. In the portal only;
+          nothing is sent.
+          {view.note ? <span className="gd-note__sample">{view.note}</span> : null}
+        </p>
+      )}
     </div>
   );
 }
