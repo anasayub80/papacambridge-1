@@ -2,6 +2,7 @@ import CartPage from "@/app/cart/page";
 import PreviewPage from "@/app/preview/[...slug]/page";
 import ProductPage from "@/app/products/[slug]/page";
 import { CartDrawer } from "@/components/header/cart-drawer";
+import { Configurator } from "@/components/store/configurator";
 import { PRODUCTS_PER_PAGE, StoreCatalog } from "@/components/store/catalog";
 import { CATALOG_SECTIONS } from "@/data/resource-catalog";
 import { AppProviders } from "@/components/providers";
@@ -12,7 +13,7 @@ import { isPurchasable } from "@/lib/commerce/configuration";
 import { configuredCartItem, simpleCartItem } from "@/lib/commerce/store-product";
 import { DEMO_OWNED_KEY } from "@/lib/demo-state";
 import { previewRedirect } from "@/lib/preview-redirects";
-import { chooseOption, closeSelect, openSelect, selectedOption } from "@/test/select-helpers";
+import { closeSelect, openSelect, selectedOption } from "@/test/select-helpers";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useEffect, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -363,6 +364,21 @@ describe("product page", () => {
     expect(amount()).toBe("$16.5016 US dollars and 50 cents, sample price");
   });
 
+  it("shows papers as numbered tiles in every subject, and other long lists as the themed dropdown (owner, 17 Dec 2026)", async () => {
+    const config = productConfiguration("caie-igcse-chemistry-0620-topical-papers")!;
+    const view = render(<Configurator config={config} selection={{}} onChoose={() => {}} />);
+    // Seven papers, still tiles, by number only.
+    const papers = within(group("Paper"));
+    expect(papers.getAllByRole("radio")).toHaveLength(7);
+    for (const name of ["Paper 1", "Paper 2", "Paper 3", "Paper 4", "Paper 5", "Paper 6", "All papers"]) expect(papers.getByRole("radio", { name })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).toBeNull();
+    view.unmount();
+    // The same seven values in a group that isn't papers use the themed dropdown.
+    const sessions = { ...config, groups: config.groups.map((g) => (g.id === "paper" ? { ...g, attribute: "session" as const } : g)) };
+    render(<Configurator config={sessions} selection={{}} onChoose={() => {}} />);
+    expect(screen.getByRole("combobox", { name: "Paper" })).toBeInTheDocument();
+  });
+
   it("never lets an unavailable, discontinued or unpriced variation be bought", async () => {
     const view = renderWithProviders(await page(MATHS));
     choose("Years", "10 years");
@@ -376,8 +392,7 @@ describe("product page", () => {
     renderWithProviders(await page("caie-igcse-physics-0625-compiled-past-papers"));
     expect(amount()).toContain("Price not available");
     choose("Years", "5 years");
-    // Long option names use the themed dropdown instead of tiles.
-    chooseOption(screen.getByRole("combobox", { name: "Paper" }), /^Paper 1/);
+    choose("Paper", "Paper 1");
     expect(amount()).toBe("Price not available");
     expect(screen.getByText("This option has no confirmed price yet, so it can’t be bought.")).toBeInTheDocument();
     const add = screen.getByRole("button", { name: "Add to cart" });
@@ -527,19 +542,17 @@ describe("product page", () => {
     view = renderWithProviders(await page("edexcel-international-a-level-biology-ybi11-topical-papers"));
     const units = group("Units");
     expect(units).toHaveAccessibleDescription("Choose one or more units.");
-    fireEvent.click(within(units).getByRole("checkbox", { name: "Unit 1 · WBI11" }));
-    fireEvent.click(within(units).getByRole("checkbox", { name: "Unit 3 · WBI13" }));
+    fireEvent.click(within(units).getByRole("checkbox", { name: "Unit 1" }));
+    fireEvent.click(within(units).getByRole("checkbox", { name: "Unit 3" }));
     choose("Years", "3 years");
     expect(within(screen.getByRole("region", { name: "Your selection" })).getByText("Unit 1, Unit 3")).toBeInTheDocument();
     view.unmount();
 
     renderWithProviders(await page("caie-as-a-level-mathematics-9709-topical-papers"));
     choose("Level", "AS Level");
-    const listbox = openSelect(screen.getByRole("combobox", { name: "Paper" }));
-    const disabled = (option: HTMLElement) => option.getAttribute("aria-disabled") === "true" || option.hasAttribute("data-disabled");
-    expect(disabled(within(listbox).getByRole("option", { name: /^Paper 3.*\(not offered\)$/ }))).toBe(true);
-    expect(disabled(within(listbox).getByRole("option", { name: /^Paper 1/ }))).toBe(false);
-    closeSelect(listbox);
+    // Papers are tiles here too: a paper the AS Level doesn't sit is disabled, the others stay open.
+    expect(radio("Paper", /^Paper 3/)).toBeDisabled();
+    expect(radio("Paper", /^Paper 1/)).toBeEnabled();
   });
 
   it("lists related packs for the syllabus first and never repeats the pairing", async () => {

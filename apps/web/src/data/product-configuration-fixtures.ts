@@ -79,13 +79,13 @@ function expand(spec: Spec): ProductConfiguration {
   };
 }
 
-/** Each paper, component or unit a subject's synthetic papers use, in number order, with its title. */
-function componentsOf(papers: readonly PastPaper[]): { paper: string; title?: string }[] {
-  const titles = new Map<string, string | undefined>();
-  for (const paper of papers) if (!titles.get(paper.paper)) titles.set(paper.paper, paper.title);
-  return [...titles]
-    .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
-    .map(([paper, title]) => (title ? { paper, title } : { paper }));
+/**
+ * Each paper, component or unit a subject's synthetic papers use, in number order. Options name it by its
+ * number only ("Paper 1"), never its title: the product's description says what each covers (owner,
+ * 17 Dec 2026: "it should be paper 1, paper 2, paper 3 we already gave detail in product description").
+ */
+function componentsOf(papers: readonly PastPaper[]): string[] {
+  return [...new Set(papers.map((paper) => paper.paper))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 }
 
 /** The sessions a subject's synthetic papers sit, in calendar order, with the variants each runs. */
@@ -138,8 +138,8 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     return [...list, v("all", "All variants", { covers: list.map((x) => x.id) })];
   };
 
-  const papers = (numbers: readonly number[], withAll = true, names: Readonly<Record<number, string>> = {}) => {
-    const list = numbers.map((n) => v(`p${n}`, names[n] ? `Paper ${n} · ${names[n]}` : `Paper ${n}`, { short: `Paper ${n}` }));
+  const papers = (numbers: readonly number[], withAll = true) => {
+    const list = numbers.map((n) => v(`p${n}`, `Paper ${n}`));
     return withAll ? [...list, v("all", "All papers", { covers: list.map((x) => x.id) })] : list;
   };
 
@@ -439,14 +439,12 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
 
   /* ---------- CAIE IGCSE Physics 0625 ---------- */
 
-  const PHYSICS_PAPERS = { 1: "Multiple choice (Core)", 2: "Multiple choice (Extended)", 3: "Theory (Core)", 4: "Theory (Extended)", 5: "Practical test", 6: "Alternative to practical" };
-
   const p0625Topical = expand({
     slug: "caie-igcse-physics-0625-topical-papers",
     sku: "0625-top",
     groups: [
       group("years", "years", "Years", years([3, 5, 7, 10])),
-      group("paper", "paper", "Paper", papers([1, 2, 3, 4, 5, 6], true, PHYSICS_PAPERS)),
+      group("paper", "paper", "Paper", papers([1, 2, 3, 4, 5, 6], true)),
       group("variant", "variant", "Variant", variants(3)),
     ],
     axes: { years: ["y3", "y5", "y7", "y10"], paper: ["p1", "p2", "p3", "p4", "p5", "p6", "all"], variant: ["v1", "v2", "v3", "all"] },
@@ -475,7 +473,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
   const p0625Yearly = expand({
     slug: "caie-igcse-physics-0625-compiled-past-papers",
     sku: "0625-yr",
-    groups: [group("years", "years", "Years", years([5, 10])), group("paper", "paper", "Paper", papers([1, 2, 3, 4, 5, 6], false, PHYSICS_PAPERS))],
+    groups: [group("years", "years", "Years", years([5, 10])), group("paper", "paper", "Paper", papers([1, 2, 3, 4, 5, 6], false))],
     axes: { years: ["y5", "y10"], paper: ["p1", "p2", "p3", "p4", "p5", "p6"] },
     price: () => null, // no confirmed price: shown as such and can't be bought
     coverage: yearCoverage,
@@ -488,11 +486,11 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
   /* ---------- CAIE AS & A Level Mathematics 9709: the level decides the papers ---------- */
 
   const MATHS_PAPERS = [
-    v("p1", "Paper 1 · Pure Mathematics 1", { short: "Paper 1" }),
-    v("p3", "Paper 3 · Pure Mathematics 3", { short: "Paper 3" }),
-    v("p4", "Paper 4 · Mechanics", { short: "Paper 4" }),
-    v("p5", "Paper 5 · Probability & Statistics 1", { short: "Paper 5" }),
-    v("p6", "Paper 6 · Probability & Statistics 2", { short: "Paper 6" }),
+    v("p1", "Paper 1"),
+    v("p3", "Paper 3"),
+    v("p4", "Paper 4"),
+    v("p5", "Paper 5"),
+    v("p6", "Paper 6"),
   ];
 
   const m9709Topical = expand({
@@ -538,7 +536,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     delivery: PREDICTED_DELIVERY,
   });
 
-  const UNITS = [v("wbi11", "Unit 1 · WBI11", { short: "Unit 1" }), v("wbi12", "Unit 2 · WBI12", { short: "Unit 2" }), v("wbi13", "Unit 3 · WBI13", { short: "Unit 3" })];
+  const UNITS = [v("wbi11", "Unit 1"), v("wbi12", "Unit 2"), v("wbi13", "Unit 3")];
   const UNIT_SETS = [["wbi11"], ["wbi12"], ["wbi13"], ["wbi11", "wbi12"], ["wbi11", "wbi13"], ["wbi12", "wbi13"], ["wbi11", "wbi12", "wbi13"]] as const;
 
   const edexcelYBI11Topical = expand({
@@ -567,9 +565,9 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
         "paper",
         "Paper",
         [
-          v("p1", "Paper 1 · Non-calculator", { short: "Paper 1" }),
-          v("p2", "Paper 2 · Calculator", { short: "Paper 2" }),
-          v("p3", "Paper 3 · Calculator", { short: "Paper 3" }),
+          v("p1", "Paper 1"),
+          v("p2", "Paper 2"),
+          v("p3", "Paper 3"),
           v("all", "All papers", { covers: ["p1", "p2", "p3"] }),
         ],
       ),
@@ -587,8 +585,8 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     groups: [
       group("diet", "session", "Exam diet", [v("2027", "2027 diet")]),
       group("paper", "paper", "Paper", [
-        v("p1", "Paper 1 · Non-calculator", { short: "Paper 1" }),
-        v("p2", "Paper 2", { short: "Paper 2" }),
+        v("p1", "Paper 1"),
+        v("p2", "Paper 2"),
         v("both", "Both papers", { covers: ["p1", "p2"] }),
       ]),
       packageGroup([PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.pro]),
@@ -643,9 +641,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     const term = collection?.componentTerm ?? "Paper";
     const attribute: OptionGroup["attribute"] = term === "Unit" ? "unit" : term === "Component" ? "component" : "paper";
     const parts = (collection ? componentsOf(collection.papers) : []).map((part) =>
-      v(`p${part.paper.toLowerCase().replace(/[^a-z0-9]+/g, "")}`, part.title ? `${term} ${part.paper} · ${part.title}` : `${term} ${part.paper}`, {
-        short: `${term} ${part.paper}`,
-      }),
+      v(`p${part.toLowerCase().replace(/[^a-z0-9]+/g, "")}`, `${term} ${part}`),
     );
     const partGroup = (withAll: boolean) =>
       parts.length === 0

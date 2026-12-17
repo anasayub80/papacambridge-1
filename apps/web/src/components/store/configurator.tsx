@@ -18,6 +18,11 @@ import { Fragment, useId, type ReactNode } from "react";
 /** Tiles for short lists; the dropdown beyond this many values or for long labels. */
 const MAX_TILES = 6;
 const MAX_TILE_LABEL = 28;
+/**
+ * Papers, components and units are always tiles, named by number ("Paper 1"), however many a subject has
+ * (owner, 17 Dec 2026: the same in every subject; the product's description says what each covers).
+ */
+const ALWAYS_TILES: ReadonlySet<OptionGroup["attribute"]> = new Set(["paper", "component", "unit"]);
 
 /**
  * A label that may wrap after each slash ("February/March 2027"), so a narrow tile breaks the line
@@ -125,6 +130,7 @@ export function Configurator({
         const legend = `${labelPrefix ? `${labelPrefix}: ` : ""}${group.label}`;
         const dropdown =
           group.selection === "single" &&
+          !ALWAYS_TILES.has(group.attribute) &&
           (group.values.length > MAX_TILES || group.values.some((value) => value.label.length > MAX_TILE_LABEL));
         return (
           <fieldset
