@@ -27,8 +27,9 @@ function metaLine(subjectKey: string, fallbackCode?: string | null): string {
 
 /**
  * The pack's own cover: the storefront's `ProductCover`, the same artwork as the catalog, at the
- * card's full width (sizes in app/covers.css). A withdrawn pack whose subject is gone keeps its
- * board, name and category. Decorative; the page and each card say the purchases are samples.
+ * card's full width (sizes in app/covers.css); a solved purchase's in its type's colour and name. A
+ * withdrawn pack whose subject is gone keeps its board, name and category. Decorative; the page and
+ * each card say the purchases are samples.
  */
 function PackCover({ view }: { view: ProductView }) {
   const { product } = view;
@@ -40,6 +41,7 @@ function PackCover({ view }: { view: ProductView }) {
     boardCode: subject?.boardCode ?? (isBoardSlug(board) ? getBoardBySlug(board).code : (board ?? "")),
     qualification: { name: subject?.qualification.name ?? "" },
     subject: { name: subject?.subject.name ?? product.title, ...(subject?.subject.code ? { code: subject.subject.code } : {}) },
+    ...(product.solvedType ? { solvedType: product.solvedType } : {}),
   };
   return <ProductCover product={cover} className="mlib-pack" />;
 }

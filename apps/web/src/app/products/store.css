@@ -216,6 +216,8 @@
   .sgv__spine { position: absolute; top: 0; bottom: 0; left: 0; width: 9%; transform-origin: left center; transform: rotateY(90deg); border-radius: 2px 0 0 2px; background: var(--cover-compiled); box-shadow: inset 0 0 0 999px var(--cover-spine); }
   .sgv--angle .sgv__book:has(.pcov--predicted-papers) .sgv__spine { background: var(--cover-predicted); }
   .sgv--angle .sgv__book:has(.pcov--solved-papers) .sgv__spine { background: var(--cover-solved); }
+  .sgv--angle .sgv__book:has(.pcov--solved-yearly) .sgv__spine { background: var(--cover-solved-yearly); }
+  .sgv--angle .sgv__book:has(.pcov--solved-topical) .sgv__spine { background: var(--cover-solved-topical); }
   .sgv--angle .sgv__book:has(.pcov--topical-papers) .sgv__spine { background: var(--cover-topical); }
   .sgv--angle .sgv__book:has(.pcov--practice-papers) .sgv__spine { background: var(--cover-practice); }
   .sgv--angle .sgv__book:has(.pcov--notes-and-books) .sgv__spine { background: var(--cover-notes); }

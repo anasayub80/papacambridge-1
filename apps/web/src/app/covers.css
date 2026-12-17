@@ -14,6 +14,9 @@
 .pcov { --cv: var(--cover-compiled); --ci: var(--cover-ink); position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; container-type: inline-size; border-radius: 2% 4% 4% 2% / 1.5% 3% 3% 1.5%; box-shadow: 0 0 0 1px var(--cover-edge), 0 18px 30px -18px var(--cover-cast), 0 4px 10px -6px var(--cover-cast); text-align: left; transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
 .pcov--predicted-papers { --cv: var(--cover-predicted); }
 .pcov--solved-papers { --cv: var(--cover-solved); }
+/* A solved pack whose type is known (owner brief, 17 Dec 2026; lib/commerce/solved-type.ts): its type's colour. */
+.pcov--solved-yearly { --cv: var(--cover-solved-yearly); }
+.pcov--solved-topical { --cv: var(--cover-solved-topical); }
 .pcov--topical-papers { --cv: var(--cover-topical); }
 .pcov--practice-papers { --cv: var(--cover-practice); }
 .pcov--compiled-past-papers { --cv: var(--cover-compiled); }

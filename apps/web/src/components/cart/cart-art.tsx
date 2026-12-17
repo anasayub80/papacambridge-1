@@ -4,7 +4,7 @@ import { itemKind, type PrototypeCartItem } from "@/lib/cart-model";
 import { getPackage } from "@/data/pro-sessions";
 
 type ArtSource = Pick<PrototypeCartItem, "kind" | "code" | "subject" | "category" | "sessionPackage" | "title"> &
-  Partial<Pick<PrototypeCartItem, "id" | "productId" | "boardCode" | "context">> & {
+  Partial<Pick<PrototypeCartItem, "id" | "productId" | "boardCode" | "context" | "selection">> & {
     format?: PrototypeCartItem["format"];
   };
 

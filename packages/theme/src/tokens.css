@@ -182,6 +182,13 @@
   --cover-practice: #004ca8;
   --cover-compiled: #3c4043;
   --cover-notes: #f4efe6;
+  /* Solved Past Papers by type (owner brief, 17 Dec 2026; `.pcov--solved-*` in apps/web/src/app/covers.css):
+     a pack whose type is known prints that type's colour; one whose type isn't (a catalogue card) keeps
+     --cover-solved. Yearly is a deep indigo (white text 10.1:1); Topical a deep teal (7.0:1), not the
+     suggested emerald, which sat too close to the Topical Past Papers green. Each is at least 15 CIEDE2000
+     from every other cover colour (UI_GUIDELINES). */
+  --cover-solved-yearly: #511fa3;
+  --cover-solved-topical: #036368;
   --cover-ink: #ffffff;
   --cover-ink-notes: #14114d;
   --cover-spine: rgba(0, 0, 0, .24);

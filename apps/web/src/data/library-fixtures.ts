@@ -1,4 +1,5 @@
 import type { PaperCoverage } from "@/lib/access/ai-marking-access";
+import type { SolvedType } from "@/lib/commerce/solved-type";
 import { routes } from "@/lib/routes";
 import type { ProductType } from "./products";
 import type { CourseCategoryId } from "./course-model";
@@ -27,6 +28,8 @@ export interface OwnedProduct {
   readonly subjectKey: string;
   /** The product type's title ("Topical Past Papers"), or what the withdrawn product was called. */
   readonly category: string;
+  /** A Solved Past Papers purchase's type (the Type chosen at purchase): its cover's colour and name. */
+  readonly solvedType?: SolvedType;
   /** The papers chosen at purchase (sample configuration). */
   readonly variations: readonly string[];
   /** The examination session or years it covers. */
@@ -97,6 +100,8 @@ export const OWNED_PRODUCTS: readonly OwnedProduct[] = [
     category: "Solved Past Papers",
     variations: ["Paper 2", "Paper 4"],
     session: "2022–2026 papers",
+    // Whole papers by year, as its paper coverage (and AI marking's sample purchase) has it.
+    solvedType: "yearly",
     paperCoverage: { papers: [2, 4], variants: "all", years: { from: 2022, to: 2026 } },
     status: "available",
     terms: TERMS_OPEN,

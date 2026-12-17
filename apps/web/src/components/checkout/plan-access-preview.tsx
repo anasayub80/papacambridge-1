@@ -9,6 +9,7 @@ import { planBenefits, STUDENT_PLAN_TIERS } from "@/data/student-plans";
 import type { OwnedProduct } from "@/data/library-fixtures";
 import { aiMarkingOffered, aiMarkingPapers, variationCoverage } from "@/lib/access/ai-marking-access";
 import { variationById } from "@/lib/commerce/selection";
+import { isSolvedType, SOLVED_TYPE_TITLES } from "@/lib/commerce/solved-type";
 import { previewProductView } from "@/lib/library/sources";
 import { isPlanOrder, useDemoOrder } from "@/lib/demo-state";
 import { planTermsText, subjectPlanNames, type DemoPlanLine, type DemoPlanSnapshot } from "@/lib/plan-checkout";
@@ -24,11 +25,6 @@ import Link from "next/link";
  * else) and a preview only: it reads the demo order in this tab and writes nothing, so nothing becomes
  * owned, no entitlement is made and My Library, the orders and AI marking stay exactly as they were.
  */
-
-const SOLVED_TYPE_TITLES: Readonly<Record<string, string>> = {
-  topical: "Topical Solved Past Papers",
-  yearly: "Yearly Solved Past Papers",
-};
 
 const LATEST_SERIES = Math.max(...SAMPLE_YEARS);
 
@@ -49,7 +45,8 @@ function previewProduct(line: DemoPlanLine): OwnedProduct | null {
   const config = productConfiguration(slug);
   const variation = config ? (variationId ? variationById(config, variationId) : config.variations[0]) : undefined;
   const type = config && variation ? config.groups.find((group) => group.attribute === "type") : undefined;
-  const solvedType = type && variation ? variation.options[type.id] : undefined;
+  const chosen = type && variation ? variation.options[type.id] : undefined;
+  const solvedType = product.type === "solved-papers" && isSolvedType(chosen) ? chosen : undefined;
   const coverage = config && variation ? variationCoverage(config, variation, LATEST_SERIES) : null;
   return {
     id: line.id,
@@ -57,7 +54,8 @@ function previewProduct(line: DemoPlanLine): OwnedProduct | null {
     type: product.type,
     title: line.label,
     subjectKey: `${product.board}/${product.qualification.slug}/${product.subject.slug}`,
-    category: (typeof solvedType === "string" && SOLVED_TYPE_TITLES[solvedType]) || getProductType(product.type).title,
+    category: solvedType ? SOLVED_TYPE_TITLES[solvedType] : getProductType(product.type).title,
+    ...(solvedType ? { solvedType } : {}),
     variations: [],
     session: line.detail ?? "",
     ...(coverage ? { paperCoverage: coverage } : {}),
