@@ -211,8 +211,11 @@
      (the owner's three categories, 17 Dec 2026); "uncategorised" is a course not in a category yet (once a
      Crash Course, so the same colour as before). Topical Solved Past Papers Video Courses take the Topical
      Solved Past Papers teal, like the product (owner, 18 Dec 2026: "Teal, like product"; was the Topical
-     Past Papers green). */
-  --cover-course-full-syllabus: var(--cover-practice);
+     Past Papers green). Full Syllabus Video Courses have no product of their own, so they take a deep berry
+     of their own (owner, 18 Dec 2026: the Practice/Mock Papers blue they had made them look like that
+     product): white text 7.5:1, at least 23.8 CIEDE2000 from every cover colour (nearest Compiled's grey,
+     then the Predicted Papers red at 27.2). */
+  --cover-course-full-syllabus: #9c1b6b;
   --cover-course-yearly-solved-past-papers: var(--cover-yearly-solved);
   --cover-course-topical-solved-past-papers: var(--cover-topical-solved);
   --cover-course-uncategorised: var(--cover-predicted);
