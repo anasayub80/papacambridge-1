@@ -3,6 +3,7 @@ import { getQualifications, getSubjects, type Qualification, type Subject } from
 import { getPastPapers, SAMPLE_YEARS } from "./past-papers";
 import { EXISTING_PRODUCT_CATEGORIES } from "./synthetic-catalog";
 import { buildFixtureConfigurations, FIXTURE_ONLY_PACKS } from "./product-configuration-fixtures";
+import { TOPICAL_SOLVED_ID, YEARLY_SOLVED_ID } from "./solved-past-papers";
 import { getTopics } from "./topics";
 import { INTERACTIVE_PAPERS } from "./papers/interactive/catalog";
 import { AI_MARKING_RULES, aiMarkingOffered, coversPaper, variationCoverage, type AiMarkingProductRef, type AnswerPaperRef } from "@/lib/access/ai-marking-access";
@@ -24,7 +25,8 @@ import { purchaseSummary, type ConfiguredProduct, type StoreProduct } from "@/li
 
 export type ProductType =
   | "predicted-papers"
-  | "solved-papers"
+  | typeof YEARLY_SOLVED_ID
+  | typeof TOPICAL_SOLVED_ID
   | "topical-papers"
   | "practice-papers"
   | "compiled-past-papers"
@@ -32,7 +34,8 @@ export type ProductType =
 
 const PRODUCT_TYPE_IDS: readonly ProductType[] = [
   "predicted-papers",
-  "solved-papers",
+  YEARLY_SOLVED_ID,
+  TOPICAL_SOLVED_ID,
   "topical-papers",
   "practice-papers",
   "compiled-past-papers",
@@ -79,7 +82,8 @@ export interface Product {
 
 const PAPER_TYPES: readonly ProductType[] = [
   "predicted-papers",
-  "solved-papers",
+  YEARLY_SOLVED_ID,
+  TOPICAL_SOLVED_ID,
   "topical-papers",
   "practice-papers",
   "compiled-past-papers",
@@ -106,7 +110,9 @@ function buildPack(board: (typeof EXAM_BOARDS)[number], qualification: Qualifica
             ? ["Full-length mock papers", "Answer guides"]
             : type === "compiled-past-papers"
               ? [`Every series ${years}, by ${term}`, "Question papers and mark schemes"]
-              : [`Worked solutions for ${years} papers`, `Every ${term}`];
+              : type === TOPICAL_SOLVED_ID
+                ? [`Worked solutions to ${years} questions, sorted into ${topics.length} sample topics`, `Every ${term}`]
+                : [`Worked solutions for whole ${years} papers, year by year`, `Every ${term}`];
   return {
     slug: `${board.slug}-${qualification.slug}-${subject.slug}-${type}`,
     type,

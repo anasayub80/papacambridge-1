@@ -4,7 +4,8 @@ import { isCourseCategory } from "@/data/course-model";
 import { FORMER_COURSE_CATEGORY_IDS } from "@/data/former-course-categories";
 import { getSubject } from "@/data/curriculum";
 import { PRICING_PATH } from "@/data/pricing";
-import { isProductType } from "@/data/products";
+import { readSection } from "@/data/resource-catalog";
+import { TOPICAL_SOLVED_ID, YEARLY_SOLVED_ID } from "@/data/solved-past-papers";
 import { hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
 import { subjectCoursesHref } from "./course-links";
 import { routes } from "./routes";
@@ -31,12 +32,15 @@ export function previewRedirect(segments: readonly string[]): string | null {
     if (second === "terms" || second === "privacy" || second === "cookies") return routes.legal(second);
     if (second === "refunds" || second === "refund") return routes.legal("refunds");
   }
-  // Header items without a page until the unified catalogue (owner brief, 14 Dec 2026): now its categories.
-  if (segments.length === 1 && (first === "yearly-solved-papers" || first === "topical-solved-papers")) return routes.products({ type: "solved-papers" });
+  // Header items without a page until the unified catalogue (owner brief, 14 Dec 2026): now their own
+  // categories (Yearly and Topical Solved Past Papers, owner brief 18 Dec 2026).
+  if (segments.length === 1 && (first === YEARLY_SOLVED_ID || first === TOPICAL_SOLVED_ID)) return routes.products({ type: first });
   if (segments.length === 1 && first === "mock-papers") return routes.products({ type: "practice-papers" });
   if (first === "products") {
     if (segments.length === 1) return routes.products();
-    if (segments.length === 2 && isProductType(second)) return routes.products({ type: second });
+    // A category, by today's id or an earlier one (Compiled's, Solved Past Papers').
+    const section = segments.length === 2 ? readSection(second) : undefined;
+    if (section) return routes.products({ type: section });
     if (segments.length === 2 && second && LEGACY_PRODUCTS[second]) return routes.product(LEGACY_PRODUCTS[second]);
     return null;
   }

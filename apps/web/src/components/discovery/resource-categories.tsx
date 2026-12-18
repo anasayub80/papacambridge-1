@@ -4,6 +4,7 @@ import { hasPastPapers } from "@/data/past-papers";
 import { coursesForSubject } from "@/data/course-list";
 import { courseCategoryName } from "@/data/course-model";
 import { getProduct } from "@/data/products";
+import { TOPICAL_SOLVED_ID, YEARLY_SOLVED_ID, type SolvedProductId } from "@/data/solved-past-papers";
 import { hasTopicalPapers } from "@/data/topics";
 import { subjectCoursesHref } from "@/lib/course-links";
 import { routes } from "@/lib/routes";
@@ -20,7 +21,7 @@ import {
 import Link from "next/link";
 
 interface CategoryEntry {
-  id: ResourceCategoryId | "solved-papers";
+  id: ResourceCategoryId | SolvedProductId;
   label: string;
   description: string;
   href: string;
@@ -29,10 +30,10 @@ interface CategoryEntry {
 
 /**
  * Only the categories that apply to this subject, in a fixed order: the three resource categories
- * first (Past Papers, Solved Past Papers, Topical Past Papers; owner brief, 14 Dec 2026), then
- * courses, all of the subject's products and the syllabus. There is no Revision Notes category (owner
- * brief, 14 Dec 2026); notes are sold as Premium Notes/Books, under All products. Solved Past Papers are the subject's
- * product page, where the catalogue has one.
+ * first (Past Papers, Yearly and Topical Solved Past Papers, Topical Past Papers; owner briefs, 14 and
+ * 18 Dec 2026), then courses, all of the subject's products and the syllabus. There is no Revision Notes
+ * category (owner brief, 14 Dec 2026); notes are sold as Premium Notes/Books, under All products. Each
+ * solved category is the subject's product page, where the catalogue has one.
  */
 export function getSubjectCategories(
   board: BoardSlug,
@@ -42,7 +43,11 @@ export function getSubjectCategories(
   const resourceHref = (id: ResourceCategoryId) =>
     routes.subjectResource(board, subject.qualificationSlug, subject.slug, id);
   const courses = coursesForSubject(subject);
-  const solved = getProduct(`${board}-${subject.qualificationSlug}-${subject.slug}-solved-papers`);
+  const solvedProduct = (id: SolvedProductId) => getProduct(`${board}-${subject.qualificationSlug}-${subject.slug}-${id}`);
+  const solved = [
+    { id: YEARLY_SOLVED_ID, label: "Yearly solved past papers", description: "Step-by-step solutions to whole past papers, year by year.", product: solvedProduct(YEARLY_SOLVED_ID) },
+    { id: TOPICAL_SOLVED_ID, label: "Topical solved past papers", description: "Step-by-step solutions to past-paper questions, grouped by topic.", product: solvedProduct(TOPICAL_SOLVED_ID) },
+  ] as const;
   const coursesHref = subjectCoursesHref(subject);
   const entries: CategoryEntry[] = [];
 
@@ -58,14 +63,8 @@ export function getSubjectCategories(
             : resourceHref(id),
           Icon: FileText,
         });
-        if (solved) {
-          entries.push({
-            id: "solved-papers",
-            label: "Solved past papers",
-            description: "Step-by-step solutions written to match mark-scheme method.",
-            href: routes.product(solved.slug),
-            Icon: PenLine,
-          });
+        for (const { id: solvedId, label, description, product } of solved) {
+          if (product) entries.push({ id: solvedId, label, description, href: routes.product(product.slug), Icon: PenLine });
         }
         break;
       case "topical-papers":

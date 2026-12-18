@@ -61,7 +61,7 @@ describe("Compiled Past Papers: one name", () => {
       const compiled = items.find((item) => item.label === COMPILED_PAST_PAPERS_TITLE);
       expect(compiled?.href, board.slug).toBe(`/products?type=${COMPILED_PAST_PAPERS_ID}&board=${board.slug}`);
       // Reading papers online keeps its own name, and the other categories keep theirs.
-      expect(items.map((item) => item.label)).toEqual(["Past Papers", "Compiled Past Papers", "Solved Past Papers", "Topical Past Papers"]);
+      expect(items.map((item) => item.label)).toEqual(["Past Papers", "Compiled Past Papers", "Yearly Solved Past Papers", "Topical Solved Past Papers", "Topical Past Papers"]);
     }
   });
 
@@ -151,7 +151,14 @@ describe("Compiled Past Papers: saved items and search", () => {
     const [saved] = parseWishlist(JSON.stringify([{ ...old, id: MATHS_OLD, productId: undefined }]));
     expect(saved).toMatchObject({ id: MATHS, title: "Mathematics 0580 Compiled Past Papers", category: "Compiled Past Papers", href: `/products/${MATHS}` });
     // Anything else is read as it was saved.
-    const solved = { ...old, id: "caie-igcse-mathematics-0580-solved-papers", productId: "caie-igcse-mathematics-0580-solved-papers", title: "Mathematics 0580 Solved Past Papers", category: "Solved Past Papers", href: "/products/caie-igcse-mathematics-0580-solved-papers" };
+    const solved = {
+      ...old,
+      id: "caie-igcse-mathematics-0580-yearly-solved-papers",
+      productId: "caie-igcse-mathematics-0580-yearly-solved-papers",
+      title: "Mathematics 0580 Yearly Solved Past Papers",
+      category: "Yearly Solved Past Papers",
+      href: "/products/caie-igcse-mathematics-0580-yearly-solved-papers",
+    };
     expect(parseCart(JSON.stringify([solved]))[0]).toEqual(solved);
   });
 
@@ -159,11 +166,15 @@ describe("Compiled Past Papers: saved items and search", () => {
     const products = getStoreProducts().filter((product) => product.board === "caie");
     const found = (q: string) => new Set(products.filter((product) => matchesSearch(product, q)).map((product) => product.type));
     expect(found("compiled past papers")).toEqual(new Set([COMPILED_PAST_PAPERS_ID]));
-    for (const q of [...COMPILED_PAST_PAPERS_FORMER_NAMES, "compiled yearly", "unsolved", "0580 unsolved past papers", "yearly"]) {
+    const onlyCompiled = COMPILED_PAST_PAPERS_FORMER_NAMES.filter((name) => name !== "Yearly Past Papers");
+    for (const q of [...onlyCompiled, "compiled yearly", "unsolved", "0580 unsolved past papers"]) {
       expect(found(q), q).toEqual(new Set([COMPILED_PAST_PAPERS_ID]));
     }
+    // "Yearly" still finds it, and since 18 Dec 2026 Yearly Solved Past Papers too, by their own name.
+    for (const q of ["Yearly Past Papers", "yearly"]) expect(found(q), q).toEqual(new Set([COMPILED_PAST_PAPERS_ID, "yearly-solved-papers"]));
+    expect(found("yearly solved")).toEqual(new Set(["yearly-solved-papers"]));
     // The other categories keep their own names, and "solved" never finds the compiled product.
-    expect(found("solved past papers")).toEqual(new Set(["solved-papers"]));
-    expect(found("topical past papers")).toEqual(new Set(["topical-papers"]));
+    expect(found("solved past papers")).toEqual(new Set(["yearly-solved-papers", "topical-solved-papers"]));
+    expect(found("topical past papers")).toEqual(new Set(["topical-papers", "topical-solved-papers"]));
   });
 });

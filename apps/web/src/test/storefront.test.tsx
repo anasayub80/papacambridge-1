@@ -74,18 +74,18 @@ describe("recommendations", () => {
 
   it("fill related products with the same category for related syllabuses only after the syllabus runs out", () => {
     const { pair, related, relatedSameSyllabus } = productPageRecommendations(MATHS_PREDICTED, catalog);
-    expect(pair.map((p) => p.type)).toEqual(["solved-papers", "topical-papers", "practice-papers"]);
-    expect(related.slice(0, 2).map((p) => p.type)).toEqual(["compiled-past-papers", "notes-and-books"]);
-    for (const product of related.slice(2)) {
+    expect(pair.map((p) => p.type)).toEqual(["yearly-solved-papers", "topical-papers", "practice-papers"]);
+    expect(related.slice(0, 3).map((p) => p.type)).toEqual(["compiled-past-papers", "notes-and-books", "topical-solved-papers"]);
+    for (const product of related.slice(3)) {
       expect(product.type).toBe("predicted-papers");
       expect(product.subject.group).toBe(MATHS_PREDICTED.subject.group);
       expect(product.subject.slug).not.toBe(MATHS_PREDICTED.subject.slug);
     }
-    expect(relatedSameSyllabus).toBe(related.length <= 2);
+    expect(relatedSameSyllabus).toBe(related.length <= 3);
   });
 
   it("leave out the cart, owned and unavailable products, and hide when nothing qualifies", () => {
-    const exclude = ["caie-igcse-mathematics-0580-solved-papers", "caie-igcse-mathematics-0580-topical-papers"];
+    const exclude = ["caie-igcse-mathematics-0580-yearly-solved-papers", "caie-igcse-mathematics-0580-topical-solved-papers", "caie-igcse-mathematics-0580-topical-papers"];
     const { pair } = productPageRecommendations(MATHS_PREDICTED, catalog, {
       exclude,
       isAvailable: (product) => product.type !== "practice-papers",
@@ -104,14 +104,14 @@ describe("recommendations", () => {
 
   it("suggest for the cart only complements of the subjects in it, newest first, never what is in it or owned", () => {
     const physics = bySlug("caie-igcse-physics-0625-topical-papers");
-    const picks = cartRecommendations([MATHS_TOPICAL.slug, physics.slug], catalog, { exclude: ["caie-igcse-physics-0625-solved-papers"] });
+    const picks = cartRecommendations([MATHS_TOPICAL.slug, physics.slug], catalog, { exclude: ["caie-igcse-physics-0625-topical-solved-papers"] });
     expect(picks).toHaveLength(3);
     expect(picks[0]!.subject.slug).toBe(physics.subject.slug);
     expect(picks[1]!.subject.slug).toBe(MATHS_TOPICAL.subject.slug);
     const slugs = picks.map((p) => p.slug);
     expect(slugs).not.toContain(MATHS_TOPICAL.slug);
     expect(slugs).not.toContain(physics.slug);
-    expect(slugs).not.toContain("caie-igcse-physics-0625-solved-papers");
+    expect(slugs).not.toContain("caie-igcse-physics-0625-topical-solved-papers");
     for (const pick of picks) expect([physics, MATHS_TOPICAL].some((seed) => sameSyllabus(seed, pick))).toBe(true);
     expect(cartRecommendations([], catalog)).toEqual([]);
     expect(cartRecommendations(["pro-june-2027", "course-x"], catalog)).toEqual([]);
@@ -120,8 +120,8 @@ describe("recommendations", () => {
 
 describe("catalog query", () => {
   it("reads the URL and drops what it cannot show", () => {
-    expect(readCatalogQuery(params("type=solved-papers&board=caie&qualification=igcse&code=0580&q=%20maths%20&sort=name-desc"), catalog)).toEqual({
-      type: "solved-papers",
+    expect(readCatalogQuery(params("type=yearly-solved-papers&board=caie&qualification=igcse&code=0580&q=%20maths%20&sort=name-desc"), catalog)).toEqual({
+      type: "yearly-solved-papers",
       board: "caie",
       qualification: "igcse",
       code: "0580",
@@ -156,7 +156,7 @@ describe("catalog query", () => {
     expect(changeQuery(query, { board: "ib" })).toEqual({ board: "ib", subject: "mathematics", sort: "recommended" });
     expect(changeQuery(query, { qualification: "o-level" })).toEqual({ board: "caie", qualification: "o-level", subject: "mathematics", sort: "recommended" });
     expect(changeQuery(query, { subject: undefined })).toEqual({ board: "caie", qualification: "igcse", sort: "recommended" });
-    expect(changeQuery(query, { type: "solved-papers" })).toEqual({ ...query, type: "solved-papers" });
+    expect(changeQuery(query, { type: "topical-solved-papers" })).toEqual({ ...query, type: "topical-solved-papers" });
   });
 
   it("matches every search word, alias codes included", () => {
@@ -171,7 +171,7 @@ describe("catalog query", () => {
   });
 
   it("counts each filter as if it were the only one changing", () => {
-    const facets = catalogFacets(catalog, { type: "solved-papers", board: "caie", sort: "recommended" });
+    const facets = catalogFacets(catalog, { type: "yearly-solved-papers", board: "caie", sort: "recommended" });
     // Facets are the catalogue's categories (yearly products count as Past Papers), not product types.
     expect(facets.types.map((t) => t.value)).toEqual(CATALOG_SECTIONS.map((s) => s.id));
     expect(facets.types.find((t) => t.value === "compiled-past-papers")!.count).toBe(
@@ -183,7 +183,7 @@ describe("catalog query", () => {
     // The fixture environment adds one pack each for Edexcel, AQA and SQA (other boards' options).
     expect(facets.boards.map((b) => b.value)).toEqual(productBoards());
     expect(facets.boards.find((b) => b.value === "ib")!.count).toBe(0);
-    expect(facets.qualifications.reduce((sum, q) => sum + q.count, 0)).toBe(filterCatalog(catalog, { type: "solved-papers", board: "caie", sort: "recommended" }).length);
+    expect(facets.qualifications.reduce((sum, q) => sum + q.count, 0)).toBe(filterCatalog(catalog, { type: "yearly-solved-papers", board: "caie", sort: "recommended" }).length);
     expect(catalogFacets(catalog, { sort: "recommended" }).qualifications).toEqual([]);
   });
 
@@ -285,8 +285,8 @@ describe("cart drawer suggestions", () => {
     expect(rows.length).toBeLessThanOrEqual(CART_SUGGESTION_LIMIT);
     expect(stored()).toHaveLength(1);
 
-    // Topical papers pair first with solved papers (needs papers) and then notes (no options).
-    const solved = bySlug("caie-igcse-mathematics-0580-solved-papers");
+    // Topical papers pair first with Topical Solved Past Papers (needs options) and then notes (no options).
+    const solved = bySlug("caie-igcse-mathematics-0580-topical-solved-papers");
     expect(within(section).getByRole("link", { name: `Choose options for ${solved.title}` })).toHaveAttribute("href", `/products/${solved.slug}#options`);
     const add = within(section).getByRole("button", { name: `Add to cart: ${MATHS_NOTES.title}` });
     add.focus();
@@ -298,7 +298,7 @@ describe("cart drawer suggestions", () => {
   });
 
   it("never suggests a pack the account owns", async () => {
-    window.sessionStorage.setItem(DEMO_OWNED_KEY, JSON.stringify(["caie-igcse-mathematics-0580-solved-papers"]));
+    window.sessionStorage.setItem(DEMO_OWNED_KEY, JSON.stringify(["caie-igcse-mathematics-0580-topical-solved-papers", "caie-igcse-mathematics-0580-yearly-solved-papers"]));
     render(
       <AppProviders>
         <Seed products={[MATHS_TOPICAL]} />

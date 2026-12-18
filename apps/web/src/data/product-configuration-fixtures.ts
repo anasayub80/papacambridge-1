@@ -1,6 +1,7 @@
 import type { Availability, OptionGroup, OptionValue, ProductConfiguration, Variation } from "@/lib/commerce/configuration";
 import { getPastPapers, type ExamSession, type PastPaper } from "./past-papers";
 import type { Product, ProductType } from "./products";
+import { FORMER_SOLVED_ID, SOLVED_SKU, TOPICAL_SOLVED_ID, YEARLY_SOLVED_ID } from "./solved-past-papers";
 
 /*
  * SYNTHETIC TEST FIXTURES (board-specific variations, 12 Dec 2026). Loaded only in the fixture
@@ -9,8 +10,8 @@ import type { Product, ProductType } from "./products";
  * product data (qa/product-variations/batch-a-configuration-inventory.md §7).
  *
  * They model the configuration PATTERNS found in the Batch A audit (sessions that limit variants,
- * Levels only for AS & A Level, paper counts that differ by syllabus, solved types that limit the
- * year ranges, products with two or three packages or none, fixed single-value groups, simple
+ * Levels only for AS & A Level, paper counts that differ by syllabus, year ranges that differ by
+ * product, products with two or three packages or none, fixed single-value groups, simple
  * products, a missing price, unavailable and discontinued variations, tiers, units, an SQA exam
  * diet). Every value, price and text here is made up:
  * - Prices are sample amounts in US dollars (Batch 5, 15 Dec 2026), labelled "Sample" wherever they
@@ -175,11 +176,6 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
   const PACKAGE_HELP = "Versions of this product only. They are not Student Plans.";
   const packageGroup = (values: readonly OptionValue[]) => group("package", "package", "Package", values, { help: PACKAGE_HELP });
 
-  const SOLVED_TYPES = [
-    v("yearly", "Yearly solved", { note: "Whole papers, year by year" }),
-    v("topical", "Topical solved", { note: "Questions sorted by topic" }),
-  ];
-
   const PREDICTED_DELIVERY = "Released before the exams of the chosen session; you are told when they are ready (fixture wording).";
   const FILES_DELIVERY = "Digital files, opened from My Library (fixture wording).";
 
@@ -232,34 +228,38 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     delivery: FILES_DELIVERY,
   });
 
-  const m0580Solved = expand({
-    slug: "caie-igcse-mathematics-0580-solved-papers",
-    sku: "0580-sol",
-    groups: [
-      group("type", "type", "Type", SOLVED_TYPES),
-      group("years", "years", "Years", years([3, 5, 10]), { help: "The year ranges depend on the type." }),
-      group("paper", "paper", "Paper", papers([1, 2, 3, 4])),
-      group("variant", "variant", "Variant", variants(3)),
-      packageGroup([SOLVED_PACKAGES.basic, SOLVED_PACKAGES.pro, SOLVED_PACKAGES.premium]),
-    ],
-    axes: {
-      type: ["yearly", "topical"],
-      years: ["y3", "y5", "y10"],
-      paper: ["p1", "p2", "p3", "p4", "all"],
-      variant: ["v1", "v2", "v3", "all"],
-      package: ["pkg-basic", "pkg-pro", "pkg-premium"],
-    },
-    // Yearly: 3, 5 or 10 years; topical: 3 or 5.
-    valid: (c) => c.type === "yearly" || c.years !== "y10",
-    price: (c) => {
-      const base = pick({ y3: 1000, y5: 1500, y10: 2600 }, String(c.years))!;
-      const pkg = pick({ "pkg-basic": 1, "pkg-pro": 1.4, "pkg-premium": 1.8 }, String(c.package))!;
-      const scope = (c.paper === "all" ? 3 : 1) * (c.variant === "all" ? 2 : 1);
-      return Math.round((base * pkg * scope) / 50) * 50;
-    },
-    coverage: yearCoverage,
-    delivery: FILES_DELIVERY,
-  });
+  /*
+   * Yearly and Topical Solved Past Papers (two products since 18 Dec 2026, once one with a Type option):
+   * each keeps its type's options and prices, and its variation ids, the SKU naming the old type.
+   */
+  const m0580SolvedSpec = (id: typeof YEARLY_SOLVED_ID | typeof TOPICAL_SOLVED_ID, yearList: readonly number[]) =>
+    expand({
+      slug: `caie-igcse-mathematics-0580-${id}`,
+      sku: `0580-${SOLVED_SKU[id]}`,
+      groups: [
+        group("years", "years", "Years", years(yearList)),
+        group("paper", "paper", "Paper", papers([1, 2, 3, 4])),
+        group("variant", "variant", "Variant", variants(3)),
+        packageGroup([SOLVED_PACKAGES.basic, SOLVED_PACKAGES.pro, SOLVED_PACKAGES.premium]),
+      ],
+      axes: {
+        years: yearList.map((n) => `y${n}`),
+        paper: ["p1", "p2", "p3", "p4", "all"],
+        variant: ["v1", "v2", "v3", "all"],
+        package: ["pkg-basic", "pkg-pro", "pkg-premium"],
+      },
+      price: (c) => {
+        const base = pick({ y3: 1000, y5: 1500, y10: 2600 }, String(c.years))!;
+        const pkg = pick({ "pkg-basic": 1, "pkg-pro": 1.4, "pkg-premium": 1.8 }, String(c.package))!;
+        const scope = (c.paper === "all" ? 3 : 1) * (c.variant === "all" ? 2 : 1);
+        return Math.round((base * pkg * scope) / 50) * 50;
+      },
+      coverage: yearCoverage,
+      delivery: FILES_DELIVERY,
+    });
+  // Yearly: 3, 5 or 10 years; topical: 3 or 5.
+  const m0580YearlySolved = m0580SolvedSpec(YEARLY_SOLVED_ID, [3, 5, 10]);
+  const m0580TopicalSolved = m0580SolvedSpec(TOPICAL_SOLVED_ID, [3, 5]);
 
   const m0580Yearly = expand({
     slug: "caie-igcse-mathematics-0580-compiled-past-papers",
@@ -326,32 +326,33 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     delivery: FILES_DELIVERY,
   });
 
-  const a9706Solved = expand({
-    slug: "caie-as-a-level-accounting-9706-solved-papers",
-    sku: "9706-sol",
-    groups: [
-      group("type", "type", "Type", SOLVED_TYPES),
-      group("years", "years", "Years", years([3, 5])),
-      group("paper", "paper", "Paper", papers([1, 2, 3, 4])),
-      group("variant", "variant", "Variant", variants(3)),
-      packageGroup([SOLVED_PACKAGES.basic, SOLVED_PACKAGES.pro, SOLVED_PACKAGES.premium]),
-    ],
-    axes: {
-      type: ["yearly", "topical"],
-      years: ["y3", "y5"],
-      paper: ["p1", "p2", "p3", "p4", "all"],
-      variant: ["v1", "v2", "v3", "all"],
-      package: ["pkg-basic", "pkg-pro", "pkg-premium"],
-    },
-    price: (c) => {
-      const base = pick({ y3: 1100, y5: 1650 }, String(c.years))!;
-      const pkg = pick({ "pkg-basic": 1, "pkg-pro": 1.4, "pkg-premium": 1.8 }, String(c.package))!;
-      const scope = (c.paper === "all" ? 3 : 1) * (c.variant === "all" ? 2 : 1);
-      return Math.round((base * pkg * scope) / 50) * 50;
-    },
-    coverage: yearCoverage,
-    delivery: FILES_DELIVERY,
-  });
+  const a9706SolvedSpec = (id: typeof YEARLY_SOLVED_ID | typeof TOPICAL_SOLVED_ID) =>
+    expand({
+      slug: `caie-as-a-level-accounting-9706-${id}`,
+      sku: `9706-${SOLVED_SKU[id]}`,
+      groups: [
+        group("years", "years", "Years", years([3, 5])),
+        group("paper", "paper", "Paper", papers([1, 2, 3, 4])),
+        group("variant", "variant", "Variant", variants(3)),
+        packageGroup([SOLVED_PACKAGES.basic, SOLVED_PACKAGES.pro, SOLVED_PACKAGES.premium]),
+      ],
+      axes: {
+        years: ["y3", "y5"],
+        paper: ["p1", "p2", "p3", "p4", "all"],
+        variant: ["v1", "v2", "v3", "all"],
+        package: ["pkg-basic", "pkg-pro", "pkg-premium"],
+      },
+      price: (c) => {
+        const base = pick({ y3: 1100, y5: 1650 }, String(c.years))!;
+        const pkg = pick({ "pkg-basic": 1, "pkg-pro": 1.4, "pkg-premium": 1.8 }, String(c.package))!;
+        const scope = (c.paper === "all" ? 3 : 1) * (c.variant === "all" ? 2 : 1);
+        return Math.round((base * pkg * scope) / 50) * 50;
+      },
+      coverage: yearCoverage,
+      delivery: FILES_DELIVERY,
+    });
+  const a9706YearlySolved = a9706SolvedSpec(YEARLY_SOLVED_ID);
+  const a9706TopicalSolved = a9706SolvedSpec(TOPICAL_SOLVED_ID);
 
   const a9706Yearly = expand({
     slug: "caie-as-a-level-accounting-9706-compiled-past-papers",
@@ -402,31 +403,32 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     delivery: PREDICTED_DELIVERY,
   });
 
-  const a7707Solved = expand({
-    slug: "caie-o-level-accounting-7707-solved-papers",
-    sku: "7707-sol",
-    groups: [
-      group("type", "type", "Type", SOLVED_TYPES),
-      group("years", "years", "Years", years([3, 5])),
-      group("paper", "paper", "Paper", papers([1, 2])),
-      group("variant", "variant", "Variant", variants(2)),
-      packageGroup([SOLVED_PACKAGES.basic, SOLVED_PACKAGES.pro]),
-    ],
-    axes: {
-      type: ["yearly", "topical"],
-      years: ["y3", "y5"],
-      paper: ["p1", "p2", "all"],
-      variant: ["v1", "v2", "all"],
-      package: ["pkg-basic", "pkg-pro"],
-    },
-    price: (c) => {
-      const base = pick({ y3: 1000, y5: 1500 }, String(c.years))!;
-      const scope = (c.paper === "all" ? 1.8 : 1) * (c.variant === "all" ? 1.8 : 1) * (c.package === "pkg-pro" ? 1.4 : 1);
-      return Math.round((base * scope) / 50) * 50;
-    },
-    coverage: yearCoverage,
-    delivery: FILES_DELIVERY,
-  });
+  const a7707SolvedSpec = (id: typeof YEARLY_SOLVED_ID | typeof TOPICAL_SOLVED_ID) =>
+    expand({
+      slug: `caie-o-level-accounting-7707-${id}`,
+      sku: `7707-${SOLVED_SKU[id]}`,
+      groups: [
+        group("years", "years", "Years", years([3, 5])),
+        group("paper", "paper", "Paper", papers([1, 2])),
+        group("variant", "variant", "Variant", variants(2)),
+        packageGroup([SOLVED_PACKAGES.basic, SOLVED_PACKAGES.pro]),
+      ],
+      axes: {
+        years: ["y3", "y5"],
+        paper: ["p1", "p2", "all"],
+        variant: ["v1", "v2", "all"],
+        package: ["pkg-basic", "pkg-pro"],
+      },
+      price: (c) => {
+        const base = pick({ y3: 1000, y5: 1500 }, String(c.years))!;
+        const scope = (c.paper === "all" ? 1.8 : 1) * (c.variant === "all" ? 1.8 : 1) * (c.package === "pkg-pro" ? 1.4 : 1);
+        return Math.round((base * scope) / 50) * 50;
+      },
+      coverage: yearCoverage,
+      delivery: FILES_DELIVERY,
+    });
+  const a7707YearlySolved = a7707SolvedSpec(YEARLY_SOLVED_ID);
+  const a7707TopicalSolved = a7707SolvedSpec(TOPICAL_SOLVED_ID);
 
   const a7707Notes = expand({
     slug: "caie-o-level-accounting-7707-notes-and-books",
@@ -608,7 +610,8 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
   };
   const TYPE_SKU: Readonly<Record<ProductType, string>> = {
     "predicted-papers": "pred",
-    "solved-papers": "sol",
+    [YEARLY_SOLVED_ID]: SOLVED_SKU[YEARLY_SOLVED_ID],
+    [TOPICAL_SOLVED_ID]: SOLVED_SKU[TOPICAL_SOLVED_ID],
     "topical-papers": "top",
     "practice-papers": "prac",
     "compiled-past-papers": "yr",
@@ -628,7 +631,9 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     const { board, type, subject, qualification } = product;
     const collection = getPastPapers(subject);
     const caie = board === "caie";
-    const offset = offsetFor(product.slug);
+    // A solved product's sample prices are its old Solved Past Papers pack's: the same offset, from that slug.
+    const solved = type === YEARLY_SOLVED_ID || type === TOPICAL_SOLVED_ID;
+    const offset = offsetFor(solved ? `${board}-${qualification.slug}-${subject.slug}-${FORMER_SOLVED_ID}` : product.slug);
 
     const levelGroup =
       qualification.slug === "as-a-level"
@@ -713,19 +718,18 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
           coverage: yearCoverage,
           delivery: FILES_DELIVERY,
         });
-      case "solved-papers":
+      case YEARLY_SOLVED_ID:
+      case TOPICAL_SOLVED_ID:
         return spec(
           [
-            group("type", "type", "Type", SOLVED_TYPES),
-            yearsGroup(caie ? [3, 5, 10] : [3, 5]),
+            // Yearly: every year range; topical: not the longest.
+            yearsGroup(caie && type === YEARLY_SOLVED_ID ? [3, 5, 10] : [3, 5]),
             levelGroup,
             tierGroup,
             partGroup(true),
             packageGroup([SOLVED_PACKAGES.basic, SOLVED_PACKAGES.pro, SOLVED_PACKAGES.premium]),
           ],
           {
-            // Yearly: every year range; topical: not the longest.
-            valid: (c) => c.type === "yearly" || c.years !== "y10",
             price: (c) => {
               const base = pick({ y3: 1000, y5: 1500, y10: 2600 }, String(c.years))! + offset;
               const pkg = pick({ "pkg-basic": 1, "pkg-pro": 1.4, "pkg-premium": 1.8 }, String(c.package))!;
@@ -760,18 +764,21 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     [
       m0580Predicted,
       m0580Topical,
-      m0580Solved,
+      m0580YearlySolved,
+      m0580TopicalSolved,
       m0580Yearly,
       m0580Practice,
       m0580Notes,
       a9706Predicted,
       a9706Topical,
-      a9706Solved,
+      a9706YearlySolved,
+      a9706TopicalSolved,
       a9706Yearly,
       a9706Practice,
       a9706Notes,
       a7707Predicted,
-      a7707Solved,
+      a7707YearlySolved,
+      a7707TopicalSolved,
       a7707Notes,
       p0625Topical,
       p0625Predicted,

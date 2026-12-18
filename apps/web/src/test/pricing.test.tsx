@@ -149,11 +149,11 @@ const INCLUDED = {
   // Bulk Downloading: every available year, 10 for Mathematics 0580 (owner, 18 Dec 2026).
   compiled: allPapers((p) => m0580("compiled-past-papers", `yr-y10-${p}-v2`)),
   topical: allPapers((p) => m0580("topical-papers", `top-y3-${p}-v2`)),
-  solvedTopical: allPapers((p) => m0580("solved-papers", `sol-topical-y3-${p}-v2-pkg-basic`)),
+  solvedTopical: allPapers((p) => m0580("topical-solved-papers", `sol-topical-y3-${p}-v2-pkg-basic`)),
   /** Pro's and Ultra's topicals: the latest 5 years (owner, 17 Dec 2026). */
   topical5: allPapers((p) => m0580("topical-papers", `top-y5-${p}-v2`)),
-  solvedTopical5: allPapers((p) => m0580("solved-papers", `sol-topical-y5-${p}-v2-pkg-basic`)),
-  solvedYearly: allPapers((p) => m0580("solved-papers", `sol-yearly-y5-${p}-v2-pkg-basic`)),
+  solvedTopical5: allPapers((p) => m0580("topical-solved-papers", `sol-topical-y5-${p}-v2-pkg-basic`)),
+  solvedYearly: allPapers((p) => m0580("yearly-solved-papers", `sol-yearly-y5-${p}-v2-pkg-basic`)),
   practice: [m0580("practice-papers")],
   notes: [m0580("notes-and-books")],
 };
@@ -599,13 +599,16 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     facts: { product: id.split("~")[0]!, category, values },
     bundle: false,
   });
-  const solvedFacts = (type: string, years: string, pkg: Pkg = "pkg-basic"): VariationFacts["values"] => ({ type: [type], years: [years], paper: ["p1"], variant: ["v1"], package: [pkg] });
-  const PRODUCTS = [product("topical~a", "topical-papers", 9.5), product("practice", "practice-papers", 9), product("solved~b", "solved-papers", 11, solvedFacts("yearly", "y5"))];
+  /** Yearly and Topical Solved Past Papers: two products since 18 Dec 2026, each with its own options. */
+  const SOLVED = { topical: "topical-solved-papers", yearly: "yearly-solved-papers" } as const;
+  const solvedValues = (years: string, pkg: Pkg = "pkg-basic"): VariationFacts["values"] => ({ years: [years], paper: ["p1"], variant: ["v1"], package: [pkg] });
+  const solvedFacts = (type: keyof typeof SOLVED, years: string, pkg: Pkg = "pkg-basic"): VariationFacts => ({ product: `s-${type}`, category: SOLVED[type], values: solvedValues(years, pkg) });
+  const PRODUCTS = [product("topical~a", "topical-papers", 9.5), product("practice", "practice-papers", 9), product("solved~b", "yearly-solved-papers", 11, solvedValues("y5"))];
   const IGCSE = () => planLevels("caie").find((level) => level.id === "igcse")!;
 
   it("reads what a plan includes per product option, never for a whole category", () => {
-    expect(PLAN_PRODUCT_CATEGORIES).toEqual(["compiled-past-papers", "topical-papers", "solved-papers", "practice-papers", "notes-and-books"]);
-    // Whole categories only where a benefit is the whole category. Compiled, Topical and Solved Past Papers never are:
+    expect(PLAN_PRODUCT_CATEGORIES).toEqual(["compiled-past-papers", "topical-papers", "topical-solved-papers", "yearly-solved-papers", "practice-papers", "notes-and-books"]);
+    // Whole categories only where a benefit is the whole category. Compiled, Topical and the two Solved Past Papers never are:
     // every plan includes every available year of compiled papers (owner, 18 Dec 2026), Plus 3 years of topicals and Pro
     // and Ultra 5 (owner, 17 Dec 2026), and Ultra 5 years of Yearly Solved Past Papers (owner, 18 Dec 2026).
     const whole = (id: PlanId) => PLAN_PRODUCT_CATEGORIES.filter((category) => planIncludesCategory(studentPlan(id), category));
@@ -619,16 +622,18 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     expect(years("go", "compiled-past-papers")).toEqual([undefined]);
     expect(planCoverageRules(studentPlan("go")).find((rule) => rule.category === "compiled-past-papers")?.allYears).toBe(true);
     expect(years("plus", "topical-papers")).toEqual([["y3"]]);
-    expect(years("plus", "solved-papers")).toEqual([["y3"]]);
+    expect(years("plus", "topical-solved-papers")).toEqual([["y3"]]);
+    expect(years("plus", "yearly-solved-papers")).toEqual([]);
     expect(years("pro", "topical-papers")).toEqual([["y5"]]);
-    expect(years("pro", "solved-papers")).toEqual([["y5"]]);
-    expect(years("ultra", "solved-papers")).toEqual([["y5"], ["y5"]]);
+    expect(years("pro", "topical-solved-papers")).toEqual([["y5"]]);
+    expect(years("pro", "yearly-solved-papers")).toEqual([]);
+    expect(years("ultra", "topical-solved-papers")).toEqual([["y5"]]);
+    expect(years("ultra", "yearly-solved-papers")).toEqual([["y5"]]);
     // A plan covers one subject, and includes the products worked out for it from the subject and its answers (owner
     // brief "Simplify Student Plan Checkout", 17 Dec 2026). Until those are given, the subject's own
     // product of a kind the plan includes is "pending": never sold, as the plan may give it.
-    const facts = (values: VariationFacts["values"]): VariationFacts => ({ product: "s", category: "solved-papers", values });
-    const setup = (included: readonly VariationFacts["values"][] = [], ready = true): PlanSetup => ({ subject: SUBJECT, included: included.map(facts), ready });
-    const kind = (id: PlanId, values: VariationFacts["values"], given: PlanSetup = setup(), subjectId = SUBJECT) => planCoverKind(studentPlan(id), { subjectId, facts: facts(values) }, given);
+    const setup = (included: readonly VariationFacts[] = [], ready = true): PlanSetup => ({ subject: SUBJECT, included, ready });
+    const kind = (id: PlanId, facts: VariationFacts, given: PlanSetup = setup(), subjectId = SUBJECT) => planCoverKind(studentPlan(id), { subjectId, facts }, given);
     const waiting = setup([], false);
     expect(kind("pro", solvedFacts("topical", "y3"), waiting)).toBe("pending");
     expect(kind("pro", solvedFacts("topical", "y5"), waiting)).toBe("pending");
@@ -653,19 +658,22 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     expect(kind("plus", solvedFacts("topical", "y5"))).toBe("coverage");
     expect(kind("plus", solvedFacts("yearly", "y3"))).toBe("extra");
     // Another subject's products (its own shop product) are add-ons at their own prices.
-    const physics = { subjectId: "physics-0625", facts: { ...facts(solvedFacts("topical", "y3")), product: "physics-s" } };
+    const physics = { subjectId: "physics-0625", facts: { ...solvedFacts("topical", "y3"), product: "physics-s" } };
     expect(planCoverKind(studentPlan("pro"), physics, proSet)).toBe("extra");
     // Before the subject is chosen, a product the plan includes is never an add-on (owner brief "Fix Incorrect
     // Charges for Included Student Plan Products", 16 Dec 2026); one it doesn't is extra.
     const noSubject: PlanSetup = { subject: null, included: [], ready: false };
     expect(kind("pro", solvedFacts("topical", "y3"), noSubject)).toBe("pending");
-    expect(kind("pro", solvedFacts("yearly", "y10"), noSubject)).toBe("pending");
+    expect(kind("ultra", solvedFacts("yearly", "y10"), noSubject)).toBe("pending");
     expect(kind("plus", solvedFacts("topical", "y3"), noSubject)).toBe("pending");
+    // Pro never includes Yearly Solved Past Papers. Until 18 Dec 2026 it shared a category with Topical Solved, so it
+    // waited for the subject too; as its own product it is plainly one Pro doesn't include.
+    expect(kind("pro", solvedFacts("yearly", "y10"), noSubject)).toBe("extra");
     expect(kind("go", solvedFacts("topical", "y3"), noSubject)).toBe("extra");
     // What a plan includes is never charged. No other product is ever added to a plan (owner, 17 Dec 2026: Predicted
     // Papers are the one add-on): one from an earlier link that the plan includes is left out and named; any other is left out.
     // Only what the plan's rules give is included (Ultra's Yearly Solved is the latest 5 years, so `solved~b` is and 10 years is not).
-    const y10 = product("solved~y10", "solved-papers", 10, solvedFacts("yearly", "y10"));
+    const y10 = product("solved~y10", "yearly-solved-papers", 10, solvedValues("y10"));
     const ultraOffer = { ...offerFor("ultra", [...PRODUCTS, y10]), included: [vid("ultra", "v1"), y10.id, "practice", "solved~b"] };
     const ultra = planQuote(studentPlan("ultra"), { subject: SUBJECT, included: null, added: [], products: [y10.id, "solved~b", "practice"] }, ultraOffer);
     // An older offer naming a Predicted Papers variant as included is ignored: none is ever included (owner, 18 Dec 2026).
@@ -737,7 +745,7 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     expect(productsFromParam(null)).toEqual([]);
   });
 
-  it("splits Solved Past Papers into Topical and Yearly, never the shop's combined type, and finds only the level's own products", () => {
+  it("lists Topical and Yearly Solved Past Papers as two products, never the old combined type, and finds only the level's own products", () => {
     vi.stubEnv("PC_FIXTURES", "1");
     const catalogue = planAddonCatalogue("caie", IGCSE());
     expect(catalogue.map((category) => category.title)).toEqual([
@@ -749,24 +757,23 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
       "Premium Notes/Books",
     ]);
     for (const category of catalogue) for (const entry of category.products) expect(entry.slug, entry.slug).toMatch(/^caie-igcse-/);
-    // Each solved category offers only its own type, with the Type option fixed.
-    const solved = (title: string) => catalogue.find((category) => category.title === title)!.products.find((entry) => entry.slug === "caie-igcse-mathematics-0580-solved-papers")!;
-    expect(new Set(solved("Topical Solved Past Papers").view!.variations.map((variation) => variation.options.type))).toEqual(new Set(["topical"]));
-    expect(new Set(solved("Yearly Solved Past Papers").view!.variations.map((variation) => variation.options.years))).toEqual(new Set(["y3", "y5", "y10"]));
-    // A solved line is named by its type.
-    const [line] = resolvePlanProducts("caie", IGCSE(), ["caie-igcse-mathematics-0580-solved-papers~0580-sol-topical-y5-p1-v1-pkg-basic"]);
+    // Each solved category is its own product with its own options (Topical 3 or 5 years; Yearly 3, 5 or 10).
+    const solved = (title: string, slug: string) => catalogue.find((category) => category.title === title)!.products.find((entry) => entry.slug === slug)!;
+    const yearsOf = (entry: ReturnType<typeof solved>) => new Set(entry.view!.variations.map((variation) => variation.options.years));
+    expect(yearsOf(solved("Topical Solved Past Papers", "caie-igcse-mathematics-0580-topical-solved-papers"))).toEqual(new Set(["y3", "y5"]));
+    expect(yearsOf(solved("Yearly Solved Past Papers", "caie-igcse-mathematics-0580-yearly-solved-papers"))).toEqual(new Set(["y3", "y5", "y10"]));
+    // A solved line is named by its product.
+    const [line] = resolvePlanProducts("caie", IGCSE(), ["caie-igcse-mathematics-0580-topical-solved-papers~0580-sol-topical-y5-p1-v1-pkg-basic"]);
     expect(line).toMatchObject({ label: "Mathematics 0580 Topical Solved Past Papers", detail: "Latest 5 years · Paper 1 · Variant 1 · Basic" });
-    expect(line!.facts.values).toMatchObject({ type: ["topical"], years: ["y5"], package: ["pkg-basic"] });
-    // No combined "Both" solved type, on any shop product or in a plan (owner, 16 Dec 2026): a student who
-    // wants both adds Topical and Yearly Solved. A link from before, naming the old combined option, is refused.
-    for (const product of getProducts().filter((entry) => entry.type === "solved-papers")) {
+    expect(line!.facts).toEqual({ product: "caie-igcse-mathematics-0580-topical-solved-papers", category: "topical-solved-papers", values: { years: ["y5"], paper: ["p1"], variant: ["v1"], package: ["pkg-basic"] } });
+    // No Type option on either, so no combined "Both" type (owner, 16 Dec 2026): a student who wants both adds
+    // Topical and Yearly Solved. A link from before, naming the old combined option, is refused.
+    for (const product of getProducts().filter((entry) => entry.type === "yearly-solved-papers" || entry.type === "topical-solved-papers")) {
       const config = productConfiguration(product.slug);
       if (!config) continue;
-      const types = config.groups.find((group) => group.attribute === "type")!.values.map((value) => value.id);
-      expect(types, product.slug).toEqual(["yearly", "topical"]);
-      expect(config.variations.every((variation) => variation.options.type !== "both"), product.slug).toBe(true);
+      expect(config.groups.map((group) => group.attribute), product.slug).not.toContain("type");
     }
-    expect(resolvePlanProducts("caie", IGCSE(), ["caie-igcse-mathematics-0580-solved-papers~0580-sol-both-y3-p1-v1-pkg-basic"])).toEqual([]);
+    expect(resolvePlanProducts("caie", IGCSE(), productsFromParam("caie-igcse-mathematics-0580-solved-papers~0580-sol-both-y3-p1-v1-pkg-basic"))).toEqual([]);
     // Another level's product is never priced here.
     const oLevel = planAddonCatalogue("caie", planLevels("caie").find((level) => level.id === "o-level")!);
     const foreign = oLevel.find((category) => category.id === "practice-papers")!.products[0]!;
@@ -775,8 +782,8 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     vi.stubEnv("PC_FIXTURES", "0");
     const plain = planAddonCatalogue("caie", IGCSE());
     expect(plain.every((category) => category.products.every((entry) => entry.config === null))).toBe(true);
-    expect(plain.map((category) => category.id)).toContain("solved-topical");
-    expect(plain.map((category) => category.id)).toContain("solved-yearly");
+    expect(plain.map((category) => category.id)).toContain("topical-solved-papers");
+    expect(plain.map((category) => category.id)).toContain("yearly-solved-papers");
   });
 
   it("keeps an AS & A Level plan to its own level's options", () => {
@@ -964,7 +971,7 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     const variant = "caie-o-level-mathematics-syllabus-d-4024-predicted-papers~caie-o-level-mathematics-syllabus-d-4024-pred-2027-may-jun-v1-pkg-basic";
     const longest = "caie-igcse-information-and-communication-technology-0417-predicted-papers~caie-igcse-information-and-communication-technology-0417-pred-2027-may-jun-all-pkg-premium";
     expect(selectionFromParam(`${variant},${longest}`)).toEqual({ included: null, added: [variant, longest] });
-    const product = "caie-o-level-mathematics-syllabus-d-4024-solved-papers~caie-o-level-mathematics-syllabus-d-4024-sol-topical-y3-p1-pkg-basic";
+    const product = "caie-o-level-mathematics-syllabus-d-4024-topical-solved-papers~caie-o-level-mathematics-syllabus-d-4024-sol-topical-y3-p1-pkg-basic";
     expect(productsFromParam(product)).toEqual([product]);
     // Ids are still only lowercase letters, digits and hyphens.
     expect(productsFromParam("caie-igcse-x~Bad,a~b c")).toEqual([]);
@@ -1881,8 +1888,8 @@ describe("plans page: wording", () => {
     const CATEGORY_BENEFITS: readonly (readonly [string, ProductType])[] = [
       [BULK_DOWNLOAD_BENEFIT, "compiled-past-papers"],
       ["Topical Past Papers", "topical-papers"],
-      ["Topical Solved Past Papers", "solved-papers"],
-      ["Yearly Solved Past Papers", "solved-papers"],
+      ["Topical Solved Past Papers", "topical-solved-papers"],
+      ["Yearly Solved Past Papers", "yearly-solved-papers"],
       ["Practice/Mock Papers", "practice-papers"],
       // "Revision Notes" is the plans' name for Premium Notes/Books (owner, 14 Dec 2026).
       ["Revision Notes", "notes-and-books"],

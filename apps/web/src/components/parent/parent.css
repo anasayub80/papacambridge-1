@@ -10,7 +10,8 @@
   /* ---------- Top bar ---------- */
   .gd-top { position: sticky; top: 0; z-index: 40; background: var(--bg); border-bottom: 1px solid var(--line-2); }
   .gd-top__in { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: calc(var(--gd-wrap) + 2 * var(--gd-gutter)); height: var(--gd-top-h); margin: 0 auto; padding: 0 var(--gd-gutter); }
-  .gd-top__start { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; }
+  /* min-height: the switcher's 40px from the first paint, so the bar doesn't settle once the guardian loads (1D.7 PQA-013). */
+  .gd-top__start { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; min-height: 40px; }
   .gd-top__end { display: flex; flex: none; align-items: center; gap: 6px; }
   .gd-top__brand { display: inline-flex; flex: none; align-items: center; border-radius: 10px; }
   .gd-top__brand:hover .brand { opacity: .85; }
@@ -22,8 +23,10 @@
 
   .gd-switch { display: inline-flex; align-items: center; gap: 8px; min-width: 0; height: 40px; padding: 0 10px 0 12px; border: 0; border-radius: 100px; background: transparent; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; cursor: pointer; transition: background-color var(--motion-fast); }
   .gd-switch:hover, .gd-switch[data-popup-open] { background: var(--gray-100); }
-  .gd-switch__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .gd-switch__ctx { flex: none; color: var(--muted); font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .gd-switch__name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* The board and level give way before the child's name (1D.7 PQA-005): they shrink first (the far larger
+     shrink factor), and tablets hide them below (the button's name and the menu keep them). */
+  .gd-switch__ctx { flex: 0 1000 auto; min-width: 0; overflow: hidden; color: var(--muted); font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
   .gd-switch > svg { flex: none; color: var(--muted); }
   .gd-switch--wait { display: inline-block; width: 132px; height: 20px; padding: 0; border-radius: 8px; }
 
@@ -46,9 +49,14 @@
   /* "page" on a section's own page; "true" on a page inside it (one subject under Progress). */
   .gd-nav__link[aria-current] { color: var(--text); }
   .gd-nav__link[aria-current]::after { content: ""; position: absolute; right: 12px; bottom: 0; left: 12px; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent); }
+  /* An unknown or ended child's page keeps the row's height, empty, so the page doesn't jump up once the link
+     is known to be unavailable (1D.7 PQA-013). Nothing in it: the row belongs to a child. */
+  .gd-nav--held { position: static; height: calc(var(--gd-nav-h) + 1px); border-bottom-color: transparent; }
 
   /* ---------- Page ---------- */
   .gd-main { container-type: inline-size; max-width: calc(var(--gd-wrap) + 2 * var(--gd-gutter)); margin: 0 auto; padding: 40px var(--gd-gutter) 96px; outline: none; }
+  /* Its own block context: a page's top margin stays inside, so swapping the loading page for another moves nothing (1D.7 PQA-013). */
+  .gd-page { display: flow-root; }
   .gd-entry, .gd-glance, .gd-overview, .gd-notes, .gd-settings, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage, .gd-report, .gd-center { display: flow-root; }
   :is(.gd-entry, .gd-glance, .gd-overview, .gd-notes, .gd-settings, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > * + * { margin-top: var(--space-section); }
   :is(.gd-entry, .gd-glance, .gd-overview, .gd-notes, .gd-settings, .gd-children, .gd-linkpage, .gd-access, .gd-plan, .gd-pay, .gd-buy, .gd-progress, .gd-activity, .gd-results, .gd-result, .gd-reports, .gd-reportpage) > .gd-head + * { margin-top: 32px; }
@@ -389,6 +397,10 @@
   .gd-buy__back { margin-top: 16px; font-size: 14px; line-height: 22px; }
   .gd-buy__back a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .gd-buy .spc-band.gd-buy__band { margin-top: 32px; padding: 32px 32px 40px; border-radius: 24px; }
+  /* The shared plan cards size their text by --plan-type-k, which /pricing sets on .prc (pricing.css). Without it
+     here every size fell back to 16px, so the gradient prices were small text below 4.5:1 (1D.7 PQA-007). With it
+     the cards match /pricing, and the prices are large text (34.6px/600), where the light gradient's 3.33:1 meets 3:1. */
+  .gd-buy { --plan-type-k: .961; }
   .gd-buy__wait { min-height: 100vh; }
   .gd-buy .pcfg__for { margin-bottom: 20px; }
   .gd-buy__for { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text-2); font-size: 15px; line-height: 22px; }
@@ -659,6 +671,8 @@
   .gd-nt__title a:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
   .gd-nt:hover .gd-nt__title a { text-decoration-color: currentColor; }
   .gd-nt__body { margin-top: 2px; color: var(--text-2); font-size: 14px; line-height: 22px; overflow-wrap: anywhere; }
+  /* A purchase reference is never broken at its hyphens (1D.7 PQA-011). */
+  .gd-ref { white-space: nowrap; }
   .gd-nt__meta { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 20px; }
   .gd-nt__end { position: relative; z-index: 1; align-self: center; }
   .gd-empty--act { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
@@ -730,6 +744,13 @@
   /* ---------- Widths ---------- */
   @media (max-width: 1060px) {
     .gd { --gd-gutter: 24px; }
+  }
+  /* Tablets (1D.7 PQA-005): the top bar keeps the logo, "Parent / Guardian" and the bell, so the switcher shows
+     the child's name only and, as on phones, drops the "/" before it. Measured: "Aisha" with "CAIE · IGCSE"
+     needs 792px, and "All children" was 16px short at 721px. */
+  @media (max-width: 880px) {
+    .gd-top__start { gap: 8px; }
+    .gd-top__sep, .gd-switch__ctx { display: none; }
   }
 
   /* Phones: the top bar scrolls away and the section row sticks; the mark replaces the wordmark;

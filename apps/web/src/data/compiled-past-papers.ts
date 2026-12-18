@@ -5,7 +5,7 @@
  * search still finds them, and addresses and saved items from before the rename are read as today's.
  *
  * Ordinary past-paper browsing (read online, year by year) keeps its own name, "Past papers", and
- * Solved, Topical and Predicted Papers keep theirs.
+ * Yearly Solved, Topical Solved, Topical and Predicted Papers keep theirs.
  */
 
 /** The product type, the catalogue category's `/products?type=` value and every product URL's ending. */
@@ -24,11 +24,14 @@ export const COMPILED_PAST_PAPERS_FORMER_NAMES: readonly string[] = [
 /** Earlier `/products?type=` values for the category: the old product type and the old category id. */
 export const FORMER_COMPILED_TYPE_IDS: readonly string[] = ["compiled-yearly", "past-papers"];
 
-/** The earlier names' own words, read as today's in a shop search ("unsolved past papers" → compiled). */
+/** The earlier names' own words, also read as today's in a shop search ("unsolved past papers" → compiled). */
 const FORMER_WORDS: Readonly<Record<string, string>> = { unsolved: "compiled", yearly: "compiled" };
 
-/** One lower-case search word, with an earlier word of the name read as today's. */
-export const currentSearchWord = (word: string): string => FORMER_WORDS[word] ?? word;
+/**
+ * What one lower-case search word may match: the word itself and, for an earlier word of the name,
+ * today's. "Yearly" still finds Compiled Past Papers, and now Yearly Solved Past Papers by its own name.
+ */
+export const searchWordForms = (word: string): readonly string[] => (FORMER_WORDS[word] ? [word, FORMER_WORDS[word]] : [word]);
 
 /** The old product URL ending, at the end of a slug or before a cart line's `~` variation or a query. */
 const FORMER_SLUG_ENDING = /-compiled-yearly(?=$|[~:?#/])/;

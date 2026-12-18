@@ -9,7 +9,7 @@ import {
   type PlanProductAddon,
   type StudentPlanTier,
 } from "@/data/student-plans";
-import { isPurchasable, valueText, variationValues, type ProductConfiguration, type Variation } from "@/lib/commerce/configuration";
+import { isPurchasable, valueText, variationValues, type ProductConfiguration } from "@/lib/commerce/configuration";
 import { isSimpleConfiguration, variationById } from "@/lib/commerce/selection";
 import { lineIdFor } from "@/lib/commerce/store-product";
 import { isBundleVariation, levelAllows, variationFacts, viewConfig } from "@/lib/plan-addon-view";
@@ -19,9 +19,8 @@ import { includedLineIds, subjectPlanDetails, variantCount } from "@/lib/plan-in
  * The shop products a Student Plan's step 2 offers as add-ons (owner briefs, 16 Dec 2026): the board's
  * and level's own products, never another board's or level's, each with the shop's own options and
  * prices (`productConfiguration`). Plan coverage is read per variation (`planCover` in
- * data/student-plans.ts), never for a whole category. Solved Past Papers are offered as Topical and
- * Yearly solved, each the shop's one solved product with its type fixed. Nothing
- * is priced here: a product whose options aren't confirmed has none (ordinary builds today), and
+ * data/student-plans.ts), never for a whole category. Topical and Yearly Solved Past Papers are two
+ * products, each its own category, as in the shop (owner brief, 18 Dec 2026). Nothing is priced here: a product whose options aren't confirmed has none (ordinary builds today), and
  * fixture options carry sample prices.
  *
  * The plans page loads this module only when it is needed (a dynamic import), so the shop's catalogue
@@ -39,32 +38,21 @@ export interface PlanAddonProduct {
   readonly label: string;
   /** The shop's own options and prices; null while they aren't confirmed (it can't be added). */
   readonly config: ProductConfiguration | null;
-  /** Its options for this picker: the plan's level only, and a solved category's type. Null: none left, or no config. */
+  /** Its options for this picker: the plan's level only. Null: none left, or no config. */
   readonly view: ProductConfiguration | null;
 }
 
-/** Step 2's categories: the shop's, with Solved Past Papers split by type. */
-export type PlanAddonCategoryId = Exclude<ProductType, "solved-papers" | "predicted-papers"> | "solved-topical" | "solved-yearly";
+/** Step 2's categories: the shop's, but Predicted Papers (step 3). */
+export type PlanAddonCategoryId = Exclude<ProductType, "predicted-papers">;
 
 export interface PlanAddonCategory {
   readonly id: PlanAddonCategoryId;
   readonly type: ProductType;
   readonly title: string;
-  /** One line on what it is: the shop category's own description, a solved type's narrowed to that type. */
+  /** One line on what it is: the shop category's own description. */
   readonly description: string;
-  /** A solved category's shop "Type" value. */
-  readonly solvedType?: string;
   readonly products: readonly PlanAddonProduct[];
 }
-
-/**
- * The solved product's "Type" values, each its own category here. There is no combined type (owner,
- * 16 Dec 2026: a student who wants both adds Topical and Yearly solved).
- */
-const SOLVED_SPLIT: readonly { readonly id: PlanAddonCategoryId; readonly type: string; readonly title: string; readonly description: string }[] = [
-  { id: "solved-topical", type: "topical", title: "Topical Solved Past Papers", description: "Step-by-step solutions to past paper questions, grouped by syllabus topic." },
-  { id: "solved-yearly", type: "yearly", title: "Yearly Solved Past Papers", description: "Step-by-step solutions to full past papers, year by year." },
-];
 
 const subjectLabel = (product: Product) => (product.subject.code ? `${product.subject.name} ${product.subject.code}` : product.subject.name);
 
@@ -72,20 +60,9 @@ function levelProducts(board: BoardSlug, level: PlanLevel, types: readonly Produ
   return getProducts().filter((product) => product.board === board && product.qualification.slug === level.qualification && types.includes(product.type));
 }
 
-/** The solved type a variation has ("topical" or "yearly"), or null without a Type option. */
-function solvedType(config: ProductConfiguration, variation: Variation): string | null {
-  const group = config.groups.find((entry) => entry.attribute === "type");
-  return group ? (variationValues(variation, group.id)[0] ?? null) : null;
-}
-
-function addonProduct(
-  product: Product,
-  level: PlanLevel,
-  title: string,
-  keep: (config: ProductConfiguration, variation: Variation) => boolean = () => true,
-): PlanAddonProduct {
+function addonProduct(product: Product, level: PlanLevel, title: string): PlanAddonProduct {
   const config = productConfiguration(product.slug);
-  const view = config ? viewConfig(config, (variation) => levelAllows(level, config, variation) && keep(config, variation)) : null;
+  const view = config ? viewConfig(config, (variation) => levelAllows(level, config, variation)) : null;
   return { slug: product.slug, category: product.type, subject: subjectLabel(product), subjectId: product.subject.slug, label: `${subjectLabel(product)} ${title}`, config, view };
 }
 
@@ -93,22 +70,15 @@ const bySubject = (a: PlanAddonProduct, b: PlanAddonProduct) => a.subject.locale
 
 /**
  * The level's products by step 2 category, in the shop's order. A product without confirmed options
- * is listed (it says so); one whose options leave nothing for this level or type is not.
+ * is listed (it says so); one whose options leave nothing for this level is not.
  */
 export function planAddonCatalogue(board: BoardSlug, level: PlanLevel): readonly PlanAddonCategory[] {
   const products = levelProducts(board, level, PLAN_PRODUCT_CATEGORIES);
   const listed = (entries: readonly PlanAddonProduct[]) => entries.filter((entry) => !entry.config || entry.view).sort(bySubject);
-  return PLAN_PRODUCT_CATEGORIES.flatMap((type): PlanAddonCategory[] => {
+  return PLAN_PRODUCT_CATEGORIES.map((type): PlanAddonCategory => {
     const ofType = products.filter((product) => product.type === type);
-    if (type !== "solved-papers") {
-      const { title, description } = getProductType(type);
-      return [{ id: type as PlanAddonCategoryId, type, title, description, products: listed(ofType.map((product) => addonProduct(product, level, title))) }];
-    }
-    return SOLVED_SPLIT.map((split) => {
-      // Topical and Yearly solved are the plan benefits' own types, listed even before a price is set.
-      const entries = ofType.map((product) => addonProduct(product, level, split.title, (config, variation) => solvedType(config, variation) === split.type));
-      return { id: split.id, type, title: split.title, description: split.description, solvedType: split.type, products: listed(entries) };
-    });
+    const { title, description } = getProductType(type);
+    return { id: type as PlanAddonCategoryId, type, title, description, products: listed(ofType.map((product) => addonProduct(product, level, title))) };
   }).filter((category) => category.products.length > 0);
 }
 
@@ -133,13 +103,10 @@ export function planAddonLine(products: readonly PlanAddonProduct[], id: string,
   const variation = simple ? (config.variations.length === 1 ? config.variations[0] : undefined) : variationId ? variationById(config, variationId) : undefined;
   if (!variation || !isPurchasable(variation) || !variation.price || lineIdFor(slug!, variation.id, simple) !== id) return null;
   if (!levelAllows(level, config, variation)) return null;
-  const split = product.category === "solved-papers" ? SOLVED_SPLIT.find((entry) => entry.type === solvedType(config, variation)) : undefined;
-  // A solved variation of no type step 2 offers is never priced into a plan.
-  if (product.category === "solved-papers" && !split) return null;
-  // A solved line is named by its type, so its options leave the type out; others list every chosen option.
+  // Every chosen option, in the product's order.
   const parts = config.groups.flatMap((group) => {
     const ids = variationValues(variation, group.id);
-    if (!ids.length || (split && group.attribute === "type")) return [];
+    if (!ids.length) return [];
     return [{ attribute: group.attribute, text: group.values.filter((value) => ids.includes(value.id)).map((value) => valueText(group, value)).join(", ") }];
   });
   return {
@@ -148,7 +115,7 @@ export function planAddonLine(products: readonly PlanAddonProduct[], id: string,
     category: product.category,
     board,
     qualification: level.qualification,
-    label: split ? `${product.subject} ${split.title}` : product.label,
+    label: product.label,
     subject: product.subject,
     subjectId: product.subjectId,
     detail: parts.map((part) => part.text).join(" · "),
@@ -161,7 +128,7 @@ export function planAddonLine(products: readonly PlanAddonProduct[], id: string,
   };
 }
 
-/** Every product step 2 can price at a level, once each (a solved product is listed under each of its types). */
+/** Every product step 2 can price at a level, once each. */
 function allProducts(board: BoardSlug, level: PlanLevel): PlanAddonProduct[] {
   const seen = new Map<string, PlanAddonProduct>();
   for (const category of planAddonCatalogue(board, level)) for (const product of category.products) if (!seen.has(product.slug)) seen.set(product.slug, product);

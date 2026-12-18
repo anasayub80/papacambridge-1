@@ -3,13 +3,13 @@
 import { ProductCard } from "@/components/my-library/cards";
 import { SAMPLE_YEARS } from "@/data/past-papers";
 import { getProduct, getProductType, productConfiguration } from "@/data/products";
+import { currentSolvedLineId } from "@/data/solved-past-papers";
 import { INTERACTIVE_PAPERS, type InteractivePaperEntry } from "@/data/papers/interactive/catalog";
 import { SAMPLE_TODAY } from "@/data/pro-sessions";
 import { planBenefits, STUDENT_PLAN_TIERS } from "@/data/student-plans";
 import type { OwnedProduct } from "@/data/library-fixtures";
 import { aiMarkingOffered, aiMarkingPapers, variationCoverage } from "@/lib/access/ai-marking-access";
 import { variationById } from "@/lib/commerce/selection";
-import { isSolvedType, SOLVED_TYPE_TITLES } from "@/lib/commerce/solved-type";
 import { previewProductView } from "@/lib/library/sources";
 import { isPlanOrder, useDemoOrder } from "@/lib/demo-state";
 import { planTermsText, subjectPlanNames, type DemoPlanLine, type DemoPlanSnapshot } from "@/lib/plan-checkout";
@@ -38,15 +38,13 @@ export function previewProducts(plan: DemoPlanSnapshot): OwnedProduct[] {
 
 function previewProduct(line: DemoPlanLine): OwnedProduct | null {
   if (line.kind !== "product" && line.kind !== "variant" && line.kind !== "included-variant" && line.kind !== "included-product") return null;
-  // A quote line's id is its kind's prefix and the shop line id ("product-{slug}~{variation}").
-  const [slug = "", variationId] = line.id.replace(/^(included|includes|added|product)-/, "").split("~");
+  // A quote line's id is its kind's prefix and the shop line id ("product-{slug}~{variation}"); one saved
+  // for Solved Past Papers before the split names the product it became.
+  const [slug = "", variationId] = currentSolvedLineId(line.id.replace(/^(included|includes|added|product)-/, "")).split("~");
   const product = getProduct(slug);
   if (!product) return null;
   const config = productConfiguration(slug);
   const variation = config ? (variationId ? variationById(config, variationId) : config.variations[0]) : undefined;
-  const type = config && variation ? config.groups.find((group) => group.attribute === "type") : undefined;
-  const chosen = type && variation ? variation.options[type.id] : undefined;
-  const solvedType = product.type === "solved-papers" && isSolvedType(chosen) ? chosen : undefined;
   const coverage = config && variation ? variationCoverage(config, variation, LATEST_SERIES) : null;
   return {
     id: line.id,
@@ -54,8 +52,7 @@ function previewProduct(line: DemoPlanLine): OwnedProduct | null {
     type: product.type,
     title: line.label,
     subjectKey: `${product.board}/${product.qualification.slug}/${product.subject.slug}`,
-    category: solvedType ? SOLVED_TYPE_TITLES[solvedType] : getProductType(product.type).title,
-    ...(solvedType ? { solvedType } : {}),
+    category: getProductType(product.type).title,
     variations: [],
     session: line.detail ?? "",
     ...(coverage ? { paperCoverage: coverage } : {}),

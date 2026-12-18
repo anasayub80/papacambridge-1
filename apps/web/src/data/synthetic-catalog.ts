@@ -1,6 +1,7 @@
 import { routes } from "@/lib/routes";
 import { EXAM_BOARDS, type BoardSlug } from "./boards";
 import { COMPILED_PAST_PAPERS_ID, COMPILED_PAST_PAPERS_TITLE } from "./compiled-past-papers";
+import { TOPICAL_SOLVED_ID, TOPICAL_SOLVED_TITLE, YEARLY_SOLVED_ID, YEARLY_SOLVED_TITLE } from "./solved-past-papers";
 import { getListedCourseSummaries } from "./course-list";
 import { getCourseCategory } from "./course-model";
 import { FORMER_COURSE_CATEGORY_TITLES } from "./former-course-categories";
@@ -349,13 +350,22 @@ export const EXISTING_PRODUCT_CATEGORIES: readonly SyntheticProductCategory[] = 
     formatNote: "By session & variant",
     href: routes.products({ type: "predicted-papers" }),
   },
+  // Two independent products since 18 Dec 2026 (owner brief; data/solved-past-papers.ts), once one with a Type choice.
   {
-    id: "solved-papers",
-    title: "Solved Past Papers",
+    id: YEARLY_SOLVED_ID,
+    title: YEARLY_SOLVED_TITLE,
     categoryTag: "Worked answers",
-    description: "Step-by-step solutions written to match mark-scheme method.",
-    formatNote: "Yearly & topical",
-    href: routes.products({ type: "solved-papers" }),
+    description: "Step-by-step solutions to full past papers, year by year.",
+    formatNote: "Year by year",
+    href: routes.products({ type: YEARLY_SOLVED_ID }),
+  },
+  {
+    id: TOPICAL_SOLVED_ID,
+    title: TOPICAL_SOLVED_TITLE,
+    categoryTag: "Worked answers",
+    description: "Step-by-step solutions to past paper questions, grouped by syllabus topic.",
+    formatNote: "Topic by topic",
+    href: routes.products({ type: TOPICAL_SOLVED_ID }),
   },
   {
     id: "topical-papers",

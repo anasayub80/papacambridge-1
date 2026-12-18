@@ -45,7 +45,7 @@ export type AiGate =
   /** Why not, and the purchase concerned (one that doesn't cover the paper, or that ended). */
   | { readonly kind: "locked"; readonly reason: AiMarkingLock; readonly product: AiMarkingProductRef | null };
 
-/** "Mathematics 0580 Solved Past Papers" or, once approved, "the Pro plan". */
+/** "Mathematics 0580 Yearly Solved Past Papers" or, once approved, "the Pro plan". */
 export function viaText(via: readonly AiMarkingVia[]): string {
   const names = via.map((entry) => (entry.kind === "product" ? entry.title : `the ${entry.name} plan`));
   return names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;

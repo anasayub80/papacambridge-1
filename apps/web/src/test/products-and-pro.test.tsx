@@ -166,15 +166,15 @@ describe("product catalog", () => {
 
   it("writes changes to the URL, and a new board from the header clears the level and the products", async () => {
     renderCatalog("board=caie&qualification=igcse", null);
-    fireEvent.click(within(categories()).getByRole("radio", { name: /^Solved Past Papers/ }));
-    await waitFor(() => expect(urlParams()).toEqual({ board: "caie", qualification: "igcse", type: "solved-papers" }));
+    fireEvent.click(within(categories()).getByRole("radio", { name: /^Yearly Solved Past Papers/ }));
+    await waitFor(() => expect(urlParams()).toEqual({ board: "caie", qualification: "igcse", type: "yearly-solved-papers" }));
     switchBoard("ib");
     await waitFor(() => expect(urlParams().board).toBe("ib"));
     expect(within(filters()).getByText("IB", { selector: "b" })).toBeInTheDocument();
     // The level and category belonged to CAIE; nothing of CAIE's is listed.
     expect(within(categories()).getByRole("radio", { name: /^All products/ })).toHaveAttribute("aria-checked", "true");
     for (const href of cardHrefs()) expect(href).toMatch(/^\/products\/ib-/);
-    fireEvent.click(within(categories()).getByRole("radio", { name: /^Solved Past Papers/ }));
+    fireEvent.click(within(categories()).getByRole("radio", { name: /^Topical Solved Past Papers/ }));
     // IB has notes and books only, so this combination is empty and says why.
     expect(screen.getByText("No products match these filters")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Clear all filters" }));
@@ -468,7 +468,7 @@ describe("product page", () => {
       expect(link.getAttribute("href")).toMatch(/^\/products\/caie-igcse-mathematics-0580-/);
     expect(storedCart()).toEqual([]);
 
-    const solved = getProduct("caie-igcse-mathematics-0580-solved-papers")!;
+    const solved = getProduct("caie-igcse-mathematics-0580-topical-solved-papers")!;
     const notes = getProduct(MATHS_NOTES)!;
     fireEvent.click(within(pairing).getByRole("checkbox", { name: `Include this product: ${product().title}` }));
     fireEvent.click(within(pairing).getByRole("checkbox", { name: `Add ${solved.title}` }));
@@ -480,8 +480,7 @@ describe("product page", () => {
     expect(storedCart()).toEqual([]);
 
     const pick = (groupName: string, name: string | RegExp) =>
-      fireEvent.click(within(within(pairing).getByRole("group", { name: `Solved Past Papers: ${groupName}` })).getByRole("radio", { name }));
-    pick("Type", /^Yearly solved/);
+      fireEvent.click(within(within(pairing).getByRole("group", { name: `Topical Solved Past Papers: ${groupName}` })).getByRole("radio", { name }));
     pick("Years", "3 years");
     pick("Paper", "Paper 1");
     pick("Variant", "Variant 1");
@@ -490,7 +489,6 @@ describe("product page", () => {
     fireEvent.click(within(pairing).getByRole("button", { name: "Add 2 to cart" }));
     expect(storedCart().map((line) => line.productId).sort()).toEqual([notes.slug, solved.slug].sort());
     expect(storedCart().find((line) => line.productId === solved.slug)!.selection).toEqual({
-      type: ["yearly"],
       years: ["y3"],
       paper: ["p1"],
       variant: ["v1"],
@@ -505,13 +503,13 @@ describe("product page", () => {
     choose("Paper", "Paper 2");
     choose("Variant", "Variant 1");
     const pairing = screen.getByRole("region", { name: "Complete your revision" });
-    const solved = getProduct("caie-igcse-mathematics-0580-solved-papers")!;
+    const solved = getProduct("caie-igcse-mathematics-0580-topical-solved-papers")!;
     fireEvent.click(within(pairing).getByRole("checkbox", { name: `Add ${solved.title}` }));
-    const years = within(pairing).getByRole("group", { name: "Solved Past Papers: Years" });
+    const years = within(pairing).getByRole("group", { name: "Topical Solved Past Papers: Years" });
     expect(within(years).getByRole("radio", { name: "3 years" })).not.toBeChecked();
     fireEvent.click(within(pairing).getByRole("button", { name: "Use the same choices as this product" }));
     expect(within(years).getByRole("radio", { name: "3 years" })).toBeChecked();
-    expect(within(pairing).getByText("Used the same years, paper and variant. Still to choose: type and package.")).toBeInTheDocument();
+    expect(within(pairing).getByText("Used the same years, paper and variant. Still to choose: package.")).toBeInTheDocument();
     expect(storedCart()).toEqual([]);
   });
 

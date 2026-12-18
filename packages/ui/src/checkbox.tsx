@@ -31,7 +31,9 @@ export function Checkbox({ checked, onCheckedChange, indeterminate = false, clas
       className={cn(
         "inline-grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded-[6px] border border-[var(--control-line)] bg-card text-on-accent outline-none",
         "transition-[background-color,border-color] duration-[var(--motion-fast)]",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]",
+        // outline-none sets Tailwind 4's --tw-outline-style to none, which outline-2 then reads: name the
+        // style on focus, or the ring never draws (1D.7 PQA-006, WCAG 2.4.7).
+        "focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]",
         "data-[checked]:border-accent data-[checked]:bg-accent data-[indeterminate]:border-accent data-[indeterminate]:bg-accent",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
         className,

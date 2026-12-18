@@ -31,8 +31,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
  * category), each with the shop's own options and an explicit "Add", in any order (owner, 17 Dec 2026).
  * Nothing the plan includes can be bought: coverage is read for the exact variation chosen (`planCoverKind`),
  * never for a whole category: "Included with {plan}", "Additional coverage" (5 or 10 years, other papers or
- * variants), "Upgrade" (both at full price: no upgrade price is set) or "Optional add-on". Solved Past Papers
- * are offered as Topical and Yearly solved. Only before the subject's details are given (a purchase for a
+ * variants), "Upgrade" (both at full price: no upgrade price is set) or "Optional add-on". Topical and Yearly
+ * Solved Past Papers are two products, each its own card. Only before the subject's details are given (a purchase for a
  * child, chosen beside the add-ons) are the add-ons locked; the lock says why and links there.
  */
 
@@ -342,14 +342,8 @@ export interface ProductCardEntry {
  * order: every product the level sells, the plan's own among them for more years, papers or variants.
  */
 export function productCards(tier: StudentPlanTier, catalogue: readonly PlanAddonCategory[] | null): ProductCardEntry[] {
-  const own = new Set(planCoverageRules(tier).map((rule) => (rule.category === "solved-papers" && rule.where?.type?.[0] ? `solved-${rule.where.type[0]}` : rule.category)));
+  const own = new Set<string>(planCoverageRules(tier).map((rule) => rule.category));
   return (catalogue ?? []).map((category) => ({ id: category.id, title: category.title, inPlan: own.has(category.id), category }));
-}
-
-/** The card a paid product line belongs to: its category, a solved one by its type. */
-export function cardOf(line: Pick<PlanProductAddon, "category" | "facts">): string {
-  const type = line.facts.values.type?.[0];
-  return line.category === "solved-papers" && type ? `solved-${type}` : line.category;
 }
 
 /**
@@ -391,7 +385,7 @@ export function ProductCard({
   scoped?: boolean;
 }) {
   const { category } = entry;
-  const added = lines.filter((line) => quote.selection.products?.includes(line.id) && cardOf(line) === entry.id);
+  const added = lines.filter((line) => quote.selection.products?.includes(line.id) && line.category === entry.id);
   // Paid add-ons in any order once the subject's details are known; any chosen before then wait, uncharged.
   const ready = addonsOpen(quote);
   const state = entry.inPlan ? `Part of ${tier.name} · add more` : "Optional add-on";

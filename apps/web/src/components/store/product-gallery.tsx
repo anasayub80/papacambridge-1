@@ -2,12 +2,11 @@
 
 import type { OptionGroup, OptionValue } from "@/lib/commerce/configuration";
 import { choiceGroups } from "@/lib/commerce/selection";
-import type { ConfiguredProduct } from "@/lib/commerce/store-product";
+import type { ConfiguredProduct, StoreProduct } from "@/lib/commerce/store-product";
 import { ModalDialog, useRadioGroup } from "@papacambridge/ui";
 import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import { useState } from "react";
-import { ProductCover, type CoverSource } from "./product-cover";
-import { usePageCover } from "./purchase";
+import { ProductCover } from "./product-cover";
 
 type View = "front" | "angle" | "papers";
 
@@ -40,11 +39,9 @@ function partsOf(product: ConfiguredProduct, sample: GalleryParts | undefined): 
  * contents list more than one paper) those parts side by side. Thumbnails are a
  * radiogroup (arrows move); the stage opens a larger view with previous and next. Everything is
  * sample artwork drawn from the pack's own data; there are no preview pages yet, and the page says so.
- * Every view follows the options: a solved pack's covers take the chosen type (`usePageCover`).
  */
 export function ProductGallery({ product, sampleParts }: { product: ConfiguredProduct; sampleParts?: GalleryParts }) {
   const parts = partsOf(product, sampleParts);
-  const cover = usePageCover(product);
   const views: View[] = parts ? ["front", "angle", "papers"] : ["front", "angle"];
   const VIEW_NAMES: Record<View, string> = {
     front: "Front cover",
@@ -62,7 +59,7 @@ export function ProductGallery({ product, sampleParts }: { product: ConfiguredPr
     <div className="sgal">
       <div className="sgal__stage">
         <button type="button" className="sgal__zoom" onClick={() => setOpen(true)} aria-label={`Enlarge image: ${alt(view)}`}>
-          <GalleryView product={cover} view={view} parts={parts?.items ?? []} />
+          <GalleryView product={product} view={view} parts={parts?.items ?? []} />
           <span className="sgal__expand" aria-hidden="true">
             <Expand width={18} height={18} strokeWidth={2} />
           </span>
@@ -71,7 +68,7 @@ export function ProductGallery({ product, sampleParts }: { product: ConfiguredPr
       <div role="radiogroup" aria-label="Product images" className="sgal__thumbs">
         {views.map((v) => (
           <button key={v} type="button" {...radio(v)} onClick={() => setView(v)} className="sgal__thumb" aria-label={VIEW_NAMES[v]}>
-            <GalleryView product={cover} view={v} parts={parts?.items ?? []} thumb />
+            <GalleryView product={product} view={v} parts={parts?.items ?? []} thumb />
           </button>
         ))}
       </div>
@@ -80,7 +77,7 @@ export function ProductGallery({ product, sampleParts }: { product: ConfiguredPr
       <ModalDialog open={open} onOpenChange={setOpen} title={product.title} description={`${VIEW_NAMES[view]} · ${index + 1} of ${views.length} · sample artwork`}>
         <div className="sgal__big">
           <div className="sgal__big-stage" role="img" aria-label={alt(view)}>
-            <GalleryView product={cover} view={view} parts={parts?.items ?? []} />
+            <GalleryView product={product} view={view} parts={parts?.items ?? []} />
           </div>
           <div className="sgal__big-nav">
             <button type="button" className="icon-btn" onClick={() => step(-1)} aria-label="Previous image">
@@ -105,7 +102,7 @@ function GalleryView({
   parts,
   thumb = false,
 }: {
-  product: CoverSource;
+  product: StoreProduct;
   view: View;
   parts: GalleryParts["items"];
   thumb?: boolean;

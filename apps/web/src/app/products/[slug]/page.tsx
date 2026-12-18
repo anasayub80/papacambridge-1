@@ -11,6 +11,7 @@ import { PLANS_COMPARE_HREF } from "@/data/pricing";
 import { getProduct, getProducts, getProductType, productAiMarking, toConfiguredProduct } from "@/data/products";
 import { sectionOf } from "@/data/resource-catalog";
 import { currentProductAddress } from "@/data/compiled-past-papers";
+import { currentSolvedProductAddress } from "@/data/solved-past-papers";
 import { hasTopicalPapers } from "@/data/topics";
 import { priceSummary } from "@/lib/commerce/configuration";
 import { recommendationPool } from "@/lib/commerce/recommend";
@@ -48,12 +49,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * fixtures with PC_FIXTURES=1, nothing otherwise until owner-confirmed data is imported, so an
  * ordinary build says the pack can't be bought yet. `?edit=<cart line id>` reopens a cart line's
  * choices ("Edit options" in the cart). A Compiled Past Papers address from before the rename
- * (`…-compiled-yearly`) moves to today's for good (308), its query kept.
+ * (`…-compiled-yearly`) moves to today's for good (308), its query kept; so does a Solved Past Papers
+ * address from before the split (`…-solved-papers`), to the Yearly or Topical product its `?type=` or
+ * `?edit=` line names, else Yearly (data/solved-past-papers.ts).
  */
 export default async function ProductPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const query = await searchParams;
-  const moved = currentProductAddress(slug, query);
+  const moved = currentProductAddress(slug, query) ?? currentSolvedProductAddress(slug, query);
   if (moved) permanentRedirect(moved);
   const found = getProduct(slug);
   if (!found) notFound();

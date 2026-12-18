@@ -109,8 +109,8 @@ const CATEGORIES: readonly { readonly id: string; readonly title: string; readon
 /** Plan benefits also sold on their own (product types in `data/products.ts`). "Revision Notes" is Premium Notes/Books (owner, 14 Dec 2026). */
 const SOLD_AS: Readonly<Record<string, ProductType>> = {
   "Topical Past Papers": "topical-papers",
-  "Yearly Solved Past Papers": "solved-papers",
-  "Topical Solved Past Papers": "solved-papers",
+  "Yearly Solved Past Papers": "yearly-solved-papers",
+  "Topical Solved Past Papers": "topical-solved-papers",
   "Practice/Mock Papers": "practice-papers",
   "Revision Notes": "notes-and-books",
 };

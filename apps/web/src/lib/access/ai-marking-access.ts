@@ -34,10 +34,12 @@ export const AI_MARKING_FEATURE: PricingFeatureId = "mark-my-answer";
 
 /** The central switches. Prototype defaults, not decided (PRODUCT §2, "Interactive past papers"). */
 export const AI_MARKING_RULES = {
-  /** Product types whose purchase includes AI marking: those that hold whole past papers. */
-  productTypes: ["compiled-past-papers", "solved-papers"] as readonly ProductType[],
-  /** A solved pack's "type" values that hold whole papers ("topical" sorts questions by topic). */
-  wholePaperTypes: ["yearly", "both"] as readonly string[],
+  /**
+   * Product types whose purchase includes AI marking: those that hold whole past papers. Topical Solved
+   * Past Papers sort questions by topic, so they don't (as their old Type value didn't, before Yearly and
+   * Topical Solved Past Papers became two products on 18 Dec 2026).
+   */
+  productTypes: ["compiled-past-papers", "yearly-solved-papers"] as readonly ProductType[],
 };
 
 /**
@@ -72,8 +74,8 @@ export function coversPaper(coverage: PaperCoverage | null, paper: AnswerPaperRe
 /**
  * What one variation of a product covers, from its options: "Latest 5 years" (counted back from
  * `latestYear`), the paper ("p4" or "all") and the variant ("v2" or "all"). A group the product
- * doesn't have doesn't restrict it. Null when it holds no whole papers (a topical-only solved pack)
- * or an option can't be read as papers (fails closed).
+ * doesn't have doesn't restrict it. Null when an option can't be read as papers (fails closed).
+ * Which products hold whole papers at all is `AI_MARKING_RULES.productTypes`.
  */
 export function variationCoverage(config: Pick<ProductConfiguration, "groups">, variation: Pick<Variation, "options">, latestYear: number): PaperCoverage | null {
   const valuesOf = (attribute: OptionGroup["attribute"]): readonly string[] | null => {
@@ -87,8 +89,6 @@ export function variationCoverage(config: Pick<ProductConfiguration, "groups">, 
     const parsed = values.map((value) => (new RegExp(`^${prefix}(\\d+)$`).exec(value) ? Number(value.slice(prefix.length)) : NaN));
     return parsed.some(Number.isNaN) ? null : parsed;
   };
-  const type = valuesOf("type");
-  if (type && !type.every((value) => AI_MARKING_RULES.wholePaperTypes.includes(value))) return null;
   // Other boards' components and units aren't read as paper numbers yet: nothing is assumed.
   if (valuesOf("component") || valuesOf("unit")) return null;
   const papers = numbers(valuesOf("paper"), "p");

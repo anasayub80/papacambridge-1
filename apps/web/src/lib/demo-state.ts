@@ -2,6 +2,7 @@ import { parseCart, type PrototypeCartItem } from "./cart-model";
 import { parsePlanSnapshot, type DemoPlanSnapshot } from "./plan-checkout";
 import { isDemoEmail } from "@/data/commerce";
 import { currentProductSlug } from "@/data/compiled-past-papers";
+import { currentSolvedLineId } from "@/data/solved-past-papers";
 import { currentCourseSlug } from "@/data/former-course-categories";
 import { createTabStore, parseList, useTabStore } from "./tab-store";
 
@@ -63,9 +64,9 @@ export function isSignedIn(account: DemoAccount | null): boolean {
 
 export const DEMO_OWNED_KEY = "pc_demo_owned_v1";
 const isString = (value: unknown): value is string => typeof value === "string" && value.length <= 200;
-// Products saved before Compiled Past Papers had its name, and courses saved before the owner's three
-// course categories, read under today's slug.
-const parseOwned = (raw: string) => parseList(raw, isString, 50).map((id) => currentCourseSlug(currentProductSlug(id)));
+// Products saved before Compiled Past Papers had its name or before Solved Past Papers became Yearly and
+// Topical Solved Past Papers, and courses saved before the owner's three course categories, read under today's slug.
+const parseOwned = (raw: string) => parseList(raw, isString, 50).map((id) => currentCourseSlug(currentSolvedLineId(currentProductSlug(id))));
 
 export const demoOwnedStore = createTabStore<string[]>(DEMO_OWNED_KEY, parseOwned, (ids) =>
   ids.length ? JSON.stringify(ids) : null,

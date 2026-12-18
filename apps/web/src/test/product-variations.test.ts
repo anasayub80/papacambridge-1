@@ -42,7 +42,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const SLUGS = {
   predicted: "caie-igcse-mathematics-0580-predicted-papers",
   topical: "caie-igcse-mathematics-0580-topical-papers",
-  solved: "caie-igcse-mathematics-0580-solved-papers",
+  yearlySolved: "caie-igcse-mathematics-0580-yearly-solved-papers",
+  topicalSolved: "caie-igcse-mathematics-0580-topical-solved-papers",
   notes: "caie-igcse-mathematics-0580-notes-and-books",
   accountingPredicted: "caie-as-a-level-accounting-9706-predicted-papers",
   olevelPredicted: "caie-o-level-accounting-7707-predicted-papers",
@@ -163,7 +164,8 @@ describe("generated test options (owner, 12 Dec 2026: \"Use test options\")", ()
     const handWritten = buildFixtureConfigurations();
     const everything = buildFixtureConfigurations(getProducts());
     expect(buildFixtureConfigurations(getProducts())).toEqual(everything);
-    expect(handWritten.size).toBe(26);
+    // 26 until Solved Past Papers became two products (18 Dec 2026): each of its three is now two.
+    expect(handWritten.size).toBe(29);
     for (const [slug, c] of handWritten) expect(everything.get(slug), slug).toEqual(c);
   });
 });
@@ -237,15 +239,16 @@ describe("option resolver", () => {
     expect(isSimpleConfiguration(config(SLUGS.olevelNotes))).toBe(true);
   });
 
-  it("offers year ranges by solved type, and levels only where the syllabus has them", () => {
-    const c = config(SLUGS.solved);
-    const years = c.groups.find((g) => g.id === "years")!;
-    const offered = (type: string) =>
-      [...valueStates(c, pick(c, { type }), years)].filter(([, state]) => state.status === "offered").map(([id]) => id);
-    expect(offered("yearly")).toEqual(["y3", "y5", "y10"]);
-    expect(offered("topical")).toEqual(["y3", "y5"]);
-    // No combined "Both" type (owner, 16 Dec 2026): Yearly and Topical solved only.
-    expect(c.groups.find((g) => g.id === "type")!.values.map((value) => value.id)).toEqual(["yearly", "topical"]);
+  it("offers each solved product its own year ranges, and levels only where the syllabus has them", () => {
+    // Yearly and Topical Solved Past Papers are two products (18 Dec 2026), each with its old type's years and no Type.
+    const offered = (slug: string) => {
+      const c = config(slug);
+      const years = c.groups.find((g) => g.id === "years")!;
+      expect(c.groups.map((g) => g.id), slug).not.toContain("type");
+      return [...valueStates(c, {}, years)].filter(([, state]) => state.status === "offered").map(([id]) => id);
+    };
+    expect(offered(SLUGS.yearlySolved)).toEqual(["y3", "y5", "y10"]);
+    expect(offered(SLUGS.topicalSolved)).toEqual(["y3", "y5"]);
     expect(config(SLUGS.accountingPredicted).groups.some((g) => g.attribute === "level")).toBe(true);
     expect(config(SLUGS.predicted).groups.some((g) => g.attribute === "level")).toBe(false);
   });
@@ -284,10 +287,13 @@ describe("option resolver", () => {
   it("copies matching choices to another pack only where that pack offers them", () => {
     const topical = config(SLUGS.topical);
     const from = { config: topical, selection: pick(topical, { years: "y10", paper: "p2", variant: "v1" }) };
-    const { selection, applied } = carryOver(from, config(SLUGS.solved));
-    // Solved packs offer 10 years for one type only, so years stays a choice; paper and variant carry.
+    const { selection, applied } = carryOver(from, config(SLUGS.yearlySolved));
     expect(applied.map((g) => g.id)).toEqual(["years", "paper", "variant"]);
     expect(selection).toEqual({ years: ["y10"], paper: ["p2"], variant: ["v1"] });
+    // Topical Solved Past Papers don't sell 10 years, so years stays a choice; paper and variant carry.
+    const topicalSolved = carryOver(from, config(SLUGS.topicalSolved));
+    expect(topicalSolved.applied.map((g) => g.id)).toEqual(["paper", "variant"]);
+    expect(topicalSolved.selection).toEqual({ paper: ["p2"], variant: ["v1"] });
     expect(carryOver(from, config(SLUGS.edexcelPredicted)).applied).toEqual([]);
   });
 });

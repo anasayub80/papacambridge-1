@@ -40,9 +40,11 @@ describe("not available yet pages (header items with no page yet)", () => {
     }
   });
 
-  it("send the old solved and mock paper links to their catalogue categories (owner brief, 14 Dec 2026)", () => {
-    expect(previewRedirect(["yearly-solved-papers"])).toBe("/products?type=solved-papers");
-    expect(previewRedirect(["topical-solved-papers"])).toBe("/products?type=solved-papers");
+  it("send the old solved and mock paper links to their catalogue categories (owner briefs, 14 and 18 Dec 2026)", () => {
+    // Yearly and Topical Solved Past Papers are their own categories again since 18 Dec 2026.
+    expect(previewRedirect(["yearly-solved-papers"])).toBe("/products?type=yearly-solved-papers");
+    expect(previewRedirect(["topical-solved-papers"])).toBe("/products?type=topical-solved-papers");
+    expect(previewRedirect(["products", "solved-papers"])).toBe("/products?type=yearly-solved-papers");
     expect(previewRedirect(["mock-papers"])).toBe("/products?type=practice-papers");
   });
 

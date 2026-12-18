@@ -31,7 +31,7 @@ import { clearedText, Configurator, focusOptions, listText } from "./configurato
 import { MoneyText, PriceSummaryText } from "./price";
 import { ProductCard } from "./product-card";
 import { ProductCover } from "./product-cover";
-import { OPTIONS_ID, usePageCover, usePurchase } from "./purchase";
+import { OPTIONS_ID, usePurchase } from "./purchase";
 
 /**
  * Both sections read the same rules with the same exclusions, so they never repeat a pack. The
@@ -93,8 +93,6 @@ export function PairingSection({ pool }: { pool: readonly ConfiguredProduct[] })
   const { pair } = useRecommendations(pool);
   const purchase = usePurchase();
   const { product: current, markAdded } = purchase;
-  // This pack's covers follow its options, as the gallery's do (a solved pack's chosen type).
-  const currentCover = usePageCover(current);
   const { items, addItem } = useCart();
   const headingId = useId();
   const [selected, setSelected] = useState<readonly string[]>([]);
@@ -211,7 +209,7 @@ export function PairingSection({ pool }: { pool: readonly ConfiguredProduct[] })
         <ol className="spair__visual" aria-hidden="true">
           <li className="spair__vitem">
             <span className="spair__vcover">
-              <ProductCover product={currentCover} />
+              <ProductCover product={current} />
             </span>
           </li>
           {pair.map((product) => (
@@ -242,7 +240,7 @@ export function PairingSection({ pool }: { pool: readonly ConfiguredProduct[] })
                 </span>
               )}
               <span className="spair__thumb" aria-hidden="true">
-                <ProductCover product={currentCover} />
+                <ProductCover product={current} />
               </span>
               <span className="spair__text">
                 <span className="spair__k">This product</span>

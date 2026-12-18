@@ -142,12 +142,14 @@ describe("aiMarkingAccess", () => {
     // A product type that isn't eligible (prototype default), even for this subject, or one with no whole papers.
     expect(aiMarkingAccess(signedIn([bought({ type: "predicted-papers" })]), P42).status).toBe("locked");
     expect(aiMarkingAccess(signedIn([bought({ type: "topical-papers" })]), P42).status).toBe("locked");
-    expect(aiMarkingAccess(signedIn([bought({ type: "solved-papers", coverage: null })]), P42).status).toBe("locked");
+    expect(aiMarkingAccess(signedIn([bought({ type: "yearly-solved-papers", coverage: null })]), P42).status).toBe("locked");
+    // Topical Solved Past Papers sort questions by topic: never whole papers, whatever its options say.
+    expect(aiMarkingAccess(signedIn([bought({ type: "topical-solved-papers" })]), P42).status).toBe("locked");
   });
 
   it("opens for every eligible purchase that covers the paper, and leaves the others out", () => {
     const accounting = bought({ productSlug: "caie-as-a-level-accounting-9706-compiled-past-papers", title: "Accounting 9706", subjectKey: "caie/as-a-level/accounting-9706" });
-    const solved = bought({ productSlug: "caie-igcse-mathematics-0580-solved-papers", title: "Mathematics 0580 Solved", type: "solved-papers" });
+    const solved = bought({ productSlug: "caie-igcse-mathematics-0580-yearly-solved-papers", title: "Mathematics 0580 Yearly Solved", type: "yearly-solved-papers" });
     const yearly = bought();
     expect(aiMarkingAccess(signedIn([accounting, solved, yearly]), P42)).toEqual({
       status: "open",
@@ -206,9 +208,6 @@ describe("what a purchase covers", () => {
     const pick = (id: string) => config.variations.find((variation) => variation.id === id)!;
     expect(variationCoverage(config, pick("0580-yr-y5-p4-all"), 2026)).toEqual({ papers: [4], variants: "all", years: LATEST_FIVE });
     expect(variationCoverage(config, pick("0580-yr-y7-p2-v1"), 2026)).toEqual({ papers: [2], variants: [1], years: { from: 2020, to: 2026 } });
-    const solved = productConfiguration("caie-igcse-mathematics-0580-solved-papers")!;
-    const topical = solved.variations.find((variation) => variation.options.type === "topical")!;
-    expect(variationCoverage(solved, topical, 2026)).toBeNull();
     // Another board's units aren't read as paper numbers.
     expect(variationCoverage({ groups: [{ id: "unit", attribute: "unit" } as never] }, { options: { unit: "u1" } }, 2026)).toBeNull();
   });
@@ -224,8 +223,10 @@ describe("what a purchase covers", () => {
   });
 
   it("lists the eligible products whose options cover the paper, and only those", () => {
-    expect(AI_MARKING_RULES.productTypes).toEqual(["compiled-past-papers", "solved-papers"]);
-    expect(aiMarkingProductsFor(P42).map((product) => product.slug)).toEqual(["caie-igcse-mathematics-0580-solved-papers", "caie-igcse-mathematics-0580-compiled-past-papers"]);
+    // Topical Solved Past Papers sort questions by topic, so they never include it (as their old Type didn't).
+    expect(AI_MARKING_RULES.productTypes).toEqual(["compiled-past-papers", "yearly-solved-papers"]);
+    expect(aiMarkingProductsFor(P42).map((product) => product.slug)).toEqual(["caie-igcse-mathematics-0580-yearly-solved-papers", "caie-igcse-mathematics-0580-compiled-past-papers"]);
+    expect(productAiMarking(getProduct("caie-igcse-mathematics-0580-topical-solved-papers")!)).toBeNull();
     // The product page names the paper on eligible products only, and says which choices include it.
     const yearly = productAiMarking(getProduct("caie-igcse-mathematics-0580-compiled-past-papers")!)!;
     expect(yearly.papers).toEqual([{ id: INTERACTIVE_PAPERS[0]!.id, label: "May/June 2025 · Paper 4 · Variant 2", href: "/boards/caie/igcse/mathematics-0580/past-papers/2025-mj-42/answer" }]);
@@ -239,9 +240,9 @@ describe("what a purchase covers", () => {
   });
 
   it("gives the sample student's library purchases the papers their options cover", () => {
-    // The Maths solved pack (Papers 2 and 4, 2022 to 2026) includes the Answer Online paper; nothing else does.
-    expect(SAMPLE_ENTITLEMENTS.filter((purchase) => aiMarkingPapers(purchase).length).map((purchase) => purchase.productSlug)).toEqual(["caie-igcse-mathematics-0580-solved-papers"]);
-    expect(SAMPLE_ENTITLEMENTS.find((purchase) => purchase.productSlug === "caie-igcse-mathematics-0580-solved-papers")?.state).toBe("active");
+    // The Maths Yearly Solved pack (Papers 2 and 4, 2022 to 2026) includes the Answer Online paper; nothing else does.
+    expect(SAMPLE_ENTITLEMENTS.filter((purchase) => aiMarkingPapers(purchase).length).map((purchase) => purchase.productSlug)).toEqual(["caie-igcse-mathematics-0580-yearly-solved-papers"]);
+    expect(SAMPLE_ENTITLEMENTS.find((purchase) => purchase.productSlug === "caie-igcse-mathematics-0580-yearly-solved-papers")?.state).toBe("active");
     // The withdrawn pack (no product type) holds no entitlement; the expired one isn't active.
     expect(SAMPLE_ENTITLEMENTS).toHaveLength(OWNED_PRODUCTS.filter((item) => item.type).length);
     expect(SAMPLE_ENTITLEMENTS.filter((purchase) => purchase.state === "expired").map((purchase) => purchase.type)).toEqual(["predicted-papers"]);
@@ -483,7 +484,7 @@ describe("AI Mark Answer in the answer workspace", () => {
     fireEvent.click(aiButton());
     const panel = await within(part1a()).findByRole("region", { name: "AI marking for question 1(a)" });
     await waitFor(() => expect(panel).toHaveAttribute("data-kind", "estimate"));
-    expect(within(panel).getByText("Included with Mathematics 0580 Solved Past Papers")).toBeInTheDocument();
+    expect(within(panel).getByText("Included with Mathematics 0580 Yearly Solved Past Papers")).toBeInTheDocument();
     expect(within(panel).getByText("AI estimate — check the mark scheme")).toBeInTheDocument();
     expect(within(panel).getByText("Sample result")).toBeInTheDocument();
     expect(panel).toHaveTextContent(/1 \/ 2\s*marks/);
@@ -575,10 +576,10 @@ describe("AI Mark Answer in the answer workspace", () => {
     ["students who bought nothing", "none" as const, "AI marking comes with products that include this paper"],
     ["students who bought another paper of the subject", "other-paper" as const, "Your Mathematics 0580 Compiled Past Papers doesn’t include this paper"],
     ["students who bought another subject only", "other-subject" as const, "AI marking comes with products that include this paper"],
-    ["students whose access ended", "expired" as const, "Your access to Mathematics 0580 Solved Past Papers has ended, so AI marking is off for this paper"],
-    ["students whose purchase was refunded", "refunded" as const, "Your Mathematics 0580 Solved Past Papers purchase was refunded, so AI marking is off for this paper"],
-    ["students whose purchase was cancelled", "cancelled" as const, "Your Mathematics 0580 Solved Past Papers purchase was cancelled, so AI marking is off for this paper"],
-    ["students whose access was withdrawn", "revoked" as const, "Your access to Mathematics 0580 Solved Past Papers was withdrawn, so AI marking is off for this paper"],
+    ["students whose access ended", "expired" as const, "Your access to Mathematics 0580 Yearly Solved Past Papers has ended, so AI marking is off for this paper"],
+    ["students whose purchase was refunded", "refunded" as const, "Your Mathematics 0580 Yearly Solved Past Papers purchase was refunded, so AI marking is off for this paper"],
+    ["students whose purchase was cancelled", "cancelled" as const, "Your Mathematics 0580 Yearly Solved Past Papers purchase was cancelled, so AI marking is off for this paper"],
+    ["students whose access was withdrawn", "revoked" as const, "Your access to Mathematics 0580 Yearly Solved Past Papers was withdrawn, so AI marking is off for this paper"],
   ])("shows %s why AI marking is locked, with the products that include the paper, and keeps self-marking", async (_who, who, title) => {
     await openPaper(who);
     answer1a("15/20 + 8/20 = 23/20", "1 3/20");
@@ -589,7 +590,7 @@ describe("AI Mark Answer in the answer workspace", () => {
     expect(button).toHaveAttribute("aria-expanded", "true");
     const note = await within(part1a()).findByText(title);
     const region = note.closest("section")!;
-    expect(within(region).getByRole("link", { name: "See Mathematics 0580 Solved Past Papers" })).toHaveAttribute("href", "/products/caie-igcse-mathematics-0580-solved-papers");
+    expect(within(region).getByRole("link", { name: "See Mathematics 0580 Yearly Solved Past Papers" })).toHaveAttribute("href", "/products/caie-igcse-mathematics-0580-yearly-solved-papers");
     expect(within(region).getByRole("link", { name: "See Mathematics 0580 Compiled Past Papers" })).toHaveAttribute("href", "/products/caie-igcse-mathematics-0580-compiled-past-papers");
     // No plan route while no plan inclusion names AI marking.
     expect(within(region).queryByRole("link", { name: /Student Plan/ })).toBeNull();
@@ -668,7 +669,7 @@ describe("AI marking as an included feature", () => {
     const lines = [...container.querySelectorAll(".mlib-card__facts dt")].filter((dt) => dt.textContent === "AI marking");
     expect(lines).toHaveLength(1);
     const card = lines[0]!.closest(".mlib-card")!;
-    expect(card).toHaveTextContent("Mathematics 0580 Solved Past Papers");
+    expect(card).toHaveTextContent("Mathematics 0580 Yearly Solved Past Papers");
     expect(lines[0]!.nextElementSibling).toHaveTextContent("Included on Answer Online for May/June 2025 · Paper 4 · Variant 2");
     expect(within(card as HTMLElement).queryByRole("button", { name: /AI|activate|turn on/i })).toBeNull();
   });

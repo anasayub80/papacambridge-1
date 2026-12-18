@@ -205,8 +205,8 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
     lines: [
       product({
         owned: "owned-solved",
-        title: "Mathematics 0580 Solved Past Papers",
-        category: "Solved Past Papers",
+        title: "Mathematics 0580 Yearly Solved Past Papers",
+        category: "Yearly Solved Past Papers",
         variation: "Paper 2, Paper 4",
         subjectKey: "caie/igcse/mathematics-0580",
         session: "2022–2026 papers",

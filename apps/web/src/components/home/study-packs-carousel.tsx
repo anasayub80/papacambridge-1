@@ -10,7 +10,8 @@ import { ProductPreview, type PreviewName } from "./product-preview";
 /** How each pack category is pictured: which sample screen, and which part of it the card shows. */
 const CARD_ART: Record<string, { icon: LucideIcon; preview: PreviewName; w: number; x: number; y: number }> = {
   "predicted-papers": { icon: PACK_ICONS["predicted-papers"]!, preview: "finder", w: 150, x: 22, y: 0 },
-  "solved-papers": { icon: PACK_ICONS["solved-papers"]!, preview: "compare", w: 140, x: 0, y: 0 },
+  "yearly-solved-papers": { icon: PACK_ICONS["yearly-solved-papers"]!, preview: "compare", w: 140, x: 0, y: 0 },
+  "topical-solved-papers": { icon: PACK_ICONS["topical-solved-papers"]!, preview: "resources", w: 140, x: 0, y: 0 },
   "topical-papers": { icon: PACK_ICONS["topical-papers"]!, preview: "resources", w: 150, x: 22, y: 0 },
   "practice-papers": { icon: PACK_ICONS["practice-papers"]!, preview: "compare", w: 160, x: 50, y: 0 },
   "compiled-past-papers": { icon: PACK_ICONS["compiled-past-papers"]!, preview: "finder", w: 135, x: 0, y: 0 },

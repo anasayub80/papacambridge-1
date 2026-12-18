@@ -167,7 +167,7 @@ describe("the ordinary experience (PC_FIXTURES=0)", () => {
 
   it("owns nothing: no sample purchases and no cart scenario", async () => {
     signInAsSample();
-    window.sessionStorage.setItem(DEMO_OWNED_KEY, JSON.stringify(["caie-igcse-physics-0625-solved-papers"]));
+    window.sessionStorage.setItem(DEMO_OWNED_KEY, JSON.stringify(["caie-igcse-physics-0625-yearly-solved-papers"]));
     const withFixtures = renderHook(() => useOwnedIds());
     await waitFor(() => expect(withFixtures.result.current.length).toBeGreaterThan(1));
     withFixtures.unmount();

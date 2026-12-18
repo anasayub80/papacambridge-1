@@ -175,20 +175,19 @@
 
   /* Sample study-pack covers (storefront, 12 Dec 2026): printed-cover colours, the same in both
      themes like a real cover, one per category, from the brand palette. White text is 6.0:1 or
-     more on every dark cover; the notes cover is paper-coloured with navy ink (UI_GUIDELINES). */
+     more on every dark cover; the notes cover is paper-coloured with navy ink (UI_GUIDELINES).
+     Yearly and Topical Solved Past Papers are two categories (owner brief, 18 Dec 2026): Yearly takes the
+     dark indigo Solved Past Papers had (white text 17.3:1), Topical keeps its deep teal (7.0:1; owner,
+     17 Dec 2026, not the suggested emerald, which sat too close to the Topical Past Papers green). Each
+     is at least 15 CIEDE2000 from every other cover colour; the nearest are Compiled's grey (20.6 and
+     19.7) and, for Topical Solved, the Topical green (20.9). */
   --cover-predicted: #c41419;
-  --cover-solved: #14114d;
+  --cover-yearly-solved: #14114d;
+  --cover-topical-solved: #036368;
   --cover-topical: #005728;
   --cover-practice: #004ca8;
   --cover-compiled: #3c4043;
   --cover-notes: #f4efe6;
-  /* Solved Past Papers by type (owner brief, 17 Dec 2026; `.pcov--solved-*` in apps/web/src/app/covers.css):
-     a pack whose type is known prints that type's colour; one whose type isn't (a catalogue card) keeps
-     --cover-solved. Yearly is a deep indigo (white text 10.1:1); Topical a deep teal (7.0:1), not the
-     suggested emerald, which sat too close to the Topical Past Papers green. Each is at least 15 CIEDE2000
-     from every other cover colour (UI_GUIDELINES). */
-  --cover-solved-yearly: #511fa3;
-  --cover-solved-topical: #036368;
   --cover-ink: #ffffff;
   --cover-ink-notes: #14114d;
   --cover-spine: rgba(0, 0, 0, .24);
@@ -200,7 +199,8 @@
      on the card. The cream notes cover would vanish on white, so notes take its navy ink, the colour the
      shop draws the notes icon in. */
   --cover-mark-predicted: var(--cover-predicted);
-  --cover-mark-solved: var(--cover-solved);
+  --cover-mark-yearly-solved: var(--cover-yearly-solved);
+  --cover-mark-topical-solved: var(--cover-topical-solved);
   --cover-mark-topical: var(--cover-topical);
   --cover-mark-practice: var(--cover-practice);
   --cover-mark-compiled: var(--cover-compiled);
@@ -211,7 +211,7 @@
      (the owner's three categories, 17 Dec 2026, each keeping its earlier colour); "uncategorised" is a
      course not in a category yet (once a Crash Course, so the same colour as before). */
   --cover-course-full-syllabus: var(--cover-practice);
-  --cover-course-yearly-solved-past-papers: var(--cover-solved);
+  --cover-course-yearly-solved-past-papers: var(--cover-yearly-solved);
   --cover-course-topical-solved-past-papers: var(--cover-topical);
   --cover-course-uncategorised: var(--cover-predicted);
 
@@ -361,7 +361,8 @@
   /* Every cover colour is under 3:1 on the dark card, so the same hues lighter (6:1 or more); notes take
      the cream cover itself. */
   --cover-mark-predicted: #f47175;
-  --cover-mark-solved: #aaa6f2;
+  --cover-mark-yearly-solved: #aaa6f2;
+  --cover-mark-topical-solved: #5ec4c9;
   --cover-mark-topical: #69d39a;
   --cover-mark-practice: #7bb2f4;
   --cover-mark-compiled: #c0c5c8;

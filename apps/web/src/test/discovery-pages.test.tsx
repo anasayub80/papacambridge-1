@@ -217,16 +217,18 @@ describe("subject hub", () => {
     );
 
     expect(screen.getByRole("heading", { level: 1, name: "Mathematics" })).toBeInTheDocument();
-    // The three resource categories first (owner brief, 14 Dec 2026): Solved Past Papers is the subject's product.
+    // The resource categories first (owner briefs, 14 and 18 Dec 2026): each solved category is the subject's product.
     expect(categoryLabels()).toEqual([
       "Past papers",
-      "Solved past papers",
+      "Yearly solved past papers",
+      "Topical solved past papers",
       "Topical past papers",
       "Course",
       "All products",
       "Syllabus",
     ]);
-    expect(screen.getByRole("link", { name: /^Solved past papers/ })).toHaveAttribute("href", "/products/caie-igcse-mathematics-0580-solved-papers");
+    expect(screen.getByRole("link", { name: /^Yearly solved past papers/ })).toHaveAttribute("href", "/products/caie-igcse-mathematics-0580-yearly-solved-papers");
+    expect(screen.getByRole("link", { name: /^Topical solved past papers/ })).toHaveAttribute("href", "/products/caie-igcse-mathematics-0580-topical-solved-papers");
     // One listed sample course (owner brief, 17 Dec 2026: 0580's other course has no category yet), so the card opens it.
     expect(screen.getByRole("link", { name: /^Course/ })).toHaveAttribute("href", "/courses/caie-igcse-mathematics-0580-yearly-solved-past-papers");
     expect(screen.getByText("Syllabus code").nextElementSibling).toHaveTextContent("0580");

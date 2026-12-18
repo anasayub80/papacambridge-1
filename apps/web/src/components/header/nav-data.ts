@@ -2,6 +2,7 @@ import type { BoardSlug, ExamBoardCandidate } from "@/data/boards";
 import { COMPILED_PAST_PAPERS_ID, COMPILED_PAST_PAPERS_TITLE } from "@/data/compiled-past-papers";
 import { COURSE_MENU_ORDER, getCourseCategory } from "@/data/course-model";
 import { getQualifications, getSubjects } from "@/data/curriculum";
+import { TOPICAL_SOLVED_ID, TOPICAL_SOLVED_TITLE, YEARLY_SOLVED_ID, YEARLY_SOLVED_TITLE } from "@/data/solved-past-papers";
 import { PRICING_PATH } from "@/data/pricing";
 import { planLevels } from "@/data/student-plans";
 import { routes } from "@/lib/routes";
@@ -60,8 +61,9 @@ function predictedLevels(board: BoardSlug) {
  *
  * Past Papers lists the resource categories (owner brief, 14 Dec 2026, "Unified catalogue"): the
  * papers everyone can read online, then the catalogue's Compiled Past Papers (owner, 15 Dec 2026),
- * Solved Past Papers and Topical Past Papers, with no Free or Student Plan groups. Each opens its
- * category: the papers and topics everyone can read, or the Compiled and Solved Past Papers products.
+ * Yearly and Topical Solved Past Papers (two categories since 18 Dec 2026) and Topical Past Papers, with
+ * no Free or Student Plan groups. Each opens its category: the papers and topics everyone can read, or
+ * the Compiled, Yearly Solved and Topical Solved Past Papers products.
  * What a student can open is the access rule's job (lib/access/resource-access.ts), never the menu's.
  */
 export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: string): NavMenu[] {
@@ -82,8 +84,9 @@ export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: stri
             { label: "Past Papers", sub: "Question papers and mark schemes by year", href: pastPapersHref ?? forBoard(routes.boardPastPapers) },
             // The catalogue's Compiled Past Papers category: each subject's years in one product.
             { label: COMPILED_PAST_PAPERS_TITLE, sub: "Several years of a subject's papers in one product", href: routes.products({ type: COMPILED_PAST_PAPERS_ID, board: slug }) },
-            // Yearly and topical solutions are one category: the Solved Past Papers products.
-            { label: "Solved Past Papers", sub: "Step-by-step solutions, yearly and topical", href: routes.products({ type: "solved-papers", board: slug }) },
+            // Yearly and topical solutions: two categories, each its own products (owner brief, 18 Dec 2026).
+            { label: YEARLY_SOLVED_TITLE, sub: "Step-by-step solutions to whole papers, year by year", href: routes.products({ type: YEARLY_SOLVED_ID, board: slug }) },
+            { label: TOPICAL_SOLVED_TITLE, sub: "Step-by-step solutions to questions, by topic", href: routes.products({ type: TOPICAL_SOLVED_ID, board: slug }) },
             { label: "Topical Past Papers", sub: "Past-paper questions by topic", href: forBoard(routes.boardTopical) },
           ],
           more: { label: board ? `All ${board.code} products` : "All products", href: routes.products({ board: slug }) },

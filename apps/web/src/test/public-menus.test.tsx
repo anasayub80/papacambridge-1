@@ -51,7 +51,7 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     );
     const items = (id: string) => menus.find((menu) => menu.id === id)!.groups.flatMap((group) => group.items.map((item) => item.label));
     // The three resource categories, with no Free or Student Plan groups (owner brief, 14 Dec 2026, "Unified catalogue").
-    expect(items("papers")).toEqual(["Past Papers", "Compiled Past Papers", "Solved Past Papers", "Topical Past Papers"]);
+    expect(items("papers")).toEqual(["Past Papers", "Compiled Past Papers", "Yearly Solved Past Papers", "Topical Solved Past Papers", "Topical Past Papers"]);
     expect(items("predicted")).toEqual(["AS & A Level", "O Level", "IGCSE"]);
     // The owner's three course categories, in the owner's order, then All {board} courses (owner brief, 17 Dec 2026).
     expect(items("courses")).toEqual(["Full Syllabus Video Courses", "Yearly Solved Past Papers Video Courses", "Topical Solved Past Papers Video Courses"]);
@@ -86,7 +86,8 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     const href = (menu: typeof papers, label: string) => links(menu!).find((link) => link.label === label)!.href;
     expect(href(papers, "Past Papers")).toBe("/boards/edexcel/international-gcse");
     expect(href(papers, "Compiled Past Papers")).toBe("/products?type=compiled-past-papers&board=edexcel");
-    expect(href(papers, "Solved Past Papers")).toBe("/products?type=solved-papers&board=edexcel");
+    expect(href(papers, "Yearly Solved Past Papers")).toBe("/products?type=yearly-solved-papers&board=edexcel");
+    expect(href(papers, "Topical Solved Past Papers")).toBe("/products?type=topical-solved-papers&board=edexcel");
     expect(href(papers, "Topical Past Papers")).toBe("/boards/edexcel/topical-papers");
     expect(href(papers, "All Edexcel products")).toBe("/products?board=edexcel");
     // One group by category: no Free or Student Plan grouping, and no plan, price or access word.
@@ -249,7 +250,8 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     const panel = screen.getByRole("group", { name: "Past Papers" });
     expect(within(panel).getByRole("link", { name: /^Past Papers/ })).toHaveAttribute("href", "/boards/caie/past-papers");
     expect(within(panel).getByRole("link", { name: /^Compiled Past Papers/ })).toHaveAttribute("href", "/products?type=compiled-past-papers&board=caie");
-    expect(within(panel).getByRole("link", { name: /^Solved Past Papers/ })).toHaveAttribute("href", "/products?type=solved-papers&board=caie");
+    expect(within(panel).getByRole("link", { name: /^Yearly Solved Past Papers/ })).toHaveAttribute("href", "/products?type=yearly-solved-papers&board=caie");
+    expect(within(panel).getByRole("link", { name: /^Topical Solved Past Papers/ })).toHaveAttribute("href", "/products?type=topical-solved-papers&board=caie");
     fireEvent.click(within(primary).getByRole("button", { name: "Courses" }));
     expect(document.querySelector("header")).toHaveClass("is-switching");
     expect(papers).toHaveAttribute("aria-expanded", "false");

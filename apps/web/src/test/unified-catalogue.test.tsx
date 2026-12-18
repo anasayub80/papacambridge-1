@@ -80,17 +80,19 @@ afterEach(() => {
 });
 
 describe("catalogue sections", () => {
-  it("leads with Compiled Past Papers, Solved Past Papers and Topical Past Papers, and gives every product type one section", () => {
-    expect(MAIN_CATEGORIES.map((section) => section.title)).toEqual(["Compiled Past Papers", "Solved Past Papers", "Topical Past Papers"]);
-    expect(CATALOG_SECTIONS.slice(0, 3).map((section) => section.id)).toEqual(MAIN_CATEGORIES.map((section) => section.id));
-    // The other products stay reachable, as sections after the three.
-    expect(CATALOG_SECTIONS.slice(3).map((section) => section.title)).toEqual(["Predicted Papers", "Practice/Mock Papers", "Premium Notes/Books"]);
+  it("leads with Compiled, Yearly Solved, Topical Solved and Topical Past Papers, and gives every product type one section", () => {
+    expect(MAIN_CATEGORIES.map((section) => section.title)).toEqual(["Compiled Past Papers", "Yearly Solved Past Papers", "Topical Solved Past Papers", "Topical Past Papers"]);
+    expect(CATALOG_SECTIONS.slice(0, 4).map((section) => section.id)).toEqual(MAIN_CATEGORIES.map((section) => section.id));
+    // The other products stay reachable, as sections after the main ones.
+    expect(CATALOG_SECTIONS.slice(4).map((section) => section.title)).toEqual(["Predicted Papers", "Practice/Mock Papers", "Premium Notes/Books"]);
     for (const type of PRODUCT_TYPES) expect(CATALOG_SECTIONS.filter((section) => section.types.includes(type.id)), type.id).toHaveLength(1);
     expect(sectionOf("compiled-past-papers").id).toBe("compiled-past-papers");
     // Old links to the category (its earlier ids) open Compiled Past Papers; anything unknown opens everything.
     expect(readSection("compiled-yearly")).toBe("compiled-past-papers");
     expect(readSection("past-papers")).toBe("compiled-past-papers");
-    expect(readSection("solved-papers")).toBe("solved-papers");
+    // Solved Past Papers' old id opens Yearly Solved Past Papers (18 Dec 2026).
+    expect(readSection("solved-papers")).toBe("yearly-solved-papers");
+    expect(readSection("topical-solved-papers")).toBe("topical-solved-papers");
     expect(readSection("lifetime-deal")).toBeUndefined();
     for (const section of CATALOG_SECTIONS) {
       expect(section.title).not.toMatch(PACKS);
@@ -111,12 +113,12 @@ describe("the products catalogue", () => {
   const hrefsIn = (root: ParentNode) => Array.from(root.querySelectorAll(".sgrid .scard__link")).map((link) => link.getAttribute("href")!);
   const categories = () => screen.getByRole("radiogroup", { name: "Category" });
 
-  it("groups every product by category, the three main ones first, with no free or paid grouping", () => {
+  it("groups every product by category, the main ones first, with no free or paid grouping", () => {
     renderCatalog();
     const titles = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent!.replace(/\s*\d+$/, ""));
     const listed = CATALOG_SECTIONS.filter((section) => getProducts().some((p) => p.board === "caie" && sectionOf(p.type).id === section.id)).map((s) => s.title);
     expect(titles).toEqual(listed);
-    expect(titles.slice(0, 3)).toEqual(["Compiled Past Papers", "Solved Past Papers", "Topical Past Papers"]);
+    expect(titles.slice(0, 4)).toEqual(["Compiled Past Papers", "Yearly Solved Past Papers", "Topical Solved Past Papers", "Topical Past Papers"]);
     for (const heading of screen.getAllByRole("heading")) expect(heading.textContent).not.toMatch(FREE_OR_PAID_GROUP);
     for (const section of sections()) {
       const title = section.querySelector("h2")!.textContent!.replace(/\s*\d+$/, "");
@@ -125,7 +127,7 @@ describe("the products catalogue", () => {
       expect(hrefs.length, title).toBeGreaterThan(0);
       for (const href of hrefs) expect(types.some((type) => href.endsWith(`-${type}`)), href).toBe(true);
     }
-    // The category strip: All, the three, then the other products as smaller choices.
+    // The category strip: All, the main ones, then the other products as smaller choices.
     const radios = within(categories()).getAllByRole("radio");
     expect(radios.map((radio) => radio.getAttribute("aria-label")!.split(",")[0])).toEqual(["All products", ...CATALOG_SECTIONS.map((s) => s.title)]);
     expect(document.body.textContent).not.toMatch(PACKS);
@@ -133,17 +135,17 @@ describe("the products catalogue", () => {
 
   it("opens a category's whole list from See all, and moves to its results", async () => {
     renderCatalog();
-    const solved = sections().find((section) => section.querySelector("h2")!.textContent!.startsWith("Solved Past Papers"))!;
-    const seeAll = within(solved).getByRole("button", { name: /^See all \d+ products in Solved Past Papers$/ });
+    const solved = sections().find((section) => section.querySelector("h2")!.textContent!.startsWith("Topical Solved Past Papers"))!;
+    const seeAll = within(solved).getByRole("button", { name: /^See all \d+ products in Topical Solved Past Papers$/ });
     fireEvent.click(seeAll);
-    expect(screen.getByRole("heading", { level: 1, name: "Solved Past Papers" })).toBeInTheDocument();
-    expect(within(categories()).getByRole("radio", { name: /^Solved Past Papers,/ })).toHaveAttribute("aria-checked", "true");
-    await waitFor(() => expect(new URLSearchParams(window.location.search).get("type")).toBe("solved-papers"));
+    expect(screen.getByRole("heading", { level: 1, name: "Topical Solved Past Papers" })).toBeInTheDocument();
+    expect(within(categories()).getByRole("radio", { name: /^Topical Solved Past Papers,/ })).toHaveAttribute("aria-checked", "true");
+    await waitFor(() => expect(new URLSearchParams(window.location.search).get("type")).toBe("topical-solved-papers"));
     const results = document.querySelector<HTMLElement>(".store__main")!;
     expect(document.activeElement).toBe(results);
     const hrefs = hrefsIn(results);
-    expect(hrefs).toHaveLength(Math.min(PRODUCTS_PER_PAGE, getProducts().filter((p) => p.board === "caie" && p.type === "solved-papers").length));
-    for (const href of hrefs) expect(href).toMatch(/^\/products\/caie-.+-solved-papers$/);
+    expect(hrefs).toHaveLength(Math.min(PRODUCTS_PER_PAGE, getProducts().filter((p) => p.board === "caie" && p.type === "topical-solved-papers").length));
+    for (const href of hrefs) expect(href).toMatch(/^\/products\/caie-.+-topical-solved-papers$/);
   });
 
   it("shows one subject's search as one grid in category order, not a section per card", () => {
@@ -177,8 +179,8 @@ describe("the products catalogue", () => {
 describe("free access limits", () => {
   it("sets no limit in an ordinary build, so nothing is limited, counted or stored", async () => {
     vi.stubEnv("PC_FIXTURES", "0");
-    expect(FREE_LIMITS).toEqual({ "past-papers": null, "solved-papers": null, "topical-papers": null });
-    for (const meter of ["past-papers", "solved-papers", "topical-papers"] as const) expect(freeLimit(meter)).toBeNull();
+    expect(FREE_LIMITS).toEqual({ "past-papers": null, "yearly-solved-papers": null, "topical-solved-papers": null, "topical-papers": null });
+    for (const meter of ["past-papers", "yearly-solved-papers", "topical-solved-papers", "topical-papers"] as const) expect(freeLimit(meter)).toBeNull();
     expect(freeAccess(guest, mathsTopical, { used: ["a", "b", "c", "d"], item: "e" })).toEqual({ status: "free", limit: null, used: 4, count: false });
     const offer = freeAccessOffer("caie", "igcse", "mathematics-0580", "topical-papers");
     renderWithProviders(
@@ -204,10 +206,11 @@ describe("free access limits", () => {
     for (const marker of [FREE_LIMIT_FIXTURE_MARKER, "Reset sample free use"]) expect(bundleCheck).toContain(marker);
   });
 
-  it("uses labelled sample limits in the fixture environment, and none for Solved Past Papers", () => {
+  it("uses labelled sample limits in the fixture environment, and none for Yearly or Topical Solved Past Papers", () => {
     expect(freeLimit("past-papers")).toBe(SAMPLE_FREE_LIMITS["past-papers"]);
     expect(freeLimit("topical-papers")).toMatchObject({ items: 2, per: "subject", resets: null, sample: FREE_LIMIT_FIXTURE_MARKER });
-    expect(freeLimit("solved-papers")).toBeNull();
+    expect(freeLimit("yearly-solved-papers")).toBeNull();
+    expect(freeLimit("topical-solved-papers")).toBeNull();
   });
 
   it("opens new items within the limit, counts each once, keeps opened ones open and locks the next", () => {
@@ -340,7 +343,8 @@ describe("search metadata", () => {
       [await readerMetadata({ params: Promise.resolve({ ...MATHS, item: paper.slug }) } as never), routes.paper("caie", "igcse", "mathematics-0580", paper.slug)],
       [await topicalMetadata({ params: Promise.resolve(MATHS) } as never), routes.topical("caie", "igcse", "mathematics-0580")],
       [await topicMetadata({ params: Promise.resolve({ ...MATHS, topic: topic.slug }) } as never), routes.topic("caie", "igcse", "mathematics-0580", topic.slug)],
-      [await productMetadata({ params: Promise.resolve({ slug: "caie-igcse-mathematics-0580-solved-papers" }) } as never), "/products/caie-igcse-mathematics-0580-solved-papers"],
+      [await productMetadata({ params: Promise.resolve({ slug: "caie-igcse-mathematics-0580-yearly-solved-papers" }) } as never), "/products/caie-igcse-mathematics-0580-yearly-solved-papers"],
+      [await productMetadata({ params: Promise.resolve({ slug: "caie-igcse-mathematics-0580-topical-solved-papers" }) } as never), "/products/caie-igcse-mathematics-0580-topical-solved-papers"],
     ] as const;
     const seen = new Set<string>();
     for (const [metadata, canonical] of pages) {
@@ -358,14 +362,17 @@ describe("search metadata", () => {
     // A subject page links its papers, solutions and topical papers.
     renderWithProviders(await SubjectPage({ params: Promise.resolve(MATHS), searchParams: noSearch } as never));
     expect(screen.getByRole("link", { name: /^Past papers/ })).toHaveAttribute("href", routes.pastPapers("caie", "igcse", "mathematics-0580"));
-    expect(screen.getByRole("link", { name: /^Solved past papers/ })).toHaveAttribute("href", "/products/caie-igcse-mathematics-0580-solved-papers");
+    expect(screen.getByRole("link", { name: /^Yearly solved past papers/ })).toHaveAttribute("href", "/products/caie-igcse-mathematics-0580-yearly-solved-papers");
+    expect(screen.getByRole("link", { name: /^Topical solved past papers/ })).toHaveAttribute("href", "/products/caie-igcse-mathematics-0580-topical-solved-papers");
     expect(screen.getByRole("link", { name: /^Topical papers|^Topical past papers/ })).toHaveAttribute("href", routes.topical("caie", "igcse", "mathematics-0580"));
   });
 
   it("gives each catalogue category one canonical URL, filters and old names included", async () => {
     const meta = (search: Record<string, string>) => productsMetadata({ searchParams: Promise.resolve(search) } as never);
     expect((await meta({})).alternates?.canonical).toBe("/products");
-    expect((await meta({ type: "solved-papers", board: "caie", qualification: "igcse" })).alternates?.canonical).toBe("/products?type=solved-papers");
+    expect((await meta({ type: "yearly-solved-papers", board: "caie", qualification: "igcse" })).alternates?.canonical).toBe("/products?type=yearly-solved-papers");
+    expect((await meta({ type: "topical-solved-papers" })).alternates?.canonical).toBe("/products?type=topical-solved-papers");
+    expect((await meta({ type: "solved-papers" })).alternates?.canonical).toBe("/products?type=yearly-solved-papers");
     expect((await meta({ type: "compiled-yearly" })).alternates?.canonical).toBe("/products?type=compiled-past-papers");
     expect((await meta({ type: "past-papers" })).alternates?.canonical).toBe("/products?type=compiled-past-papers");
     expect((await meta({ type: "lifetime-deal" })).alternates?.canonical).toBe("/products");

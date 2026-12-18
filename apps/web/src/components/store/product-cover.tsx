@@ -1,5 +1,4 @@
 import { PACK_ICONS } from "@/components/products/pack-icons";
-import { SOLVED_TYPE_TITLES, solvedTypeOf, type SolvedType } from "@/lib/commerce/solved-type";
 import { BRAND_MANIFEST } from "@papacambridge/theme";
 
 /** What a cover prints: a catalog pack (`StoreProduct`) has all of it; so do cart lines and saved packs. */
@@ -10,20 +9,14 @@ export interface CoverSource {
   readonly boardCode: string;
   readonly qualification: { readonly name: string };
   readonly subject: { readonly name: string; readonly code?: string };
-  /**
-   * A Solved Past Papers pack's type, when it is known (the type chosen on its page, a cart line's or a
-   * purchase's): the cover takes that type's colour and name. Absent: the Solved Past Papers cover.
-   */
-  readonly solvedType?: SolvedType | null;
 }
 
 const COVER_TYPES = Object.keys(PACK_ICONS);
 
 /**
  * The cover of a cart line or a saved pack, from what the line keeps: its product's slug ends with
- * the pack type and its context starts with the level ("IGCSE · Mathematics 0580"); a solved line's
- * chosen options name its type (a wishlist entry keeps none, so it has the Solved Past Papers cover).
- * Null when any of it is missing (a course, Pro, or an unknown line), so the line keeps its plain tile.
+ * the pack type and its context starts with the level ("IGCSE · Mathematics 0580"). Null when any of
+ * it is missing (a course, Pro, or an unknown line), so the line keeps its plain tile.
  */
 export function lineCover(line: {
   readonly id?: string;
@@ -33,20 +26,17 @@ export function lineCover(line: {
   readonly context?: string;
   readonly subject?: string;
   readonly code?: string;
-  readonly selection?: Readonly<Record<string, readonly string[]>>;
 }): CoverSource | null {
   const slug = line.productId ?? line.id?.split("~")[0] ?? "";
   const type = COVER_TYPES.find((id) => slug.endsWith(`-${id}`));
   const level = line.context?.split(" · ")[0];
   if (!type || !level || !line.subject || !line.boardCode) return null;
-  const solvedType = solvedTypeOf(type, line.selection);
   return {
     type,
     typeTitle: line.category,
     boardCode: line.boardCode,
     qualification: { name: level },
     subject: { name: line.subject, ...(line.code ? { code: line.code } : {}) },
-    ...(solvedType ? { solvedType } : {}),
   };
 }
 
@@ -71,9 +61,8 @@ function PixelMotif() {
  * have. One design for every pack, like a series of revision books: the official logo, board and
  * level, the subject, its syllabus code in a box, and the category with its icon along the foot;
  * each category has its own cover colour (tokens `--cover-*`), and the label and icon say it in
- * words too, so colour is never the only difference. A solved pack whose type is known takes the
- * type's colour and prints its name ("Topical Solved Past Papers"; owner brief, 17 Dec 2026); nothing
- * else on the cover changes. No board logos, endorsements or contents.
+ * words too, so colour is never the only difference (Yearly and Topical Solved Past Papers are two
+ * categories, each with its own colour, since 18 Dec 2026). No board logos, endorsements or contents.
  *
  * Decorative (`aria-hidden`): the card or page names the product, and pages that need an image
  * description give it on their own element. `label` replaces the category line (the gallery's
@@ -93,13 +82,12 @@ export function ProductCover({
   className?: string;
 }) {
   const Icon = PACK_ICONS[product.type];
-  const solved = product.type === "solved-papers" && product.solvedType ? product.solvedType : null;
   const notes = product.type === "notes-and-books";
   const logo = notes ? BRAND_MANIFEST.wordmark : BRAND_MANIFEST.wordmarkDark;
   const name = product.subject.name;
   const long = name.length > 30 ? "xl" : name.length > 18 ? "l" : undefined;
   return (
-    <span className={`pcov pcov--${product.type}${solved ? ` pcov--solved-${solved}` : ""} ${className}`} aria-hidden="true">
+    <span className={`pcov pcov--${product.type} ${className}`} aria-hidden="true">
       <span className="pcov__face">
         <span className="pcov__top">
           {/* A plain img: the 8 KB wordmark is shared by every cover and cached after the first. */}
@@ -117,7 +105,7 @@ export function ProductCover({
         </span>
         <span className="pcov__foot">
           {Icon ? <Icon width={16} height={16} strokeWidth={2} /> : null}
-          <span>{label ?? (solved ? SOLVED_TYPE_TITLES[solved] : product.typeTitle)}</span>
+          <span>{label ?? product.typeTitle}</span>
         </span>
       </span>
     </span>

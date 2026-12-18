@@ -231,7 +231,7 @@ const blockedHelp = (blocked: "price-missing" | "unavailable" | "discontinued" |
       ? "This option isn’t available right now, so it can’t be bought. Choose different options."
       : "This option has no confirmed price yet, so it can’t be bought.";
 
-/** "Mathematics 0580 Solved Past Papers · Yearly solved · Latest 3 years · Paper 1": always this pack's own subject. */
+/** "Mathematics 0580 Yearly Solved Past Papers · Latest 3 years · Paper 1": always this pack's own subject. */
 function scopeText(
   product: { readonly typeTitle: string; readonly subject: { readonly name: string; readonly code?: string } },
   config: NonNullable<ReturnType<typeof usePurchase>["config"]>,

@@ -261,7 +261,7 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
     });
     // Predicted Papers are the only add-on: any other shop product in the link is refused (owner, 17 Dec 2026).
     expect(
-      planCheckoutFromParams(params({ ...ULTRA, products: "caie-igcse-mathematics-0580-solved-papers~0580-sol-yearly-y5-p4-v2-pkg-basic" }), planAddonOffer),
+      planCheckoutFromParams(params({ ...ULTRA, products: "caie-igcse-mathematics-0580-yearly-solved-papers~0580-sol-yearly-y5-p4-v2-pkg-basic" }), planAddonOffer),
     ).toMatchObject({ ok: false, reason: "Only Predicted Papers can be added to a Student Plan. Review your add-ons." });
     // An old link's zone is simply ignored: the same choice, the same total.
     const zoned = planCheckoutFromParams(params({ ...ULTRA, zone: "zone-1" }), planAddonOffer);

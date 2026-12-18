@@ -215,17 +215,22 @@ export function DataSection({
   );
 }
 
-/** What a guardian sees and what stays the student's (the approved matrix, 1D.1 §5), in plain words. */
+/**
+ * What a guardian may see and what stays the student's (the approved matrix, 1D.1 §5), in plain words.
+ * The first list is the most a guardian can see, never what a given child shares (1D.7 PQA-008): each
+ * child chooses, and their own cards say what is not shared.
+ */
 export function WhatYouSee({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <div className="gd-see">
       <div className="gd-see__col">
-        <Heading className="gd-see__title">Shared with you</Heading>
+        <Heading className="gd-see__title">The most you can see</Heading>
         <ul className="gd-see__list">
           <li>Their name, exam board, level and subjects</li>
           <li>How their practice is going in each topic, in the same words they see: Needs practice, Developing, Stronger or Not enough practice yet</li>
           <li>Mock and practice test results, with marks from the answer key and marks they gave themselves kept apart</li>
+          <li>Course lessons and videos watched, and topic notes completed</li>
           <li>Which days they studied each week and what they finished, never times of day or how long</li>
         </ul>
       </div>

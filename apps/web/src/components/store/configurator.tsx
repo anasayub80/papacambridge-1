@@ -137,7 +137,7 @@ export function Configurator({
             key={group.id}
             className="cfg__group"
             data-group={group.id}
-            // The pairing names each group with its pack ("Solved Past Papers: Years"); the legend shows the group alone.
+            // The pairing names each group with its pack ("Yearly Solved Past Papers: Years"); the legend shows the group alone.
             aria-label={labelPrefix ? legend : undefined}
             aria-describedby={describedBy}
             aria-invalid={flagged || undefined}

@@ -13,10 +13,8 @@
 /* ---------- The cover: a 3:4 printed cover composed in type, scaled by its own width ---------- */
 .pcov { --cv: var(--cover-compiled); --ci: var(--cover-ink); position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; container-type: inline-size; border-radius: 2% 4% 4% 2% / 1.5% 3% 3% 1.5%; box-shadow: 0 0 0 1px var(--cover-edge), 0 18px 30px -18px var(--cover-cast), 0 4px 10px -6px var(--cover-cast); text-align: left; transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
 .pcov--predicted-papers { --cv: var(--cover-predicted); }
-.pcov--solved-papers { --cv: var(--cover-solved); }
-/* A solved pack whose type is known (owner brief, 17 Dec 2026; lib/commerce/solved-type.ts): its type's colour. */
-.pcov--solved-yearly { --cv: var(--cover-solved-yearly); }
-.pcov--solved-topical { --cv: var(--cover-solved-topical); }
+.pcov--yearly-solved-papers { --cv: var(--cover-yearly-solved); }
+.pcov--topical-solved-papers { --cv: var(--cover-topical-solved); }
 .pcov--topical-papers { --cv: var(--cover-topical); }
 .pcov--practice-papers { --cv: var(--cover-practice); }
 .pcov--compiled-past-papers { --cv: var(--cover-compiled); }
@@ -24,7 +22,8 @@
 /* A category's colour on a bare icon outside its cover, such as the plans page's benefit icons (owner,
    15 Dec 2026): the `--cover-mark-*` tokens, the cover colours themselves or the same hues made legible. */
 .cover-mark--predicted-papers { color: var(--cover-mark-predicted); }
-.cover-mark--solved-papers { color: var(--cover-mark-solved); }
+.cover-mark--yearly-solved-papers { color: var(--cover-mark-yearly-solved); }
+.cover-mark--topical-solved-papers { color: var(--cover-mark-topical-solved); }
 .cover-mark--topical-papers { color: var(--cover-mark-topical); }
 .cover-mark--practice-papers { color: var(--cover-mark-practice); }
 .cover-mark--compiled-past-papers { color: var(--cover-mark-compiled); }

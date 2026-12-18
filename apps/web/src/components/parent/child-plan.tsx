@@ -128,7 +128,7 @@ function PurchaseDetails({
         </div>
         <div>
           <dt>Reference</dt>
-          <dd className="pc-tabular">{purchase.ref}</dd>
+          <dd className="gd-ref pc-tabular">{purchase.ref}</dd>
         </div>
       </dl>
       {priced.ok ? (
@@ -156,7 +156,9 @@ function PurchaseRow({ purchase, link, guardian }: { purchase: GuardianPurchase;
         </h3>
         <p className="gd-link__meta">
           <span>{formatDay(purchase.day)}</span>
-          <span className="pc-tabular">Reference {purchase.ref}</span>
+          <span className="pc-tabular">
+            Reference <span className="gd-ref">{purchase.ref}</span>
+          </span>
           {priced?.ok ? <span className="pc-tabular">{priced.snapshot.sampleTotal ? "Demo total" : "Total"} {formatUsd(priced.snapshot.total)}</span> : null}
         </p>
       </div>

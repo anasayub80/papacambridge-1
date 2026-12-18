@@ -111,9 +111,11 @@ function WhatAccepting({ name }: { name: string }) {
   );
 }
 
-function AcceptStep({ token, invitation, child, onDone, onDecline }: { token: string; invitation: SampleInvitation; child: ChildLink; onDone: () => void; onDecline: () => void }) {
-  const { accountFor, acceptInvite } = useParentUi();
+function AcceptStep({ token, invitation, child, onDone, onDecline }: { token: string; invitation: SampleInvitation; child: ChildLink; onDone: (already: boolean) => void; onDecline: () => void }) {
+  const { view, accountFor, acceptInvite } = useParentUi();
   const account = accountFor(invitation.address);
+  // Signed in as the invited address and already linked to this child (1D.7 PQA-009): say so before accepting.
+  const alreadyHere = view.status === "signed-in" && view.guardian?.address === invitation.address && view.linked.some((item) => item.id === child.id);
   const [label, setLabel] = useState<RelationshipLabel>(invitation.label);
   const [name, setName] = useState("");
   const [agreed, setAgreed] = useState(false);
@@ -127,7 +129,7 @@ function AcceptStep({ token, invitation, child, onDone, onDecline }: { token: st
     if (next.name) return nameRef.current?.focus();
     if (next.agreed) return document.getElementById("gd-agree")?.focus();
     const outcome = acceptInvite(token, label, account ? undefined : name);
-    if (outcome !== "unavailable") onDone();
+    if (outcome !== "unavailable") onDone(outcome === "already-linked");
   };
 
   return (
@@ -135,10 +137,17 @@ function AcceptStep({ token, invitation, child, onDone, onDecline }: { token: st
       <PageHead
         eyebrow={`Invitation · Step 2 of 2`}
         title={`${child.name} invited you`}
-        lede={`Your address is confirmed. Accept to link your account to ${child.name}’s. Either of you can end the link at any time.`}
+        lede={alreadyHere ? "Your address is confirmed." : `Your address is confirmed. Accept to link your account to ${child.name}’s. Either of you can end the link at any time.`}
       />
       <form className="gd-form" noValidate onSubmit={accept}>
-        {account ? (
+        {alreadyHere ? (
+          <div className="gd-alert" role="note">
+            <p>
+              <b>You’re already linked to {child.name}</b> on this account ({invitation.address}). Accepting won’t make a second link or change
+              what {child.name} shares with you.
+            </p>
+          </div>
+        ) : account ? (
           <div className="gd-alert" role="note">
             <p>
               <b>You already have an account</b> for {invitation.address}. {child.name} will be added to it, next to any children you’ve linked:
@@ -198,13 +207,15 @@ export function InvitationPage({ token }: { token: string }) {
   const found = invitation(token);
   const [step, setStep] = useState<Step>("intro");
   const [declining, setDeclining] = useState(false);
-  const [linked, setLinked] = useState<ChildLink | null>(null);
+  const [linked, setLinked] = useState<{ child: ChildLink; already: boolean } | null>(null);
   useStepFocus(step);
   const closed = step !== "done" && found.status !== "loading" && found.status !== "open" ? closedCopy(found.status, found.invitation) : null;
   const title = closed
     ? closed.title
     : step === "done"
-      ? "You’re linked"
+      ? linked?.already
+        ? "You’re already linked"
+        : "You’re linked"
       : step === "accept"
         ? "Accept the invitation"
         : step === "code"
@@ -213,12 +224,23 @@ export function InvitationPage({ token }: { token: string }) {
   usePortalTitle(portalTitle(title));
 
   if (step === "done" && linked) {
+    const { child: done, already } = linked;
+    // An invitation for a child this account is already linked to makes no second link (1D.7 PQA-009): it says
+    // so, as linking with a code does, rather than "You're linked". What happens to such invitations is the owner's.
     return (
       <div className="gd-linkpage">
-        <PageHead eyebrow={PORTAL_NAME} title={`You’re linked to ${linked.name}`} lede={`What ${linked.name} shares appears on their overview. They can change it, or end the link, at any time.`}>
+        <PageHead
+          eyebrow={PORTAL_NAME}
+          title={already ? `You’re already linked to ${done.name}` : `You’re linked to ${done.name}`}
+          lede={
+            already
+              ? `Nothing has changed. You were already linked to ${done.name}, so this invitation didn’t make a second link, and what ${done.name} shares with you stays as it was.`
+              : `What ${done.name} shares appears on their overview. They can change it, or end the link, at any time.`
+          }
+        >
           <p className="gd-head__cta">
-            <Link className="btn btn--primary" href={childHref(linked.id)}>
-              Go to {linked.name}’s overview
+            <Link className="btn btn--primary" href={childHref(done.id)}>
+              Go to {done.name}’s overview
             </Link>
             <Link className="btn btn--outline" href="/parent/children">
               Children
@@ -257,8 +279,8 @@ export function InvitationPage({ token }: { token: string }) {
           token={token}
           invitation={invite}
           child={child}
-          onDone={() => {
-            setLinked(child);
+          onDone={(already) => {
+            setLinked({ child, already });
             setStep("done");
           }}
           onDecline={() => setDeclining(true)}

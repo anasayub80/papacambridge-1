@@ -31,15 +31,19 @@ export interface Recommendable {
 /**
  * Which categories complement each category, most useful first. An editorial, reversible default
  * (not data about what customers buy): predicted papers pair with worked solutions and topic
- * practice; notes pair with topic practice; and so on.
+ * practice; notes pair with topic practice; and so on. Since Yearly and Topical Solved Past Papers became two
+ * products (18 Dec 2026), each category takes the one that fits it where Solved Past Papers stood (whole papers:
+ * Yearly; topics: Topical) and the other last, so its suggestions are otherwise as they were; each solved
+ * product suggests the other first.
  */
 export const COMPLEMENTS: Readonly<Record<ProductType, readonly ProductType[]>> = {
-  "predicted-papers": ["solved-papers", "topical-papers", "practice-papers", "compiled-past-papers", "notes-and-books"],
-  "solved-papers": ["topical-papers", "predicted-papers", "practice-papers", "notes-and-books", "compiled-past-papers"],
-  "topical-papers": ["solved-papers", "notes-and-books", "predicted-papers", "practice-papers", "compiled-past-papers"],
-  "practice-papers": ["solved-papers", "predicted-papers", "topical-papers", "notes-and-books", "compiled-past-papers"],
-  "compiled-past-papers": ["solved-papers", "topical-papers", "predicted-papers", "practice-papers", "notes-and-books"],
-  "notes-and-books": ["topical-papers", "solved-papers", "predicted-papers", "practice-papers", "compiled-past-papers"],
+  "predicted-papers": ["yearly-solved-papers", "topical-papers", "practice-papers", "compiled-past-papers", "notes-and-books", "topical-solved-papers"],
+  "yearly-solved-papers": ["topical-solved-papers", "topical-papers", "predicted-papers", "practice-papers", "notes-and-books", "compiled-past-papers"],
+  "topical-solved-papers": ["yearly-solved-papers", "topical-papers", "predicted-papers", "practice-papers", "notes-and-books", "compiled-past-papers"],
+  "topical-papers": ["topical-solved-papers", "notes-and-books", "predicted-papers", "practice-papers", "compiled-past-papers", "yearly-solved-papers"],
+  "practice-papers": ["yearly-solved-papers", "predicted-papers", "topical-papers", "notes-and-books", "compiled-past-papers", "topical-solved-papers"],
+  "compiled-past-papers": ["yearly-solved-papers", "topical-papers", "predicted-papers", "practice-papers", "notes-and-books", "topical-solved-papers"],
+  "notes-and-books": ["topical-papers", "topical-solved-papers", "predicted-papers", "practice-papers", "compiled-past-papers", "yearly-solved-papers"],
 };
 
 export interface RecommendOptions<T> {

@@ -4,6 +4,7 @@ import { getQualifications } from "./curriculum";
 import { PLAN_FIXTURE_CREDIT_PACKS } from "./plan-fixtures";
 import { listNames, priceLabel, PRICING_CURRENCY, type PricingPrice } from "./pricing";
 import type { ProductType } from "./products";
+import { currentSolvedLineId } from "./solved-past-papers";
 
 /*
  * Student Plans: four level-based plans, chosen in the order board → level → plan → Predicted Papers
@@ -244,7 +245,7 @@ export const TOPICAL_BENEFITS: readonly string[] = ["Topical Past Papers", "Topi
 
 const topicals = (years: number): readonly PlanFeature[] => [
   { name: "Topical Past Papers", detail: `${years} years of questions and mark schemes, grouped by syllabus topic`, icon: "topical-papers" },
-  { name: "Topical Solved Past Papers", detail: `${years} years of written solutions, grouped by syllabus topic`, icon: "solved-papers" },
+  { name: "Topical Solved Past Papers", detail: `${years} years of written solutions, grouped by syllabus topic`, icon: "topical-solved-papers" },
   { name: TOPICAL_VIDEO_BENEFIT, detail: `${years} years of video walkthroughs, grouped by syllabus topic`, icon: "circle-play" },
 ];
 
@@ -272,7 +273,7 @@ const PRO_FEATURES: readonly PlanFeature[] = [
 ];
 
 const ULTRA_FEATURES: readonly PlanFeature[] = [
-  { name: "Yearly Solved Past Papers", detail: `${YEARLY_SOLVED_YEARS} years of full past papers with written solutions`, icon: "solved-papers" },
+  { name: "Yearly Solved Past Papers", detail: `${YEARLY_SOLVED_YEARS} years of full past papers with written solutions`, icon: "yearly-solved-papers" },
   { name: YEARLY_VIDEO_BENEFIT, detail: `${YEARLY_SOLVED_YEARS} years of video walkthroughs for full past papers`, icon: "circle-play" },
   { name: "Ultra AI Reasoning", detail: "Top-tier AI models work through complex questions step by step", icon: "brain-circuit", note: 3 },
   {
@@ -669,7 +670,7 @@ export interface AddonSelection {
   readonly subject?: string | null;
   /**
    * The plan's own included products for its subject: one shop variation per included product and paper
-   * sat (the plan's years, type and package), never charged. Filled in by the quote.
+   * sat (the plan's years and package), never charged. Filled in by the quote.
    */
   readonly includes?: readonly string[];
   /** The subject's answers to its essential questions (`answers=`). */
@@ -702,11 +703,18 @@ export const NO_ADDONS: AddonSelection = { included: null, added: [], subject: n
  * their own picker in step 3, every variant at its own price (none is included). Courses aren't offered here yet: they
  * have their own pages and sample price, and which courses a plan's video benefits cover isn't decided.
  */
-export const PLAN_PRODUCT_CATEGORIES: readonly ProductType[] = ["compiled-past-papers", "topical-papers", "solved-papers", "practice-papers", "notes-and-books"];
+export const PLAN_PRODUCT_CATEGORIES: readonly ProductType[] = [
+  "compiled-past-papers",
+  "topical-papers",
+  "topical-solved-papers",
+  "yearly-solved-papers",
+  "practice-papers",
+  "notes-and-books",
+];
 
 /**
  * One shop variation as plan coverage reads it (16 Dec 2026): its product, category and option values by
- * attribute ("years": ["y3"], "type": ["topical"], "package": ["pkg-basic"]). Built from the shop's own
+ * attribute ("years": ["y3"], "package": ["pkg-basic"]). Built from the shop's own
  * configuration (`variationFacts` in lib/plan-addon-view.ts), so the rules below never guess an option.
  */
 export interface VariationFacts {
@@ -728,7 +736,7 @@ export interface PlanCoverageRule {
   /** The plans the rule is for; left out, every plan with its benefits (the topicals' years differ by plan, `TOPICAL_YEARS`). */
   readonly plans?: readonly StudentPlanId[];
   readonly category: ProductType;
-  readonly where?: Readonly<Partial<Record<"type" | "years" | "package", readonly string[]>>>;
+  readonly where?: Readonly<Partial<Record<"years" | "package", readonly string[]>>>;
   /**
    * Every year the shop sells the product for (owner, 18 Dec 2026: Bulk Downloading includes all available
    * years): for each paper and variant, the option with the most years ("Latest 10 years" where sold).
@@ -767,8 +775,8 @@ export const PLAN_COVERAGE: readonly PlanCoverageRule[] = [
       {
         benefits: ["Topical Solved Past Papers"],
         plans,
-        category: "solved-papers",
-        where: { type: ["topical"], years: [`y${years}`], package: ["pkg-basic"] },
+        category: "topical-solved-papers",
+        where: { years: [`y${years}`], package: ["pkg-basic"] },
         summary: `the latest ${years} years of Topical Solved Past Papers, Basic package`,
         title: "Topical Solved Past Papers",
       },
@@ -776,9 +784,9 @@ export const PLAN_COVERAGE: readonly PlanCoverageRule[] = [
   }),
   {
     benefits: ["Yearly Solved Past Papers"],
-    category: "solved-papers",
+    category: "yearly-solved-papers",
     // Ultra's years (`YEARLY_SOLVED_YEARS`): 5 since 18 Dec 2026 (owner), was 3.
-    where: { type: ["yearly"], years: [`y${YEARLY_SOLVED_YEARS}`], package: ["pkg-basic"] },
+    where: { years: [`y${YEARLY_SOLVED_YEARS}`], package: ["pkg-basic"] },
     summary: `the latest ${YEARLY_SOLVED_YEARS} years of Yearly Solved Past Papers, Basic package`,
     title: "Yearly Solved Past Papers",
   },
@@ -796,7 +804,7 @@ export function planCoverageRules(tier: StudentPlanTier): readonly PlanCoverageR
  * One product a plan includes for its subject: each product its benefits include, with the options the
  * plan allows, never Predicted Papers (owner, 17 and 18 Dec 2026). Set up without the student (owner brief
  * "Simplify Student Plan Checkout", 17 Dec 2026: lib/plan-included.ts). `id` is the add-ons step's category
- * id ("compiled-past-papers", "solved-topical"…).
+ * id, the shop's product type ("compiled-past-papers", "topical-solved-papers"…).
  */
 export interface PlanSlot {
   readonly id: string;
@@ -804,17 +812,12 @@ export interface PlanSlot {
   readonly rule: PlanCoverageRule;
 }
 
-function slotId(rule: PlanCoverageRule): string {
-  const type = rule.where?.type?.[0];
-  return rule.category === "solved-papers" && type ? `solved-${type}` : rule.category;
-}
-
 /** Everything a plan includes for a subject, in the shop's order. */
 export function planSlots(tier: StudentPlanTier): readonly PlanSlot[] {
-  return planCoverageRules(tier).map((rule) => ({ id: slotId(rule), title: rule.title, rule }));
+  return planCoverageRules(tier).map((rule) => ({ id: rule.category, title: rule.title, rule }));
 }
 
-/** Whether a rule's plan gives this exact variation: its category, and every option it fixes (years, type, package). */
+/** Whether a rule's plan gives this exact variation: its category, and every option it fixes (years, package). */
 export function ruleAllows(rule: PlanCoverageRule, facts: VariationFacts): boolean {
   if (rule.category !== facts.category) return false;
   return (Object.entries(rule.where ?? {}) as [string, readonly string[]][]).every(([attribute, allowed]) => {
@@ -1440,13 +1443,14 @@ export function quoteHasSamplePrices(quote: PlanQuote): boolean {
 /**
  * Shop products in the URL (`products=`): cart line ids only, each once, at most 30. A product slug
  * runs to 77 characters and a variation id to 90 (`{board}-{level}-{subject}-{type}-…`, 16 Dec 2026);
- * the old 60-character limit dropped most variations without a word.
+ * the old 60-character limit dropped most variations without a word. A line of Solved Past Papers from
+ * before the split (18 Dec 2026) is read as the product it became.
  */
 const PRODUCT_ID = /^[a-z0-9-]{1,120}(~[a-z0-9-]{1,160})?$/;
 
 export function productsFromParam(value: string | null | undefined): readonly string[] {
   if (!value) return [];
-  return [...new Set(value.split(",").map((part) => part.trim()))].filter((part) => PRODUCT_ID.test(part)).slice(0, 30);
+  return [...new Set(value.split(",").map((part) => currentSolvedLineId(part.trim())))].filter((part) => PRODUCT_ID.test(part)).slice(0, 30);
 }
 
 export function productsToParam(ids: readonly string[] | undefined): string | null {
@@ -1632,7 +1636,7 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
   {
     id: "separately",
     q: "Can I buy a single resource without a plan?",
-    a: "Yes. Products such as solved past papers and predicted papers can be bought one at a time, with or without a plan.",
+    a: "Yes. Products such as Yearly Solved Past Papers, Topical Solved Past Papers and Predicted Papers can be bought one at a time, with or without a plan.",
     link: { href: "/products", label: "Browse products" },
   },
   {

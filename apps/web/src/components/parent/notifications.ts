@@ -81,6 +81,8 @@ export interface GuardianNotification {
   readonly day: IsoDate;
   readonly title: string;
   readonly body: string;
+  /** A purchase reference, shown after the body and never broken across lines (1D.7 PQA-011). */
+  readonly reference?: string;
   /** Where it opens: a page this guardian may open now, and nothing more. */
   readonly href: string;
   /** The linked child it is about, while the link is active; null for a request, an invitation or an ended link. */
@@ -221,7 +223,8 @@ export function guardianNotifications(sources: NotificationSources): GuardianNot
       kind: "plan-purchase",
       day: purchase.day,
       title: `Your Student Plan purchase for ${link.name}`,
-      body: `${plan ? planTitle(plan) : "Student Plan"} · Reference ${purchase.ref}`,
+      body: plan ? planTitle(plan) : "Student Plan",
+      reference: purchase.ref,
       href: childPageHref(link.id, "plan"),
       child: childOf(link),
     });

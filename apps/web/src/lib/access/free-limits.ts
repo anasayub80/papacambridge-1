@@ -47,10 +47,17 @@ export const FREE_METERS: Readonly<Record<FreeMeterId, FreeMeter>> = {
     unit: { one: "past paper", many: "past papers" },
     counts: "A question paper opened in the reader; its mark scheme and other documents count with it, and opening it again counts once.",
   },
-  "solved-papers": {
-    id: "solved-papers",
-    unit: { one: "solved paper", many: "solved papers" },
-    // Solved Past Papers are products only today: nothing of them is free to count.
+  // Yearly and Topical Solved Past Papers are products only today: nothing of them is free to count. Each
+  // has its own meter since the two became independent products (owner brief, 18 Dec 2026); Solved Past
+  // Papers' one meter never counted or stored anything, so no student's count is lost.
+  "yearly-solved-papers": {
+    id: "yearly-solved-papers",
+    unit: { one: "yearly solved paper", many: "yearly solved papers" },
+    counts: null,
+  },
+  "topical-solved-papers": {
+    id: "topical-solved-papers",
+    unit: { one: "topical solved paper", many: "topical solved papers" },
     counts: null,
   },
   "topical-papers": {
@@ -63,7 +70,8 @@ export const FREE_METERS: Readonly<Record<FreeMeterId, FreeMeter>> = {
 /** Approved free limits. None is approved yet (owner brief, 14 Dec 2026): never fill one in without the owner. */
 export const FREE_LIMITS: Readonly<Record<FreeMeterId, FreeLimit | null>> = {
   "past-papers": null,
-  "solved-papers": null,
+  "yearly-solved-papers": null,
+  "topical-solved-papers": null,
   "topical-papers": null,
 };
 

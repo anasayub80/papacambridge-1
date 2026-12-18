@@ -580,7 +580,7 @@ function DemoConfirmation({ purchase, doneRef }: { purchase: DemoPurchase; doneR
         <dl className="ocf__ref">
           <div>
             <dt>Demo reference</dt>
-            <dd className="pc-tabular">{purchase.ref}</dd>
+            <dd className="gd-ref pc-tabular">{purchase.ref}</dd>
           </div>
           {purchase.day ? (
             <div>

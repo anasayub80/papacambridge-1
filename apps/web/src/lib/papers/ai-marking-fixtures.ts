@@ -321,10 +321,10 @@ const purchase = (fields: Omit<SamplePurchase, "sample" | "state">, state: Produ
 });
 
 const MATHS_SOLVED_P4 = {
-  productSlug: "caie-igcse-mathematics-0580-solved-papers",
+  productSlug: "caie-igcse-mathematics-0580-yearly-solved-papers",
   variationId: "0580-sol-yearly-y5-p4-all-pkg-basic",
-  title: "Mathematics 0580 Solved Past Papers",
-  type: "solved-papers",
+  title: "Mathematics 0580 Yearly Solved Past Papers",
+  type: "yearly-solved-papers",
   subjectKey: "caie/igcse/mathematics-0580",
   coverage: { papers: [4], variants: "all", years: LATEST_FIVE },
 } as const;

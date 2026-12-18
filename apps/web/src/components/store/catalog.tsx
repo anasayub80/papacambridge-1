@@ -37,14 +37,14 @@ export const PRODUCTS_PER_PAGE = 24;
 export const PRODUCTS_PER_SECTION = 4;
 
 const DEFAULT_TITLE = "Products & books";
-const DEFAULT_LEDE = "Past papers, solved past papers and topical past papers for your syllabus, with predicted and mock papers, notes and books.";
+const DEFAULT_LEDE = "Past papers, yearly and topical solved past papers, and topical past papers for your syllabus, with predicted and mock papers, notes and books.";
 
 type TypeChoice = SectionId | "all";
 
 /**
  * The shop catalog (storefront redesign, 12 Dec 2026; one catalogue by category, owner brief of 14
- * Dec 2026). A compact shopping header (title, one line, search), the three categories (Past Papers,
- * Solved Past Papers, Topical Past Papers) as covers with the other products after them, then filters
+ * Dec 2026). A compact shopping header (title, one line, search), the main categories (Compiled, Yearly
+ * Solved, Topical Solved and Topical Past Papers) as covers with the other products after them, then filters
  * beside the results on wide screens or in a Filters sheet below 1061px, selected filters as removable
  * chips, the result count and sort. With no category chosen the results are grouped by category, a
  * row each with "See all"; a chosen category shows its whole grid. Nothing is grouped as free or
@@ -309,7 +309,7 @@ function activeChips(query: CatalogQuery, facets: CatalogFacets): Chip[] {
 }
 
 /**
- * The three categories as small covers, then the other products as a line of smaller choices: one
+ * The main categories as small covers, then the other products as a line of smaller choices: one
  * radiogroup (one Tab stop; arrows move and select), so the order is the same for every student.
  */
 function CategoryStrip({ facets, value, onChange }: { facets: CatalogFacets; value: TypeChoice; onChange: (next: TypeChoice) => void }) {

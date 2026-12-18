@@ -12,7 +12,8 @@ export const FREE_LIMIT_FIXTURE_MARKER = "Sample limit for review, not approved"
 
 export const SAMPLE_FREE_LIMITS: Readonly<Record<FreeMeterId, FreeLimit | null>> = {
   "past-papers": { items: 3, per: "subject", resets: null, sample: FREE_LIMIT_FIXTURE_MARKER },
-  // Nothing of Solved Past Papers is free in the prototype, so there is nothing to limit.
-  "solved-papers": null,
+  // Nothing of Yearly or Topical Solved Past Papers is free in the prototype, so there is nothing to limit.
+  "yearly-solved-papers": null,
+  "topical-solved-papers": null,
   "topical-papers": { items: 2, per: "subject", resets: null, sample: FREE_LIMIT_FIXTURE_MARKER },
 };

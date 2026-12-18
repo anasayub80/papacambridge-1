@@ -96,7 +96,15 @@ function NotificationRow({ item, onOpen, onRead, linkRef }: { item: GuardianNoti
             {item.title}
           </Link>
         </p>
-        <p className="gd-nt__body">{item.body}</p>
+        <p className="gd-nt__body">
+          {item.body}
+          {item.reference ? (
+            <>
+              {" "}
+              · Reference <span className="gd-ref pc-tabular">{item.reference}</span>
+            </>
+          ) : null}
+        </p>
         <p className="gd-nt__meta">
           {item.child ? (
             <span>

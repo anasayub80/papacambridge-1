@@ -132,7 +132,7 @@ describe("a product page whose packs have no options yet", () => {
       expect(within(section).queryAllByRole("checkbox")).toHaveLength(0);
       expect(within(section).queryByRole("button", { name: /Add/ })).toBeNull();
       expect(within(section).getAllByText("Not available to buy yet")).toHaveLength(4);
-      const solved = pool.find((product) => product.type === "solved-papers")!;
+      const solved = pool.find((product) => product.type === "yearly-solved-papers")!;
       expect(within(section).getByRole("link", { name: solved.title })).toHaveAttribute("href", `/products/${solved.slug}`);
     } finally {
       vi.unstubAllEnvs();

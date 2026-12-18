@@ -1,5 +1,5 @@
 import { EXAM_BOARDS, isBoardSlug, type BoardSlug } from "@/data/boards";
-import { currentSearchWord } from "@/data/compiled-past-papers";
+import { searchWordForms } from "@/data/compiled-past-papers";
 import { CATALOG_SECTIONS, readSection, sectionOf, type SectionId } from "@/data/resource-catalog";
 import type { StoreProduct } from "./store-product";
 
@@ -7,8 +7,8 @@ import type { StoreProduct } from "./store-product";
  * The shop catalog's query (storefront redesign, 12 Dec 2026): what `/products` keeps in its URL
  * (category, board, qualification, subject, syllabus code, search, sort), how it filters and sorts,
  * and the counts beside each filter. Pure, so a shared link, a refresh and Back give the same list.
- * The category is a catalogue section (data/resource-catalog.ts, owner brief of 14 Dec 2026): Past
- * Papers, Solved Past Papers, Topical Past Papers, then the other products.
+ * The category is a catalogue section (data/resource-catalog.ts, owner brief of 14 Dec 2026): Compiled
+ * Past Papers, Yearly and Topical Solved Past Papers, Topical Past Papers, then the other products.
  *
  * Filters exist only for facts the catalog holds. There is no exam session, format or price data
  * yet, so there are no such filters, and the price sorts appear only once a product has a price.
@@ -17,7 +17,7 @@ import type { StoreProduct } from "./store-product";
 export type CatalogSort = "recommended" | "name-asc" | "name-desc" | "price-asc" | "price-desc";
 
 export interface CatalogQuery {
-  /** The catalogue section (`?type=`): one of the three categories or another product's section. */
+  /** The catalogue section (`?type=`): one of the main categories or another product's section. */
   readonly type?: SectionId;
   readonly board?: BoardSlug;
   readonly qualification?: string;
@@ -128,13 +128,13 @@ function haystack(product: StoreProduct): string {
 
 /**
  * Every word of the search must appear in the pack's title, category, board, level, subject or codes.
- * Compiled Past Papers' earlier words ("unsolved", "yearly") are read as today's.
+ * Compiled Past Papers' earlier words ("unsolved", "yearly") also find it (`searchWordForms`).
  */
 export function matchesSearch(product: StoreProduct, q: string | undefined): boolean {
-  const words = q?.toLowerCase().split(/\s+/).filter(Boolean).map(currentSearchWord) ?? [];
+  const words = q?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
   if (words.length === 0) return true;
   const text = haystack(product);
-  return words.every((word) => text.includes(word));
+  return words.every((word) => searchWordForms(word).some((form) => text.includes(form)));
 }
 
 /** Products matching the query, ignoring the filters named in `ignore` (for facet counts). */

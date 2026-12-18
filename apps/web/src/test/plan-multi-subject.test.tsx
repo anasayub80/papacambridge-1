@@ -64,7 +64,7 @@ const PHYSICS = { subject: "physics-0625" };
 /** A paid Predicted Papers variant for Accounting (May/June 2027, Variant 1, Basic): $13.00 in the shop. */
 const ACCOUNTING_PRED = "caie-igcse-accounting-0452-predicted-papers~caie-igcse-accounting-0452-pred-2027-may-jun-v1-pkg-basic";
 /** A shop product that is not Predicted Papers: it can no longer be added to a plan (owner, 17 Dec 2026). */
-const ACCOUNTING_EXTRA = "caie-igcse-accounting-0452-solved-papers~caie-igcse-accounting-0452-sol-yearly-y3-p1-pkg-basic";
+const ACCOUNTING_EXTRA = "caie-igcse-accounting-0452-yearly-solved-papers~caie-igcse-accounting-0452-sol-yearly-y3-p1-pkg-basic";
 
 /** Plus for IGCSE, with each subject's own keys (the first bare, then `subject2`, `variants2`…). */
 function plusQuery(subjects: readonly Record<string, string>[], extra: Record<string, string> = {}): URLSearchParams {

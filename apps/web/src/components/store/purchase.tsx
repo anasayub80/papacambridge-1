@@ -14,8 +14,7 @@ import {
   type Resolution,
   type Selection,
 } from "@/lib/commerce/selection";
-import { solvedTypeOf, type SolvedType } from "@/lib/commerce/solved-type";
-import { configuredCartItem, lineIdFor, lineProductId, type ConfiguredProduct, type StoreProduct } from "@/lib/commerce/store-product";
+import { configuredCartItem, lineIdFor, lineProductId, type ConfiguredProduct } from "@/lib/commerce/store-product";
 import { routes } from "@/lib/routes";
 import { useHydrated } from "@/lib/tab-store";
 import { useRouter } from "next/navigation";
@@ -240,18 +239,6 @@ export function PurchaseProvider({ product, editId, children }: { product: Confi
     ],
   );
   return <PurchaseContext.Provider value={value}>{children}</PurchaseContext.Provider>;
-}
-
-/**
- * The page's own pack as its covers draw it: a solved pack takes the type chosen in the options, so the
- * gallery, its thumbnails and lightbox and "Complete your revision" change colour and name the moment
- * the Type choice changes (owner brief, 17 Dec 2026). Before a type is chosen, and outside a product
- * page, the pack's own cover.
- */
-export function usePageCover<T extends StoreProduct>(product: T): T & { readonly solvedType?: SolvedType } {
-  const selection = useContext(PurchaseContext)?.selection;
-  const solvedType = solvedTypeOf(product.type, selection);
-  return useMemo(() => (solvedType ? { ...product, solvedType } : product), [product, solvedType]);
 }
 
 export function usePurchase(): PurchaseValue {

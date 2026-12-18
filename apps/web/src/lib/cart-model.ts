@@ -1,4 +1,5 @@
 import { withCurrentProductNames } from "@/data/compiled-past-papers";
+import { withCurrentSolvedProduct } from "@/data/solved-past-papers";
 import { withCurrentCourseNames } from "@/data/former-course-categories";
 import { CART_RULES, currentCurrency } from "@/data/commerce";
 import { createTabStore, isSitePath, parseList } from "@/lib/tab-store";
@@ -152,11 +153,18 @@ function inCurrentCurrency(item: PrototypeCartItem): PrototypeCartItem {
 }
 
 /**
- * Lines saved before Compiled Past Papers had its name, or before the owner's three course
- * categories (17 Dec 2026), read with today's id, address and names.
+ * Lines saved before Compiled Past Papers had its name, before the owner's three course categories
+ * (17 Dec 2026), or for Solved Past Papers before it became Yearly and Topical Solved Past Papers
+ * (18 Dec 2026), read with today's id, address and names; one that becomes a line already in the cart is
+ * read once.
  */
 export function parseCart(raw: string): PrototypeCartItem[] {
-  return parseList(raw, isItem, CART_RULES.maxLines).map(inCurrentCurrency).map(withCurrentProductNames).map((item) => withCurrentCourseNames(item));
+  return parseList(raw, isItem, CART_RULES.maxLines)
+    .map(inCurrentCurrency)
+    .map(withCurrentProductNames)
+    .map(withCurrentSolvedProduct)
+    .map((item) => withCurrentCourseNames(item))
+    .filter((item, index, all) => all.findIndex((other) => other.id === item.id) === index);
 }
 
 export const cartStore = createTabStore<PrototypeCartItem[]>(CART_STORAGE_KEY, parseCart, (items) =>

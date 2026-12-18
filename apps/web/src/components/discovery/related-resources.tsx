@@ -1,6 +1,7 @@
 import { hasPastPapers } from "@/data/past-papers";
 import { getProduct } from "@/data/products";
 import { categorySection, type CategoryId } from "@/data/resource-catalog";
+import { TOPICAL_SOLVED_ID, YEARLY_SOLVED_ID } from "@/data/solved-past-papers";
 import { hasTopicalPapers } from "@/data/topics";
 import { routes } from "@/lib/routes";
 import { subjectLabel, type ResolvedSubject } from "@/lib/subject-page";
@@ -25,17 +26,23 @@ export function RelatedResources({ found, current }: { found: ResolvedSubject; c
   const { board, qualification, subject } = found;
   const label = subjectLabel(subject);
   const product = (category: CategoryId) => getProduct(`${board.slug}-${qualification.slug}-${subject.slug}-${categorySection(category).types[0]}`);
-  const own = product(current);
-  const solved = product("solved-papers");
+  // The solved categories are products only, so they are never `current` (a page to read online).
+  const solved = current === YEARLY_SOLVED_ID || current === TOPICAL_SOLVED_ID;
+  const own = solved ? undefined : product(current);
+  const yearly = current !== YEARLY_SOLVED_ID ? product(YEARLY_SOLVED_ID) : undefined;
+  const topical = current !== TOPICAL_SOLVED_ID ? product(TOPICAL_SOLVED_ID) : undefined;
   const rows: Row[] = [
-    own && current !== "solved-papers"
+    own
       ? { id: "own", title: own.title, sub: current === "past-papers" ? "Every series by component, in one product" : "Every topic's questions, in one product", href: routes.product(own.slug), Icon: Package }
       : null,
     current !== "past-papers" && hasPastPapers(subject)
       ? { id: "past-papers", title: "Past papers", sub: "Question papers and mark schemes by year and series", href: routes.pastPapers(board.slug, qualification.slug, subject.slug), Icon: FileText }
       : null,
-    current !== "solved-papers" && solved
-      ? { id: "solved-papers", title: "Solved past papers", sub: "Step-by-step solutions written to match mark-scheme method", href: routes.product(solved.slug), Icon: PenLine }
+    yearly
+      ? { id: YEARLY_SOLVED_ID, title: "Yearly solved past papers", sub: "Step-by-step solutions to whole past papers, year by year", href: routes.product(yearly.slug), Icon: PenLine }
+      : null,
+    topical
+      ? { id: TOPICAL_SOLVED_ID, title: "Topical solved past papers", sub: "Step-by-step solutions to past-paper questions, grouped by topic", href: routes.product(topical.slug), Icon: PenLine }
       : null,
     current !== "topical-papers" && hasTopicalPapers(subject)
       ? { id: "topical-papers", title: "Topical past papers", sub: "Past-paper questions by topic", href: routes.topical(board.slug, qualification.slug, subject.slug), Icon: ListTree }
