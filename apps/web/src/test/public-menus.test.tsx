@@ -56,7 +56,7 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     // The owner's three course categories, in the owner's order, then All {board} courses (owner brief, 17 Dec 2026).
     expect(items("courses")).toEqual(["Full Syllabus Video Courses", "Yearly Solved Past Papers Video Courses", "Topical Solved Past Papers Video Courses"]);
     // The owner's four, the study resources, then the catalogue's products beyond the three categories.
-    // No standalone Revision Notes (owner brief, 14 Dec 2026); Premium Notes/Books stays.
+    // No standalone Revision Notes section (owner brief, 14 Dec 2026); Revision Notes is the notes product (owner brief, 18 Dec 2026).
     expect(items("resources")).toEqual([
       "Syllabus",
       "Timetable",
@@ -65,7 +65,7 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
       "MCQ Practice",
       "Flashcards",
       "Practice/Mock Papers",
-      "Premium Notes/Books",
+      "Revision Notes",
     ]);
     // No menu groups resources as free or paid.
     const groupLabels = menus.flatMap((menu) => menu.groups.map((group) => group.label ?? ""));
@@ -229,8 +229,12 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     expect(flashcards).toHaveAttribute("href", "/learn/flashcards?board=caie");
     expect(flashcards).toHaveTextContent("Revise key concepts and test your knowledge");
     expect(within(panel).getByRole("link", { name: "All CAIE resources" })).toHaveAttribute("href", "/boards/caie/resources");
-    expect(within(panel).queryByRole("link", { name: /^Revision Notes/i })).toBeNull();
-    expect(within(panel).getByRole("link", { name: /^Premium Notes\/Books/ })).toHaveAttribute("href", "/products?type=notes-and-books&board=caie");
+    // The one Revision Notes link is the product's category, never the removed standalone section's pages.
+    const notes = within(panel).getAllByRole("link", { name: /^Revision Notes/i });
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toHaveAttribute("href", "/products?type=notes-and-books&board=caie");
+    expect(notes[0]).toHaveTextContent("Focused notes for the current syllabus");
+    for (const link of within(panel).getAllByRole("link")) expect(link.getAttribute("href") ?? "").not.toMatch(/revision-notes/);
     expect(within(panel).getByRole("link", { name: "All CAIE products" })).toHaveAttribute("href", "/products?board=caie");
     // Only one drawer is open; the others are inert.
     expect(document.querySelectorAll(".gh__menu.is-open")).toHaveLength(1);

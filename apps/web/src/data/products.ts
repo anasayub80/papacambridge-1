@@ -101,7 +101,7 @@ function buildPack(board: (typeof EXAM_BOARDS)[number], qualification: Qualifica
   const term = collection?.componentTerm.toLowerCase() ?? "paper";
   const contents: string[] =
     type === "notes-and-books"
-      ? [`Notes for ${topics.length} sample topics`, "Recommended books list"]
+      ? [`Notes for ${topics.length} sample topics`]
       : type === "topical-papers"
         ? [`Questions from ${years} papers, sorted into ${topics.length} sample topics`, `Every ${term}`]
         : type === "predicted-papers"

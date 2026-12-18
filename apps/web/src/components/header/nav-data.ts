@@ -4,6 +4,7 @@ import { COURSE_MENU_ORDER, getCourseCategory } from "@/data/course-model";
 import { getQualifications, getSubjects } from "@/data/curriculum";
 import { TOPICAL_SOLVED_ID, TOPICAL_SOLVED_TITLE, YEARLY_SOLVED_ID, YEARLY_SOLVED_TITLE } from "@/data/solved-past-papers";
 import { PRICING_PATH } from "@/data/pricing";
+import { REVISION_NOTES_ID, REVISION_NOTES_TITLE } from "@/data/revision-notes-product";
 import { planLevels } from "@/data/student-plans";
 import { routes } from "@/lib/routes";
 
@@ -56,8 +57,8 @@ function predictedLevels(board: BoardSlug) {
  * (`useBoardPastPapersHref`). Like Topical Past Papers and Syllabus, a subject chosen there opens
  * that resource, never the subject page that asks for it again.
  *
- * There is no standalone Revision Notes item or page (owner brief, 14 Dec 2026): the notes product
- * is Premium Notes/Books, under More products.
+ * There is no standalone Revision Notes section or page (owner brief, 14 Dec 2026). Revision Notes,
+ * under More products, is the notes product (once Premium Notes/Books; owner brief, 18 Dec 2026).
  *
  * Past Papers lists the resource categories (owner brief, 14 Dec 2026, "Unified catalogue"): the
  * papers everyone can read online, then the catalogue's Compiled Past Papers (owner, 15 Dec 2026),
@@ -149,7 +150,7 @@ export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: stri
           label: "More products",
           items: [
             { label: "Practice/Mock Papers", sub: "Full-length mock papers", href: routes.products({ type: "practice-papers", board: slug }) },
-            { label: "Premium Notes/Books", sub: "Revision notes and coursebooks", href: routes.products({ type: "notes-and-books", board: slug }) },
+            { label: REVISION_NOTES_TITLE, sub: "Focused notes for the current syllabus", href: routes.products({ type: REVISION_NOTES_ID, board: slug }) },
           ],
           more: { label: board ? `All ${board.code} products` : "All products", href: routes.products({ board: slug }) },
         },

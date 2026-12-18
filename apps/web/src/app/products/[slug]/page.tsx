@@ -206,7 +206,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
 /**
  * The papers a pack's sample contents cover ("One per paper", "Every paper"), drawn side by side in
  * the gallery while the pack has no configuration (owner, 12 Dec 2026: keep the third image).
- * Notes and books have no papers. Sample artwork only: it never offers these as options.
+ * Revision Notes have no papers. Sample artwork only: it never offers these as options.
  */
 function samplePartsOf(product: NonNullable<ReturnType<typeof getProduct>>): GalleryParts | undefined {
   const collection = product.type === "notes-and-books" ? null : getPastPapers(product.subject);

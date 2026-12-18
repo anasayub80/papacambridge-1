@@ -1,5 +1,6 @@
 import { isLegacyPackLine, itemKind, lineQuantity, type PrototypeCartItem } from "./cart-model";
-import { editLineHref } from "./commerce/store-product";
+import { editLineHref, lineProductId } from "./commerce/store-product";
+import { isWholeSubjectSlug } from "@/data/whole-subject-products";
 import { COMMERCE_CURRENCY, currentCurrency, SAMPLE_AMOUNTS } from "@/data/commerce";
 import { PLANS_COMPARE_HREF, STUDENT_PLANS } from "@/data/pricing";
 import type { ProSessionPackage } from "@/data/pro-sessions";
@@ -73,8 +74,14 @@ export function needsReselection(item: PrototypeCartItem): boolean {
   return isLegacyPackLine(item) || unavailableLine(item) !== null;
 }
 
+/** A line saved before its product covered the whole subject (Practice/Mock Papers by paper), to add again. */
+export const wholeSubjectNow = (item: PrototypeCartItem) => isLegacyPackLine(item) && isWholeSubjectSlug(lineProductId(item));
+
 /** Why a line can't be ordered, in words (null when it can). */
 export function reselectReason(item: PrototypeCartItem): string | null {
+  if (wholeSubjectNow(item)) {
+    return "Saved when this product was sold by paper. It now covers the whole subject at one price: add it again to continue. Nothing was chosen for you.";
+  }
   if (isLegacyPackLine(item)) {
     return "Saved before this product's purchase options changed. Choose its options again to continue: nothing was chosen for you.";
   }
@@ -120,6 +127,7 @@ export function accessText(item: PrototypeCartItem): string {
       return COURSES_ON_SALE ? "Course access · how long access lasts is not decided" : `${PURCHASE_UNAVAILABLE} · no course price is confirmed`;
     default:
       if (item.format === "printed") return "Printed copy · sample format, physical products are not approved";
+      if (wholeSubjectNow(item)) return "Now sold for the whole subject · add it again to continue";
       if (isLegacyPackLine(item)) return "Options not chosen · choose this product's options to continue";
       return "Digital product · sold separately from the Student Plans";
   }

@@ -758,7 +758,7 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
       "Topical Solved Past Papers",
       "Yearly Solved Past Papers",
       "Practice/Mock Papers",
-      "Premium Notes/Books",
+      "Revision Notes",
     ]);
     for (const category of catalogue) for (const entry of category.products) expect(entry.slug, entry.slug).toMatch(/^caie-igcse-/);
     // Each solved category is its own product with its own options (Topical 3 or 5 years; Yearly 3, 5 or 10).
@@ -866,7 +866,7 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     expect(await screen.findByRole("heading", { level: 3, name: "Predicted Papers" })).toBeInTheDocument();
     expect(screen.getByText("Up to 99% accurate predictions for Mathematics 0580.")).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Included in your plan" })).toBeNull();
-    for (const name of ["Compiled Past Papers", "Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice/Mock Papers", "Premium Notes/Books"]) expect(screen.queryByRole("region", { name })).toBeNull();
+    for (const name of ["Compiled Past Papers", "Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice/Mock Papers", "Revision Notes"]) expect(screen.queryByRole("region", { name })).toBeNull();
     expect(screen.queryByRole("button", { name: "Predicted Papers" })).toBeNull();
     const main = document.querySelector<HTMLElement>(".spcw-main")!;
     expect(main.querySelector("[aria-expanded], [inert]")).toBeNull();
@@ -877,7 +877,7 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     expect(sum.querySelector(".spcw-sum__variants")).toHaveTextContent(/^Study resources for Variant 2$/);
     // What Go includes is still set up for the subject's papers and variant, never charged.
     const setups = includedAt(`plan=go&level=igcse&${setUp()}`);
-    expect(productsOf(setups)).toEqual(["Mathematics 0580 Compiled Past Papers", "Mathematics 0580 Premium Notes/Books"]);
+    expect(productsOf(setups)).toEqual(["Mathematics 0580 Compiled Past Papers", "Mathematics 0580 Revision Notes"]);
     expect(detailsOf(setups, "Mathematics 0580 Compiled Past Papers")).toEqual([1, 2, 3, 4].map((n) => `Latest 10 years · Paper ${n} · Variant 2`));
     for (const line of setups) expect(line).toMatchObject({ included: true, amount: null });
     // Predicted Papers: optional, charged apart from the plan (owner, 18 Dec 2026), at their shop prices.
@@ -1141,7 +1141,7 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
       "Mathematics 0580 Topical Past Papers",
       "Mathematics 0580 Topical Solved Past Papers",
       "Mathematics 0580 Practice/Mock Papers",
-      "Mathematics 0580 Premium Notes/Books",
+      "Mathematics 0580 Revision Notes",
     ]);
     // Pro's topicals are the latest 5 years (owner, 17 Dec 2026), set up in both variants chosen.
     const papersInBoth = [1, 2, 3, 4].flatMap((n) => [1, 2].map((v) => `Paper ${n} · Variant ${v}`));
@@ -1152,7 +1152,7 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     expect(sum.querySelector(".spcw-totals")).toHaveTextContent("Pro Student Plan · 2 variants × $149$298.00");
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("$298.00");
     // Nothing on sale beside it but Predicted Papers.
-    for (const name of ["Compiled Past Papers", "Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice/Mock Papers", "Premium Notes/Books"]) expect(screen.queryByRole("region", { name })).toBeNull();
+    for (const name of ["Compiled Past Papers", "Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice/Mock Papers", "Revision Notes"]) expect(screen.queryByRole("region", { name })).toBeNull();
     expect(screen.getByRole("group", { name: "Choose your Predicted Papers" })).toBeInTheDocument();
   });
 
@@ -1538,7 +1538,7 @@ describe("plans page: step 3, Predicted Papers beside a live preview", () => {
   it("offers Pro and Ultra only Predicted Papers, never the AI Pro pass or the shop's other products, at $149 and $199 (owner, 17 Dec 2026)", async () => {
     const { unmount } = renderPage(`level=igcse&plan=pro&step=add-ons&subject=${SUBJECT}&pass=1`);
     expect(await screen.findByRole("heading", { level: 3, name: "Predicted Papers" })).toBeInTheDocument();
-    for (const name of ["AI Pro pass", "AI credits", "More Predicted Paper variants", "Included in your plan", ...["Compiled Past Papers", "Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice/Mock Papers", "Premium Notes/Books"]]) expect(screen.queryByRole("region", { name })).toBeNull();
+    for (const name of ["AI Pro pass", "AI credits", "More Predicted Paper variants", "Included in your plan", ...["Compiled Past Papers", "Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice/Mock Papers", "Revision Notes"]]) expect(screen.queryByRole("region", { name })).toBeNull();
     const sum = preview("Pro");
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("$149");
     expect(within(sum).queryByText("Unlocked through your add-ons")).toBeNull();
@@ -1645,7 +1645,7 @@ describe("plans page: step 3, Predicted Papers beside a live preview", () => {
       "Mathematics 0580 Topical Solved Past Papers",
       "Mathematics 0580 Yearly Solved Past Papers",
       "Mathematics 0580 Practice/Mock Papers",
-      "Mathematics 0580 Premium Notes/Books",
+      "Mathematics 0580 Revision Notes",
     ]);
     // Ultra's topicals are the latest 5 years; its Yearly Solved the latest 3.
     expect(detailsOf(items, "Mathematics 0580 Topical Solved Past Papers")).toEqual([1, 2, 3, 4].map((n) => `Latest 5 years · Paper ${n} · Variant 2 · Basic`));
@@ -1962,7 +1962,7 @@ describe("plans page: wording", () => {
       ["Topical Solved Past Papers", "topical-solved-papers"],
       ["Yearly Solved Past Papers", "yearly-solved-papers"],
       ["Practice/Mock Papers", "practice-papers"],
-      // "Revision Notes" is the plans' name for Premium Notes/Books (owner, 14 Dec 2026).
+      // "Revision Notes" is the plans' name for the Revision Notes product (owner, 14 and 18 Dec 2026).
       ["Revision Notes", "notes-and-books"],
     ];
     renderPage("level=igcse");

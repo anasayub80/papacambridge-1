@@ -92,7 +92,7 @@ describe("Yearly and Topical Solved Past Papers: two products", () => {
       "Topical Past Papers",
       "Predicted Papers",
       "Practice/Mock Papers",
-      "Premium Notes/Books",
+      "Revision Notes",
     ]);
     for (const board of EXAM_BOARDS) {
       const items = navMenus(board).flatMap((menu) => menu.groups.flatMap((group) => group.items));

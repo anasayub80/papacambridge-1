@@ -111,8 +111,8 @@ export default async function BoardResourcesPage({ params }: PageProps<"/boards/
     productBoards().includes(board.slug)
       ? {
           id: "packs",
-          label: "Products & books",
-          description: "Predicted, solved, topical and practice products, notes and books.",
+          label: "Products",
+          description: "Predicted, solved, topical and practice products, and revision notes.",
           href: routes.products({ board: board.slug }),
           Icon: Package,
         }

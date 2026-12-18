@@ -744,9 +744,11 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
           },
         );
       case "practice-papers":
-        return spec([levelGroup, tierGroup, partGroup(true)], {
-          price: (c) => round50((900 + offset) * scope(c) * levelFactor(c)),
-          includes: [`A full mock for each ${term.toLowerCase()} chosen`, "Mark schemes"],
+        // The whole subject, never by paper (owner brief, 18 Dec 2026; data/whole-subject-products.ts): no
+        // paper group, and one price, the amount "All papers" had (the one paper's, where there is one).
+        return spec([levelGroup, tierGroup], {
+          price: (c) => round50((900 + offset) * (parts.length > 1 ? scope({ [attribute]: "all" }) : 1) * levelFactor(c)),
+          includes: [`A full mock for every ${term.toLowerCase()}`, "Mark schemes"],
           delivery: FILES_DELIVERY,
         });
       case "compiled-past-papers":

@@ -3,7 +3,7 @@
 import { CART_RULES, formatUsd, spokenSampleAmount } from "@/data/commerce";
 import { itemKind, lineQuantity, type PrototypeCartItem } from "@/lib/cart-model";
 import { PURCHASE_UNAVAILABLE } from "@/lib/commerce/availability";
-import { accessText, contextText, editHref, kindLabel, lineSampleAmount, reselectReason, unavailableLine } from "@/lib/cart-lines";
+import { accessText, contextText, editHref, kindLabel, lineSampleAmount, reselectReason, unavailableLine, wholeSubjectNow } from "@/lib/cart-lines";
 import { Bookmark, Minus, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { CartArt } from "./cart-art";
@@ -42,6 +42,8 @@ export function CartLine({ item, variant = "page", owned = false, onRemove, onSa
   const titleId = `cline-${idScope ?? variant}-${item.id}`.replace(/[^a-zA-Z0-9_-]/g, "-");
   const printed = item.format === "printed";
   const reselect = reselectReason(item);
+  // Saved by paper before the product covered the whole subject: it has no options left to edit.
+  const addAgain = wholeSubjectNow(item);
 
   return (
     <li className={`cline cline--${variant}${owned || reselect ? " cline--owned" : ""}`} data-kind={kind} data-stale={reselect ? "" : undefined}>
@@ -131,7 +133,7 @@ export function CartLine({ item, variant = "page", owned = false, onRemove, onSa
                 aria-describedby={titleId}
               >
                 <Pencil width={15} height={15} strokeWidth={2} aria-hidden="true" />
-                Edit options
+                {addAgain ? "Add again" : "Edit options"}
               </Link>
             ) : null}
             {onSaveForLater && kind !== "pro" && !printed && variant === "page" ? (
@@ -158,7 +160,7 @@ export function CartLine({ item, variant = "page", owned = false, onRemove, onSa
       {amount === null ? (
         <p className="cline__price cline__price--none">
           <span>No amount</span>
-          <small>{unavailableLine(item)?.label ?? (reselect ? "Choose options first" : PURCHASE_UNAVAILABLE)}</small>
+          <small>{unavailableLine(item)?.label ?? (reselect ? (addAgain ? "Add it again first" : "Choose options first") : PURCHASE_UNAVAILABLE)}</small>
         </p>
       ) : (
         <p className="cline__price">

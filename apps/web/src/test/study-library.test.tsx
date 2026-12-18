@@ -77,7 +77,7 @@ describe("subject hub links", () => {
   it("opens real pages for topical papers and the syllabus, with no standalone revision notes", () => {
     for (const subject of getAllSubjects()) {
       const entries = getSubjectCategories(subject.boardSlug, subject, getBoardTerms(subject.boardSlug));
-      // Owner brief, 14 Dec 2026: no Revision Notes category; notes are Premium Notes/Books.
+      // Owner brief, 14 Dec 2026: no Revision Notes category; notes are the Revision Notes product (owner brief, 18 Dec 2026).
       expect(entries.map((entry) => entry.label)).not.toContain("Revision notes");
       expect(entries.filter((entry) => entry.href.includes("revision-notes"))).toEqual([]);
       for (const entry of entries) {

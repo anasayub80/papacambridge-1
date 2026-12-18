@@ -1,5 +1,6 @@
 import { EXAM_BOARDS, isBoardSlug, type BoardSlug } from "@/data/boards";
 import { searchWordForms } from "@/data/compiled-past-papers";
+import { notesSearchWordForms } from "@/data/revision-notes-product";
 import { CATALOG_SECTIONS, readSection, sectionOf, type SectionId } from "@/data/resource-catalog";
 import type { StoreProduct } from "./store-product";
 
@@ -128,13 +129,14 @@ function haystack(product: StoreProduct): string {
 
 /**
  * Every word of the search must appear in the pack's title, category, board, level, subject or codes.
- * Compiled Past Papers' earlier words ("unsolved", "yearly") also find it (`searchWordForms`).
+ * Compiled Past Papers' earlier words ("unsolved", "yearly") also find it (`searchWordForms`), and Revision
+ * Notes' ("premium", "books") find Revision Notes (`notesSearchWordForms`).
  */
 export function matchesSearch(product: StoreProduct, q: string | undefined): boolean {
   const words = q?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
   if (words.length === 0) return true;
   const text = haystack(product);
-  return words.every((word) => searchWordForms(word).some((form) => text.includes(form)));
+  return words.every((word) => [...searchWordForms(word), ...notesSearchWordForms(word)].some((form) => text.includes(form)));
 }
 
 /** Products matching the query, ignoring the filters named in `ignore` (for facet counts). */

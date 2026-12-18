@@ -64,7 +64,7 @@ export function previewRedirect(segments: readonly string[]): string | null {
       case "syllabuses":
         return routes.boardSyllabuses(second);
       // No standalone Revision Notes section (owner brief, 14 Dec 2026): an old notes link opens the
-      // board's study library, where the section was listed, never Premium Notes/Books.
+      // board's study library, where the section was listed, never the Revision Notes product.
       case "notes":
       case "revision-notes":
         return routes.boardResources(second);

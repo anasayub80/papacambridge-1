@@ -73,7 +73,7 @@ describe("product fixtures", () => {
     }
   });
 
-  it("only offer notes and books where a subject has no sample papers", () => {
+  it("only offer Revision Notes where a subject has no sample papers", () => {
     const ib = getProducts().filter((p) => p.board === "ib");
     expect(ib.length).toBeGreaterThan(0);
     expect(new Set(ib.map((p) => p.type))).toEqual(new Set(["notes-and-books"]));
@@ -175,7 +175,7 @@ describe("product catalog", () => {
     expect(within(categories()).getByRole("radio", { name: /^All products/ })).toHaveAttribute("aria-checked", "true");
     for (const href of cardHrefs()) expect(href).toMatch(/^\/products\/ib-/);
     fireEvent.click(within(categories()).getByRole("radio", { name: /^Topical Solved Past Papers/ }));
-    // IB has notes and books only, so this combination is empty and says why.
+    // IB has Revision Notes only, so this combination is empty and says why.
     expect(screen.getByText("No products match these filters")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Clear all filters" }));
     await waitFor(() => expect(urlParams()).toEqual({ board: "ib" }));

@@ -245,7 +245,7 @@ export function ResourcesHub() {
         <Rows
           rows={[
             { key: "courses", label: "Courses", sub: "Video courses for your subjects", href: routes.courses(board ? { board } : {}), icon: Clapperboard },
-            { key: "packs", label: "Products and books", href: routes.products(board ? { board } : {}), icon: Package },
+            { key: "packs", label: "Products", href: routes.products(board ? { board } : {}), icon: Package },
             { key: "owned", label: "What you bought", sub: "In My Library", href: routes.learnLibrary("products"), icon: BookMarked },
           ]}
         />

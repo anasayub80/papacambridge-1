@@ -1,4 +1,5 @@
 import { COMPILED_PAST_PAPERS_ID, COMPILED_PAST_PAPERS_TITLE } from "./compiled-past-papers";
+import { REVISION_NOTES_ID, REVISION_NOTES_TITLE } from "./revision-notes-product";
 import type { SectionId } from "./resource-catalog";
 import { TOPICAL_SOLVED_ID, TOPICAL_SOLVED_TITLE, YEARLY_SOLVED_ID, YEARLY_SOLVED_TITLE } from "./solved-past-papers";
 
@@ -14,5 +15,5 @@ export const CATALOG_SECTION_NAMES: readonly { readonly id: SectionId; readonly 
   { id: "topical-papers", title: "Topical Past Papers" },
   { id: "predicted-papers", title: "Predicted Papers" },
   { id: "practice-papers", title: "Practice/Mock Papers" },
-  { id: "notes-and-books", title: "Premium Notes/Books" },
+  { id: REVISION_NOTES_ID, title: REVISION_NOTES_TITLE },
 ];

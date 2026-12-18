@@ -3,6 +3,7 @@ import { parsePlanSnapshot, type DemoPlanSnapshot } from "./plan-checkout";
 import { isDemoEmail } from "@/data/commerce";
 import { currentProductSlug } from "@/data/compiled-past-papers";
 import { currentSolvedLineId } from "@/data/solved-past-papers";
+import { currentWholeSubjectLineId } from "@/data/whole-subject-products";
 import { currentCourseSlug } from "@/data/former-course-categories";
 import { createTabStore, parseList, useTabStore } from "./tab-store";
 
@@ -65,8 +66,10 @@ export function isSignedIn(account: DemoAccount | null): boolean {
 export const DEMO_OWNED_KEY = "pc_demo_owned_v1";
 const isString = (value: unknown): value is string => typeof value === "string" && value.length <= 200;
 // Products saved before Compiled Past Papers had its name or before Solved Past Papers became Yearly and
-// Topical Solved Past Papers, and courses saved before the owner's three course categories, read under today's slug.
-const parseOwned = (raw: string) => parseList(raw, isString, 50).map((id) => currentCourseSlug(currentSolvedLineId(currentProductSlug(id))));
+// Topical Solved Past Papers, courses saved before the owner's three course categories, and Practice/Mock
+// Papers' "All papers" lines from before they covered the whole subject, read under today's id.
+const parseOwned = (raw: string) =>
+  parseList(raw, isString, 50).map((id) => currentWholeSubjectLineId(currentCourseSlug(currentSolvedLineId(currentProductSlug(id)))));
 
 export const demoOwnedStore = createTabStore<string[]>(DEMO_OWNED_KEY, parseOwned, (ids) =>
   ids.length ? JSON.stringify(ids) : null,
@@ -116,7 +119,7 @@ function parseOrder(raw: string): DemoOrder | null {
     }
     if ((value.kind === undefined || value.kind === "cart") && typeof value.total === "number" && Array.isArray(value.items)) {
       // Lines saved before Batch 5 kept XTS sample prices: parseCart reads them as US dollars.
-      const items = parseCart(JSON.stringify(value.items));
+      const items = parseCart(JSON.stringify(value.items), { ordered: true });
       return items.length ? { ref: value.ref, items, total: value.total, date: value.date } : null;
     }
   } catch {
