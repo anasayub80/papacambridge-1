@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
 import "./store.css";
 
-const DESCRIPTION = "Sample catalog of compiled, yearly solved, topical solved and topical past papers, with predicted and mock papers, notes and books.";
+const DESCRIPTION = "Sample catalog of compiled, yearly solved, topical solved and topical past papers, with predicted and mock papers, and revision notes.";
 
 /**
  * One canonical URL per category (`/products?type=yearly-solved-papers`), whatever filters, search or sort
@@ -19,7 +19,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/products">)
   const section = id ? getSection(id) : undefined;
   return section
     ? { title: `${section.title} · Products`, description: `${section.description} ${DESCRIPTION}`, alternates: { canonical: routes.products({ type: section.id }) } }
-    : { title: "Products & books", description: DESCRIPTION, alternates: { canonical: routes.products() } };
+    : { title: "Products", description: DESCRIPTION, alternates: { canonical: routes.products() } };
 }
 
 /**

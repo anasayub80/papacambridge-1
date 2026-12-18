@@ -2,6 +2,7 @@ import { routes } from "@/lib/routes";
 import { EXAM_BOARDS, type BoardSlug } from "./boards";
 import { COMPILED_PAST_PAPERS_ID, COMPILED_PAST_PAPERS_TITLE } from "./compiled-past-papers";
 import { TOPICAL_SOLVED_ID, TOPICAL_SOLVED_TITLE, YEARLY_SOLVED_ID, YEARLY_SOLVED_TITLE } from "./solved-past-papers";
+import { REVISION_NOTES_TITLE } from "./revision-notes-product";
 import { getListedCourseSummaries } from "./course-list";
 import { getCourseCategory } from "./course-model";
 import { FORMER_COURSE_CATEGORY_TITLES } from "./former-course-categories";
@@ -393,9 +394,9 @@ export const EXISTING_PRODUCT_CATEGORIES: readonly SyntheticProductCategory[] = 
   },
   {
     id: "notes-and-books",
-    title: "Premium Notes/Books",
+    title: REVISION_NOTES_TITLE,
     categoryTag: "Study guides",
-    description: "Focused revision notes and recommended subject coursebooks.",
+    description: "Focused revision notes for the current syllabus.",
     formatNote: "Subject reference",
     href: routes.products({ type: "notes-and-books" }),
   },

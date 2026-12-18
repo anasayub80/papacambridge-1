@@ -185,7 +185,7 @@ export interface StudentPlanTier {
 }
 
 /* Benefits that appear on more than one card, written once (owner's matrix, 15 Dec 2026). */
-// "Revision Notes" is the plans' name for Premium Notes/Books, the one notes product (owner, 14 Dec 2026).
+// "Revision Notes" is the plans' name for the notes product, Revision Notes (owner, 14 Dec 2026; the product's own name since 18 Dec 2026).
 const REVISION_NOTES: PlanFeature = { name: "Revision Notes", detail: "Revise topic by topic with notes that follow your syllabus", icon: "notes-and-books" };
 const MARK_MY_ANSWERS: PlanFeature = { name: "Mark My Answers", detail: "Full papers and individual answers marked automatically, with feedback", icon: "check-check" };
 const STUDY_ASSISTANT: PlanFeature = { name: "Study Assistant", detail: "Ask questions about your syllabus and get written answers", icon: "bot-message-square" };
@@ -791,8 +791,8 @@ export const PLAN_COVERAGE: readonly PlanCoverageRule[] = [
     title: "Yearly Solved Past Papers",
   },
   { benefits: ["Practice/Mock Papers"], category: "practice-papers", title: "Practice/Mock Papers" },
-  // "Revision Notes" is the plans' name for Premium Notes/Books (owner, 14 Dec 2026).
-  { benefits: ["Revision Notes"], category: "notes-and-books", title: "Premium Notes/Books" },
+  // The benefit and the product have one name, Revision Notes (owner briefs, 14 and 18 Dec 2026).
+  { benefits: ["Revision Notes"], category: "notes-and-books", title: "Revision Notes" },
 ];
 
 /** The rules a plan has every benefit of. */

@@ -36,8 +36,8 @@ export const PRODUCTS_PER_PAGE = 24;
 /** Cards each category shows in the all-categories view: one row of four on a wide screen. */
 export const PRODUCTS_PER_SECTION = 4;
 
-const DEFAULT_TITLE = "Products & books";
-const DEFAULT_LEDE = "Past papers, yearly and topical solved past papers, and topical past papers for your syllabus, with predicted and mock papers, notes and books.";
+const DEFAULT_TITLE = "Products";
+const DEFAULT_LEDE = "Past papers, yearly and topical solved past papers, and topical past papers for your syllabus, with predicted and mock papers, and revision notes.";
 
 type TypeChoice = SectionId | "all";
 

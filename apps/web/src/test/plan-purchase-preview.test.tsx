@@ -70,7 +70,7 @@ describe("plan purchase access preview", () => {
       ...allPapers("Mathematics 0580 Topical Solved Past Papers", "Topical Solved Past Papers"),
       ...allPapers("Mathematics 0580 Yearly Solved Past Papers", "Yearly Solved Past Papers"),
       ["Mathematics 0580 Practice/Mock Papers", "Practice/Mock Papers", included],
-      ["Mathematics 0580 Premium Notes/Books", "Premium Notes/Books", included],
+      ["Mathematics 0580 Revision Notes", "Revision Notes", included],
       // The paid Predicted Papers variant: never part of a plan (owner, 17 Dec 2026).
       ["Predicted Papers: Mathematics 0580", "Predicted Papers", "Sample terms"],
     ]);
@@ -127,7 +127,7 @@ describe("plan purchase access preview", () => {
 
   it("says when no product in the order covers an Answer Online paper", () => {
     const order = ultraOrder();
-    // Premium Notes/Books only: they cover no paper on Answer Online.
+    // Revision Notes only: they cover no paper on Answer Online.
     render(<PlanAccessPreview plan={{ ...order, lines: order.lines.filter((line) => line.kind === "plan" || line.id.includes("notes-and-books")) }} />);
     expect(screen.getByRole("region", { name: "How your purchase would appear" })).toHaveTextContent(
       "No product in this order covers an Answer Online paper, so it would add no AI marking there.",

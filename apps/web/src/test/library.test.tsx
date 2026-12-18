@@ -396,7 +396,7 @@ describe("My Library page", () => {
     renderLibrary("section=products");
     const groups = await screen.findAllByRole("list", { name: /study context|Other boards/ });
     expect(groups[0]).toHaveAccessibleName("CAIE · IGCSE · your study context");
-    expect(within(groups[1]!).getByRole("heading", { name: "Biology Premium Notes/Books" })).toBeInTheDocument();
+    expect(within(groups[1]!).getByRole("heading", { name: "Biology Revision Notes" })).toBeInTheDocument();
     const downloads = screen.getAllByRole("button", { name: "Download" });
     expect(downloads).toHaveLength(OWNED_PRODUCTS.filter((p) => p.download && p.status === "available").length);
     for (const button of downloads) {

@@ -92,7 +92,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
   {
     id: "study-packs",
     title: "Products",
-    summary: "Predicted, solved, topical and practice products, notes and books.",
+    summary: "Predicted, solved, topical and practice products, and revision notes.",
     topic: "products",
     items: [
       {

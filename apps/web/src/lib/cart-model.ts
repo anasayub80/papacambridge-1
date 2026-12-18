@@ -1,5 +1,7 @@
 import { withCurrentProductNames } from "@/data/compiled-past-papers";
 import { withCurrentSolvedProduct } from "@/data/solved-past-papers";
+import { withCurrentNotesName } from "@/data/revision-notes-product";
+import { withWholeSubjectLine } from "@/data/whole-subject-products";
 import { withCurrentCourseNames } from "@/data/former-course-categories";
 import { CART_RULES, currentCurrency } from "@/data/commerce";
 import { createTabStore, isSitePath, parseList } from "@/lib/tab-store";
@@ -154,15 +156,19 @@ function inCurrentCurrency(item: PrototypeCartItem): PrototypeCartItem {
 
 /**
  * Lines saved before Compiled Past Papers had its name, before the owner's three course categories
- * (17 Dec 2026), or for Solved Past Papers before it became Yearly and Topical Solved Past Papers
- * (18 Dec 2026), read with today's id, address and names; one that becomes a line already in the cart is
- * read once.
+ * (17 Dec 2026), for Solved Past Papers before it became Yearly and Topical Solved Past Papers, or for
+ * Premium Notes/Books before it became Revision Notes (18 Dec 2026), read with today's id, address and
+ * names; one that becomes a line already in the cart is read once. A cart's Practice/Mock Papers lines
+ * saved by paper are read as the whole-subject product (data/whole-subject-products.ts); a placed demo
+ * order (`ordered`) keeps its lines as they were bought, with today's names.
  */
-export function parseCart(raw: string): PrototypeCartItem[] {
+export function parseCart(raw: string, { ordered = false }: { readonly ordered?: boolean } = {}): PrototypeCartItem[] {
   return parseList(raw, isItem, CART_RULES.maxLines)
     .map(inCurrentCurrency)
     .map(withCurrentProductNames)
     .map(withCurrentSolvedProduct)
+    .map(withCurrentNotesName)
+    .map((item) => (ordered ? item : withWholeSubjectLine(item)))
     .map((item) => withCurrentCourseNames(item))
     .filter((item, index, all) => all.findIndex((other) => other.id === item.id) === index);
 }

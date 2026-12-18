@@ -84,7 +84,7 @@ describe("catalogue sections", () => {
     expect(MAIN_CATEGORIES.map((section) => section.title)).toEqual(["Compiled Past Papers", "Yearly Solved Past Papers", "Topical Solved Past Papers", "Topical Past Papers"]);
     expect(CATALOG_SECTIONS.slice(0, 4).map((section) => section.id)).toEqual(MAIN_CATEGORIES.map((section) => section.id));
     // The other products stay reachable, as sections after the main ones.
-    expect(CATALOG_SECTIONS.slice(4).map((section) => section.title)).toEqual(["Predicted Papers", "Practice/Mock Papers", "Premium Notes/Books"]);
+    expect(CATALOG_SECTIONS.slice(4).map((section) => section.title)).toEqual(["Predicted Papers", "Practice/Mock Papers", "Revision Notes"]);
     for (const type of PRODUCT_TYPES) expect(CATALOG_SECTIONS.filter((section) => section.types.includes(type.id)), type.id).toHaveLength(1);
     expect(sectionOf("compiled-past-papers").id).toBe("compiled-past-papers");
     // Old links to the category (its earlier ids) open Compiled Past Papers; anything unknown opens everything.

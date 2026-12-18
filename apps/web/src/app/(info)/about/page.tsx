@@ -22,7 +22,7 @@ const PARTS = [
   {
     Icon: BookOpenText,
     title: "Products",
-    body: "Predicted, solved, topical and practice products, notes and books, organised by subject.",
+    body: "Predicted, solved, topical and practice products, and revision notes, organised by subject.",
     href: routes.products(),
     link: "Browse products",
   },

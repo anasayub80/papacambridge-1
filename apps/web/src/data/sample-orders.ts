@@ -167,8 +167,8 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
     lines: [
       product({
         owned: "owned-notes-ib",
-        title: "Biology Premium Notes/Books",
-        category: "Premium Notes/Books",
+        title: "Biology Revision Notes",
+        category: "Revision Notes",
         variation: null,
         subjectKey: "ib/dp/biology",
         session: "Current syllabus",
@@ -188,7 +188,8 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
         owned: "owned-practice",
         title: "Physics 0625 Practice/Mock Papers",
         category: "Practice/Mock Papers",
-        variation: "Paper 4",
+        // The whole subject: Practice/Mock Papers are not sold by paper (owner brief, 18 Dec 2026).
+        variation: null,
         subjectKey: "caie/igcse/physics-0625",
         session: "Exam-style mocks",
         unitAmount: 1000,

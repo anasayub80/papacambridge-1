@@ -18,7 +18,7 @@ import type { BoardSlug } from "./boards";
  * (papers, packs, topics) are still prototype structure, not a statement of coverage or rights.
  */
 
-/** A subject's resource categories. There is no standalone Revision Notes category (owner brief, 14 Dec 2026); the notes product is Premium Notes/Books. */
+/** A subject's resource categories. There is no standalone Revision Notes category (owner brief, 14 Dec 2026); the notes product is Revision Notes (data/revision-notes-product.ts). */
 export type ResourceCategoryId =
   | "yearly-papers"
   | "topical-papers"

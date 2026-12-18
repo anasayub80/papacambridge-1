@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { withCurrentProductNames } from "@/data/compiled-past-papers";
 import { withCurrentSolvedProduct } from "@/data/solved-past-papers";
+import { withCurrentNotesName } from "@/data/revision-notes-product";
 import { withCurrentCourseNames } from "@/data/former-course-categories";
 import { createTabStore, isSitePath, parseList, useTabStore } from "./tab-store";
 
@@ -79,13 +80,15 @@ function isSaved(value: unknown): value is SavedItem {
 
 /**
  * Entries saved before Compiled Past Papers had its name, for Solved Past Papers before it became Yearly and
- * Topical Solved Past Papers (an entry keeps no options, so it becomes Yearly), or before the owner's three
- * course categories, read with today's id, address and names; one that becomes an entry already saved is read once.
+ * Topical Solved Past Papers (an entry keeps no options, so it becomes Yearly), for Premium Notes/Books before
+ * it became Revision Notes, or before the owner's three course categories, read with today's id, address and
+ * names; one that becomes an entry already saved is read once.
  */
 export const parseWishlist = (raw: string) =>
   parseList(raw, isSaved, MAX_SAVED)
     .map(withCurrentProductNames)
     .map(withCurrentSolvedProduct)
+    .map(withCurrentNotesName)
     .map((item) => withCurrentCourseNames(item))
     .filter((item, index, all) => all.findIndex((other) => other.id === item.id) === index);
 
