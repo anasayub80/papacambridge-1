@@ -222,16 +222,13 @@ describe("subject hub", () => {
       "Past papers",
       "Solved past papers",
       "Topical past papers",
-      "Courses",
+      "Course",
       "All products",
       "Syllabus",
     ]);
     expect(screen.getByRole("link", { name: /^Solved past papers/ })).toHaveAttribute("href", "/products/caie-igcse-mathematics-0580-solved-papers");
-    // Phase 1A.5: two sample courses, so the card opens the catalog filtered to this subject.
-    expect(screen.getByRole("link", { name: /^Courses/ })).toHaveAttribute(
-      "href",
-      "/courses?board=caie&qualification=igcse&subject=mathematics&code=0580",
-    );
+    // One listed sample course (owner brief, 17 Dec 2026: 0580's other course has no category yet), so the card opens it.
+    expect(screen.getByRole("link", { name: /^Course/ })).toHaveAttribute("href", "/courses/caie-igcse-mathematics-0580-yearly-solved-past-papers");
     expect(screen.getByText("Syllabus code").nextElementSibling).toHaveTextContent("0580");
     // 0980 is a subject of its own in the real catalogue (18 Dec 2026), so 0580 has no other code.
     expect(screen.queryByText("Also listed as")).toBeNull();
@@ -269,7 +266,7 @@ describe("subject hub", () => {
     // One sample course: the card opens it directly. No study packs for AQA.
     expect(screen.getByRole("link", { name: /^Course/ })).toHaveAttribute(
       "href",
-      "/courses/aqa-gcse-biology-8461-past-paper-solving",
+      "/courses/aqa-gcse-biology-8461-yearly-solved-past-papers",
     );
     expect(screen.getByText("Specification code").nextElementSibling).toHaveTextContent("8461");
   });

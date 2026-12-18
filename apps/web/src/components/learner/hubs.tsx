@@ -1,6 +1,7 @@
 "use client";
 
 import { contextLabel, subjectLabel, type LearnerSubject } from "@/data/learner";
+import { flashcardSubjectKeys } from "@/data/learning/flashcard-subjects";
 import { answeredCount, modeLabel, sourceLabel } from "@/lib/mcq/attempt";
 import { useMcqOwner, useOwnerAttempts } from "@/lib/mcq/attempt-store";
 import type { BoardSlug } from "@/data/boards";
@@ -14,6 +15,7 @@ import {
   Clapperboard,
   FileText,
   History,
+  Layers,
   ListChecks,
   NotebookText,
   Package,
@@ -242,7 +244,7 @@ export function ResourcesHub() {
       <Section id="res-paid" title="Courses and products">
         <Rows
           rows={[
-            { key: "courses", label: "Courses", sub: "Past-paper solving and crash courses", href: routes.courses(board ? { board } : {}), icon: Clapperboard },
+            { key: "courses", label: "Courses", sub: "Video courses for your subjects", href: routes.courses(board ? { board } : {}), icon: Clapperboard },
             { key: "packs", label: "Products and books", href: routes.products(board ? { board } : {}), icon: Package },
             { key: "owned", label: "What you bought", sub: "In My Library", href: routes.learnLibrary("products"), icon: BookMarked },
           ]}
@@ -255,6 +257,18 @@ export function ResourcesHub() {
               { key: "topical", label: "Topical past papers", href: resourceHref(board, "topical-papers"), icon: BookMarked },
               { key: "syllabuses", label: "Syllabuses", href: resourceHref(board, "syllabuses"), icon: ScrollText },
               { key: "timetables", label: "Exam timetables", href: routes.timetables(board), icon: CalendarClock },
+              // Owner brief, 17 Dec 2026: where the board has decks.
+              ...(flashcardSubjectKeys().some((key) => key.startsWith(`${board}/`))
+                ? [
+                    {
+                      key: "flashcards",
+                      label: "Flashcards",
+                      sub: "Revise key concepts and test your knowledge",
+                      href: routes.learnFlashcardDecks({ board, qualification: profile?.qualification ?? null }),
+                      icon: Layers,
+                    },
+                  ]
+                : []),
             ]}
           />
         ) : (

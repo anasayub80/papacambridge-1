@@ -25,7 +25,7 @@ export const PREVIEW_INFO: Record<PreviewName, { label: string; caption: string 
   },
   course: {
     label: "Video course",
-    caption: "A past-paper solving course with its lesson list",
+    caption: "A video course with its lesson list",
   },
   pro: {
     label: "Student Plan",
@@ -223,7 +223,7 @@ function Course() {
       <Bar path="courses / mathematics-0580" />
       <div className="pv__body">
         <div className="pv__main">
-          <span className="pv__h">Mathematics 0580: past-paper solving</span>
+          <span className="pv__h">Mathematics 0580</span>
           <div className="pv__video">
             <span className="pv__play" />
             <span className="pv__prog">

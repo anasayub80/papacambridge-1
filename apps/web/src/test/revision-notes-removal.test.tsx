@@ -62,7 +62,8 @@ describe("no standalone Revision Notes in navigation", () => {
       for (const group of more.groups) expect(group.items.length, group.label).toBeGreaterThan(0);
       expect(more.groups.map((group) => group.items.map((item) => item.label))).toEqual([
         ["Syllabus", "Timetable", "Grade Thresholds", "Exam Prep Guidance"],
-        ["MCQ Practice"],
+        // Flashcards below MCQ Practice (owner brief, 17 Dec 2026).
+        ["MCQ Practice", "Flashcards"],
         ["Practice/Mock Papers", "Premium Notes/Books"],
       ]);
     }

@@ -2,6 +2,7 @@ import type { BoardSlug } from "./boards";
 import { getCourseSummaries } from "./course-list";
 import {
   courseLessons,
+  isListedCourse,
   LESSON_TYPES,
   type Course,
   type CourseSection,
@@ -33,7 +34,7 @@ export * from "./course-model";
 // Fixture builders
 
 /** What the section and text builders need to know about a course. */
-type RawCourse = Pick<CourseSummary, "category"> & { readonly board: BoardSlug };
+type RawCourse = Pick<CourseSummary, "format"> & { readonly board: BoardSlug };
 
 /** Deterministic sample durations (seconds), so pages and tests always agree. */
 function sampleMinutes(seed: string, min: number, max: number): number {
@@ -164,7 +165,7 @@ function solvingSections(raw: RawCourse, subject: Subject): SectionDraft[] {
   ];
 }
 
-function crashSections(raw: RawCourse, subject: Subject): SectionDraft[] {
+function recapSections(raw: RawCourse, subject: Subject): SectionDraft[] {
   // Every topic ends with a quick check: its past-paper questions where the subject has topical
   // papers, otherwise a check against the topic's revision notes (restored 14 Dec 2026: removing
   // the standalone Revision Notes section never meant removing these lessons).
@@ -231,7 +232,7 @@ function crashSections(raw: RawCourse, subject: Subject): SectionDraft[] {
 function objectivesFor(raw: RawCourse, subject: Subject): string[] {
   const terms = getBoardTerms(raw.board);
   const syllabus = terms.syllabusTerm.toLowerCase();
-  if (raw.category === "past-paper-solving") {
+  if (raw.format === "papers") {
     const component = getPastPapers(subject)?.componentTerm.toLowerCase() ?? "paper";
     return [
       `Work through recent ${subject.name} ${component}s question by question`,
@@ -251,7 +252,7 @@ function objectivesFor(raw: RawCourse, subject: Subject): string[] {
 function requirementsFor(raw: RawCourse, subject: Subject): string[] {
   const syllabus = getBoardTerms(raw.board).syllabusTerm.toLowerCase();
   const calculator = subject.group === "mathematics" || subject.name.toLowerCase().includes("physics");
-  if (raw.category === "past-paper-solving") {
+  if (raw.format === "papers") {
     return [
       `You have studied most of the ${syllabus}: this course practises it rather than teaching it from the start`,
       ...(calculator ? ["A calculator, where the paper allows one"] : []),
@@ -265,9 +266,9 @@ function requirementsFor(raw: RawCourse, subject: Subject): string[] {
 // Full courses
 
 function build(summary: CourseSummary): Course {
-  const raw: RawCourse = { board: summary.board.slug, category: summary.category };
+  const raw: RawCourse = { board: summary.board.slug, format: summary.format };
   const { subject } = summary;
-  const drafts = raw.category === "past-paper-solving" ? solvingSections(raw, subject) : crashSections(raw, subject);
+  const drafts = raw.format === "papers" ? solvingSections(raw, subject) : recapSections(raw, subject);
   return {
     ...summary,
     objectives: objectivesFor(raw, subject),
@@ -326,7 +327,8 @@ export function relatedCourses(course: Course, limit = 3): Course[] {
           : other.board.slug === course.board.slug
             ? 3
             : 4;
-  return COURSES.filter((other) => other !== course && score(other) < 4)
+  // Listed courses only: a course with no category yet is never suggested.
+  return COURSES.filter((other) => other !== course && isListedCourse(other) && score(other) < 4)
     .map((other, index) => ({ other, rank: score(other) * 100 + index }))
     .sort((a, b) => a.rank - b.rank)
     .slice(0, limit)

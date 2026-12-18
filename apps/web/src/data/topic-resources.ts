@@ -69,7 +69,7 @@ export interface TopicResourceDef {
   readonly description: string;
   /** The feature whose Free/Pro rule (FEATURE_RULES) labels it. */
   readonly feature: FeatureKey;
-  /** When the topic-level resource comes later than the feature itself (crash courses exist, lessons by topic don't). */
+  /** When the topic-level resource comes later than the feature itself (courses exist, lessons by topic don't). */
   readonly topicPhase?: string;
 }
 
@@ -81,8 +81,10 @@ export const TOPIC_RESOURCES: readonly TopicResourceDef[] = [
   {
     kind: "crash-course-lessons",
     view: "video",
-    label: "Crash-course lessons",
-    description: "The crash-course lessons that cover this topic.",
+    // Lessons of the subject's topic-by-topic course. That course has no category yet (owner brief,
+    // 17 Dec 2026), so it is named only as a course, never by a former category.
+    label: "Course lessons",
+    description: "The course lessons that cover this topic.",
     feature: "crash-courses",
   },
   {
@@ -151,7 +153,7 @@ export interface TopicHas {
   readonly questions: string | null;
   /** The topic's video in the workspace's Video view (Phase 1B.6). */
   readonly video?: string | null;
-  /** The crash-course lesson that covers the topic, in the course player. */
+  /** The course lesson that covers the topic, in the course player. */
   readonly lesson?: { readonly label: string; readonly href: string } | null;
 }
 
@@ -200,10 +202,10 @@ export function topicResources(
           : have.crashCourse
             ? {
                 state: "none",
-                reason: "No crash-course lesson is mapped to this topic in the prototype yet.",
+                reason: "No course lesson is mapped to this topic in the prototype yet.",
                 related: { label: `Open ${have.crashCourse.title}`, href: have.crashCourse.href },
               }
-            : { state: "none", reason: "No crash course for this subject yet." };
+            : { state: "none", reason: "No course for this subject yet." };
         break;
       case "flashcards":
         status = topicHas.flashcards

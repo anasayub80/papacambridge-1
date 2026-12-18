@@ -169,8 +169,9 @@ describe("accent text on the grey section surface (QA-10)", () => {
     renderBands();
     expect(document.documentElement.dataset.theme).toBe("light");
     const { categories, all } = affected();
-    // Both course formats are shown, and both labels are on the band.
-    expect(new Set(categories.map((label) => label.className))).toEqual(new Set(["cc__cat", "cc__cat cc__cat--crash"]));
+    // Only courses in a category are in the row (owner brief, 17 Dec 2026), and their labels are on the band.
+    expect(categories.length).toBeGreaterThan(0);
+    expect(new Set(categories.map((label) => label.className))).toEqual(new Set(["cc__cat"]));
     for (const element of all) {
       expect(element.closest(".band--soft")).not.toBeNull();
       const { color } = getComputedStyle(element);

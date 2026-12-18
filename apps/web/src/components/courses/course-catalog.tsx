@@ -5,7 +5,7 @@ import { FilterSelect } from "@/components/papers/filter-select";
 import { BoardPrompt, BoardView } from "@/components/board/board-prompt";
 import { useBoard, useBoardParam } from "@/context/board-provider";
 import { isBoardSlug, type ExamBoardCandidate } from "@/data/boards";
-import { filterCourses, getCourseSummaries, subjectKey, type CourseFilters } from "@/data/course-list";
+import { filterCourses, getListedCourseSummaries, subjectKey, type CourseFilters } from "@/data/course-list";
 import {
   COURSE_CATEGORIES,
   getCourseCategory,
@@ -27,7 +27,7 @@ const FILTER_KEYS = ["category", "board", "qualification", "subject", "code", "q
 
 /** URL → filters. Unknown or mismatched values are dropped, so any shared link still renders. */
 export function readCourseFilters(params: { get(name: string): string | null }): CourseFilters {
-  const courses = getCourseSummaries();
+  const courses = getListedCourseSummaries();
   const category = params.get("category");
   const board = params.get("board");
   const boardOk = isBoardSlug(board) ? board : undefined;
@@ -58,7 +58,8 @@ type PreviewState = "ready" | "loading" | "error";
 /**
  * The course catalog: search, category pills with counts, board → qualification → subject → code
  * filters, all held in the URL (replaced in place, so refresh, Back and shared links keep them).
- * With every category shown, results are grouped under one heading per category.
+ * With every category shown, results are grouped under one heading per category, in the owner's
+ * order. Only courses in one of the three categories are listed (`getListedCourseSummaries`).
  */
 export function CourseCatalog() {
   const params = useSearchParams();
@@ -83,7 +84,7 @@ function BoardCourseCatalog({ board }: { board: ExamBoardCandidate }) {
   const params = useSearchParams();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const courses = useMemo(() => getCourseSummaries().filter((course) => course.board.slug === board.slug), [board.slug]);
+  const courses = useMemo(() => getListedCourseSummaries().filter((course) => course.board.slug === board.slug), [board.slug]);
   const [filters, setFilters] = useState<CourseFilters>(() => ({ ...readCourseFilters(params), board: board.slug }));
   const [previewState, setPreviewState] = useState<PreviewState>("ready");
 
@@ -143,7 +144,7 @@ function BoardCourseCatalog({ board }: { board: ExamBoardCandidate }) {
   const categoryCounts = useMemo(() => {
     const base = filterCourses(courses, { ...filters, category: undefined });
     const counts = new Map<CategoryChoice, number>([["all", base.length]]);
-    for (const course of base) counts.set(course.category, (counts.get(course.category) ?? 0) + 1);
+    for (const course of base) if (course.category) counts.set(course.category, (counts.get(course.category) ?? 0) + 1);
     return counts;
   }, [courses, filters]);
   // A chosen category that has no course at all, whatever the other filters say.

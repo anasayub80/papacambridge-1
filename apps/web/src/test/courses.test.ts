@@ -24,7 +24,7 @@ const PUBLIC = join(__dirname, "..", "..", "public");
 describe("course fixtures", () => {
   const courses = getCourses();
 
-  it("give every course a unique slug, a real subject and both categories", () => {
+  it("give every course a unique slug, a real subject and one of the owner's three categories, or none yet", () => {
     expect(courses.length).toBeGreaterThanOrEqual(12);
     expect(new Set(courses.map((c) => c.slug)).size).toBe(courses.length);
     for (const course of courses) {
@@ -33,12 +33,25 @@ describe("course fixtures", () => {
       expect(course.subject.qualificationSlug).toBe(course.qualification.slug);
       expect(getCourse(course.slug)).toBe(course);
     }
-    // Every course is in a known category. The owner's two new categories (12 Dec 2026) have no course yet:
-    // none is invented to fill them.
-    const known = new Set(COURSE_CATEGORIES.map((c) => c.id));
+    // The owner's three categories, in the owner's order (owner brief, 17 Dec 2026), and no other.
+    expect(COURSE_CATEGORIES.map((c) => c.title)).toEqual([
+      "Full Syllabus Video Courses",
+      "Yearly Solved Past Papers Video Courses",
+      "Topical Solved Past Papers Video Courses",
+    ]);
+    expect(COURSE_CATEGORIES.map((c) => c.id)).toEqual(["full-syllabus", "yearly-solved-past-papers", "topical-solved-past-papers"]);
+    // Every course is in one of them, or in none until the owner maps it (the former crash courses);
+    // no course is put in a category it doesn't match, so two stay empty.
+    const known = new Set<string | null>([...COURSE_CATEGORIES.map((c) => c.id), null]);
     for (const course of courses) expect(known.has(course.category), course.slug).toBe(true);
-    expect(new Set(courses.map((c) => c.category))).toEqual(new Set(["past-paper-solving", "crash-courses"]));
-    expect(COURSE_CATEGORIES.map((c) => c.id)).toEqual(expect.arrayContaining(["full-syllabus", "topical-past-papers"]));
+    expect(new Set(courses.map((c) => c.category))).toEqual(new Set(["yearly-solved-past-papers", null]));
+    // The whole-paper courses are the yearly ones; the topic recaps have no category.
+    for (const course of courses) expect(course.category === "yearly-solved-past-papers").toBe(course.format === "papers");
+    // A title names the subject only: never a category, old or new.
+    for (const course of courses) {
+      expect(course.title).toBe(course.subject.code ? `${course.subject.name} ${course.subject.code}` : course.subject.name);
+      expect(course.title).not.toMatch(/crash|solving|course/i);
+    }
   });
 
   it("build category → course → sections → lessons with stable, unique lesson ids", () => {
@@ -90,7 +103,7 @@ describe("course fixtures", () => {
   });
 
   it("link past-paper courses to papers that exist in the sample listing", () => {
-    for (const course of courses.filter((c) => c.category === "past-paper-solving")) {
+    for (const course of courses.filter((c) => c.category === "yearly-solved-past-papers")) {
       const collection = getPastPapers(course.subject)!;
       const refs = courseLessons(course).flatMap((l) => (l.paper ? [l.paper] : []));
       expect(refs.length).toBeGreaterThan(0);
@@ -99,9 +112,10 @@ describe("course fixtures", () => {
   });
 
   it("filter by category, board, qualification, subject, code and search text", () => {
-    const crash = filterCourses(courses, { category: "crash-courses" });
-    expect(crash.length).toBeGreaterThan(0);
-    expect(crash.every((c) => c.category === "crash-courses")).toBe(true);
+    const yearly = filterCourses(courses, { category: "yearly-solved-past-papers" });
+    expect(yearly.length).toBeGreaterThan(0);
+    expect(yearly.every((c) => c.category === "yearly-solved-past-papers")).toBe(true);
+    expect(filterCourses(courses, { category: "full-syllabus" })).toHaveLength(0);
 
     const caieIgcse = filterCourses(courses, { board: "caie", qualification: "igcse" });
     expect(caieIgcse.every((c) => c.board.slug === "caie" && c.qualification.slug === "igcse")).toBe(true);
@@ -115,27 +129,34 @@ describe("course fixtures", () => {
     // 0980 is a subject of its own in the real catalogue (18 Dec 2026), no longer 0580's alias.
     expect(filterCourses(courses, { q: "0980" })).toHaveLength(0);
     expect(filterCourses(courses, { q: "4bi1" }).map((c) => c.subject.code)).toEqual(["4BI1"]);
-    expect(filterCourses(courses, { q: "physics crash" }).every((c) => c.category === "crash-courses")).toBe(true);
+    // Category words, today's and (for the same category) the earlier ones.
+    expect(filterCourses(courses, { q: "mathematics yearly solved" }).every((c) => c.category === "yearly-solved-past-papers")).toBe(true);
+    expect(filterCourses(courses, { q: "biology yearly solved" }).length).toBeGreaterThan(0);
+    expect(filterCourses(courses, { q: "biology past paper solving" }).every((c) => c.category === "yearly-solved-past-papers")).toBe(true);
+    expect(filterCourses(courses, { q: "biology past paper solving" }).length).toBeGreaterThan(0);
     expect(filterCourses(courses, { q: "cambridge biology" }).every((c) => c.board.slug === "caie")).toBe(true);
     expect(filterCourses(courses, { q: "zzzz" })).toHaveLength(0);
   });
 
-  it("keep the homepage row's seven courses in their order and map every old placeholder slug", () => {
+  it("keep the homepage row's listed courses in their order and map every old placeholder slug", () => {
+    // Courses without a category yet keep their place numbers but aren't listed (so 2, 3, 6 and 7 wait).
     const featured = getFeaturedCourses();
-    expect(featured).toHaveLength(7);
-    expect(featured.map((c) => c.featured)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(featured.map((c) => c.featured)).toEqual([1, 4, 5]);
+    expect(featured.every((c) => c.category !== null)).toBe(true);
     for (const slug of Object.values(LEGACY_COURSE_SLUGS)) expect(getCourse(slug)).toBeDefined();
   });
 
   it("summarise sample durations and suggest related courses, never the course itself", () => {
-    const course = getCourse("caie-igcse-mathematics-0580-past-paper-solving")!;
+    const course = getCourse("caie-igcse-mathematics-0580-yearly-solved-past-papers")!;
     const stats = courseStats(course);
     expect(stats.lessons).toBe(courseLessons(course).length);
     expect(stats.previews).toBe(2);
     expect(stats.videoSec).toBeGreaterThan(0);
     const related = relatedCourses(course);
     expect(related).not.toContain(course);
-    expect(related[0]?.subject).toBe(course.subject); // the 0580 crash course first
+    // Listed courses only: the 0580 course with no category yet is never suggested.
+    expect(related.every((c) => c.category !== null)).toBe(true);
+    expect(related.length).toBeGreaterThan(0);
     expect(formatDuration(3900)).toBe("1 h 5 min");
     expect(formatDuration(2700)).toBe("45 min");
     expect(formatDuration(7200)).toBe("2 h");

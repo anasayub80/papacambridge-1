@@ -40,10 +40,11 @@ const PHYSICS = "caie/igcse/physics-0625";
 const BIOLOGY = "caie/igcse/biology-0610";
 const PHYSICS_SYLLABUS = "sample/physics/v1";
 const BIOLOGY_SYLLABUS = "sample/biology/v1";
+// Course addresses and titles (the course list's; tested). The Physics course has no category yet.
 const PHYSICS_CRASH = "caie-igcse-physics-0625-crash-course";
-const BIOLOGY_SOLVING = "caie-igcse-biology-0610-past-paper-solving";
-const PHYSICS_CRASH_TITLE = "Physics 0625 — Intensive Crash Course";
-const BIOLOGY_SOLVING_TITLE = "Biology 0610 — Past-Paper Solving";
+const BIOLOGY_SOLVING = "caie-igcse-biology-0610-yearly-solved-past-papers";
+const PHYSICS_CRASH_TITLE = "Physics 0625";
+const BIOLOGY_SOLVING_TITLE = "Biology 0610";
 
 const mcq = (subject: string, paper: string, number: number) => ({ paper, number, mcqId: `${subject}/${paper}#${number}` });
 
@@ -174,7 +175,7 @@ export const VIDEOS: readonly VideoResource[] = [
       { id: "acceleration", title: "Acceleration", start: 10, topic: { topicId: "physics.motion", subtopicId: "physics.motion.acceleration" }, noteSection: "acceleration" },
       { id: "motion-graphs", title: "Motion graphs", start: 16, topic: { topicId: "physics.motion", subtopicId: "physics.motion.motion-graphs" }, noteSection: "motion-graphs" },
     ],
-    // Also the crash course's "Motion: the key ideas" lesson (same video, same progress).
+    // Also the Physics 0625 course's "Motion: the key ideas" lesson (same video, same progress).
     access: [
       { kind: "pro", feature: "revision-videos" },
       { kind: "course", course: PHYSICS_CRASH, lesson: "l3" },

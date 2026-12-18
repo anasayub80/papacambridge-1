@@ -25,7 +25,7 @@ export function isSearchFilterKind(value: unknown): value is SearchFilterKind {
  * returns results on its board.
  */
 export function searchExamples(board: ExamBoardCandidate): string[] {
-  if (board.slug === "caie") return ["0610", "0580/42/M/J/26", "9709", "Crash Course", "Biology"];
+  if (board.slug === "caie") return ["0610", "0580/42/M/J/26", "9709", "Physics", "Biology"];
   return [...board.sampleCodes.slice(0, 3), "Biology", "Physics"];
 }
 

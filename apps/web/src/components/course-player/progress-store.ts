@@ -57,10 +57,19 @@ function parse(raw: string | null): CourseProgress {
   }
 }
 
+/** The same course's key from before the owner's three course categories (17 Dec 2026), or null. */
+function formerKey(key: string): string | null {
+  const former = key.replace(/-yearly-solved-past-papers(?=$|@)/, "-past-paper-solving");
+  return former === key ? null : former;
+}
+
 function read(key: string): CourseProgress {
   let raw: string | null = null;
   try {
     raw = window.sessionStorage.getItem(key);
+    // Progress saved in this tab under the course's earlier address is read until it is saved again.
+    const former = raw === null ? formerKey(key) : null;
+    if (former) raw = window.sessionStorage.getItem(former);
   } catch {
     raw = null;
   }

@@ -31,7 +31,8 @@ describe("runSyntheticSearch", () => {
   it("matches by qualification, subject, resource and course within the board", () => {
     expect(runSyntheticSearch({ query: "4BI1", board: "edexcel" })[0]?.boardSlug).toBe("edexcel");
     expect(runSyntheticSearch({ query: "Higher", board: "sqa" })[0]?.boardSlug).toBe("sqa");
-    expect(runSyntheticSearch({ query: "Crash Course", board: "caie" })[0]?.kind).toBe("course");
+    // A course category's name finds its courses (owner brief, 17 Dec 2026).
+    expect(runSyntheticSearch({ query: "Yearly Solved Past Papers Video Courses", board: "caie" })[0]?.kind).toBe("course");
     expect(runSyntheticSearch({ query: "Timetables", board: "caie" })[0]?.kind).toBe("resource");
   });
 
@@ -39,7 +40,7 @@ describe("runSyntheticSearch", () => {
   // filtering mixed-board results afterwards.
   it("never returns another board's results, for any board or query", () => {
     for (const board of BOARD_SLUGS) {
-      for (const query of ["Biology", "Mathematics", "0610", "4BI1", "8461", "Crash Course", "Timetables", "Notes"]) {
+      for (const query of ["Biology", "Mathematics", "0610", "4BI1", "8461", "Video Courses", "Timetables", "Notes"]) {
         const results = runSyntheticSearch({ query, board, limit: 50 });
         expect(results.every((item) => item.boardSlug === board), `${board}: ${query}`).toBe(true);
       }

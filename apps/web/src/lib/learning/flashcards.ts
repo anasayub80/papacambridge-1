@@ -1,4 +1,4 @@
-import { deckRecords, type CardRating, type DeckRecord, type DeckRun } from "./records";
+import { deckRecords, FLASHCARD_ANSWER_MAX, type CardRating, type DeckRecord, type DeckRun } from "./records";
 
 /*
  * Flashcard study logic (Phase 1B.4): pure changes to a deck run and the student's ratings, so the
@@ -93,6 +93,14 @@ export function undo(run: DeckRun, ratings: Readonly<Record<string, CardRating>>
   return { run: { ...run, index: last.index, flipped: false, undo: run.undo.slice(0, -1), rated, finishedAt: null }, ratings: nextRatings };
 }
 
+/** Keeps (or, when blank, drops) what the student wrote for one card in this round. */
+export function writeAnswer(run: DeckRun, cardId: string, text: string): DeckRun {
+  const answers = { ...run.answers };
+  if (text.trim()) answers[cardId] = text.slice(0, FLASHCARD_ANSWER_MAX);
+  else delete answers[cardId];
+  return { ...run, answers };
+}
+
 /** Back to the previous card to look at it again (its rating stays until changed). */
 export function previous(run: DeckRun): DeckRun {
   if (run.index === 0) return run;
@@ -170,6 +178,8 @@ export function saveDeck(owner: string, deck: DeckIdentity, change: (record: Dec
       ratings,
       run,
       updatedAt: Date.now(),
+      // Sample progress keeps its label while the student goes on (see DeckRecord.sample).
+      ...(current?.sample ? { sample: true as const } : {}),
     };
   });
 }

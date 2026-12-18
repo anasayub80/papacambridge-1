@@ -50,7 +50,8 @@ export function CoursesBand() {
             <h2 id="courses-heading" className="h-section">
               Explore our courses
             </h2>
-            <p className="h-sub">Video courses that work through past papers, or recap a whole syllabus before the exam.</p>
+            {/* The three course categories in a line (owner brief, 17 Dec 2026); no category is named in short. */}
+            <p className="h-sub">Video courses that teach the whole syllabus, or solve past papers on video, by year and by topic.</p>
             <p className="chead__note">
               <span className="tag tag--amber">Sample</span>
               <span>The courses shown are illustrative examples, not live courses.</span>

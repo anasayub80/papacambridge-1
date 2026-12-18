@@ -9,7 +9,7 @@ import { getTopics, hasTopicalPapers, topicFamily, topicSlug, type TopicFamily }
 /*
  * The shared syllabus-topic architecture (Phase 1B.2). One topic tree per subject, with stable
  * topic and subtopic ids, connects every study resource: notes, topic videos, topical questions,
- * mark schemes and worked answers, flashcards, crash-course lessons, MCQ topical practice,
+ * mark schemes and worked answers, flashcards, course lessons, MCQ topical practice,
  * progress and the AI study tools' context. Each resource refers to a topic by id; none keeps its
  * own copy of the tree, so a student moving between them keeps their place.
  *
@@ -106,7 +106,8 @@ export function syllabusFor(subject: Subject, subjectKey?: string, session?: str
 /* ---------- What a subject has today (server) ---------- */
 
 export function subjectResources(board: BoardSlug, qualification: string, subject: Subject): SubjectResources {
-  const crash = coursesForSubject(subject).find((course) => course.category === "crash-courses");
+  // The subject's topic-by-topic course, listed or not (one without a category yet stays reachable here).
+  const crash = coursesForSubject(subject, "all").find((course) => course.format === "topics");
   return {
     board,
     qualification,

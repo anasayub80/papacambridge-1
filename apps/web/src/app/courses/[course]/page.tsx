@@ -6,6 +6,7 @@ import { CourseCurriculum } from "@/components/courses/course-curriculum";
 import { CoursePreviewProvider, PreviewCoverButton, type PreviewItem } from "@/components/courses/course-preview";
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
 import {
+  courseCategoryName,
   courseStats,
   formatDuration,
   getCourse,
@@ -21,15 +22,16 @@ import { routes } from "@/lib/routes";
 import { Check, ChevronRight, MonitorPlay } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { currentCourseAddress } from "@/data/former-course-categories";
 import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
 import { COURSES_ON_SALE, PURCHASE_UNAVAILABLE } from "@/lib/commerce/availability";
 import { formatUsd, SAMPLE_AMOUNTS, spokenSampleAmount } from "@/data/commerce";
 
 type Props = PageProps<"/courses/[course]">;
 
-export const dynamicParams = false;
-
+// Every course page is built ahead; other addresses render on request only to forward an address
+// from before the course categories changed (308) or to answer 404.
 export function generateStaticParams() {
   return getCourses().map((course) => ({ course: course.slug }));
 }
@@ -38,9 +40,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { course: slug } = await params;
   const course = getCourse(slug);
   if (!course) return NOT_FOUND_METADATA;
+  // The category is part of the title, so two courses for one subject never share one.
+  const category = course.category ? ` · ${getCourseCategory(course.category).title}` : "";
   return {
-    title: `${course.title} · ${course.board.code} ${course.qualification.name}`,
-    description: `Sample course page for ${course.title} (${course.board.code} ${course.qualification.name}).`,
+    title: `${course.title}${category} · ${course.board.code} ${course.qualification.name}`,
+    description: `Sample course page for ${course.title} (${course.board.code} ${course.qualification.name}): ${courseCategoryName(course.category)}.`,
+    alternates: { canonical: routes.course(course.slug) },
   };
 }
 
@@ -48,14 +53,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * Course page, one template for every category: the course and its board context, the demo and
  * free previews, what it covers, the expandable curriculum, requirements and related courses. On
  * desktop the preview and access card stays in view beside the content; on phones it follows the
- * title, in the reading order.
+ * title, in the reading order. An address from before the owner's three categories
+ * (`…-past-paper-solving`) moves to today's for good (308); the page takes no query, so it reads
+ * none and stays built ahead. A course with no category yet keeps its page, without a category
+ * crumb, and says it has none.
  */
 export default async function CoursePage({ params }: Props) {
   const { course: slug } = await params;
+  const moved = currentCourseAddress("/courses", slug, {});
+  if (moved) permanentRedirect(moved);
   const course = getCourse(slug);
   if (!course) notFound();
 
-  const category = getCourseCategory(course.category);
+  const category = course.category ? getCourseCategory(course.category) : null;
+  const categoryName = courseCategoryName(course.category);
   const terms = getBoardTerms(course.board.slug);
   const stats = courseStats(course);
   const related = relatedCourses(course);
@@ -85,16 +96,14 @@ export default async function CoursePage({ params }: Props) {
               crumbs={[
                 { label: "Home", href: "/" },
                 { label: "Courses", href: routes.courses() },
-                { label: category.title, href: routes.courses({ category: course.category }) },
+                ...(category ? [{ label: category.title, href: routes.courses({ category: category.id }) }] : []),
                 { label: course.title },
               ]}
               title={course.title}
               description={course.summary}
             >
               <p className="ph__meta">
-                <span className={`tag ${course.category === "crash-courses" ? "tag--navy" : "tag--accent"}`}>
-                  {category.label}
-                </span>
+                <span className={`tag ${category ? "tag--accent" : "tag--navy"}`}>{categoryName}</span>
                 <span className="tag tag--amber">Sample course</span>
               </p>
               <dl className="cdp__ctx">
@@ -167,7 +176,7 @@ export default async function CoursePage({ params }: Props) {
                     title={course.title}
                     board={board.slug}
                     boardCode={board.code}
-                    category={category.label}
+                    category={categoryName}
                     context={`${qualification.name} · ${subject.name}${subject.code ? ` ${subject.code}` : ""}`}
                     {...(subject.code ? { code: subject.code } : {})}
                     subject={subject.name}

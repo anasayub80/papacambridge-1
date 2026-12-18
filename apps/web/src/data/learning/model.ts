@@ -125,7 +125,7 @@ export interface FlashcardFace {
 }
 
 export interface Flashcard {
-  /** "fc:physics.motion:speed" */
+  /** "fc:physics.motion:speed"; demo decks carry the subject: "fc:caie/o-level/physics-5054:physics.motion:speed". */
   readonly id: string;
   readonly version: string;
   readonly kind: FlashcardKind;
@@ -133,8 +133,8 @@ export interface Flashcard {
   readonly subtopicId: string;
   readonly front: FlashcardFace;
   readonly back: FlashcardFace;
-  /** The note section that explains it. */
-  readonly noteSection: string;
+  /** The note section that explains it, where the topic has a written note (demo decks have none). */
+  readonly noteSection?: string;
 }
 
 export interface FlashcardDeck extends ContentRef {

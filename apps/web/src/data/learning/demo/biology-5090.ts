@@ -1,0 +1,471 @@
+import { face, frac, sub } from "../build";
+import type { FlashcardDeck } from "../model";
+import { demoDeck, type DemoCard } from "./deck";
+
+/*
+ * Demo flashcards: Biology 5090 (O Level). ORIGINAL SYNTHETIC cards for reviewing the flashcards
+ * feature, on the shared sample topic tree; not any exam board's content, not reviewed by a teacher
+ * or examiner, and not endorsed by anyone.
+ */
+
+const SUBJECT = "caie/o-level/biology-5090";
+const deck = (topic: string, title: string, cards: readonly DemoCard[]) => demoDeck(SUBJECT, "biology", topic, title, cards);
+
+export function biology5090Decks(): FlashcardDeck[] {
+  return [
+    deck("cells", "Cells", [
+      {
+        key: "cell-wall",
+        sub: "cell-structure",
+        kind: "qa",
+        front: face("What is the cellulose cell wall of a plant cell for?"),
+        back: face("It is strong and freely permeable: it supports the cell, keeps its shape and stops it bursting when it takes in water."),
+      },
+      {
+        key: "sap-vacuole",
+        sub: "cell-structure",
+        kind: "qa",
+        front: face("What fills the large vacuole of a plant cell, and why does it matter?"),
+        back: face("Cell sap: water with dissolved sugars and salts. A full vacuole presses the cytoplasm against the wall, keeping the cell turgid."),
+      },
+      {
+        key: "rough-er",
+        sub: "cell-structure",
+        kind: "qa",
+        front: face("What is the job of the rough endoplasmic reticulum?"),
+        back: face("It is a network of membranes covered in ribosomes, where proteins are made and then carried through the cell."),
+      },
+      {
+        key: "animal-cell-labels",
+        sub: "cell-structure",
+        kind: "diagram",
+        front: face("Name the structures labelled P and Q in this animal cell.", {
+          figure: {
+            fig: {
+              kind: "cell",
+              plant: false,
+              labels: [
+                { letter: "P", part: "nucleus" },
+                { letter: "Q", part: "mitochondrion" },
+              ],
+            },
+            alt: "Diagram of an animal cell with an oval outline. Label P points to a large round structure near the centre; label Q points to a small oval structure in the cytoplasm towards the lower right.",
+          },
+        }),
+        back: face("P is the nucleus, which holds the cell's DNA. Q is a mitochondrion, where aerobic respiration releases energy."),
+      },
+      {
+        key: "root-cells",
+        sub: "cell-structure",
+        kind: "qa",
+        front: face("Why do cells inside a root have no chloroplasts?"),
+        back: face("Roots grow underground, where there is no light, so they cannot photosynthesise; they receive sugars from the leaves through the phloem."),
+      },
+      {
+        key: "organ",
+        sub: "specialised-cells",
+        kind: "definition",
+        front: face("What is an organ?"),
+        back: face("A structure made of several different tissues working together to carry out particular functions, such as the heart or a leaf."),
+      },
+      {
+        key: "ciliated",
+        sub: "specialised-cells",
+        kind: "qa",
+        front: face("How do ciliated cells lining the airways protect the lungs?"),
+        back: face("Their cilia beat together to sweep mucus, with trapped dust and microorganisms, up and away from the lungs."),
+      },
+      {
+        key: "xylem-vessel",
+        sub: "specialised-cells",
+        kind: "qa",
+        front: face("Which features of xylem vessels suit them to carrying water?"),
+        back: face("They are long, hollow tubes of dead cells with no end walls, so water flows freely, and lignin in their walls makes them strong."),
+      },
+      {
+        key: "sperm",
+        sub: "specialised-cells",
+        kind: "qa",
+        front: face("Give three ways a sperm cell is adapted for its job."),
+        back: face("A flagellum for swimming, many mitochondria to release energy for movement, and enzymes in the head (acrosome) to digest a way into the egg."),
+      },
+      {
+        key: "actual-size",
+        sub: "magnification",
+        kind: "formula",
+        front: face("How do you find the actual size of a specimen from its image?"),
+        back: face("Measure both sizes in the same unit first.", { math: { c: ["actual size = ", frac(["image size"], ["magnification"])], speak: "actual size equals image size divided by magnification" } }),
+      },
+      { key: "find-actual", sub: "magnification", kind: "qa", front: face("An image of a cell is 30 mm long at a magnification of ×600. How long is the cell?"), back: face("30 ÷ 600 = 0.05 mm, which is 50 µm.") },
+      { key: "find-magnification", sub: "magnification", kind: "qa", front: face("A cell 0.2 mm long is drawn 50 mm long. What is the magnification of the drawing?"), back: face("50 ÷ 0.2 = 250, so the magnification is ×250.") },
+    ]),
+    deck("biological-molecules", "Biological molecules", [
+      {
+        key: "glucose-formula",
+        sub: "carbohydrates",
+        kind: "formula",
+        front: face("What is the molecular formula of glucose?"),
+        back: face("Like all carbohydrates, it contains only carbon, hydrogen and oxygen.", { math: { c: ["C", sub("6"), "H", sub("12"), "O", sub("6")], speak: "C 6 H 12 O 6" } }),
+      },
+      {
+        key: "polysaccharide",
+        sub: "carbohydrates",
+        kind: "definition",
+        front: face("What is a polysaccharide?"),
+        back: face("A large carbohydrate built from many simple sugar units joined in a chain. Starch, glycogen and cellulose are all made from glucose."),
+      },
+      { key: "glycogen", sub: "carbohydrates", kind: "fact", front: face("How do animals store carbohydrate, and where?"), back: face("As glycogen, mainly in the liver and the muscles.") },
+      {
+        key: "amino-acids",
+        sub: "proteins",
+        kind: "qa",
+        front: face("What are proteins made of, and what decides a protein's shape?"),
+        back: face("Chains of amino acids. The order of the amino acids decides how the chain folds, and so the protein's shape and function."),
+      },
+      {
+        key: "nitrogen",
+        sub: "proteins",
+        kind: "fact",
+        front: face("Which element is found in all proteins but not in carbohydrates or fats?"),
+        back: face("Nitrogen. Proteins contain carbon, hydrogen, oxygen and nitrogen, and some also contain sulfur."),
+      },
+      {
+        key: "protein-roles",
+        sub: "proteins",
+        kind: "qa",
+        front: face("Give three jobs that proteins do in the body."),
+        back: face("Any three: enzymes, antibodies, some hormones (such as insulin), haemoglobin, and building materials for muscle, skin and hair."),
+      },
+      { key: "fat-structure", sub: "lipids", kind: "qa", front: face("Which smaller molecules make up a fat or an oil?"), back: face("One glycerol molecule joined to three fatty acids.") },
+      {
+        key: "fat-uses",
+        sub: "lipids",
+        kind: "qa",
+        front: face("Give three uses of fat in the body."),
+        back: face("An energy store, insulation that reduces heat loss, and a cushion that protects organs such as the kidneys. Lipids also form part of cell membranes."),
+      },
+      {
+        key: "benedicts",
+        sub: "food-tests",
+        kind: "qa",
+        front: face("How do you test a food solution for reducing sugar, and what does a positive result look like?"),
+        back: face("Add Benedict's solution and heat in a hot water bath. The blue colour turns green, yellow, orange or brick red as the amount of sugar rises."),
+      },
+      { key: "iodine", sub: "food-tests", kind: "qa", front: face("What colour change shows that starch is present?"), back: face("Iodine solution changes from orange-brown to blue-black.") },
+      {
+        key: "biuret",
+        sub: "food-tests",
+        kind: "qa",
+        front: face("How do you test a food for protein?"),
+        back: face("Add biuret reagent (or sodium hydroxide, then dilute copper sulfate solution). A purple colour shows protein; it stays blue if there is none."),
+      },
+      {
+        key: "emulsion",
+        sub: "food-tests",
+        kind: "qa",
+        front: face("Describe the ethanol emulsion test for fats."),
+        back: face("Shake the food with ethanol, then pour the ethanol into water. A cloudy white emulsion shows that fat is present."),
+      },
+    ]),
+    deck("enzymes", "Enzymes", [
+      {
+        key: "biological-catalysts",
+        sub: "how-enzymes-work",
+        kind: "definition",
+        front: face("Why are enzymes described as biological catalysts?"),
+        back: face("They are proteins, made by living cells, that speed up reactions in the body and are not used up in the process."),
+      },
+      {
+        key: "complementary",
+        sub: "how-enzymes-work",
+        kind: "qa",
+        front: face("What does it mean to say an active site and its substrate are complementary?"),
+        back: face("Their shapes fit together closely, like a key in a lock, so the substrate can bind to the active site."),
+      },
+      {
+        key: "after-reaction",
+        sub: "how-enzymes-work",
+        kind: "qa",
+        front: face("What happens to an enzyme once the products leave its active site?"),
+        back: face("It is unchanged and free to bind another substrate molecule, so one enzyme molecule can catalyse the reaction many times."),
+      },
+      {
+        key: "digestive-enzymes",
+        sub: "how-enzymes-work",
+        kind: "fact",
+        front: face("Name the enzymes that digest proteins and fats, and give their products."),
+        back: face("Proteases break proteins into amino acids; lipases break fats into fatty acids and glycerol."),
+      },
+      {
+        key: "building-up",
+        sub: "how-enzymes-work",
+        kind: "fact",
+        front: face("Do enzymes only break molecules down?"),
+        back: face("No. Enzymes also build large molecules: in plant cells, for example, enzymes join glucose molecules together to make starch."),
+      },
+      {
+        key: "more-substrate",
+        sub: "how-enzymes-work",
+        kind: "qa",
+        front: face("Why does adding more substrate speed up an enzyme reaction only up to a point?"),
+        back: face("More substrate means more collisions with active sites, but once every active site is occupied, extra substrate cannot raise the rate any further."),
+      },
+      {
+        key: "warming",
+        sub: "temperature-and-ph",
+        kind: "qa",
+        front: face("Why does warming an enzyme reaction from 20 °C to 30 °C usually speed it up?"),
+        back: face("Molecules gain kinetic energy and move faster, so substrate molecules collide with active sites more often."),
+      },
+      {
+        key: "boiled-amylase",
+        sub: "temperature-and-ph",
+        kind: "qa",
+        front: face("Amylase is boiled, cooled and then mixed with starch. Why is the starch not broken down?"),
+        back: face("Boiling denatured the amylase: its active site changed shape permanently, so cooling it again does not bring back its activity."),
+      },
+      {
+        key: "cold-enzymes",
+        sub: "temperature-and-ph",
+        kind: "fact",
+        front: face("Is an enzyme denatured by being cooled to 5 °C?"),
+        back: face("No. It works very slowly when cold, but its shape is not damaged, so it speeds up again when it is warmed."),
+      },
+      {
+        key: "different-optima",
+        sub: "temperature-and-ph",
+        kind: "fact",
+        front: face("Do all enzymes have the same optimum temperature?"),
+        back: face("No. Most human enzymes work best near 37 °C, but enzymes from bacteria living in hot springs can have optimum temperatures of 70 °C or more."),
+      },
+      {
+        key: "amylase-in-stomach",
+        sub: "temperature-and-ph",
+        kind: "qa",
+        front: face("Why does salivary amylase stop digesting starch once food reaches the stomach?"),
+        back: face("The stomach is strongly acidic. The low pH changes the shape of the amylase's active site, so starch no longer fits."),
+      },
+      {
+        key: "ph-graph",
+        sub: "temperature-and-ph",
+        kind: "diagram",
+        front: face("The graph shows how pH affects the rate of a digestive enzyme. In which part of the gut is it most likely to work?", {
+          figure: {
+            fig: {
+              kind: "graph",
+              x: { label: "pH", max: 14, step: 2 },
+              y: { label: "rate / arbitrary units", max: 10, step: 2 },
+              series: [
+                {
+                  points: [
+                    [3, 0],
+                    [4, 0.3],
+                    [5, 1.4],
+                    [6, 4],
+                    [7, 7.6],
+                    [8, 9.2],
+                    [9, 7.6],
+                    [10, 4],
+                    [11, 1.4],
+                    [12, 0.3],
+                    [13, 0],
+                  ],
+                  style: "smooth",
+                },
+              ],
+            },
+            alt: "Graph of rate in arbitrary units against pH from 0 to 14. There is no activity below pH 3; the rate rises to a single peak at pH 8 and falls back to zero by pH 13.",
+          },
+        }),
+        back: face("The small intestine: the peak rate at about pH 8 matches the slightly alkaline conditions there."),
+      },
+    ]),
+    deck("respiration-and-gas-exchange", "Respiration and gas exchange", [
+      {
+        key: "respiration",
+        sub: "aerobic-respiration",
+        kind: "definition",
+        front: face("What is respiration?"),
+        back: face("The chemical reactions in cells that break down nutrient molecules, such as glucose, to release energy for the cell's activities."),
+      },
+      {
+        key: "aerobic-word",
+        sub: "aerobic-respiration",
+        kind: "formula",
+        front: face("Write the word equation for aerobic respiration."),
+        back: face("It takes place mainly in mitochondria and releases a large amount of energy.", {
+          math: { c: ["glucose + oxygen → carbon dioxide + water"], speak: "glucose plus oxygen gives carbon dioxide plus water" },
+        }),
+      },
+      {
+        key: "aerobic-symbol",
+        sub: "aerobic-respiration",
+        kind: "formula",
+        front: face("Write the balanced symbol equation for aerobic respiration."),
+        back: face("Each glucose molecule needs six oxygen molecules.", {
+          math: {
+            c: ["C", sub("6"), "H", sub("12"), "O", sub("6"), " + 6O", sub("2"), " → 6CO", sub("2"), " + 6H", sub("2"), "O"],
+            speak: "C 6 H 12 O 6 plus 6 O 2 gives 6 C O 2 plus 6 H 2 O",
+          },
+        }),
+      },
+      {
+        key: "energy-uses",
+        sub: "aerobic-respiration",
+        kind: "qa",
+        front: face("Give three uses of the energy released by respiration in the human body."),
+        back: face("Any three: muscle contraction, making proteins, cell division, active transport, growth, passing nerve impulses, keeping body temperature steady."),
+      },
+      {
+        key: "anaerobic",
+        sub: "anaerobic-respiration",
+        kind: "definition",
+        front: face("What is anaerobic respiration?"),
+        back: face("Respiration without oxygen. Glucose is only partly broken down, so much less energy is released per glucose molecule than in aerobic respiration."),
+      },
+      {
+        key: "muscle-anaerobic",
+        sub: "anaerobic-respiration",
+        kind: "formula",
+        front: face("Write the word equation for anaerobic respiration in human muscles."),
+        back: face("It happens during hard exercise, when the muscles cannot get enough oxygen.", { math: { c: ["glucose → lactic acid"], speak: "glucose gives lactic acid" } }),
+      },
+      {
+        key: "yeast-anaerobic",
+        sub: "anaerobic-respiration",
+        kind: "formula",
+        front: face("Write the word equation for anaerobic respiration in yeast."),
+        back: face("The carbon dioxide makes bread dough rise; the ethanol is the alcohol produced in brewing.", {
+          math: { c: ["glucose → ethanol + carbon dioxide"], speak: "glucose gives ethanol plus carbon dioxide" },
+        }),
+      },
+      {
+        key: "oxygen-debt",
+        sub: "anaerobic-respiration",
+        kind: "qa",
+        front: face("Why do you keep breathing fast and deeply after hard exercise has stopped?"),
+        back: face("Lactic acid has built up in the muscles. Extra oxygen is needed to break it down, mainly in the liver: this is repaying the oxygen debt."),
+      },
+      {
+        key: "alveoli",
+        sub: "gas-exchange-in-humans",
+        kind: "qa",
+        front: face("Give four features of the alveoli that make gas exchange efficient."),
+        back: face("A very large total surface area, walls only one cell thick, a moist lining, and a dense capillary network that keeps the concentration gradients steep."),
+      },
+      {
+        key: "breathing-in",
+        sub: "gas-exchange-in-humans",
+        kind: "qa",
+        front: face("What do the intercostal muscles and the diaphragm do when you breathe in?"),
+        back: face("The external intercostal muscles contract, moving the ribs up and out; the diaphragm contracts and flattens. Chest volume rises, pressure falls and air flows in."),
+      },
+      {
+        key: "expired-air",
+        sub: "gas-exchange-in-humans",
+        kind: "fact",
+        front: face("How does the air you breathe out differ from the air you breathe in?"),
+        back: face("It contains less oxygen, more carbon dioxide and more water vapour, and it is warmer."),
+      },
+      {
+        key: "limewater",
+        sub: "gas-exchange-in-humans",
+        kind: "fact",
+        front: face("How can limewater be used to compare inhaled and exhaled air?"),
+        back: face("Bubble each through limewater: exhaled air turns it milky much sooner, because it contains more carbon dioxide."),
+      },
+    ]),
+    deck("ecology", "Ecology", [
+      {
+        key: "producer",
+        sub: "food-chains-and-webs",
+        kind: "definition",
+        front: face("What is a producer?"),
+        back: face("An organism that makes its own organic nutrients, usually by photosynthesis. Green plants and algae are producers."),
+      },
+      {
+        key: "trophic-level",
+        sub: "food-chains-and-webs",
+        kind: "definition",
+        front: face("What is a trophic level?"),
+        back: face("The feeding position of an organism in a food chain, such as producer, primary consumer or secondary consumer."),
+      },
+      {
+        key: "energy-loss",
+        sub: "food-chains-and-webs",
+        kind: "qa",
+        front: face("Why do food chains rarely have more than five trophic levels?"),
+        back: face("Energy is lost at every level, as heat from respiration and in waste and uneaten parts, so too little is left to support further levels."),
+      },
+      {
+        key: "transfer-efficiency",
+        sub: "food-chains-and-webs",
+        kind: "formula",
+        front: face("How do you calculate the efficiency of energy transfer between two trophic levels?"),
+        back: face("For example, 2000 kJ passed on from 20 000 kJ is 10%.", {
+          math: {
+            c: ["efficiency = ", frac(["energy passed to the next level"], ["energy in the level below"]), " × 100%"],
+            speak: "efficiency equals energy passed to the next level divided by energy in the level below, times 100 percent",
+          },
+        }),
+      },
+      {
+        key: "removing-a-species",
+        sub: "food-chains-and-webs",
+        kind: "qa",
+        front: face("Why can removing one species from a food web affect many others?"),
+        back: face("Feeding links connect it to several species: its predators lose food and its prey lose a predator, so the changes spread through the web."),
+      },
+      { key: "carbon-removal", sub: "nutrient-cycles", kind: "qa", front: face("Which process removes carbon dioxide from the air in the carbon cycle?"), back: face("Photosynthesis by plants and algae, which builds the carbon into organic compounds.") },
+      {
+        key: "carbon-return",
+        sub: "nutrient-cycles",
+        kind: "qa",
+        front: face("Which processes return carbon dioxide to the air?"),
+        back: face("Respiration by plants, animals and decomposers, and the combustion of fossil fuels and wood."),
+      },
+      {
+        key: "decomposers",
+        sub: "nutrient-cycles",
+        kind: "qa",
+        front: face("Why are decomposers vital in nutrient cycles?"),
+        back: face("They break down dead organisms and waste, releasing carbon dioxide and mineral ions, such as ammonium, that plants can use again."),
+      },
+      {
+        key: "nitrogen-fixation",
+        sub: "nutrient-cycles",
+        kind: "definition",
+        front: face("What is nitrogen fixation?"),
+        back: face("Turning unreactive nitrogen gas from the air into compounds plants can use. Some bacteria do it, including those in legume root nodules, and so does lightning."),
+      },
+      {
+        key: "nitrifying",
+        sub: "nutrient-cycles",
+        kind: "fact",
+        front: face("What do nitrifying bacteria do?"),
+        back: face("They convert ammonium ions into nitrite ions and then into nitrate ions, which plants absorb through their roots."),
+      },
+      {
+        key: "deforestation",
+        sub: "human-impact",
+        kind: "qa",
+        front: face("Give three effects of large-scale deforestation."),
+        back: face("Any three: loss of habitats and species, more soil erosion and flooding, more carbon dioxide in the air, and less local rainfall as the water cycle is disrupted."),
+      },
+      {
+        key: "eutrophication",
+        sub: "human-impact",
+        kind: "qa",
+        front: face("How can fertiliser washed into a lake lead to fish dying?"),
+        back: face("Nitrate fuels fast algal growth that blocks light. Plants and algae die, and bacteria decomposing them use up the dissolved oxygen in respiration, so fish die."),
+      },
+      {
+        key: "greenhouse-gases",
+        sub: "human-impact",
+        kind: "fact",
+        front: face("Name two greenhouse gases that human activities have increased, with a source of each."),
+        back: face("Carbon dioxide from burning fossil fuels; methane from cattle, rice paddies and landfill sites."),
+      },
+    ]),
+  ];
+}

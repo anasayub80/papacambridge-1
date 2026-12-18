@@ -134,6 +134,9 @@ export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: stri
           label: at("Study resources"),
           items: [
             { label: "MCQ Practice", sub: "Solve multiple-choice papers online", href: routes.mcq() },
+            // Owner brief, 17 Dec 2026: below MCQ Practice, above "All {board} resources"; it opens the
+            // learner Flashcards page on the chosen board (sign-in first, as for every learner page).
+            { label: "Flashcards", sub: "Revise key concepts and test your knowledge", href: routes.learnFlashcardDecks({ board: slug }) },
           ],
           more: { label: board ? `All ${board.code} resources` : "All resources", href: forBoard(routes.boardResources) },
         },

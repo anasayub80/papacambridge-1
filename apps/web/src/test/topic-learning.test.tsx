@@ -420,7 +420,9 @@ describe("flashcard screen", () => {
   });
 
   it("explains a topic without a deck", async () => {
-    renderStudy(await flashcardsPage("waves"), "/learn/subjects/caie/igcse/physics-0625/topics/waves/flashcards");
-    expect(await screen.findByRole("heading", { name: "No flashcards for Waves yet" })).toBeInTheDocument();
+    // Waves has a demo deck since 17 Dec 2026; Magnetism has none.
+    renderStudy(await flashcardsPage("magnetism"), "/learn/subjects/caie/igcse/physics-0625/topics/magnetism/flashcards");
+    expect(await screen.findByRole("heading", { name: "No flashcards for Magnetism yet" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Physics 0625 flashcards" })).toHaveAttribute("href", "/learn/subjects/caie/igcse/physics-0625/flashcards");
   });
 });

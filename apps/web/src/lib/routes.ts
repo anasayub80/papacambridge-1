@@ -168,14 +168,24 @@ export const routes = {
     topic: string,
     params: Record<string, string | null | undefined> = {},
   ) => withParams(`/learn/subjects/${board}/${qualification}/${subject}/topics/${topic}/practice`, params),
-  /** Flashcard study (Phase 1B.4): full window; `sub` a subtopic slug, `only=learning` for cards still being learnt. */
+  /**
+   * Flashcard study (Phase 1B.4): full window; `sub` a subtopic slug, `only=learning` for cards still
+   * being learnt, `round=new` to start a new round even where the last one finished (17 Dec 2026).
+   */
   learnFlashcards: (
     board: BoardSlug,
     qualification: string,
     subject: string,
     topic: string,
-    params: { sub?: string | null; only?: "learning" | null; from?: string | null } = {},
+    params: { sub?: string | null; only?: "learning" | null; round?: "new" | null; from?: string | null } = {},
   ) => withParams(`/learn/subjects/${board}/${qualification}/${subject}/topics/${topic}/flashcards`, params),
+  /**
+   * Flashcards (owner brief, 17 Dec 2026): every subject with decks, by board and level, with the
+   * student's progress. `board` and `qualification` choose the list; without them, the student's own.
+   */
+  learnFlashcardDecks: (params: { board?: string | null; qualification?: string | null } = {}) => withParams("/learn/flashcards", params),
+  /** One subject's decks, a deck per topic, with the student's progress on each. */
+  learnSubjectFlashcards: (board: BoardSlug, qualification: string, subject: string) => `/learn/subjects/${board}/${qualification}/${subject}/flashcards`,
   /** A subject's sample mock exams (1B.8); `params` holds the filters (set, paper, type, status). */
   learnMocks: (board: BoardSlug, qualification: string, subject: string, params: Record<string, string | null | undefined> = {}) =>
     withParams(`/learn/subjects/${board}/${qualification}/${subject}/mocks`, params),

@@ -1,24 +1,26 @@
-import { COURSE_CATEGORIES, getCourseCategory, type CourseCategoryId, type CourseSummary } from "@/data/course-model";
+import { COURSE_CATEGORIES, getCourseCategory, UNCATEGORISED_COURSE_LABEL, type CourseCategoryId, type CourseSummary } from "@/data/course-model";
+import { currentCourseSlug, formerCourseCategory } from "@/data/former-course-categories";
 import { getBoardTerms } from "@/data/curriculum";
 import type { CatalogCourse } from "@/data/library-catalog";
 import { BRAND_MANIFEST } from "@papacambridge/theme";
-import { BookOpen, ListTree, PenLine, Play, Zap, type LucideIcon } from "lucide-react";
+import { BookOpen, ListTree, PenLine, Play, type LucideIcon } from "lucide-react";
 
 /**
- * One icon per course type (owner brief, 16 Dec 2026). Topical and past-paper solving courses take
- * the icons of the study packs they match (Topical Papers, Solved Papers), so the shop and the
- * courses use one icon for one idea. Keyed by category id, so a new category needs its icon here.
+ * One icon per course category (owner brief, 16 Dec 2026; the owner's three categories, 17 Dec 2026).
+ * The yearly and topical solved categories take the icons of the study packs they match (Solved
+ * Papers, Topical Papers), so the shop and the courses use one icon for one idea. Keyed by category
+ * id, so a new category needs its icon here.
  */
 export const COURSE_ICONS: Readonly<Record<CourseCategoryId, LucideIcon>> = {
   "full-syllabus": BookOpen,
-  "topical-past-papers": ListTree,
-  "past-paper-solving": PenLine,
-  "crash-courses": Zap,
+  "yearly-solved-past-papers": PenLine,
+  "topical-solved-past-papers": ListTree,
 };
 
 /** What a course cover prints, all of it from the course's own data. */
 export interface CourseCoverSource {
-  readonly category: CourseCategoryId;
+  /** Null: not in a category yet, so the cover prints no type (and keeps that course's earlier colour). */
+  readonly category: CourseCategoryId | null;
   /** "CAIE". */
   readonly boardCode: string;
   /** "IGCSE". */
@@ -56,9 +58,10 @@ export function libraryCourseCover(
 
 /**
  * The cover of a course line in the cart, checkout or wishlist, from what the line keeps: its id is
- * the course slug, which ends with the category's slug suffix (older lines: the category's card
- * label), and its context starts with the level ("IGCSE · Mathematics 0580"). Null when any of it
- * is missing, so the line keeps its plain tile.
+ * the course slug, which ends with the category's slug suffix (older lines: the category's name, or
+ * a name from before the owner's three categories), and its context starts with the level
+ * ("IGCSE · Mathematics 0580"). A line for a course with no category yet gets a cover with no type.
+ * Null when the rest is missing, so the line keeps its plain tile.
  */
 export function courseLineCover(line: {
   readonly id?: string;
@@ -68,13 +71,14 @@ export function courseLineCover(line: {
   readonly subject?: string;
   readonly code?: string;
 }): CourseCoverSource | null {
-  const slug = line.id ?? "";
-  const category =
+  const slug = currentCourseSlug(line.id ?? "");
+  const found =
     COURSE_CATEGORIES.find((entry) => slug.endsWith(`-${entry.slugSuffix}`)) ??
-    COURSE_CATEGORIES.find((entry) => entry.label === line.category);
+    COURSE_CATEGORIES.find((entry) => entry.title === line.category);
+  const category = found ? found.id : line.category === UNCATEGORISED_COURSE_LABEL ? null : formerCourseCategory(line.category);
   const level = line.context?.split(" · ")[0];
-  if (!category || !level || !line.subject || !line.boardCode) return null;
-  return { category: category.id, boardCode: line.boardCode, qualification: level, subject: line.subject, code: line.code ?? null };
+  if (category === undefined || !level || !line.subject || !line.boardCode) return null;
+  return { category, boardCode: line.boardCode, qualification: level, subject: line.subject, code: line.code ?? null };
 }
 
 /** The brand's pixel motif (Design Assets pack, `illustrations/brand-pixel-motif.svg`), as on the study-pack cover. */
@@ -110,23 +114,26 @@ function PixelMotif() {
  * Decorative (`aria-hidden`): the card or line names the course.
  */
 export function CourseCover({ cover, className = "" }: { cover: CourseCoverSource; className?: string }) {
-  const Icon = COURSE_ICONS[cover.category];
+  const Icon = cover.category ? COURSE_ICONS[cover.category] : null;
   const logo = BRAND_MANIFEST.wordmarkDark;
   const name = cover.subject;
   const long = name.length > 26 ? "xl" : name.length > 16 ? "l" : undefined;
-  const type = getCourseCategory(cover.category).label;
+  // The category's own name: never shortened (owner brief, 17 Dec 2026).
+  const type = cover.category ? getCourseCategory(cover.category).title : null;
   return (
-    <span className={`cc__cover ccov ccov--${cover.category} ${className}`} aria-hidden="true">
+    <span className={`cc__cover ccov ccov--${cover.category ?? "uncategorised"} ${className}`} aria-hidden="true">
       <span className="ccov__face">
         <span className="ccov__top">
           {/* A plain img: the 8 KB wordmark is shared with the pack covers and cached after the first. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="ccov__logo" src={logo.src} alt="" width={logo.width} height={logo.height} loading="lazy" decoding="async" />
-          {/* One line always; a long type ("Topical Past Papers Course") is set a size smaller. */}
-          <span className="ccov__type" data-long={type.length > 18 ? "" : undefined}>
-            <Icon width={16} height={16} strokeWidth={2} />
-            <span>{type}</span>
-          </span>
+          {/* A long type ("Yearly Solved Past Papers Video Courses") is set a size smaller and may take two lines. */}
+          {type && Icon ? (
+            <span className="ccov__type" data-long={type.length > 18 ? "" : undefined}>
+              <Icon width={16} height={16} strokeWidth={2} />
+              <span>{type}</span>
+            </span>
+          ) : null}
         </span>
         <span className="ccov__level">{cover.boardCode}</span>
         <span className="ccov__subject" data-long={long}>

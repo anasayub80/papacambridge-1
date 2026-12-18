@@ -1,5 +1,5 @@
 import { CourseCover, courseCoverOf } from "@/components/courses/course-cover";
-import { getCourseCategory, type CourseSummary } from "@/data/course-model";
+import { courseCategoryName, type CourseSummary } from "@/data/course-model";
 import { getBoardTerms } from "@/data/curriculum";
 import { routes } from "@/lib/routes";
 import Link from "next/link";
@@ -53,8 +53,8 @@ export function CourseCard({ course, headingLevel = 3 }: { course: CourseSummary
       >
         <CourseCover cover={courseCoverOf(course)} />
         <div className="cc__body">
-          <p className={`cc__cat${course.category === "crash-courses" ? " cc__cat--crash" : ""}`} id={catId}>
-            {getCourseCategory(course.category).label}
+          <p className={`cc__cat${course.category ? "" : " cc__cat--none"}`} id={catId}>
+            {courseCategoryName(course.category)}
           </p>
           <Heading className="cc__title" id={titleId}>
             {keepWordsWhole(course.title)}

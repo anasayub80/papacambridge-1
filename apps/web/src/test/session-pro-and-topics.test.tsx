@@ -527,7 +527,7 @@ describe("topic workspace", () => {
     // The video view's resources: this sample topic has no video, labelled with a plan, nothing claimed as available.
     const panel = screen.getByRole("region", { name: /^Videos/ });
     const rows = within(panel).getAllByRole("listitem");
-    expect(rows.map((row) => row.querySelector(".ltres__label")?.textContent)).toEqual(["Topic video", "Crash-course lessons"]);
+    expect(rows.map((row) => row.querySelector(".ltres__label")?.textContent)).toEqual(["Topic video", "Course lessons"]);
     expect(rows[0]).toHaveTextContent("No topic video for this topic in the prototype yet.");
     expect(rows[0]).toHaveTextContent("Student Plan");
     expect(within(rows[0]!).queryByRole("link")).toBeNull();

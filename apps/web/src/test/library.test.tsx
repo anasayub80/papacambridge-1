@@ -149,7 +149,8 @@ describe("My Library sample fixtures", () => {
       expect(course, owned.id).toBeDefined();
       expect(owned.title).toBe(course.title);
       expect(owned.category).toBe(course.category);
-      expect(owned.categoryLabel).toBe(getCourseCategory(course.category).label);
+      // The category's own name, or that it has none yet (owner brief, 17 Dec 2026).
+      expect(owned.categoryLabel).toBe(course.category ? getCourseCategory(course.category).title : "Not in a course category yet");
       expect(owned.subjectKey).toBe(`${course.board.slug}/${course.qualification.slug}/${course.subject.slug}`);
       expect(owned.source).toBe("purchase");
       const ids = courseLessons(course).map((lesson) => lesson.id);
@@ -353,7 +354,7 @@ describe("My Library page", () => {
     expect(within(sections).getByRole("link", { name: /My products/ })).toHaveTextContent(String(OWNED_PRODUCTS.length));
     const resume = screen.getByRole("region", { name: "Pick up where you left off" });
     // The owned course is listed once, as the course, not again as its last lesson.
-    expect(within(resume).getAllByRole("listitem").filter((row) => row.textContent?.includes("Past-Paper Solving"))).toHaveLength(1);
+    expect(within(resume).getAllByRole("listitem").filter((row) => row.textContent?.includes("Yearly Solved Past Papers Video Courses"))).toHaveLength(1);
     expect(screen.getByRole("link", { name: /Continue lesson 3/ })).toHaveAttribute("href", routes.coursePlayer(SAMPLE_RESUME_COURSE.courseSlug, "l3"));
     expect(document.body.textContent).not.toMatch(MONEY);
   });
@@ -422,7 +423,7 @@ describe("My Library page", () => {
     expect(within(card).getByText(`3 of ${total} lessons · Next: lesson 4 at 1:01`)).toBeInTheDocument();
     expect(within(card).getByRole("link", { name: "Continue lesson 4" })).toHaveAttribute("href", routes.coursePlayer(course));
     expect(screen.getByRole("radio", { name: /In progress/ })).toHaveAttribute("aria-checked", "true");
-    expect(screen.queryByRole("heading", { name: "Physics 0625 — Intensive Crash Course" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Physics 0625" })).toBeNull();
   });
 
   it("does not show a guest's course progress as the account's", async () => {

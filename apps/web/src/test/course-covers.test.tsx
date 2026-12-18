@@ -9,7 +9,7 @@ import { OwnedCourseCard } from "@/components/my-library/cards";
 import { AppProviders } from "@/components/providers";
 import { BOARD_STORAGE_KEY } from "@/data/boards";
 import { getCourseSummaries } from "@/data/course-list";
-import { COURSE_CATEGORIES, COURSE_MENU_ORDER, getCourseCategory, type CourseSummary } from "@/data/course-model";
+import { COURSE_CATEGORIES, COURSE_MENU_ORDER, courseCategoryName, getCourseCategory, type CourseSummary } from "@/data/course-model";
 import { getBoardTerms } from "@/data/curriculum";
 import { buildLibraryCatalog } from "@/data/library-catalog";
 import { SAMPLE_STUDENT } from "@/lib/demo-state";
@@ -52,11 +52,13 @@ const withProviders = (ui: ReactNode) => render(<AppProviders>{ui}</AppProviders
 function expectCover(cover: Element | null, course: CourseSummary) {
   expect(cover, course.slug).not.toBeNull();
   const showCode = Boolean(getBoardTerms(course.board.slug).codeTerm && course.subject.code);
-  expect(cover).toHaveClass("cc__cover", "ccov", `ccov--${course.category}`);
+  expect(cover).toHaveClass("cc__cover", "ccov", `ccov--${course.category ?? "uncategorised"}`);
   expect(cover).toHaveAttribute("aria-hidden", "true");
   expect(cover!.querySelector(".ccov__level")).toHaveTextContent(course.board.code);
   expect(cover!.querySelector(".ccov__subject")).toHaveTextContent(course.subject.name);
-  expect(cover!.querySelector(".ccov__type")).toHaveTextContent(getCourseCategory(course.category).label);
+  // The category's exact name; a course with no category yet prints no type at all.
+  if (course.category) expect(cover!.querySelector(".ccov__type")).toHaveTextContent(getCourseCategory(course.category).title);
+  else expect(cover!.querySelector(".ccov__type")).toBeNull();
   const code = cover!.querySelector(".ccov__code")!;
   expect(code).toHaveTextContent(`${showCode ? course.subject.code : ""}${course.qualification.name}`);
   // Its one image is the official wordmark; nothing is a photo or a subject strip.
@@ -81,7 +83,7 @@ describe("course cover: what it prints", () => {
     expect(container.querySelectorAll(".ccov__code > span")).toHaveLength(1);
     expect(container.querySelector(".ccov__code")).toHaveTextContent(ib.qualification.name);
 
-    const long = { category: "topical-past-papers", boardCode: "CAIE", qualification: "AS & A Level", subject: "Information and Communication Technology", code: "9626" } as const;
+    const long = { category: "topical-solved-past-papers", boardCode: "CAIE", qualification: "AS & A Level", subject: "Information and Communication Technology", code: "9626" } as const;
     rerender(<CourseCover cover={long} />);
     expect(container.querySelector(".ccov__subject")).toHaveAttribute("data-long", "xl");
     expect(container.querySelector(".ccov__subject")).toHaveTextContent(long.subject);
@@ -89,6 +91,21 @@ describe("course cover: what it prints", () => {
     expect(container.querySelector(".ccov__subject")).toHaveAttribute("data-long", "l");
     rerender(<CourseCover cover={{ ...long, subject: "Physics" }} />);
     expect(container.querySelector(".ccov__subject")).not.toHaveAttribute("data-long");
+  });
+
+  it("sets every category's full name as a long type that may wrap beside the logo (owner brief, 17 Dec 2026)", () => {
+    for (const { id, title } of COURSE_CATEGORIES) {
+      const { container, unmount } = render(<CourseCover cover={{ category: id, boardCode: "CAIE", qualification: "IGCSE", subject: "Physics", code: "0625" }} />);
+      const type = container.querySelector(".ccov__type")!;
+      expect(type).toHaveTextContent(title);
+      expect(type).toHaveAttribute("data-long", "");
+      unmount();
+    }
+    // The long type takes the room beside the logo and wraps there, set right, instead of running off the cover.
+    const rule = /\.ccov__type\[data-long\] \{([^}]*)\}/.exec(read("app/covers.css"))?.[1] ?? "";
+    expect(rule).toContain("white-space: normal");
+    expect(rule).toContain("min-width: 0");
+    expect(rule).toContain("text-align: right");
   });
 
   it("gives every course type its own icon, colour token and cover rule, the same in both themes", () => {
@@ -177,14 +194,13 @@ describe("course cover: every course surface draws it", () => {
 
   it("cart, checkout and wishlist lines, from what a course line keeps", () => {
     for (const course of COURSES) {
-      const category = getCourseCategory(course.category);
       // What the course page adds to the cart and the wishlist (`CourseAccess`).
       const line = {
         id: course.slug,
         kind: "course" as const,
         title: course.title,
         boardCode: course.board.code,
-        category: category.label,
+        category: courseCategoryName(course.category),
         context: `${course.qualification.name} · ${course.subject.name}${course.subject.code ? ` ${course.subject.code}` : ""}`,
         subject: course.subject.name,
         ...(course.subject.code ? { code: course.subject.code } : {}),
@@ -198,8 +214,12 @@ describe("course cover: every course surface draws it", () => {
         unmount();
       }
     }
-    // An older line whose id is a legacy slug still finds its type from the category label.
-    expect(courseLineCover({ id: "edexcel-bio-4bi1-crash", category: "Crash Course", boardCode: "Edexcel", context: "International GCSE · Biology 4BI1", subject: "Biology", code: "4BI1" })?.category).toBe("crash-courses");
+    // An older line whose id is a legacy slug finds its category from the name it kept, today's or an earlier one.
+    expect(courseLineCover({ id: "edexcel-bio-4bi1-crash", category: "Crash Course", boardCode: "Edexcel", context: "International GCSE · Biology 4BI1", subject: "Biology", code: "4BI1" })?.category).toBeNull();
+    expect(courseLineCover({ id: "x", category: "Past Paper Course", boardCode: "CAIE", context: "IGCSE · Physics 0625", subject: "Physics", code: "0625" })?.category).toBe("yearly-solved-past-papers");
+    expect(courseLineCover({ id: "x", category: "Topical Solved Past Papers Video Courses", boardCode: "CAIE", context: "IGCSE · Physics 0625", subject: "Physics" })?.category).toBe("topical-solved-past-papers");
+    // A line saved under a course's earlier address finds today's category from it.
+    expect(courseLineCover({ id: "caie-igcse-biology-0610-past-paper-solving", category: "Course", boardCode: "CAIE", context: "IGCSE · Biology 0610", subject: "Biology" })?.category).toBe("yearly-solved-past-papers");
     // A line too old to know its level keeps the plain tile.
     expect(courseLineCover({ id: "x", category: "Past Paper Course", boardCode: "CAIE", subject: "Physics" })).toBeNull();
     const { container } = render(<CartArt item={{ kind: "course", title: "Physics course", category: "Course", subject: "Physics" }} />);
@@ -241,7 +261,9 @@ describe("course cover: the homepage row keeps its order", () => {
     const subjects = within(screen.getByRole("list", { name: "Sample courses" }))
       .getAllByRole("listitem")
       .map((card) => card.querySelector(".ccov__subject")!.textContent);
-    // The approved order (it came from the subject strips before 16 Dec 2026).
-    expect(subjects).toEqual(["Mathematics", "Physics", "Biology", "Mathematics", "Physics", "Mathematics"]);
+    // The approved order (it came from the subject strips before 16 Dec 2026), less the courses with no
+    // category since 17 Dec 2026 (the former Crash Courses), which the row no longer lists.
+    expect(subjects).toEqual(["Mathematics", "Biology", "Mathematics"]);
+    expect(subjects.every((subject, i) => subject !== subjects[i + 1])).toBe(true);
   });
 });

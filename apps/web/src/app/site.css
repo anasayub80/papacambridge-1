@@ -659,7 +659,8 @@ main { position: relative; }
 
 .cc__body { display: flex; flex-direction: column; gap: 4px; padding: 14px 4px 4px; }
 .cc__cat { font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: .02em; color: var(--accent-text); }
-.cc__cat--crash { color: var(--accent-deep-text); }
+/* A course with no category yet (once a Crash Course) keeps that label colour. */
+.cc__cat--none { color: var(--accent-deep-text); }
 .cc__title {
   min-height: 48px; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -.2px; color: var(--text);
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; text-wrap: balance;

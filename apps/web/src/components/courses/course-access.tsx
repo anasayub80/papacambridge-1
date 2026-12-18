@@ -12,7 +12,7 @@ export interface CourseAccessProps {
   title: string;
   board: string;
   boardCode: string;
-  /** "Past-Paper Solving Course". */
+  /** The category's name: "Yearly Solved Past Papers Video Courses". */
   category: string;
   context: string;
   code?: string;

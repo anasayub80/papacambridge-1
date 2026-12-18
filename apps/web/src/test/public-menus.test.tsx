@@ -53,7 +53,8 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     // The three resource categories, with no Free or Student Plan groups (owner brief, 14 Dec 2026, "Unified catalogue").
     expect(items("papers")).toEqual(["Past Papers", "Compiled Past Papers", "Solved Past Papers", "Topical Past Papers"]);
     expect(items("predicted")).toEqual(["AS & A Level", "O Level", "IGCSE"]);
-    expect(items("courses")).toEqual(["Full Syllabus Video Courses", "Topical Past Papers Video Courses", "Past Paper Solving & Practice Courses", "Crash Courses"]);
+    // The owner's three course categories, in the owner's order, then All {board} courses (owner brief, 17 Dec 2026).
+    expect(items("courses")).toEqual(["Full Syllabus Video Courses", "Yearly Solved Past Papers Video Courses", "Topical Solved Past Papers Video Courses"]);
     // The owner's four, the study resources, then the catalogue's products beyond the three categories.
     // No standalone Revision Notes (owner brief, 14 Dec 2026); Premium Notes/Books stays.
     expect(items("resources")).toEqual([
@@ -62,6 +63,7 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
       "Grade Thresholds",
       "Exam Prep Guidance",
       "MCQ Practice",
+      "Flashcards",
       "Practice/Mock Papers",
       "Premium Notes/Books",
     ]);
@@ -96,9 +98,8 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     expect(JSON.stringify([predicted, courses, resources])).not.toMatch(/caie|aqa|ocr|\bib\b/i);
     expect(links(courses!).map((link) => link.href)).toEqual([
       "/courses?category=full-syllabus&board=edexcel",
-      "/courses?category=topical-past-papers&board=edexcel",
-      "/courses?category=past-paper-solving&board=edexcel",
-      "/courses?category=crash-courses&board=edexcel",
+      "/courses?category=yearly-solved-past-papers&board=edexcel",
+      "/courses?category=topical-solved-past-papers&board=edexcel",
       "/courses?board=edexcel",
     ]);
     expect(links(resources!).map((link) => link.href)).toEqual([
@@ -107,6 +108,8 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
       "/preview/grade-thresholds",
       "/preview/exam-prep-guidance",
       "/mcq",
+      // Flashcards on the chosen board: an honest "No flashcards for Edexcel yet" page for now (17 Dec 2026).
+      "/learn/flashcards?board=edexcel",
       "/boards/edexcel/resources",
       "/products?type=practice-papers&board=edexcel",
       "/products?type=notes-and-books&board=edexcel",
@@ -220,6 +223,10 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     expect(within(panel).getByText("More products")).toBeInTheDocument();
     // Study resources: MCQ Practice and the board's library; no standalone Revision Notes (14 Dec 2026).
     expect(within(panel).getByRole("link", { name: /^MCQ Practice/ })).toHaveAttribute("href", "/mcq");
+    // Flashcards below it, on the chosen board (owner brief, 17 Dec 2026), then the board's library.
+    const flashcards = within(panel).getByRole("link", { name: /^Flashcards/ });
+    expect(flashcards).toHaveAttribute("href", "/learn/flashcards?board=caie");
+    expect(flashcards).toHaveTextContent("Revise key concepts and test your knowledge");
     expect(within(panel).getByRole("link", { name: "All CAIE resources" })).toHaveAttribute("href", "/boards/caie/resources");
     expect(within(panel).queryByRole("link", { name: /^Revision Notes/i })).toBeNull();
     expect(within(panel).getByRole("link", { name: /^Premium Notes\/Books/ })).toHaveAttribute("href", "/products?type=notes-and-books&board=caie");

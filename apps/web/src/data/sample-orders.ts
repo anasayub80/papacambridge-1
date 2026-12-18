@@ -19,6 +19,8 @@
  * or receipt pages and none of these references in its bundle.
  */
 
+import { courseCategoryName } from "./course-model";
+
 export type OrderLineKind = "product" | "course" | "pro";
 
 /** Statuses the samples use. Only "completed": no pending, failed, refunded or cancelled order exists. */
@@ -128,8 +130,8 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
     lines: [
       course({
         owned: "owned-crash-edexcel",
-        title: "Biology 4BI1 — Pre-Exam Crash Course",
-        category: "Crash Course",
+        title: "Biology 4BI1",
+        category: courseCategoryName(null),
         subjectKey: "edexcel/international-gcse/biology-4bi1",
         session: null,
         unitAmount: 2500,
@@ -222,8 +224,8 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
     lines: [
       course({
         owned: "owned-course",
-        title: "Mathematics 0580 — Past-Paper Solving",
-        category: "Past Paper Course",
+        title: "Mathematics 0580",
+        category: courseCategoryName("yearly-solved-past-papers"),
         subjectKey: "caie/igcse/mathematics-0580",
         session: null,
         unitAmount: 2500,
@@ -259,8 +261,8 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
     lines: [
       course({
         owned: "owned-crash",
-        title: "Physics 0625 — Intensive Crash Course",
-        category: "Crash Course",
+        title: "Physics 0625",
+        category: courseCategoryName(null),
         subjectKey: "caie/igcse/physics-0625",
         session: null,
         unitAmount: 2500,

@@ -207,11 +207,13 @@
   --cover-mark-notes: var(--cover-ink-notes);
   /* Course covers (owner brief, 16 Dec 2026; `CourseCover`, `.ccov` in apps/web/src/app/covers.css): one
      printed colour per course type, taken from the study-pack covers so the shop and the courses read as one
-     series, and the same in both themes. White text is 6.0:1 or more on each. Named by course category id. */
+     series, and the same in both themes. White text is 6.0:1 or more on each. Named by course category id
+     (the owner's three categories, 17 Dec 2026, each keeping its earlier colour); "uncategorised" is a
+     course not in a category yet (once a Crash Course, so the same colour as before). */
   --cover-course-full-syllabus: var(--cover-practice);
-  --cover-course-topical-past-papers: var(--cover-topical);
-  --cover-course-past-paper-solving: var(--cover-solved);
-  --cover-course-crash-courses: var(--cover-predicted);
+  --cover-course-yearly-solved-past-papers: var(--cover-solved);
+  --cover-course-topical-solved-past-papers: var(--cover-topical);
+  --cover-course-uncategorised: var(--cover-predicted);
 
   /* Video player (courses): controls sit over the picture, so they stay light-on-dark in both
      themes. The progress fill is the dark theme's accent, which holds 3:1 on the bar. */

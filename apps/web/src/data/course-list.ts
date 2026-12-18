@@ -1,9 +1,13 @@
 import { getBoardBySlug, type BoardSlug } from "./boards";
 import {
+  courseCategoryName,
   getCourseCategory,
+  isListedCourse,
   type CourseCategoryId,
+  type CourseFormat,
   type CourseSummary,
 } from "./course-model";
+import { FORMER_COURSE_CATEGORY_TITLES } from "./former-course-categories";
 import { getBoardTerms, getQualification, getSubject, slugify, type Subject } from "./curriculum";
 
 /**
@@ -13,14 +17,23 @@ import { getBoardTerms, getQualification, getSubject, slugify, type Subject } fr
  *
  * Every course here is sample data for design review: titles and summaries are examples, and
  * nothing describes real courses, instructors, availability, prices or outcomes.
+ *
+ * Categories (owner brief, 17 Dec 2026; `qa/course-categories/mapping.md`): the courses that work
+ * through whole past papers are Yearly Solved Past Papers Video Courses. The topic-by-topic recaps
+ * (once Crash Courses) match none of the three categories, so they have none (`category: null`)
+ * until the owner decides: their pages and links keep working, but no listing shows them. A title
+ * is the subject and code; the category is shown beside it, never written into it.
  */
 
 interface RawCourse {
   readonly board: BoardSlug;
   readonly qualification: string;
   readonly subject: string;
-  readonly category: CourseCategoryId;
-  readonly title: string;
+  /** Null: not in a category yet (see above). */
+  readonly category: CourseCategoryId | null;
+  readonly format: CourseFormat;
+  /** Address ending of a course with no category yet: the one it had (`-crash-course`), until the owner maps it. */
+  readonly slugSuffix?: string;
   readonly summary: string;
   readonly demo?: false;
   readonly featured?: number;
@@ -31,8 +44,8 @@ const RAW_COURSES: readonly RawCourse[] = [
     board: "caie",
     qualification: "igcse",
     subject: "mathematics-0580",
-    category: "past-paper-solving",
-    title: "Mathematics 0580 — Past-Paper Solving",
+    category: "yearly-solved-past-papers",
+    format: "papers",
     summary: "Recent papers worked through question by question, with a focus on method and pacing.",
     featured: 1,
   },
@@ -40,8 +53,9 @@ const RAW_COURSES: readonly RawCourse[] = [
     board: "caie",
     qualification: "igcse",
     subject: "physics-0625",
-    category: "crash-courses",
-    title: "Physics 0625 — Intensive Crash Course",
+    category: null,
+    format: "topics",
+    slugSuffix: "crash-course",
     summary: "A structured recap of the main topics, each paired with exam-style questions.",
     featured: 2,
   },
@@ -49,8 +63,9 @@ const RAW_COURSES: readonly RawCourse[] = [
     board: "edexcel",
     qualification: "international-gcse",
     subject: "biology-4bi1",
-    category: "crash-courses",
-    title: "Biology 4BI1 — Pre-Exam Crash Course",
+    category: null,
+    format: "topics",
+    slugSuffix: "crash-course",
     summary: "Topic recaps and worked data questions in the weeks before the exam.",
     featured: 3,
   },
@@ -58,8 +73,8 @@ const RAW_COURSES: readonly RawCourse[] = [
     board: "caie",
     qualification: "as-a-level",
     subject: "mathematics-9709",
-    category: "past-paper-solving",
-    title: "Mathematics 9709 — Past-Paper Solving",
+    category: "yearly-solved-past-papers",
+    format: "papers",
     summary: "Pure Mathematics and Mechanics questions worked through, method first.",
     featured: 4,
   },
@@ -67,8 +82,8 @@ const RAW_COURSES: readonly RawCourse[] = [
     board: "caie",
     qualification: "igcse",
     subject: "biology-0610",
-    category: "past-paper-solving",
-    title: "Biology 0610 — Past-Paper Solving",
+    category: "yearly-solved-past-papers",
+    format: "papers",
     summary: "Theory and practical-skills questions answered step by step.",
     featured: 5,
   },
@@ -76,8 +91,9 @@ const RAW_COURSES: readonly RawCourse[] = [
     board: "caie",
     qualification: "as-a-level",
     subject: "physics-9702",
-    category: "crash-courses",
-    title: "Physics 9702 — AS Crash Course",
+    category: null,
+    format: "topics",
+    slugSuffix: "crash-course",
     summary: "The AS topics in order, each paired with the kind of question that tests it.",
     featured: 6,
   },
@@ -85,8 +101,9 @@ const RAW_COURSES: readonly RawCourse[] = [
     board: "caie",
     qualification: "igcse",
     subject: "mathematics-0580",
-    category: "crash-courses",
-    title: "Mathematics 0580 — Crash Course",
+    category: null,
+    format: "topics",
+    slugSuffix: "crash-course",
     summary: "Number, algebra, geometry and statistics recapped with short exam-style examples.",
     featured: 7,
   },
@@ -94,40 +111,42 @@ const RAW_COURSES: readonly RawCourse[] = [
     board: "aqa",
     qualification: "gcse",
     subject: "biology-8461",
-    category: "past-paper-solving",
-    title: "Biology 8461 — Past-Paper Solving",
+    category: "yearly-solved-past-papers",
+    format: "papers",
     summary: "Recent papers worked through, including the required-practical questions.",
   },
   {
     board: "aqa",
     qualification: "gcse",
     subject: "physics-8463",
-    category: "past-paper-solving",
-    title: "Physics 8463 — Past-Paper Solving",
+    category: "yearly-solved-past-papers",
+    format: "papers",
     summary: "Calculations and explanations from recent papers, one part at a time.",
   },
   {
     board: "aqa",
     qualification: "gcse",
     subject: "mathematics-8300",
-    category: "crash-courses",
-    title: "Mathematics 8300 — Crash Course",
+    category: null,
+    format: "topics",
+    slugSuffix: "crash-course",
     summary: "The main topics recapped quickly, with a worked question for each.",
   },
   {
     board: "edexcel",
     qualification: "international-gcse",
     subject: "mathematics-a-4ma1",
-    category: "past-paper-solving",
-    title: "Mathematics A 4MA1 — Past-Paper Solving",
+    category: "yearly-solved-past-papers",
+    format: "papers",
     summary: "Recent papers worked through question by question.",
   },
   {
     board: "ib",
     qualification: "dp",
     subject: "physics",
-    category: "crash-courses",
-    title: "Physics — Crash Course",
+    category: null,
+    format: "topics",
+    slugSuffix: "crash-course",
     summary: "A recap of the main physics topics, with an exam-style question for each.",
     // No demo connected: shows the honest "no video" state.
     demo: false,
@@ -138,13 +157,16 @@ function summarize(raw: RawCourse): CourseSummary {
   const qualification = getQualification(raw.board, raw.qualification);
   const subject = getSubject(raw.board, raw.qualification, raw.subject);
   if (!qualification || !subject) throw new Error(`Course fixture has no subject: ${raw.board}/${raw.subject}`);
+  const suffix = raw.category ? getCourseCategory(raw.category).slugSuffix : raw.slugSuffix;
+  if (!suffix) throw new Error(`Course fixture has no address ending: ${raw.board}/${raw.subject}`);
   return {
-    slug: `${raw.board}-${raw.qualification}-${raw.subject}-${getCourseCategory(raw.category).slugSuffix}`,
+    slug: `${raw.board}-${raw.qualification}-${raw.subject}-${suffix}`,
     category: raw.category,
+    format: raw.format,
     board: getBoardBySlug(raw.board),
     qualification,
     subject,
-    title: raw.title,
+    title: subject.code ? `${subject.name} ${subject.code}` : subject.name,
     summary: raw.summary,
     demo: raw.demo === false ? null : "course-demo",
     ...(raw.featured ? { featured: raw.featured } : {}),
@@ -153,22 +175,34 @@ function summarize(raw: RawCourse): CourseSummary {
 
 const SUMMARIES: readonly CourseSummary[] = RAW_COURSES.map(summarize);
 
+const LISTED: readonly CourseSummary[] = SUMMARIES.filter(isListedCourse);
+
+/** Every sample course, those not in a category yet included (course pages, the player, My Library, progress). */
 export function getCourseSummaries(): readonly CourseSummary[] {
   return SUMMARIES;
 }
 
-/** The homepage row, in its approved order. */
+/** The courses listings show: those in one of the three categories (catalogue, search, homepage, board pages). */
+export function getListedCourseSummaries(): readonly CourseSummary[] {
+  return LISTED;
+}
+
+/** The homepage row, in its approved order (listed courses only). */
 export function getFeaturedCourses(): readonly CourseSummary[] {
-  return SUMMARIES.filter((course) => course.featured).sort((a, b) => a.featured! - b.featured!);
+  return LISTED.filter((course) => course.featured).sort((a, b) => a.featured! - b.featured!);
 }
 
-/** Sample courses for one subject (subject pages link to them). */
-export function coursesForSubject(subject: Subject): CourseSummary[] {
-  return SUMMARIES.filter((course) => course.subject === subject);
+/**
+ * Sample courses for one subject: the listed ones for public subject pages, or "all" where a link to
+ * a course without a category yet keeps it reachable (the learner subject page, topic resources).
+ */
+export function coursesForSubject(subject: Subject, scope: "listed" | "all" = "listed"): CourseSummary[] {
+  return (scope === "all" ? SUMMARIES : LISTED).filter((course) => course.subject === subject);
 }
 
+/** Boards with at least one listed course. */
 export function courseBoards(): BoardSlug[] {
-  return [...new Set(SUMMARIES.map((course) => course.board.slug))];
+  return [...new Set(LISTED.map((course) => course.board.slug))];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -200,13 +234,13 @@ function normalize(input: string): string {
 
 function haystack(course: CourseSummary): string {
   const terms = getBoardTerms(course.board.slug);
-  const category = getCourseCategory(course.category);
   return normalize(
     [
       course.title,
       course.summary,
-      category.title,
-      category.label,
+      courseCategoryName(course.category),
+      // Earlier names of the same category still find it (never shown).
+      ...(course.category ? (FORMER_COURSE_CATEGORY_TITLES[course.category] ?? []) : []),
       course.board.code,
       terms.displayName,
       ...terms.keywords,
@@ -242,13 +276,13 @@ export function filterCourses<T extends CourseSummary>(courses: readonly T[], fi
   );
 }
 
-/** Old placeholder slugs (`/preview/courses/<slug>`) handed out before Phase 1A.5. */
+/** Old placeholder slugs (`/preview/courses/<slug>`) handed out before Phase 1A.5, with today's addresses. */
 export const LEGACY_COURSE_SLUGS: Readonly<Record<string, string>> = {
-  "igcse-math-0580-past-paper-solving": "caie-igcse-mathematics-0580-past-paper-solving",
+  "igcse-math-0580-past-paper-solving": "caie-igcse-mathematics-0580-yearly-solved-past-papers",
   "igcse-physics-0625-crash-course": "caie-igcse-physics-0625-crash-course",
   "edexcel-bio-4bi1-crash": "edexcel-international-gcse-biology-4bi1-crash-course",
-  "alevel-math-9709-solving": "caie-as-a-level-mathematics-9709-past-paper-solving",
-  "igcse-biology-0610-past-paper-solving": "caie-igcse-biology-0610-past-paper-solving",
+  "alevel-math-9709-solving": "caie-as-a-level-mathematics-9709-yearly-solved-past-papers",
+  "igcse-biology-0610-past-paper-solving": "caie-igcse-biology-0610-yearly-solved-past-papers",
   "alevel-physics-9702-crash-course": "caie-as-a-level-physics-9702-crash-course",
   "igcse-math-0580-crash-course": "caie-igcse-mathematics-0580-crash-course",
 };

@@ -5,7 +5,8 @@ import { Meter } from "@/components/learner/parts";
 import { ContentSkeleton } from "@/components/learner/session-gate";
 import { useMedia } from "@/components/mcq/solver/use-solver-env";
 import { FilterSelect } from "@/components/papers/filter-select";
-import { FLASHCARD_KIND_LABELS, type Flashcard, type FlashcardDeck } from "@/data/learning/model";
+import { AnswerField } from "@/components/learning/questions/answer-field";
+import { FLASHCARD_KIND_LABELS, type Flashcard, type FlashcardDeck, type QuestionPart } from "@/data/learning/model";
 import { inlineToText } from "@/data/learning/text";
 import {
   currentCard,
@@ -20,6 +21,7 @@ import {
   saveDeck,
   startRun,
   undo,
+  writeAnswer,
   type DeckIdentity,
   type RunScope,
 } from "@/lib/learning/flashcards";
@@ -28,7 +30,7 @@ import { toggleSavedLearning, useSavedIds } from "@/lib/learning/saved";
 import { useMcqOwner } from "@/lib/mcq/attempt-store";
 import { returnLabel, safeReturnPath } from "@/lib/pro-links";
 import { useHydrated } from "@/lib/tab-store";
-import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Check, Keyboard, NotebookText, RotateCcw, RotateCw, Shuffle, Undo2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Check, ChevronDown, Keyboard, NotebookText, PencilLine, RotateCcw, RotateCw, Shuffle, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
@@ -54,6 +56,10 @@ export interface FlashcardContext {
   readonly topicHref: string;
   /** The whole revision note, for "#n-<section>" links. */
   readonly noteHref: string;
+  /** The note's section ids: a card links to its section only when the topic has a note with it (demo decks have none). */
+  readonly noteSections: readonly string[];
+  /** The subject's decks, one per topic, with the student's progress (17 Dec 2026). */
+  readonly decksHref: string;
   /** The topic's questions view, by subtopic slug ("" for the whole topic). */
   readonly questionsHref: Readonly<Record<string, string>>;
   /** This screen without parameters. */
@@ -77,11 +83,16 @@ export function FlashcardStudy({ context, deck }: { context: FlashcardContext; d
     return (
       <div className="lpw-state">
         <h1 className="lgate__title">No flashcards for {context.topicName} yet</h1>
-        <p>The prototype has sample decks for a few topics only. Notes, questions and past papers for this topic are in the topic workspace.</p>
-        <Link className="btn btn--primary btn--md" href={from}>
-          <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
-          {returnLabel(from)}
-        </Link>
+        <p>The prototype has sample decks for some topics only. Notes, questions and past papers for this topic are in the topic workspace.</p>
+        <div className="lpw-state__actions">
+          <Link className="btn btn--primary btn--md" href={from}>
+            <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
+            {returnLabel(from)}
+          </Link>
+          <Link className="btn btn--neutral btn--md" href={context.decksHref}>
+            {context.subjectLabel} flashcards
+          </Link>
+        </div>
       </div>
     );
   }
@@ -98,6 +109,9 @@ function Study({ context, deck, from }: { context: FlashcardContext; deck: Flash
   const savedCards = useSavedIds(owner, "flashcard");
   const [showKeys, setShowKeys] = useState(false);
   const [announce, setAnnounce] = useState("");
+  // The optional answer box (owner, 17 Dec 2026): closed until asked for, then open for every card.
+  const [answerOpen, setAnswerOpen] = useState(false);
+  const answerBox = useRef<HTMLDivElement>(null);
   const cards = deck.cards;
   const refs = cards.map((card) => ({ id: card.id, subtopicId: card.subtopicId }));
   const byId = new Map(cards.map((card) => [card.id, card] as const));
@@ -134,6 +148,8 @@ function Study({ context, deck, from }: { context: FlashcardContext; deck: Flash
   const start = (scope: RunScope) => {
     write((_, current) => ({ run: startRun(refs, scope, current, now()), ratings: current }));
     const search = new URLSearchParams(params.toString());
+    // "round=new" asks for a new round once (from the subject's deck list), never again on reload.
+    search.delete("round");
     const sub = context.subtopics.find((entry) => entry.id === scope.subtopicId)?.slug;
     if (sub) search.set("sub", sub);
     else search.delete("sub");
@@ -144,11 +160,20 @@ function Study({ context, deck, from }: { context: FlashcardContext; deck: Flash
     setAnnounce("New round started.");
   };
 
-  // On arrival: resume the run for the scope in the address, or start one.
+  // On arrival: resume the run for the scope in the address, or start one ("round=new": always a new one).
   const decided = useRef(false);
   useEffect(() => {
     if (decided.current) return;
     decided.current = true;
+    if (params.get("round") === "new") {
+      // A new round on the address's scope; the request leaves the address so a reload resumes it.
+      write((_, current) => ({ run: startRun(refs, urlScope, current, now()), ratings: current }));
+      const search = new URLSearchParams(params.toString());
+      search.delete("round");
+      const query = search.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+      return;
+    }
     if (!run || scopeKey(runScope(run)) !== scopeKey(urlScope)) {
       write((_, current) => ({ run: startRun(refs, urlScope, current, now()), ratings: current }));
     }
@@ -186,6 +211,13 @@ function Study({ context, deck, from }: { context: FlashcardContext; deck: Flash
       ratings: current,
     }));
   const endNow = () => run && write((r, current) => ({ run: r ? { ...r, finishedAt: now() } : r, ratings: current }));
+  // Saved on a pause in typing and when the box loses focus (revealing the card blurs it first).
+  const doAnswer = (cardId: string, text: string) => write((r, current) => ({ run: r ? writeAnswer(r, cardId, text) : r, ratings: current }));
+  const toggleAnswer = () => {
+    const open = !answerOpen;
+    setAnswerOpen(open);
+    if (open) requestAnimationFrame(() => answerBox.current?.querySelector("textarea")?.focus());
+  };
 
   // Shortcuts: Space/Enter flip, K know, L still learning, ← or P previous, → next (rated cards), U undo.
   const onKey = useEffectEvent((event: KeyboardEvent) => {
@@ -211,6 +243,7 @@ function Study({ context, deck, from }: { context: FlashcardContext; deck: Flash
 
   const progress = run && run.order.length ? Math.min(run.index, run.order.length) / run.order.length : 0;
   const ratedHere = card && run ? (run.rated[card.id] ?? null) : null;
+  const written = card && run ? (run.answers?.[card.id] ?? "") : "";
   const subSlug = context.subtopics.find((entry) => entry.id === run?.subtopicId)?.slug ?? "";
   const questionsHref = context.questionsHref[subSlug] ?? context.questionsHref[""]!;
 
@@ -284,6 +317,8 @@ function Study({ context, deck, from }: { context: FlashcardContext; deck: Flash
             learningInScope={refs.filter((ref) => (!run.subtopicId || ref.subtopicId === run.subtopicId) && ratings[ref.id] === "learning").length}
             from={from}
             questionsHref={questionsHref}
+            decksHref={context.decksHref}
+            subjectLabel={context.subjectLabel}
             empty={!run.order.length}
           />
         ) : card ? (
@@ -297,6 +332,26 @@ function Study({ context, deck, from }: { context: FlashcardContext; deck: Flash
               onRate={doRate}
               rated={ratedHere}
             />
+            {!run.flipped ? (
+              <div className="lfc-answer">
+                <button type="button" className="lfc__link lfc-answer__toggle" aria-expanded={answerOpen} aria-controls="lfc-answer-box" onClick={toggleAnswer}>
+                  <PencilLine width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                  Write your answer first
+                  <ChevronDown className="lfc-answer__chev" width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                </button>
+                {answerOpen ? (
+                  <div className="lfc-answer__box" id="lfc-answer-box" ref={answerBox}>
+                    <AnswerField key={card.id} part={answerPart(card.id)} value={written} readOnly={false} label="Your answer to this card" onCommit={(text) => doAnswer(card.id, text)} />
+                    <p className="lfc-answer__hint">Optional and not marked. Show the answer to compare, then say how sure you were.</p>
+                  </div>
+                ) : null}
+              </div>
+            ) : written ? (
+              <section className="lfc-answer lfc-answer--mine" aria-label="Your answer">
+                <p className="lfc-answer__label">Your answer</p>
+                <p className="lfc-answer__text">{written}</p>
+              </section>
+            ) : null}
             <div className="lfc__actions">
               {!run.flipped ? (
                 <button type="button" className="btn btn--primary btn--md lfc__show" onClick={doFlip}>
@@ -364,10 +419,12 @@ function Study({ context, deck, from }: { context: FlashcardContext; deck: Flash
               >
                 {savedCards.has(card.id) ? <BookmarkCheck width={18} height={18} strokeWidth={2} aria-hidden="true" /> : <Bookmark width={18} height={18} strokeWidth={2} aria-hidden="true" />}
               </button>
-              <Link className="lfc__link" href={`${context.noteHref}#n-${card.noteSection}`}>
-                <NotebookText width={16} height={16} strokeWidth={2} aria-hidden="true" />
-                Open in the note
-              </Link>
+              {card.noteSection && context.noteSections.includes(card.noteSection) ? (
+                <Link className="lfc__link" href={`${context.noteHref}#n-${card.noteSection}`}>
+                  <NotebookText width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                  Open in the note
+                </Link>
+              ) : null}
             </div>
 
             <div className="lfc__foot">
@@ -414,12 +471,15 @@ function Study({ context, deck, from }: { context: FlashcardContext; deck: Flash
         ) : null}
 
         <p className="lfc__note">
-          Sample cards: original synthetic content for the prototype. Know it and Still learning are how sure you felt, not a measure of mastery. Ratings stay in this tab.
+          Sample cards: original synthetic content for the prototype. Know it and Still learning are how sure you felt, not a measure of mastery. Ratings and anything you write stay in this tab.
         </p>
       </div>
     </div>
   );
 }
+
+/** The answer box is the topic questions' text field, two lines to start, with its typing tools. */
+const answerPart = (cardId: string): QuestionPart => ({ id: cardId, label: "", stem: [], marks: 0, response: "text", lines: 2 });
 
 function CardView({
   card,
@@ -582,6 +642,8 @@ function Summary({
   learningInScope,
   from,
   questionsHref,
+  decksHref,
+  subjectLabel,
   empty,
 }: {
   run: DeckRun;
@@ -593,6 +655,8 @@ function Summary({
   learningInScope: number;
   from: string;
   questionsHref: string;
+  decksHref: string;
+  subjectLabel: string;
   empty: boolean;
 }) {
   const summary = runSummary(run);
@@ -654,6 +718,11 @@ function Summary({
         <Link className="btn btn--neutral btn--sm" href={questionsHref}>
           Continue to questions
         </Link>
+        {from.split("?")[0] !== decksHref ? (
+          <Link className="btn btn--neutral btn--sm" href={decksHref}>
+            All {subjectLabel} flashcards
+          </Link>
+        ) : null}
         <Link className="btn btn--neutral btn--sm" href={from}>
           {returnLabel(from)}
         </Link>

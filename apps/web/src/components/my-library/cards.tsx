@@ -136,7 +136,7 @@ export function OwnedCourseCard({ view }: { view: CourseView }) {
     <li className="mlib-card mlib-card--course" data-off={entry.access.status === "unavailable" || undefined}>
       {course ? <CourseCover cover={libraryCourseCover(course)} className="mlib-cover" /> : <div className="cc__cover mlib-cover" aria-hidden="true" />}
       <div className="mlib-card__body">
-        <p className={`cc__cat${owned.category === "crash-courses" ? " cc__cat--crash" : ""}`}>{owned.categoryLabel}</p>
+        <p className={`cc__cat${owned.category ? "" : " cc__cat--none"}`}>{owned.categoryLabel}</p>
         <h3 className="mlib-card__title" id={titleId}>
           {keepWordsWhole(owned.title)}
         </h3>

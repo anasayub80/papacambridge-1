@@ -2,7 +2,7 @@ import { CourseCard } from "@/components/courses/course-card";
 import { LastViewedBadge } from "@/components/discovery/board-list";
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
 import { BOARD_SLUGS, getBoardBySlug, isBoardSlug } from "@/data/boards";
-import { filterCourses, getCourseSummaries } from "@/data/course-list";
+import { filterCourses, getListedCourseSummaries } from "@/data/course-list";
 import { getBoardTerms, getQualifications, getSubjects, searchExample } from "@/data/curriculum";
 import { routes } from "@/lib/routes";
 import { ChevronRight, Search } from "lucide-react";
@@ -44,7 +44,7 @@ export default async function BoardHubPage({ params }: PageProps<"/boards/[board
   const example = searchExample(allSubjects);
   // The submit button shares the field, so keep the hint to an example that fits a 320px phone.
   const placeholder = `e.g. ${example}`;
-  const courses = filterCourses(getCourseSummaries(), { board: board.slug });
+  const courses = filterCourses(getListedCourseSummaries(), { board: board.slug });
 
   return (
     <PageContainer>
@@ -144,7 +144,7 @@ export default async function BoardHubPage({ params }: PageProps<"/boards/[board
             <h2 id="courses-heading" className="pg-h2">
               Video courses
             </h2>
-            <p className="pg-sub">Sample past-paper solving courses and crash courses for {board.code}.</p>
+            <p className="pg-sub">Sample video courses for {board.code}.</p>
           </div>
           <ul className="cgrid">
             {courses.slice(0, 4).map((course) => (

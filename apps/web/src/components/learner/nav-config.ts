@@ -32,6 +32,7 @@ export type LearnerNavId =
   | "subjects"
   | "papers"
   | "mcq"
+  | "flashcards"
   | "resources"
   | "planner"
   | "progress"
@@ -69,6 +70,8 @@ export const LEARNER_NAV: readonly LearnerNavGroup[] = [
       { id: "subjects", label: "My subjects", short: "Subjects", sub: "Topics and study tools", href: routes.learnSubjects(), icon: BookOpen, bottomBar: true },
       { id: "papers", label: "Past papers", short: "Papers", sub: "Papers and mark schemes", href: routes.learnPapers(), icon: FileText, bottomBar: true },
       { id: "mcq", label: "MCQ practice", short: "MCQ", sub: "Solve and get marked", href: routes.learnMcq(), icon: ListChecks, bottomBar: true },
+      // Owner brief, 17 Dec 2026: Flashcards gets its own page (header More menu, profile menu, Home).
+      { id: "flashcards", label: "Flashcards", short: "Cards", sub: "Revise key concepts by topic", href: routes.learnFlashcardDecks(), icon: Layers },
       { id: "resources", label: "Courses and resources", short: "Courses", sub: "Courses and products", href: routes.learnResources(), icon: GraduationCap },
     ],
   },
@@ -126,6 +129,7 @@ const SUBJECT_PAGES: Readonly<Record<string, string>> = {
   topics: "Topics",
   papers: "Past papers",
   mcq: "MCQ practice",
+  flashcards: "Flashcards",
   videos: "Videos",
   mocks: "Mock exams",
   tests: "Custom tests",

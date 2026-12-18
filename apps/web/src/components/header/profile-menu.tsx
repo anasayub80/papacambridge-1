@@ -11,6 +11,7 @@ import {
   Gem,
   Heart,
   House,
+  Layers,
   Library,
   LogIn,
   LogOut,
@@ -39,6 +40,8 @@ export const PROFILE_GROUPS: readonly (readonly ProfileLink[])[] = [
   [
     { id: "home", label: "Dashboard", href: routes.learn(), icon: House },
     { id: "subjects", label: "My subjects", href: routes.learnSubjects(), icon: BookOpen },
+    // Owner brief, 17 Dec 2026: Flashcards reachable from the student's dashboard navigation.
+    { id: "flashcards", label: "Flashcards", href: routes.learnFlashcardDecks(), icon: Layers },
     { id: "library", label: "My Library and purchases", href: routes.learnLibrary(), icon: Library },
   ],
   [

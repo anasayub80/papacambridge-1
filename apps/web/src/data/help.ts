@@ -1,6 +1,7 @@
 import type { FaqItem } from "@/components/pro/pro-faq";
 import { listNames, PLANS_COMPARE_HREF, STUDENT_PLANS } from "@/data/pricing";
 import { PLAN_ACCESS_UNTIL, STUDENT_PLAN_TIERS } from "@/data/student-plans";
+import { COURSE_CATEGORIES } from "@/data/course-model";
 import { routes } from "@/lib/routes";
 
 /** "Go, Plus, Pro and Ultra" and "Plus, Pro and Ultra", from the plan configuration. */
@@ -117,13 +118,14 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
   {
     id: "courses",
     title: "Courses",
-    summary: "Past-paper solving and crash courses.",
+    summary: "Video courses in three categories.",
     topic: "courses",
     items: [
       {
         id: "course-types",
         q: "What kinds of courses are there?",
-        a: "Past-paper solving courses and crash courses. Each course page shows a preview video, a description and the full list of sections and lessons, with free previews marked.",
+        // The categories' own names, in the owner's order (owner brief, 17 Dec 2026).
+        a: `Three kinds: ${listNames(COURSE_CATEGORIES.map((category) => category.title))}. Each course page shows a preview video, a description and the full list of sections and lessons, with free previews marked.`,
         link: { href: routes.courses(), label: "Explore courses" },
       },
       {

@@ -1,6 +1,6 @@
 import { routes } from "@/lib/routes";
 import type { ProductType } from "./products";
-import { BULK_DOWNLOAD_BENEFIT, STUDENT_PLAN_TIERS, TOPICAL_BENEFITS, TOPICAL_YEARS, type BenefitIconId, type PlanFeature, type PlanIcon, type StudentPlanId, type StudentPlanTier } from "./student-plans";
+import { BULK_DOWNLOAD_BENEFIT, FULL_SYLLABUS_BENEFIT, STUDENT_PLAN_TIERS, TOPICAL_BENEFITS, TOPICAL_YEARS, TOPICAL_VIDEO_BENEFIT, YEARLY_VIDEO_BENEFIT, type BenefitIconId, type PlanFeature, type PlanIcon, type StudentPlanId, type StudentPlanTier } from "./student-plans";
 import { priceLabel } from "./pricing";
 
 /*
@@ -79,7 +79,8 @@ const CATEGORIES: readonly { readonly id: string; readonly title: string; readon
     icon: "file-text",
     rows: [BULK_DOWNLOAD_BENEFIT, "Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice/Mock Papers"],
   },
-  { id: "video", title: "Courses & video solutions", icon: "circle-play", rows: ["Full Syllabus Video Course", "Topical Video Solutions", "Yearly Video Solutions"] },
+  // The three course categories (owner brief, 17 Dec 2026), in plan order like the papers above (Plus, Pro, Ultra).
+  { id: "video", title: "Video courses", icon: "circle-play", rows: [FULL_SYLLABUS_BENEFIT, TOPICAL_VIDEO_BENEFIT, YEARLY_VIDEO_BENEFIT] },
   {
     id: "study",
     title: "Study resources",

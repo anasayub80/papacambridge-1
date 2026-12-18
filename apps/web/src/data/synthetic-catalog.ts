@@ -1,9 +1,11 @@
 import { routes } from "@/lib/routes";
 import { EXAM_BOARDS, type BoardSlug } from "./boards";
 import { COMPILED_PAST_PAPERS_ID, COMPILED_PAST_PAPERS_TITLE } from "./compiled-past-papers";
-import { getCourseSummaries } from "./course-list";
+import { getListedCourseSummaries } from "./course-list";
 import { getCourseCategory } from "./course-model";
+import { FORMER_COURSE_CATEGORY_TITLES } from "./former-course-categories";
 import { getBoardTerms, getQualifications, getSubjects } from "./curriculum";
+import { flashcardSubjectKeys } from "./learning/flashcard-subjects";
 import { hasMcqContent } from "./mcq/registry";
 import {
   getPastPapers,
@@ -52,9 +54,24 @@ export interface SyntheticProductCategory {
  */
 function buildDiscoveryItems(): SearchableItem[] {
   const items: SearchableItem[] = [];
+  const flashcards = new Set(flashcardSubjectKeys());
   for (const board of EXAM_BOARDS) {
     const terms = getBoardTerms(board.slug);
     const qualifications = getQualifications(board.slug);
+    // Flashcards (owner brief, 17 Dec 2026): one result for the board's Flashcards page…
+    if ([...flashcards].some((key) => key.startsWith(`${board.slug}/`))) {
+      items.push({
+        id: `flashcards-${board.slug}`,
+        kind: "resource",
+        title: "Flashcards",
+        subtitle: `${board.code} · Revise key concepts and test your knowledge, topic by topic`,
+        boardSlug: board.slug,
+        boardCode: board.code,
+        href: routes.learnFlashcardDecks({ board: board.slug }),
+        accessLabel: "Free preview",
+        keywords: [...terms.keywords, "flashcards", "flash cards", "revision cards", "key terms", "revise", "study cards"],
+      });
+    }
     items.push({
       id: `board-${board.slug}`,
       kind: "board",
@@ -121,6 +138,24 @@ function buildDiscoveryItems(): SearchableItem[] {
             href: routes.pastPapers(board.slug, qualification.slug, subject.slug),
             accessLabel: "Free preview",
             keywords: [...terms.keywords, subject.name, "past papers", "question papers", "mark schemes"],
+          });
+        }
+
+        // …and one per subject with decks, opening its topics.
+        if (flashcards.has(`${board.slug}/${qualification.slug}/${subject.slug}`)) {
+          items.push({
+            id: `flashcards-${board.slug}-${qualification.slug}-${subject.slug}`,
+            kind: "resource",
+            title: `${subject.name} flashcards`,
+            subtitle: [`${board.code} ${qualification.name}`, code, "Flashcards by topic"].filter(Boolean).join(" · "),
+            boardSlug: board.slug,
+            boardCode: board.code,
+            qualification: qualification.name,
+            ...(subject.code ? { syllabusCode: subject.code } : {}),
+            ...(subject.aliasCodes ? { aliasCodes: subject.aliasCodes } : {}),
+            href: routes.learnSubjectFlashcards(board.slug, qualification.slug, subject.slug),
+            accessLabel: "Free preview",
+            keywords: [...terms.keywords, subject.name, "flashcards", "flash cards", "revision cards", "key terms", "revise"],
           });
         }
 
@@ -192,16 +227,20 @@ const CONTENT_ITEMS: readonly SearchableItem[] = [
   },
 ];
 
-/** Sample courses come from the course list, so search, cards and course pages always agree. */
+/**
+ * Sample courses come from the course list, so search, cards and course pages always agree. Only
+ * listed courses (those in one of the three categories): a course with no category yet isn't found.
+ */
 function buildCourseItems(): SearchableItem[] {
-  return getCourseSummaries().map((course) => {
+  return getListedCourseSummaries().flatMap((course) => {
+    if (!course.category) return [];
     const category = getCourseCategory(course.category);
     const terms = getBoardTerms(course.board.slug);
-    return {
+    const item: SearchableItem = {
       id: `course-${course.slug}`,
       kind: "course",
       title: course.title,
-      subtitle: `${category.label} · ${course.board.code} ${course.qualification.name}`,
+      subtitle: `${category.title} · ${course.board.code} ${course.qualification.name}`,
       boardSlug: course.board.slug,
       boardCode: course.board.code,
       qualification: course.qualification.name,
@@ -213,12 +252,14 @@ function buildCourseItems(): SearchableItem[] {
         "course",
         "video",
         category.title,
-        category.label,
+        // Earlier names of the category still find it (never shown).
+        ...(FORMER_COURSE_CATEGORY_TITLES[course.category] ?? []),
         course.subject.name,
         course.qualification.name,
         ...terms.keywords,
       ],
     };
+    return [item];
   });
 }
 

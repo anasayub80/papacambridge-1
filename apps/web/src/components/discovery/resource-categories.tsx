@@ -2,6 +2,7 @@ import type { BoardSlug } from "@/data/boards";
 import type { BoardTerms, ResourceCategoryId, Subject } from "@/data/curriculum";
 import { hasPastPapers } from "@/data/past-papers";
 import { coursesForSubject } from "@/data/course-list";
+import { courseCategoryName } from "@/data/course-model";
 import { getProduct } from "@/data/products";
 import { hasTopicalPapers } from "@/data/topics";
 import { subjectCoursesHref } from "@/lib/course-links";
@@ -107,7 +108,8 @@ export function getSubjectCategories(
     const entry: CategoryEntry = {
       id: "courses",
       label: courses.length === 1 ? "Course" : "Courses",
-      description: courses.length === 1 ? first.title : `${courses.length} sample video courses for this subject.`,
+      // One course: its category's name (the title is the subject's own, already on the page).
+      description: courses.length === 1 ? courseCategoryName(first.category) : `${courses.length} sample video courses for this subject.`,
       href: coursesHref,
       Icon: GraduationCap,
     };

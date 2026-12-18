@@ -1,4 +1,5 @@
 import { withCurrentProductNames } from "@/data/compiled-past-papers";
+import { withCurrentCourseNames } from "@/data/former-course-categories";
 import { CART_RULES, currentCurrency } from "@/data/commerce";
 import { createTabStore, isSitePath, parseList } from "@/lib/tab-store";
 
@@ -26,7 +27,7 @@ export interface PrototypeCartItem {
   readonly boardCode: string;
   /** Board slug ("caie"), for the wishlist's board groups; absent for Pro. */
   readonly board?: string;
-  /** "Topical Past Papers", "Past-Paper Solving Course", "Pro access". */
+  /** "Topical Past Papers", "Yearly Solved Past Papers Video Courses", "Pro access". */
   readonly category: string;
   /** The page the item came from; Pro keeps the chosen session package in it. */
   readonly href?: string;
@@ -150,9 +151,12 @@ function inCurrentCurrency(item: PrototypeCartItem): PrototypeCartItem {
   return currency === item.price.currency ? item : { ...item, price: { amount: item.price.amount, currency } };
 }
 
-/** Lines saved before Compiled Past Papers had its name read with today's id, address and name. */
+/**
+ * Lines saved before Compiled Past Papers had its name, or before the owner's three course
+ * categories (17 Dec 2026), read with today's id, address and names.
+ */
 export function parseCart(raw: string): PrototypeCartItem[] {
-  return parseList(raw, isItem, CART_RULES.maxLines).map(inCurrentCurrency).map(withCurrentProductNames);
+  return parseList(raw, isItem, CART_RULES.maxLines).map(inCurrentCurrency).map(withCurrentProductNames).map((item) => withCurrentCourseNames(item));
 }
 
 export const cartStore = createTabStore<PrototypeCartItem[]>(CART_STORAGE_KEY, parseCart, (items) =>

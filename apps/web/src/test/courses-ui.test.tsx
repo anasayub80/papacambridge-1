@@ -1,5 +1,5 @@
 import CoursePage from "@/app/courses/[course]/page";
-import CoursesPage from "@/app/courses/page";
+import CoursesPage, { generateMetadata as generateCoursesMetadata } from "@/app/courses/page";
 import CoursePlayerPage from "@/app/prototype/course-player/[course]/page";
 import { CourseCatalog } from "@/components/courses/course-catalog";
 import { PROGRESS_PREFIX } from "@/components/course-player/progress-store";
@@ -32,9 +32,13 @@ vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw new Error(`NEXT_REDIRECT ${url}`);
   },
+  permanentRedirect: (url: string) => {
+    throw new Error(`NEXT_PERMANENT_REDIRECT ${url}`);
+  },
 }));
 
-const SOLVING = "caie-igcse-mathematics-0580-past-paper-solving";
+const SOLVING = "caie-igcse-mathematics-0580-yearly-solved-past-papers";
+// A former crash course: no category yet (owner brief, 17 Dec 2026), so reachable but not listed.
 const CRASH = "caie-igcse-physics-0625-crash-course";
 const NO_DEMO = "ib-dp-physics-crash-course";
 /** No price, currency, rating or learner count may appear: none is decided. */
@@ -87,19 +91,27 @@ afterEach(() => {
 });
 
 describe("course fixtures in discovery", () => {
-  it("give every course one search result that opens its course page", () => {
+  it("give every listed course one search result that opens its course page, named by its category", () => {
     const items = SYNTHETIC_SEARCH_ITEMS.filter((item) => item.kind === "course");
-    expect(items.map((item) => item.href).sort()).toEqual(getCourses().map((course) => routes.course(course.slug)).sort());
+    const listed = getCourses().filter((course) => course.category !== null);
+    expect(items.map((item) => item.href).sort()).toEqual(listed.map((course) => routes.course(course.slug)).sort());
     for (const item of items) expect(item.accessLabel).toBe("Course preview");
+    for (const item of items) expect(item.subtitle).toMatch(/^Yearly Solved Past Papers Video Courses · /);
+    // A course with no category yet isn't found.
+    expect(items.some((item) => item.href === routes.course(CRASH))).toBe(false);
   });
 
   it.each([
     [["courses"], "/courses"],
-    [["courses", "crash-courses"], "/courses?category=crash-courses"],
-    [["courses", "past-paper-solving"], "/courses?category=past-paper-solving"],
+    [["courses", "yearly-solved-past-papers"], "/courses?category=yearly-solved-past-papers"],
+    // Categories from before the owner's three (17 Dec 2026).
+    [["courses", "crash-courses"], "/courses"],
+    [["courses", "past-paper-solving"], "/courses?category=yearly-solved-past-papers"],
+    [["courses", "topical-past-papers"], "/courses?category=topical-solved-past-papers"],
     [["courses", "igcse-math-0580-past-paper-solving"], `/courses/${SOLVING}`],
-    [["boards", "aqa", "gcse", "biology-8461", "courses"], "/courses/aqa-gcse-biology-8461-past-paper-solving"],
-    [["boards", "caie", "igcse", "mathematics-0580", "courses"], "/courses?board=caie&qualification=igcse&subject=mathematics&code=0580"],
+    [["boards", "aqa", "gcse", "biology-8461", "courses"], "/courses/aqa-gcse-biology-8461-yearly-solved-past-papers"],
+    // Mathematics 0580's other course has no category yet, so its one listed course opens directly.
+    [["boards", "caie", "igcse", "mathematics-0580", "courses"], `/courses/${SOLVING}`],
     [["boards", "ocr", "gcse", "mathematics-j560", "courses"], "/courses?board=ocr"],
   ])("send the old placeholder %j to %s", (segments, target) => {
     expect(previewRedirect(segments)).toBe(target);
@@ -129,8 +141,8 @@ describe("course fixtures in discovery", () => {
 });
 
 describe("course catalog", () => {
-  // Courses are listed for the header's board only (owner brief, 14 Dec 2026).
-  const forBoard = (slug: string) => getCourses().filter((c) => c.board.slug === slug);
+  // Courses are listed for the header's board only (owner brief, 14 Dec 2026), and only those in a category (17 Dec 2026).
+  const forBoard = (slug: string) => getCourses().filter((c) => c.board.slug === slug && c.category !== null);
   const countText = (code: string, n: number) => `${n} sample ${code} ${n === 1 ? "course" : "courses"}`;
   const listed = () => Array.from(document.querySelectorAll<HTMLAnchorElement>(".ccat__group a")).map((link) => link.getAttribute("href"));
   const switchBoard = (slug: string) =>
@@ -165,18 +177,44 @@ describe("course catalog", () => {
   });
 
   it("reads filters from the URL and narrows the board's options", () => {
-    nav.search = new URLSearchParams("category=crash-courses&board=caie");
+    nav.search = new URLSearchParams("category=yearly-solved-past-papers&board=caie");
     renderWithProviders(<CourseCatalog />);
-    const expected = forBoard("caie").filter((c) => c.category === "crash-courses");
+    const expected = forBoard("caie").filter((c) => c.category === "yearly-solved-past-papers");
     expect(screen.getByText(countText("CAIE", expected.length))).toBeInTheDocument();
-    // "Crash Courses, 3" in Chrome (jsdom trims the separator's space).
-    expect(screen.getByRole("radio", { name: new RegExp(`^Crash Courses, ?${expected.length}$`) })).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-    expect(screen.queryByRole("heading", { name: "Past Paper Solving & Practice Courses" })).toBeNull();
+    // "Yearly Solved Past Papers Video Courses, 3" in Chrome (jsdom trims the separator's space).
+    expect(
+      screen.getByRole("radio", { name: new RegExp(`^Yearly Solved Past Papers Video Courses, ?${expected.length}$`) }),
+    ).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("heading", { name: "Yearly Solved Past Papers Video Courses" })).toBeInTheDocument();
     // The code filter uses the board's own term.
     expect(screen.getByRole("combobox", { name: "Syllabus code" })).toBeInTheDocument();
+  });
+
+  it("moves an old category address on with its other filters: a renamed one for good, Crash Courses for now", async () => {
+    const open = (query: Record<string, string>) => CoursesPage({ searchParams: Promise.resolve(query) } as PageProps<"/courses">);
+    await expect(open({ category: "past-paper-solving", board: "caie" })).rejects.toThrow(
+      "NEXT_PERMANENT_REDIRECT /courses?category=yearly-solved-past-papers&board=caie",
+    );
+    await expect(open({ category: "topical-past-papers", q: "physics" })).rejects.toThrow(
+      "NEXT_PERMANENT_REDIRECT /courses?category=topical-solved-past-papers&q=physics",
+    );
+    await expect(open({ category: "crash-courses", board: "caie" })).rejects.toThrow("NEXT_REDIRECT /courses?board=caie");
+    // Today's categories and plain addresses render.
+    for (const category of ["full-syllabus", "yearly-solved-past-papers", "topical-solved-past-papers"]) {
+      await expect(open({ category })).resolves.toBeTruthy();
+    }
+  });
+
+  it("names each category page by the category, with one canonical address", async () => {
+    const meta = (query: Record<string, string>) => generateCoursesMetadata({ searchParams: Promise.resolve(query) } as PageProps<"/courses">);
+    expect(await meta({ category: "topical-solved-past-papers", q: "x" })).toMatchObject({
+      title: "Topical Solved Past Papers Video Courses · Courses",
+      alternates: { canonical: "/courses?category=topical-solved-past-papers" },
+    });
+    expect(await meta({})).toMatchObject({ title: "Courses", alternates: { canonical: "/courses" } });
+    expect((await meta({})).description).toBe(
+      "Sample catalog of Full Syllabus Video Courses, Yearly Solved Past Papers Video Courses and Topical Solved Past Papers Video Courses, by board, qualification and subject.",
+    );
   });
 
   it("ignores filter values that match nothing in the catalog", () => {
@@ -189,23 +227,24 @@ describe("course catalog", () => {
   it("searches by code, writes the filters to the address bar and clears them", async () => {
     window.localStorage.setItem(BOARD_STORAGE_KEY, "caie");
     renderWithProviders(<CourseCatalog />);
-    fireEvent.change(screen.getByLabelText("Find a course"), { target: { value: "0625" } });
+    fireEvent.change(screen.getByLabelText("Find a course"), { target: { value: "0610" } });
     await waitFor(() => expect(screen.getByText(countText("CAIE", 1))).toBeInTheDocument());
-    expect(screen.getByRole("link", { name: "Physics 0625 — Intensive Crash Course" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Biology 0610" })).toHaveAttribute(
       "href",
-      routes.course(CRASH),
+      routes.course("caie-igcse-biology-0610-yearly-solved-past-papers"),
     );
-    await waitFor(() => expect(window.location.search).toContain("q=0625"));
+    await waitFor(() => expect(window.location.search).toContain("q=0610"));
     fireEvent.click(screen.getAllByRole("button", { name: /Clear/ })[0]!);
     await waitFor(() => expect(screen.getByText(countText("CAIE", forBoard("caie").length))).toBeInTheDocument());
   });
 
   it("follows the header's board: a new board lists only its courses, keeping the category", async () => {
-    nav.search = new URLSearchParams("category=crash-courses&board=caie");
+    nav.search = new URLSearchParams("category=yearly-solved-past-papers&board=caie");
     renderWithProviders(<CourseCatalog />);
     switchBoard("aqa");
     // The category is not board-specific, so it stays; level, subject and code would not.
-    const aqa = forBoard("aqa").filter((c) => c.category === "crash-courses");
+    const aqa = forBoard("aqa").filter((c) => c.category === "yearly-solved-past-papers");
+    expect(aqa.length).toBeGreaterThan(0);
     await waitFor(() =>
       expect(screen.getByText(aqa.length ? countText("AQA", aqa.length) : "No sample courses for AQA")).toBeInTheDocument(),
     );
@@ -225,10 +264,11 @@ describe("course page", () => {
     const course = getCourse(SOLVING)!;
     expect(screen.getByRole("heading", { level: 1, name: course.title })).toBeInTheDocument();
     const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
-    expect(within(crumbs).getByRole("link", { name: "Past Paper Solving & Practice Courses" })).toHaveAttribute(
+    expect(within(crumbs).getByRole("link", { name: "Yearly Solved Past Papers Video Courses" })).toHaveAttribute(
       "href",
-      "/courses?category=past-paper-solving",
+      "/courses?category=yearly-solved-past-papers",
     );
+    expect(document.querySelector(".ph__meta .tag--accent")).toHaveTextContent("Yearly Solved Past Papers Video Courses");
     expect(screen.getByRole("link", { name: "IGCSE" })).toHaveAttribute("href", "/boards/caie/igcse");
     expect(screen.getByText("Syllabus code", { selector: "dt" }).nextElementSibling).toHaveTextContent("0580");
 
@@ -250,9 +290,10 @@ describe("course page", () => {
     expect(document.body.textContent?.match(/\$\d/g)).toEqual(["$2"]);
     expect(screen.getByText(/Lock icons are display only/)).toBeInTheDocument();
 
-    // Related courses: the same subject first.
+    // Related courses: listed ones only, so the same board and level next (the 0580 course with no category is never suggested).
     const related = screen.getByRole("heading", { level: 2, name: "Related courses" }).closest("section")!;
-    expect(within(related).getAllByRole("link")[0]).toHaveAttribute("href", "/courses/caie-igcse-mathematics-0580-crash-course");
+    expect(within(related).getAllByRole("link")[0]).toHaveAttribute("href", "/courses/caie-igcse-biology-0610-yearly-solved-past-papers");
+    expect(within(related).queryByRole("link", { name: /Mathematics 0580/ })).toBeNull();
   });
 
   it("expands sections, and only free previews can be played; locked lessons carry nothing to open", async () => {
@@ -295,6 +336,35 @@ describe("course page", () => {
     await expect(CoursePage({ params: Promise.resolve({ course: "nope" }) } as PageProps<"/courses/[course]">)).rejects.toThrow(
       "NEXT_NOT_FOUND",
     );
+  });
+
+  it("moves a course address from before the owner's three categories for good (the player's with its query)", async () => {
+    await expect(
+      CoursePage({
+        params: Promise.resolve({ course: "caie-igcse-mathematics-0580-past-paper-solving" }),
+        searchParams: Promise.resolve({}),
+      } as PageProps<"/courses/[course]">),
+    ).rejects.toThrow(`NEXT_PERMANENT_REDIRECT /courses/${SOLVING}`);
+    // The course page takes no query, so it reads none and stays built ahead.
+    expect(readFileSync(resolve(import.meta.dirname, "../app/courses/[course]/page.tsx"), "utf8")).not.toMatch(/searchParams/);
+    await expect(
+      CoursePlayerPage({
+        params: Promise.resolve({ course: "caie-igcse-mathematics-0580-past-paper-solving" }),
+        searchParams: Promise.resolve({ lesson: "l3" }),
+      } as PageProps<"/prototype/course-player/[course]">),
+    ).rejects.toThrow(`NEXT_PERMANENT_REDIRECT /prototype/course-player/${SOLVING}?lesson=l3`);
+  });
+
+  it("keeps a course with no category yet open at its address, with no category crumb and no old name", async () => {
+    await renderCourse(CRASH);
+    const course = getCourse(CRASH)!;
+    expect(course.category).toBeNull();
+    expect(screen.getByRole("heading", { level: 1, name: "Physics 0625" })).toBeInTheDocument();
+    const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
+    expect(within(crumbs).getAllByRole("link").map((link) => link.textContent)).toEqual(["Home", "Courses"]);
+    expect(document.querySelector(".ph__meta .tag--navy")).toHaveTextContent("Not in a course category yet");
+    expect(document.querySelector(".cdp__cover .ccov__type")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/crash course|past paper solving|past-paper solving|past paper course/i);
   });
 
   it("opens the preview only on request, plays the chosen sample, and returns focus on close", async () => {

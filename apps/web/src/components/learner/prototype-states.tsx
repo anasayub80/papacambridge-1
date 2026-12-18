@@ -10,6 +10,8 @@ import {
   type ProgressFixture,
   type SectionFixture,
 } from "@/lib/learner-state";
+import { clearFlashcardProgress, loadSampleFlashcardProgress } from "@/lib/learning/flashcard-samples";
+import { useStudyOwner } from "@/lib/owner";
 import { useTabStore } from "@/lib/tab-store";
 import { demoAccountStore, type DemoAccount } from "@/lib/demo-state";
 import { routes } from "@/lib/routes";
@@ -57,6 +59,8 @@ export function PrototypeStates() {
   const panelId = useId();
   const button = useRef<HTMLButtonElement>(null);
   const fixtures = useTabStore(learnerFixturesStore, parseFixtures);
+  const { owner } = useStudyOwner();
+  const [cardsNote, setCardsNote] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -111,6 +115,35 @@ export function PrototypeStates() {
             >
               Reset states
             </button>
+          </div>
+          {/* Flashcards (owner brief, 17 Dec 2026): sample deck states for the signed-in student, or a fresh start. */}
+          <div className="lproto__set">
+            <p className="lproto__k">Flashcards</p>
+            <div className="lproto__actions">
+              <button
+                type="button"
+                className="btn btn--neutral btn--sm"
+                onClick={() => {
+                  const written = loadSampleFlashcardProgress(owner);
+                  setCardsNote(written ? `Sample progress loaded for ${written} topics.` : "No sample decks in this build.");
+                }}
+              >
+                Load sample flashcard progress
+              </button>
+              <button
+                type="button"
+                className="btn btn--neutral btn--sm"
+                onClick={() => {
+                  clearFlashcardProgress(owner);
+                  setCardsNote("Flashcard progress cleared in this tab.");
+                }}
+              >
+                Clear flashcard progress
+              </button>
+            </div>
+            <p className="lproto__note" role="status">
+              {cardsNote}
+            </p>
           </div>
         </section>
       ) : null}

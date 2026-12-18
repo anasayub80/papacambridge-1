@@ -138,12 +138,12 @@ export const SAMPLE_CONTINUE: readonly ActivityItem[] = [
   {
     id: "resume-lesson",
     kind: "lesson",
-    title: "Mathematics 0580 — Past-Paper Solving",
+    title: "Mathematics 0580",
     subjectKey: "caie/igcse/mathematics-0580",
     // Matches the sample owned course in My Library (2 of its 19 lessons finished, lesson 3 next; tested).
     detail: "2 of 19 lessons finished · lesson 3 next",
     progress: 2 / 19,
-    href: routes.coursePlayer("caie-igcse-mathematics-0580-past-paper-solving", "l3"),
+    href: routes.coursePlayer("caie-igcse-mathematics-0580-yearly-solved-past-papers", "l3"),
     when: "2026-12-04",
   },
 ];

@@ -81,7 +81,14 @@ describe("fixture guard (PC_FIXTURES)", () => {
       .filter((file) => !file.endsWith("lib/admin-paths.ts") && !file.endsWith("lib/parent-paths.ts") && !file.endsWith("lib/content/review.ts"))
       // The Parent / Guardian prototype's own literal is allowed where its checkout field and invitation
       // notice sit (Phase 1D.3B; parent-boundary.test.ts checks them); any other NODE_ENV use is not.
-      .filter((file) => /process\.env\.NODE_ENV/.test(readFileSync(file, "utf8").replaceAll('process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1"', "")))
+      // The demo flashcard decks (owner brief, 17 Dec 2026) are demo content, not a reviewer control: they
+      // show in `pnpm dev` and the test deployment and leave a default production build, by this literal in
+      // these two files only (flashcards-discovery.test.tsx). Their sample progress stays PC_FIXTURES-only.
+      .filter((file) => {
+        let text = readFileSync(file, "utf8").replaceAll('process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1"', "");
+        if (/data\/learning\/(demo\/index|flashcard-subjects)\.ts$/.test(file)) text = text.replaceAll('process.env.NODE_ENV !== "production" || process.env.PC_FIXTURES === "1"', "");
+        return /process\.env\.NODE_ENV/.test(text);
+      })
       .map((file) => relative(SRC, file));
     expect(offenders).toEqual([]);
   });

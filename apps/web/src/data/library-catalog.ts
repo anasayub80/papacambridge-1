@@ -1,6 +1,6 @@
 import type { BoardSlug } from "./boards";
 import { getBoardTerms } from "./curriculum";
-import { courseLessons, getCourseCategory, getCourses, type CourseCategoryId } from "./courses";
+import { courseCategoryName, courseLessons, getCourses, type CourseCategoryId } from "./courses";
 import { resolveSubject, SAMPLE_STUDENT_SUBJECTS, subjectKey } from "./learner";
 import { learningContentIndex, LEARNING_SUBJECT_KEYS, type LearningContentIndex } from "./learning/registry";
 import { allMcqPapers } from "./mcq/catalog";
@@ -22,7 +22,8 @@ import type { VideoResource } from "./video/model";
 export interface CatalogCourse {
   readonly slug: string;
   readonly title: string;
-  readonly category: CourseCategoryId;
+  /** Null: not in a category yet. */
+  readonly category: CourseCategoryId | null;
   readonly categoryLabel: string;
   readonly subjectKey: string;
   readonly board: BoardSlug;
@@ -71,7 +72,7 @@ export function buildLibraryCatalog(): LibraryCatalog {
       slug: course.slug,
       title: course.title,
       category: course.category,
-      categoryLabel: getCourseCategory(course.category).label,
+      categoryLabel: courseCategoryName(course.category),
       subjectKey: subjectKey(course.board.slug, course.qualification.slug, course.subject.slug),
       board: course.board.slug,
       boardCode: course.board.code,

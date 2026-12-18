@@ -59,7 +59,7 @@ export function DeckEntry({
         <p className="lfe__desc">
           {hydrated && (counts.know || counts.learning)
             ? `Whole deck: ${counts.know} you know · ${counts.learning} still learning · ${counts.unseen} not rated yet`
-            : "Key terms, formulas and diagrams from this note. Flip each card and say whether you know it."}
+            : "Key terms, formulas and facts for this topic. Flip each card and say whether you know it."}
         </p>
         <p className="lws__badges">
           {badges.map((badge) => (

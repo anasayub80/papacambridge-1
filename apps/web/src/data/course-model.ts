@@ -12,55 +12,49 @@ import type { Qualification, Subject } from "./curriculum";
 
 export interface CourseCategoryDef {
   readonly id: string;
-  /** Catalog heading and filter label. */
+  /**
+   * The category's one name, used everywhere it is named: the Courses menu, footer, catalogue pills
+   * and headings, card and cover labels, breadcrumbs, page titles, search and the Student Plans.
+   * Never shortened or reworded (owner brief, 17 Dec 2026).
+   */
   readonly title: string;
-  /** Card label, as students read it. */
-  readonly label: string;
   /** Slug suffix for course URLs. */
   readonly slugSuffix: string;
   readonly description: string;
 }
 
-/** Display order is array order. Add a category here; nothing else needs restructuring. */
+/**
+ * The owner's three course categories (owner brief, 17 Dec 2026), in the owner's order: display
+ * order is array order everywhere (menus, footer, catalogue, Student Plans). They replace Past Paper
+ * Solving & Practice Courses, Crash Courses and Topical Past Papers Video Courses; the earlier ids,
+ * names and addresses live only in `former-course-categories.ts`. One entry per category, so a
+ * future Admin Panel can manage them as data; nothing else names a category.
+ */
 export const COURSE_CATEGORIES = [
-  {
-    id: "past-paper-solving",
-    title: "Past Paper Solving & Practice Courses",
-    label: "Past Paper Course",
-    slugSuffix: "past-paper-solving",
-    description: "Past papers worked through question by question, with practice to try first.",
-  },
-  {
-    id: "crash-courses",
-    title: "Crash Courses",
-    label: "Crash Course",
-    slugSuffix: "crash-course",
-    description: "A fast recap of the main topics before the exam, with exam-style questions.",
-  },
-  // Owner's Courses menu (12 Dec 2026). No course exists in these yet: the catalog says so.
   {
     id: "full-syllabus",
     title: "Full Syllabus Video Courses",
-    label: "Full Syllabus Course",
     slugSuffix: "full-syllabus",
     description: "The whole syllabus taught on video, topic by topic.",
   },
   {
-    id: "topical-past-papers",
-    title: "Topical Past Papers Video Courses",
-    label: "Topical Past Papers Course",
-    slugSuffix: "topical-past-papers",
-    description: "Past-paper questions worked through on video, topic by topic.",
+    id: "yearly-solved-past-papers",
+    title: "Yearly Solved Past Papers Video Courses",
+    slugSuffix: "yearly-solved-past-papers",
+    description: "Full past papers solved on video, year by year and question by question.",
+  },
+  {
+    id: "topical-solved-past-papers",
+    title: "Topical Solved Past Papers Video Courses",
+    slugSuffix: "topical-solved-past-papers",
+    description: "Past-paper questions solved on video, grouped by syllabus topic.",
   },
 ] as const satisfies readonly CourseCategoryDef[];
 
-/**
- * The Courses menu's order (the owner's menu, 12 Dec 2026, with Crash Courses added): the header and
- * the footer list every category in this order, by its `title` (Batch 4B, owner decision D5).
- */
-export const COURSE_MENU_ORDER: readonly CourseCategoryId[] = ["full-syllabus", "topical-past-papers", "past-paper-solving", "crash-courses"];
-
 export type CourseCategoryId = (typeof COURSE_CATEGORIES)[number]["id"];
+
+/** The Courses menu's and the footer's order: the categories' own order (Batch 4B, owner decision D5). */
+export const COURSE_MENU_ORDER: readonly CourseCategoryId[] = COURSE_CATEGORIES.map((category) => category.id);
 
 export function isCourseCategory(value: unknown): value is CourseCategoryId {
   return COURSE_CATEGORIES.some((category) => category.id === value);
@@ -69,6 +63,27 @@ export function isCourseCategory(value: unknown): value is CourseCategoryId {
 export function getCourseCategory(id: CourseCategoryId): CourseCategoryDef {
   return COURSE_CATEGORIES.find((category) => category.id === id)!;
 }
+
+/**
+ * A course the owner has not yet put in one of the three categories (`category: null`): the sample
+ * courses that were Crash Courses, which match none of them (`qa/course-categories/mapping.md`).
+ * Until the owner decides, such a course keeps its page, its player and every link to it, but no
+ * listing shows it (listings are by category) and it is labelled with this instead of a category.
+ */
+export const UNCATEGORISED_COURSE_LABEL = "Not in a course category yet";
+
+/** The name a course's category is shown by: the category's own name, or that it has none yet. */
+export function courseCategoryName(id: CourseCategoryId | null): string {
+  return id ? getCourseCategory(id).title : UNCATEGORISED_COURSE_LABEL;
+}
+
+/** Whether a course appears in listings (catalogue, homepage, search, board and subject pages): only courses in a category. */
+export function isListedCourse(course: { readonly category: CourseCategoryId | null }): boolean {
+  return course.category !== null;
+}
+
+/** A sample course's shape: past papers one by one, or the main topics one by one. */
+export type CourseFormat = "papers" | "topics";
 
 /** Lesson formats. `playable` lessons are videos; the others are practice or reading. */
 export const LESSON_TYPES = {
@@ -133,7 +148,7 @@ export interface Lesson {
   readonly preview?: SampleClipId;
   readonly summary: string;
   readonly paper?: LessonPaperRef;
-  /** Sample topic this lesson covers (crash courses), for its resources. */
+  /** Sample topic this lesson covers (topic-by-topic courses), for its resources. */
   readonly topicSlug?: string;
 }
 
@@ -146,7 +161,13 @@ export interface CourseSection {
 /** What cards, the catalog and search need: no lessons (so client bundles stay small). */
 export interface CourseSummary {
   readonly slug: string;
-  readonly category: CourseCategoryId;
+  /** Null: not in a category yet (`UNCATEGORISED_COURSE_LABEL`), so reachable but not listed. */
+  readonly category: CourseCategoryId | null;
+  /**
+   * How the sample course is built (fixtures only, never shown): whole past papers, or a recap topic
+   * by topic. Not a category: the category is what students see.
+   */
+  readonly format: CourseFormat;
   readonly board: ExamBoardCandidate;
   readonly qualification: Qualification;
   readonly subject: Subject;

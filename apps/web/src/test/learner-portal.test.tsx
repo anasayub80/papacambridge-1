@@ -184,6 +184,8 @@ describe("learner navigation", () => {
     expect(activeNavId("/learn/subjects/caie/igcse/mathematics-0580")).toBe("subjects");
     expect(activeNavId("/learn/papers")).toBe("papers");
     expect(activeNavId("/learn/mcq")).toBe("mcq");
+    expect(activeNavId("/learn/flashcards")).toBe("flashcards");
+    expect(activeNavId("/learn/subjects/caie/igcse/physics-0625/flashcards")).toBe("subjects");
     expect(activeNavId("/learn/resources")).toBe("resources");
     expect(activeNavId("/learn/library")).toBe("library");
     expect(activeNavId("/learn/settings/orders/so-1048/receipt")).toBe("settings");
@@ -191,12 +193,14 @@ describe("learner navigation", () => {
     expect(activeNavId("/boards")).toBeNull();
     for (const item of LEARNER_NAV_ITEMS) expect(item.href.startsWith("/learn")).toBe(true);
     expect(LEARNER_NAV_ITEMS.filter((item) => item.planned).map((item) => item.id)).toEqual([]);
-    // The approved structure (1B.11A): Study, Plan and track, Personal.
+    // The approved structure (1B.11A): Study, Plan and track, Personal; with Flashcards, which the
+    // owner's brief of 17 Dec 2026 makes reachable from the header and the dashboard navigation.
     expect(LEARNER_NAV_ITEMS.map((item) => item.label)).toEqual([
       "Home",
       "My subjects",
       "Past papers",
       "MCQ practice",
+      "Flashcards",
       "Courses and resources",
       "Study planner",
       "My progress",
@@ -208,7 +212,7 @@ describe("learner navigation", () => {
     // dashboard and account pages, and the header's menus the papers, MCQ and resources.
     const profile = PROFILE_GROUPS.flat();
     expect(new Set(profile.map((link) => link.href)).size).toBe(profile.length);
-    for (const id of ["home", "subjects", "library", "planner", "progress", "settings"] as const) {
+    for (const id of ["home", "subjects", "flashcards", "library", "planner", "progress", "settings"] as const) {
       expect(profile.some((link) => link.href === LEARNER_NAV_ITEMS.find((item) => item.id === id)!.href), id).toBe(true);
     }
     // Individual study tools live on the subject page, never as top-level navigation: eight
@@ -230,7 +234,8 @@ describe("learner navigation", () => {
     expect([...tools].sort()).toEqual(
       ["revision-notes", "flashcards", "revision-videos", "crash-courses", "past-papers", "mcq-solver", "topic-questions", "mock-exams", "solving-videos", "strengths", "mistakes", "custom-tests", "progress"].sort(),
     );
-    for (const id of ["revision-notes", "flashcards", "mock-exams", "solving-videos"]) expect(LEARNER_NAV_ITEMS.some((item) => (item.id as string) === id)).toBe(false);
+    // Flashcards' own page (17 Dec 2026) lists every subject's decks; studying stays in the subject.
+    for (const id of ["revision-notes", "mock-exams", "solving-videos"]) expect(LEARNER_NAV_ITEMS.some((item) => (item.id as string) === id)).toBe(false);
   });
 
   it("builds one linked trail for the top bar, with the subject's switcher", () => {
@@ -567,9 +572,11 @@ describe("learner Home", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Welcome, New" })).toBeInTheDocument();
     expect(sectionTitles()).toEqual(["Start studying", "My subjects", "Today’s plan"]);
     const start = screen.getByRole("region", { name: "Start studying" });
-    expect(within(start).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(
-      ["past-papers", "topical-papers", "syllabuses"].map((resource) => `/boards/caie/igcse/${resource}`),
-    );
+    // Then Flashcards on the student's level (owner brief, 17 Dec 2026).
+    expect(within(start).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      ...["past-papers", "topical-papers", "syllabuses"].map((resource) => `/boards/caie/igcse/${resource}`),
+      "/learn/flashcards?board=caie&qualification=igcse",
+    ]);
     // No standalone Revision Notes (owner brief, 14 Dec 2026).
     expect(within(start).queryByText(/Revision notes/)).toBeNull();
     const subjects = screen.getByRole("region", { name: "My subjects" });

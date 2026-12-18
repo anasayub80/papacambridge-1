@@ -49,14 +49,15 @@ export default async function LearnerSubjectPage({ params }: PageProps<"/learn/s
   if (!found) notFound();
   const { board, qualification, subject } = found;
 
-  const courses = coursesForSubject(subject);
-  const course = courses.find((entry) => entry.category === "crash-courses") ?? courses.find((entry) => entry.category === "past-paper-solving");
+  // Every course for the subject, one without a category yet included, so it stays reachable here.
+  const courses = coursesForSubject(subject, "all");
+  const course = courses.find((entry) => entry.format === "topics") ?? courses.find((entry) => entry.format === "papers");
   const key = subjectKey(board, qualification, subject.slug);
   const mcq = hasMcqContent(key);
   const syllabus = syllabusFor(subject, key);
   // Sample learning content (Phase 1B.4) exists for a few topics: the tiles open the first of them.
   const learning = syllabus.topics.map((topic) => ({ topic, has: topicLearningSummary(key, topic.id) }));
-  const deckTopic = learning.find((entry) => entry.has.deck)?.topic;
+  const decks = learning.filter((entry) => entry.has.deck);
   const questionTopic = learning.find((entry) => entry.has.written)?.topic;
   const firstTopic = syllabus.topics[0];
   const topicHref = (slug: string, view?: string) => routes.learnTopic(board, qualification, subject.slug, slug, { view });
@@ -74,8 +75,14 @@ export default async function LearnerSubjectPage({ params }: PageProps<"/learn/s
         : { feature: "topic-questions" },
     papers: hasPastPapers(subject) ? { href: routes.pastPapers(board, qualification, subject.slug), feature: "past-papers" } : { feature: "past-papers" },
     mcq: mcq ? { href: routes.mcqSubject(board, qualification, subject.slug), feature: "mcq-solver" } : { feature: "mcq-solver" },
-    // Straight to the cards, not to the topic's notes.
-    flashcards: deckTopic ? { href: routes.learnFlashcards(board, qualification, subject.slug, deckTopic.slug), feature: "flashcards" } : { feature: "flashcards" },
+    // The subject's decks, one per topic, with the student's progress (owner brief, 17 Dec 2026).
+    flashcards: decks.length
+      ? {
+          href: routes.learnSubjectFlashcards(board, qualification, subject.slug),
+          detail: `${decks.length} topic${decks.length === 1 ? "" : "s"} · ${decks.reduce((sum, entry) => sum + (entry.has.deck?.cards ?? 0), 0)} cards`,
+          feature: "flashcards",
+        }
+      : { feature: "flashcards" },
     mocks: hasMocks(key)
       ? { href: routes.learnMocks(board, qualification, subject.slug), feature: "mock-exams" }
       : tests

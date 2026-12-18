@@ -18,7 +18,7 @@ import { useVideoViewer } from "./use-video-viewer";
 /*
  * A subject's videos (Phase 1B.6): an index, not a library or a player. Each row opens the video
  * where it belongs: a paper's solutions in the reader's solution panel, a topic video in the topic
- * workspace, a crash-course lesson in the course player.
+ * workspace, a course lesson in the course player.
  */
 
 export interface PaperVideoEntry {

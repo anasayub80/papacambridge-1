@@ -184,22 +184,23 @@ export const SHOWCASE: readonly ShowcaseFeature[] = [
       "Move to the next lesson",
     ],
     timing: {
+      // Re-recorded 17 Dec 2026 for the owner's three course categories.
       light: {
-        duration: 20.66,
+        duration: 20.65,
         steps: [
-          { start: 1.19, still: 1.88 },
-          { start: 4.81, still: 6.54 },
-          { start: 6.79, still: 14.95 },
-          { start: 15.2, still: 20.11 },
+          { start: 1.2, still: 1.88 },
+          { start: 4.8, still: 6.53 },
+          { start: 6.78, still: 14.93 },
+          { start: 15.18, still: 20.1 },
         ],
       },
       dark: {
-        duration: 20.65,
+        duration: 20.76,
         steps: [
-          { start: 1.19, still: 1.86 },
-          { start: 4.78, still: 6.53 },
-          { start: 6.78, still: 14.93 },
-          { start: 15.18, still: 20.1 },
+          { start: 1.2, still: 1.87 },
+          { start: 4.9, still: 6.64 },
+          { start: 6.89, still: 15.04 },
+          { start: 15.29, still: 20.21 },
         ],
       },
     },

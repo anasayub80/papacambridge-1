@@ -186,7 +186,8 @@ export const FREE_DETAILS: Readonly<Partial<Record<FeatureKey, FeatureDetail>>> 
 
 /** Where each Pro benefit's prototype sample lives, when one exists. */
 const BENEFIT_SAMPLES: Readonly<Partial<Record<ProBenefitId, { href: string; label: string }>>> = {
-  "notes-and-crash-courses": { href: routes.courses({ category: "crash-courses" }), label: "Browse sample crash courses" },
+  // The courses this benefit named have no category since the owner's three (17 Dec 2026): every course.
+  "notes-and-crash-courses": { href: routes.courses(), label: "Browse sample courses" },
   "ai-study-tools": { href: routes.paper(...SAMPLE_PAPER), label: "See the assistant prototype in the reader" },
 };
 

@@ -6,7 +6,8 @@ import { hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
 import { videoForLesson } from "@/data/video/catalog";
 import type { VideoResource } from "@/data/video/model";
 import type { Metadata, Viewport } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { currentCourseAddress } from "@/data/former-course-categories";
 import "@/app/video.css";
 import "@/app/assistant.css";
 import "./player.css";
@@ -14,8 +15,8 @@ import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
 
 type Props = PageProps<"/prototype/course-player/[course]">;
 
-export const dynamicParams = false;
-
+// Built ahead for every course; other addresses render on request only to forward one from before
+// the course categories changed (308) or to answer 404.
 export function generateStaticParams() {
   return getCourses().map((course) => ({ course: course.slug }));
 }
@@ -43,9 +44,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export default async function CoursePlayerPage({ params, searchParams }: Props) {
   const { course: slug } = await params;
+  const query = await searchParams;
+  const moved = currentCourseAddress("/prototype/course-player", slug, query);
+  if (moved) permanentRedirect(moved);
   const course = getCourse(slug);
   if (!course) notFound();
-  const { lesson } = await searchParams;
+  const { lesson } = query;
   const requested = Array.isArray(lesson) ? lesson[0] : lesson;
   const initialLessonId = courseLessons(course).some((item) => item.id === requested) ? requested! : null;
   const { subject } = course;

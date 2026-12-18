@@ -417,6 +417,11 @@
   .spcw-lock__h { margin-top: 4px; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
   .spcw-lock__todo { display: flex; flex-wrap: wrap; gap: 0 20px; }
   .spcw-lock__go { display: inline-flex; align-items: center; gap: 6px; text-align: left; }
+  /* A step opened before an earlier choice it needs (owner, 18 Dec 2026): what it is for, then the choice to make first. */
+  .spcw-ahead { display: grid; justify-items: center; max-width: 640px; margin: 0 auto; text-align: center; }
+  .spcw-ahead__box { justify-items: center; width: 100%; margin-top: 24px; padding: 24px; }
+  .spcw-ahead__box .spcw-prod__note { max-width: 460px; }
+  .spc-btn.spcw-ahead__go { margin-top: 10px; }
   .spcw-prod__pick { display: grid; gap: 8px; min-width: 0; }
   .spcw-prod__field { margin-top: 4px; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
   .spcw-prod__select { width: 100%; max-width: 420px; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font: inherit; font-size: 15px; }

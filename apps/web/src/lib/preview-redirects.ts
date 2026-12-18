@@ -1,6 +1,7 @@
 import { isBoardSlug } from "@/data/boards";
 import { LEGACY_COURSE_SLUGS } from "@/data/course-list";
 import { isCourseCategory } from "@/data/course-model";
+import { FORMER_COURSE_CATEGORY_IDS } from "@/data/former-course-categories";
 import { getSubject } from "@/data/curriculum";
 import { PRICING_PATH } from "@/data/pricing";
 import { isProductType } from "@/data/products";
@@ -42,6 +43,11 @@ export function previewRedirect(segments: readonly string[]): string | null {
   if (first === "courses") {
     if (segments.length === 1) return routes.courses();
     if (segments.length === 2 && isCourseCategory(second)) return routes.courses({ category: second });
+    // A category from before the owner's three (17 Dec 2026): today's, or every course where it has none.
+    if (segments.length === 2 && second && Object.hasOwn(FORMER_COURSE_CATEGORY_IDS, second)) {
+      const next = FORMER_COURSE_CATEGORY_IDS[second];
+      return next ? routes.courses({ category: next }) : routes.courses();
+    }
     if (segments.length === 2 && second && LEGACY_COURSE_SLUGS[second]) return routes.course(LEGACY_COURSE_SLUGS[second]);
     return null;
   }

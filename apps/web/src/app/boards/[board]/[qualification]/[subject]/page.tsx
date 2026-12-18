@@ -9,9 +9,10 @@ import {
   getSubject,
   getSubjects,
 } from "@/data/curriculum";
+import { hasFlashcards } from "@/data/learning/flashcard-catalog";
 import { hasMcqContent } from "@/data/mcq/registry";
 import { routes } from "@/lib/routes";
-import { ArrowLeft, ChevronRight, ListChecks } from "lucide-react";
+import { ArrowLeft, ChevronRight, Layers, ListChecks } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -63,6 +64,8 @@ export default async function SubjectPage({
   const { board, qualification, subject } = found;
   const terms = getBoardTerms(board.slug);
   const categories = getSubjectCategories(board.slug, subject, terms);
+  const mcq = hasMcqContent(`${board.slug}/${qualification.slug}/${subject.slug}`);
+  const flashcards = hasFlashcards(`${board.slug}/${qualification.slug}/${subject.slug}`);
   const facts = [
     subject.code && terms.codeTerm ? { label: terms.codeTerm, value: subject.code } : null,
     subject.aliasCodes?.length ? { label: "Also listed as", value: subject.aliasCodes.join(", ") } : null,
@@ -101,22 +104,37 @@ export default async function SubjectPage({
         <ResourceCategoryList entries={categories} />
       </section>
 
-      {hasMcqContent(`${board.slug}/${qualification.slug}/${subject.slug}`) ? (
+      {mcq || flashcards ? (
         <section className="pg__block" aria-labelledby="mcq-heading">
           <h2 id="mcq-heading" className="pg-h2">
             Practise online
           </h2>
           <ul className="rows">
-            <li>
-              <Link href={routes.mcqSubject(board.slug, qualification.slug, subject.slug)} className="row-link">
-                <ListChecks className="row-link__ic" width={20} height={20} strokeWidth={2} aria-hidden="true" />
-                <span className="row-link__txt">
-                  <span className="row-link__title">Multiple-choice practice</span>
-                  <span className="row-link__sub">Solve multiple-choice papers online, by paper or by topic, and get marked. Free.</span>
-                </span>
-                <ChevronRight className="runs__go" width={20} height={20} strokeWidth={2} aria-hidden="true" />
-              </Link>
-            </li>
+            {mcq ? (
+              <li>
+                <Link href={routes.mcqSubject(board.slug, qualification.slug, subject.slug)} className="row-link">
+                  <ListChecks className="row-link__ic" width={20} height={20} strokeWidth={2} aria-hidden="true" />
+                  <span className="row-link__txt">
+                    <span className="row-link__title">Multiple-choice practice</span>
+                    <span className="row-link__sub">Solve multiple-choice papers online, by paper or by topic, and get marked. Free.</span>
+                  </span>
+                  <ChevronRight className="runs__go" width={20} height={20} strokeWidth={2} aria-hidden="true" />
+                </Link>
+              </li>
+            ) : null}
+            {/* Owner brief, 17 Dec 2026: the subject's flashcards in the learner area (sign-in first). */}
+            {flashcards ? (
+              <li>
+                <Link href={routes.learnSubjectFlashcards(board.slug, qualification.slug, subject.slug)} className="row-link">
+                  <Layers className="row-link__ic" width={20} height={20} strokeWidth={2} aria-hidden="true" />
+                  <span className="row-link__txt">
+                    <span className="row-link__title">Flashcards</span>
+                    <span className="row-link__sub">Revise key concepts and test your knowledge, topic by topic, in your learner account.</span>
+                  </span>
+                  <ChevronRight className="runs__go" width={20} height={20} strokeWidth={2} aria-hidden="true" />
+                </Link>
+              </li>
+            ) : null}
           </ul>
         </section>
       ) : null}

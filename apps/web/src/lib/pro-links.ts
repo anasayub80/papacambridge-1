@@ -31,6 +31,7 @@ export function returnLabel(path: string): string {
   if (path.startsWith("/prototype/pro-access")) return "Back to access states";
   if (path === "/learn" || path.startsWith("/learn?")) return "Back to your dashboard";
   if (/^\/learn\/subjects\/[^/]+\/[^/]+\/[^/]+\/topics\//.test(path)) return "Back to your topic";
+  if (/^\/learn\/subjects\/[^/]+\/[^/]+\/[^/]+\/flashcards(\?|$)/.test(path) || /^\/learn\/flashcards(\?|$)/.test(path)) return "Back to your flashcards";
   if (path.startsWith("/learn/")) return "Back to your learner area";
   if (/^\/mcq\/[^/]+\/[^/]+\/[^/]+\/(solve|results)(\/|\?|$)/.test(path)) return "Back to your questions";
   if (path.startsWith("/mcq")) return "Back to multiple-choice practice";

@@ -3,10 +3,11 @@
 import type { BoardSlug } from "@/data/boards";
 import { getSubjects } from "@/data/curriculum";
 import { contextLabel, learnerSubjectHref, resolveSubject, subjectKey, subjectLabel, type LearnerSubject } from "@/data/learner";
+import { flashcardSubjectKeys } from "@/data/learning/flashcard-subjects";
 import { OPEN_OWNED } from "@/data/library-fixtures";
 import { updateProfile } from "@/lib/learner-state";
 import { routes, type BrowseResource } from "@/lib/routes";
-import { ArrowRight, BookMarked, FileText, Plus, ScrollText, type LucideIcon } from "lucide-react";
+import { ArrowRight, BookMarked, FileText, Layers, Plus, ScrollText, type LucideIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useId, useState } from "react";
@@ -203,12 +204,20 @@ const START: readonly { readonly id: BrowseResource; readonly label: string; rea
  * tiles (`.ldest`). They open the same public pages as the header's menus.
  */
 function StartSection({ board, qualification }: { board: BoardSlug; qualification: string }) {
+  // Flashcards (owner brief, 17 Dec 2026), where the level has decks: the learner Flashcards page.
+  const cards = flashcardSubjectKeys().some((key) => key.startsWith(`${board}/${qualification}/`));
+  const tiles = [
+    ...START.map(({ id, label, text, icon }) => ({ id: id as string, label, text, icon, href: routes.qualificationResource(board, qualification, id) })),
+    ...(cards
+      ? [{ id: "flashcards", label: "Flashcards", text: "Revise key concepts and test your knowledge", icon: Layers, href: routes.learnFlashcardDecks({ board, qualification }) }]
+      : []),
+  ];
   return (
     <Section id="home-start" title="Start studying">
       <ul className="ldests lhome-start">
-        {START.map(({ id, label, text, icon: Icon }) => (
+        {tiles.map(({ id, label, text, icon: Icon, href }) => (
           <li key={id}>
-            <Link className="ldest" href={routes.qualificationResource(board, qualification, id)}>
+            <Link className="ldest" href={href}>
               <Icon className="ldest__icon" width={20} height={20} strokeWidth={1.8} aria-hidden="true" />
               <span className="ldest__text">
                 <span className="ldest__title">{label}</span>

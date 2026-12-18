@@ -5,6 +5,7 @@ import { loadQuestionSet, topicQuestionIds } from "../mcq/loaders";
 import { BIOLOGY_DECKS } from "./biology/cards";
 import { BIOLOGY_NOTES } from "./biology/notes";
 import { BIOLOGY_QUESTIONS, BIOLOGY_STIMULI } from "./biology/questions";
+import { demoFlashcardDecks } from "./demo";
 import { fromMcq } from "./from-mcq";
 import {
   type ContentBlock,
@@ -25,7 +26,9 @@ import { blocksText } from "./text";
  * only when a student reviews an answer.
  *
  * Content exists for two sample subjects only (CAIE IGCSE Physics 0625 and Biology 0610, two topics
- * each). Every other subject and topic gets an honest empty state, never invented content.
+ * each). Since 17 Dec 2026 the demo decks (`./demo`) add flashcards for the owner brief's twelve CAIE
+ * subjects, outside a default production build only. Every other subject and topic gets an honest
+ * empty state, never invented content.
  */
 
 interface SubjectContent {
@@ -40,15 +43,37 @@ const CONTENT: Readonly<Record<string, SubjectContent>> = {
   "caie/igcse/biology-0610": { notes: BIOLOGY_NOTES, decks: BIOLOGY_DECKS, questions: BIOLOGY_QUESTIONS, stimuli: BIOLOGY_STIMULI },
 };
 
+/**
+ * The demo decks (17 Dec 2026), by subject: an empty record in a default production build, where
+ * only the 1B.4 samples above remain. Kept beside them, never merged into their files.
+ */
+const DEMO_DECKS: Readonly<Record<string, readonly FlashcardDeck[]>> = demoFlashcardDecks();
+
 /** Subjects with any topic learning content. */
-export const LEARNING_SUBJECT_KEYS: readonly string[] = Object.keys(CONTENT);
+export const LEARNING_SUBJECT_KEYS: readonly string[] = [...new Set([...Object.keys(CONTENT), ...Object.keys(DEMO_DECKS)])];
+
+/** Every deck of a subject: the 1B.4 samples, then the demo decks. */
+function decksOf(subjectKey: string): readonly FlashcardDeck[] {
+  return [...(CONTENT[subjectKey]?.decks ?? []), ...(DEMO_DECKS[subjectKey] ?? [])];
+}
+
+/** Subjects with at least one flashcard deck. */
+export function flashcardSubjects(): readonly string[] {
+  return LEARNING_SUBJECT_KEYS.filter((key) => decksOf(key).length > 0);
+}
+
+/** A subject's decks in its topic order (topics without a deck are left out). */
+export function decksForSubject(subjectKey: string, topicOrder: readonly string[]): readonly FlashcardDeck[] {
+  const rank = (topicId: string) => (topicOrder.includes(topicId) ? topicOrder.indexOf(topicId) : topicOrder.length);
+  return [...decksOf(subjectKey)].sort((a, b) => rank(a.topicId) - rank(b.topicId));
+}
 
 export function noteFor(subjectKey: string, topicId: string): RevisionNote | null {
   return CONTENT[subjectKey]?.notes.find((note) => note.topicId === topicId) ?? null;
 }
 
 export function deckFor(subjectKey: string, topicId: string): FlashcardDeck | null {
-  return CONTENT[subjectKey]?.decks.find((deck) => deck.topicId === topicId) ?? null;
+  return decksOf(subjectKey).find((deck) => deck.topicId === topicId) ?? null;
 }
 
 /** A written question by its stable id ("tq:physics.motion:03"), for reference checks. */
@@ -161,11 +186,13 @@ export function learningContentIndex(): LearningContentIndex {
   const questions: Record<string, string> = {};
   for (const content of Object.values(CONTENT)) {
     for (const note of content.notes) notes[note.id] = note.version;
-    for (const deck of content.decks) {
+    for (const question of content.questions) questions[question.id] = question.topic.subtopicId;
+  }
+  for (const key of LEARNING_SUBJECT_KEYS) {
+    for (const deck of decksOf(key)) {
       decks[deck.id] = deck.version;
       for (const card of deck.cards) cards[card.id] = card.subtopicId;
     }
-    for (const question of content.questions) questions[question.id] = question.topic.subtopicId;
   }
   return { notes, decks, cards, questions };
 }

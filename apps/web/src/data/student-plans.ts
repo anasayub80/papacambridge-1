@@ -1,4 +1,5 @@
 import type { BoardSlug } from "./boards";
+import { getCourseCategory } from "./course-model";
 import { getQualifications } from "./curriculum";
 import { PLAN_FIXTURE_CREDIT_PACKS } from "./plan-fixtures";
 import { listNames, priceLabel, PRICING_CURRENCY, type PricingPrice } from "./pricing";
@@ -199,6 +200,16 @@ const AD_FREE: PlanFeature = { name: "Ad-Free Study Experience", detail: "Study 
  */
 export const BULK_DOWNLOAD_BENEFIT = "Bulk Downloading";
 
+/*
+ * The plans' three video course benefits are the three course categories, by their names (owner
+ * brief, 17 Dec 2026: Full Syllabus Video Course, Yearly Video Solutions and Topical Video Solutions
+ * renamed to match). Read from the course model, so a category's name changes in one place. Names
+ * only: which plan includes each one, and every price and access rule, are unchanged.
+ */
+export const FULL_SYLLABUS_BENEFIT = getCourseCategory("full-syllabus").title;
+export const YEARLY_VIDEO_BENEFIT = getCourseCategory("yearly-solved-past-papers").title;
+export const TOPICAL_VIDEO_BENEFIT = getCourseCategory("topical-solved-past-papers").title;
+
 const GO_FEATURES: readonly PlanFeature[] = [
   REVISION_NOTES,
   // Directly under Revision Notes, wherever Go's benefits are listed (owner brief, 18 Dec 2026).
@@ -229,18 +240,18 @@ export const TOPICAL_YEARS: Readonly<Record<StudentPlanId, number | null>> = { g
 export const YEARLY_SOLVED_YEARS = 5;
 
 /** The benefits whose years differ by plan (`TOPICAL_YEARS`). */
-export const TOPICAL_BENEFITS: readonly string[] = ["Topical Past Papers", "Topical Solved Past Papers", "Topical Video Solutions"];
+export const TOPICAL_BENEFITS: readonly string[] = ["Topical Past Papers", "Topical Solved Past Papers", TOPICAL_VIDEO_BENEFIT];
 
 const topicals = (years: number): readonly PlanFeature[] => [
   { name: "Topical Past Papers", detail: `${years} years of questions and mark schemes, grouped by syllabus topic`, icon: "topical-papers" },
   { name: "Topical Solved Past Papers", detail: `${years} years of written solutions, grouped by syllabus topic`, icon: "solved-papers" },
-  { name: "Topical Video Solutions", detail: `${years} years of video walkthroughs, grouped by syllabus topic`, icon: "circle-play" },
+  { name: TOPICAL_VIDEO_BENEFIT, detail: `${years} years of video walkthroughs, grouped by syllabus topic`, icon: "circle-play" },
 ];
 
 // Each later plan's own benefits only: what it has of the plans below is added by `planBenefits`, each once.
 // Pro lists its 5-year topicals, which replace Plus's 3-year ones by name on its card (owner, 17 Dec 2026).
 const PLUS_FEATURES: readonly PlanFeature[] = [
-  { name: "Full Syllabus Video Course", detail: "Watch video lessons that cover the full syllabus", icon: "monitor-play" },
+  { name: FULL_SYLLABUS_BENEFIT, detail: "Watch video lessons that cover the full syllabus", icon: "monitor-play" },
   ...topicals(TOPICAL_YEARS.plus!),
   // Owner, 17 Dec 2026: Plus has Enhanced AI Usage; Practice/Mock Papers, AI Instructor 24/7 Calling and Higher AI Usage Limits start at Pro.
   { name: "Enhanced AI Usage", detail: "Use AI marking and study tools more often than on Go", icon: "trending-up", note: 1 },
@@ -262,7 +273,7 @@ const PRO_FEATURES: readonly PlanFeature[] = [
 
 const ULTRA_FEATURES: readonly PlanFeature[] = [
   { name: "Yearly Solved Past Papers", detail: `${YEARLY_SOLVED_YEARS} years of full past papers with written solutions`, icon: "solved-papers" },
-  { name: "Yearly Video Solutions", detail: `${YEARLY_SOLVED_YEARS} years of video walkthroughs for full past papers`, icon: "circle-play" },
+  { name: YEARLY_VIDEO_BENEFIT, detail: `${YEARLY_SOLVED_YEARS} years of video walkthroughs for full past papers`, icon: "circle-play" },
   { name: "Ultra AI Reasoning", detail: "Top-tier AI models work through complex questions step by step", icon: "brain-circuit", note: 3 },
   {
     name: "Near-Unlimited AI Usage",
@@ -1592,7 +1603,7 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
     q: "What is included in PapaCambridge Student Plans?",
     // Go's order as its card lists it: the ad-free experience straight after Revision Notes; Pro leads with
     // Practice/Mock Papers (owner brief, 18 Dec 2026).
-    a: `Every plan includes Revision Notes, an ad-free study experience, ${BULK_DOWNLOAD_BENEFIT}, Write Papers Online, Full Featured Annotation, the MCQ Solver, Mark My Answers, the Study Assistant, progress tracking and the Parent / Guardian Dashboard. Plus adds the Full Syllabus Video Course, ${TOPICAL_YEARS.plus} years of Topical Past Papers, Topical Solved Past Papers and Topical Video Solutions, and enhanced AI usage. Pro has everything in Plus and adds Practice/Mock Papers, ${TOPICAL_YEARS.pro} years of topicals instead of ${TOPICAL_YEARS.plus}, AI Instructor 24/7 Calling and higher AI usage limits. Ultra adds ${YEARLY_SOLVED_YEARS} years of Yearly Solved Past Papers and Yearly Video Solutions, Ultra AI Reasoning and near-unlimited AI usage. No plan includes Predicted Papers.`,
+    a: `Every plan includes Revision Notes, an ad-free study experience, ${BULK_DOWNLOAD_BENEFIT}, Write Papers Online, Full Featured Annotation, the MCQ Solver, Mark My Answers, the Study Assistant, progress tracking and the Parent / Guardian Dashboard. Plus adds ${FULL_SYLLABUS_BENEFIT}, ${TOPICAL_YEARS.plus} years of Topical Past Papers, Topical Solved Past Papers and ${TOPICAL_VIDEO_BENEFIT}, and enhanced AI usage. Pro has everything in Plus and adds Practice/Mock Papers, ${TOPICAL_YEARS.pro} years of topicals instead of ${TOPICAL_YEARS.plus}, AI Instructor 24/7 Calling and higher AI usage limits. Ultra adds ${YEARLY_SOLVED_YEARS} years of Yearly Solved Past Papers and ${YEARLY_VIDEO_BENEFIT}, Ultra AI Reasoning and near-unlimited AI usage. No plan includes Predicted Papers.`,
   },
   {
     id: "subscription",

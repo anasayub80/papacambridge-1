@@ -62,7 +62,7 @@ export const FEATURE_RULES: Readonly<Record<FeatureKey, ToolRule>> = {
     built: true,
     note: "Today's sample notes stay open. Which written notes are Pro is not decided",
   },
-  flashcards: { tier: "free", basis: "proposed", built: true, note: "Sample decks for two topics each of Physics 0625 and Biology 0610" },
+  flashcards: { tier: "free", basis: "proposed", built: true, note: "Sample decks for some topics of a few maths and science subjects" },
   // Topic videos are not on the owner's plan list, so no plan is named for them.
   "revision-videos": { tier: "pro", basis: "owner", built: true, note: "Sample videos for a few topics; beside the notes in the topic workspace" },
   "crash-courses": { tier: "pro", basis: "owner", built: true, note: "Which crash courses Pro includes is not decided", plan: "crash-course" },

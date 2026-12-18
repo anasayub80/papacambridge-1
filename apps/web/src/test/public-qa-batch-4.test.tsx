@@ -253,7 +253,7 @@ describe("return labels match whole path segments (QA-39)", () => {
 
 /* ---------- G3 (owner decisions D2 and D3) ---------- */
 
-const ORDINARY_COURSE = "caie-igcse-mathematics-0580-past-paper-solving";
+const ORDINARY_COURSE = "caie-igcse-mathematics-0580-yearly-solved-past-papers";
 
 describe("courses can't be bought outside the fixture environment (D2)", () => {
   it("an ordinary build's course page says so, keeps Save, the previews and the curriculum, and has no Add to cart", async () => {
@@ -343,7 +343,8 @@ describe("one set of course labels (D5)", () => {
   it("the header and the footer list every course category by the course model's names, in the menu's order", () => {
     const names = COURSE_MENU_ORDER.map((id) => getCourseCategory(id).title);
     expect([...COURSE_MENU_ORDER].sort()).toEqual(COURSE_CATEGORIES.map((category) => category.id).sort());
-    expect(names).toEqual(["Full Syllabus Video Courses", "Topical Past Papers Video Courses", "Past Paper Solving & Practice Courses", "Crash Courses"]);
+    // The owner's three categories, in the owner's order (owner brief, 17 Dec 2026).
+    expect(names).toEqual(["Full Syllabus Video Courses", "Yearly Solved Past Papers Video Courses", "Topical Solved Past Papers Video Courses"]);
     const courses = navMenus(null).find((menu) => menu.id === "courses")!;
     expect(courses.groups.flatMap((group) => group.items.map((item) => item.label))).toEqual(names);
     renderUi(<PublicFooter />);

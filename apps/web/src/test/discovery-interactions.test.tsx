@@ -270,12 +270,10 @@ describe("search results page", () => {
     fireEvent.click(within(types).getByRole("radio", { name: /Courses/ }));
     const rows = within(screen.getByRole("list", { name: "Results" })).getAllByRole("link");
     expect(rows.length).toBeGreaterThan(0);
-    // Phase 1A.5: course results open the real course pages (0580 has two sample courses).
-    expect(rows.map((row) => row.getAttribute("href"))).toEqual([
-      expect.stringMatching(/^\/courses\/caie-igcse-mathematics-0580-(past-paper-solving|crash-course)$/),
-      expect.stringMatching(/^\/courses\/caie-igcse-mathematics-0580-(past-paper-solving|crash-course)$/),
-    ]);
-    expect(new Set(rows.map((row) => row.getAttribute("href"))).size).toBe(2);
+    // Phase 1A.5: course results open the real course pages. 0580 has two sample courses, but only the
+    // one in a category is listed (owner brief, 17 Dec 2026); the other has none yet.
+    expect(rows.map((row) => row.getAttribute("href"))).toEqual(["/courses/caie-igcse-mathematics-0580-yearly-solved-past-papers"]);
+    expect(rows[0]).toHaveTextContent("Yearly Solved Past Papers Video Courses");
   });
 
   it("searches the board from a board page's link only, with no cross-board option", () => {

@@ -3,6 +3,7 @@ import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/
 import { BOARD_SLUGS, getBoardBySlug, isBoardSlug } from "@/data/boards";
 import { courseBoards } from "@/data/course-list";
 import { getBoardTerms, getQualifications, getSubjects } from "@/data/curriculum";
+import { boardHasFlashcards } from "@/data/learning/flashcard-catalog";
 import { hasPastPapers } from "@/data/past-papers";
 import { productBoards } from "@/data/products";
 import { getTimetable } from "@/data/timetables";
@@ -14,6 +15,7 @@ import {
   ChevronRight,
   FileText,
   GraduationCap,
+  Layers,
   ListTree,
   Package,
   ScrollText,
@@ -87,6 +89,16 @@ export default async function BoardResourcesPage({ params }: PageProps<"/boards/
           Icon: ScrollText,
         }
       : null,
+    // Owner brief, 17 Dec 2026: the learner Flashcards page on this board (sign-in first).
+    boardHasFlashcards(board.slug)
+      ? {
+          id: "flashcards",
+          label: "Flashcards",
+          description: "Revise key concepts and test your knowledge, topic by topic.",
+          href: routes.learnFlashcardDecks({ board: board.slug }),
+          Icon: Layers,
+        }
+      : null,
     {
       id: "timetables",
       label: "Exam timetables",
@@ -109,7 +121,7 @@ export default async function BoardResourcesPage({ params }: PageProps<"/boards/
       ? {
           id: "courses",
           label: "Video courses",
-          description: "Past-paper solving courses and crash courses.",
+          description: "Sample video courses for your subjects.",
           href: routes.courses({ board: board.slug }),
           Icon: GraduationCap,
         }

@@ -2,7 +2,7 @@ import type { PaperCoverage } from "@/lib/access/ai-marking-access";
 import type { SolvedType } from "@/lib/commerce/solved-type";
 import { routes } from "@/lib/routes";
 import type { ProductType } from "./products";
-import type { CourseCategoryId } from "./course-model";
+import { courseCategoryName, type CourseCategoryId } from "./course-model";
 
 /*
  * Synthetic ownership fixtures for My Library (Phase 1B.5), shown only to the sample student
@@ -61,7 +61,9 @@ export interface OwnedCourse {
   readonly courseSlug: string;
   readonly title: string;
   readonly subjectKey: string;
-  readonly category: CourseCategoryId;
+  /** Null: the course is not in a category yet (`course-model.ts`). */
+  readonly category: CourseCategoryId | null;
+  /** The category's name, from the course model (never written here). */
   readonly categoryLabel: string;
   readonly source: CourseAccessSource;
   readonly terms: string;
@@ -98,10 +100,10 @@ export const OWNED_PRODUCTS: readonly OwnedProduct[] = [
     title: "Mathematics 0580 Solved Past Papers",
     subjectKey: "caie/igcse/mathematics-0580",
     category: "Solved Past Papers",
-    variations: ["Paper 2", "Paper 4"],
-    session: "2022–2026 papers",
     // Whole papers by year, as its paper coverage (and AI marking's sample purchase) has it.
     solvedType: "yearly",
+    variations: ["Paper 2", "Paper 4"],
+    session: "2022–2026 papers",
     paperCoverage: { papers: [2, 4], variants: "all", years: { from: 2022, to: 2026 } },
     status: "available",
     terms: TERMS_OPEN,
@@ -192,11 +194,11 @@ export const OWNED_PRODUCTS: readonly OwnedProduct[] = [
 export const OWNED_COURSES: readonly OwnedCourse[] = [
   {
     id: "owned-course",
-    courseSlug: "caie-igcse-mathematics-0580-past-paper-solving",
-    title: "Mathematics 0580 — Past-Paper Solving",
+    courseSlug: "caie-igcse-mathematics-0580-yearly-solved-past-papers",
+    title: "Mathematics 0580",
     subjectKey: "caie/igcse/mathematics-0580",
-    category: "past-paper-solving",
-    categoryLabel: "Past Paper Course",
+    category: "yearly-solved-past-papers",
+    categoryLabel: courseCategoryName("yearly-solved-past-papers"),
     source: "purchase",
     terms: "Sample terms · course access length not decided",
     purchasedOn: "2026-11-02",
@@ -205,10 +207,10 @@ export const OWNED_COURSES: readonly OwnedCourse[] = [
   {
     id: "owned-crash",
     courseSlug: "caie-igcse-physics-0625-crash-course",
-    title: "Physics 0625 — Intensive Crash Course",
+    title: "Physics 0625",
     subjectKey: "caie/igcse/physics-0625",
-    category: "crash-courses",
-    categoryLabel: "Crash Course",
+    category: null,
+    categoryLabel: courseCategoryName(null),
     source: "purchase",
     terms: "Sample terms · course access length not decided",
     purchasedOn: "2026-12-01",
@@ -217,10 +219,10 @@ export const OWNED_COURSES: readonly OwnedCourse[] = [
   {
     id: "owned-crash-edexcel",
     courseSlug: "edexcel-international-gcse-biology-4bi1-crash-course",
-    title: "Biology 4BI1 — Pre-Exam Crash Course",
+    title: "Biology 4BI1",
     subjectKey: "edexcel/international-gcse/biology-4bi1",
-    category: "crash-courses",
-    categoryLabel: "Crash Course",
+    category: null,
+    categoryLabel: courseCategoryName(null),
     source: "purchase",
     terms: "Sample terms · course access length not decided",
     purchasedOn: "2026-04-18",

@@ -51,7 +51,7 @@ import {
   type StudentPlanTier,
 } from "@/data/student-plans";
 import { routes } from "@/lib/routes";
-import { ArrowDown, ArrowLeft, ArrowRight, Check, ChevronDown, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, Check, ChevronDown, Lock, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -185,15 +185,19 @@ const STEP_LABELS: Readonly<Record<StepId, string>> = { plan: "Student Plan", su
 /** The plans page's four steps; a purchase for someone else (one subject, chosen with the add-ons) has no subjects step. */
 const stepsFor = (multi: boolean): readonly StepId[] => (multi ? ["plan", "subjects", "add-ons", "review"] : ["plan", "add-ons", "review"]);
 
-function Stepper({ steps, current, canReach, onGo }: { steps: readonly StepId[]; current: StepId; canReach: (step: StepId) => boolean; onGo: (step: StepId) => void }) {
+/**
+ * Every step can be opened at any time, just to see it (owner, 18 Dec 2026: "user should click or any time just to
+ * see the steps"): each one but the current is a button. A step before the current one shows a check only once its
+ * choice is made (`isDone`), so opening a later step early never marks the earlier ones done.
+ */
+function Stepper({ steps, current, isDone, onGo }: { steps: readonly StepId[]; current: StepId; isDone: (step: StepId) => boolean; onGo: (step: StepId) => void }) {
   const at = steps.indexOf(current);
   return (
     <nav className="spcw-steps" aria-label="Plan steps">
       <ol>
         {steps.map((id, index) => {
           const step = { id, label: STEP_LABELS[id] };
-          const state = index < at ? "done" : index === at ? "current" : "todo";
-          const reachable = index === 0 || canReach(step.id);
+          const state = index === at ? "current" : index < at && isDone(step.id) ? "done" : "todo";
           const body = (
             <>
               <span className="spcw-steps__n" aria-hidden="true">
@@ -205,7 +209,7 @@ function Stepper({ steps, current, canReach, onGo }: { steps: readonly StepId[];
           );
           return (
             <li key={step.id} data-state={state}>
-              {state === "current" || !reachable ? (
+              {state === "current" ? (
                 <span className="spcw-steps__item" aria-current={state === "current" ? "step" : undefined}>
                   {body}
                 </span>
@@ -219,6 +223,74 @@ function Stepper({ steps, current, canReach, onGo }: { steps: readonly StepId[];
         })}
       </ol>
     </nav>
+  );
+}
+
+/** Each step's heading, the same whether it is open for choosing or only to see it (`StepAhead`). */
+const STEP_HEADINGS: Readonly<Record<Exclude<StepId, "plan">, string>> = {
+  subjects: "Choose your subjects",
+  "add-ons": "Add Predicted Papers for your subjects and aim for an A*",
+  review: "Review your order",
+};
+
+/**
+ * A step opened before an earlier choice it needs (owner, 18 Dec 2026: any step can be opened at any time, just to
+ * see it): its heading, what it is for, what to choose first and a button there. None of its choices show, so
+ * nothing can be chosen or charged without what comes before it.
+ */
+function StepAhead({
+  step,
+  needs,
+  multi,
+  headingId,
+  unfinished,
+  why,
+  onGo,
+}: {
+  step: StepId;
+  needs: StepId;
+  multi: boolean;
+  headingId: string;
+  /** The subjects are chosen, but one still needs its variants or an answer. */
+  unfinished: boolean;
+  /** Why the order isn't ready, when the review needs the add-ons step. */
+  why: string | null;
+  onGo: (step: StepId) => void;
+}) {
+  if (step === "plan") return null;
+  const purpose = {
+    subjects: "Here you choose your subjects, then a Student Plan and your paper variants for each one. Each subject is its own plan, and you pay for them together.",
+    "add-ons": multi
+      ? "Here you can add Predicted Papers for any of your subjects, at their shop prices. What each plan includes is set up for you."
+      : "Here you choose the subject your plan covers, and can add Predicted Papers for it at their shop prices.",
+    review: "Here you check your plans, subjects, Predicted Papers and total, then continue to checkout.",
+  }[step];
+  const first =
+    needs === "plan"
+      ? { state: "Choose a Student Plan first", why: "Pick Go, Plus, Pro or Ultra on the Student Plan step.", action: "Choose a Student Plan" }
+      : needs === "subjects"
+        ? unfinished
+          ? { state: "Finish your subjects first", why: "A subject still needs its paper variants or an answer: choose them on the Subjects step.", action: "Go to Subjects" }
+          : { state: "Choose your subjects first", why: "Select at least one subject on the Subjects step.", action: "Choose your subjects" }
+        : { state: "Your order isn’t ready yet", why: why ?? "Finish the Add-ons step first.", action: "Go to Add-ons" };
+  return (
+    <section className="spcw-ahead" aria-labelledby={headingId}>
+      <h2 id={headingId} tabIndex={-1} className="spcw-h">
+        {STEP_HEADINGS[step]}
+      </h2>
+      <p className="spcw-lede">{purpose}</p>
+      <div className="spcw-lock spcw-ahead__box">
+        <p className="spcw-incl__state">
+          <Lock width={15} height={15} strokeWidth={2.4} aria-hidden="true" />
+          {first.state}
+        </p>
+        <p className="spcw-prod__note">{first.why}</p>
+        <button type="button" className="spc-btn spcw-next spcw-ahead__go" onClick={() => onGo(needs)}>
+          <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
+          {first.action}
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -402,9 +474,28 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   const detailsNeeded = quotes.some((entry) => entry.problems.includes("details-required"));
   const steps = stepsFor(multi);
   const asked = steps.find((entry) => entry !== "plan" && entry === stepParam) ?? (stepParam === "subjects" ? "add-ons" : null);
-  const wanted: StepId = tier && asked ? asked : "plan";
-  const afterReview: StepId = wanted === "review" && addonModule && !ready ? "add-ons" : wanted;
-  const step: StepId = needsSubject && (afterReview === "add-ons" || afterReview === "review") && (!hasSubject || detailsNeeded) ? "subjects" : afterReview;
+  // The step the URL names, opened whatever is chosen so far (owner, 18 Dec 2026: any step, any time, just to see it).
+  const step: StepId = asked ?? "plan";
+  /**
+   * The earlier step a step still needs, or null: a plan for every later step, then (on the plans page, once the
+   * level's subjects are known and it sells some) a subject with its details for the add-ons and the review, and a
+   * ready order for the review. A step that needs one shows what it is for and a way back there (`StepAhead`), never
+   * its choices, so nothing is chosen, charged or sent to checkout without what comes before it.
+   */
+  const needsFor = (at: StepId): StepId | null => {
+    if (at === "plan") return null;
+    if (!tier || !level) return "plan";
+    if (at === "subjects") return null;
+    if (needsSubject && (!hasSubject || detailsNeeded)) return "subjects";
+    if (at === "review" && addonModule && !ready) return "add-ons";
+    return null;
+  };
+  const needs = needsFor(step);
+  /** A step's choice is made: what the step after it needs is there. */
+  const isDone = (at: StepId) => {
+    const after = steps[steps.indexOf(at) + 1];
+    return after !== undefined && needsFor(after) === null;
+  };
 
   const [flag, setFlag] = useState(false);
   // The subjects step: say which answer is missing once the student tried to continue without it.
@@ -664,7 +755,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
       <Stepper
         steps={steps}
         current={step}
-        canReach={(next) => (next === "review" ? ready : next === "add-ons" ? Boolean(tier) && (!needsSubject || (hasSubject && !detailsNeeded)) : Boolean(tier))}
+        isDone={isDone}
         onGo={(next) => go(next)}
       />
 
@@ -710,11 +801,23 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
           </>
         ) : null}
 
-        {step === "subjects" && tier && level && quote ? (
+        {needs ? (
+          <StepAhead
+            step={step}
+            needs={needs}
+            multi={multi}
+            headingId={headingId}
+            unfinished={needs === "subjects" && hasSubject}
+            why={needs === "add-ons" && tier && order?.problems[0] ? quoteProblemText(order.problems[0], tier) : null}
+            onGo={(next) => go(next)}
+          />
+        ) : null}
+
+        {step === "subjects" && !needs && tier && level && quote ? (
           <div className="spcw-cols">
             <section className="spcw-main" aria-labelledby={headingId}>
               <h2 id={headingId} tabIndex={-1} className="spcw-h">
-                Choose your subjects
+                {STEP_HEADINGS.subjects}
               </h2>
               <p className="spcw-lede">
                 Select your subjects, then choose a Student Plan and your paper variants for each one. What each plan includes is set up for you; you can add Predicted Papers in the next step.
@@ -751,11 +854,11 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
           </div>
         ) : null}
 
-        {step === "add-ons" && tier && level && quote ? (
+        {step === "add-ons" && !needs && tier && level && quote ? (
           <div className="spcw-cols">
             <section className="spcw-main" aria-labelledby={headingId}>
               <h2 id={headingId} tabIndex={-1} className="spcw-h">
-                Add Predicted Papers for your subjects and aim for an A*
+                {STEP_HEADINGS["add-ons"]}
               </h2>
               <p className="spcw-lede">
                 {multi
@@ -850,7 +953,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
           </div>
         ) : null}
 
-        {step === "review" && tier && level && quote && order ? (
+        {step === "review" && !needs && tier && level && quote && order ? (
           order.subjects.length > 1 ? (
             <PurchaseReview
               board={board}

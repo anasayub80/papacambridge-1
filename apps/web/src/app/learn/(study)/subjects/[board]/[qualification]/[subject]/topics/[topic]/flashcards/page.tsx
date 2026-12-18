@@ -2,7 +2,7 @@ import { ContentSkeleton } from "@/components/learner/session-gate";
 import { FlashcardStudy, type FlashcardContext } from "@/components/learning/flashcards/flashcard-study";
 import { getBoardBySlug } from "@/data/boards";
 import { subjectLabel } from "@/data/learner";
-import { deckFor } from "@/data/learning/registry";
+import { deckFor, noteFor } from "@/data/learning/registry";
 import { routes } from "@/lib/routes";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
@@ -46,6 +46,8 @@ export default async function TopicFlashcardsPage({ params }: Props) {
     subtopics: found.topic.subtopics.map((entry) => ({ id: entry.id, slug: entry.slug, name: entry.name })),
     topicHref: topicHref(),
     noteHref: topicHref(),
+    noteSections: noteFor(found.key, found.topic.id)?.sections.map((section) => section.id) ?? [],
+    decksHref: routes.learnSubjectFlashcards(found.board, found.qualification.slug, found.subject.slug),
     questionsHref: Object.fromEntries([
       ["", topicHref({ view: "questions" })],
       ...found.topic.subtopics.map((entry) => [entry.slug, topicHref({ view: "questions", sub: entry.slug })]),

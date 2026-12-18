@@ -3,7 +3,7 @@
 import { CourseCard } from "@/components/courses/course-card";
 import { useBoard } from "@/context/board-provider";
 import type { BoardSlug } from "@/data/boards";
-import { getCourseSummaries, getFeaturedCourses, subjectKey } from "@/data/course-list";
+import { getFeaturedCourses, getListedCourseSummaries, subjectKey } from "@/data/course-list";
 import type { CourseSummary as Course } from "@/data/course-model";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type FocusEvent } from "react";
@@ -32,12 +32,12 @@ function spaceOutSubjects(courses: readonly Course[]) {
 
 /**
  * The chosen board's courses only (owner brief, 14 Dec 2026): its featured courses, else all of its
- * courses; none until a board is chosen.
+ * listed courses (those in a category); none until a board is chosen.
  */
 function coursesFor(board: BoardSlug | null): Course[] {
   if (!board) return [];
   const featured = getFeaturedCourses().filter((course) => course.board.slug === board);
-  return spaceOutSubjects(featured.length ? featured : getCourseSummaries().filter((course) => course.board.slug === board));
+  return spaceOutSubjects(featured.length ? featured : getListedCourseSummaries().filter((course) => course.board.slug === board));
 }
 
 const reducedMotion = () =>

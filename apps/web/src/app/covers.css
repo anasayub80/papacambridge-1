@@ -54,11 +54,10 @@
    Type is set in cqi (the cover's width), with pixel floors on the small lines for narrow cards.
    The bottom-left corner stays clear for the card's play glyph and the course page's preview button.
    ========================================================================== */
-.ccov { --cv: var(--cover-course-past-paper-solving); --ci: var(--cover-ink); display: block; container-type: inline-size; border-radius: min(16px, 8%) / min(16px, 14.2%); background: var(--cv); box-shadow: inset 0 0 0 1px var(--cover-edge); color: var(--ci); text-align: left; }
+.ccov { --cv: var(--cover-course-uncategorised); --ci: var(--cover-ink); display: block; container-type: inline-size; border-radius: min(16px, 8%) / min(16px, 14.2%); background: var(--cv); box-shadow: inset 0 0 0 1px var(--cover-edge); color: var(--ci); text-align: left; }
 .ccov--full-syllabus { --cv: var(--cover-course-full-syllabus); }
-.ccov--topical-past-papers { --cv: var(--cover-course-topical-past-papers); }
-.ccov--past-paper-solving { --cv: var(--cover-course-past-paper-solving); }
-.ccov--crash-courses { --cv: var(--cover-course-crash-courses); }
+.ccov--yearly-solved-past-papers { --cv: var(--cover-course-yearly-solved-past-papers); }
+.ccov--topical-solved-past-papers { --cv: var(--cover-course-topical-solved-past-papers); }
 /* The face: logo and type along the top; board, subject and code box above the clear bottom band. */
 /* Nothing in the stack shrinks: a long subject pushes into the clear band rather than being clipped. */
 .ccov__face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 5cqi 6cqi 16.5cqi; border-radius: inherit; overflow: hidden; }
@@ -67,7 +66,10 @@
 /* The logo gives way a little on the narrowest cards so the type stays on one line. */
 .ccov__top .ccov__logo { flex: 0 1 auto; width: 26cqi; min-width: 20cqi; height: auto; }
 .ccov__type { display: flex; flex: none; align-items: center; gap: 1.6cqi; font-size: max(9px, 3.1cqi); line-height: 1.25; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
-.ccov__type[data-long] { font-size: max(8px, 2.6cqi); letter-spacing: .06em; }
+/* A long type, as every category name is since the owner's three (17 Dec 2026), takes the room beside the logo
+   and wraps onto a second line, set right, rather than shrinking the logo or running off the cover. */
+.ccov__type[data-long] { flex: 1 1 0; min-width: 0; justify-content: flex-end; font-size: max(8px, 2.6cqi); letter-spacing: .06em; white-space: normal; text-align: right; }
+.ccov__type[data-long] > span { text-wrap: balance; }
 .ccov__type svg { flex: none; width: 1.35em; height: 1.35em; }
 .ccov__level { margin-top: auto; font-size: max(9px, 3.2cqi); line-height: 1.3; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .9; }
 .ccov__subject { max-width: 100%; margin-top: .8cqi; font-size: 7.6cqi; line-height: 1.06; font-weight: 700; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

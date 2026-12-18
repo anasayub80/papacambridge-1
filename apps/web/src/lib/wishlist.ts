@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { withCurrentProductNames } from "@/data/compiled-past-papers";
+import { withCurrentCourseNames } from "@/data/former-course-categories";
 import { createTabStore, isSitePath, parseList, useTabStore } from "./tab-store";
 
 /*
@@ -26,7 +27,7 @@ export interface SavedItem {
   readonly boardCode: string;
   /** "IGCSE · Mathematics 0580". */
   readonly context: string;
-  /** "Topical Past Papers", "Past-Paper Solving Course". */
+  /** "Topical Past Papers", "Yearly Solved Past Papers Video Courses". */
   readonly category: string;
   readonly href: string;
   readonly code?: string;
@@ -75,8 +76,9 @@ function isSaved(value: unknown): value is SavedItem {
   );
 }
 
-/** Entries saved before Compiled Past Papers had its name read with today's id, address and name. */
-export const parseWishlist = (raw: string) => parseList(raw, isSaved, MAX_SAVED).map(withCurrentProductNames);
+/** Entries saved before Compiled Past Papers had its name, or before the owner's three course categories, read with today's id, address and names. */
+export const parseWishlist = (raw: string) =>
+  parseList(raw, isSaved, MAX_SAVED).map(withCurrentProductNames).map((item) => withCurrentCourseNames(item));
 
 export const wishlistStore = createTabStore<SavedItem[]>(WISHLIST_STORAGE_KEY, parseWishlist, (items) =>
   items.length ? JSON.stringify(items) : null,

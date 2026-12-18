@@ -1,6 +1,7 @@
 import { CourseShowcase } from "@/components/home/course-showcase";
 import { getFeaturedCourses } from "@/data/course-list";
 import { getCourseCategory } from "@/data/course-model";
+import { getCourseSummaries } from "@/data/course-list";
 import { getBoardTerms } from "@/data/curriculum";
 import { routes } from "@/lib/routes";
 import { AppProviders } from "@/components/providers";
@@ -55,11 +56,14 @@ describe("homepage course showcase", () => {
     const list = screen.getByRole("list", { name: "Sample courses" });
     const cards = within(list).getAllByRole("listitem");
     expect(cards).toHaveLength(FEATURED.length);
-    expect(FEATURED.length).toBeGreaterThan(4);
+    expect(FEATURED.length).toBeGreaterThanOrEqual(3);
 
-    // Both course formats are represented.
-    const categories = new Set(FEATURED.map((course) => course.category));
-    expect(categories).toEqual(new Set(["past-paper-solving", "crash-courses"]));
+    // Only courses in one of the owner's three categories (17 Dec 2026): the board's courses with no
+    // category yet are not in the row, though they exist.
+    expect(new Set(FEATURED.map((course) => course.category))).toEqual(new Set(["yearly-solved-past-papers"]));
+    const unlisted = getCourseSummaries().filter((course) => course.board.slug === "caie" && course.category === null);
+    expect(unlisted.length).toBeGreaterThan(0);
+    for (const course of unlisted) expect(list.querySelector(`a[href="${routes.course(course.slug)}"]`)).toBeNull();
 
     for (const course of FEATURED) {
       // The card is one link named by the course title; nothing else in it is interactive.
@@ -77,8 +81,8 @@ describe("homepage course showcase", () => {
 
       // Category as students read it, then board · qualification · code (the code named for
       // screen readers with the board's own term).
-      const label = getCourseCategory(course.category).label;
-      expect(label).toBe(course.category === "crash-courses" ? "Crash Course" : "Past Paper Course");
+      const label = getCourseCategory(course.category!).title;
+      expect(label).toBe("Yearly Solved Past Papers Video Courses");
       // (The cover prints the type too, hidden from assistive technology: the card body says it.)
       expect(within(card.querySelector<HTMLElement>(".cc__body")!).getByText(label)).toBeInTheDocument();
       const codeTerm = getBoardTerms(course.board.slug).codeTerm;
@@ -103,7 +107,7 @@ describe("homepage course showcase", () => {
 
     // Courses of one subject never sit side by side (the order the subject strips used to give).
     const subjectOf = (card: HTMLElement) => card.querySelector(".ccov__subject")!.textContent;
-    expect(new Set(cards.map(subjectOf)).size).toBe(3);
+    expect(new Set(cards.map(subjectOf)).size).toBe(2);
     cards.slice(1).forEach((card, i) => expect(subjectOf(card)).not.toBe(subjectOf(cards[i]!)));
 
     // No invented ratings, prices, counts or availability.
@@ -162,11 +166,11 @@ describe("homepage course showcase", () => {
       </AppProviders>,
     );
     const track = screen.getByRole("list", { name: "Sample courses" });
-    // A 1440px row, 32px side padding, 304px cards every 320px (4 fit), scrolled by `scrolled`.
+    // A 720px row, 32px side padding, 304px cards every 320px (2 fit), scrolled by `scrolled`.
     track.style.padding = "0 32px";
     let scrolled = 0;
     Object.defineProperty(track, "scrollLeft", { configurable: true, get: () => scrolled });
-    vi.spyOn(track, "getBoundingClientRect").mockReturnValue({ left: 0, right: 1440 } as DOMRect);
+    vi.spyOn(track, "getBoundingClientRect").mockReturnValue({ left: 0, right: 720 } as DOMRect);
     const cards = within(track).getAllByRole("listitem");
     cards.forEach((card, i) => {
       vi.spyOn(card, "getBoundingClientRect").mockImplementation(
@@ -177,20 +181,22 @@ describe("homepage course showcase", () => {
     track.scrollTo = scrollTo as unknown as typeof track.scrollTo;
     const links = within(track).getAllByRole("link");
 
-    // Card 4 is fully in view: nothing moves.
-    act(() => links[3]!.focus());
+    expect(links.length).toBeGreaterThanOrEqual(3);
+
+    // Card 2 is fully in view: nothing moves.
+    act(() => links[1]!.focus());
     await new Promise((r) => requestAnimationFrame(r));
     expect(scrollTo).not.toHaveBeenCalled();
 
-    // Card 5 shows only 96px at the right edge: move to the first snap position that shows all of it.
-    act(() => links[4]!.focus());
+    // Card 3 shows only 16px at the right edge: move to the first snap position that shows all of it.
+    act(() => links[2]!.focus());
     await waitFor(() => expect(scrollTo).toHaveBeenCalledTimes(1));
     expect(scrollTo.mock.calls[0]![0]).toMatchObject({ left: 320 });
 
-    // Scrolled to card 3, Shift+Tab back to card 2 (cut off at the left): its own snap position.
-    scrolled = 640;
-    act(() => links[1]!.focus());
+    // Scrolled to card 2, Shift+Tab back to card 1 (cut off at the left): its own snap position.
+    scrolled = 320;
+    act(() => links[0]!.focus());
     await waitFor(() => expect(scrollTo).toHaveBeenCalledTimes(2));
-    expect(scrollTo.mock.calls[1]![0]).toMatchObject({ left: 320 });
+    expect(scrollTo.mock.calls[1]![0]).toMatchObject({ left: 0 });
   });
 });

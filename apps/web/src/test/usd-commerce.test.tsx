@@ -47,7 +47,7 @@ const renderUi = (ui: ReactNode) => render(<AppProviders>{ui}</AppProviders>);
 const COURSE: PrototypeCartItem = {
   id: "course:caie-igcse-mathematics-0580-paper-solving",
   kind: "course",
-  title: "Mathematics 0580 Past Paper Solving",
+  title: "Mathematics 0580",
   boardCode: "CAIE",
   category: "Courses",
 };

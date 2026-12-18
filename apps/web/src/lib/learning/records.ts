@@ -266,13 +266,26 @@ export interface DeckRun {
   readonly rated: Readonly<Record<string, CardRating>>;
   readonly startedAt: number;
   readonly finishedAt: number | null;
+  /**
+   * What the student wrote before revealing each card, in this round only (owner, 17 Dec 2026: an
+   * optional, unmarked answer box). Plain text, never sent anywhere; a new round starts empty.
+   */
+  readonly answers?: Readonly<Record<string, string>>;
 }
+
+/** The longest answer kept for one card (the answer box's own limit). */
+export const FLASHCARD_ANSWER_MAX = 4000;
 
 export interface DeckRecord extends LearningRef {
   readonly total: number;
   /** The latest rating of each card, across runs. */
   readonly ratings: Readonly<Record<string, CardRating>>;
   readonly run: DeckRun | null;
+  /**
+   * Set when the reviewers' sample progress wrote this record (fixture environment only, 17 Dec
+   * 2026); it stays while the student goes on studying the deck, so its counts keep the Sample label.
+   */
+  readonly sample?: true;
 }
 
 export const FLASHCARDS_KEY = "pc_flashcards_v1";
@@ -295,13 +308,24 @@ function isRun(value: unknown): value is DeckRun {
     isObject(rated) &&
     Object.values(rated).every(isRating) &&
     time(value.startedAt) &&
-    (value.finishedAt === null || time(value.finishedAt))
+    (value.finishedAt === null || time(value.finishedAt)) &&
+    (value.answers === undefined ||
+      (isObject(value.answers) &&
+        Object.keys(value.answers).length <= 300 &&
+        Object.values(value.answers).every((text) => short(text, FLASHCARD_ANSWER_MAX))))
   );
 }
 
 function isDeckRecord(value: unknown): value is DeckRecord {
   if (!isObject(value) || !isRef(value)) return false;
-  return count(value.total, 300) && isObject(value.ratings) && Object.keys(value.ratings).length <= 300 && Object.values(value.ratings).every(isRating) && (value.run === null || isRun(value.run));
+  return (
+    count(value.total, 300) &&
+    isObject(value.ratings) &&
+    Object.keys(value.ratings).length <= 300 &&
+    Object.values(value.ratings).every(isRating) &&
+    (value.run === null || isRun(value.run)) &&
+    (value.sample === undefined || value.sample === true)
+  );
 }
 
 export const deckRecords = createRecordStore<DeckRecord>(FLASHCARDS_KEY, isDeckRecord, 100);

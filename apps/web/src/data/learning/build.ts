@@ -16,6 +16,14 @@ export const v = (name: string): MathNode => ({ v: name });
 export const sup = (...nodes: MathNode[]): MathNode => ({ sup: nodes });
 export const sub = (...nodes: MathNode[]): MathNode => ({ sub: nodes });
 export const frac = (num: MathNode[], den: MathNode[]): MathNode => ({ frac: [num, den] });
+/** √(…), or an nth root with `index` ("3" for a cube root). */
+export const sqrt = (nodes: MathNode[], index?: MathNode[]): MathNode => (index ? { sqrt: nodes, index } : { sqrt: nodes });
+/** A vector name with an arrow over it (read "vector …"). */
+export const vec = (...nodes: MathNode[]): MathNode => ({ over: nodes, accent: "vector" });
+/** A bar over a run (a mean, x̄). */
+export const bar = (...nodes: MathNode[]): MathNode => ({ over: nodes, accent: "bar" });
+/** Rows stacked without a line: a column vector, written inside "(" and ")". */
+export const col = (...rows: MathNode[][]): MathNode => ({ stack: rows });
 
 /** "m/s²" as maths nodes. */
 export const MS2: MathNode[] = ["m/s", sup("2")];

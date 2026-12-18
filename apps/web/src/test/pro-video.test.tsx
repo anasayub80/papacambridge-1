@@ -140,7 +140,7 @@ describe("1B.6A: the sample video catalog", () => {
     ]);
     expect(videoForLesson("caie-igcse-physics-0625-crash-course", "l3")?.id).toBe(`vid:${PHYSICS}:topic:physics.motion`);
     expect(videoForLesson("caie-igcse-physics-0625-crash-course", "l4")).toBeNull();
-    expect(videoForLesson("caie-igcse-biology-0610-past-paper-solving", "l8")?.id).toBe(`vid:${BIOLOGY}:2026-mj-21`);
+    expect(videoForLesson("caie-igcse-biology-0610-yearly-solved-past-papers", "l8")?.id).toBe(`vid:${BIOLOGY}:2026-mj-21`);
     expect(getVideo("vid:nope")).toBeNull();
 
     const paper = getVideo(`vid:${PHYSICS}:2025-mj-22`)!;

@@ -438,11 +438,18 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
   });
 
   it("won't open the add-ons or the review while a subject's variants are missing: the subjects step says which and moves there", async () => {
-    // A link straight to the add-ons or the review while Physics's variants are missing opens the subjects step instead.
-    for (const step of ["add-ons", "review"]) {
-      const { unmount } = renderPage(`step=${step}&${plusQuery([MATHS, PHYSICS]).toString()}`);
-      expect(await screen.findByRole("heading", { level: 2, name: "Choose your subjects" }), step).toBeInTheDocument();
+    // A link straight to the add-ons or the review while Physics's variants are missing shows that step only to see it
+    // (owner, 18 Dec 2026: any step, any time): what to finish first and a way there, none of its choices.
+    for (const [step, heading] of [["add-ons", "Add Predicted Papers for your subjects and aim for an A*"], ["review", "Review your order"]] as const) {
+      const { unmount, container } = renderPage(`step=${step}&${plusQuery([MATHS, PHYSICS]).toString()}`);
+      expect(await within(container).findByText("Finish your subjects first"), step).toBeInTheDocument();
+      expect(screen.getByRole("heading", { level: 2, name: heading }), step).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /^Continue/ }), step).toBeNull();
+      expect(screen.queryByRole("link", { name: /checkout/i }), step).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Go to Subjects" }));
+      expect(nav.replace, step).toHaveBeenLastCalledWith(`/pricing?step=subjects&${plusQuery([MATHS, PHYSICS]).toString()}`, { scroll: false });
       unmount();
+      nav.replace.mockClear();
     }
     renderPage(`step=subjects&${plusQuery([MATHS, PHYSICS]).toString()}`);
     await screen.findByRole("list", { name: "Selected subjects" });

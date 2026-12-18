@@ -546,10 +546,21 @@ export function TopicWorkspace({ subjectKey, syllabus, topicSlug, have, learning
                   <span className="sr-only">: {where}</span>
                 </h2>
               </div>
+              {/* A deck without a written note (the demo decks, 17 Dec 2026) keeps its counts and Resume here. */}
+              {view === "notes" && deck ? (
+                <DeckEntry
+                  deck={deck}
+                  subtopic={sub ? { id: sub.id, name: sub.name } : null}
+                  href={(only) => flashcardsHref(sub?.slug ?? null, only)}
+                  access={accessState}
+                />
+              ) : null}
               <ul className="ltres-list">
-                {resources.map((resource) => (
-                  <ResourceRow key={resource.kind} resource={resource} access={accessState} />
-                ))}
+                {resources
+                  .filter((resource) => !(view === "notes" && deck && resource.kind === "flashcards"))
+                  .map((resource) => (
+                    <ResourceRow key={resource.kind} resource={resource} access={accessState} />
+                  ))}
               </ul>
             </section>
           )}

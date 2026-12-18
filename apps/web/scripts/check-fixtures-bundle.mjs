@@ -80,6 +80,10 @@ const MUST_NOT_SHIP = [
   "nt-7a41c2",
   "iv-5c0e93a8f2",
   "Children, with an invitation to you and an expired one",
+  // The demo flashcard decks for twelve subjects and the reviewer's sample flashcard progress (owner brief,
+  // 17 Dec 2026; data/learning/demo, lib/learning/flashcard-samples.ts): a default build keeps only the 1B.4 decks.
+  "demo-flashcards/",
+  "Load sample flashcard progress",
 ];
 
 /** Reported only: fixture data that still ships as labelled sample content. */
