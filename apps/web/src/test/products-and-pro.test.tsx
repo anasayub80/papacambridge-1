@@ -662,7 +662,8 @@ describe("placeholder URLs from before Phase 1A.4", () => {
     [["boards", "aqa", "revision-notes"], "/boards/aqa/resources"],
     [["boards", "caie", "igcse", "mathematics-0580", "revision-notes"], "/boards/caie/igcse/mathematics-0580"],
     [["boards", "ocr", "past-papers"], "/boards/ocr/past-papers"],
-    [["boards", "caie", "igcse", "mathematics-0580", "topical-papers"], "/boards/caie/igcse/mathematics-0580/topical-papers"],
+    // No free topical papers (owner, 18 Dec 2026): the subject's Topical Past Papers product.
+    [["boards", "caie", "igcse", "mathematics-0580", "topical-papers"], "/products/caie-igcse-mathematics-0580-topical-papers"],
     [["boards", "caie", "igcse", "mathematics-0580", "study-packs"], "/products?board=caie&q=0580"],
     [["support"], "/help"],
     [["company", "about"], "/about"],

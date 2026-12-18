@@ -12,6 +12,24 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   poweredByHeader: false,
+  // There are no free topical papers pages (owner, 18 Dec 2026: Topical Past Papers are sold only as the
+  // product). Their old addresses open the Topical Past Papers products: a board's or a level's list, or
+  // the subject's product (src/lib/topical-papers.ts). Temporary (307), so the decision stays reversible.
+  async redirects() {
+    return [
+      { source: "/boards/:board/topical-papers", destination: "/products?type=topical-papers&board=:board", permanent: false },
+      {
+        source: "/boards/:board/:qualification/topical-papers",
+        destination: "/products?type=topical-papers&board=:board&qualification=:qualification",
+        permanent: false,
+      },
+      {
+        source: "/boards/:board/:qualification/:subject/topical-papers/:topic*",
+        destination: "/products/:board-:qualification-:subject-topical-papers",
+        permanent: false,
+      },
+    ];
+  },
   // The admin prototype (Phase 1C.1) is left out of production builds unless built with
   // PC_ADMIN_PROTOTYPE=1 for local QA. Inlined at build time ("1" or "0"): see src/lib/admin-paths.ts.
   // The Parent / Guardian prototype (Phase 1D.2) the same way with PC_PARENT_PROTOTYPE=1: see

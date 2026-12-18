@@ -5,7 +5,7 @@ import { SubjectDirectory, SubjectDirectoryFromUrl } from "@/components/discover
 import { BOARD_SLUGS, getBoardBySlug, isBoardSlug, type BoardSlug } from "@/data/boards";
 import { getBoardTerms, getQualification, getQualifications, getSubjects, type BoardTerms, type Subject } from "@/data/curriculum";
 import { hasPastPapers } from "@/data/past-papers";
-import { hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
+import { hasSyllabusPage } from "@/data/topics";
 import { routes, type BrowseResource } from "@/lib/routes";
 import { boardCrumbs } from "@/lib/subject-page";
 import { ArrowLeft, ChevronRight } from "lucide-react";
@@ -17,7 +17,7 @@ import { Suspense } from "react";
 /*
  * A resource chosen before a subject (owner, 12 Dec 2026): the level first, then the subject, then
  * that subject's resource; never the subject page, which would ask what to study again. One flow for
- * past papers, topical papers and syllabuses, so they never drift apart. Server only.
+ * past papers and syllabuses, so they never drift apart (no free topical papers: owner, 18 Dec 2026). Server only.
  */
 
 /** "Syllabus" → "Syllabuses", "Specification" → "Specifications", "Programme" → "Programmes". */
@@ -43,15 +43,6 @@ const SPECS: Readonly<Record<BrowseResource, BrowseSpec>> = {
     href: (board, subject) => routes.pastPapers(board, subject.qualificationSlug, subject.slug),
     about: () => "Question papers and mark schemes by year and exam series.",
     opens: () => "its question papers and mark schemes",
-  },
-  "topical-papers": {
-    name: () => "Topical papers",
-    has: hasTopicalPapers,
-    href: (board, subject) => routes.topical(board, subject.qualificationSlug, subject.slug),
-    about: () => "Past-paper questions grouped by topic.",
-    opens: () => "its past-paper questions by topic",
-    note: () =>
-      "Prototype: subjects, topics and the questions placed in them are sample data. Which subjects get topical papers is not decided.",
   },
   syllabuses: {
     name: (terms) => pluralTerm(terms.syllabusTerm),

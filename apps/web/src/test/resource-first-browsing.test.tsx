@@ -5,20 +5,16 @@ import QualificationPastPapersPage, {
 import QualificationSyllabusesPage, {
   generateStaticParams as qualificationSyllabusesParams,
 } from "@/app/boards/[board]/[qualification]/syllabuses/page";
-import QualificationTopicalPapersPage, {
-  generateStaticParams as qualificationTopicalPapersParams,
-} from "@/app/boards/[board]/[qualification]/topical-papers/page";
 import BoardPastPapersPage from "@/app/boards/[board]/past-papers/page";
 import BoardResourcesPage from "@/app/boards/[board]/resources/page";
 import BoardSyllabusesPage from "@/app/boards/[board]/syllabuses/page";
-import BoardTopicalPapersPage from "@/app/boards/[board]/topical-papers/page";
 import { navMenus } from "@/components/header/nav-data";
 import { ResourcesOverviewSection } from "@/components/home/resources-overview";
 import { AppProviders } from "@/components/providers";
 import { BOARD_SLUGS } from "@/data/boards";
 import { getQualifications, getSubjects, type Subject } from "@/data/curriculum";
 import { hasPastPapers } from "@/data/past-papers";
-import { hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
+import { hasSyllabusPage } from "@/data/topics";
 import { boardSwitchHref } from "@/lib/board-switch";
 import { previewRedirect } from "@/lib/preview-redirects";
 import { fireEvent, render, screen, within } from "@testing-library/react";
@@ -72,7 +68,6 @@ const RESOURCES: {
   params: () => { board: string; qualification: string }[];
 }[] = [
   { label: "Past Papers", resource: "past-papers", name: "past papers", opens: "past-papers", has: hasPastPapers, levels: BoardPastPapersPage as BoardPage, subjects: QualificationPastPapersPage as LevelPage, params: qualificationPastPapersParams },
-  { label: "Topical Past Papers", resource: "topical-papers", name: "topical papers", opens: "topical-papers", has: hasTopicalPapers, levels: BoardTopicalPapersPage as BoardPage, subjects: QualificationTopicalPapersPage as LevelPage, params: qualificationTopicalPapersParams },
   { label: "Syllabus", resource: "syllabuses", name: "syllabuses", opens: "syllabus", has: hasSyllabusPage, levels: BoardSyllabusesPage as BoardPage, subjects: QualificationSyllabusesPage as LevelPage, params: qualificationSyllabusesParams },
 ];
 
@@ -167,7 +162,8 @@ describe("other ways in", () => {
   it("the study library, the homepage and old preview links open the levels, not the board page", async () => {
     await renderPage(BoardResourcesPage(boardProps("caie")));
     expect(screen.getByRole("link", { name: /Yearly past papers/ })).toHaveAttribute("href", "/boards/caie/past-papers");
-    expect(screen.getByRole("link", { name: /Topical papers/ })).toHaveAttribute("href", "/boards/caie/topical-papers");
+    // Topical Past Papers are a product only (owner, 18 Dec 2026): the board's products.
+    expect(screen.getByRole("link", { name: /Topical Past Papers/ })).toHaveAttribute("href", "/products?type=topical-papers&board=caie");
     // No standalone Revision Notes (owner brief, 14 Dec 2026).
     expect(screen.queryByRole("link", { name: /Revision notes/ })).toBeNull();
     expect(screen.getByRole("link", { name: /^Syllabuses/ })).toHaveAttribute("href", "/boards/caie/syllabuses");
@@ -188,21 +184,20 @@ describe("other ways in", () => {
 
 describe("switching boards keeps what the student is studying", () => {
   it("stays on the same board page", () => {
-    for (const page of ["past-papers", "topical-papers", "syllabuses", "timetables", "resources"]) {
+    for (const page of ["past-papers", "syllabuses", "timetables", "resources"]) {
       expect(boardSwitchHref(`/boards/caie/${page}`, "edexcel")).toBe(`/boards/edexcel/${page}`);
     }
   });
 
   it("moves a level's list to the same level, or to the new board's levels", () => {
-    for (const resource of ["past-papers", "topical-papers", "syllabuses"]) {
+    for (const resource of ["past-papers", "syllabuses"]) {
       expect(boardSwitchHref(`/boards/aqa/gcse/${resource}`, "ocr")).toBe(`/boards/ocr/gcse/${resource}`);
       expect(boardSwitchHref(`/boards/caie/igcse/${resource}`, "edexcel")).toBe(`/boards/edexcel/${resource}`);
     }
   });
 
-  it("moves a subject's papers, topics or syllabus to the new board's list of the same thing", () => {
+  it("moves a subject's papers or syllabus to the new board's list of the same thing", () => {
     expect(boardSwitchHref("/boards/caie/igcse/mathematics-0580/past-papers/2025-mj-42", "aqa")).toBe("/boards/aqa/past-papers");
-    expect(boardSwitchHref("/boards/caie/igcse/mathematics-0580/topical-papers/number", "aqa")).toBe("/boards/aqa/topical-papers");
     expect(boardSwitchHref("/boards/caie/igcse/mathematics-0580/syllabus", "aqa")).toBe("/boards/aqa/syllabuses");
     // The level carries over when the new board has it.
     expect(boardSwitchHref("/boards/aqa/gcse/biology-8461/syllabus", "ocr")).toBe("/boards/ocr/gcse/syllabuses");

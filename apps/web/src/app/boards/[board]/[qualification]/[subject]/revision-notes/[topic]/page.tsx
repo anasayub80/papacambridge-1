@@ -6,7 +6,7 @@ import { deckFor } from "@/data/learning/registry";
 import { hasMcqContent } from "@/data/mcq/registry";
 import { hasPastPapers } from "@/data/past-papers";
 import { notedTopicSlugs, topicNote } from "@/data/topic-notes";
-import { getTopic, getTopics, hasTopicalPapers } from "@/data/topics";
+import { getTopic, getTopics } from "@/data/topics";
 import { routes } from "@/lib/routes";
 import { resolveSubject, subjectCrumbs, subjectEyebrow, subjectLabel } from "@/lib/subject-page";
 import { ArrowLeft, ChevronRight, FileText, Layers, ListChecks, ListTree } from "lucide-react";
@@ -62,14 +62,6 @@ export default async function RevisionNotePage({ params }: Props) {
   const next = noted[at + 1];
 
   const practice = [
-    hasTopicalPapers(subject)
-      ? {
-          label: `${topic.name} questions`,
-          sub: "Past-paper questions on this topic",
-          href: routes.topic(board.slug, qualification.slug, subject.slug, topic.slug),
-          Icon: ListTree,
-        }
-      : null,
     hasPastPapers(subject)
       ? {
           label: "Yearly past papers",

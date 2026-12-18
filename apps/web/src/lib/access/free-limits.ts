@@ -60,10 +60,12 @@ export const FREE_METERS: Readonly<Record<FreeMeterId, FreeMeter>> = {
     unit: { one: "topical solved paper", many: "topical solved papers" },
     counts: null,
   },
+  // Topical Past Papers are a product only (owner, 18 Dec 2026): their free pages are gone, so nothing
+  // of them is free to count either.
   "topical-papers": {
     id: "topical-papers",
     unit: { one: "topic", many: "topics" },
-    counts: "A topic's questions opened on its topical past papers page; opening it again counts once.",
+    counts: null,
   },
 };
 

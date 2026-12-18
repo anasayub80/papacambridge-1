@@ -132,7 +132,8 @@ describe("no standalone Revision Notes in navigation", () => {
 
 describe("no standalone Revision Notes pages", () => {
   it("has no board, level or subject list of notes", () => {
-    expect(BROWSE_RESOURCES).toEqual(["past-papers", "topical-papers", "syllabuses"]);
+    // No free topical papers either (owner, 18 Dec 2026).
+    expect(BROWSE_RESOURCES).toEqual(["past-papers", "syllabuses"]);
     expect(existsSync(join(APP, "revision-notes"))).toBe(false);
     expect(existsSync(join(APP, "[qualification]/revision-notes"))).toBe(false);
     expect(existsSync(join(APP, "[qualification]/[subject]/revision-notes/page.tsx"))).toBe(false);

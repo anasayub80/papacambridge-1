@@ -2,7 +2,6 @@ import QualificationSyllabusesPage from "@/app/boards/[board]/[qualification]/sy
 import BoardResourcesPage from "@/app/boards/[board]/resources/page";
 import BoardSyllabusesPage from "@/app/boards/[board]/syllabuses/page";
 import TimetablesPage from "@/app/boards/[board]/timetables/page";
-import BoardTopicalPapersPage from "@/app/boards/[board]/topical-papers/page";
 import { navMenus } from "@/components/header/nav-data";
 import { TimetableView, type TimetableRow } from "@/components/library/timetable-view";
 import { AppProviders } from "@/components/providers";
@@ -55,7 +54,7 @@ describe("board-level routes", () => {
     const menus = navMenus(getBoardBySlug("aqa"));
     const hrefs = menus.flatMap((menu) => menu.groups.flatMap((group) => [...group.items, ...(group.more ? [group.more] : [])].map((item) => item.href)));
     expect(hrefs).toEqual(
-      expect.arrayContaining(["/boards/aqa/syllabuses", "/boards/aqa/timetables", "/boards/aqa/topical-papers", "/boards/aqa/resources"]),
+      expect.arrayContaining(["/boards/aqa/syllabuses", "/boards/aqa/timetables", "/products?type=topical-papers&board=aqa", "/boards/aqa/resources"]),
     );
     // Only the two pages the owner listed that don't exist yet open a "not available yet" page; Solved Past
     // Papers and Mocks / Practice Papers are catalogue categories since 14 Dec 2026.
@@ -73,7 +72,8 @@ describe("board study library pages", () => {
       .filter((href) => href?.startsWith("/boards/caie/") || href?.startsWith("/products"));
     expect(hrefs).toEqual(
       expect.arrayContaining([
-        "/boards/caie/topical-papers",
+        // Topical Past Papers are a product only (owner, 18 Dec 2026).
+        "/products?type=topical-papers&board=caie",
         "/boards/caie/syllabuses",
         "/boards/caie/timetables",
         "/products?board=caie",
@@ -99,9 +99,7 @@ describe("board study library pages", () => {
     );
   });
 
-  it("lists topical papers by qualification, and 404s for unknown boards", async () => {
-    await renderPage(BoardTopicalPapersPage(CAIE));
-    expect(screen.getByRole("link", { name: /^IGCSE/ })).toHaveAttribute("href", "/boards/caie/igcse/topical-papers");
+  it("404s for unknown boards", async () => {
     await expect(
       BoardResourcesPage({ params: Promise.resolve({ board: "nope" }), searchParams: noSearch }),
     ).rejects.toThrow("NEXT_NOT_FOUND");

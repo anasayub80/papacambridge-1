@@ -23,7 +23,8 @@ import { currentSolvedSection, TOPICAL_SOLVED_ID, YEARLY_SOLVED_ID } from "./sol
  * A main section's `category` is its free-access category (`CategoryId`): the free meter, the read-
  * online pages and the free-access offer. The first one stays `past-papers`, because what it counts
  * is ordinary past papers read online, not the compiled product. Each solved category has its own, with
- * nothing free to count (lib/access/free-limits.ts), as Solved Past Papers had.
+ * nothing free to count (lib/access/free-limits.ts), as Solved Past Papers had; so has Topical Past
+ * Papers, sold only as the product since its free pages were removed (owner, 18 Dec 2026).
  */
 
 export type CategoryId = "past-papers" | typeof YEARLY_SOLVED_ID | typeof TOPICAL_SOLVED_ID | "topical-papers";
@@ -40,7 +41,7 @@ export interface CatalogSection {
   /** Main sections: the free-access category (free meter, read-online pages, offer). */
   readonly category?: CategoryId;
   /** The category's own pages to read online, on each subject (`/boards/…/{resource}`). */
-  readonly resource?: "past-papers" | "topical-papers";
+  readonly resource?: "past-papers";
 }
 
 const typed = (type: ProductType) => getProductType(type);
@@ -63,7 +64,6 @@ export const CATALOG_SECTIONS: readonly CatalogSection[] = [
     types: ["topical-papers"],
     main: true,
     category: "topical-papers",
-    resource: "topical-papers",
   },
   { id: "predicted-papers", title: typed("predicted-papers").title, description: typed("predicted-papers").description, types: ["predicted-papers"], main: false },
   { id: "practice-papers", title: typed("practice-papers").title, description: typed("practice-papers").description, types: ["practice-papers"], main: false },

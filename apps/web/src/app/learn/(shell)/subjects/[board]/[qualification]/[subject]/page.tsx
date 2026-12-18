@@ -10,7 +10,6 @@ import { topicLearningSummary, writtenQuestionsFor } from "@/data/learning/regis
 import { hasMcqContent } from "@/data/mcq/registry";
 import { hasPastPapers } from "@/data/past-papers";
 import { syllabusFor } from "@/data/syllabus";
-import { hasTopicalPapers } from "@/data/topics";
 import { videosForSubject } from "@/data/video/catalog";
 import { routes } from "@/lib/routes";
 import type { Metadata } from "next";
@@ -67,12 +66,9 @@ export default async function LearnerSubjectPage({ params }: PageProps<"/learn/s
   const links: Record<SubjectDestinationId, DestinationLink> = {
     // Signed-in students read notes inside the topic page, beside the video and questions.
     notes: firstTopic ? { href: topicHref(firstTopic.slug, "notes"), feature: "revision-notes" } : { feature: "revision-notes" },
-    // Interactive topical questions are Pro; the free topical past papers are a different thing, named as such.
-    topical: questionTopic
-      ? { href: topicHref(questionTopic.slug, "questions"), feature: "topic-questions" }
-      : hasTopicalPapers(subject)
-        ? { href: routes.topical(board, qualification, subject.slug), detail: "Topical past papers (PDF)", feature: "topical-papers" }
-        : { feature: "topic-questions" },
+    // Interactive topical questions are Pro. There are no free topical past papers to fall back on: they
+    // are sold only as the Topical Past Papers product (owner, 18 Dec 2026).
+    topical: questionTopic ? { href: topicHref(questionTopic.slug, "questions"), feature: "topic-questions" } : { feature: "topic-questions" },
     papers: hasPastPapers(subject) ? { href: routes.pastPapers(board, qualification, subject.slug), feature: "past-papers" } : { feature: "past-papers" },
     mcq: mcq ? { href: routes.mcqSubject(board, qualification, subject.slug), feature: "mcq-solver" } : { feature: "mcq-solver" },
     // The subject's decks, one per topic, with the student's progress (owner brief, 17 Dec 2026).

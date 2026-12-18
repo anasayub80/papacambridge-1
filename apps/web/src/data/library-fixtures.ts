@@ -88,7 +88,8 @@ export const OWNED_PRODUCTS: readonly OwnedProduct[] = [
     terms: TERMS_OPEN,
     download: false,
     purchasedOn: "2026-11-20",
-    open: { label: "Open topics", href: routes.topical("caie", "igcse", "physics-0625") },
+    // There are no free topical papers pages to open (owner, 18 Dec 2026): the product page, as for the others.
+    open: { label: "View product", href: routes.product("caie-igcse-physics-0625-topical-papers") },
   },
   {
     id: "owned-solved",

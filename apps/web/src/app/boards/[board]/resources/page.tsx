@@ -7,8 +7,9 @@ import { boardHasFlashcards } from "@/data/learning/flashcard-catalog";
 import { hasPastPapers } from "@/data/past-papers";
 import { productBoards } from "@/data/products";
 import { getTimetable } from "@/data/timetables";
-import { hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
+import { hasSyllabusPage } from "@/data/topics";
 import { routes } from "@/lib/routes";
+import { topicalPapersHref } from "@/lib/topical-papers";
 import { boardCrumbs } from "@/lib/subject-page";
 import {
   CalendarDays,
@@ -71,15 +72,14 @@ export default async function BoardResourcesPage({ params }: PageProps<"/boards/
           Icon: FileText,
         }
       : null,
-    subjects.some(hasTopicalPapers)
-      ? {
-          id: "topical",
-          label: "Topical papers",
-          description: "Past-paper questions grouped by topic.",
-          href: routes.boardTopical(board.slug),
-          Icon: ListTree,
-        }
-      : null,
+    // Sold only as products (owner, 18 Dec 2026): the board's Topical Past Papers products.
+    {
+      id: "topical",
+      label: "Topical Past Papers",
+      description: "Past-paper questions grouped by topic, sold by subject.",
+      href: topicalPapersHref(board.slug),
+      Icon: ListTree,
+    },
     subjects.some(hasSyllabusPage)
       ? {
           id: "syllabuses",

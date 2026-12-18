@@ -33,7 +33,8 @@ export type LearnerToolId =
   | "study-planner";
 
 /** Public features that are not a workspace tool. */
-export type PublicFeatureId = "reader" | "annotations" | "topical-papers" | "course-previews" | "full-courses" | "study-packs";
+/** No free topical papers: Topical Past Papers are a product only (owner, 18 Dec 2026). */
+export type PublicFeatureId = "reader" | "annotations" | "course-previews" | "full-courses" | "study-packs";
 
 export type FeatureKey = LearnerToolId | PublicFeatureId;
 
@@ -72,7 +73,7 @@ export const FEATURE_RULES: Readonly<Record<FeatureKey, ToolRule>> = {
     tier: "pro",
     basis: "owner",
     built: true,
-    note: "Interactive questions by topic. Topical past papers and the MCQ solver stay free",
+    note: "Interactive questions by topic. The MCQ solver stays free",
     plan: "topical-papers",
   },
   "mock-exams": { tier: "undecided", basis: "undecided", built: true, note: "Synthetic sample mocks for Physics 0625 and Biology 0610" },
@@ -91,7 +92,6 @@ export const FEATURE_RULES: Readonly<Record<FeatureKey, ToolRule>> = {
   "study-planner": { tier: "undecided", basis: "undecided", built: true, note: "A weekly plan from your subjects, exam dates and free time" },
   reader: { tier: "free", basis: "owner", built: true },
   annotations: { tier: "free", basis: "owner", built: true, note: "Kept in this tab; saving to an account is not decided" },
-  "topical-papers": { tier: "free", basis: "owner", built: true },
   "course-previews": { tier: "free", basis: "proposed", built: true },
   "full-courses": { tier: "separate", basis: "undecided", built: true, note: "Whether Pro includes any individually sold course is not decided" },
   "study-packs": { tier: "separate", basis: "owner", built: true, note: "Including topical past papers; not part of a Student Plan" },
@@ -144,7 +144,7 @@ export const PRO_BENEFITS: readonly ProBenefit[] = [
     title: "Topical past-paper questions",
     summary: "Past-paper questions by syllabus topic, answered one at a time, with mark schemes and worked answers.",
     tools: ["topic-questions"],
-    open: "Topical past papers and the MCQ solver stay free.",
+    open: "The MCQ solver stays free.",
   },
 ];
 

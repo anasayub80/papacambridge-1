@@ -63,8 +63,9 @@ function predictedLevels(board: BoardSlug) {
  * Past Papers lists the resource categories (owner brief, 14 Dec 2026, "Unified catalogue"): the
  * papers everyone can read online, then the catalogue's Compiled Past Papers (owner, 15 Dec 2026),
  * Yearly and Topical Solved Past Papers (two categories since 18 Dec 2026) and Topical Past Papers, with
- * no Free or Student Plan groups. Each opens its category: the papers and topics everyone can read, or
- * the Compiled, Yearly Solved and Topical Solved Past Papers products.
+ * no Free or Student Plan groups. Each opens its category: the papers everyone can read, or the
+ * Compiled, Yearly Solved, Topical Solved and Topical Past Papers products (topical papers are a product
+ * only, owner 18 Dec 2026).
  * What a student can open is the access rule's job (lib/access/resource-access.ts), never the menu's.
  */
 export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: string): NavMenu[] {
@@ -88,7 +89,8 @@ export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: stri
             // Yearly and topical solutions: two categories, each its own products (owner brief, 18 Dec 2026).
             { label: YEARLY_SOLVED_TITLE, sub: "Step-by-step solutions to whole papers, year by year", href: routes.products({ type: YEARLY_SOLVED_ID, board: slug }) },
             { label: TOPICAL_SOLVED_TITLE, sub: "Step-by-step solutions to questions, by topic", href: routes.products({ type: TOPICAL_SOLVED_ID, board: slug }) },
-            { label: "Topical Past Papers", sub: "Past-paper questions by topic", href: forBoard(routes.boardTopical) },
+            // Sold only as products (owner, 18 Dec 2026): there are no free topical papers pages.
+            { label: "Topical Past Papers", sub: "Past-paper questions by topic", href: routes.products({ type: "topical-papers", board: slug }) },
           ],
           more: { label: board ? `All ${board.code} products` : "All products", href: routes.products({ board: slug }) },
         },
@@ -176,7 +178,7 @@ export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: stri
 
 /**
  * Which menu a public path belongs to, for the header's current state. Board routes split in two:
- * a board's past papers (its qualification, subject, past-paper and topical pages) belong to Past
+ * a board's past papers (its qualification, subject and past-paper pages) belong to Past
  * Papers; its syllabuses, timetables, notes and resource library to Others. The study-pack
  * catalog belongs to no single menu, so nothing is underlined there.
  */

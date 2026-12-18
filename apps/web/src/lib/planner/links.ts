@@ -2,7 +2,7 @@ import { runningPass } from "@/data/learner-access";
 import type { AccessStateId } from "@/data/pro-sessions";
 import { resultsHref } from "@/lib/assessment/links";
 import { subjectParts } from "@/lib/mcq/links";
-import { HAS_MCQ, HAS_TESTS, HAS_TOPICAL_PAPERS, hasFlag, topicOf, topicContent, type ProgressCatalog } from "@/lib/progress/catalog";
+import { HAS_MCQ, HAS_TESTS, hasFlag, topicOf, topicContent, type ProgressCatalog } from "@/lib/progress/catalog";
 import { routes } from "@/lib/routes";
 import type { PlanTask, TaskKind } from "./model";
 
@@ -43,15 +43,14 @@ export function taskLink(task: PlanTask, catalog: ProgressCatalog, access: Acces
           alternative:
             content.mcq && hasFlag(catalog, task.subjectKey, HAS_MCQ)
               ? { label: "Practise MCQs instead", href: routes.mcqPractice(board, qualification, subject, { set: "topic", topic: topic.id }) }
-              : hasFlag(catalog, task.subjectKey, HAS_TOPICAL_PAPERS)
-                ? { label: "Topical past papers instead", href: routes.topic(board, qualification, subject, topic.slug) }
-                : null,
+              : null,
         };
       return open(routes.learnPractice(board, qualification, subject, topic.slug, { from }));
     case "mcq":
       return topic && content.mcq && hasFlag(catalog, task.subjectKey, HAS_MCQ) ? open(routes.mcqPractice(board, qualification, subject, { set: "topic", topic: topic.id })) : { status: "none" };
     case "papers":
-      return topic && hasFlag(catalog, task.subjectKey, HAS_TOPICAL_PAPERS) ? open(routes.topic(board, qualification, subject, topic.slug)) : { status: "none" };
+      // No free topical papers to open (owner, 18 Dec 2026): Topical Past Papers are a product only.
+      return { status: "none" };
     case "flashcards":
       return topic && content.deck ? open(routes.learnFlashcards(board, qualification, subject, topic.slug, { from })) : { status: "none" };
     case "mistakes":
@@ -81,7 +80,6 @@ export function kindsForTopic(catalog: ProgressCatalog, subjectKey: string, topi
   if (content.video && pro) kinds.push("video");
   if (content.mcq && hasFlag(catalog, subjectKey, HAS_MCQ)) kinds.push("mcq");
   if (content.written && pro) kinds.push("questions");
-  if (hasFlag(catalog, subjectKey, HAS_TOPICAL_PAPERS)) kinds.push("papers");
   if (content.deck) kinds.push("flashcards");
   kinds.push("mistakes");
   if (hasFlag(catalog, subjectKey, HAS_TESTS) && (content.mcq || content.written)) kinds.push("test");

@@ -235,15 +235,16 @@ describe("subject hub", () => {
     // 0980 is a subject of its own in the real catalogue (18 Dec 2026), so 0580 has no other code.
     expect(screen.queryByText("Also listed as")).toBeNull();
     expect(screen.getByText("Tiers").nextElementSibling).toHaveTextContent("Core & Extended");
-    // Phase 1A.3: yearly papers open the real sample listing. Phase 1A.4: topical papers and the
-    // syllabus open their own pages. No standalone Revision Notes (owner brief, 14 Dec 2026).
+    // Phase 1A.3: yearly papers open the real sample listing; the syllabus opens its own page. Topical
+    // past papers open the product (no free topical papers, owner 18 Dec 2026). No standalone Revision
+    // Notes (owner brief, 14 Dec 2026).
     expect(screen.getByRole("link", { name: /^Past papers/ })).toHaveAttribute(
       "href",
       "/boards/caie/igcse/mathematics-0580/past-papers",
     );
     expect(screen.getByRole("link", { name: /Topical past papers/ })).toHaveAttribute(
       "href",
-      "/boards/caie/igcse/mathematics-0580/topical-papers",
+      "/products/caie-igcse-mathematics-0580-topical-papers",
     );
     expect(screen.queryByRole("link", { name: /Revision notes/ })).toBeNull();
     expect(screen.getByRole("link", { name: /^Syllabus/ })).toHaveAttribute(

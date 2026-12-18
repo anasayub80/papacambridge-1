@@ -6,7 +6,8 @@ import type { ResourceCategoryId } from "@/data/curriculum";
  * the level (`/boards/{board}/{resource}`), then the subject (`/boards/{board}/{qualification}/{resource}`),
  * then opens that subject's resource (owner, 12 Dec 2026). Pages: `components/discovery/resource-browse.tsx`.
  */
-export const BROWSE_RESOURCES = ["past-papers", "topical-papers", "syllabuses"] as const;
+// No topical papers to read: Topical Past Papers are a product only (owner, 18 Dec 2026).
+export const BROWSE_RESOURCES = ["past-papers", "syllabuses"] as const;
 export type BrowseResource = (typeof BROWSE_RESOURCES)[number];
 export const isBrowseResource = (value: string | undefined): value is BrowseResource =>
   (BROWSE_RESOURCES as readonly (string | undefined)[]).includes(value);
@@ -54,17 +55,6 @@ export const routes = {
     item: string,
     params: { attempt?: string | null; part?: string | null; from?: string | null } = {},
   ) => withParams(`/boards/${board}/${qualification}/${subject}/past-papers/${item}/answer`, params),
-  /** Topic index for topical past papers. */
-  topical: (board: BoardSlug, qualification: string, subject: string) =>
-    `/boards/${board}/${qualification}/${subject}/topical-papers`,
-  /** One topic's sample questions; `params` holds the filters (year, paper, sub). */
-  topic: (
-    board: BoardSlug,
-    qualification: string,
-    subject: string,
-    topic: string,
-    params: Record<string, string | null | undefined> = {},
-  ) => withParams(`/boards/${board}/${qualification}/${subject}/topical-papers/${topic}`, params),
   /**
    * A topic's written sample note (Phase 1B.4). There is no standalone Revision Notes section (owner
    * brief, 14 Dec 2026): no list of notes by board, level or subject, and only written notes have a page.
@@ -77,7 +67,6 @@ export const routes = {
   /** A board's study library: syllabuses, timetables and products in one place. */
   boardResources: (board: BoardSlug) => `/boards/${board}/resources`,
   boardSyllabuses: (board: BoardSlug) => `/boards/${board}/syllabuses`,
-  boardTopical: (board: BoardSlug) => `/boards/${board}/topical-papers`,
   /** A resource chosen first (`BROWSE_RESOURCES`): the board's levels, then one level's subjects. */
   boardResource: (board: BoardSlug, resource: BrowseResource) => `/boards/${board}/${resource}`,
   qualificationResource: (board: BoardSlug, qualification: string, resource: BrowseResource) =>

@@ -55,7 +55,6 @@ export type TopicResourceKind =
   | "flashcards"
   | "topic-video"
   | "crash-course-lessons"
-  | "topical-papers"
   | "topical-questions"
   | "mark-schemes"
   | "worked-answers"
@@ -86,13 +85,6 @@ export const TOPIC_RESOURCES: readonly TopicResourceDef[] = [
     label: "Course lessons",
     description: "The course lessons that cover this topic.",
     feature: "crash-courses",
-  },
-  {
-    kind: "topical-papers",
-    view: "questions",
-    label: "Topical past papers",
-    description: "Past-paper questions on this topic, opened in the paper they come from.",
-    feature: "topical-papers",
   },
   {
     kind: "topical-questions",
@@ -133,7 +125,6 @@ export interface SubjectResources {
   readonly board: BoardSlug;
   readonly qualification: string;
   readonly subject: string;
-  readonly topicalPapers: boolean;
   /** Its sample papers include a multiple-choice paper (MCQ practice only makes sense then). */
   readonly mcq: boolean;
   readonly crashCourse: { readonly href: string; readonly title: string } | null;
@@ -184,11 +175,6 @@ export function topicResources(
           ? { state: "available", href: topicHas.note }
           : { state: "none", reason: "No written note for this topic in the prototype." };
         break;
-      case "topical-papers":
-        status = have.topicalPapers
-          ? { state: "available", href: routes.topic(board, qualification, subject, topic.slug, { sub: subtopic?.name }) }
-          : { state: "none", reason: "No sample topical papers for this subject yet." };
-        break;
       case "topic-video":
         status = topicHas.video
           ? { state: "available", href: topicHas.video }
@@ -220,18 +206,12 @@ export function topicResources(
         status = topicHas.questions
           ? { state: "available", href: topicHas.questions }
           : phase
-            ? {
-                state: "planned",
-                phase,
-                ...(have.topicalPapers && def.kind === "topical-questions"
-                  ? { related: { label: "Topical past papers (free, available now)", href: routes.topic(board, qualification, subject, topic.slug) } }
-                  : {}),
-              }
+            ? { state: "planned", phase }
             : {
                 state: "none",
                 reason:
                   def.kind === "topical-questions"
-                    ? "No interactive questions for this topic in the prototype yet. Topical past papers are free."
+                    ? "No interactive questions for this topic in the prototype yet."
                     : "Comes with the topic's interactive questions, which this topic doesn't have yet.",
               };
         break;

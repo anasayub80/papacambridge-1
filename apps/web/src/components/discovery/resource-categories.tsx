@@ -5,9 +5,9 @@ import { coursesForSubject } from "@/data/course-list";
 import { courseCategoryName } from "@/data/course-model";
 import { getProduct } from "@/data/products";
 import { TOPICAL_SOLVED_ID, YEARLY_SOLVED_ID, type SolvedProductId } from "@/data/solved-past-papers";
-import { hasTopicalPapers } from "@/data/topics";
 import { subjectCoursesHref } from "@/lib/course-links";
 import { routes } from "@/lib/routes";
+import { topicalPapersHref } from "@/lib/topical-papers";
 import {
   ChevronRight,
   FileText,
@@ -68,13 +68,12 @@ export function getSubjectCategories(
         }
         break;
       case "topical-papers":
+        // Sold only as the product (owner, 18 Dec 2026): the subject's product page, or the category's products.
         entries.push({
           id,
           label: "Topical past papers",
           description: "Past questions grouped by topic, for focused practice.",
-          href: hasTopicalPapers(subject)
-            ? routes.topical(board, subject.qualificationSlug, subject.slug)
-            : resourceHref(id),
+          href: topicalPapersHref(board, subject.qualificationSlug, subject.slug),
           Icon: ListTree,
         });
         break;

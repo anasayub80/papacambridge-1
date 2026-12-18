@@ -12,7 +12,6 @@ import { getProduct, getProducts, getProductType, productAiMarking, toConfigured
 import { sectionOf } from "@/data/resource-catalog";
 import { currentProductAddress } from "@/data/compiled-past-papers";
 import { currentSolvedProductAddress } from "@/data/solved-past-papers";
-import { hasTopicalPapers } from "@/data/topics";
 import { priceSummary } from "@/lib/commerce/configuration";
 import { recommendationPool } from "@/lib/commerce/recommend";
 import { choiceGroups } from "@/lib/commerce/selection";
@@ -151,14 +150,6 @@ export default async function ProductPage({ params, searchParams }: Props) {
               <p>
                 <Link className="link-arrow" href={routes.pastPapers(found.board, qualification.slug, subject.slug)}>
                   Read {label} past papers online
-                  <ChevronRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
-                </Link>
-              </p>
-            ) : null}
-            {found.type === "topical-papers" && hasTopicalPapers(subject) ? (
-              <p>
-                <Link className="link-arrow" href={routes.topical(found.board, qualification.slug, subject.slug)}>
-                  Practise {label} questions by topic online
                   <ChevronRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
                 </Link>
               </p>

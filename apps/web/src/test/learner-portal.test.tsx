@@ -32,7 +32,7 @@ import { findPastPaperItem, getPastPapers } from "@/data/past-papers";
 import { getProduct } from "@/data/products";
 import { returnLabel, safeReturnPath } from "@/data/pro";
 import { topicNote } from "@/data/topic-notes";
-import { getTopic, getTopics, hasTopicalPapers } from "@/data/topics";
+import { getTopics } from "@/data/topics";
 import { DEMO_ACCOUNT_KEY, SAMPLE_STUDENT } from "@/lib/demo-state";
 import * as learnerPaths from "@/lib/learner-paths";
 import { isLearnerPath, isLearnerShellPath } from "@/lib/learner-paths";
@@ -115,7 +115,7 @@ function expectResolvable(href: string) {
   const path = href.split(/[?#]/)[0]!;
   const lesson = new URLSearchParams(href.split("?")[1] ?? "").get("lesson");
   let match: RegExpMatchArray | null;
-  if ((match = path.match(/^\/boards\/([^/]+)\/([^/]+)\/([^/]+)\/(past-papers|revision-notes|topical-papers)(?:\/([^/]+))?$/))) {
+  if ((match = path.match(/^\/boards\/([^/]+)\/([^/]+)\/([^/]+)\/(past-papers|revision-notes)(?:\/([^/]+))?$/))) {
     const [, board, qualification, subjectSlug, kind, item] = match;
     const subject = resolveSubject(`${board}/${qualification}/${subjectSlug}`);
     expect(subject, href).not.toBeNull();
@@ -123,13 +123,10 @@ function expectResolvable(href: string) {
       const collection = getPastPapers(subject!.subject);
       expect(collection, href).not.toBeNull();
       if (item) expect(findPastPaperItem(collection!, item), href).not.toBeNull();
-    } else if (kind === "revision-notes") {
+    } else {
       // No standalone Revision Notes section (owner brief, 14 Dec 2026): only a written topic note has a page.
       expect(item, href).toBeDefined();
       expect(topicNote(subject!.subject, item!), href).not.toBeNull();
-    } else {
-      expect(hasTopicalPapers(subject!.subject), href).toBe(true);
-      if (item) expect(getTopic(subject!.subject, item), href).toBeDefined();
     }
   } else if ((match = path.match(/^\/mcq\/([^/]+)\/([^/]+)\/([^/]+)\/([^/]+)$/))) {
     const found = findMcqPaper(match[1]!, match[2]!, match[3]!, match[4]!);
@@ -362,9 +359,10 @@ describe("free and Pro presentation", () => {
     for (const id of ["mcq-solver", "solving-videos", "revision-videos", "crash-courses", "study-assistant", "topic-questions"] as const) {
       expect(TOOL_RULES[id].basis, id).toBe("owner");
     }
-    for (const id of ["topical-papers", "study-packs"] as const) expect(FEATURE_RULES[id].basis, id).toBe("owner");
+    expect(FEATURE_RULES["study-packs"].basis).toBe("owner");
     expect(TOOL_RULES["mcq-solver"].tier).toBe("free");
-    expect(FEATURE_RULES["topical-papers"].tier).toBe("free");
+    // No free topical papers (owner, 18 Dec 2026): Topical Past Papers are a product only.
+    expect(Object.keys(FEATURE_RULES)).not.toContain("topical-papers");
     expect(TOOL_RULES["topic-questions"].tier).toBe("pro");
     expect(FEATURE_RULES["study-packs"].tier).toBe("separate");
   });
@@ -574,11 +572,11 @@ describe("learner Home", () => {
     const start = screen.getByRole("region", { name: "Start studying" });
     // Then Flashcards on the student's level (owner brief, 17 Dec 2026).
     expect(within(start).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
-      ...["past-papers", "topical-papers", "syllabuses"].map((resource) => `/boards/caie/igcse/${resource}`),
+      ...["past-papers", "syllabuses"].map((resource) => `/boards/caie/igcse/${resource}`),
       "/learn/flashcards?board=caie&qualification=igcse",
     ]);
-    // No standalone Revision Notes (owner brief, 14 Dec 2026).
-    expect(within(start).queryByText(/Revision notes/)).toBeNull();
+    // No standalone Revision Notes (owner brief, 14 Dec 2026) and no free topical papers (18 Dec 2026).
+    expect(within(start).queryByText(/Revision notes|Topical/)).toBeNull();
     const subjects = screen.getByRole("region", { name: "My subjects" });
     expect(within(subjects).getByRole("link", { name: "Open subject: Mathematics 0580" })).toHaveAttribute("href", "/learn/subjects/caie/igcse/mathematics-0580");
     expect(subjects.textContent).not.toMatch(/bought/);
@@ -697,10 +695,10 @@ describe("learner Home", () => {
     mcq.unmount();
 
     renderPortal(<ResourcesHub />, "/learn/resources");
-    // Free resources open the student's own level, as Past papers does. No standalone Revision Notes.
-    expect(await screen.findByRole("link", { name: /Topical past papers/ })).toHaveAttribute("href", "/boards/caie/igcse/topical-papers");
-    expect(screen.queryByRole("link", { name: /Revision notes/ })).toBeNull();
-    expect(screen.getByRole("link", { name: /Syllabuses/ })).toHaveAttribute("href", "/boards/caie/igcse/syllabuses");
+    // Free resources open the student's own level, as Past papers does. No standalone Revision Notes,
+    // and no free topical papers (owner, 18 Dec 2026).
+    expect(await screen.findByRole("link", { name: /Syllabuses/ })).toHaveAttribute("href", "/boards/caie/igcse/syllabuses");
+    expect(screen.queryByRole("link", { name: /Revision notes|Topical past papers/ })).toBeNull();
     expect(screen.getByRole("link", { name: /What you bought/ })).toHaveAttribute("href", "/learn/library?section=products");
     expect(document.body.textContent).not.toMatch(MONEY);
   });

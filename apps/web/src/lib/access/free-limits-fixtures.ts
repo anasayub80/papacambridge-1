@@ -15,5 +15,5 @@ export const SAMPLE_FREE_LIMITS: Readonly<Record<FreeMeterId, FreeLimit | null>>
   // Nothing of Yearly or Topical Solved Past Papers is free in the prototype, so there is nothing to limit.
   "yearly-solved-papers": null,
   "topical-solved-papers": null,
-  "topical-papers": { items: 2, per: "subject", resets: null, sample: FREE_LIMIT_FIXTURE_MARKER },
+  "topical-papers": null,
 };

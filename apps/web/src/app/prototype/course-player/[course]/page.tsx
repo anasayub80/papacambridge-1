@@ -2,7 +2,7 @@ import { CoursePlayer } from "@/components/course-player/course-player";
 import { courseLessons, getCourse, getCourses } from "@/data/courses";
 import { hasPastPapers } from "@/data/past-papers";
 import { notedTopicSlugs } from "@/data/topic-notes";
-import { hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
+import { hasSyllabusPage } from "@/data/topics";
 import { videoForLesson } from "@/data/video/catalog";
 import type { VideoResource } from "@/data/video/model";
 import type { Metadata, Viewport } from "next";
@@ -65,7 +65,6 @@ export default async function CoursePlayerPage({ params, searchParams }: Props) 
       initialLessonId={initialLessonId}
       has={{
         pastPapers: hasPastPapers(subject),
-        topical: hasTopicalPapers(subject),
         notedTopics: notedTopicSlugs(subject),
         syllabus: hasSyllabusPage(subject),
       }}

@@ -6,7 +6,7 @@ import { SampleBanner, subjectName } from "@/components/progress/parts";
 import { addDays, compareDates, daysBetween, formatDay, formatShortDay, parseIsoDate, type IsoDate } from "@/lib/calendar-date";
 import { daysToGo, goalText, hasErrors, sessionOptions, validateGoal, type GoalDraft, type GoalErrors } from "@/lib/planner/goals";
 import { DEFAULT_AVAILABILITY, emptyPlan, MAX_GOALS, MAX_UNAVAILABLE, newId, NOTE_MAX, REASON_LABELS, savePlan, SESSION_LENGTHS, type ExamGoal, type PlanSettings, type StudyPlan } from "@/lib/planner/model";
-import { HAS_MCQ, HAS_TESTS, HAS_TOPICAL_PAPERS, hasFlag, syllabusOf, type ProgressCatalog } from "@/lib/progress/catalog";
+import { HAS_MCQ, HAS_TESTS, hasFlag, syllabusOf, type ProgressCatalog } from "@/lib/progress/catalog";
 import { formatMinutes, formatShortWeekday, WEEKDAYS } from "@/lib/progress/days";
 import { routes } from "@/lib/routes";
 import { runningPass } from "@/data/learner-access";
@@ -446,7 +446,6 @@ function contentText(catalog: ProgressCatalog, subjectKey: string, pro: boolean)
     pro && count((t) => Boolean(t.video)) ? `videos for ${plural(count((t) => Boolean(t.video)), "topic")}` : null,
     subject?.mocks?.length ? plural(subject.mocks.length, "mock exam") : null,
     hasFlag(catalog, subjectKey, HAS_TESTS) ? "custom tests" : null,
-    hasFlag(catalog, subjectKey, HAS_TOPICAL_PAPERS) ? "topical past papers" : null,
   ].filter(Boolean);
   return parts.length ? parts.join(", ") : "Nothing to plan with in the prototype yet";
 }

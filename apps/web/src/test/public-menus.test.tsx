@@ -88,7 +88,8 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     expect(href(papers, "Compiled Past Papers")).toBe("/products?type=compiled-past-papers&board=edexcel");
     expect(href(papers, "Yearly Solved Past Papers")).toBe("/products?type=yearly-solved-papers&board=edexcel");
     expect(href(papers, "Topical Solved Past Papers")).toBe("/products?type=topical-solved-papers&board=edexcel");
-    expect(href(papers, "Topical Past Papers")).toBe("/boards/edexcel/topical-papers");
+    // A product only (owner, 18 Dec 2026): there are no free topical papers pages.
+    expect(href(papers, "Topical Past Papers")).toBe("/products?type=topical-papers&board=edexcel");
     expect(href(papers, "All Edexcel products")).toBe("/products?board=edexcel");
     // One group by category: no Free or Student Plan grouping, and no plan, price or access word.
     expect(papers!.groups).toHaveLength(1);
@@ -144,9 +145,6 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
       "/boards/caie/igcse/physics-0625/past-papers/2025-mj-42",
       "/boards/caie/past-papers",
       "/boards/caie/igcse/past-papers",
-      "/boards/caie/topical-papers",
-      "/boards/caie/igcse/topical-papers",
-      "/boards/caie/igcse/physics-0625/topical-papers/motion",
     ]) {
       expect(publicSection(path), path).toBe("papers");
     }

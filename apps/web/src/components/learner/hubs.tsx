@@ -254,7 +254,6 @@ export function ResourcesHub() {
         {board ? (
           <Rows
             rows={[
-              { key: "topical", label: "Topical past papers", href: resourceHref(board, "topical-papers"), icon: BookMarked },
               { key: "syllabuses", label: "Syllabuses", href: resourceHref(board, "syllabuses"), icon: ScrollText },
               { key: "timetables", label: "Exam timetables", href: routes.timetables(board), icon: CalendarClock },
               // Owner brief, 17 Dec 2026: where the board has decks.

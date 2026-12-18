@@ -812,19 +812,16 @@
   @container lc (min-width: 560px) {
     .lhsub-grid--pick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
-  /* Start studying's three free resources (no standalone Revision Notes, owner brief 14 Dec 2026):
-     one row from 720px; two columns below, the third tile taking the whole row instead of a gap. */
+  /* Start studying's free resources: past papers and syllabuses, with Flashcards where the level has
+     decks (owner brief, 17 Dec 2026); no standalone Revision Notes (14 Dec 2026) and no free topical
+     papers (18 Dec 2026). Two columns, a third tile taking the whole row instead of a gap below 720px
+     and joining the row from there. */
+  .lhome .lhome-start { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @container lc (max-width: 719.98px) {
-    .lhome .lhome-start { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .lhome .lhome-start > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   }
   @container lc (min-width: 720px) {
-    .lhome .lhome-start { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    /* With Flashcards (owner brief, 17 Dec 2026) there are four: two by two, then one row from 1100px. */
-    .lhome .lhome-start:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @container lc (min-width: 1100px) {
-    .lhome .lhome-start:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .lhome .lhome-start:has(> :nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @container lc (min-width: 1100px) {
     .lhsub-grid--pick { grid-template-columns: repeat(6, minmax(0, 1fr)); }

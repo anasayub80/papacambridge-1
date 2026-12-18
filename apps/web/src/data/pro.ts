@@ -117,7 +117,6 @@ export const COMPARISON: readonly CompareGroup[] = [
       row("reader", "Reader with split view, find, zoom and full screen"),
       row("annotations", "Pen, highlighter and notes on papers"),
       row("mcq-solver", "MCQ solver for full multiple-choice papers"),
-      row("topical-papers", "Topical past papers: browse papers by topic"),
       row("revision-notes", "Written revision notes"),
     ],
   },
@@ -156,7 +155,6 @@ export interface FeatureDetail {
 }
 
 const SAMPLE_PAPER = ["caie", "igcse", "mathematics-0580", "2025-mj-42"] as const;
-const SAMPLE_SUBJECT = ["caie", "igcse", "mathematics-0580"] as const;
 const SAMPLE_NOTE = ["caie", "igcse", "physics-0625", "motion"] as const;
 
 /** Free features shown beside the Pro benefits, so it is clear what stays free. */
@@ -176,11 +174,6 @@ export const FREE_DETAILS: Readonly<Partial<Record<FeatureKey, FeatureDetail>>> 
     title: "MCQ solver",
     body: "Answer full multiple-choice papers online in practice or exam mode, as a guest or signed in, then review every answer and practise your mistakes. Free for everyone, with no daily limit.",
     sample: { href: routes.mcq(), label: "Open multiple-choice practice" },
-  },
-  "topical-papers": {
-    title: "Topical past papers",
-    body: "Browse past-paper questions grouped by topic and open the paper they come from. Free today and staying free.",
-    sample: { href: routes.topical(...SAMPLE_SUBJECT), label: "Browse sample topics" },
   },
 };
 

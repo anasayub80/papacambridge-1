@@ -2,7 +2,7 @@ import { runningPass } from "@/data/learner-access";
 import type { AccessStateId } from "@/data/pro-sessions";
 import { addDays, compareDates, daysBetween, type IsoDate } from "@/lib/calendar-date";
 import { subjectProgress, type TopicProgress } from "@/lib/progress/aggregate";
-import { HAS_MCQ, HAS_TESTS, HAS_TOPICAL_PAPERS, hasFlag, syllabusOf, topicContent, type ProgressCatalog } from "@/lib/progress/catalog";
+import { HAS_MCQ, HAS_TESTS, hasFlag, syllabusOf, topicContent, type ProgressCatalog } from "@/lib/progress/catalog";
 import { weekdayOf } from "@/lib/progress/days";
 import type { Evidence } from "@/lib/progress/evidence";
 import { deriveAllMistakes, isActive } from "@/lib/progress/mistakes";
@@ -159,7 +159,6 @@ export function subjectItems(subjectKey: string, input: Pick<PlanInput, "catalog
     if (content.mcq && hasFlag(catalog, subjectKey, HAS_MCQ)) practise = item("mcq", `Practise ${topic.name} MCQs`);
     else if (pro && content.written) practise = item("questions", `Answer ${topic.name} questions`);
     else if (hasFlag(catalog, subjectKey, HAS_TESTS) && (content.mcq || content.written)) practise = item("test", `Custom test on ${topic.name}`);
-    else if (hasFlag(catalog, subjectKey, HAS_TOPICAL_PAPERS)) practise = item("papers", `${topic.name} topical past papers`);
     const review = content.deck ? item("flashcards", `Review ${topic.name} flashcards`, content.deck.id, Math.min(FLASHCARD_MINUTES, session)) : null;
     const steps =
       reason === "needs-practice" ? [learn, practise, review] : reason === "developing" ? [practise, review] : reason === "unstudied" ? [learn, practise] : reason === "insufficient" ? [practise] : [review];

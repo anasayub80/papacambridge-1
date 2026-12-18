@@ -659,10 +659,8 @@ describe("lesson player prototype", () => {
     const panel = screen.getByRole("tabpanel");
     const lesson = courseLessons(getCourse(CRASH)!)[3]!;
     expect(lesson.topicSlug).toBeDefined();
-    expect(within(panel).getByRole("link", { name: /Past-paper questions on this topic/ })).toHaveAttribute(
-      "href",
-      routes.topic("caie", "igcse", "physics-0625", lesson.topicSlug!),
-    );
+    // No free topical papers to link (owner, 18 Dec 2026).
+    expect(within(panel).queryByRole("link", { name: /Past-paper questions on this topic|topical papers/i })).toBeNull();
     expect(within(panel).getByRole("link", { name: /Physics past papers/ })).toHaveAttribute(
       "href",
       routes.pastPapers("caie", "igcse", "physics-0625"),

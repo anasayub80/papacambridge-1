@@ -7,7 +7,7 @@ import { flashcardSubjectKeys } from "@/data/learning/flashcard-subjects";
 import { OPEN_OWNED } from "@/data/library-fixtures";
 import { updateProfile } from "@/lib/learner-state";
 import { routes, type BrowseResource } from "@/lib/routes";
-import { ArrowRight, BookMarked, FileText, Layers, Plus, ScrollText, type LucideIcon } from "lucide-react";
+import { ArrowRight, FileText, Layers, Plus, ScrollText, type LucideIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useId, useState } from "react";
@@ -194,7 +194,6 @@ function FirstSubject() {
 /** The free resources a student can open for their level (`BROWSE_RESOURCES`, the public pages). */
 const START: readonly { readonly id: BrowseResource; readonly label: string; readonly text: string; readonly icon: LucideIcon }[] = [
   { id: "past-papers", label: "Past papers", text: "Question papers and mark schemes", icon: FileText },
-  { id: "topical-papers", label: "Topical past papers", text: "Exam questions sorted by topic", icon: BookMarked },
   { id: "syllabuses", label: "Syllabuses", text: "What each exam covers", icon: ScrollText },
 ];
 

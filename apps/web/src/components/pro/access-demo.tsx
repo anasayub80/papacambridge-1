@@ -23,7 +23,6 @@ import {
   Lock,
   MessagesSquare,
   NotebookText,
-  Search,
   SquareCheckBig,
   type LucideIcon,
 } from "lucide-react";
@@ -57,7 +56,6 @@ interface FreeTool {
 
 const FREE_TOOLS: readonly FreeTool[] = [
   { label: "Past papers and the reader", sub: "Free for everyone", Icon: FileText, href: SAMPLE_PAPER },
-  { label: "Topical past papers", sub: "Free for everyone", Icon: Search, href: routes.topical("caie", "igcse", "mathematics-0580") },
   { label: "MCQ solver", sub: "Free for everyone", Icon: SquareCheckBig, info: { feature: "mcq-solver" } },
 ];
 

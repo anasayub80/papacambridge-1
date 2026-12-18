@@ -152,16 +152,6 @@ export const SAMPLE_CONTINUE: readonly ActivityItem[] = [
 export const SAMPLE_RECENT: readonly ActivityItem[] = [
   ...SAMPLE_CONTINUE,
   {
-    id: "recent-topical",
-    kind: "topical",
-    title: "Electricity: topical questions",
-    subjectKey: "caie/igcse/physics-0625",
-    detail: "Opened from the topic list",
-    progress: null,
-    href: routes.topic("caie", "igcse", "physics-0625", "electricity"),
-    when: "2026-12-03",
-  },
-  {
     id: "recent-pack",
     kind: "pack",
     title: "Physics 0625 Topical Past Papers",

@@ -251,14 +251,15 @@ describe("Pro benefits", () => {
     }
   });
 
-  it("keeps the MCQ solver, public papers and topical past papers free, and study packs separate", () => {
-    for (const id of ["mcq-solver", "past-papers", "topical-papers", "reader"] as const) expect(FEATURE_RULES[id].tier, id).toBe("free");
+  it("keeps the MCQ solver and public papers free, and study packs separate", () => {
+    for (const id of ["mcq-solver", "past-papers", "reader"] as const) expect(FEATURE_RULES[id].tier, id).toBe("free");
     expect(FEATURE_RULES["study-packs"].tier).toBe("separate");
-    // Interactive topical questions are Pro, and a different thing from the free topical papers.
+    // Interactive topical questions are Pro. There are no free topical papers (owner, 18 Dec 2026):
+    // Topical Past Papers are a product only.
     expect(FEATURE_RULES["topic-questions"].tier).toBe("pro");
+    expect(Object.keys(FEATURE_RULES)).not.toContain("topical-papers");
     for (const state of ["free", "active", "expiring", "expired"] as const) {
       expect(toolBadges("mcq-solver", state).map((badge) => badge.label), state).toContain("Free");
-      expect(toolBadges("topical-papers", state).map((badge) => badge.label), state).toEqual(["Free"]);
     }
   });
 
@@ -330,12 +331,12 @@ describe("syllabus topics", () => {
     const resources = Object.fromEntries(topicResources(mathsHave, geometry, findSubtopic(geometry, "angles")).map((r) => [r.kind, r.status]));
     // Only a written note has a page (no standalone Revision Notes, owner brief 14 Dec 2026); Maths has none.
     expect(resources.notes).toEqual({ state: "none", reason: "No written note for this topic in the prototype." });
-    expect(resources["topical-papers"]).toMatchObject({ state: "available" });
-    expect((resources["topical-papers"] as { href: string }).href).toMatch(/^\/boards\/caie\/igcse\/mathematics-0580\/topical-papers\/geometry\?sub=Angles$/);
+    // No free topical papers (owner, 18 Dec 2026).
+    expect(resources).not.toHaveProperty("topical-papers");
     // Built in 1B.6 for a few sample topics; Maths has none.
     expect(resources["topic-video"]).toEqual({ state: "none", reason: "No topic video for this topic in the prototype yet." });
     // Built in 1B.4 for the sample topics; Maths has none, so these say so instead of "planned".
-    expect(resources["topical-questions"]).toMatchObject({ state: "none", reason: expect.stringMatching(/Topical past papers are free/) });
+    expect(resources["topical-questions"]).toEqual({ state: "none", reason: "No interactive questions for this topic in the prototype yet." });
     expect(resources["mark-schemes"]).toMatchObject({ state: "none" });
     expect(resources.flashcards).toMatchObject({ state: "none" });
     expect(resources["mcq-practice"]).toEqual({ state: "none", reason: "No multiple-choice papers are prepared for this subject yet." });
@@ -546,17 +547,15 @@ describe("topic workspace", () => {
     expect(document.querySelector(".lpage")?.textContent).not.toMatch(MONEY);
   });
 
-  it("lists the questions view with free topical papers, Pro interactive questions and free MCQ practice", async () => {
+  it("lists the questions view with Pro interactive questions and free MCQ practice, and no free topical papers", async () => {
     nav.search = new URLSearchParams("view=questions");
     const topics = syllabusFor(getSubject("caie", "igcse", "physics-0625")!).topics;
-    // A topic without sample questions: the row says so and points to the free topical papers.
+    // A topic without sample questions: the row says so. There are no free topical papers (owner, 18 Dec 2026).
     const bare = topics.find((topic) => !topicLearningSummary("caie/igcse/physics-0625", topic.id).written)!;
     const { unmount } = renderPortal(await topicPage({ ...PHYSICS, topic: bare.slug }), "/learn/subjects/caie/igcse/physics-0625/topics/x");
     const panel = await screen.findByRole("region", { name: /^Questions/ });
     const row = (scope: HTMLElement, label: string) => within(scope).getByText(label, { selector: ".ltres__label" }).closest("li")!;
-    expect(within(row(panel, "Topical past papers")).getByRole("link", { name: /Open/ })).toHaveAttribute("href", expect.stringMatching(/^\/boards\/caie\/igcse\/physics-0625\/topical-papers\//));
-    // Free resources carry no tag for students (owner, 10 Dec 2026), and never a Pro one.
-    expect(row(panel, "Topical past papers")).not.toHaveTextContent(/\bPro\b|not decided|proposed/);
+    expect(within(panel).queryByText("Topical past papers", { selector: ".ltres__label" })).toBeNull();
     expect(row(panel, "Interactive topical questions")).toHaveTextContent("No interactive questions for this topic in the prototype yet");
     expect(row(panel, "Interactive topical questions")).not.toHaveTextContent("Planned");
     expect(within(row(panel, "MCQ topical practice")).getByRole("link", { name: /Open/ })).toHaveAttribute("href", expect.stringMatching(/^\/mcq\/caie\/igcse\/physics-0625\/practice\?set=topic&topic=/));
@@ -573,7 +572,6 @@ describe("topic workspace", () => {
     expect(within(list).getByRole("link", { name: "See Student Plans" })).toHaveAttribute("href", "/pricing#plans");
     expect(list).toHaveTextContent("part of a Student Plan");
     expect(within(list).queryByRole("link", { name: /^Practise/ })).toBeNull();
-    expect(row(list, "Topical past papers")).not.toHaveTextContent(/\bPro\b|not decided|proposed/);
     expect(row(list, "MCQ topical practice")).not.toHaveTextContent(/\bPro\b|not decided|proposed/);
   });
 

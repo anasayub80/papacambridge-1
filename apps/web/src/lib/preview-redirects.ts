@@ -6,9 +6,10 @@ import { getSubject } from "@/data/curriculum";
 import { PRICING_PATH } from "@/data/pricing";
 import { readSection } from "@/data/resource-catalog";
 import { TOPICAL_SOLVED_ID, YEARLY_SOLVED_ID } from "@/data/solved-past-papers";
-import { hasSyllabusPage, hasTopicalPapers } from "@/data/topics";
+import { hasSyllabusPage } from "@/data/topics";
 import { subjectCoursesHref } from "./course-links";
 import { routes } from "./routes";
+import { topicalPapersHref } from "./topical-papers";
 
 /** Placeholder links that earlier prototype pages handed out for products, before 1A.4. */
 const LEGACY_PRODUCTS: Readonly<Record<string, string>> = {
@@ -83,7 +84,8 @@ export function previewRedirect(segments: readonly string[]): string | null {
   if (segments.length === 5 && third && fourth) {
     const subject = getSubject(second, third, fourth);
     if (!subject) return null;
-    if (fifth === "topical-papers" && hasTopicalPapers(subject)) return routes.topical(second, third, fourth);
+    // No free topical papers (owner, 18 Dec 2026): the subject's Topical Past Papers product.
+    if (fifth === "topical-papers") return topicalPapersHref(second, third, fourth);
     // An old subject notes link opens the subject's page, where its resources are listed.
     if (fifth === "revision-notes") return routes.subject(second, third, fourth);
     if (fifth === "syllabus" && hasSyllabusPage(subject)) return routes.syllabus(second, third, fourth);

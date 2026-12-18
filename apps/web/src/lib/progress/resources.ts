@@ -2,7 +2,7 @@ import type { AccessStateId } from "@/data/pro-sessions";
 import { runningPass } from "@/data/learner-access";
 import { subjectParts } from "@/lib/mcq/links";
 import { routes } from "@/lib/routes";
-import { HAS_MCQ, HAS_TESTS, HAS_TOPICAL_PAPERS, hasFlag, syllabusOf, topicContent, type ProgressCatalog } from "./catalog";
+import { HAS_MCQ, HAS_TESTS, hasFlag, syllabusOf, topicContent, type ProgressCatalog } from "./catalog";
 
 /*
  * What a student can open for a topic today (Phase 1B.9): only resources that exist in the
@@ -55,8 +55,6 @@ export function topicLinks(
   if (content?.video && pro) links.push({ kind: "video", label: RESOURCE_LABELS.video, href: routes.learnTopic(board, qualification, subject, topic.slug, { view: "video" }), tier: "pro" });
   if (hasFlag(catalog, subjectKey, HAS_TESTS) && (content?.mcq || content?.written))
     links.push({ kind: "test", label: RESOURCE_LABELS.test, href: routes.learnTests(board, qualification, subject, { topic: topic.id }), tier: "undecided" });
-  if (hasFlag(catalog, subjectKey, HAS_TOPICAL_PAPERS))
-    links.push({ kind: "papers", label: RESOURCE_LABELS.papers, href: routes.topic(board, qualification, subject, topic.slug, { sub: sub?.name }), tier: "free" });
   return links;
 }
 

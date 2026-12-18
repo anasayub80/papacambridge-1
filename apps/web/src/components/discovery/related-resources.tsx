@@ -2,7 +2,6 @@ import { hasPastPapers } from "@/data/past-papers";
 import { getProduct } from "@/data/products";
 import { categorySection, type CategoryId } from "@/data/resource-catalog";
 import { TOPICAL_SOLVED_ID, YEARLY_SOLVED_ID } from "@/data/solved-past-papers";
-import { hasTopicalPapers } from "@/data/topics";
 import { routes } from "@/lib/routes";
 import { subjectLabel, type ResolvedSubject } from "@/lib/subject-page";
 import { ChevronRight, FileText, ListTree, Package, PenLine, type LucideIcon } from "lucide-react";
@@ -31,6 +30,7 @@ export function RelatedResources({ found, current }: { found: ResolvedSubject; c
   const own = solved ? undefined : product(current);
   const yearly = current !== YEARLY_SOLVED_ID ? product(YEARLY_SOLVED_ID) : undefined;
   const topical = current !== TOPICAL_SOLVED_ID ? product(TOPICAL_SOLVED_ID) : undefined;
+  const topicalPapers = current !== "topical-papers" ? product("topical-papers") : undefined;
   const rows: Row[] = [
     own
       ? { id: "own", title: own.title, sub: current === "past-papers" ? "Every series by component, in one product" : "Every topic's questions, in one product", href: routes.product(own.slug), Icon: Package }
@@ -44,8 +44,9 @@ export function RelatedResources({ found, current }: { found: ResolvedSubject; c
     topical
       ? { id: TOPICAL_SOLVED_ID, title: "Topical solved past papers", sub: "Step-by-step solutions to past-paper questions, grouped by topic", href: routes.product(topical.slug), Icon: PenLine }
       : null,
-    current !== "topical-papers" && hasTopicalPapers(subject)
-      ? { id: "topical-papers", title: "Topical past papers", sub: "Past-paper questions by topic", href: routes.topical(board.slug, qualification.slug, subject.slug), Icon: ListTree }
+    // Topical Past Papers are a product only (owner, 18 Dec 2026).
+    topicalPapers
+      ? { id: "topical-papers", title: "Topical past papers", sub: "Every topic's questions, in one product", href: routes.product(topicalPapers.slug), Icon: ListTree }
       : null,
   ].filter((row): row is Row => row !== null);
   if (rows.length === 0) return null;
