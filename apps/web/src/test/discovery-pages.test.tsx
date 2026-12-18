@@ -223,14 +223,14 @@ describe("subject hub", () => {
       "Yearly solved past papers",
       "Topical solved past papers",
       "Topical past papers",
-      "Course",
+      "Courses",
       "All products",
       "Syllabus",
     ]);
     expect(screen.getByRole("link", { name: /^Yearly solved past papers/ })).toHaveAttribute("href", "/products/caie-igcse-mathematics-0580-yearly-solved-papers");
     expect(screen.getByRole("link", { name: /^Topical solved past papers/ })).toHaveAttribute("href", "/products/caie-igcse-mathematics-0580-topical-solved-papers");
-    // One listed sample course (owner brief, 17 Dec 2026: 0580's other course has no category yet), so the card opens it.
-    expect(screen.getByRole("link", { name: /^Course/ })).toHaveAttribute("href", "/courses/caie-igcse-mathematics-0580-yearly-solved-past-papers");
+    // A listed sample course in each category (owner brief, 18 Dec 2026), so the card opens the catalogue filtered to 0580.
+    expect(screen.getByRole("link", { name: /^Courses/ })).toHaveAttribute("href", "/courses?board=caie&qualification=igcse&subject=mathematics&code=0580");
     expect(screen.getByText("Syllabus code").nextElementSibling).toHaveTextContent("0580");
     // 0980 is a subject of its own in the real catalogue (18 Dec 2026), so 0580 has no other code.
     expect(screen.queryByText("Also listed as")).toBeNull();

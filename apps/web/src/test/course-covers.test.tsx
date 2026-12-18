@@ -262,8 +262,9 @@ describe("course cover: the homepage row keeps its order", () => {
       .getAllByRole("listitem")
       .map((card) => card.querySelector(".ccov__subject")!.textContent);
     // The approved order (it came from the subject strips before 16 Dec 2026), less the courses with no
-    // category since 17 Dec 2026 (the former Crash Courses), which the row no longer lists.
-    expect(subjects).toEqual(["Mathematics", "Biology", "Mathematics"]);
+    // category since 17 Dec 2026 (the former Crash Courses), which the row no longer lists, plus the
+    // Full Syllabus and Topical Solved samples (owner brief, 18 Dec 2026).
+    expect(subjects).toEqual(["Mathematics", "Biology", "Chemistry", "Physics", "Mathematics", "Biology"]);
     expect(subjects.every((subject, i) => subject !== subjects[i + 1])).toBe(true);
   });
 });

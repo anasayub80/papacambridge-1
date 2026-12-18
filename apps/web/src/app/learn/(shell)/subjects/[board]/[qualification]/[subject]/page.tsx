@@ -51,7 +51,7 @@ export default async function LearnerSubjectPage({ params }: PageProps<"/learn/s
 
   // Every course for the subject, one without a category yet included, so it stays reachable here.
   const courses = coursesForSubject(subject, "all");
-  const course = courses.find((entry) => entry.format === "topics") ?? courses.find((entry) => entry.format === "papers");
+  const course = courses.find((entry) => entry.format === "topics") ?? courses.find((entry) => entry.format === "papers") ?? courses[0];
   const key = subjectKey(board, qualification, subject.slug);
   const mcq = hasMcqContent(key);
   const syllabus = syllabusFor(subject, key);

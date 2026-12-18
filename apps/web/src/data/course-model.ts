@@ -82,8 +82,12 @@ export function isListedCourse(course: { readonly category: CourseCategoryId | n
   return course.category !== null;
 }
 
-/** A sample course's shape: past papers one by one, or the main topics one by one. */
-export type CourseFormat = "papers" | "topics";
+/**
+ * A sample course's shape: whole past papers one by one (`papers`), a recap of the main topics
+ * (`topics`), every topic taught from the start (`syllabus`), or past-paper questions grouped by
+ * topic (`topical`). `courses.ts` builds the sections for each from the same model.
+ */
+export type CourseFormat = "papers" | "topics" | "syllabus" | "topical";
 
 /** Lesson formats. `playable` lessons are videos; the others are practice or reading. */
 export const LESSON_TYPES = {
@@ -164,8 +168,8 @@ export interface CourseSummary {
   /** Null: not in a category yet (`UNCATEGORISED_COURSE_LABEL`), so reachable but not listed. */
   readonly category: CourseCategoryId | null;
   /**
-   * How the sample course is built (fixtures only, never shown): whole past papers, or a recap topic
-   * by topic. Not a category: the category is what students see.
+   * How the sample course is built (fixtures only, never shown; `CourseFormat`). Not a category: the
+   * category is what students see.
    */
   readonly format: CourseFormat;
   readonly board: ExamBoardCandidate;

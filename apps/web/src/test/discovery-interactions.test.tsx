@@ -270,10 +270,18 @@ describe("search results page", () => {
     fireEvent.click(within(types).getByRole("radio", { name: /Courses/ }));
     const rows = within(screen.getByRole("list", { name: "Results" })).getAllByRole("link");
     expect(rows.length).toBeGreaterThan(0);
-    // Phase 1A.5: course results open the real course pages. 0580 has two sample courses, but only the
-    // one in a category is listed (owner brief, 17 Dec 2026); the other has none yet.
-    expect(rows.map((row) => row.getAttribute("href"))).toEqual(["/courses/caie-igcse-mathematics-0580-yearly-solved-past-papers"]);
-    expect(rows[0]).toHaveTextContent("Yearly Solved Past Papers Video Courses");
+    // Phase 1A.5: course results open the real course pages. 0580 has a sample course in each category
+    // (owner brief, 18 Dec 2026) and one with no category yet, which isn't listed (owner brief, 17 Dec 2026).
+    expect(rows.map((row) => row.getAttribute("href")).sort()).toEqual(
+      [
+        "/courses/caie-igcse-mathematics-0580-full-syllabus",
+        "/courses/caie-igcse-mathematics-0580-yearly-solved-past-papers",
+        "/courses/caie-igcse-mathematics-0580-topical-solved-past-papers",
+      ].sort(),
+    );
+    for (const name of ["Full Syllabus Video Courses", "Yearly Solved Past Papers Video Courses", "Topical Solved Past Papers Video Courses"]) {
+      expect(rows.some((row) => row.textContent?.includes(name)), name).toBe(true);
+    }
   });
 
   it("searches the board from a board page's link only, with no cross-board option", () => {

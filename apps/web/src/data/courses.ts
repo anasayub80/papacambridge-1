@@ -5,13 +5,14 @@ import {
   isListedCourse,
   LESSON_TYPES,
   type Course,
+  type CourseFormat,
   type CourseSection,
   type CourseSummary,
   type Lesson,
 } from "./course-model";
 import { getBoardTerms, type Subject } from "./curriculum";
 import { getPastPapers, paperHeading, seriesLabel, type PastPaper } from "./past-papers";
-import { getTopics, hasTopicalPapers } from "./topics";
+import { getTopicalQuestions, getTopics, hasTopicalPapers, type TopicalQuestion } from "./topics";
 
 export * from "./course-list";
 export * from "./course-model";
@@ -229,6 +230,167 @@ function recapSections(raw: RawCourse, subject: Subject): SectionDraft[] {
   ];
 }
 
+/**
+ * Full Syllabus Video Courses (sample, owner brief 18 Dec 2026): every sample topic in order, a
+ * lesson per subtopic taught from the start, then worked examples and a check on the topic.
+ */
+function syllabusSections(raw: RawCourse, subject: Subject): SectionDraft[] {
+  const syllabus = getBoardTerms(raw.board).syllabusTerm.toLowerCase();
+  const topical = hasTopicalPapers(subject);
+  const topics: SectionDraft[] = getTopics(subject).map((topic, i) => ({
+    title: topic.name,
+    lessons: [
+      ...topic.subtopics.map((subtopic) => ({
+        title: subtopic,
+        type: "video" as const,
+        minutes: [8, 15] as const,
+        summary: `${subtopic}: the ideas explained from the start, with a short example.`,
+        topicSlug: topic.slug,
+      })),
+      {
+        title: `${topic.name}: worked examples`,
+        type: "video" as const,
+        minutes: [10, 16] as const,
+        summary: `Examples on ${topic.name.toLowerCase()} worked through, one step at a time.`,
+        topicSlug: topic.slug,
+        // The first topic's worked examples are the course's second free preview.
+        ...(i === 0 ? { preview: "show-working" as const } : {}),
+      },
+      {
+        title: `Check your understanding: ${topic.name.toLowerCase()}`,
+        type: "practice" as const,
+        summary: topical
+          ? `Past-paper questions on ${topic.name.toLowerCase()} to try on your own.`
+          : `Check yourself against the revision notes for ${topic.name.toLowerCase()}.`,
+        topicSlug: topic.slug,
+      },
+    ],
+  }));
+  return [
+    {
+      title: "Start here",
+      lessons: [
+        { ...START_HERE.lessons[0]! },
+        {
+          title: `How this course follows the ${syllabus}`,
+          type: "reading",
+          minutes: [3, 5],
+          summary: `The topics in the order this course teaches them, and how to tick each one off the ${syllabus}.`,
+        },
+      ],
+    },
+    ...topics,
+    {
+      title: "Bringing it together",
+      lessons: [
+        {
+          title: "Questions that join topics together",
+          type: "video",
+          minutes: [8, 12],
+          summary: "Where two topics meet in one question, and how to see which ideas it needs.",
+        },
+        {
+          title: "Moving on to past papers",
+          type: "reading",
+          minutes: [3, 5],
+          summary: "When to start whole past papers, and how to use them to find the topics to revisit.",
+        },
+      ],
+    },
+  ];
+}
+
+/** Up to `limit` of a topic's sample questions, from different papers, most recent series first. */
+function questionsOn(questions: readonly TopicalQuestion[], topic: string, limit: number): TopicalQuestion[] {
+  const picked: TopicalQuestion[] = [];
+  const papers = new Set<string>();
+  for (const question of questions) {
+    if (picked.length === limit) break;
+    if (question.topic !== topic || papers.has(question.paper.slug)) continue;
+    papers.add(question.paper.slug);
+    picked.push(question);
+  }
+  return picked;
+}
+
+/**
+ * Topical Solved Past Papers Video Courses (sample, owner brief 18 Dec 2026): per sample topic, the
+ * questions to try first, three past-paper questions on it solved on video (from the topical sample,
+ * so each opens its paper in the reader), and what they have in common.
+ */
+function topicalSections(raw: RawCourse, subject: Subject): SectionDraft[] {
+  const terms = getBoardTerms(raw.board);
+  const collection = getPastPapers(subject);
+  const questions = collection && hasTopicalPapers(subject) ? getTopicalQuestions(collection) : [];
+  const topics: SectionDraft[] = getTopics(subject).flatMap((topic) => {
+    const picked = questionsOn(questions, topic.slug, 3);
+    if (!collection || picked.length === 0) return [];
+    const name = topic.name.toLowerCase();
+    return [
+      {
+        title: topic.name,
+        lessons: [
+          {
+            title: `Try them first: ${name} questions`,
+            type: "practice" as const,
+            summary: `The past-paper questions on ${name} in this section, to try on your own before the solutions.`,
+            topicSlug: topic.slug,
+          },
+          ...picked.map((question) => {
+            const heading = paperHeading(collection, question.paper);
+            const tier = question.paper.tier ? ` (${question.paper.tier})` : "";
+            const series = seriesLabel(question.paper);
+            return {
+              title: `${question.subtopic}: question ${question.number}, ${series}`,
+              type: "walkthrough" as const,
+              minutes: [4, 9] as const,
+              summary: `Question ${question.number} of ${heading}${tier}, ${series}, solved step by step.`,
+              paper: { item: question.paper.slug, label: `${heading}${tier}, ${series}` },
+              topicSlug: topic.slug,
+            };
+          }),
+          {
+            title: `${topic.name}: what these questions have in common`,
+            type: "video" as const,
+            minutes: [5, 9] as const,
+            summary: `The methods that came up across the ${name} questions, and when to use each.`,
+            topicSlug: topic.slug,
+          },
+        ],
+      },
+    ];
+  });
+  return [
+    START_HERE,
+    ...topics,
+    {
+      title: "Review",
+      lessons: [
+        {
+          title: "Mistakes that came up in these questions",
+          type: "video",
+          minutes: [8, 12],
+          summary: `Slips that cost marks across the ${terms.syllabusTerm.toLowerCase()}'s topics in this course, and how to avoid them.`,
+        },
+        {
+          title: "Your topic-by-topic practice plan",
+          type: "reading",
+          minutes: [3, 5],
+          summary: "A plan for the remaining questions on each topic, weakest topics first.",
+        },
+      ],
+    },
+  ];
+}
+
+/** Each sample course shape's sections: one model, one builder per shape. */
+const SECTIONS: Readonly<Record<CourseFormat, (raw: RawCourse, subject: Subject) => SectionDraft[]>> = {
+  papers: solvingSections,
+  topics: recapSections,
+  syllabus: syllabusSections,
+  topical: topicalSections,
+};
+
 function objectivesFor(raw: RawCourse, subject: Subject): string[] {
   const terms = getBoardTerms(raw.board);
   const syllabus = terms.syllabusTerm.toLowerCase();
@@ -238,6 +400,22 @@ function objectivesFor(raw: RawCourse, subject: Subject): string[] {
       `Work through recent ${subject.name} ${component}s question by question`,
       "Set out working so each step can be followed and checked",
       "Read command words and plan how much to write for each part",
+      `Mark your own answers against the published ${getPastPapers(subject)?.rules.docs.ms.label.toLowerCase() ?? "mark scheme"}`,
+    ];
+  }
+  if (raw.format === "syllabus") {
+    return [
+      `Learn every ${subject.name} topic of the ${syllabus} in order, from the start`,
+      "See each idea used in a worked example before you practise it",
+      "Check your understanding at the end of every topic",
+      "Know when you are ready to move on to past papers",
+    ];
+  }
+  if (raw.format === "topical") {
+    return [
+      `Solve recent ${subject.name} past-paper questions one topic at a time`,
+      "See the method each kind of question needs, step by step",
+      "Find the topics to practise next from the questions you try first",
       `Mark your own answers against the published ${getPastPapers(subject)?.rules.docs.ms.label.toLowerCase() ?? "mark scheme"}`,
     ];
   }
@@ -259,6 +437,19 @@ function requirementsFor(raw: RawCourse, subject: Subject): string[] {
       "The papers themselves, free in the past papers section",
     ];
   }
+  if (raw.format === "syllabus") {
+    return [
+      "Each topic starts from the beginning: no earlier study of it is needed",
+      ...(calculator ? ["A calculator for the worked examples"] : []),
+    ];
+  }
+  if (raw.format === "topical") {
+    return [
+      `You have studied the topics in class: this course practises the ${syllabus} with past-paper questions rather than teaching it`,
+      ...(calculator ? ["A calculator, where the paper allows one"] : []),
+      "The questions themselves, free in the topical past papers section",
+    ];
+  }
   return [`Best after you have covered the ${syllabus} once in class`];
 }
 
@@ -268,7 +459,7 @@ function requirementsFor(raw: RawCourse, subject: Subject): string[] {
 function build(summary: CourseSummary): Course {
   const raw: RawCourse = { board: summary.board.slug, format: summary.format };
   const { subject } = summary;
-  const drafts = raw.format === "papers" ? solvingSections(raw, subject) : recapSections(raw, subject);
+  const drafts = SECTIONS[raw.format](raw, subject);
   return {
     ...summary,
     objectives: objectivesFor(raw, subject),

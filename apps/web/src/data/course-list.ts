@@ -23,6 +23,12 @@ import { getBoardTerms, getQualification, getSubject, slugify, type Subject } fr
  * (once Crash Courses) match none of the three categories, so they have none (`category: null`)
  * until the owner decides: their pages and links keep working, but no listing shows them. A title
  * is the subject and code; the category is shown beside it, never written into it.
+ *
+ * Full Syllabus and Topical Solved Past Papers Video Courses got sample courses on the owner's brief
+ * of 18 Dec 2026 (`qa/briefs/course-samples-brief.md`), so all three categories can be reviewed.
+ * They are entries in this same list, built by the same code: every board, level, subject and code
+ * is a real catalogue subject (`curriculum.ts`; `summarize` throws on any other), and the course
+ * itself (sections, lessons, durations, summaries) is sample data like the rest.
  */
 
 interface RawCourse {
@@ -150,6 +156,126 @@ const RAW_COURSES: readonly RawCourse[] = [
     summary: "A recap of the main physics topics, with an exam-style question for each.",
     // No demo connected: shows the honest "no video" state.
     demo: false,
+  },
+
+  // Full Syllabus Video Courses (sample courses, owner brief 18 Dec 2026): every topic taught in order.
+  {
+    board: "caie",
+    qualification: "igcse",
+    subject: "chemistry-0620",
+    category: "full-syllabus",
+    format: "syllabus",
+    summary: "Every topic taught from the start, in syllabus order, with a worked example for each.",
+    featured: 8,
+  },
+  {
+    board: "caie",
+    qualification: "igcse",
+    subject: "mathematics-0580",
+    category: "full-syllabus",
+    format: "syllabus",
+    summary: "Number to statistics, each topic explained step by step before any exam questions.",
+  },
+  {
+    board: "caie",
+    qualification: "as-a-level",
+    subject: "biology-9700",
+    category: "full-syllabus",
+    format: "syllabus",
+    summary: "The syllabus taught topic by topic, with diagrams explained and a check after each topic.",
+    featured: 10,
+  },
+  {
+    board: "edexcel",
+    qualification: "international-gcse",
+    subject: "physics-4ph1",
+    category: "full-syllabus",
+    format: "syllabus",
+    summary: "Each topic of the specification taught in order, with the key equations worked through.",
+  },
+  {
+    board: "aqa",
+    qualification: "gcse",
+    subject: "chemistry-8462",
+    category: "full-syllabus",
+    format: "syllabus",
+    summary: "The specification taught in order, with the required practicals explained along the way.",
+  },
+  {
+    board: "ocr",
+    qualification: "gcse",
+    subject: "computer-science-j277",
+    category: "full-syllabus",
+    format: "syllabus",
+    summary: "Every topic of the specification taught in order, with worked examples and short checks.",
+  },
+  {
+    board: "ib",
+    qualification: "dp",
+    subject: "mathematics-analysis-and-approaches",
+    category: "full-syllabus",
+    format: "syllabus",
+    summary: "The subject guide taught topic by topic, with worked examples at each step.",
+  },
+
+  // Topical Solved Past Papers Video Courses (sample courses, owner brief 18 Dec 2026): past-paper
+  // questions solved topic by topic. Only subjects with sample topical papers to draw questions from.
+  {
+    board: "caie",
+    qualification: "igcse",
+    subject: "physics-0625",
+    category: "topical-solved-past-papers",
+    format: "topical",
+    summary: "Past-paper questions solved topic by topic, from motion and forces onwards.",
+    featured: 9,
+  },
+  {
+    board: "caie",
+    qualification: "igcse",
+    subject: "mathematics-0580",
+    category: "topical-solved-past-papers",
+    format: "topical",
+    summary: "Past-paper questions grouped by topic and solved one step at a time.",
+  },
+  {
+    board: "caie",
+    qualification: "as-a-level",
+    subject: "chemistry-9701",
+    category: "topical-solved-past-papers",
+    format: "topical",
+    summary: "Past-paper questions solved topic by topic, calculations and explanations alike.",
+  },
+  {
+    board: "caie",
+    qualification: "o-level",
+    subject: "mathematics-syllabus-d-4024",
+    category: "topical-solved-past-papers",
+    format: "topical",
+    summary: "Past-paper questions on each topic solved in turn, with the method set out in full.",
+  },
+  {
+    board: "edexcel",
+    qualification: "gcse",
+    subject: "mathematics-1ma1",
+    category: "topical-solved-past-papers",
+    format: "topical",
+    summary: "Past-paper questions grouped by topic and solved on video, one part at a time.",
+  },
+  {
+    board: "aqa",
+    qualification: "gcse",
+    subject: "combined-science-trilogy-8464",
+    category: "topical-solved-past-papers",
+    format: "topical",
+    summary: "Past-paper questions solved topic by topic, across biology, chemistry and physics.",
+  },
+  {
+    board: "ocr",
+    qualification: "gcse",
+    subject: "physics-a-gateway-science-j249",
+    category: "topical-solved-past-papers",
+    format: "topical",
+    summary: "Past-paper questions grouped by topic, each calculation and explanation solved in turn.",
   },
 ];
 

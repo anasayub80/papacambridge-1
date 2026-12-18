@@ -7,7 +7,7 @@ import { AppProviders } from "@/components/providers";
 import { isWorkspacePath } from "@/components/site-chrome";
 import { VideoPlayer } from "@/components/video/video-player";
 import { BOARD_STORAGE_KEY } from "@/data/boards";
-import { courseLessons, getCourse, getCourses, LEGACY_COURSE_SLUGS, SAMPLE_CLIPS } from "@/data/courses";
+import { courseCategoryName, courseLessons, getCourse, getCourses, LEGACY_COURSE_SLUGS, SAMPLE_CLIPS } from "@/data/courses";
 import { SYNTHETIC_SEARCH_ITEMS } from "@/data/synthetic-catalog";
 import { previewRedirect } from "@/lib/preview-redirects";
 import { routes } from "@/lib/routes";
@@ -96,7 +96,12 @@ describe("course fixtures in discovery", () => {
     const listed = getCourses().filter((course) => course.category !== null);
     expect(items.map((item) => item.href).sort()).toEqual(listed.map((course) => routes.course(course.slug)).sort());
     for (const item of items) expect(item.accessLabel).toBe("Course preview");
-    for (const item of items) expect(item.subtitle).toMatch(/^Yearly Solved Past Papers Video Courses · /);
+    // Named by the course's own category: all three have sample courses (owner brief, 18 Dec 2026).
+    for (const item of items) {
+      const course = listed.find((entry) => routes.course(entry.slug) === item.href)!;
+      expect(item.subtitle.startsWith(`${courseCategoryName(course.category)} · `), item.href).toBe(true);
+    }
+    expect(new Set(listed.map((course) => course.category))).toEqual(new Set(["full-syllabus", "yearly-solved-past-papers", "topical-solved-past-papers"]));
     // A course with no category yet isn't found.
     expect(items.some((item) => item.href === routes.course(CRASH))).toBe(false);
   });
@@ -110,8 +115,8 @@ describe("course fixtures in discovery", () => {
     [["courses", "topical-past-papers"], "/courses?category=topical-solved-past-papers"],
     [["courses", "igcse-math-0580-past-paper-solving"], `/courses/${SOLVING}`],
     [["boards", "aqa", "gcse", "biology-8461", "courses"], "/courses/aqa-gcse-biology-8461-yearly-solved-past-papers"],
-    // Mathematics 0580's other course has no category yet, so its one listed course opens directly.
-    [["boards", "caie", "igcse", "mathematics-0580", "courses"], `/courses/${SOLVING}`],
+    // Mathematics 0580 has a listed course in each category (owner brief, 18 Dec 2026), so the catalogue opens filtered to it.
+    [["boards", "caie", "igcse", "mathematics-0580", "courses"], "/courses?board=caie&qualification=igcse&subject=mathematics&code=0580"],
     [["boards", "ocr", "gcse", "mathematics-j560", "courses"], "/courses?board=ocr"],
   ])("send the old placeholder %j to %s", (segments, target) => {
     expect(previewRedirect(segments)).toBe(target);
@@ -290,10 +295,14 @@ describe("course page", () => {
     expect(document.body.textContent?.match(/\$\d/g)).toEqual(["$2"]);
     expect(screen.getByText(/Lock icons are display only/)).toBeInTheDocument();
 
-    // Related courses: listed ones only, so the same board and level next (the 0580 course with no category is never suggested).
+    // Related courses: listed ones only, the same subject's other categories first (the 0580 course with no category is never suggested).
     const related = screen.getByRole("heading", { level: 2, name: "Related courses" }).closest("section")!;
-    expect(within(related).getAllByRole("link")[0]).toHaveAttribute("href", "/courses/caie-igcse-biology-0610-yearly-solved-past-papers");
-    expect(within(related).queryByRole("link", { name: /Mathematics 0580/ })).toBeNull();
+    expect(within(related).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      "/courses/caie-igcse-mathematics-0580-full-syllabus",
+      "/courses/caie-igcse-mathematics-0580-topical-solved-past-papers",
+      "/courses/caie-igcse-biology-0610-yearly-solved-past-papers",
+    ]);
+    expect(related.querySelector('a[href="/courses/caie-igcse-mathematics-0580-crash-course"]')).toBeNull();
   });
 
   it("expands sections, and only free previews can be played; locked lessons carry nothing to open", async () => {

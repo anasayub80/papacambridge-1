@@ -40,13 +40,15 @@ describe("course fixtures", () => {
       "Topical Solved Past Papers Video Courses",
     ]);
     expect(COURSE_CATEGORIES.map((c) => c.id)).toEqual(["full-syllabus", "yearly-solved-past-papers", "topical-solved-past-papers"]);
-    // Every course is in one of them, or in none until the owner maps it (the former crash courses);
-    // no course is put in a category it doesn't match, so two stay empty.
+    // Every course is in one of them, or in none until the owner maps it (the former crash courses).
+    // Since the owner's brief of 18 Dec 2026 every category has sample courses.
     const known = new Set<string | null>([...COURSE_CATEGORIES.map((c) => c.id), null]);
     for (const course of courses) expect(known.has(course.category), course.slug).toBe(true);
-    expect(new Set(courses.map((c) => c.category))).toEqual(new Set(["yearly-solved-past-papers", null]));
-    // The whole-paper courses are the yearly ones; the topic recaps have no category.
-    for (const course of courses) expect(course.category === "yearly-solved-past-papers").toBe(course.format === "papers");
+    expect(new Set(courses.map((c) => c.category))).toEqual(new Set([...COURSE_CATEGORIES.map((c) => c.id), null]));
+    // Each category is built one way: whole papers are yearly, every topic taught is full syllabus,
+    // questions by topic are topical; the topic recaps have no category.
+    const FORMAT = { "yearly-solved-past-papers": "papers", "full-syllabus": "syllabus", "topical-solved-past-papers": "topical" } as const;
+    for (const course of courses) expect(course.format, course.slug).toBe(course.category ? FORMAT[course.category] : "topics");
     // A title names the subject only: never a category, old or new.
     for (const course of courses) {
       expect(course.title).toBe(course.subject.code ? `${course.subject.name} ${course.subject.code}` : course.subject.name);
@@ -115,7 +117,8 @@ describe("course fixtures", () => {
     const yearly = filterCourses(courses, { category: "yearly-solved-past-papers" });
     expect(yearly.length).toBeGreaterThan(0);
     expect(yearly.every((c) => c.category === "yearly-solved-past-papers")).toBe(true);
-    expect(filterCourses(courses, { category: "full-syllabus" })).toHaveLength(0);
+    // An empty combination stays empty: IB has no past papers, so no solved-paper course.
+    expect(filterCourses(courses, { category: "topical-solved-past-papers", board: "ib" })).toHaveLength(0);
 
     const caieIgcse = filterCourses(courses, { board: "caie", qualification: "igcse" });
     expect(caieIgcse.every((c) => c.board.slug === "caie" && c.qualification.slug === "igcse")).toBe(true);
@@ -123,9 +126,10 @@ describe("course fixtures", () => {
     const maths = filterCourses(courses, { subject: "mathematics" });
     expect(new Set(maths.map((c) => c.subject.name))).toEqual(new Set(["Mathematics"]));
 
-    expect(filterCourses(courses, { code: "0580" }).map((c) => c.subject.code)).toEqual(["0580", "0580"]);
+    // 0580 has a course in each category, and one with no category yet.
+    expect(filterCourses(courses, { code: "0580" }).map((c) => c.subject.code)).toEqual(["0580", "0580", "0580", "0580"]);
     // Search by syllabus code, alias code, subject, board and category words.
-    expect(filterCourses(courses, { q: "0580" })).toHaveLength(2);
+    expect(filterCourses(courses, { q: "0580" })).toHaveLength(4);
     // 0980 is a subject of its own in the real catalogue (18 Dec 2026), no longer 0580's alias.
     expect(filterCourses(courses, { q: "0980" })).toHaveLength(0);
     expect(filterCourses(courses, { q: "4bi1" }).map((c) => c.subject.code)).toEqual(["4BI1"]);
@@ -139,9 +143,10 @@ describe("course fixtures", () => {
   });
 
   it("keep the homepage row's listed courses in their order and map every old placeholder slug", () => {
-    // Courses without a category yet keep their place numbers but aren't listed (so 2, 3, 6 and 7 wait).
+    // Courses without a category yet keep their place numbers but aren't listed (so 2, 3, 6 and 7 wait);
+    // 8 to 10 are Full Syllabus and Topical Solved samples (owner brief, 18 Dec 2026).
     const featured = getFeaturedCourses();
-    expect(featured.map((c) => c.featured)).toEqual([1, 4, 5]);
+    expect(featured.map((c) => c.featured)).toEqual([1, 4, 5, 8, 9, 10]);
     expect(featured.every((c) => c.category !== null)).toBe(true);
     for (const slug of Object.values(LEGACY_COURSE_SLUGS)) expect(getCourse(slug)).toBeDefined();
   });

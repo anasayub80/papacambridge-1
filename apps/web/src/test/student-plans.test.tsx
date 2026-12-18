@@ -92,10 +92,12 @@ describe("not available yet pages (header items with no page yet)", () => {
 
 describe("course categories with no course yet", () => {
   it("show an honest empty state instead of inventing courses", () => {
-    expect(getCourses().some((course) => course.category === "full-syllabus")).toBe(false);
-    nav.search = new URLSearchParams("category=full-syllabus&board=caie");
+    // Every category has sample courses since 18 Dec 2026, but not on every board: IB has no past
+    // papers, so no Topical Solved Past Papers Video Course.
+    expect(getCourses().some((course) => course.category === "topical-solved-past-papers" && course.board.slug === "ib")).toBe(false);
+    nav.search = new URLSearchParams("category=topical-solved-past-papers&board=ib");
     renderWithProviders(<CourseCatalog />);
-    expect(screen.getByText("No Full Syllabus Video Courses yet")).toBeInTheDocument();
+    expect(screen.getByText("No Topical Solved Past Papers Video Courses yet")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "See all courses" })).toBeInTheDocument();
   });
 });

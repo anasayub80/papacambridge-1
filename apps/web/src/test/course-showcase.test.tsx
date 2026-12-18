@@ -60,7 +60,8 @@ describe("homepage course showcase", () => {
 
     // Only courses in one of the owner's three categories (17 Dec 2026): the board's courses with no
     // category yet are not in the row, though they exist.
-    expect(new Set(FEATURED.map((course) => course.category))).toEqual(new Set(["yearly-solved-past-papers"]));
+    // All three categories since their sample courses (owner brief, 18 Dec 2026).
+    expect(new Set(FEATURED.map((course) => course.category))).toEqual(new Set(["full-syllabus", "yearly-solved-past-papers", "topical-solved-past-papers"]));
     const unlisted = getCourseSummaries().filter((course) => course.board.slug === "caie" && course.category === null);
     expect(unlisted.length).toBeGreaterThan(0);
     for (const course of unlisted) expect(list.querySelector(`a[href="${routes.course(course.slug)}"]`)).toBeNull();
@@ -82,7 +83,7 @@ describe("homepage course showcase", () => {
       // Category as students read it, then board · qualification · code (the code named for
       // screen readers with the board's own term).
       const label = getCourseCategory(course.category!).title;
-      expect(label).toBe("Yearly Solved Past Papers Video Courses");
+      expect(["Full Syllabus Video Courses", "Yearly Solved Past Papers Video Courses", "Topical Solved Past Papers Video Courses"]).toContain(label);
       // (The cover prints the type too, hidden from assistive technology: the card body says it.)
       expect(within(card.querySelector<HTMLElement>(".cc__body")!).getByText(label)).toBeInTheDocument();
       const codeTerm = getBoardTerms(course.board.slug).codeTerm;
@@ -107,7 +108,8 @@ describe("homepage course showcase", () => {
 
     // Courses of one subject never sit side by side (the order the subject strips used to give).
     const subjectOf = (card: HTMLElement) => card.querySelector(".ccov__subject")!.textContent;
-    expect(new Set(cards.map(subjectOf)).size).toBe(2);
+    // Mathematics, Biology, Chemistry and Physics since the Full Syllabus and Topical Solved samples (18 Dec 2026).
+    expect(new Set(cards.map(subjectOf)).size).toBe(4);
     cards.slice(1).forEach((card, i) => expect(subjectOf(card)).not.toBe(subjectOf(cards[i]!)));
 
     // No invented ratings, prices, counts or availability.
