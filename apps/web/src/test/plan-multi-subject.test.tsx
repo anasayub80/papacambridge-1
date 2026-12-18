@@ -192,7 +192,7 @@ describe("multi-subject Student Plans: one demo checkout for every subject", () 
     const result = planCheckoutFromParams(plusQuery([{ ...MATHS, answers: "variants:v1.v2" }]), planAddonOffer, { multiSubject: true });
     if (!result.ok) throw new Error(result.reason);
     const plan = result.snapshot.lines.find((line) => line.kind === "plan")!;
-    expect([plan.amount, plan.detail]).toEqual([19800, "2 variants"]);
+    expect([plan.amount, plan.detail]).toEqual([19800, "2 variants × $99"]);
     expect(result.snapshot.total).toBe(19800);
     // What it includes is set up for both variants, at no charge.
     const included = result.snapshot.lines.filter((line) => line.included);

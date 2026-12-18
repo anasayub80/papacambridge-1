@@ -1,10 +1,10 @@
 import type { BoardSlug } from "@/data/boards";
 import { subjectZoneMapping, zoneScheme, type MappedComponent, type SubjectZoneMapping, type ZoneScheme } from "@/data/plan-zones";
-import { PLAN_EXAM_SERIES, planSlots, PREDICTED_DEPTH, PREDICTED_SLOT, ruleAllows, type PlanAnswers, type PlanLevel, type PlanSlot, type StudentPlanTier } from "@/data/student-plans";
+import { PLAN_EXAM_SERIES, planSlots, ruleAllows, type PlanAnswers, type PlanLevel, type PlanSlot, type StudentPlanTier } from "@/data/student-plans";
 import { variationValues, type OptionGroup, type OptionValue, type ProductConfiguration, type Variation } from "@/lib/commerce/configuration";
 import { isSimpleConfiguration } from "@/lib/commerce/selection";
 import { lineIdFor } from "@/lib/commerce/store-product";
-import { includedPredictedView, includedView, slotProduct, variationFacts } from "@/lib/plan-addon-view";
+import { includedView, slotProduct, variationFacts } from "@/lib/plan-addon-view";
 import type { PlanAddonCategory, PlanAddonProduct } from "@/lib/plan-addons";
 
 /*
@@ -12,7 +12,8 @@ import type { PlanAddonCategory, PlanAddonProduct } from "@/lib/plan-addons";
  * (owner brief "Simplify Student Plan Checkout", 17 Dec 2026). From the subject, its plan and level, the
  * variants the student chooses and any essential answer, it finds the papers the student sits, then the
  * one shop variation of every included product for each of those papers in each chosen variant (the
- * plan's own years, type and package: `PLAN_COVERAGE`), and the one included Predicted Papers variant.
+ * plan's own years, type and package: `PLAN_COVERAGE`). Never a Predicted Papers variant: no plan includes
+ * one (owner, 17 and 18 Dec 2026); they are step 3's paid add-ons.
  *
  * No administrative zone (owner, 17 Dec 2026: "remove administrative zone, rather have only Variants
  * option"): the student chooses one or more variants ("Paper 12, 22 … are Variant 2"); each variant adds
@@ -78,10 +79,8 @@ export interface SubjectPlanDetails {
   readonly variants: readonly (string | null)[];
   /** The papers the student sits, once known; null while a question is open (or the products have no papers). */
   readonly papers: readonly SatPaper[] | null;
-  /** The exam session the plan's Predicted Papers are for (the shop's option id), or null when none matches. */
+  /** The exam session the plan's included products are for (the shop's option id), or null when none matches. */
   readonly session: string | null;
-  /** The included Predicted Papers variant (a cart line id), or null. */
-  readonly predicted: string | null;
   /** Every other included product, set up. */
   readonly products: readonly IncludedProductSet[];
   /** Included products that can't be set up for the subject, with the reason. */
@@ -106,7 +105,6 @@ export interface PlanDetailsInput {
   readonly subjectName?: string;
   readonly answers: PlanAnswers | undefined;
   readonly catalogue: readonly PlanAddonCategory[];
-  readonly predicted: readonly PlanAddonProduct[];
 }
 
 const PAPER_ATTRIBUTES: readonly string[] = ["paper", "component", "unit"];
@@ -165,7 +163,6 @@ export function subjectPlanDetails(input: PlanDetailsInput): SubjectPlanDetails 
     variants: [],
     papers: null,
     session: null,
-    predicted: null,
     products: [],
     unresolved: [],
     notes: [],
@@ -175,12 +172,8 @@ export function subjectPlanDetails(input: PlanDetailsInput): SubjectPlanDetails 
 
   // Each included product of the plan, the subject's own, with only the options the plan gives.
   const slots: SlotView[] = planSlots(tier).map((slot) => {
-    if (slot.id === PREDICTED_SLOT) {
-      const product = input.predicted.find((entry) => entry.subjectId === subject) ?? null;
-      return { slot, product, view: product ? includedPredictedView(product, tier) : null };
-    }
     const product = slotProduct(input.catalogue, slot.id, subject);
-    return { slot, product, view: product && slot.rule ? includedView(product, slot.rule) : null };
+    return { slot, product, view: product ? includedView(product, slot.rule) : null };
   });
   const views = slots.flatMap((entry) => (entry.view ? [entry.view] : []));
   const session = scheme?.session.id ?? sessionFor(board, views);
@@ -218,13 +211,8 @@ export function subjectPlanDetails(input: PlanDetailsInput): SubjectPlanDetails 
   // The papers in each chosen variant (a paper with no variant, such as coursework, once).
   const sat = ready ? variants.map((variant) => ({ variant, papers: papers.map((paper) => ({ ...paper, variant: paper.variant === null ? null : variant })) })) : [];
 
-  // The one included Predicted Papers variant, where the plan includes one and the subject sells it: the first variant chosen.
-  const predictedSlot = slots.find((entry) => entry.slot.id === PREDICTED_SLOT && entry.view);
-  const predictedVariation = predictedSlot && sat[0] ? choosePredicted(predictedSlot.view!, sat[0], { session, level, tier: null }) : null;
-
   const products: IncludedProductSet[] = [];
   const unresolved: UnresolvedProduct[] = [];
-  let predicted: string | null = null;
   for (const entry of slots) {
     const title = entry.slot.title;
     if (!entry.product) {
@@ -236,16 +224,11 @@ export function subjectPlanDetails(input: PlanDetailsInput): SubjectPlanDetails 
       continue;
     }
     if (!entry.view) {
-      unresolved.push({ slot: entry.slot.id, title, reason: notSoldReason(entry.slot, tier, entry.product) });
+      unresolved.push({ slot: entry.slot.id, title, reason: notSoldReason(entry.slot, entry.product) });
       continue;
     }
     if (!ready) continue;
     const simple = isSimpleConfiguration(entry.product.config);
-    if (entry.slot.id === PREDICTED_SLOT) {
-      if (predictedVariation && predictedVariation !== "none" && predictedVariation !== "several") predicted = lineIdFor(entry.product.slug, predictedVariation.id, simple);
-      else unresolved.push({ slot: entry.slot.id, title, reason: predictedVariation === "several" ? "More than one option fits, so it isn’t set up." : "Not sold for your exam session and variant yet." });
-      continue;
-    }
     const lines = new Set<string>();
     const reasons = new Set<string>();
     for (const unit of sat) {
@@ -256,7 +239,7 @@ export function subjectPlanDetails(input: PlanDetailsInput): SubjectPlanDetails 
     if (reasons.size) unresolved.push({ slot: entry.slot.id, title, reason: [...reasons].join(" ") });
     if (lines.size) products.push({ slot: entry.slot.id, title, lines: [...lines] });
   }
-  return { scheme, mapping, source, questions, missing, variants: ready ? variants : [], papers: ready ? papers : null, session, predicted, products, unresolved, notes };
+  return { scheme, mapping, source, questions, missing, variants: ready ? variants : [], papers: ready ? papers : null, session, products, unresolved, notes };
 }
 
 /** The plan's exam series as the shop names its session ("May/June 2027"), where one session matches it exactly. */
@@ -266,13 +249,13 @@ function sessionFor(board: BoardSlug, views: readonly ProductConfiguration[]): s
   return sessions.find((value) => value.label === series)?.id ?? null;
 }
 
-function notSoldReason(slot: PlanSlot, tier: StudentPlanTier, product: PlanAddonProduct): string {
-  if (slot.id === PREDICTED_SLOT) return `Not sold as one ${tier.predictedDepth ? PREDICTED_DEPTH[tier.predictedDepth].name : "Predicted Papers"} variant for this subject yet.`;
-  // Sold with the plan's options (the latest 3 years), but with no confirmed price: never "not sold".
+function notSoldReason(slot: PlanSlot, product: PlanAddonProduct): string {
+  // Sold with the plan's options (its years), but with no confirmed price: never "not sold".
   const view = product.view;
-  const offered = Boolean(view && slot.rule && view.variations.some((variation) => ruleAllows(slot.rule!, variationFacts(product.slug, product.category, view, variation))));
+  const offered = Boolean(view && view.variations.some((variation) => ruleAllows(slot.rule, variationFacts(product.slug, product.category, view, variation))));
   if (offered) return "Its price isn’t confirmed yet.";
-  if (slot.rule?.where?.years) return "Not sold for the latest 3 years for this subject yet.";
+  const years = slot.rule.where?.years?.[0]?.replace(/^y/, "");
+  if (years) return `Not sold for the latest ${years} years for this subject yet.`;
   return "Not sold with a confirmed price for this subject yet.";
 }
 
@@ -290,53 +273,6 @@ function fromMapping(components: readonly MappedComponent[], views: readonly Pro
 /** Without a mapping: every paper the included products sell (none where they aren't sold by paper). */
 function fromProducts(views: readonly ProductConfiguration[]): SatPaper[] {
   return unionValues(views, PAPER_ATTRIBUTES).map((value) => ({ paper: value.id, label: value.label, variant: "any" }));
-}
-
-/**
- * The included Predicted Papers variation: its exam session, the variant the papers are sat in (or the
- * student's answer where they are sat in several), and for Both AS & A Level the level the student names.
- * "none" when nothing fits, "several" when more than one still does.
- */
-function choosePredicted(
-  view: ProductConfiguration,
-  sat: { papers: readonly SatPaper[]; variant: string | null },
-  wanted: { session: string | null; level: PlanLevel; tier: string | null },
-): Variation | "none" | "several" | null {
-  const group = (attribute: string) => view.groups.find((entry) => entry.attribute === attribute) ?? null;
-  const variantGroup = group("variant");
-  const levelGroup = group("level");
-  let variant: string | null = null;
-  if (variantGroup) {
-    const offered = plain(variantGroup);
-    const papersIn = [...new Set(sat.papers.flatMap((paper) => (paper.variant ? [paper.variant] : [])))].filter((id) => offered.some((value) => value.id === id));
-    if (sat.variant && offered.some((value) => value.id === sat.variant)) variant = sat.variant;
-    else if (papersIn.length === 1 && sat.papers.every((paper) => paper.variant === papersIn[0])) variant = papersIn[0]!;
-    else if (offered.length === 1) variant = offered[0]!.id;
-    else {
-      const choices = papersIn.length > 1 ? offered.filter((value) => papersIn.includes(value.id)) : offered;
-      // No plan includes Predicted Papers since 17 Dec 2026 (owner): more than one fitting variant is left unset.
-      if (choices.length !== 1) return "several";
-      variant = choices[0]!.id;
-    }
-  }
-  const fits = view.variations.filter((variation) => {
-    if (!matches(view, variation, "session", wanted.session) || !matches(view, variation, "tier", wanted.tier)) return false;
-    if (variantGroup && variationValues(variation, variantGroup.id).join() !== variant) return false;
-    if (levelGroup) {
-      const levels = expanded(levelGroup, variation);
-      const allowed = levelsWanted(wanted.level, [view]);
-      if (![...levels].every((id) => allowed.includes(id))) return false;
-    }
-    return true;
-  });
-  if (levelGroup && fits.length > 1) {
-    // One variant for one level: a student of Both AS & A Level says which level it is for.
-    const levels = plain(levelGroup).filter((value) => fits.some((variation) => same(expanded(levelGroup, variation), [value.id])));
-    if (levels.length > 1) {
-      return "several";
-    }
-  }
-  return fits.length === 1 ? fits[0]! : fits.length ? "several" : "none";
 }
 
 /** A variation has exactly this value in the attribute's group, or the product has no such group. */
@@ -409,7 +345,7 @@ function variantLabel(group: OptionGroup | null, id: string): string {
   return group?.values.find((value) => value.id === id)?.label ?? `Variant ${id.replace(/^v/, "")}`;
 }
 
-/** Every included line of the subject (the Predicted Papers variant first), for the offer and the quote. */
-export function includedLineIds(details: Pick<SubjectPlanDetails, "predicted" | "products">): readonly string[] {
-  return [...(details.predicted ? [details.predicted] : []), ...details.products.flatMap((set) => set.lines)];
+/** Every included line of the subject, for the offer and the quote (never a Predicted Papers variant). */
+export function includedLineIds(details: Pick<SubjectPlanDetails, "products">): readonly string[] {
+  return details.products.flatMap((set) => set.lines);
 }

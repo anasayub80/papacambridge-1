@@ -1,4 +1,4 @@
-import { includedPackage, ruleAllows, type PlanCoverageRule, type PlanLevel, type StudentPlanTier, type VariationFacts } from "@/data/student-plans";
+import { ruleAllows, type PlanCoverageRule, type PlanLevel, type VariationFacts } from "@/data/student-plans";
 import type { ProductType } from "@/data/products";
 import { isPurchasable, variationValues, type ProductConfiguration, type Variation } from "@/lib/commerce/configuration";
 import type { PlanAddonCategory, PlanAddonProduct } from "@/lib/plan-addons";
@@ -50,9 +50,8 @@ export function viewConfig(config: ProductConfiguration, keep: (variation: Varia
 }
 
 /**
- * Whether a variation holds the included Predicted Papers variant and more: the same product, every
- * option the included one has (a bundle such as "All variants" counts its parts), at the same or a
- * fuller package. It is sold at its full price, so the picker says so.
+ * Whether a variation holds an included one and more: the same product, every option the included one has
+ * (a bundle such as "All papers" counts its parts), at the same or a fuller package.
  */
 export function holdsVariation(config: ProductConfiguration, held: Variation, candidate: Variation): boolean {
   if (held.id === candidate.id) return true;
@@ -78,17 +77,6 @@ export function includedView(product: PlanAddonProduct, rule: PlanCoverageRule):
   const view = product.view;
   if (!view || !product.config) return null;
   return viewConfig(view, (variation) => isPurchasable(variation) && ruleAllows(rule, variationFacts(product.slug, product.category, view, variation)));
-}
-
-/** The Predicted Papers options a plan can include: one variant (no bundle) at the plan's package, with a price. */
-export function includedPredictedView(product: PlanAddonProduct, tier: StudentPlanTier): ProductConfiguration | null {
-  const view = product.view;
-  const pkg = includedPackage(tier);
-  if (!view || !product.config || !pkg) return null;
-  return viewConfig(
-    view,
-    (variation) => isPurchasable(variation) && !isBundleVariation(view, variation) && variationFacts(product.slug, product.category, view, variation).values.package?.join() === pkg,
-  );
 }
 
 /** The plan subject's own product for one included product (its step 2 category), or null when the subject has none. */

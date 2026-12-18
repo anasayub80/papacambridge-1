@@ -28,6 +28,7 @@ import {
   answersFromParam,
   answersToParam,
   planCoverageRules,
+  planSlots,
   planIncludesCategory,
   planQuote,
   selectionFromParam,
@@ -44,7 +45,7 @@ import {
   TOPICAL_BENEFITS,
   TOPICAL_YEARS,
 } from "@/data/student-plans";
-import { getQualifications } from "@/data/curriculum";
+import { getQualifications, getSubjects } from "@/data/curriculum";
 import { EXAM_BOARDS } from "@/data/boards";
 import { COMPILED_PAST_PAPERS_FORMER_NAMES, COMPILED_PAST_PAPERS_TITLE } from "@/data/compiled-past-papers";
 import { PLAN_ICON_STROKE } from "@/components/pricing/plan-cards";
@@ -52,7 +53,7 @@ import { PACK_ICONS } from "@/components/products/pack-icons";
 import { getProducts, productConfiguration, type ProductType } from "@/data/products";
 import { PLAN_HERO_ID, PlanTitleWords } from "@/components/pricing/plan-configurator";
 import { COMPARE_HEADING_ID, COMPARE_ID, COMPARED_NAMES, planComparison, type PlanComparison } from "@/data/plan-comparison";
-import { planAddonCatalogue, planAddonOffer, planPredictedCatalogue, predictedIncludable, resolvePlanProducts } from "@/lib/plan-addons";
+import { planAddonCatalogue, planAddonOffer, planPredictedCatalogue, planSubjects, resolvePlanProducts } from "@/lib/plan-addons";
 import { variantCount, VARIANTS_QUESTION } from "@/lib/plan-included";
 import { planCheckoutFromParams } from "@/lib/plan-checkout";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -182,14 +183,8 @@ const detailsOf = (lines: readonly { label: string; detail?: string }[], label: 
 const priced = (tier: StudentPlanTier, amount: number | null): StudentPlanTier => ({ ...tier, price: amount === null ? { amount: null, currency: null } : usd(amount) });
 /** The four plan cards (the AI add-ons tab has its own cards). */
 const planCards = () => [...document.querySelectorAll<HTMLElement>(".spc-card[data-plan]")];
-/** A copy of a plan offering Predicted Papers another way: no plan includes a variant since 15 Dec 2026, but the calculation still handles it. */
+/** A copy of a plan without Predicted Papers at all: every plan offers them as an add-on, but the calculation still handles one that doesn't. */
 const offering = (tier: StudentPlanTier, predicted: StudentPlanTier["predicted"]): StudentPlanTier => ({ ...tier, predicted });
-/**
- * A copy of a plan that includes one Predicted Papers variant at its earlier level (Basic, Basic, Pro, Premium). No plan
- * includes Predicted Papers since 17 Dec 2026 (owner), but the calculation still handles a plan that does.
- */
-const DEPTH: Record<PlanId, NonNullable<StudentPlanTier["predictedDepth"]>> = { go: "basic", plus: "basic", pro: "pro", ultra: "premium" };
-const variantPlan = (id: PlanId): StudentPlanTier => ({ ...studentPlan(id), predicted: "includes-one", predictedDepth: DEPTH[id] });
 
 function renderPage(search = "", board: string | null = "caie") {
   nav.search = new URLSearchParams(search);
@@ -239,7 +234,6 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
     ]);
     // No plan includes Predicted Papers; every plan offers them as an add-on, in step 3, at their shop prices (owner, 17 Dec 2026).
     expect(STUDENT_PLAN_TIERS.map((tier) => tier.predicted)).toEqual(["add-on", "add-on", "add-on", "add-on"]);
-    expect(STUDENT_PLAN_TIERS.map((tier) => tier.predictedDepth)).toEqual([null, null, null, null]);
     expect(predictedPapersInPlans()).toBe("Predicted Papers are an add-on with every plan, each variant priced on its own.");
     for (const tier of STUDENT_PLAN_TIERS) {
       const { own, also } = planBenefits(tier);
@@ -263,8 +257,10 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
   it("keeps each plan's own benefits as the owner's matrix adds them, and builds each plan on the one below it", () => {
     const [go, plus, pro, ultra] = STUDENT_PLAN_TIERS;
     const names = (tier: (typeof STUDENT_PLAN_TIERS)[number]) => tier.features.map((feature) => feature.name);
+    // Ad-Free Study Experience sits directly under Revision Notes wherever Go is shown (owner brief, 18 Dec 2026).
     expect(names(go!)).toEqual([
       "Revision Notes",
+      "Ad-Free Study Experience",
       "Bulk Download Past Papers",
       "Write Papers Online",
       "Full Featured Annotation",
@@ -272,14 +268,13 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
       "Mark My Answers",
       "Study Assistant",
       "Track Your Progress",
-      "Ad-Free Study Experience",
       "Parent / Guardian Dashboard",
     ]);
     expect(go!.features.find((feature) => feature.name === "Ad-Free Study Experience")!.detail).toBe(
       "Study without advertising interruptions and enjoy a seamless learning experience",
     );
-    // Each later plan holds only what it adds; the rest comes from the plans below (`planBenefits`). Pro lists its own
-    // 5-year topicals, then Practice/Mock Papers, AI Instructor 24/7 Calling and Higher AI Usage Limits (owner, 17 Dec 2026).
+    // Each later plan holds only what it adds; the rest comes from the plans below (`planBenefits`). Pro lists Practice/Mock
+    // Papers first (owner brief, 18 Dec 2026), then its own 5-year topicals, AI Instructor 24/7 Calling and Higher AI Usage Limits.
     expect(names(plus!)).toEqual([
       "Full Syllabus Video Course",
       "Topical Past Papers",
@@ -287,7 +282,7 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
       "Topical Video Solutions",
       "Enhanced AI Usage",
     ]);
-    expect(names(pro!)).toEqual([...TOPICAL_BENEFITS, "Practice/Mock Papers", "AI Instructor 24/7 Calling", "Higher AI Usage Limits"]);
+    expect(names(pro!)).toEqual(["Practice/Mock Papers", ...TOPICAL_BENEFITS, "AI Instructor 24/7 Calling", "Higher AI Usage Limits"]);
     expect(names(ultra!)).toEqual(["Yearly Solved Past Papers", "Yearly Video Solutions", "Ultra AI Reasoning", "Near-Unlimited AI Usage"]);
     expect(TOPICAL_YEARS).toEqual({ go: null, plus: 3, pro: 5, ultra: 5 });
     for (const name of TOPICAL_BENEFITS) {
@@ -326,6 +321,7 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
     };
     const GO = [
       "Revision Notes",
+      "Ad-Free Study Experience",
       "Bulk Download Past Papers",
       "Write Papers Online",
       "Full Featured Annotation",
@@ -333,7 +329,6 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
       "Mark My Answers",
       "Study Assistant",
       "Track Your Progress",
-      "Ad-Free Study Experience",
       "Parent / Guardian Dashboard",
     ];
     const PLUS = [
@@ -343,7 +338,8 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
       "Topical Video Solutions",
       "Enhanced AI Usage",
     ];
-    const PRO = [...TOPICAL_BENEFITS, "Practice/Mock Papers", "AI Instructor 24/7 Calling", "Higher AI Usage Limits"];
+    // Practice/Mock Papers first among Pro's own (owner brief, 18 Dec 2026).
+    const PRO = ["Practice/Mock Papers", ...TOPICAL_BENEFITS, "AI Instructor 24/7 Calling", "Higher AI Usage Limits"];
     const ULTRA = ["Yearly Solved Past Papers", "Yearly Video Solutions", "Ultra AI Reasoning", "Near-Unlimited AI Usage"];
     const but = (list: readonly string[], ...out: string[]) => list.filter((name) => !out.includes(name));
     expect(full("go")).toEqual({ own: GO, also: [] });
@@ -351,7 +347,7 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
     // Pro's 5-year topicals take the place of Plus's 3-year ones, by name: each is listed once, at Pro's years.
     // Its Higher AI Usage Limits take the place of Plus's Enhanced AI Usage.
     expect(full("pro")).toEqual({ own: PRO, also: [...but(PLUS, ...TOPICAL_BENEFITS, "Enhanced AI Usage"), ...GO] });
-    expect(planBenefits(studentPlan("pro")).own.map((feature) => feature.detail).slice(0, 3)).toEqual([
+    expect(planBenefits(studentPlan("pro")).own.map((feature) => feature.detail).slice(1, 4)).toEqual([
       "5 years of questions and mark schemes, grouped by syllabus topic",
       "5 years of written solutions, grouped by syllabus topic",
       "5 years of video walkthroughs, grouped by syllabus topic",
@@ -389,99 +385,103 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
     }
   });
 
+  it("offers every subject of each board's level from the curriculum catalogue, not only those sold in the shop (owner brief, 18 Dec 2026)", () => {
+    for (const board of EXAM_BOARDS.map((entry) => entry.slug)) {
+      for (const level of planLevels(board)) {
+        const catalogue = getSubjects(board, level.qualification);
+        const offered = planSubjects(board, level);
+        // The same subjects, each once, by its catalogue slug, its code shown where the catalogue has one, A to Z.
+        expect(offered.map((subject) => subject.id).sort(), `${board} ${level.id}`).toEqual(catalogue.map((subject) => subject.slug).sort());
+        expect(new Set(offered.map((subject) => subject.id)).size, `${board} ${level.id}`).toBe(offered.length);
+        for (const subject of catalogue) {
+          expect(offered.find((entry) => entry.id === subject.slug)!.label).toBe(subject.code ? `${subject.name} ${subject.code}` : subject.name);
+        }
+        expect(offered.map((subject) => subject.label)).toEqual([...offered.map((subject) => subject.label)].sort((x, y) => x.localeCompare(y)));
+      }
+    }
+    // Boards whose subjects have no shop products yet are offered too (Edexcel International GCSE had none before).
+    expect(planSubjects("edexcel", planLevels("edexcel").find((level) => level.id === "international-gcse")!).length).toBeGreaterThan(1);
+    // No subject list is kept anywhere else in the plans flow.
+    expect(read("components/pricing/plan-configurator.tsx")).toMatch(/planSubjects\(board\.slug, level\)/);
+  });
+
   it("offers no Predicted Papers variant until the shop's options and prices are confirmed", () => {
     const igcse = planLevels("caie").find((level) => level.id === "igcse")!;
     const predicted = planPredictedCatalogue("caie", igcse);
     expect(predicted.map((entry) => entry.slug)).toContain(PRED);
     expect(predicted.every((entry) => entry.config === null)).toBe(true);
-    // So no plan asks for its included variant, and no variant can be priced.
-    expect(STUDENT_PLAN_TIERS.some((tier) => predictedIncludable(predicted, tier))).toBe(false);
+    // So no variant can be priced.
     expect(resolvePlanProducts("caie", igcse, [fixtureVariant("v1", "pkg-basic")])).toEqual([]);
+  });
+
+  it("includes no Predicted Papers in any plan, as a variant, a package or a product set up for the subject (owner, 17 and 18 Dec 2026)", () => {
+    for (const tier of STUDENT_PLAN_TIERS) {
+      expect(tier.predicted, tier.id).toBe("add-on");
+      expect(Object.keys(tier), tier.id).not.toContain("predictedDepth");
+      expect(planSlots(tier).map((slot) => slot.rule.category), tier.id).not.toContain("predicted-papers");
+      expect(planCoverageRules(tier).map((rule) => rule.category), tier.id).not.toContain("predicted-papers");
+    }
+    // The earlier per-plan packages (Basic, Pro and Premium Predicted Papers) are gone from the model, not just unused.
+    expect(read("data/student-plans.ts")).not.toMatch(/PREDICTED_DEPTH|includes-one|includedPackage|isIncludableVariant/);
+    expect(read("lib/plan-included.ts")).not.toMatch(/PREDICTED_SLOT|choosePredicted/);
   });
 });
 
 describe("the shared plan price calculation", () => {
 
-  it("charges only the additional variants, never the included one", () => {
-    const ultra = variantPlan("ultra");
-    // The included variant is the one worked out for the subject and its zone (owner brief "Simplify Student Plan Checkout", 17 Dec 2026).
-    const quote = planQuote(ultra, { subject: SUBJECT, included: null, added: [vid("ultra", "v2"), vid("ultra", "v3")] }, offerFor("ultra", [], vid("ultra", "v1")));
-    expect(quote.total).toEqual(usd(254));
-    expect(quote.addonTotal).toEqual(usd(55));
+  it("charges every Predicted Papers variant at its own price: no plan includes one (owner, 17 and 18 Dec 2026)", () => {
+    const ultra = studentPlan("ultra");
+    // An older offer or link naming a variant as included is ignored: that variant is charged like any other.
+    const quote = planQuote(ultra, { subject: SUBJECT, included: vid("ultra", "v1"), added: [vid("ultra", "v1"), vid("ultra", "v2"), vid("ultra", "v3")] }, offerFor("ultra", [], vid("ultra", "v1")));
+    expect(quote.selection.included).toBeNull();
+    expect(quote.total).toEqual(usd(199 + 25 + 25 + 30));
+    expect(quote.addonTotal).toEqual(usd(80));
     expect(quote.variantCount).toBe(3);
-    // The included variant names the plan's level; the extra ones are Predicted Papers at their full prices.
-    expect(quote.lines.map((line) => [line.label, line.included ?? false, line.price])).toEqual([
-      ["Ultra plan", false, usd(199)],
-      ["Premium Predicted Papers: Mathematics 0580", true, null],
-      ["Predicted Papers: Mathematics 0580", false, usd(25)],
-      ["Predicted Papers: Mathematics 0580", false, usd(30)],
+    expect(quote.lines.map((line) => [line.kind, line.label, line.included ?? false, line.price])).toEqual([
+      ["plan", "Ultra plan", false, usd(199)],
+      ["variant", "Predicted Papers: Mathematics 0580", false, usd(25)],
+      ["variant", "Predicted Papers: Mathematics 0580", false, usd(25)],
+      ["variant", "Predicted Papers: Mathematics 0580", false, usd(30)],
     ]);
-    // Its own options, then the plan's level of content in place of the shop's package name.
-    expect(quote.lines[1]!.detail).toBe("Variant 1 · Questions with Mark Scheme and Detailed Answers plus Latest Cambridge Candidate Responses");
-    expect(quote.lines[2]!.detail).toBe("Variant 2");
     expect(quote.lines.slice(1).map((line) => line.category)).toEqual(["predicted-papers", "predicted-papers", "predicted-papers"]);
-    expect(planQuote(ultra, { subject: SUBJECT, included: null, added: [] }, offerFor("ultra", [], vid("ultra", "v2"))).total).toEqual(usd(199));
-    expect(planQuote(variantPlan("pro"), { subject: SUBJECT, included: null, added: [vid("pro", "v3")] }, offerFor("pro", [], vid("pro", "v2"))).total).toEqual(usd(179));
-    // Never chosen by the student: a selection naming an included variant of its own is ignored for the one worked out.
-    expect(planQuote(ultra, { subject: SUBJECT, included: vid("ultra", "v3"), added: [] }, offerFor("ultra", [], vid("ultra", "v1"))).selection.included).toBe(vid("ultra", "v1"));
-    expect(planQuote(ultra, { subject: SUBJECT, included: vid("ultra", "v3"), added: [] }, offerFor("ultra")).selection.included).toBeNull();
-  });
-
-  it("includes one variant at the plan's own level only, never a bundle, and never sells it again (owner brief, 16 Dec 2026)", () => {
-    const basic = pred("v1", "pkg-basic", 11.5);
-    const pro = pred("v1", "pkg-pro", 16.5);
-    const premium = pred("v1", "pkg-premium", 21.5);
-    const bundle = pred("all", "pkg-pro", 39, { bundle: true, facts: { product: PRED, category: "predicted-papers", values: { variant: ["all"], package: ["pkg-pro"] } } });
-    // The variant worked out for the subject and its zone (`included`) is taken only when the plan may include it.
-    const offer = (included: string) => ({ lines: [basic, pro, premium, bundle], subjects: [SUBJECT], included: [included] });
-    const plan = variantPlan("pro");
-    // Pro includes the Pro package: not Basic, not Premium, not "All variants".
-    for (const wrong of [basic, premium, bundle]) expect(planQuote(plan, { subject: SUBJECT, included: null, added: [] }, offer(wrong.id)).selection.included, wrong.id).toBeNull();
-    expect(planQuote(plan, { subject: SUBJECT, included: null, added: [] }, offer(pro.id)).selection.included).toBe(pro.id);
-    // Never charged again: the same variant at the same or a lower package is dropped. One that holds it
-    // and more (Premium, or all variants) is a different product option, sold at its full price.
-    const quote = planQuote(plan, { subject: SUBJECT, included: null, added: [basic.id, pro.id, premium.id, bundle.id] }, offer(pro.id));
-    expect(quote.selection.added).toEqual([premium.id, bundle.id]);
-    expect(quote.total).toEqual(usd(149 + 21.5 + 39));
-    // Go and Plus include Basic.
-    expect(planQuote(variantPlan("go"), { subject: SUBJECT, included: null, added: [] }, offer(basic.id)).selection.included).toBe(basic.id);
-    expect(planQuote(variantPlan("plus"), { subject: SUBJECT, included: null, added: [] }, offer(pro.id)).selection.included).toBeNull();
+    // Without any chosen, nothing is added and checkout is not held up: the plan price is the total.
+    for (const id of STUDENT_PLAN_IDS) {
+      const none = planQuote(studentPlan(id), { subject: SUBJECT, included: vid(id, "v3"), added: [] }, offerFor(id, [], vid(id, "v1")));
+      expect(none.lines.map((line) => line.kind), id).toEqual(["plan"]);
+      expect(none.selection.included, id).toBeNull();
+      expect(none.problems, id).toEqual([]);
+      expect(quoteReady(none), id).toBe(true);
+      expect(none.total, id).toEqual(studentPlan(id).price);
+    }
   });
 
   it("never selects or charges a variant twice", () => {
     const v = (variant: "v1" | "v2" | "v3") => vid("ultra", variant);
-    const quote = planQuote(variantPlan("ultra"), { subject: SUBJECT, included: null, added: [v("v1"), v("v2"), v("v2"), "nope"] }, offerFor("ultra", [], v("v1")));
-    expect(quote.selection).toMatchObject({ included: v("v1"), added: [v("v2")] });
-    expect(quote.total).toEqual(usd(224));
+    const quote = planQuote(studentPlan("ultra"), { subject: SUBJECT, included: null, added: [v("v1"), v("v2"), v("v2"), "nope"] }, offerFor("ultra"));
+    expect(quote.selection).toMatchObject({ included: null, added: [v("v1"), v("v2")] });
+    expect(quote.total).toEqual(usd(249));
   });
 
   it("asks for the plan's subject, then its variants, before checkout, showing the total so far (owner brief \"Simplify Student Plan Checkout\", 17 Dec 2026)", () => {
-    for (const tier of STUDENT_PLAN_IDS.map(variantPlan)) {
+    for (const tier of STUDENT_PLAN_TIERS) {
       const offer = offerFor(tier.id);
       // Nothing is assumed: no subject and no variant are chosen for the student.
       const none = planQuote(tier, NO_ADDONS, offer);
       expect(none.selection.subject, tier.id).toBeNull();
-      expect(none.selection.included, tier.id).toBeNull();
       expect(none.total, tier.id).toEqual(tier.price);
       expect(none.problems, tier.id).toEqual(["subject-required"]);
       // The subject chosen, its variants still to choose: what the plan includes isn't known yet.
       const subjectOnly = planQuote(tier, { ...NO_ADDONS, subject: SUBJECT }, { ...offer, detailsMissing: true });
       expect(subjectOnly.problems, tier.id).toEqual(["details-required"]);
-      expect(subjectOnly.selection.included, tier.id).toBeNull();
       expect(setupComplete(subjectOnly), tier.id).toBe(false);
       expect(addonsOpen(subjectOnly), tier.id).toBe(false);
       expect(subjectOnly.total, tier.id).toEqual(tier.price);
-      // Given: what the plan includes is worked out (here Variant 3), and nothing is left to choose.
-      const ready = planQuote(tier, { ...NO_ADDONS, subject: SUBJECT }, offerFor(tier.id, [], vid(tier.id, "v3")));
+      // Given: nothing is left to choose, and no Predicted Papers are needed to check out.
+      const ready = planQuote(tier, { ...NO_ADDONS, subject: SUBJECT }, offer);
       expect(ready.problems, tier.id).toEqual([]);
       expect(ready.total, tier.id).toEqual(tier.price);
-      expect(ready.selection.included, tier.id).toBe(vid(tier.id, "v3"));
-      expect(ready.lines[1], tier.id).toMatchObject({ id: `included-${vid(tier.id, "v3")}`, kind: "included-variant", price: null, included: true });
+      expect(ready.lines.map((line) => line.kind), tier.id).toEqual(["plan"]);
       expect(quoteReady(ready), tier.id).toBe(true);
-      // Another subject's variant is never the included one, and nothing is swapped in for it.
-      const other = planQuote(tier, { ...NO_ADDONS, subject: "physics-0625" }, { ...offerFor(tier.id, [], vid(tier.id, "v3")), subjects: [SUBJECT, "physics-0625"] });
-      expect(other.selection.included, tier.id).toBeNull();
-      expect(other.lines.map((line) => line.kind), tier.id).toEqual(["plan"]);
       // An unknown or malformed subject is dropped, never kept.
       expect(planQuote(tier, { ...NO_ADDONS, subject: "<x>" }, offer).selection.subject, tier.id).toBeNull();
       expect(planQuote(tier, { ...NO_ADDONS, subject: "biology-0610" }, offer).selection.subject, tier.id).toBeNull();
@@ -491,56 +491,53 @@ describe("the shared plan price calculation", () => {
     }
   });
 
-  it("adds Go's and Plus's further variants on top of the one they include", () => {
-    const plus = planQuote(variantPlan("plus"), { subject: SUBJECT, included: null, added: [vid("plus", "v3")] }, offerFor("plus", [], vid("plus", "v1")));
+  it("adds each plan's Predicted Papers on top of its price, and takes none on a plan without them", () => {
+    const plus = planQuote(studentPlan("plus"), { subject: SUBJECT, included: null, added: [vid("plus", "v3")] }, offerFor("plus"));
     expect(plus.total).toEqual(usd(129));
-    expect(plus.lines.filter((line) => line.included)).toHaveLength(1);
-    expect(planQuote(variantPlan("go"), { subject: SUBJECT, included: null, added: [vid("go", "v1"), vid("go", "v3")] }, offerFor("go", [], vid("go", "v2"))).total).toEqual(usd(74));
-    // A plan without Predicted Papers would take none, and one selling them only as add-ons would charge every variant.
-    const without = planQuote(offering(variantPlan("go"), "none"), { included: vid("go", "v1"), added: [vid("go", "v3")] }, offerFor("go", [], vid("go", "v1")));
+    expect(plus.lines.filter((line) => line.included)).toEqual([]);
+    expect(planQuote(studentPlan("go"), { subject: SUBJECT, included: null, added: [vid("go", "v1"), vid("go", "v3")] }, offerFor("go")).total).toEqual(usd(74));
+    // A plan without Predicted Papers would take none.
+    const without = planQuote(offering(studentPlan("go"), "none"), { included: vid("go", "v1"), added: [vid("go", "v3")] }, offerFor("go"));
     expect(without.selection).toEqual(NO_ADDONS);
     expect(without.total).toEqual(usd(19));
-    const addOnOnly = planQuote(offering(variantPlan("plus"), "add-on"), { subject: SUBJECT, included: null, added: [vid("plus", "v1"), vid("plus", "v3")] }, offerFor("plus", [], vid("plus", "v1")));
-    expect(addOnOnly.selection).toMatchObject({ included: null, added: [vid("plus", "v1"), vid("plus", "v3")] });
-    expect(addOnOnly.total).toEqual(usd(154));
   });
 
   it("never charges the AI Pro pass or AI credits with any plan, even when asked to (owner, 15 Dec 2026)", () => {
     const packs = [{ id: "c1", label: "Credits A", price: usd(7.5) }];
-    for (const tier of STUDENT_PLAN_IDS.map(variantPlan)) {
+    for (const tier of STUDENT_PLAN_TIERS) {
       const quote = planQuote(tier, { ...NO_ADDONS, pass: true, credits: "c1" }, { packs });
       expect(quote.selection.pass, tier.id).toBe(false);
       expect(quote.selection.credits, tier.id).toBeNull();
       expect(quote.lines.map((line) => line.kind)).toEqual(["plan"]);
       expect(quote.total).toEqual(tier.price);
     }
-    // Plus with its included variant and one more: the plan and the extra variant only.
-    const plus = planQuote(variantPlan("plus"), { subject: SUBJECT, included: vid("plus", "v1"), added: [vid("plus", "v2")], pass: true, credits: "c1" }, { ...offerFor("plus"), packs });
+    // Plus with one Predicted Papers variant: the plan and the variant only.
+    const plus = planQuote(studentPlan("plus"), { subject: SUBJECT, included: null, added: [vid("plus", "v2")], pass: true, credits: "c1" }, { ...offerFor("plus"), packs });
     expect(plus.total).toEqual(usd(124));
   });
 
   it("shows no total while a price is missing or the currencies differ, never a misleading figure", () => {
-    const unset = planQuote(priced(variantPlan("plus"), null), { included: vid("plus", "v2"), added: [vid("plus", "v1")] }, offerFor("plus"));
+    const unset = planQuote(priced(studentPlan("plus"), null), { included: null, added: [vid("plus", "v1")] }, offerFor("plus"));
     expect(unset.total).toBeNull();
     expect(unset.problems).toContain("plan-price-missing");
     const unpriced = { lines: [pred("v1", "pkg-premium", null), pred("v2", "pkg-premium", 20)], subjects: [SUBJECT] };
-    expect(planQuote(variantPlan("ultra"), { subject: SUBJECT, included: vid("ultra", "v2"), added: [vid("ultra", "v1")] }, unpriced).problems).toContain("addon-price-missing");
+    expect(planQuote(studentPlan("ultra"), { subject: SUBJECT, included: null, added: [vid("ultra", "v1")] }, unpriced).problems).toContain("addon-price-missing");
     const gbp = (variant: string) => pred(variant, "pkg-premium", 20, { price: { amount: 20, currency: "GBP" } });
-    const mixed = planQuote(variantPlan("ultra"), { subject: SUBJECT, included: vid("ultra", "v1"), added: [vid("ultra", "v2")] }, { lines: [gbp("v1"), gbp("v2")], subjects: [SUBJECT] });
+    const mixed = planQuote(studentPlan("ultra"), { subject: SUBJECT, included: null, added: [vid("ultra", "v2")] }, { lines: [gbp("v1"), gbp("v2")], subjects: [SUBJECT] });
     expect(mixed.total).toBeNull();
     expect(mixed.problems).toEqual(["mixed-currency"]);
   });
 
   it("adds in whole cents", () => {
     const cents = { lines: [pred("v1", "pkg-basic", 0.1), pred("v2", "pkg-basic", 0.2), pred("v3", "pkg-basic", 5)], subjects: [SUBJECT] };
-    expect(planQuote(priced(variantPlan("plus"), 0), { subject: SUBJECT, included: vid("plus", "v3"), added: [vid("plus", "v1"), vid("plus", "v2")] }, cents).total).toEqual(usd(0.3));
+    expect(planQuote(priced(studentPlan("plus"), 0), { subject: SUBJECT, included: null, added: [vid("plus", "v1"), vid("plus", "v2")] }, cents).total).toEqual(usd(0.3));
   });
 
   it("keeps the paid variants and the answers in the URL, never the included variant (owner brief \"Simplify Student Plan Checkout\", 17 Dec 2026)", () => {
     const selection = { included: vid("pro", "v2"), added: [vid("pro", "v1"), vid("pro", "v3")] };
     expect(selectionToParam(selection)).toBe(`${vid("pro", "v1")},${vid("pro", "v3")}`);
     expect(selectionFromParam(selectionToParam(selection))).toEqual({ included: null, added: selection.added });
-    // An earlier link's included variant (marked +) is ignored: the subject and its answers decide it now.
+    // An earlier link's included variant (marked +) is ignored: no plan includes one (owner, 17 and 18 Dec 2026).
     expect(selectionFromParam(`+${vid("pro", "v2")},${vid("pro", "v1")}`)).toEqual({ included: null, added: [vid("pro", "v1")] });
     // Anything that isn't a shop line id is dropped before it is looked up.
     expect(selectionFromParam(`+bad id,<x>,${vid("pro", "v1")}`)).toEqual({ included: null, added: [vid("pro", "v1")] });
@@ -567,7 +564,7 @@ describe("the shared plan price calculation", () => {
       expect(quote.planVariants, id).toBe(2);
       expect(quote.planPrice, id).toEqual(usd(amount));
       expect(quote.total, id).toEqual(usd(amount));
-      expect(quote.lines[0], id).toMatchObject({ kind: "plan", price: usd(amount), detail: "2 variants" });
+      expect(quote.lines[0], id).toMatchObject({ kind: "plan", price: usd(amount), detail: `2 variants × $${amount / 2}` });
     }
     // One variant: the plan's own price, and no detail on its line.
     const one = planQuote(studentPlan("plus"), { subject: SUBJECT, included: null, added: [] }, { ...offerFor("plus"), variants: 1 });
@@ -665,15 +662,17 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     // Only what the plan's rules give is included (Ultra's Yearly Solved is the latest 3 years, so 5 years is not).
     const y3 = product("solved~y3", "solved-papers", 10, solvedFacts("yearly", "y3"));
     const ultraOffer = { ...offerFor("ultra", [...PRODUCTS, y3]), included: [vid("ultra", "v1"), y3.id, "practice", "solved~b"] };
-    const ultra = planQuote(variantPlan("ultra"), { subject: SUBJECT, included: null, added: [], products: [y3.id, "solved~b", "practice"] }, ultraOffer);
-    expect(ultra.selection.included).toBe(vid("ultra", "v1"));
+    const ultra = planQuote(studentPlan("ultra"), { subject: SUBJECT, included: null, added: [], products: [y3.id, "solved~b", "practice"] }, ultraOffer);
+    // An older offer naming a Predicted Papers variant as included is ignored: none is ever included (owner, 18 Dec 2026).
+    expect(ultra.selection.included).toBeNull();
+    expect(ultra.selection.includes).not.toContain(vid("ultra", "v1"));
     expect(ultra.selection.products).toEqual([]);
     expect(ultra.selection.includes).toEqual([y3.id, "practice"]);
     expect(ultra.alreadyIncluded.map((line) => line.id)).toEqual([y3.id, "practice"]);
     expect(ultra.lines.filter((line) => line.kind === "product")).toEqual([]);
     expect(ultra.total).toEqual(usd(199));
     // Another subject's same products are never charged either.
-    const elsewhere = planQuote(variantPlan("ultra"), { subject: "physics-0625", included: null, added: [], products: [y3.id] }, { ...ultraOffer, subjects: [SUBJECT, "physics-0625"] });
+    const elsewhere = planQuote(studentPlan("ultra"), { subject: "physics-0625", included: null, added: [], products: [y3.id] }, { ...ultraOffer, subjects: [SUBJECT, "physics-0625"] });
     expect(elsewhere.selection.includes).toEqual([]);
     expect(elsewhere.selection.products).toEqual([]);
     expect(elsewhere.total).toEqual(usd(199));
@@ -1090,7 +1089,7 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     const two = planCheckoutFromParams(params({ answers: "variants:v1.v2" }), planAddonOffer);
     expect(two.ok).toBe(true);
     if (two.ok) {
-      expect(two.snapshot.lines[0]).toMatchObject({ kind: "plan", amount: 19800, detail: "2 variants" });
+      expect(two.snapshot.lines[0]).toMatchObject({ kind: "plan", amount: 19800, detail: "2 variants × $99" });
       expect(two.snapshot.total).toBe(19800);
       const v1 = PLAN_INCLUDES.plus.map((id) => id.replace(/-v2(-|$)/, "-v1$1"));
       const both = resolvePlanProducts("caie", IGCSE(), [...new Set([...PLAN_INCLUDES.plus, ...v1])]).map((line) => line.id).sort();
@@ -1619,7 +1618,8 @@ describe("plans page: comparison table (owner brief, 15 Dec 2026)", () => {
   it("compares every benefit the plans include, each once, and adds none", () => {
     expect(new Set(COMPARED_NAMES).size).toBe(COMPARED_NAMES.length);
     expect([...COMPARED_NAMES].sort()).toEqual([...new Set(STUDENT_PLAN_TIERS.flatMap((tier) => tier.includes))].sort());
-    // The owner's matrix (15 Dec 2026): its four categories and rows, in its order. No Predicted Papers row: no plan includes them (owner, 17 Dec 2026).
+    // The owner's matrix (15 Dec 2026): its four categories and rows, in its order, but Ad-Free directly under Revision Notes as on
+    // Go's card (owner brief, 18 Dec 2026). No Predicted Papers row: no plan includes them (owner, 17 Dec 2026).
     expect(planComparison().categories.map((category) => [category.title, category.rows.map((row) => row.name)])).toEqual([
       [
         "Past papers & exam practice",
@@ -1630,13 +1630,13 @@ describe("plans page: comparison table (owner brief, 15 Dec 2026)", () => {
         "Study resources",
         [
           "Revision Notes",
+          "Ad-Free Study Experience",
           "Write Papers Online",
           "Full Featured Annotation",
           "MCQ Solver",
           "Mark My Answers",
           "Study Assistant",
           "Track Your Progress",
-          "Ad-Free Study Experience",
           "Parent / Guardian Dashboard",
         ],
       ],

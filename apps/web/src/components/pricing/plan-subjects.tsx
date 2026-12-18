@@ -343,6 +343,16 @@ function QuestionField({
 }) {
   const errorId = useId();
   const name = `${id}-opt`;
+  // The values last chosen here, until the page shows them: two ticks in quick succession each build on the
+  // one before, never on the value still shown, so the first isn't lost (Variant 1, then Variant 2 keeps both).
+  const latest = useRef(value);
+  useEffect(() => {
+    latest.current = value;
+  }, [value]);
+  const choose = (next: readonly string[]) => {
+    latest.current = next;
+    onChange(next);
+  };
   return (
     <fieldset className="spcw-q" id={id} tabIndex={-1} aria-describedby={missing ? errorId : undefined} aria-invalid={missing || undefined}>
       <legend className="spcw-q__legend">
@@ -361,11 +371,11 @@ function QuestionField({
                 value={option.id}
                 checked={checked}
                 onChange={(event) =>
-                  onChange(
+                  choose(
                     question.multiple
                       ? event.target.checked
-                        ? question.options.filter((entry) => entry.id === option.id || value.includes(entry.id)).map((entry) => entry.id)
-                        : value.filter((entry) => entry !== option.id)
+                        ? question.options.filter((entry) => entry.id === option.id || latest.current.includes(entry.id)).map((entry) => entry.id)
+                        : latest.current.filter((entry) => entry !== option.id)
                       : [option.id],
                   )
                 }

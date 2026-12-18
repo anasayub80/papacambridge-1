@@ -1,7 +1,7 @@
 import type { BoardSlug } from "@/data/boards";
+import { getSubjects } from "@/data/curriculum";
 import { getProducts, getProductType, productConfiguration, type Product, type ProductType } from "@/data/products";
 import {
-  includedPackage,
   PLAN_PRODUCT_CATEGORIES,
   type AddonSelection,
   type PlanAddonOffer,
@@ -12,7 +12,7 @@ import {
 import { isPurchasable, valueText, variationValues, type ProductConfiguration, type Variation } from "@/lib/commerce/configuration";
 import { isSimpleConfiguration, variationById } from "@/lib/commerce/selection";
 import { lineIdFor } from "@/lib/commerce/store-product";
-import { includedPredictedView, isBundleVariation, levelAllows, variationFacts, viewConfig } from "@/lib/plan-addon-view";
+import { isBundleVariation, levelAllows, variationFacts, viewConfig } from "@/lib/plan-addon-view";
 import { includedLineIds, subjectPlanDetails, variantCount } from "@/lib/plan-included";
 
 /*
@@ -121,16 +121,6 @@ export function planPredictedCatalogue(board: BoardSlug, level: PlanLevel): read
 }
 
 /**
- * Whether the level sells a Predicted Papers variant the plan can include (one variant, at its package,
- * with a price): for the plan's subject when one is given (plans are subject-based, 16 Dec 2026).
- */
-export function predictedIncludable(predicted: readonly PlanAddonProduct[], tier: StudentPlanTier, subject?: string | null): boolean {
-  const pkg = includedPackage(tier);
-  if (!pkg) return false;
-  return predicted.some((entry) => (subject === undefined || entry.subjectId === subject) && includedPredictedView(entry, tier) !== null);
-}
-
-/**
  * The priced add-on for one cart line id (`lineIdFor`), or null when it isn't the level's own product,
  * is another level's option, or isn't one exact purchasable variation with a price. Never a guess.
  */
@@ -196,8 +186,7 @@ export function resolvePlanProducts(board: BoardSlug, level: PlanLevel, ids: rea
  */
 export function planAddonOffer(board: BoardSlug, level: PlanLevel, tier: StudentPlanTier, selection: AddonSelection): PlanAddonOffer {
   const catalogue = planAddonCatalogue(board, level);
-  const predicted = planPredictedCatalogue(board, level);
-  const subjects = planSubjects(catalogue, predicted);
+  const subjects = planSubjects(board, level);
   const subject = selection.subject && subjects.some((entry) => entry.id === selection.subject) ? selection.subject : null;
   const details = subjectPlanDetails({
     board,
@@ -207,7 +196,6 @@ export function planAddonOffer(board: BoardSlug, level: PlanLevel, tier: Student
     subjectName: subjects.find((entry) => entry.id === subject)?.label,
     answers: selection.answers,
     catalogue,
-    predicted,
   });
   const included = includedLineIds(details);
   const ids = [...included, ...selection.added, ...(selection.products ?? [])];
@@ -230,9 +218,15 @@ export interface PlanSubject {
   readonly label: string;
 }
 
-/** The subjects a plan can cover at a board and level: each one with a product of its own there, by name. */
-export function planSubjects(catalogue: readonly PlanAddonCategory[], predicted: readonly PlanAddonProduct[]): readonly PlanSubject[] {
-  const seen = new Map<string, string>();
-  for (const product of [...catalogue.flatMap((category) => category.products), ...predicted]) if (!seen.has(product.subjectId)) seen.set(product.subjectId, product.subject);
-  return [...seen].map(([id, label]) => ({ id, label })).sort((a, b) => a.label.localeCompare(b.label));
+/**
+ * The subjects a plan can cover at a board and level: every subject the curriculum catalogue holds for the
+ * level's qualification (`getSubjects`, the single source of truth; owner brief, 18 Dec 2026: "all supported
+ * subjects available for selection"), with its name and syllabus code from there, never a list of its own and
+ * never only those with a shop product. What a plan includes is set up from the subject's own products; one
+ * the shop doesn't sell for it yet is named as not set up (lib/plan-included.ts), never invented.
+ */
+export function planSubjects(board: BoardSlug, level: Pick<PlanLevel, "qualification">): readonly PlanSubject[] {
+  return getSubjects(board, level.qualification)
+    .map((subject) => ({ id: subject.slug, label: subject.code ? `${subject.name} ${subject.code}` : subject.name }))
+    .sort((a, b) => a.label.localeCompare(b.label));
 }

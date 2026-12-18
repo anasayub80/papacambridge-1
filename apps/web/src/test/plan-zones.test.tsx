@@ -24,7 +24,7 @@ import {
   type PlanAnswers,
   type StudentPlanId,
 } from "@/data/student-plans";
-import { planAddonCatalogue, planAddonOffer, planPredictedCatalogue } from "@/lib/plan-addons";
+import { planAddonCatalogue, planAddonOffer } from "@/lib/plan-addons";
 import { planCheckoutFromParams, planCheckoutHref } from "@/lib/plan-checkout";
 import { subjectPlanDetails, variantCount, VARIANTS_QUESTION } from "@/lib/plan-included";
 import type { DemoPlanLine } from "@/lib/plan-checkout";
@@ -61,7 +61,6 @@ function details(levelId: string, plan: StudentPlanId, subject: string, answers:
     subject,
     answers,
     catalogue: planAddonCatalogue("caie", at),
-    predicted: planPredictedCatalogue("caie", at),
   });
 }
 
@@ -115,7 +114,7 @@ describe("automatic set-up from the subject and the chosen variants", () => {
     expect(open.missing).toEqual(["variants"]);
     expect(open.variants).toEqual([]);
     expect(open.papers).toBeNull();
-    expect(open.predicted).toBeNull();
+    expect("predicted" in open).toBe(false);
     expect(open.products).toEqual([]);
     // An answer naming a variant the subject isn't sold in sets up nothing either.
     expect(details("igcse", "pro", MATHS, { variants: ["v9"] }).missing).toEqual(["variants"]);
@@ -187,9 +186,12 @@ describe("automatic set-up from the subject and the chosen variants", () => {
     expect(unmapped.papers?.length).toBeGreaterThan(0);
   });
 
-  it("sets up no Predicted Papers variant with any plan, and asks no Predicted Papers question (owner, 17 Dec 2026)", () => {
+  it("sets up no Predicted Papers variant with any plan, and asks no Predicted Papers question (owner, 17 and 18 Dec 2026)", () => {
     for (const plan of ["go", "plus", "pro", "ultra"] as const) {
-      expect(details("igcse", plan, MATHS, { variants: ["v1"] }).predicted, plan).toBeNull();
+      const set = details("igcse", plan, MATHS, { variants: ["v1"] });
+      expect("predicted" in set, plan).toBe(false);
+      expect(set.products.map((entry) => entry.slot), plan).not.toContain("predicted-papers");
+      expect(set.questions.map((question) => question.id), plan).toEqual([VARIANTS_QUESTION]);
     }
     expect(details("as-and-a-level", "pro", "accounting-9706", { variants: ["v1"] }).missing).toEqual([]);
   });
@@ -197,7 +199,6 @@ describe("automatic set-up from the subject and the chosen variants", () => {
   it("names an included product it can't set up, and never swaps in another option or charges it", () => {
     // Physics 0625's Compiled Past Papers have no confirmed price.
     const physics = details("igcse", "ultra", "physics-0625", { variants: ["v1"] });
-    expect(physics.predicted).toBeNull();
     expect(physics.unresolved).toEqual([{ slot: "compiled-past-papers", title: "Compiled Past Papers", reason: "Its price isn’t confirmed yet." }]);
     expect(physics.products.some((set) => set.slot === "compiled-past-papers")).toBe(false);
     const { quote } = quoteFor("ultra", { subject: "physics-0625", included: null, added: [], answers: { variants: ["v1"] } });
@@ -243,7 +244,7 @@ describe("billing: each variant the plan's price, included products at no charge
     expect(two.planVariants).toBe(2);
     expect(two.planPrice.amount).toBe(198);
     expect(two.total?.amount).toBe(198);
-    expect(two.lines.find((line) => line.kind === "plan")).toMatchObject({ price: { amount: 198 }, detail: "2 variants" });
+    expect(two.lines.find((line) => line.kind === "plan")).toMatchObject({ price: { amount: 198 }, detail: "2 variants × $99" });
     // Every included line, both variants', is free.
     const included = two.lines.filter((line) => line.included);
     expect(included.length).toBeGreaterThan(one.lines.filter((line) => line.included).length);

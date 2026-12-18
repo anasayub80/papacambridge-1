@@ -175,7 +175,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
             )}
             <p>
               {found.type === "predicted-papers"
-                ? "Predicted Papers also come with a Student Plan: Ultra includes one variant, and the other plans offer them as an add-on. "
+                ? "Predicted Papers aren’t included in any Student Plan: buy them on their own, or add them to a plan at the same price. "
                 : "You can buy this product on its own, with or without a Student Plan. "}
               (<Link href={PLANS_COMPARE_HREF}>See the Student Plans</Link>.) A product you buy stays in My Library.
             </p>

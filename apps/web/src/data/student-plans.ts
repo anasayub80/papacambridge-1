@@ -1,7 +1,7 @@
 import type { BoardSlug } from "./boards";
 import { getQualifications } from "./curriculum";
 import { PLAN_FIXTURE_CREDIT_PACKS } from "./plan-fixtures";
-import { listNames, PRICING_CURRENCY, type PricingPrice } from "./pricing";
+import { listNames, priceLabel, PRICING_CURRENCY, type PricingPrice } from "./pricing";
 import type { ProductType } from "./products";
 
 /*
@@ -17,13 +17,16 @@ import type { ProductType } from "./products";
  * (owner, 16 Dec 2026), until 30 June 2027 (the approved date; the matrix's "30 June 2022" is not used). The owner's final update (15 Dec 2026)
  * replaced those prices (Go $59, Plus $109, Pro $169, Ultra $219; then Go $79, Plus $129, Pro $199 and
  * Ultra $249, owner 16 Dec 2026; now Go $19, Plus $99, Pro $149 and Ultra $199, owner 17 Dec 2026).
- * No plan includes Predicted Papers (owner, 17 Dec 2026); since the same day they are the one add-on in step 3
- * (owner: "just have the predicted papers of selected subjects and that too same pricing as predicted papers
- * product"), for each chosen subject at the shop's own prices, and no other product is added to a plan. Yearly Solved Past Papers and Yearly Video Solutions are Ultra's only; Practice/Mock
- * Papers and AI Instructor 24/7 Calling start at Pro (owner, 17 Dec 2026). Plus covers 3 years of topicals
- * (Topical Past Papers, Topical Solved Past Papers and Topical Video Solutions) and Pro 5 (`TOPICAL_YEARS`).
- * AI usage rises a level a plan: Plus's Enhanced AI Usage, Pro's Higher AI Usage Limits, Ultra's
- * Near-Unlimited AI Usage, each card listing only its own (`supersedes`).
+ * Predicted Papers are add-ons only (owner brief "Merge Secondary Edits, Update Student Plans", 18 Dec 2026,
+ * confirming 17 Dec 2026): no plan includes any, as a variant, a package or a free entitlement, and the model
+ * has no way to include one (`PredictedOffer`). They are the one add-on in step 3 (owner, 17 Dec 2026: "just
+ * have the predicted papers of selected subjects and that too same pricing as predicted papers product"), for
+ * each chosen subject at the shop's own prices, and no other product is added to a plan. Yearly Solved Past
+ * Papers and the yearly video course are Ultra's only; Practice/Mock Papers, first among Pro's own benefits
+ * (18 Dec 2026), and AI Instructor 24/7 Calling start at Pro (owner, 17 Dec 2026). Plus covers 3 years of
+ * topicals (Topical Past Papers, Topical Solved Past Papers and the topical video course) and Pro and Ultra 5
+ * (`TOPICAL_YEARS`). AI usage rises a level a plan: Plus's Enhanced AI Usage, Pro's Higher AI Usage Limits,
+ * Ultra's Near-Unlimited AI Usage, each card listing only its own (`supersedes`).
  * The AI credit pack prices are not set. No AI usage quota is set: the matrix says only "higher" and
  * "near-unlimited" (Ultra).
  *
@@ -33,32 +36,12 @@ import type { ProductType } from "./products";
 export type StudentPlanId = "go" | "plus" | "pro" | "ultra";
 
 /**
- * How a plan offers Predicted Papers: not at all, as a paid add-on per variant, or one chosen variant
- * included, further ones paid. Every plan includes one since the owner's final update (15 Dec 2026);
- * the other two stay in the model, and the page, the summary and checkout still handle them.
+ * How a plan offers Predicted Papers: not at all, or as paid add-ons, each variant at its own shop price.
+ * Every plan offers them as add-ons (owner, 17 Dec 2026). No plan includes a Predicted Papers variant or
+ * package: the earlier included variant (one per subject, at a package per plan: Basic on Go and Plus, Pro on
+ * Pro, Premium on Ultra, 15 to 17 Dec 2026) is removed from the model, not just switched off (owner brief, 18 Dec 2026).
  */
-export type PredictedOffer = "none" | "add-on" | "includes-one";
-
-/**
- * What the one Predicted Papers variant a plan includes comes with, and the benefit's name at that
- * level (owner's final update, 15 Dec 2026; names, 16 Dec 2026): Basic on Go and Plus (the questions with
- * the mark scheme), Pro on Pro (detailed answers too), Premium on Ultra (the latest Cambridge candidate
- * responses as well). The student chooses which variant; this is the level it comes at. One entitlement
- * at three levels: a higher plan lists only its own (`supersedes`), never all three.
- */
-export const PREDICTED_DEPTH = {
-  basic: { name: "Basic Predicted Papers", content: "Questions with Mark Scheme", package: "pkg-basic" },
-  pro: { name: "Pro Predicted Papers", content: "Questions with Mark Scheme and Detailed Answers", package: "pkg-pro" },
-  premium: {
-    name: "Premium Predicted Papers",
-    content: "Questions with Mark Scheme and Detailed Answers plus Latest Cambridge Candidate Responses",
-    package: "pkg-premium",
-  },
-} as const;
-// `package`: the shop's Predicted Papers package at that level (Basic, Pro, Premium; `data/products.ts` options).
-// The prototype pairs them by order; that the shop's packages hold exactly these contents is not confirmed.
-
-export type PredictedDepth = keyof typeof PREDICTED_DEPTH;
+export type PredictedOffer = "none" | "add-on";
 
 /** A Lucide icon the plan cards draw beside a benefit (`components/pricing/plan-cards.tsx` maps them). */
 export type PlanIcon =
@@ -185,9 +168,8 @@ export interface StudentPlanTier {
   readonly billing: "one-time";
   /** Drawn neutral (dark price, outlined button) as the entry plan, whatever it costs (Go). */
   readonly neutral?: boolean;
+  /** How the plan offers Predicted Papers: as add-ons on every plan, never included (owner, 17 and 18 Dec 2026). */
   readonly predicted: PredictedOffer;
-  /** The depth of the Predicted Papers variant the plan includes (`PREDICTED_DEPTH`); null if it includes none. */
-  readonly predictedDepth: PredictedDepth | null;
   readonly cta: string;
   /** Above the card's benefits, naming the plan below it (owner, 16 Dec 2026; "Free" is the free access, not a plan). */
   readonly listHeading: string;
@@ -217,6 +199,8 @@ export const BULK_DOWNLOAD_BENEFIT = "Bulk Download Past Papers";
 
 const GO_FEATURES: readonly PlanFeature[] = [
   REVISION_NOTES,
+  // Directly under Revision Notes, wherever Go's benefits are listed (owner brief, 18 Dec 2026).
+  AD_FREE,
   // The compiled product (the matrix called it Yearly Past Papers), named in the plans as Bulk Download Past Papers (owner, 16 Dec 2026).
   { name: BULK_DOWNLOAD_BENEFIT, detail: "The latest 3 years of question papers and mark schemes, by session and paper", icon: "compiled-past-papers" },
   { name: "Write Papers Online", detail: "Write your answers directly in your browser", icon: "keyboard" },
@@ -226,7 +210,6 @@ const GO_FEATURES: readonly PlanFeature[] = [
   STUDY_ASSISTANT,
   // Was "Evaluate" (owner, 16 Dec 2026).
   { name: "Track Your Progress", detail: "See your strengths, gaps and what to revise next", icon: "chart-column" },
-  AD_FREE,
   GUARDIAN_DASHBOARD,
 ];
 
@@ -255,9 +238,10 @@ const PLUS_FEATURES: readonly PlanFeature[] = [
   { name: "Enhanced AI Usage", detail: "Use AI marking and study tools more often than on Go", icon: "trending-up", note: 1 },
 ];
 
+// Practice/Mock Papers first: Pro's one additional product, the rest of its difference from Plus being the years (owner brief, 18 Dec 2026).
 const PRO_FEATURES: readonly PlanFeature[] = [
-  ...topicals(TOPICAL_YEARS.pro!),
   { name: "Practice/Mock Papers", detail: "Practice using full-length Practice/Mock Papers with structured questions and mark schemes", icon: "practice-papers" },
+  ...topicals(TOPICAL_YEARS.pro!),
   { name: "AI Instructor 24/7 Calling", detail: "Call an AI instructor at any hour for a guided lesson", icon: "phone-call", note: 3 },
   {
     name: "Higher AI Usage Limits",
@@ -297,7 +281,6 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     billing: "one-time",
     neutral: true,
     predicted: "add-on",
-    predictedDepth: null,
     cta: "Get started",
     listHeading: "Everything in Free, and:",
     features: GO_FEATURES,
@@ -311,7 +294,6 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     priceUnit: "USD · one-time",
     billing: "one-time",
     predicted: "add-on",
-    predictedDepth: null,
     cta: "Get started",
     listHeading: "Everything in Go, and:",
     features: PLUS_FEATURES,
@@ -326,7 +308,6 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     priceUnit: "USD · one-time",
     billing: "one-time",
     predicted: "add-on",
-    predictedDepth: null,
     cta: "Get started",
     listHeading: "Everything in Plus, and:",
     features: PRO_FEATURES,
@@ -342,7 +323,6 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
     priceUnit: "USD · one-time",
     billing: "one-time",
     predicted: "add-on",
-    predictedDepth: null,
     cta: "Get started",
     listHeading: "Everything in Pro, and:",
     features: ULTRA_FEATURES,
@@ -519,17 +499,10 @@ export function aiAddon(id: AiAddonId): AiAddon {
 export function predictedPapersInPlans(): string {
   const named = (offer: PredictedOffer) => STUDENT_PLAN_TIERS.filter((tier) => tier.predicted === offer).map((tier) => tier.name);
   const addOn = named("add-on");
+  // No plan includes Predicted Papers (owner, 17 and 18 Dec 2026): they are an add-on or bought on their own.
   if (addOn.length === STUDENT_PLAN_TIERS.length) return "Predicted Papers are an add-on with every plan, each variant priced on its own.";
-  const one = named("includes-one");
-  if (!one.length && !addOn.length) return "Student Plans don’t include Predicted Papers. Each variant is bought on its own.";
-  if (one.length === STUDENT_PLAN_TIERS.length)
-    return "Every plan includes one Predicted Papers variant you choose: Basic Predicted Papers on Go and Plus, Pro Predicted Papers on Pro and Premium Predicted Papers on Ultra. More variants can be bought separately at their own prices.";
-  return [
-    one.length ? `${listNames(one)} include one Predicted Paper variant you choose.` : "",
-    addOn.length ? `With ${listNames(addOn)}, Predicted Papers are an add-on.` : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  if (!addOn.length) return "Student Plans don’t include Predicted Papers. Each variant is bought on its own.";
+  return `Student Plans don’t include Predicted Papers. With ${listNames(addOn)}, they are an add-on, each variant priced on its own.`;
 }
 
 /** The add-ons offered with a plan, in their order. */
@@ -656,13 +629,17 @@ export function selectionWithout(selection: AddonSelection, lineId: string): Add
 export type PlanAnswers = Readonly<Record<string, readonly string[]>>;
 
 /**
- * The student's add-ons, each a shop variation by its cart line id (`lineIdFor`). `included` and `includes`
- * are what the plan includes for the subject: its one Predicted Papers variant and its included products'
- * variations. Never chosen by the student (owner brief "Simplify Student Plan Checkout", 17 Dec 2026): they
- * follow from the subject, its plan and the answers (`PlanAddonOffer.included`), so a quote fills
- * them in and a link never carries them. `added` are paid Predicted Papers variants, never the included one twice.
+ * The student's add-ons, each a shop variation by its cart line id (`lineIdFor`). `includes` are what the
+ * plan includes for the subject: its included products' variations. Never chosen by the student (owner brief
+ * "Simplify Student Plan Checkout", 17 Dec 2026): they follow from the subject, its plan and the answers
+ * (`PlanAddonOffer.included`), so a quote fills them in and a link never carries them. `added` are paid
+ * Predicted Papers variants, each at its own price.
  */
 export interface AddonSelection {
+  /**
+   * Always null in a quote: no plan includes a Predicted Papers variant (owner, 17 and 18 Dec 2026). Kept so
+   * older links and stored demo orders still read; a value given is ignored, never charged or kept.
+   */
   readonly included: string | null;
   readonly added: readonly string[];
   /**
@@ -702,7 +679,7 @@ export const NO_ADDONS: AddonSelection = { included: null, added: [], subject: n
 
 /**
  * The shop categories step 2 offers beside Predicted Papers, in the shop's order. Predicted Papers keep
- * their own picker (one variant included, more at full price). Courses aren't offered here yet: they
+ * their own picker in step 3, every variant at its own price (none is included). Courses aren't offered here yet: they
  * have their own pages and sample price, and which courses a plan's video benefits cover isn't decided.
  */
 export const PLAN_PRODUCT_CATEGORIES: readonly ProductType[] = ["compiled-past-papers", "topical-papers", "solved-papers", "practice-papers", "notes-and-books"];
@@ -790,30 +767,25 @@ export function planCoverageRules(tier: StudentPlanTier): readonly PlanCoverageR
 }
 
 /**
- * One product a plan includes for its subject: the plan's one Predicted Papers variant, then each product
- * its benefits include, with the options the plan allows. Set up without the student (owner brief "Simplify
- * Student Plan Checkout", 17 Dec 2026: lib/plan-included.ts). `id` is the add-ons step's category id
- * ("compiled-past-papers", "solved-topical"…), or `PREDICTED_SLOT`.
+ * One product a plan includes for its subject: each product its benefits include, with the options the
+ * plan allows, never Predicted Papers (owner, 17 and 18 Dec 2026). Set up without the student (owner brief
+ * "Simplify Student Plan Checkout", 17 Dec 2026: lib/plan-included.ts). `id` is the add-ons step's category
+ * id ("compiled-past-papers", "solved-topical"…).
  */
 export interface PlanSlot {
   readonly id: string;
   readonly title: string;
-  /** Null for Predicted Papers, which the plan's package decides (`isIncludableVariant`). */
-  readonly rule: PlanCoverageRule | null;
+  readonly rule: PlanCoverageRule;
 }
-
-export const PREDICTED_SLOT = "predicted-papers";
 
 function slotId(rule: PlanCoverageRule): string {
   const type = rule.where?.type?.[0];
   return rule.category === "solved-papers" && type ? `solved-${type}` : rule.category;
 }
 
-/** Everything a plan includes for a subject, Predicted Papers first, then the shop's order. */
+/** Everything a plan includes for a subject, in the shop's order. */
 export function planSlots(tier: StudentPlanTier): readonly PlanSlot[] {
-  const products = planCoverageRules(tier).map((rule) => ({ id: slotId(rule), title: rule.title, rule }));
-  const depth = tier.predictedDepth ? PREDICTED_DEPTH[tier.predictedDepth] : null;
-  return tier.predicted === "includes-one" ? [{ id: PREDICTED_SLOT, title: depth?.name ?? "Predicted Papers", rule: null }, ...products] : products;
+  return planCoverageRules(tier).map((rule) => ({ id: slotId(rule), title: rule.title, rule }));
 }
 
 /** Whether a rule's plan gives this exact variation: its category, and every option it fixes (years, type, package). */
@@ -896,20 +868,9 @@ export function planCoverKind(tier: StudentPlanTier, line: { readonly subjectId:
   return upgrade ? "upgrade" : overlaps ? "coverage" : "extra";
 }
 
-/** The shop package a plan's included Predicted Papers variant comes in, or null without one. */
-export function includedPackage(tier: StudentPlanTier): string | null {
-  return tier.predicted === "includes-one" && tier.predictedDepth ? PREDICTED_DEPTH[tier.predictedDepth].package : null;
-}
-
-/** A Predicted Papers variation the plan can include: one variant (no bundle) at the plan's package. */
-export function isIncludableVariant(tier: StudentPlanTier, line: Pick<PlanProductAddon, "category" | "bundle" | "facts">): boolean {
-  const pkg = includedPackage(tier);
-  return line.category === "predicted-papers" && !line.bundle && pkg !== null && (line.facts.values.package ?? []).join() === pkg;
-}
-
 /**
- * True when a Predicted Papers variation gives nothing beyond the included one: the same product and
- * options at the same or a lower package. It is never charged (the included variant would be paid twice).
+ * True when a variation gives nothing beyond an included one: the same product and options at the same or a
+ * lower package, or fewer years. It is never charged (the included product would be paid twice).
  */
 export function coveredByIncluded(included: VariationFacts, candidate: VariationFacts): boolean {
   if (included.product !== candidate.product) return false;
@@ -923,13 +884,6 @@ export function coveredByIncluded(included: VariationFacts, candidate: Variation
     } else if (a !== b) return false;
   }
   return true;
-}
-
-/** The included variant's own options, then the plan's level of content in place of the shop's package name. */
-export function includedVariantDetail(tier: StudentPlanTier, line: Pick<PlanProductAddon, "detail" | "parts">): string {
-  const depth = tier.predictedDepth ? PREDICTED_DEPTH[tier.predictedDepth] : null;
-  const own = line.parts ? line.parts.filter((part) => part.attribute !== "package").map((part) => part.text) : [line.detail];
-  return [...own, depth?.content].filter(Boolean).join(" · ");
 }
 
 /** A shop product added to a plan: one variation of one product, priced as the shop prices it. */
@@ -955,7 +909,7 @@ export interface PlanProductAddon {
   readonly sample?: string;
   /** Its options as plan coverage reads them. */
   readonly facts: VariationFacts;
-  /** A bundle value is chosen ("All variants", "Both AS & A Level"): never a plan's one included variant. */
+  /** A bundle value is chosen ("All variants", "Both AS & A Level"). */
   readonly bundle: boolean;
 }
 
@@ -1002,8 +956,8 @@ export interface PlanAddonOffer {
   /** Those subjects' names by slug ("Mathematics 0580"), so an order can name a subject with nothing chosen yet. */
   readonly subjectLabels?: Readonly<Record<string, string>>;
   /**
-   * What the plan includes for the chosen subject, worked out from its answers (its variants among them): the included
-   * Predicted Papers variant and every included product's variations (line ids, each in `lines`).
+   * What the plan includes for the chosen subject, worked out from its answers (its variants among them): every
+   * included product's variations (line ids, each in `lines`), never a Predicted Papers variant.
    */
   readonly included?: readonly string[];
   /** True while the subject's variants or an essential answer are missing, so what it includes isn't known yet. */
@@ -1058,16 +1012,15 @@ function cleanSelection(tier: StudentPlanTier, selection: AddonSelection, offer:
   const answers = cleanAnswers(selection.answers);
 
   // What the plan includes: worked out for the subject (`offer.included`), never chosen, and only lines that
-  // fit the plan: the subject's own, Predicted Papers one variant at the plan's package, products its rules give.
+  // fit the plan: the subject's own products its rules give, never Predicted Papers (owner, 17 and 18 Dec 2026).
   const own = (id: string) => {
     const line = byId.get(id);
     return line && subject && line.subjectId === subject ? line : undefined;
   };
   const slots = planSlots(tier);
   const fromOffer = subject ? (offer.included ?? []).flatMap((id) => own(id) ?? []) : [];
-  const included = tier.predicted === "includes-one" ? fromOffer.find((line) => line.category === "predicted-papers" && isIncludableVariant(tier, line)) : undefined;
-  const includes = [...new Set(fromOffer.filter((line) => line.category !== "predicted-papers" && slots.some((slot) => slot.rule && ruleAllows(slot.rule, line.facts))).map((line) => line.id))];
-  const givenBy = [...includes.map((id) => byId.get(id)!), ...(included ? [included] : [])].map((line) => line.facts);
+  const includes = [...new Set(fromOffer.filter((line) => line.category !== "predicted-papers" && slots.some((slot) => ruleAllows(slot.rule, line.facts))).map((line) => line.id))];
+  const givenBy = includes.map((id) => byId.get(id)!.facts);
 
   // No other product is added to a plan (owner, 17 Dec 2026: Predicted Papers are step 3's one add-on); an
   // earlier link's product is left out, and one an included product already gives is named.
@@ -1079,20 +1032,18 @@ function cleanSelection(tier: StudentPlanTier, selection: AddonSelection, offer:
 
   // The subject's own plan and answers ride along unchanged, so a link built from the quote keeps them.
   const kept = { ...(selection.plan ? { plan: selection.plan } : {}), ...(Object.keys(answers).length ? { answers } : {}) };
+  // `included` stays null: no plan includes a Predicted Papers variant, so an older link's is ignored, never charged or kept.
   if (tier.predicted === "none") return { selection: { included: null, added: [], subject, includes, pass, credits, products, ...kept }, alreadyIncluded };
-  const added = [...new Set(selection.added)].filter((id) => {
-    const line = byId.get(id);
-    return line !== undefined && line.category === "predicted-papers" && id !== included?.id && !(included && coveredByIncluded(included.facts, line.facts));
-  });
-  return { selection: { included: included?.id ?? null, added, subject, includes, pass, credits, products, ...kept }, alreadyIncluded };
+  // Every Predicted Papers variant chosen is a paid add-on at its own price.
+  const added = [...new Set(selection.added)].filter((id) => byId.get(id)?.category === "predicted-papers");
+  return { selection: { included: null, added, subject, includes, pass, credits, products, ...kept }, alreadyIncluded };
 }
 
 /**
  * A valid selection for a plan: unknown and repeated lines dropped; a subject the level offers; the
- * included variant and products those the offer works out for the subject (`PlanAddonOffer.included`),
- * with options the plan allows (`isIncludableVariant`, `ruleAllows`); paid variants and products never what
- * an included one already gives (`coveredByIncluded`), so nothing is charged twice; nothing on a plan
- * without Predicted Papers.
+ * included products those the offer works out for the subject (`PlanAddonOffer.included`), with options the
+ * plan allows (`ruleAllows`); paid Predicted Papers variants each at their own price, never included
+ * (`included` is always null); nothing on a plan without Predicted Papers.
  */
 export function normalizeSelection(tier: StudentPlanTier, selection: AddonSelection, offer: PlanAddonOffer = {}): AddonSelection {
   return cleanSelection(tier, selection, offer).selection;
@@ -1102,13 +1053,14 @@ export function normalizeSelection(tier: StudentPlanTier, selection: AddonSelect
 export function planSetup(quote: Pick<PlanQuote, "selection" | "problems">, lines: readonly PlanProductAddon[]): PlanSetup {
   const byId = new Map(lines.map((line) => [line.id, line]));
   const { selection } = quote;
-  const chosen = [...(selection.included ? [selection.included] : []), ...(selection.includes ?? [])].flatMap((id) => byId.get(id) ?? []);
+  const chosen = (selection.includes ?? []).flatMap((id) => byId.get(id) ?? []);
   return { subject: selection.subject ?? null, included: chosen.map((line) => line.facts), ready: setupComplete(quote) };
 }
 
 export interface QuoteLine {
   readonly id: string;
-  readonly kind: "plan" | "included-variant" | "included-product" | "variant" | "product" | "discount" | "pass" | "credits";
+  /** No quote has an "included-variant" line: no plan includes Predicted Papers (owner, 17 and 18 Dec 2026). */
+  readonly kind: "plan" | "included-product" | "variant" | "product" | "discount" | "pass" | "credits";
   readonly label: string;
   /** A shop product's chosen options. */
   readonly detail?: string;
@@ -1169,7 +1121,7 @@ export interface PlanQuote {
   readonly tier: StudentPlanTier;
   readonly selection: AddonSelection;
   readonly lines: readonly QuoteLine[];
-  /** Every variant chosen, the included one too. */
+  /** Every paid Predicted Papers variant chosen (none is ever included). */
   readonly variantCount: number;
   /**
    * The paper variants the plan covers for its subject ("Variant 1, Variant 2"), at least 1: each adds the
@@ -1228,8 +1180,8 @@ export function quoteReady(quote: PlanQuote): boolean {
 export const PLAN_MAX_SUBJECTS = 10;
 
 /**
- * One plan bought for several subjects: one Student Plan per subject, each with its own set-up, included
- * Predicted Papers variant and add-ons, priced by its own `planQuote`; then added up once, here, into one
+ * One plan bought for several subjects: one Student Plan per subject, each with its own set-up, variants
+ * and Predicted Papers add-ons, priced by its own `planQuote`; then added up once, here, into one
  * order with one total. No discount comes from buying several (none is approved).
  */
 export interface PurchaseQuote {
@@ -1323,7 +1275,7 @@ function sum(prices: readonly (PricingPrice | null)[]): { total: PricingPrice | 
 
 /**
  * The one price calculation for the plan card, the configurator, the purchase summary and the cart:
- * the plan's price plus only what is charged, never its included variant or included products (owner
+ * the plan's price plus only what is charged, never its included products (owner
  * briefs, 15 and 16 Dec 2026). What the plan includes comes from the offer, worked out from the subject,
  * its answers (owner brief "Simplify Student Plan Checkout", 17 Dec 2026). A plan still being
  * chosen (no subject, missing variants or answer) keeps its total, so the summary shows the amount so far;
@@ -1336,11 +1288,11 @@ export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offe
   const packs = offer.packs ?? [];
   const byId = new Map((offer.lines ?? []).map((line) => [line.id, line]));
   const priceOrNull = (price: PricingPrice | null) => (price && price.amount !== null ? price : null);
-  const depth = tier.predictedDepth ? PREDICTED_DEPTH[tier.predictedDepth] : null;
   const planVariants = Math.max(1, Math.floor(offer.variants ?? 1));
   const planPrice: PricingPrice = tier.price.amount === null ? tier.price : { ...tier.price, amount: Math.round(tier.price.amount * planVariants * 100) / 100 };
   const lines: QuoteLine[] = [
-    { id: tier.id, kind: "plan", label: `${tier.name} plan`, price: priceOrNull(planPrice), ...(planVariants > 1 ? { detail: `${planVariants} variants` } : {}) },
+    // "2 variants × $149": each variant at the plan's price, so the checkout's line reads as the steps' summary does.
+    { id: tier.id, kind: "plan", label: `${tier.name} plan`, price: priceOrNull(planPrice), ...(planVariants > 1 ? { detail: `${planVariants} variants × ${priceLabel(tier.price)}` } : {}) },
   ];
 
   const problems: QuoteProblem[] = [];
@@ -1351,20 +1303,6 @@ export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offe
   const variantLines = addonsOpen({ problems }) ? lines : held;
   const productLines = variantLines;
 
-  if (clean.included) {
-    const variant = byId.get(clean.included)!;
-    lines.push({
-      id: `included-${variant.id}`,
-      kind: "included-variant",
-      label: `${depth?.name ?? "Predicted Papers"}: ${variant.subject}`,
-      detail: includedVariantDetail(tier, variant),
-      category: "predicted-papers",
-      price: null,
-      included: true,
-      sample: variant.sample,
-      ...(variant.parts ? { parts: variant.parts } : {}),
-    });
-  }
   for (const id of clean.includes ?? []) {
     const product = byId.get(id)!;
     lines.push({
@@ -1436,7 +1374,7 @@ export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offe
     tier,
     selection: clean,
     lines,
-    variantCount: (clean.included ? 1 : 0) + clean.added.length,
+    variantCount: clean.added.length,
     planVariants,
     planPrice,
     addonTotal,
@@ -1515,9 +1453,8 @@ export function quoteProblemText(problem: QuoteProblem, tier: StudentPlanTier): 
 /* ---------- URL state (`?level=…&plan=…&variants=…`) ---------- */
 
 /**
- * `variants=slug~v1,slug~v2`: the paid Predicted Papers variants (cart line ids). The included variant is
- * never in a link (owner brief "Simplify Student Plan Checkout", 17 Dec 2026): it follows from the subject
- * and answers. An earlier link's `+`-marked included variant is ignored.
+ * `variants=slug~v1,slug~v2`: the paid Predicted Papers variants (cart line ids). No plan includes one
+ * (owner, 17 and 18 Dec 2026), so an earlier link's `+`-marked included variant is ignored.
  */
 export function selectionToParam(selection: AddonSelection): string | null {
   return selection.added.length ? selection.added.join(",") : null;
@@ -1638,7 +1575,9 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
   {
     id: "included",
     q: "What is included in PapaCambridge Student Plans?",
-    a: `Every plan includes Revision Notes, ${BULK_DOWNLOAD_BENEFIT}, Write Papers Online, Full Featured Annotation, the MCQ Solver, Mark My Answers, the Study Assistant, progress tracking, an ad-free study experience and the Parent / Guardian Dashboard. Plus adds the Full Syllabus Video Course, ${TOPICAL_YEARS.plus} years of Topical Past Papers, Topical Solved Past Papers and Topical Video Solutions, and enhanced AI usage. Pro has everything in Plus with ${TOPICAL_YEARS.pro} years of topicals instead of ${TOPICAL_YEARS.plus}, and adds Practice/Mock Papers, AI Instructor 24/7 Calling and higher AI usage limits. Ultra adds Yearly Solved Past Papers, Yearly Video Solutions, Ultra AI Reasoning and near-unlimited AI usage. No plan includes Predicted Papers.`,
+    // Go's order as its card lists it: the ad-free experience straight after Revision Notes; Pro leads with
+    // Practice/Mock Papers (owner brief, 18 Dec 2026).
+    a: `Every plan includes Revision Notes, an ad-free study experience, ${BULK_DOWNLOAD_BENEFIT}, Write Papers Online, Full Featured Annotation, the MCQ Solver, Mark My Answers, the Study Assistant, progress tracking and the Parent / Guardian Dashboard. Plus adds the Full Syllabus Video Course, ${TOPICAL_YEARS.plus} years of Topical Past Papers, Topical Solved Past Papers and Topical Video Solutions, and enhanced AI usage. Pro has everything in Plus and adds Practice/Mock Papers, ${TOPICAL_YEARS.pro} years of topicals instead of ${TOPICAL_YEARS.plus}, AI Instructor 24/7 Calling and higher AI usage limits. Ultra adds Yearly Solved Past Papers, Yearly Video Solutions, Ultra AI Reasoning and near-unlimited AI usage. No plan includes Predicted Papers.`,
   },
   {
     id: "subscription",
@@ -1650,7 +1589,7 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
     id: "level",
     q: "Does a plan cover all my subjects?",
     // Plans are subject-based (owner brief "Subject-Based Student Plans", 16 Dec 2026).
-    a: "No. Each plan covers one subject at the exam board and level you choose, for example Cambridge IGCSE Mathematics. You choose the subject in step 2 with your paper variants, and the products the plan includes are set up for it automatically, for all its papers: the latest 3 years of past papers, and 3 years of topicals on Plus or 5 on Pro and Ultra. Each further variant you choose adds the same products in that variant at their shop prices. Predicted Papers for your subjects can be added in step 3 at their own prices. You can change your exam board from the board button in the header, and your level from the Plans menu.",
+    a: "No. Each plan covers one subject at the exam board and level you choose, for example Cambridge IGCSE Mathematics. You choose the subject in step 2 with your paper variants, and the products the plan includes are set up for it automatically, for all its papers: the latest 3 years of past papers, and 3 years of topicals on Plus or 5 on Pro and Ultra. Each further variant you choose adds the plan’s price again, with the same products set up in that variant. Predicted Papers for your subjects can be added in step 3 at their own prices. You can change your exam board from the board button in the header, and your level from the Plans menu.",
   },
   {
     id: "predicted",

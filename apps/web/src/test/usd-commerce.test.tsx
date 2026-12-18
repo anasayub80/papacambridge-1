@@ -242,7 +242,7 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
     // Each chosen variant adds the plan's price again: Ultra with Variant 1 and Variant 2 is $398, set up for both.
     const two = planCheckoutFromParams(params({ board: "caie", level: "igcse", plan: "ultra", subject: SUBJECT, answers: "variants:v1.v2" }), planAddonOffer);
     expect(two.ok && two.snapshot.total).toBe(39800);
-    expect(two.ok && two.snapshot.lines[0]).toMatchObject({ kind: "plan", amount: 39800, detail: "2 variants" });
+    expect(two.ok && two.snapshot.lines[0]).toMatchObject({ kind: "plan", amount: 39800, detail: "2 variants × $199" });
     expect(two.ok && two.snapshot.lines.filter((line) => line.kind === "included-product")).toHaveLength(34);
   });
 

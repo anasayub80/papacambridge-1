@@ -84,15 +84,16 @@ const CATEGORIES: readonly { readonly id: string; readonly title: string; readon
     id: "study",
     title: "Study resources",
     icon: "book-open",
+    // Ad-Free Study Experience directly under Revision Notes, as on Go's card (owner brief, 18 Dec 2026).
     rows: [
       "Revision Notes",
+      "Ad-Free Study Experience",
       "Write Papers Online",
       "Full Featured Annotation",
       "MCQ Solver",
       "Mark My Answers",
       "Study Assistant",
       "Track Your Progress",
-      "Ad-Free Study Experience",
       "Parent / Guardian Dashboard",
     ],
   },

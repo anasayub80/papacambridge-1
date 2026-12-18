@@ -434,8 +434,6 @@
   .spcw-prod__added li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; font-size: 15px; line-height: 22px; }
   .spcw-prod__remove { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px -10px -8px 0; border-radius: 999px; color: var(--muted); cursor: pointer; }
   .spcw-prod__remove:hover { background: var(--accent-tint); color: var(--text); }
-  /* Predicted Papers' chosen included variant: one row, as an added product (owner brief, 16 Dec 2026). */
-  .spcw-pred__chosen { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; font-size: 15px; line-height: 22px; }
   .spcw-aside-note { margin-top: 16px; color: var(--muted); font-size: 14px; line-height: 21px; }
   .spcw-aside-note a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
   .spcw-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 28px; }
@@ -449,7 +447,9 @@
      in view beside step 2 (owner brief "Live Add-ons Summary & Dynamic Pricing", 16 Dec 2026). */
   @media (min-width: 1025px) {
     .spcw-side .spcw-sum { max-height: calc(100dvh - var(--header) - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-    .spcw-side .spcw-totals { position: sticky; bottom: -24px; margin-bottom: -24px; padding-bottom: 24px; background: var(--card); }
+    /* Only where the totals end the card: in the review, the payment note and Continue follow them, and the
+       negative margin drew the totals over "One-time payment · no automatic renewal." (QA, 18 Dec 2026). */
+    .spcw-side .spcw-totals:last-child { position: sticky; bottom: -24px; margin-bottom: -24px; padding-bottom: 24px; background: var(--card); }
   }
   .spcw-sum { display: grid; gap: 16px; padding: 24px; border-radius: 24px; background: var(--card); box-shadow: var(--shadow-ui); }
   .spcw-sum__head { display: grid; gap: 2px; }
@@ -510,12 +510,27 @@
   .spcw-tab:hover { border-color: var(--accent); }
   .spcw-tab[aria-selected="true"] { border-color: var(--accent); background: var(--accent-tint); }
   .spcw-tab:focus-visible, .spcw-sgroup__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 14px; }
-  .spcw-tab[data-added] { border-color: var(--green); background: color-mix(in srgb, var(--green) 12%, var(--card)); }
+  /* Added: a green border and tick on the same solid surface, never a tinted fill (owner brief, 18 Dec 2026: no glassy cards). */
+  .spcw-tab[data-added] { border-color: var(--green); }
   .spcw-tab[data-added][aria-selected="true"] { box-shadow: inset 0 0 0 1px var(--green); }
   .spcw-tab__tick { flex: none; color: var(--green); }
   .spcw-tab__name { font-size: 15px; line-height: 22px; font-weight: 500; white-space: nowrap; }
   /* No fine print beside Predicted Papers' options (owner, 17 Dec 2026: "no bullshit details there"). */
   .spcw-pred .cfg__help { display: none; }
+  /* Predicted Papers' variant cards (owner brief, 18 Dec 2026): the flow's own type sizes (15px names, 13px notes),
+     roomier tiles, and states that differ in both themes: a stronger neutral border on hover; chosen in the flow's
+     chosen style (`.spcw-check`), an accent border and ring on the accent tint, never the shop's grey; a focus ring
+     outside. Solid surfaces only. */
+  .spcw-pred .cfg--compact { gap: 18px; }
+  .spcw-pred .cfg--compact .cfg__legend { margin-bottom: 8px; font-size: 15px; line-height: 22px; }
+  .spcw-pred .cfg__legend-val { color: var(--text-2); }
+  .spcw-pred .cfg--compact .cfg__tiles { grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr)); gap: 10px; }
+  .spcw-pred .cfg--compact .cfg__tile { min-height: 52px; padding: 12px 16px; column-gap: 12px; row-gap: 2px; color: var(--text); font-size: 15px; line-height: 22px; }
+  .spcw-pred .cfg__tile-note, .spcw-pred .cfg__tile-tag { font-size: 13px; line-height: 18px; font-weight: 400; }
+  .spcw-pred .cfg__tile:hover { border-color: var(--control-line); }
+  .spcw-pred .cfg__tile:has(input:checked) { border-color: var(--accent); background: var(--accent-tint); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+  .spcw-pred .cfg__tile:has(input:checked) .cfg__tile-note { color: var(--text-2); }
+  .spcw-pred .cfg__tile:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
   .spcw-tab__status { display: inline-flex; align-items: center; gap: 4px; color: var(--amber); font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; }
   .spcw-tabs__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 4px; }
   .spcw-addons__panel { display: grid; gap: 16px; min-width: 0; }
@@ -556,7 +571,7 @@
   .spcw-pseg__opt:hover { color: var(--text); }
   .spcw-pseg__opt:has(input:checked) { background: var(--accent-tint); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
   .spcw-pseg__opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .spcw-pseg__price { color: var(--muted); font-size: 12px; line-height: 16px; font-weight: 500; }
+  .spcw-pseg__price { color: var(--muted); font-size: 13px; line-height: 18px; font-weight: 500; }
   .spcw-schip__x { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; color: var(--accent-text); cursor: pointer; transition: background-color .2s var(--ease); }
   .spcw-schip__x:hover { background: var(--card); }
   .spcw-schip__x:focus-visible, .spcw-search:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -621,7 +636,7 @@
     .spc-btn.spcw-next { width: 100%; }
     .spcw-bar { position: sticky; bottom: 12px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 18px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow-2); }
     .spcw-bar .spc-btn { width: auto; min-height: 44px; padding: 0 20px; font-size: 15px; }
-    .spcw-bar__total { display: grid; color: var(--muted); font-size: 12px; line-height: 16px; }
+    .spcw-bar__total { display: grid; color: var(--muted); font-size: 13px; line-height: 18px; }
     .spcw-bar__total b { color: var(--text); font-size: 17px; line-height: 22px; font-variant-numeric: tabular-nums; }
   }
   .spc-band { margin-top: 64px; padding: 48px 0 72px; background: var(--plan-band); }
@@ -775,7 +790,7 @@
   .spc-cmp__yes { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; color: var(--accent); }
   .spc-cmp__label { color: var(--text); font-size: 13.5px; line-height: 20px; font-weight: 600; }
   .spc-cmp__yes small, .spc-cmp__addon small { color: var(--muted); font-size: 12px; line-height: 17px; }
-  /* The included Predicted Papers depth (owner, 15 Dec 2026): readable text under "1 variant", narrow enough to wrap in its column. */
+  /* A cell's detail under its check ("5 years"): readable, and narrow enough to wrap in its column. */
   .spc-cmp__yes .spc-cmp__detail { max-width: 160px; color: var(--text-2); text-align: center; }
   .spc-cmp__addon { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
   .spc-cmp__badge { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-2); font-size: 12px; line-height: 18px; font-weight: 600; }

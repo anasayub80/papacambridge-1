@@ -4,8 +4,8 @@ import Link from "next/link";
 
 /**
  * A Student Plan demo's summary (fixture environment only, Batch 5): the plan for its board and level
- * at its confirmed price, the included variant, any additional variants and shop products at their
- * sample prices (with the chosen options), and the total, a demo total when a sample price is in it.
+ * at its confirmed price, its variants and any Predicted Papers add-ons at their sample prices (with the
+ * chosen options), and the total, a demo total when a sample price is in it.
  * An order for several subjects shows each subject apart, with its subtotal, then the one total.
  * Every figure is the snapshot's, which `planQuote` worked out. Shared by the student's checkout and
  * confirmation and the Parent / Guardian prototype's plan checkout (1D.3C); it reads no state.
@@ -50,7 +50,7 @@ function PlanLines({ lines, subject }: { lines: readonly DemoPlanLine[]; subject
           <span className="plines__name">
             <b>{label(line.label)}</b>
             {line.detail ? <small>{line.detail}</small> : null}
-            {/* An included variant isn't charged: it is sample data, not a sample price. */}
+            {/* A line with no amount (an older stored order's included variant) is sample data, not a sample price. */}
             {line.sample ? <span className="tag tag--amber">{line.amount === null ? "Sample" : "Sample price"}</span> : null}
           </span>
           <span className="plines__amount pc-tabular">

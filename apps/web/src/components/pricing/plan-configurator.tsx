@@ -114,8 +114,8 @@ function useChoices() {
   const router = useRouter();
   const pathname = usePathname();
   const current = params.toString();
-  // The last query written and not yet shown: two choices made in quick succession (an included variant,
-  // then an included product) each build on the one before, never on a stale render, so none is lost.
+  // The last query written and not yet shown: two choices made in quick succession (two variants, or a
+  // variant then a Predicted Papers add-on) each build on the one before, never on a stale render, so none is lost.
   const pending = useRef<string | null>(null);
   useEffect(() => {
     if (pending.current === current) pending.current = null;
@@ -327,7 +327,8 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   const addonModule = useAddonModule((tier !== null && stepParam !== null) || selections.some((entry) => (entry.products?.length ?? 0) > 0 || entry.added.length > 0));
   const catalogue = useMemo(() => (addonModule && level ? addonModule.planAddonCatalogue(board.slug, level) : null), [addonModule, board.slug, level]);
   const predicted = useMemo(() => (addonModule && level ? addonModule.planPredictedCatalogue(board.slug, level) : null), [addonModule, board.slug, level]);
-  const subjects = useMemo(() => (addonModule && catalogue && predicted ? addonModule.planSubjects(catalogue, predicted) : null), [addonModule, catalogue, predicted]);
+  // Every subject of the level from the curriculum catalogue, not only those with a shop product (owner brief, 18 Dec 2026).
+  const subjects = useMemo(() => (addonModule && level ? addonModule.planSubjects(board.slug, level) : null), [addonModule, board.slug, level]);
   /** A subject the level sells, or null (a subject outside them, or before they load). */
   const knownSubject = (id: string | null | undefined) => (id && subjects?.some((entry) => entry.id === id) ? id : null);
   const subjectLabel = (id: string | null | undefined) => subjects?.find((entry) => entry.id === id)?.label ?? null;
@@ -335,7 +336,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   const subjectId = knownSubject(subjectParam);
   /**
    * What a subject's plan includes, set up from its subject and its answers (lib/plan-included.ts):
-   * its essential questions, then its included Predicted Papers variant and products. Null until the products load.
+   * its essential questions, then its included products (never Predicted Papers). Null until the products load.
    */
   const detailsFor = (entry: AddonSelection, own: StudentPlanTier | null): SubjectPlanDetails | null =>
     addonModule && catalogue && predicted && level && own
@@ -347,7 +348,6 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
           subjectName: subjectLabel(entry.subject) ?? undefined,
           answers: entry.answers,
           catalogue,
-          predicted,
         })
       : null;
   const subjectDetails = selections.map((entry) => detailsFor(entry, tier ? planOf(entry, tier) : null));
@@ -799,14 +799,12 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                 {(() => {
                   // Open, with no fold and no fine print (owner, 17 Dec 2026: "no bullshit details there"): one selling line,
                   // then the subject's variants and their shop prices.
-                  const includedLine = lines.find((line) => line.id === quote.selection.included) ?? null;
                   const addedLines = lines.filter((line) => quote.selection.added.includes(line.id));
                   const predictedCards = addonsFor(subjectTier).length ? (
                     <PredictedPicker
                       tier={subjectTier}
                       products={predicted}
                       subject={subject}
-                      included={includedLine}
                       added={addedLines}
                       locked={!addonsOpen(quote)}
                       waiting={quote.held.map((line) => line.id)}
@@ -907,7 +905,7 @@ function decidedText(details: SubjectPlanDetails): string | null {
 
 const PREVIEW_INCLUDED = 5;
 
-/** What the plan includes, as its card lists it (`planBenefits`; its included Predicted Papers variant among them). */
+/** What the plan includes, as its card lists it (`planBenefits`; never Predicted Papers). */
 function includedRows(tier: StudentPlanTier): readonly string[] {
   const { own, also } = planBenefits(tier);
   return [...own, ...also].map((feature) => feature.name);
@@ -1109,7 +1107,7 @@ function CartLines({ quote, onRemove }: { quote: PlanQuote; onRemove: (lineId: s
       )}
       {held.size ? (
         <p className="spcw-cart__note">
-          {`Predicted Papers marked “Not charged yet” wait until your subject and its details are chosen. Then each is priced, or left out if ${quote.tier.name} already includes it.`}
+          {"Predicted Papers marked “Not charged yet” wait until your subject and its details are chosen. Then each is charged at its own price."}
         </p>
       ) : null}
       {quote.alreadyIncluded.length ? (
@@ -1156,6 +1154,8 @@ function PlanPreview({
         <p className="spcw-sum__subject" data-missing={subject ? undefined : ""}>
           {subject ?? "Subject not chosen yet"}
         </p>
+        {/* The subject's chosen variants under it (owner, 17 Dec 2026: "no need to show whats included"; brief 18 Dec 2026). */}
+        {chosenVariantsText(quote) ? <p className="spcw-sum__variants">{chosenVariantsText(quote)}</p> : null}
         <p className="spcw-sum__base">
           <span className="spcw-sum__amount" data-neutral={tier.neutral ? "" : undefined}>
             {priceLabel(tier.price)}
@@ -1178,8 +1178,7 @@ function PlanPreview({
           </ul>
         </div>
       ) : null}
-      {/* No list of what the plan includes here (owner, 17 Dec 2026: "no need to show whats included"): its variants, then what is charged. */}
-      {chosenVariantsText(quote) ? <p className="spcw-sum__variants">{chosenVariantsText(quote)}</p> : null}
+      {/* No list of what the plan includes here (owner, 17 Dec 2026: "no need to show whats included"): what is charged. */}
       <CartLines quote={quote} onRemove={onRemove} />
       <Totals quote={quote} />
     </div>
@@ -1283,7 +1282,7 @@ function purchaseCardText(order: PurchaseQuote): string {
   return purchaseHasSamplePrices(order) ? `${count} · demo total ${priceAmountLabel(order.total)} with sample Predicted Papers prices` : `${count} · ${priceAmountLabel(order.total)} in all`;
 }
 
-/** The plans row: "Student Plans (3 × $129)", or with different plans, "Student Plans (3 subjects)". */
+/** The plans row: "Student Plans (3 × $99)", or with different plans, "Student Plans (3 subjects)". */
 function planCountText(order: PurchaseQuote): string {
   const [first] = order.subjects;
   const same = first && order.subjects.every((quote) => quote.tier.id === first.tier.id && quote.planVariants === first.planVariants);
@@ -1735,7 +1734,9 @@ function Review({
               <div>
                 <dt>Price</dt>
                 <dd className="pc-tabular">
+                  {/* Each variant at the plan's price (owner, 17 Dec 2026), so the price reads per variant when there are several. */}
                   {priceLabel(tier.price)} {tier.priceUnit}
+                  {quote.planVariants > 1 ? `, for each of ${quote.planVariants} variants` : null}
                 </dd>
               </div>
               <div>

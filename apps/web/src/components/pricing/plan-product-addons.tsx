@@ -4,8 +4,6 @@ import { Configurator } from "@/components/store/configurator";
 import { MoneyText, PriceSummaryText } from "@/components/store/price";
 import { priceAmountLabel } from "@/data/pricing";
 import {
-  coveredByIncluded,
-  PREDICTED_DEPTH,
   planCoverageRules,
   planCoverKind,
   addonsOpen,
@@ -171,7 +169,7 @@ export interface SubjectTabsControl {
   readonly tabs: readonly SubjectTab[];
   /** The open tab's subject id. */
   readonly active: string;
-  /** The plan's price, once per subject ("$129"). */
+  /** The plan's price, once per subject ("$99"). */
   readonly price: string;
   readonly onSelect: (id: string) => void;
   /** Back to the subjects step. */
@@ -463,15 +461,15 @@ function productVerdict(tier: StudentPlanTier, setup: PlanSetup, product: PlanAd
 /* ---------- Predicted Papers ---------- */
 
 /**
- * More Predicted Papers variants in the add-ons step (owner briefs, 16 and 17 Dec 2026), for the subject at
- * their full prices, never the included one again (it is set up with the plan and listed under Included in
- * your plan). No add-on discount reaches them (`NO_DISCOUNT_CATEGORIES`).
+ * Predicted Papers in the add-ons step (owner briefs, 16 and 17 Dec 2026), for the subject at their own shop
+ * prices. They are add-ons only: no plan includes a variant (owner, 17 and 18 Dec 2026), so every variant is
+ * offered and charged in full, and choosing none never stops checkout. No add-on discount reaches them
+ * (`NO_DISCOUNT_CATEGORIES`).
  */
 export function PredictedPicker({
   tier,
   products,
   subject,
-  included,
   added,
   locked = false,
   waiting = [],
@@ -486,8 +484,6 @@ export function PredictedPicker({
   /** Null while they load. */
   products: readonly PlanAddonProduct[] | null;
   subject: PlanSubject | null;
-  /** The plan's included variant, set up with it, or null. */
-  included: PlanProductAddon | null;
   added: readonly PlanProductAddon[];
   /** True until the subject's details are given (`addonsOpen`): no more variants before then. */
   locked?: boolean;
@@ -509,33 +505,17 @@ export function PredictedPicker({
   if (!priced.length) {
     return <p className="pcfg__note">The Predicted Papers variants and their prices are not confirmed yet, so none can be chosen here.</p>;
   }
-  const includedVariation = (product: PlanAddonProduct) =>
-    included && product.slug === included.product && product.config ? (variationById(product.config, included.id.split("~")[1] ?? "") ?? null) : null;
-
-  const moreVerdict = (product: PlanAddonProduct, variation: Variation): Verdict => {
-    if (!product.config) return { kind: "blocked", text: "Price not confirmed" };
-    const facts = variationFacts(product.slug, product.category, product.config, variation);
-    if (included && included.product === product.slug && included.id.endsWith(`~${variation.id}`)) return { kind: "blocked", text: "Your included variant" };
-    if (included && coveredByIncluded(included.facts, facts)) return { kind: "blocked", text: `Included with ${tier.name}` };
-    const held = includedVariation(product);
-    if (held && holdsVariation(product.config, held, variation)) {
-      return { kind: "addable", tag: "Upgrade", note: "This holds your included variant too. It is charged at its full price, as no upgrade price is set." };
-    }
-    return { kind: "addable", tag: "Additional variant" };
-  };
+  // Every variant is a paid add-on at its own price: none is included, so none is blocked or tagged as "additional".
+  const verdict = (product: PlanAddonProduct): Verdict => (product.config ? { kind: "addable" } : { kind: "blocked", text: "Price not confirmed" });
 
   return (
     <div className="pcfg__addons spcw-pred">
       <fieldset className="pcfg__set">
-        <legend className="pcfg__legend">{tier.predicted === "includes-one" ? "More variants" : "Choose your variants"}</legend>
+        <legend className="pcfg__legend">Choose your variants</legend>
         {locked ? (
           <SetupFirst
             title="Opens once your subject's details are given"
-            text={
-              tier.predicted === "includes-one"
-                ? `${tier.name} includes 1 variant for your subject at no extra charge, matched to your zone. Give your subject's details first, so you're never charged for it. Then you can add more variants here.`
-                : "Choose your subject's variants first."
-            }
+            text={`Choose your subject's variants first. Predicted Papers aren't included in ${tier.name}: each is an optional add-on at its own price.`}
             todos={quote ? setupTodos(quote, subject) : []}
             onReveal={onReveal}
           />
@@ -544,7 +524,7 @@ export function PredictedPicker({
             purpose="pred-more"
             products={priced}
             viewFor={(product) => product.view}
-            verdict={moreVerdict}
+            verdict={verdict}
             addedIds={added.map((line) => line.id)}
             action="Add variant"
             // One Predicted Papers choice per subject, added as it is chosen; a new choice replaces it (owner, 17 Dec 2026).
@@ -583,7 +563,6 @@ function factName(attribute: string, text: string): string {
 
 /** An included line's product name in a subject's own card: "Topical Past Papers", without the subject. */
 function productName(line: QuoteLine, subject: string | null): string {
-  if (line.kind === "included-variant") return line.label.split(":")[0]!;
   return subject && line.label.startsWith(`${subject} `) ? line.label.slice(subject.length + 1) : line.label;
 }
 
@@ -611,7 +590,6 @@ export function IncludedCard({
   onReveal?: (target: string) => void;
 }) {
   const headingId = useId();
-  const depth = tier.predictedDepth ? PREDICTED_DEPTH[tier.predictedDepth] : null;
   return (
     <section className="spcw-addon spcw-included" data-on={lines.length ? "" : undefined} aria-labelledby={headingId}>
       <div className="spcw-addon__head">
@@ -647,22 +625,14 @@ export function IncludedCard({
                       Included
                     </span>
                   </p>
-                  {line.parts?.length || (line.kind === "included-variant" && depth) ? (
+                  {line.parts?.length ? (
                     <dl className="spcw-facts spcw-incl-item__facts">
-                      {(line.parts ?? [])
-                        .filter((part) => !(line.kind === "included-variant" && part.attribute === "package"))
-                        .map((part) => (
-                          <div key={part.attribute}>
-                            <dt>{factName(part.attribute, part.text)}</dt>
-                            <dd>{part.text}</dd>
-                          </div>
-                        ))}
-                      {line.kind === "included-variant" && depth ? (
-                        <div>
-                          <dt>Content</dt>
-                          <dd>{depth.content}</dd>
+                      {line.parts.map((part) => (
+                        <div key={part.attribute}>
+                          <dt>{factName(part.attribute, part.text)}</dt>
+                          <dd>{part.text}</dd>
                         </div>
-                      ) : null}
+                      ))}
                     </dl>
                   ) : null}
                 </li>
