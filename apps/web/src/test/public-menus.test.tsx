@@ -50,26 +50,31 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
       ["o-level", "igcse", "as-level", "a-level", "as-and-a-level"].map((level, i) => ({ label: CAIE_PLAN_LEVELS[i], href: `/pricing?board=caie&level=${level}` })),
     );
     const items = (id: string) => menus.find((menu) => menu.id === id)!.groups.flatMap((group) => group.items.map((item) => item.label));
-    // The three resource categories, with no Free or Student Plan groups (owner brief, 14 Dec 2026, "Unified catalogue").
+    const groups = (id: string) => menus.find((menu) => menu.id === id)!.groups.map((group) => group.label);
+    // The resource categories (owner brief, 14 Dec 2026, "Unified catalogue"), in Free and Premium resources
+    // since the owner brief of 18 Dec 2026, which replaces the 14 Dec "no Free group" rule.
     expect(items("papers")).toEqual(["Past Papers", "Compiled Past Papers", "Yearly Solved Past Papers", "Topical Solved Past Papers", "Topical Past Papers"]);
+    expect(groups("papers")).toEqual(["Free resources · CAIE", "Premium resources · CAIE"]);
     expect(items("predicted")).toEqual(["AS & A Level", "O Level", "IGCSE"]);
     // The owner's three course categories, in the owner's order, then All {board} courses (owner brief, 17 Dec 2026).
     expect(items("courses")).toEqual(["Full Syllabus Video Courses", "Yearly Solved Past Papers Video Courses", "Topical Solved Past Papers Video Courses"]);
-    // The owner's four, the study resources, then the catalogue's products beyond the three categories.
-    // No standalone Revision Notes section (owner brief, 14 Dec 2026); Revision Notes is the notes product (owner brief, 18 Dec 2026).
+    // The owner's four, then Study resources and Features (owner brief, 18 Dec 2026: MCQ Practice and
+    // Flashcards left Study resources, More products is gone). No standalone Revision Notes section (owner
+    // brief, 14 Dec 2026); Revision Notes is the notes product (owner brief, 18 Dec 2026).
     expect(items("resources")).toEqual([
       "Syllabus",
       "Timetable",
       "Grade Thresholds",
       "Exam Prep Guidance",
-      "MCQ Practice",
-      "Flashcards",
       "Practice/Mock Papers",
       "Revision Notes",
+      "Free Features",
+      "Premium Features",
     ]);
-    // No menu groups resources as free or paid.
+    expect(groups("resources")).toEqual(["Exam information · CAIE", "Study resources · CAIE", "Features"]);
+    // Free and premium are the only access words in group labels: no Student Plan, paid or bought-separately groups.
     const groupLabels = menus.flatMap((menu) => menu.groups.map((group) => group.label ?? ""));
-    expect(groupLabels.join(" | ")).not.toMatch(/free|student plan|bought separately|paid/i);
+    expect(groupLabels.join(" | ")).not.toMatch(/student plan|bought separately|paid/i);
     // No user-facing "packs" (owner brief, 14 Dec 2026).
     expect(JSON.stringify(menus)).not.toMatch(/\bpacks?\b/i);
     // No Exam Boards menu: boards are chosen with the board picker. No plan prices in the header.
@@ -91,10 +96,13 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     // A product only (owner, 18 Dec 2026): there are no free topical papers pages.
     expect(href(papers, "Topical Past Papers")).toBe("/products?type=topical-papers&board=edexcel");
     expect(href(papers, "All Edexcel products")).toBe("/products?board=edexcel");
-    // One group by category: no Free or Student Plan grouping, and no plan, price or access word.
-    expect(papers!.groups).toHaveLength(1);
-    expect(papers!.groups[0]!.label).toBe("By category · Edexcel");
-    expect(JSON.stringify(papers)).not.toMatch(/free|plan|Pro\b|Premium|price/i);
+    // Two columns (owner brief, 18 Dec 2026): Free resources, then Premium resources with the products and
+    // "All {board} products". No Student Plan, Pro or price word.
+    expect(papers!.groups.map((group) => [group.label, group.premium ?? false, group.items.map((item) => item.label), group.more?.label])).toEqual([
+      ["Free resources · Edexcel", false, ["Past Papers"], undefined],
+      ["Premium resources · Edexcel", true, ["Compiled Past Papers", "Yearly Solved Past Papers", "Topical Solved Past Papers", "Topical Past Papers"], "All Edexcel products"],
+    ]);
+    expect(JSON.stringify(papers)).not.toMatch(/plan|Pro\b|price/i);
     // Predicted Papers, courses and products: the chosen board's only, never another board's.
     for (const link of [...links(predicted!), ...links(courses!)]) expect(link.href, link.label).toMatch(/[?&]board=edexcel(&|$)/);
     expect(JSON.stringify([predicted, courses, resources])).not.toMatch(/caie|aqa|ocr|\bib\b/i);
@@ -109,16 +117,15 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
       "/boards/edexcel/timetables",
       "/preview/grade-thresholds",
       "/preview/exam-prep-guidance",
-      "/mcq",
-      // Flashcards on the chosen board: an honest "No flashcards for Edexcel yet" page for now (17 Dec 2026).
-      "/learn/flashcards?board=edexcel",
-      "/boards/edexcel/resources",
       "/products?type=practice-papers&board=edexcel",
       "/products?type=notes-and-books&board=edexcel",
-      "/products?board=edexcel",
+      "/boards/edexcel/resources",
+      // Free Features: multiple-choice practice, free for everyone; Premium Features: the plans' comparison.
+      "/mcq",
+      "/pricing?board=edexcel#compare",
     ]);
-    // The other products stay reachable here until the owner decides where they live.
-    expect(resources!.groups[2]!.label).toBe("More products");
+    // More products is gone (owner brief, 18 Dec 2026): Features is the third column.
+    expect(resources!.groups.map((group) => group.label)).toEqual(["Exam information · Edexcel", "Study resources · Edexcel", "Features"]);
   });
 
   it("asks for an exam board before any board-specific link, never picking one silently", () => {
@@ -219,13 +226,18 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     // Tab from the trigger reaches the drawer's links before the next header item.
     expect(trigger.nextElementSibling).toBe(drawer);
     const panel = within(drawer).getByRole("group", { name: "More" });
-    expect(within(panel).getByText("More products")).toBeInTheDocument();
-    // Study resources: MCQ Practice and the board's library; no standalone Revision Notes (14 Dec 2026).
-    expect(within(panel).getByRole("link", { name: /^MCQ Practice/ })).toHaveAttribute("href", "/mcq");
-    // Flashcards below it, on the chosen board (owner brief, 17 Dec 2026), then the board's library.
-    const flashcards = within(panel).getByRole("link", { name: /^Flashcards/ });
-    expect(flashcards).toHaveAttribute("href", "/learn/flashcards?board=caie");
-    expect(flashcards).toHaveTextContent("Revise key concepts and test your knowledge");
+    // Three columns (owner brief, 18 Dec 2026): Exam information, Study resources and Features; no More products.
+    expect([...panel.querySelectorAll(".gh__menu-group")].map((heading) => heading.textContent)).toEqual([
+      "Exam information · CAIE",
+      "Study resources · CAIE",
+      "Features",
+    ]);
+    expect(within(panel).queryByText("More products")).toBeNull();
+    // MCQ Practice and Flashcards left Study resources; Free Features opens multiple-choice practice.
+    expect(within(panel).queryByRole("link", { name: /^MCQ Practice/ })).toBeNull();
+    expect(within(panel).queryByRole("link", { name: /^Flashcards/ })).toBeNull();
+    expect(within(panel).getByRole("link", { name: "Free Features" })).toHaveAttribute("href", "/mcq");
+    expect(within(panel).getByRole("link", { name: "Premium Features" })).toHaveAttribute("href", "/pricing?board=caie#compare");
     expect(within(panel).getByRole("link", { name: "All CAIE resources" })).toHaveAttribute("href", "/boards/caie/resources");
     // The one Revision Notes link is the product's category, never the removed standalone section's pages.
     const notes = within(panel).getAllByRole("link", { name: /^Revision Notes/i });
@@ -233,7 +245,7 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     expect(notes[0]).toHaveAttribute("href", "/products?type=notes-and-books&board=caie");
     expect(notes[0]).toHaveTextContent("Focused notes for the current syllabus");
     for (const link of within(panel).getAllByRole("link")) expect(link.getAttribute("href") ?? "").not.toMatch(/revision-notes/);
-    expect(within(panel).getByRole("link", { name: "All CAIE products" })).toHaveAttribute("href", "/products?board=caie");
+    expect(within(panel).queryByRole("link", { name: "All CAIE products" })).toBeNull();
     // Only one drawer is open; the others are inert.
     expect(document.querySelectorAll(".gh__menu.is-open")).toHaveLength(1);
     expect(document.getElementById("gh-menu-papers")).toHaveAttribute("inert");
@@ -283,11 +295,13 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     expect(within(plans).getAllByRole("link").map((link) => link.textContent)).toEqual(CAIE_PLAN_LEVELS);
     expect(within(plans).getByRole("link", { name: "Both AS & A Level" })).toHaveAttribute("href", "/pricing?board=caie&level=as-and-a-level");
     expect(within(dialog).getByRole("link", { name: /^Practice\/Mock Papers/ })).toHaveAttribute("href", "/products?type=practice-papers&board=caie");
-expect(within(dialog).getByRole("link", { name: /^Grade Thresholds/ })).toHaveAttribute("href", "/preview/grade-thresholds");
-expect(within(dialog).getByRole("link", { name: /^MCQ Practice/ })).toHaveAttribute("href", "/mcq");
-expect(within(dialog).queryByRole("link", { name: /PapaCambridge Pro/ })).toBeNull();
-expect(dialog.textContent).not.toMatch(/\$\d/);
-expect(within(dialog).getByRole("radiogroup", { name: "Exam board" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: /^Grade Thresholds/ })).toHaveAttribute("href", "/preview/grade-thresholds");
+    // MCQ Practice is reached through Free Features (owner brief, 18 Dec 2026).
+    expect(within(dialog).queryByRole("link", { name: /^MCQ Practice/ })).toBeNull();
+    expect(within(dialog).getByRole("link", { name: "Free Features" })).toHaveAttribute("href", "/mcq");
+    expect(within(dialog).queryByRole("link", { name: /PapaCambridge Pro/ })).toBeNull();
+    expect(dialog.textContent).not.toMatch(/\$\d/);
+    expect(within(dialog).getByRole("radiogroup", { name: "Exam board" })).toBeInTheDocument();
   });
 });
 

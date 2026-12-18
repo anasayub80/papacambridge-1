@@ -15,6 +15,7 @@ import { MobileNavDrawer } from "./mobile-nav-drawer";
 import { MenuLinkText } from "./menu-link-text";
 import { NAV_ORDER, navMenus, publicSection, type NavMenu, type NavMenuId } from "./nav-data";
 import { PlansIcon } from "./plans-icon";
+import { PremiumMark } from "./premium-mark";
 import { ProfileMenu } from "./profile-menu";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -107,6 +108,7 @@ export function PublicHeader() {
                 {group.label ? (
                   <li className="gh__menu-group" style={{ ["--i" as string]: 0 }}>
                     {group.label}
+                    {group.premium ? <PremiumMark size={14} /> : null}
                   </li>
                 ) : null}
                 {group.items.map((link, i) => (

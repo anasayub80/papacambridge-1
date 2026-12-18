@@ -319,16 +319,19 @@ describe("sample flashcard progress", () => {
 /* ---------- Entry points ---------- */
 
 describe("ways into flashcards", () => {
-  it("puts Flashcards under More, Study resources, below MCQ Practice and above the board's resources", () => {
+  // Owner brief, 18 Dec 2026: Flashcards left More › Study resources (its 17 Dec place, below MCQ Practice).
+  // It stays one step away there: "All {board} resources" opens the board's study library, whose
+  // Flashcards card opens this page on the board where it has decks (board-library tests render it).
+  it("keeps Flashcards one step from More › Study resources, through the board's study library", () => {
     for (const slug of ["caie", "edexcel"] as const) {
       const board = getBoardBySlug(slug);
       const group = navMenus(board).find((menu) => menu.id === "resources")!.groups.find((entry) => entry.label === `Study resources · ${board.code}`)!;
-      expect(group.items.map((item) => item.label)).toEqual(["MCQ Practice", "Flashcards"]);
-      expect(group.items[1]).toEqual({ label: "Flashcards", sub: "Revise key concepts and test your knowledge", href: `/learn/flashcards?board=${slug}` });
-      expect(group.more?.label).toBe(`All ${board.code} resources`);
+      expect(group.items.map((item) => item.label)).toEqual(["Practice/Mock Papers", "Revision Notes"]);
+      expect(group.more).toEqual({ label: `All ${board.code} resources`, href: `/boards/${slug}/resources` });
     }
-    const none = navMenus(null).find((menu) => menu.id === "resources")!.groups.find((entry) => entry.label === "Study resources")!;
-    expect(none.items[1]!.href).toBe("/learn/flashcards");
+    expect(JSON.stringify(navMenus(getBoardBySlug("caie")))).not.toMatch(/learn\/flashcards/);
+    expect(read("app/boards/[board]/resources/page.tsx")).toContain("routes.learnFlashcardDecks({ board: board.slug })");
+    expect(boardHasFlashcards("caie")).toBe(true);
   });
 
   it("reaches the Flashcards page from the profile menu and each subject's decks from search", () => {

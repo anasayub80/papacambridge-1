@@ -90,9 +90,10 @@ describe("Revision Notes: the one name of the notes product", () => {
     expect(getProduct("caie-igcse-accounting-0452-notes-and-books")?.title).toBe("Accounting 0452 Revision Notes");
   });
 
-  it("lists Revision Notes under More › More products on every board, opening the product category", () => {
+  // Under Study resources since the owner brief of 18 Dec 2026, which removed More products.
+  it("lists Revision Notes under More › Study resources on every board, opening the product category", () => {
     for (const board of [null, ...EXAM_BOARDS]) {
-      const more = navMenus(board).find((menu) => menu.id === "resources")!.groups.find((group) => group.label === "More products")!;
+      const more = navMenus(board).find((menu) => menu.id === "resources")!.groups.find((group) => group.label?.startsWith("Study resources"))!;
       const item = more.items.find((link) => link.href.includes(`type=${NOTES}`))!;
       expect(item.label, board?.slug).toBe("Revision Notes");
       expect(item.sub).toBe("Focused notes for the current syllabus");

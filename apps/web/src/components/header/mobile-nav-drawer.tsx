@@ -14,6 +14,7 @@ import { BoardCheck } from "./board-check";
 import { MenuLinkText } from "./menu-link-text";
 import { NAV_ORDER, navMenus } from "./nav-data";
 import { PlansIcon } from "./plans-icon";
+import { PremiumMark } from "./premium-mark";
 import { PROFILE_GROUPS, WISHLIST_LINK } from "./profile-menu";
 
 export interface MobileNavDrawerProps {
@@ -50,7 +51,38 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
   const close = () => onOpenChange(false);
   const menus = navMenus(selectedBoard, pastPapersHref);
 
-  // The same menus and groups as the header, Plans (the board's levels) last with its sparkle.
+  // The same menus and groups as the header, Plans (the board's levels) last with its sparkle. A menu
+  // with columns (Past Papers, More) lays them side by side from 720px, as the header drawer does, and
+  // stacks them on phones; premium headings and links carry the same crown (owner brief, 18 Dec 2026).
+  const column = (group: (typeof menus)[number]["groups"][number]) => (
+    <div className="mnav__group" key={group.label ?? group.items[0]?.label}>
+      {group.label ? (
+        group.href ? (
+          <Link className="mnav__group-h" href={group.href} onClick={close}>
+            {group.label}
+            {group.premium ? <PremiumMark size={14} /> : null}
+          </Link>
+        ) : (
+          <p className="mnav__group-h">
+            {group.label}
+            {group.premium ? <PremiumMark size={14} /> : null}
+          </p>
+        )
+      ) : null}
+      <div className="mnav__links">
+        {group.items.map((link) => (
+          <Link key={link.label} href={link.href} onClick={close}>
+            <MenuLinkText link={link} />
+          </Link>
+        ))}
+      </div>
+      {group.more ? (
+        <Link className="mnav__more" href={group.more.href} onClick={close}>
+          {group.more.label}
+        </Link>
+      ) : null}
+    </div>
+  );
   const details = (menu: (typeof menus)[number]) => (
     <details key={menu.id} className={`mnav__menu mnav__menu--${menu.id}`}>
       <summary>
@@ -64,31 +96,13 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
         )}
         <ChevronDown width={20} height={20} strokeWidth={2} aria-hidden="true" />
       </summary>
-      {menu.groups.map((group) => (
-        <div className="mnav__group" key={group.label ?? group.items[0]?.label}>
-          {group.label ? (
-            group.href ? (
-              <Link className="mnav__group-h" href={group.href} onClick={close}>
-                {group.label}
-              </Link>
-            ) : (
-              <p className="mnav__group-h">{group.label}</p>
-            )
-          ) : null}
-          <div className="mnav__links">
-            {group.items.map((link) => (
-              <Link key={link.label} href={link.href} onClick={close}>
-                <MenuLinkText link={link} />
-              </Link>
-            ))}
-          </div>
-          {group.more ? (
-            <Link className="mnav__more" href={group.more.href} onClick={close}>
-              {group.more.label}
-            </Link>
-          ) : null}
+      {menu.groups.length > 1 ? (
+        <div className="mnav__cols" style={{ ["--cols" as string]: menu.groups.length }}>
+          {menu.groups.map(column)}
         </div>
-      ))}
+      ) : (
+        menu.groups.map(column)
+      )}
     </details>
   );
 

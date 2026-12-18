@@ -3,15 +3,23 @@ import { COMPILED_PAST_PAPERS_ID, COMPILED_PAST_PAPERS_TITLE } from "@/data/comp
 import { COURSE_MENU_ORDER, getCourseCategory } from "@/data/course-model";
 import { getQualifications, getSubjects } from "@/data/curriculum";
 import { TOPICAL_SOLVED_ID, TOPICAL_SOLVED_TITLE, YEARLY_SOLVED_ID, YEARLY_SOLVED_TITLE } from "@/data/solved-past-papers";
+import { COMPARE_ID } from "@/data/plan-comparison";
 import { PRICING_PATH } from "@/data/pricing";
 import { REVISION_NOTES_ID, REVISION_NOTES_TITLE } from "@/data/revision-notes-product";
 import { planLevels } from "@/data/student-plans";
 import { routes } from "@/lib/routes";
 
-/** `sub` is a muted line under the label. */
-export type NavLink = { label: string; href: string; sub?: string };
-/** A column: an optional heading (a link when `href` is set), its links and an "All …" link. */
-export type NavGroup = { label?: string; href?: string; items: NavLink[]; more?: NavLink };
+/**
+ * `sub` is a muted line under the label. `premium` marks a premium destination with the bare crown
+ * (owner brief, 18 Dec 2026), in the header drawer and the phone menu alike; access stays the access
+ * rule's job, never the menu's.
+ */
+export type NavLink = { label: string; href: string; sub?: string; premium?: true };
+/**
+ * A column: an optional heading (a link when `href` is set), its links and an "All …" link.
+ * `premium` puts the crown beside the heading.
+ */
+export type NavGroup = { label?: string; href?: string; premium?: true; items: NavLink[]; more?: NavLink };
 export type NavMenuId = "papers" | "predicted" | "courses" | "resources" | "plans";
 export type NavMenu = { id: NavMenuId; label: string; groups: NavGroup[] };
 
@@ -34,6 +42,23 @@ export function plansLevelHref(board: BoardSlug, level: string): string {
 const PREDICTED_ORDER: Partial<Record<BoardSlug, readonly string[]>> = { caie: ["as-a-level", "o-level", "igcse"] };
 
 /**
+ * The Plans page's "Compare Student Plans" table (`COMPARE_ID`): every Student Plan benefit, Go to
+ * Ultra. More › Features › Premium Features opens it (owner brief, 18 Dec 2026), on the chosen board.
+ */
+export function premiumFeaturesHref(board: BoardSlug | null): string {
+  return `${PRICING_PATH}${board ? `?${new URLSearchParams({ board }).toString()}` : ""}#${COMPARE_ID}`;
+}
+
+/**
+ * Where More › Features › Free Features opens (owner brief, 18 Dec 2026): multiple-choice practice,
+ * "Free for everyone · no daily limit", the one public page that presents a free feature as free (no
+ * account needed). No page lists every free feature yet (the Free and Pro comparison went with `/pro`,
+ * Batch 4B D1), so Flashcards is not reached from here: an open owner question. Flashcards stays in the
+ * board's study library ("All {board} resources") and the profile menu.
+ */
+export const FREE_FEATURES_HREF = routes.mcq();
+
+/**
  * The chosen board's levels that have products (predicted papers are sold per subject at those
  * levels): CAIE's in the owner's order, other boards' in their own order. Another board's levels are
  * never listed (owner brief, 14 Dec 2026).
@@ -49,24 +74,27 @@ function predictedLevels(board: BoardSlug) {
 /**
  * Destinations shared by the header menus and the phone menu: the owner's menus (12 Dec 2026),
  * in the owner's order with the owner's labels. Every item opens a real page, a real catalog
- * filter, or an honest "not available yet" page (`routes.notBuilt`). Others also keeps
- * the free resources and study packs the earlier Resources menu linked (owner, 12 Dec 2026:
- * nothing is removed from the header).
+ * filter, or an honest "not available yet" page (`routes.notBuilt`).
  *
  * `pastPapersHref` is where Past Papers starts: the board's levels, then the level's subjects
  * (`useBoardPastPapersHref`). Like Topical Past Papers and Syllabus, a subject chosen there opens
  * that resource, never the subject page that asks for it again.
  *
  * There is no standalone Revision Notes section or page (owner brief, 14 Dec 2026). Revision Notes,
- * under More products, is the notes product (once Premium Notes/Books; owner brief, 18 Dec 2026).
+ * under More › Study resources, is the notes product (once Premium Notes/Books; owner brief, 18 Dec 2026).
  *
- * Past Papers lists the resource categories (owner brief, 14 Dec 2026, "Unified catalogue"): the
- * papers everyone can read online, then the catalogue's Compiled Past Papers (owner, 15 Dec 2026),
- * Yearly and Topical Solved Past Papers (two categories since 18 Dec 2026) and Topical Past Papers, with
- * no Free or Student Plan groups. Each opens its category: the papers everyone can read, or the
- * Compiled, Yearly Solved, Topical Solved and Topical Past Papers products (topical papers are a product
- * only, owner 18 Dec 2026).
- * What a student can open is the access rule's job (lib/access/resource-access.ts), never the menu's.
+ * Past Papers lists the resource categories (owner brief, 14 Dec 2026, "Unified catalogue"), in two
+ * columns side by side since the owner's brief of 18 Dec 2026 (which replaces the 14 Dec "no Free
+ * group" rule): Free resources, the papers everyone can read online; Premium resources, with the crown,
+ * the catalogue's Compiled Past Papers (owner, 15 Dec 2026), Yearly and Topical Solved Past Papers (two
+ * categories since 18 Dec 2026) and Topical Past Papers (a product only, owner 18 Dec 2026), then
+ * "All {board} products". The split follows the approved classification (`FEATURE_RULES`: past papers
+ * free, products sold separately); what a student can open stays the access rule's job
+ * (lib/access/resource-access.ts), never the menu's.
+ *
+ * More (owner brief, 18 Dec 2026): Exam information unchanged; Study resources is Practice/Mock Papers,
+ * Revision Notes and "All {board} resources" (MCQ Practice and Flashcards left it, and More products is
+ * gone); Features is Free Features and Premium Features, the latter with the crown.
  */
 export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: string): NavMenu[] {
   // Until a board is chosen, every board-specific link opens the board list first (never a
@@ -81,9 +109,13 @@ export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: stri
       label: "Past Papers",
       groups: [
         {
-          label: at("By category"),
+          label: at("Free resources"),
+          items: [{ label: "Past Papers", sub: "Question papers and mark schemes by year", href: pastPapersHref ?? forBoard(routes.boardPastPapers) }],
+        },
+        {
+          label: at("Premium resources"),
+          premium: true,
           items: [
-            { label: "Past Papers", sub: "Question papers and mark schemes by year", href: pastPapersHref ?? forBoard(routes.boardPastPapers) },
             // The catalogue's Compiled Past Papers category: each subject's years in one product.
             { label: COMPILED_PAST_PAPERS_TITLE, sub: "Several years of a subject's papers in one product", href: routes.products({ type: COMPILED_PAST_PAPERS_ID, board: slug }) },
             // Yearly and topical solutions: two categories, each its own products (owner brief, 18 Dec 2026).
@@ -137,24 +169,22 @@ export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: stri
           ],
         },
         {
+          // Owner brief, 18 Dec 2026: the two products from the removed More products group, then the
+          // board's study library. MCQ Practice and Flashcards moved out (Free Features below).
           label: at("Study resources"),
-          items: [
-            { label: "MCQ Practice", sub: "Solve multiple-choice papers online", href: routes.mcq() },
-            // Owner brief, 17 Dec 2026: below MCQ Practice, above "All {board} resources"; it opens the
-            // learner Flashcards page on the chosen board (sign-in first, as for every learner page).
-            { label: "Flashcards", sub: "Revise key concepts and test your knowledge", href: routes.learnFlashcardDecks({ board: slug }) },
-          ],
-          more: { label: board ? `All ${board.code} resources` : "All resources", href: forBoard(routes.boardResources) },
-        },
-        {
-          // The catalogue's products beyond the three categories (owner brief, 14 Dec 2026): where
-          // they finally live is an open owner decision, so they stay here, unchanged in the catalogue.
-          label: "More products",
           items: [
             { label: "Practice/Mock Papers", sub: "Full-length mock papers", href: routes.products({ type: "practice-papers", board: slug }) },
             { label: REVISION_NOTES_TITLE, sub: "Focused notes for the current syllabus", href: routes.products({ type: REVISION_NOTES_ID, board: slug }) },
           ],
-          more: { label: board ? `All ${board.code} products` : "All products", href: routes.products({ board: slug }) },
+          more: { label: board ? `All ${board.code} resources` : "All resources", href: forBoard(routes.boardResources) },
+        },
+        {
+          // Only these two (owner brief, 18 Dec 2026), each opening an existing page or section.
+          label: "Features",
+          items: [
+            { label: "Free Features", href: FREE_FEATURES_HREF },
+            { label: "Premium Features", href: premiumFeaturesHref(slug), premium: true },
+          ],
         },
       ],
     },

@@ -118,6 +118,11 @@
 .gh__menu-group { padding: 0 var(--gh-pad); font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .gh__menu-more a { color: var(--accent-text); opacity: 1; }
 .gh__menu-more a:hover { color: var(--accent-hover); }
+/* The premium mark (owner brief, 18 Dec 2026): a bare lucide crown after a premium heading or link (Past
+   Papers' Premium resources, More's Premium Features), in the accent text colour; no tile, fill or border.
+   The same mark in the phone sheet. */
+.premium-mark { display: inline-block; margin-left: 6px; vertical-align: -2px; color: var(--accent-text); }
+.gh__menu-group .premium-mark { margin-left: 8px; vertical-align: -3px; }
 .gh__menu.is-open .gh__menu-col li { animation: menuIn .4s var(--ease) both; animation-delay: calc(var(--i) * 30ms); }
 @keyframes menuIn { from { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) {
@@ -202,6 +207,12 @@ a.mnav__group-h { font-size: 15px; line-height: 22px; font-weight: 600; color: v
 .mnav__links small { display: block; margin-top: 1px; font-size: 13px; line-height: 18px; color: var(--muted); }
 .mnav__more { display: block; width: fit-content; margin: 4px 8px 0 20px; padding: 8px 0; font-weight: 500; color: var(--accent-text); }
 .mnav__group .mnav__more { margin: 0; }
+/* A menu with columns (Past Papers: Free and Premium resources; More: three columns) lays them side by
+   side on tablets, as the header drawer does (owner brief, 18 Dec 2026); phones keep them stacked. */
+@media (min-width: 720px) {
+  .mnav__cols { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 0 24px; align-items: start; margin-bottom: 12px; }
+  .mnav__cols > .mnav__group:last-child { margin-bottom: 0; }
+}
 button.mnav__more { margin-bottom: 12px; font: inherit; font-weight: 500; cursor: pointer; }
 .mnav__boards { padding: 20px 8px 8px; }
 .mnav__boards-label { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }

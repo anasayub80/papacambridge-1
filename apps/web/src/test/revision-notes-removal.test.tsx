@@ -66,18 +66,19 @@ describe("no standalone Revision Notes in navigation", () => {
       expect(items.filter((item) => isSection(item.label, item.href))).toEqual([]);
       // Every column still has items: no empty column where the link was.
       for (const group of more.groups) expect(group.items.length, group.label).toBeGreaterThan(0);
+      // Owner brief, 18 Dec 2026: Study resources holds the two products; Features is Free and Premium Features.
       expect(more.groups.map((group) => group.items.map((item) => item.label))).toEqual([
         ["Syllabus", "Timetable", "Grade Thresholds", "Exam Prep Guidance"],
-        // Flashcards below MCQ Practice (owner brief, 17 Dec 2026).
-        ["MCQ Practice", "Flashcards"],
         ["Practice/Mock Papers", "Revision Notes"],
+        ["Free Features", "Premium Features"],
       ]);
     }
   });
 
-  it("keeps the notes product, now Revision Notes, under More products, with its own catalogue category", () => {
+  it("keeps the notes product, now Revision Notes, under Study resources, with its own catalogue category", () => {
     const more = navMenus(getBoardBySlug("caie")).find((menu) => menu.id === "resources")!;
-    const products = more.groups.find((group) => group.label === "More products")!;
+    // More products is gone (owner brief, 18 Dec 2026): Revision Notes is in Study resources.
+    const products = more.groups.find((group) => group.label === "Study resources · CAIE")!;
     expect(products.items.find((item) => item.label === "Revision Notes")).toEqual({
       label: "Revision Notes",
       sub: "Focused notes for the current syllabus",
@@ -98,7 +99,7 @@ describe("no standalone Revision Notes in navigation", () => {
     fireEvent.click(trigger);
     const drawer = within(document.getElementById(trigger.getAttribute("aria-controls")!)!);
     expect(sectionLinks(drawer.getAllByRole("link"))).toEqual([]);
-    expect(drawer.getByRole("link", { name: /^MCQ Practice/ })).toBeInTheDocument();
+    expect(drawer.getByRole("link", { name: /^Practice\/Mock Papers/ })).toBeInTheDocument();
     expect(drawer.getByRole("link", { name: /^Revision Notes/ })).toHaveAttribute("href", "/products?type=notes-and-books&board=caie");
 
     fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
