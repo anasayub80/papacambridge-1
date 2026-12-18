@@ -5,7 +5,7 @@ import { useBoard, useBoardParam } from "@/context/board-provider";
 import type { ExamBoardCandidate } from "@/data/boards";
 import type { SearchableItem } from "@/data/synthetic-catalog";
 import { routes } from "@/lib/routes";
-import { replaceSearchParams } from "@/lib/url-state";
+import { replaceSearchParams, useSearchNavigationKey } from "@/lib/url-state";
 import { EmptyState, ErrorState, Skeleton, useRadioGroup } from "@papacambridge/ui";
 import { ArrowRight, ChevronRight, Search, X } from "lucide-react";
 import Link from "next/link";
@@ -45,18 +45,20 @@ function ResultRow({ item }: { item: SearchableItem }) {
 
 /**
  * The full results page behind the search dialog's "See all results". State lives in the URL
- * (q, type, board), read once on mount so refresh, back and shared links return the same list.
+ * (q, type, board), read on mount and again when a link (the search dialog's "See all results")
+ * opens this page with another query, so refresh, back and shared links return the same list.
  */
 export function SearchResults() {
   const params = useSearchParams();
   useBoardParam(params.get("board"));
   const { selectedBoard } = useBoard();
+  const navigation = useSearchNavigationKey();
   // `board-view` keeps one screen of height while the board is read (the prompt shows a quiet
   // placeholder then), so the footer never moves when the results arrive (QA-11).
   return (
     <BoardView>
       {selectedBoard ? (
-        <BoardResults key={selectedBoard.slug} board={selectedBoard} />
+        <BoardResults key={`${selectedBoard.slug}:${navigation}`} board={selectedBoard} />
       ) : (
         <BoardPrompt title="Choose your exam board to search" lede="Search covers one exam board at a time." />
       )}

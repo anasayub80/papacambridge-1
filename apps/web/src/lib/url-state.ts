@@ -3,8 +3,13 @@
  * links keep a search. Next.js syncs `history.replaceState` with its router (pass `null` state so
  * Next.js copies its own). Calls are debounced: browsers throttle rapid history updates.
  */
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+
 let pending: ReturnType<typeof setTimeout> | null = null;
 let queued: Record<string, string | null | undefined> = {};
+/** Queries written here that the page has not seen yet: its own state coming back, not a link. */
+const mirrored = new Set<string>();
 
 export function replaceSearchParams(
   updates: Record<string, string | null | undefined>,
@@ -29,8 +34,36 @@ export function replaceSearchParams(
     if (url.href === window.location.href) return;
     try {
       window.history.replaceState(null, "", url);
+      mirrored.add(url.searchParams.toString());
     } catch {
       // Throttled by the browser: the in-page state is still correct.
     }
   }, delayMs);
+}
+
+/**
+ * A number that changes when a link, the header menus or Back and Forward give this page another
+ * query, and not when `replaceSearchParams` mirrors the page's own filters there. A list that reads
+ * its filters from the URL once, when it mounts, is keyed with it, so a menu link to the same page
+ * with another category shows that category straight away instead of only after a refresh.
+ */
+export function useSearchNavigationKey(): number {
+  const search = useSearchParams().toString();
+  const [state, setState] = useState({ search, key: 0 });
+  if (state.search !== search) {
+    setState({ search, key: mirrored.has(search) ? state.key : state.key + 1 });
+  }
+  useEffect(() => {
+    // Seen: whatever was mirrored before this query can no longer arrive as our own.
+    mirrored.clear();
+  }, [search]);
+  useEffect(() => {
+    if (state.key === 0) return;
+    // Another query arrived while an update of the old filters waited: drop it, or it would write
+    // the old filters over the new address.
+    if (pending) clearTimeout(pending);
+    pending = null;
+    queued = {};
+  }, [state.key]);
+  return state.key;
 }

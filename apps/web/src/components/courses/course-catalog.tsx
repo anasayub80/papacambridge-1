@@ -14,7 +14,7 @@ import {
   type CourseSummary,
 } from "@/data/course-model";
 import { getBoardTerms } from "@/data/curriculum";
-import { replaceSearchParams } from "@/lib/url-state";
+import { replaceSearchParams, useSearchNavigationKey } from "@/lib/url-state";
 import { EmptyState, ErrorState, Skeleton, useRadioGroup } from "@papacambridge/ui";
 import { Search, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
@@ -65,13 +65,15 @@ export function CourseCatalog() {
   const params = useSearchParams();
   useBoardParam(params.get("board"));
   const { selectedBoard } = useBoard();
+  const navigation = useSearchNavigationKey();
   // `board-view` keeps one screen of height while the board is read (the prompt shows a quiet
   // placeholder then), so the note and footer below never move when the courses arrive (QA-11).
   return (
     <BoardView>
       {selectedBoard ? (
         // Re-mounted per board: a level, subject or code chosen for one board never carries over.
-        <BoardCourseCatalog key={selectedBoard.slug} board={selectedBoard} />
+        // And per link to this page (the header's Courses menu), which reads its filters afresh.
+        <BoardCourseCatalog key={`${selectedBoard.slug}:${navigation}`} board={selectedBoard} />
       ) : (
         <BoardPrompt lede="Courses are listed for one exam board at a time." />
       )}

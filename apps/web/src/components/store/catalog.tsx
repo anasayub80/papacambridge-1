@@ -21,7 +21,7 @@ import {
 } from "@/lib/commerce/catalog";
 import type { StoreProduct } from "@/lib/commerce/store-product";
 import { routes } from "@/lib/routes";
-import { replaceSearchParams } from "@/lib/url-state";
+import { replaceSearchParams, useSearchNavigationKey } from "@/lib/url-state";
 import { EmptyState, ModalDialog, useRadioGroup } from "@papacambridge/ui";
 import { Select } from "@papacambridge/ui/select";
 import { ArrowUpDown, ChevronDown, ChevronRight, Info, Search, SlidersHorizontal, X } from "lucide-react";
@@ -55,6 +55,7 @@ export function StoreCatalog() {
   const params = useSearchParams();
   useBoardParam(params.get("board"));
   const { selectedBoard } = useBoard();
+  const navigation = useSearchNavigationKey();
   // One `board-view` region in every state: it keeps one screen of height while the board is read, so
   // the footer is not in the first view and does not move when the catalog or the prompt arrives
   // (QA-11), and it moves focus to the catalog when a board is chosen in its prompt (QA-38).
@@ -62,7 +63,8 @@ export function StoreCatalog() {
     <BoardView className="store">
       {selectedBoard ? (
         // Re-mounted per board: the level, subject and code chosen for one board never carry over.
-        <BoardCatalog key={selectedBoard.slug} board={selectedBoard} />
+        // And per link to this page (the header's product menus), which reads its filters afresh.
+        <BoardCatalog key={`${selectedBoard.slug}:${navigation}`} board={selectedBoard} />
       ) : (
         <>
           <header className="store__head">
