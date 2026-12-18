@@ -50,13 +50,13 @@ export function premiumFeaturesHref(board: BoardSlug | null): string {
 }
 
 /**
- * Where More › Features › Free Features opens (owner brief, 18 Dec 2026): multiple-choice practice,
- * "Free for everyone · no daily limit", the one public page that presents a free feature as free (no
- * account needed). No page lists every free feature yet (the Free and Pro comparison went with `/pro`,
- * Batch 4B D1), so Flashcards is not reached from here: an open owner question. Flashcards stays in the
- * board's study library ("All {board} resources") and the profile menu.
+ * Where More › Features › Free Features opens (owner, 18 Dec 2026, approving a small page): the free
+ * features from the approved classification (`data/free-features.ts`): Past Papers, MCQ Practice and
+ * Flashcards, each opening its page on the chosen board.
  */
-export const FREE_FEATURES_HREF = routes.mcq();
+export function freeFeaturesHref(board: BoardSlug | null): string {
+  return routes.freeFeatures({ board });
+}
 
 /**
  * The chosen board's levels that have products (predicted papers are sold per subject at those
@@ -182,7 +182,7 @@ export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: stri
           // Only these two (owner brief, 18 Dec 2026), each opening an existing page or section.
           label: "Features",
           items: [
-            { label: "Free Features", href: FREE_FEATURES_HREF },
+            { label: "Free Features", href: freeFeaturesHref(slug) },
             { label: "Premium Features", href: premiumFeaturesHref(slug), premium: true },
           ],
         },
@@ -228,7 +228,8 @@ export function publicSection(pathname: string | null): PublicSection {
   const [root] = parts;
   if (root === "pricing" || root === "pro") return "plans";
   if (root === "courses") return "courses";
-  if (root === "mcq") return "resources";
+  // MCQ Practice and Free Features: both under More (More › Features › Free Features, 18 Dec 2026).
+  if (root === "mcq" || root === "free-features") return "resources";
   if (root === "preview") return parts.length === 2 ? (PREVIEW_SECTIONS[parts[1]!] ?? null) : null;
   if (root !== "boards") return null;
   // /boards/{board}/{resource}

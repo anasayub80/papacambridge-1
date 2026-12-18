@@ -120,8 +120,8 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
       "/products?type=practice-papers&board=edexcel",
       "/products?type=notes-and-books&board=edexcel",
       "/boards/edexcel/resources",
-      // Free Features: multiple-choice practice, free for everyone; Premium Features: the plans' comparison.
-      "/mcq",
+      // Free Features: the free features page (owner, 18 Dec 2026); Premium Features: the plans' comparison.
+      "/free-features?board=edexcel",
       "/pricing?board=edexcel#compare",
     ]);
     // More products is gone (owner brief, 18 Dec 2026): Features is the third column.
@@ -165,6 +165,7 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
       "/boards/caie/igcse/physics-0625/syllabus",
       "/mcq",
       "/mcq/caie/igcse/physics-0625",
+      "/free-features",
       "/preview/grade-thresholds",
     ]) {
       expect(publicSection(path), path).toBe("resources");
@@ -233,10 +234,10 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
       "Features",
     ]);
     expect(within(panel).queryByText("More products")).toBeNull();
-    // MCQ Practice and Flashcards left Study resources; Free Features opens multiple-choice practice.
+    // MCQ Practice and Flashcards left Study resources; Free Features opens the page that lists them.
     expect(within(panel).queryByRole("link", { name: /^MCQ Practice/ })).toBeNull();
     expect(within(panel).queryByRole("link", { name: /^Flashcards/ })).toBeNull();
-    expect(within(panel).getByRole("link", { name: "Free Features" })).toHaveAttribute("href", "/mcq");
+    expect(within(panel).getByRole("link", { name: "Free Features" })).toHaveAttribute("href", "/free-features?board=caie");
     expect(within(panel).getByRole("link", { name: "Premium Features" })).toHaveAttribute("href", "/pricing?board=caie#compare");
     expect(within(panel).getByRole("link", { name: "All CAIE resources" })).toHaveAttribute("href", "/boards/caie/resources");
     // The one Revision Notes link is the product's category, never the removed standalone section's pages.
@@ -298,7 +299,7 @@ describe("public menus (owner structure, 12 Dec 2026; order and labels 14 Dec 20
     expect(within(dialog).getByRole("link", { name: /^Grade Thresholds/ })).toHaveAttribute("href", "/preview/grade-thresholds");
     // MCQ Practice is reached through Free Features (owner brief, 18 Dec 2026).
     expect(within(dialog).queryByRole("link", { name: /^MCQ Practice/ })).toBeNull();
-    expect(within(dialog).getByRole("link", { name: "Free Features" })).toHaveAttribute("href", "/mcq");
+    expect(within(dialog).getByRole("link", { name: "Free Features" })).toHaveAttribute("href", "/free-features?board=caie");
     expect(within(dialog).queryByRole("link", { name: /PapaCambridge Pro/ })).toBeNull();
     expect(dialog.textContent).not.toMatch(/\$\d/);
     expect(within(dialog).getByRole("radiogroup", { name: "Exam board" })).toBeInTheDocument();

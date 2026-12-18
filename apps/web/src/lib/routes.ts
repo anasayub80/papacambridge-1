@@ -229,6 +229,8 @@ export const routes = {
   learnOrder: (order: string) => `/learn/settings/orders/${order}`,
   learnReceipt: (order: string) => `/learn/settings/orders/${order}/receipt`,
   /** Free MCQ solver (Phase 1B.3): discovery, browse, start, workspace and results. */
+  /** Free Features (owner, 18 Dec 2026): the free features, each opening its page on `?board=`. */
+  freeFeatures: (params: { board?: string | null } = {}) => withParams("/free-features", params),
   mcq: (params: Record<string, string | null | undefined> = {}) => withParams("/mcq", params),
   mcqSubject: (board: BoardSlug, qualification: string, subject: string, params: Record<string, string | null | undefined> = {}) =>
     withParams(`/mcq/${board}/${qualification}/${subject}`, params),

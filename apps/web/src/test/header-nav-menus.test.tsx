@@ -6,17 +6,18 @@
  * Features with the crown); the same sections and marks in the phone and tablet sheet. The approved
  * classification and the access rules stay as they are: the menu only groups and labels.
  */
-import BoardResourcesPage from "@/app/boards/[board]/resources/page";
-import { FREE_FEATURES_HREF, navMenus, premiumFeaturesHref, type NavMenu } from "@/components/header/nav-data";
-import { PROFILE_GROUPS } from "@/components/header/profile-menu";
+import FreeFeaturesPage from "@/app/free-features/page";
+import { freeFeaturesHref, navMenus, premiumFeaturesHref, publicSection, type NavMenu } from "@/components/header/nav-data";
 import { PublicHeader } from "@/components/header/public-header";
 import { AppProviders } from "@/components/providers";
 import { EXAM_BOARDS, getBoardBySlug } from "@/data/boards";
-import { FEATURE_RULES } from "@/data/learner-access";
+import { FREE_FEATURES_LEFT_OUT, freeFeatureHref, freeFeatures } from "@/data/free-features";
+import { FEATURE_RULES, type FeatureKey } from "@/data/learner-access";
 import { COMPARE_ID } from "@/data/plan-comparison";
 import { CATALOG_SECTIONS } from "@/data/resource-catalog";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
+import { renderToString } from "react-dom/server";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -113,23 +114,82 @@ describe("the menus' sections", () => {
 });
 
 describe("Free Features reaches MCQ Practice and Flashcards", () => {
-  it("opens multiple-choice practice, the free page for everyone, with no account needed", () => {
-    expect(FREE_FEATURES_HREF).toBe("/mcq");
-    expect(FEATURE_RULES["mcq-solver"]).toMatchObject({ tier: "free", basis: "owner" });
-    const page = read("app/mcq/page.tsx");
-    expect(page).toContain('eyebrow="Free for everyone · no daily limit"');
-    expect(page).toContain("No account needed.");
+  // Owner, 18 Dec 2026: Free Features opens a small page listing the free features (replacing /mcq).
+  const renderPage = () =>
+    render(
+      <AppProviders>
+        <FreeFeaturesPage />
+      </AppProviders>,
+    );
+
+  it("opens the Free Features page on the chosen board, from the drawer's data", () => {
+    expect(freeFeaturesHref("caie")).toBe("/free-features?board=caie");
+    expect(freeFeaturesHref(null)).toBe("/free-features");
+    expect(menu(navMenus(getBoardBySlug("edexcel")), "resources").groups[2]!.items[0]).toEqual({ label: "Free Features", href: "/free-features?board=edexcel" });
+    expect(menu(navMenus(null), "resources").groups[2]!.items[0]!.href).toBe("/free-features");
+    // It is under More, like MCQ Practice.
+    expect(publicSection("/free-features")).toBe("resources");
   });
 
-  it("keeps Flashcards one step from More: the board's library card (where it has decks) and the profile menu", async () => {
-    // Open question for the owner: no page lists every free feature yet, so Free Features cannot open
-    // Flashcards directly. Its rule is unchanged (free, proposed).
-    expect(FEATURE_RULES.flashcards.tier).toBe("free");
-    const more = menu(navMenus(getBoardBySlug("caie")), "resources");
-    expect(more.groups[1]!.more!.href).toBe("/boards/caie/resources");
-    render(<AppProviders>{await BoardResourcesPage({ params: Promise.resolve({ board: "caie" }) } as Parameters<typeof BoardResourcesPage>[0])}</AppProviders>);
-    expect(screen.getByRole("link", { name: /^Flashcards/ })).toHaveAttribute("href", "/learn/flashcards?board=caie");
-    expect(PROFILE_GROUPS.flat().find((link) => link.id === "flashcards")?.href).toBe("/learn/flashcards");
+  it("lists Past Papers, MCQ Practice and Flashcards, each a link to its page on the board", async () => {
+    renderPage();
+    expect(screen.getByRole("heading", { level: 1, name: "Free features" })).toBeInTheDocument();
+    const list = within(screen.getByRole("region", { name: "Free features" })).getByRole("list");
+    const links = within(list).getAllByRole("link");
+    expect(links.map((link) => link.querySelector(".card-link__title")!.textContent)).toEqual(["Past Papers", "MCQ Practice", "Flashcards"]);
+    await waitFor(() => expect(within(list).getByRole("link", { name: /^MCQ Practice/ })).toHaveAttribute("href", "/mcq?board=caie"));
+    expect(within(list).getByRole("link", { name: /^Flashcards/ })).toHaveAttribute("href", "/learn/flashcards?board=caie");
+    expect(within(list).getByRole("link", { name: /^Past Papers/ })).toHaveAttribute("href", "/boards/caie/past-papers");
+    // Flashcards live in the learner area: the card says so, plainly.
+    expect(within(list).getByRole("link", { name: /^Flashcards/ })).toHaveTextContent("Sign in to open.");
+    // The study library's cards and bare icons, no new card style; no price, plan or limit on the page.
+    for (const link of links) {
+      expect(link).toHaveClass("card-link", "card-link--res");
+      expect(link.querySelector("svg.card-link__ic")).toHaveAttribute("aria-hidden", "true");
+    }
+    expect(document.body.textContent).not.toMatch(/\$\d|per day|daily limit|unlimited|Go\b|Plus\b|Ultra\b/);
+  });
+
+  it("keeps the board out of the server's HTML, so it never differs from the first render", () => {
+    const html = renderToString(
+      <AppProviders>
+        <FreeFeaturesPage />
+      </AppProviders>,
+    );
+    expect(html).toContain('href="/mcq"');
+    expect(html).toContain('href="/learn/flashcards"');
+    expect(html).toContain('href="/boards"');
+    expect(html).not.toContain("board=caie");
+    expect(freeFeatureHref("past-papers", "edexcel")).toBe("/boards/edexcel/past-papers");
+  });
+
+  it("reads the list from the approved free classification: every free rule is listed, covered by an entry, or left out with a reason", () => {
+    const free = (Object.keys(FEATURE_RULES) as FeatureKey[]).filter((key) => FEATURE_RULES[key].tier === "free");
+    const listed = freeFeatures().flatMap((feature) => [feature.id, ...feature.covers]);
+    for (const key of free) expect(listed.includes(key) || Boolean(FREE_FEATURES_LEFT_OUT[key]), key).toBe(true);
+    // Nothing listed or covered that isn't free, and nothing both listed and left out.
+    for (const key of listed) expect(FEATURE_RULES[key].tier, key).toBe("free");
+    for (const key of Object.keys(FREE_FEATURES_LEFT_OUT) as FeatureKey[]) expect(listed, key).not.toContain(key);
+    expect(Object.keys(FREE_FEATURES_LEFT_OUT).sort()).toEqual(["annotations", "course-previews", "mistakes", "progress"]);
+    // MCQ and past papers by owner direction; Flashcards also marked "Free" on the public topic pages.
+    expect(FEATURE_RULES["mcq-solver"]).toMatchObject({ tier: "free", basis: "owner" });
+    expect(FEATURE_RULES["past-papers"]).toMatchObject({ tier: "free", basis: "owner" });
+    expect(read("app/boards/[board]/[qualification]/[subject]/revision-notes/[topic]/page.tsx")).toContain('sub: "Free · key terms, formulas and diagrams"');
+  });
+
+  it("drops a feature whose rule stops being free", async () => {
+    vi.resetModules();
+    vi.doMock("@/data/learner-access", async (original) => {
+      const actual = await original<typeof import("@/data/learner-access")>();
+      return { ...actual, FEATURE_RULES: { ...actual.FEATURE_RULES, flashcards: { ...actual.FEATURE_RULES.flashcards, tier: "pro" } } };
+    });
+    try {
+      const fresh = await import("@/data/free-features");
+      expect(fresh.freeFeatures().map((feature) => feature.id)).toEqual(["past-papers", "mcq-solver"]);
+    } finally {
+      vi.doUnmock("@/data/learner-access");
+      vi.resetModules();
+    }
   });
 });
 
@@ -177,7 +237,7 @@ describe("the header drawer", () => {
     const columns = [...drawer.querySelectorAll(".gh__menu-cols > .gh__menu-col")];
     expect(columns.map((column) => column.querySelector(".gh__menu-group")!.textContent)).toEqual(["Exam information · CAIE", "Study resources · CAIE", "Features"]);
     expect(within(columns[2] as HTMLElement).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
-      ["Free Features", "/mcq"],
+      ["Free Features", "/free-features?board=caie"],
       ["Premium Features", "/pricing?board=caie#compare"],
     ]);
     const marks = drawer.querySelectorAll("[data-premium-mark]");
@@ -208,7 +268,7 @@ describe("the phone and tablet sheet", () => {
     expect(marks).toHaveLength(2);
     expect(marks[0]!.closest(".mnav__group-h")!.textContent).toBe("Premium resources · CAIE");
     expect(marks[1]!.closest("a")).toHaveAttribute("href", "/pricing?board=caie#compare");
-    expect(within(more).getByRole("link", { name: "Free Features" })).toHaveAttribute("href", "/mcq");
+    expect(within(more).getByRole("link", { name: "Free Features" })).toHaveAttribute("href", "/free-features?board=caie");
     expect(within(more).getByRole("link", { name: "Premium Features" })).toBeInTheDocument();
     expect(within(more).queryByRole("link", { name: /^MCQ Practice|^Flashcards/ })).toBeNull();
     expect(within(papers).getByRole("link", { name: "All CAIE products" })).toHaveAttribute("href", "/products?board=caie");
