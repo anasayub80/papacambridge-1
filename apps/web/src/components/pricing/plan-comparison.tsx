@@ -1,9 +1,9 @@
 "use client";
 
 import { useBoard } from "@/context/board-provider";
-import type { ExamBoardCandidate } from "@/data/boards";
-import { COMPARE_HEADING_ID, COMPARE_ID, type ComparisonCell, type ComparisonRow, type PlanComparison } from "@/data/plan-comparison";
-import { ArrowRight, Check, ChevronDown, Crown } from "lucide-react";
+import type { BoardSlug, ExamBoardCandidate } from "@/data/boards";
+import { COMPARE_HEADING_ID, COMPARE_ID, featurePageHref, type ComparisonCell, type ComparisonRow, type PlanComparison } from "@/data/plan-comparison";
+import { ArrowRight, Check, ChevronDown, ChevronRight, Crown } from "lucide-react";
 import Link from "next/link";
 import { Suspense, useId, useState } from "react";
 import { BenefitIcon, Note } from "./plan-cards";
@@ -16,9 +16,14 @@ import { useHydrated, usePlanLevel } from "./plan-configurator";
  * table is in the page's HTML. A semantic table: one header row of plans, a row header per feature,
  * and a row-group header per category whose button shows and hides that category's rows (all shown at
  * first). Below 900px the table scrolls sideways in its own box, with the feature column kept in view.
+ * A feature's name opens its page (`FeaturePage`, owner 18 Dec 2026), for the student's board once known.
  */
 export function PlanComparisonTable({ comparison }: { comparison: PlanComparison }) {
   const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set());
+  // The board joins the feature links after hydration only, so the server's HTML and the first render agree.
+  const hydrated = useHydrated();
+  const { selectedBoard, boardKnown } = useBoard();
+  const board = hydrated && boardKnown ? (selectedBoard?.slug ?? null) : null;
   const baseId = useId();
   const toggle = (id: string) =>
     setClosed((current) => {
@@ -94,7 +99,7 @@ export function PlanComparisonTable({ comparison }: { comparison: PlanComparison
                 </tr>
                 {category.rows.map((row, index) => (
                   <tr key={row.id} id={rowIds[index]} hidden={!open}>
-                    <FeatureHeader row={row} />
+                    <FeatureHeader row={row} board={board} />
                     {comparison.plans.map((plan) => (
                       <td key={plan.id}>
                         <Cell cell={row.cells[plan.id]} />
@@ -111,14 +116,24 @@ export function PlanComparisonTable({ comparison }: { comparison: PlanComparison
   );
 }
 
-function FeatureHeader({ row }: { row: ComparisonRow }) {
+function FeatureHeader({ row, board }: { row: ComparisonRow; board: BoardSlug | null }) {
   return (
     <th scope="row">
       <span className="spc-cmp__feat">
         <BenefitIcon icon={row.icon} />
         <span>
           <b>
-            {row.name}
+            {row.page ? (
+              <Link className="spc-cmp__name" href={featurePageHref(row.page, board)}>
+                {row.name}
+                {/* A word joiner (CSS) and no wrapping keep the chevron on the name's last line. */}
+                <span className="spc-cmp__go" aria-hidden="true">
+                  <ChevronRight width={14} height={14} strokeWidth={2} />
+                </span>
+              </Link>
+            ) : (
+              row.name
+            )}
             <Note n={row.note} />
           </b>
           <span>{row.detail}</span>

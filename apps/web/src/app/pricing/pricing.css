@@ -829,6 +829,16 @@
   .spc-cmp__feat > svg { margin-top: 2px; }
   .spc-cmp__feat b { display: block; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 500; }
   .spc-cmp__feat b + span { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 19px; }
+  /* A feature's name opens its page (owner, 18 Dec 2026): the name's own colour, a bare chevron, underline on hover. */
+  .spc-cmp__name { color: inherit; text-decoration: none; border-radius: 4px; }
+  .spc-cmp__name:hover { text-decoration: underline; text-underline-offset: 3px; }
+  /* The chevron never sits alone on a line: a word joiner glues it to the name's last word. */
+  .spc-cmp__go { white-space: nowrap; color: var(--muted); }
+  .spc-cmp__go::before { content: "\2060"; }
+  .spc-cmp__go svg { display: inline-block; margin-left: 2px; vertical-align: -2px; transition: transform 160ms ease; }
+  .spc-cmp__name:hover .spc-cmp__go { color: var(--accent-text); }
+  .spc-cmp__name:hover .spc-cmp__go svg { transform: translateX(2px); }
+  @media (prefers-reduced-motion: reduce) { .spc-cmp__name:hover .spc-cmp__go svg { transform: none; } }
   .spc-cmp__sold { display: inline-block; margin-top: 4px; color: var(--accent-text); font-size: 12.5px; line-height: 18px; font-weight: 600; text-decoration: none; }
   .spc-cmp__sold:hover, .spc-cmp__buy:hover { text-decoration: underline; text-underline-offset: 3px; }
   /* A plan's answer: a blue check, a level, an add-on badge, a link, or a quiet dash. */

@@ -1,4 +1,6 @@
 import { routes } from "@/lib/routes";
+import type { BoardSlug } from "./boards";
+import type { CourseCategoryId } from "./course-model";
 import type { ProductType } from "./products";
 import { BULK_DOWNLOAD_BENEFIT, FULL_SYLLABUS_BENEFIT, STUDENT_PLAN_TIERS, TOPICAL_BENEFITS, TOPICAL_YEARS, TOPICAL_VIDEO_BENEFIT, YEARLY_VIDEO_BENEFIT, type BenefitIconId, type PlanFeature, type PlanIcon, type StudentPlanId, type StudentPlanTier } from "./student-plans";
 import { priceLabel } from "./pricing";
@@ -36,10 +38,28 @@ export type ComparisonCell =
   | { readonly kind: "buy"; readonly href: string }
   | { readonly kind: "none" };
 
+/**
+ * Where a benefit's name leads (owner, 18 Dec 2026: "for premium features user can click on these & go
+ * there if they have supported plans"): the page that already offers the feature. The link changes no
+ * access: that page applies the usual rule (a resource the student bought, else a running plan that
+ * includes it for its board and level, else its free part with the ways to get the rest), so a student
+ * whose plan includes the feature opens it there and anyone else sees what it is and how to get it.
+ * Board-aware: the student's board joins the address once the page knows it (after hydration).
+ */
+export type FeaturePage =
+  /** A page that takes the board as `?board=` (products by category, courses by category, MCQ). */
+  | { readonly kind: "query"; readonly href: string }
+  /** The board's past papers, where a paper is opened, annotated, written online and marked. */
+  | { readonly kind: "board-past-papers" }
+  /** A page with no board in its address (the learner's progress). */
+  | { readonly kind: "fixed"; readonly href: string };
+
 export interface ComparisonRow {
   readonly id: string;
   readonly name: string;
   readonly detail: string;
+  /** The page the name opens; none where no page offers the feature on its own (ad-free, AI usage levels). */
+  readonly page?: FeaturePage;
   /** The benefit's icon; a shop category's own glyph and colour where the row is one (owner, 15 Dec 2026). */
   readonly icon: BenefitIconId;
   /** The footnote (`PLAN_NOTES`) the row refers to. */
@@ -115,6 +135,48 @@ const SOLD_AS: Readonly<Record<string, ProductType>> = {
   "Revision Notes": "notes-and-books",
 };
 
+const productPage = (type: ProductType): FeaturePage => ({ kind: "query", href: routes.products({ type }) });
+const coursePage = (category: CourseCategoryId): FeaturePage => ({ kind: "query", href: routes.courses({ category }) });
+
+/**
+ * Each benefit's page (`FeaturePage`). A product benefit opens its category in the shop, where each
+ * subject's product opens its resource pages; a course benefit its course category; the paper tools
+ * (writing online, annotation, marking) the board's past papers, where they are used on a paper. No
+ * page: Ad-Free Study Experience, Study Assistant (it works inside the paper, note and course pages),
+ * Parent / Guardian Dashboard (the guardian portal is a prototype kept apart from public code, and a
+ * 404 in a build without it) and the AI rows (AI Instructor calling and the AI usage levels have no
+ * page of their own yet).
+ */
+const FEATURE_PAGES: Readonly<Record<string, FeaturePage>> = {
+  [BULK_DOWNLOAD_BENEFIT]: productPage("compiled-past-papers"),
+  ...Object.fromEntries(Object.entries(SOLD_AS).map(([name, type]) => [name, productPage(type)])),
+  [FULL_SYLLABUS_BENEFIT]: coursePage("full-syllabus"),
+  [TOPICAL_VIDEO_BENEFIT]: coursePage("topical-solved-past-papers"),
+  [YEARLY_VIDEO_BENEFIT]: coursePage("yearly-solved-past-papers"),
+  "Write Papers Online": { kind: "board-past-papers" },
+  "Full Featured Annotation": { kind: "board-past-papers" },
+  "Mark My Answers": { kind: "board-past-papers" },
+  "MCQ Solver": { kind: "query", href: routes.mcq() },
+  "Track Your Progress": { kind: "fixed", href: routes.learnProgress() },
+};
+
+/** A feature page's address for the student's board (null while it isn't known: the address without one). */
+export function featurePageHref(page: FeaturePage, board: BoardSlug | null): string {
+  switch (page.kind) {
+    case "query": {
+      if (!board) return page.href;
+      const [path, query = ""] = page.href.split("?");
+      const params = new URLSearchParams(query);
+      params.set("board", board);
+      return `${path}?${params.toString()}`;
+    }
+    case "board-past-papers":
+      return board ? routes.boardPastPapers(board) : routes.boards();
+    case "fixed":
+      return page.href;
+  }
+}
+
 /** The benefit names the comparison sorts: every plan benefit. */
 export const COMPARED_NAMES: readonly string[] = CATEGORIES.flatMap((category) => category.rows);
 
@@ -133,6 +195,7 @@ function benefitRow(name: string): ComparisonRow {
     detail: TOPICAL_BENEFITS.includes(name) ? feature.detail.replace(/^\d+ years of (.)/, (_, first: string) => first.toUpperCase()) : feature.detail,
     icon: feature.icon,
     note: feature.note,
+    page: FEATURE_PAGES[name],
     soldAs: soldAs(name),
     cells: cellsFor((tier) => {
       if (!tier.includes.includes(name)) return { kind: "none" };
