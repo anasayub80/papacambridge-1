@@ -232,7 +232,13 @@ export function subjectPlanDetails(input: PlanDetailsInput): SubjectPlanDetails 
     const lines = new Set<string>();
     const reasons = new Set<string>();
     for (const unit of sat) {
-      const found = linesFor(entry.view, unit.papers, { session, levels: levelsWanted(level, [entry.view]), variant: unit.variant, tier: null });
+      const found = linesFor(entry.view, unit.papers, {
+        session,
+        levels: levelsWanted(level, [entry.view]),
+        variant: unit.variant,
+        tier: null,
+        mostYears: Boolean(entry.slot.rule.allYears),
+      });
       for (const reason of found.missing) reasons.add(reason);
       for (const variation of found.variations) lines.add(lineIdFor(entry.product.slug, variation.id, simple));
     }
@@ -289,6 +295,17 @@ interface Wanted {
   readonly variant: string | null;
   /** One tier, or null for every tier the product sells (no tier is asked since 17 Dec 2026). */
   readonly tier: string | null;
+  /** Every available year (Bulk Downloading, owner, 18 Dec 2026): of options that differ only in years, the one with the most. */
+  readonly mostYears: boolean;
+}
+
+/** The variations with the most years, where the product is sold by years; otherwise the list as it is. */
+function longest(view: ProductConfiguration, list: readonly Variation[]): readonly Variation[] {
+  const group = view.groups.find((entry) => entry.attribute === "years");
+  if (!group || list.length < 2) return list;
+  const yearsOf = (variation: Variation) => Math.max(...[...expanded(group, variation)].map((id) => Number(/^y(\d+)$/.exec(id)?.[1] ?? 0)));
+  const most = Math.max(...list.map(yearsOf));
+  return list.filter((variation) => yearsOf(variation) === most);
 }
 
 /**
@@ -321,8 +338,9 @@ function linesFor(view: ProductConfiguration, papers: readonly SatPaper[], wante
       });
     const what = unit.paper ? `${unit.paper.label}${variantGroup && unit.variant ? `, ${variantLabel(variantGroup, unit.variant)}` : ""}` : null;
     // Every level the paper is sat at in one variation, else one variation per level it is sold at.
-    const whole = fit(levelGroup ? levels : null);
-    const groups = whole.length || !levelGroup || levels.length < 2 ? [whole] : levels.map((id) => fit([id])).filter((list) => list.length > 0);
+    const options = (levelSet: readonly string[] | null) => (wanted.mostYears ? longest(view, fit(levelSet)) : fit(levelSet));
+    const whole = options(levelGroup ? levels : null);
+    const groups = whole.length || !levelGroup || levels.length < 2 ? [whole] : levels.map((id) => options([id])).filter((list) => list.length > 0);
     if (!groups.length || groups.every((list) => !list.length)) {
       missing.push(what ? `Not sold for ${what} yet.` : "Not sold for your exam session or variant yet.");
       continue;

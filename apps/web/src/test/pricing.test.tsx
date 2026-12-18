@@ -146,7 +146,8 @@ const m0580 = (product: string, variation?: string) => `caie-igcse-mathematics-0
 const ANSWERS = `${VARIANTS_QUESTION}:v2`;
 const allPapers = (make: (paper: string) => string) => ["p1", "p2", "p3", "p4"].map(make);
 const INCLUDED = {
-  compiled: allPapers((p) => m0580("compiled-past-papers", `yr-y3-${p}-v2`)),
+  // Bulk Downloading: every available year, 10 for Mathematics 0580 (owner, 18 Dec 2026).
+  compiled: allPapers((p) => m0580("compiled-past-papers", `yr-y10-${p}-v2`)),
   topical: allPapers((p) => m0580("topical-papers", `top-y3-${p}-v2`)),
   solvedTopical: allPapers((p) => m0580("solved-papers", `sol-topical-y3-${p}-v2-pkg-basic`)),
   /** Pro's and Ultra's topicals: the latest 5 years (owner, 17 Dec 2026). */
@@ -220,7 +221,7 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
     expect(STUDENT_PLAN_TIERS.map((tier) => tier.billing)).toEqual(["one-time", "one-time", "one-time", "one-time"]);
     expect(JSON.stringify([STUDENT_PLAN_TIERS, PLAN_FAQS, PLAN_NOTES])).not.toMatch(/per session|with a Go account|payment terms/i);
     expect(STUDENT_PLAN_TIERS.map((tier) => tier.summary)).toEqual([
-      "Access revision notes, compiled past papers and essential AI study tools in an ad-free learning experience.",
+      "Access revision notes, Bulk Downloading of past papers and essential AI study tools in an ad-free learning experience.",
       "Master your syllabus with full video courses and 3 years of topical past papers, solutions and video walkthroughs, with enhanced AI usage.",
       "Everything in Plus with 5 years of topical past papers, solutions and video walkthroughs, plus mock papers, a 24/7 AI instructor and higher AI usage limits.",
       "Unlock our most complete exam preparation experience with yearly solved past papers, yearly video solutions and advanced AI reasoning.",
@@ -261,7 +262,7 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
     expect(names(go!)).toEqual([
       "Revision Notes",
       "Ad-Free Study Experience",
-      "Bulk Download Past Papers",
+      "Bulk Downloading",
       "Write Papers Online",
       "Full Featured Annotation",
       "MCQ Solver",
@@ -322,7 +323,7 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
     const GO = [
       "Revision Notes",
       "Ad-Free Study Experience",
-      "Bulk Download Past Papers",
+      "Bulk Downloading",
       "Write Papers Online",
       "Full Featured Annotation",
       "MCQ Solver",
@@ -605,7 +606,8 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
   it("reads what a plan includes per product option, never for a whole category", () => {
     expect(PLAN_PRODUCT_CATEGORIES).toEqual(["compiled-past-papers", "topical-papers", "solved-papers", "practice-papers", "notes-and-books"]);
     // Whole categories only where a benefit is the whole category. Compiled, Topical and Solved Past Papers never are:
-    // every plan includes the latest 3 years of them, and Pro and Ultra 5 years of topicals (owner, 17 Dec 2026).
+    // every plan includes every available year of compiled papers (owner, 18 Dec 2026), Plus 3 years of topicals and Pro
+    // and Ultra 5 (owner, 17 Dec 2026), and Ultra 5 years of Yearly Solved Past Papers (owner, 18 Dec 2026).
     const whole = (id: PlanId) => PLAN_PRODUCT_CATEGORIES.filter((category) => planIncludesCategory(studentPlan(id), category));
     expect(whole("go")).toEqual(["notes-and-books"]);
     expect(whole("plus")).toEqual(["notes-and-books"]);
@@ -613,7 +615,9 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     // Practice/Mock Papers are Ultra's only (owner, 17 Dec 2026).
     expect(whole("ultra")).toEqual(whole("pro"));
     const years = (id: PlanId, category: ProductType) => planCoverageRules(studentPlan(id)).filter((rule) => rule.category === category).map((rule) => rule.where?.years);
-    expect(years("go", "compiled-past-papers")).toEqual([["y3"]]);
+    // Compiled papers: no years limit, the most years sold for each paper (`allYears`).
+    expect(years("go", "compiled-past-papers")).toEqual([undefined]);
+    expect(planCoverageRules(studentPlan("go")).find((rule) => rule.category === "compiled-past-papers")?.allYears).toBe(true);
     expect(years("plus", "topical-papers")).toEqual([["y3"]]);
     expect(years("plus", "solved-papers")).toEqual([["y3"]]);
     expect(years("pro", "topical-papers")).toEqual([["y5"]]);
@@ -852,7 +856,7 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     // What Go includes is still set up for the subject's papers and variant, never charged.
     const setups = includedAt(`plan=go&level=igcse&${setUp()}`);
     expect(productsOf(setups)).toEqual(["Mathematics 0580 Compiled Past Papers", "Mathematics 0580 Premium Notes/Books"]);
-    expect(detailsOf(setups, "Mathematics 0580 Compiled Past Papers")).toEqual([1, 2, 3, 4].map((n) => `Latest 3 years · Paper ${n} · Variant 2`));
+    expect(detailsOf(setups, "Mathematics 0580 Compiled Past Papers")).toEqual([1, 2, 3, 4].map((n) => `Latest 10 years · Paper ${n} · Variant 2`));
     for (const line of setups) expect(line).toMatchObject({ included: true, amount: null });
     // The subject's variants at their shop prices, added as soon as the choice is complete: no "Add variant" (owner, 17 Dec 2026).
     const picker = screen.getByRole("group", { name: "Choose your variants" });
@@ -1150,21 +1154,24 @@ describe("plans page: step 1, Student Plan", () => {
     expect(read("app/pricing/page.tsx")).not.toMatch(/<BoardView\b/);
   });
 
-  it("names the compiled product's plan benefit Bulk Download Past Papers in the cards, the table and the questions, while the product keeps Compiled Past Papers (owner, 16 Dec 2026)", () => {
+  it("names the compiled product's plan benefit Bulk Downloading in the cards, the table and the questions, while the product keeps Compiled Past Papers (owner, 16 and 18 Dec 2026)", () => {
     expect(COMPILED_PAST_PAPERS_TITLE).toBe("Compiled Past Papers");
-    expect(BULK_DOWNLOAD_BENEFIT).toBe("Bulk Download Past Papers");
+    expect(BULK_DOWNLOAD_BENEFIT).toBe("Bulk Downloading");
     renderPage("level=igcse");
     const table = screen.getByRole("table", { name: /feature by feature/ });
-    expect(within(table).getByText("Bulk Download Past Papers")).toBeInTheDocument();
+    expect(within(table).getByText("Bulk Downloading")).toBeInTheDocument();
     expect(within(table).queryByText("Compiled Past Papers")).toBeNull();
+    const summaries = STUDENT_PLAN_TIERS.map((tier) => tier.summary);
     for (const card of planCards()) {
-      expect(card.textContent!.split("Bulk Download Past Papers")).toHaveLength(2);
+      // Once in each card's benefits; Go's summary names it too ("Bulk Downloading of past papers", owner, 18 Dec 2026).
+      const text = summaries.reduce((all, summary) => all.replace(summary, ""), card.textContent!);
+      expect(text.split("Bulk Downloading")).toHaveLength(2);
       expect(card.textContent).not.toContain("Compiled Past Papers");
     }
-    expect(JSON.stringify(PLAN_FAQS)).toContain("Bulk Download Past Papers");
+    expect(JSON.stringify(PLAN_FAQS)).toContain("Bulk Downloading");
     expect(JSON.stringify([STUDENT_PLAN_TIERS, PLAN_FAQS])).not.toContain("Compiled Past Papers");
     // The product, its catalogue category and its shop page keep the official name.
-    expect(planCoverageRules(studentPlan("go")).find((rule) => rule.category === "compiled-past-papers")?.benefits).toEqual(["Bulk Download Past Papers"]);
+    expect(planCoverageRules(studentPlan("go")).find((rule) => rule.category === "compiled-past-papers")?.benefits).toEqual(["Bulk Downloading"]);
     // None of its earlier names, on the page or in the plan data; Yearly Solved Past Papers and Yearly Video Solutions keep theirs.
     const words = [document.body.textContent!, JSON.stringify([STUDENT_PLAN_TIERS, PLAN_FAQS, planComparison()])];
     for (const text of words) {
@@ -1566,7 +1573,7 @@ describe("plans page: step 3, Predicted Papers beside a live preview", () => {
     expect(within(sum).queryAllByRole("combobox")).toEqual([]);
     // Pro's products are set up for Variant 1 only.
     const lines = includedAt(`plan=pro&level=igcse&${link}`);
-    expect(detailsOf(lines, "Mathematics 0580 Compiled Past Papers")).toEqual([1, 2, 3, 4].map((n) => `Latest 3 years · Paper ${n} · Variant 1`));
+    expect(detailsOf(lines, "Mathematics 0580 Compiled Past Papers")).toEqual([1, 2, 3, 4].map((n) => `Latest 10 years · Paper ${n} · Variant 1`));
     for (const line of lines) expect(line.detail ?? "").not.toMatch(/Variant 2/);
     expect(screen.queryByRole("combobox", { name: /zone/i })).toBeNull();
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent("$149.00");
@@ -1624,7 +1631,7 @@ describe("plans page: comparison table (owner brief, 15 Dec 2026)", () => {
     expect(planComparison().categories.map((category) => [category.title, category.rows.map((row) => row.name)])).toEqual([
       [
         "Past papers & exam practice",
-        ["Bulk Download Past Papers", "Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice/Mock Papers"],
+        ["Bulk Downloading", "Topical Past Papers", "Topical Solved Past Papers", "Yearly Solved Past Papers", "Practice/Mock Papers"],
       ],
       ["Courses & video solutions", ["Full Syllabus Video Course", "Topical Video Solutions", "Yearly Video Solutions"]],
       [
@@ -1686,7 +1693,7 @@ describe("plans page: comparison table (owner brief, 15 Dec 2026)", () => {
     // Topical Past Papers is "not in Go" (owner, 16 Dec 2026), not the "Limited free" of 15 Dec 2026.
     expect(rowNamed(planComparison(), "Topical Past Papers").cells.go).toEqual({ kind: "none" });
     expect(rowNamed(planComparison(), "Topical Solved Past Papers").cells.go).toEqual({ kind: "none" });
-    expect(rowNamed(planComparison(), "Bulk Download Past Papers").cells.go).toEqual({ kind: "included" });
+    expect(rowNamed(planComparison(), "Bulk Downloading").cells.go).toEqual({ kind: "included" });
     const kinds = new Set(planComparison().categories.flatMap((category) => category.rows.flatMap((row) => Object.values(row.cells).map((cell) => cell.kind))));
     expect([...kinds].sort()).toEqual(["included", "none"]);
   });

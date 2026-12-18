@@ -76,9 +76,9 @@ describe("plan purchase access preview", () => {
     ]);
     // No card for the plan line itself.
     expect(items.some((item) => item.id === "ultra" || item.id.startsWith("plan"))).toBe(false);
-    // The included compiled papers: the latest 3 years of Papers 1 to 4, in the chosen Variant 2.
+    // The included compiled papers (Bulk Downloading): every available year, 10 here, of Papers 1 to 4 in the chosen Variant 2.
     for (const [index, paper] of [1, 2, 3, 4].entries()) {
-      expect(items[index]!.paperCoverage).toEqual({ papers: [paper], variants: [2], years: { from: 2024, to: 2026 } });
+      expect(items[index]!.paperCoverage).toEqual({ papers: [paper], variants: [2], years: { from: 2017, to: 2026 } });
     }
     // Topicals: the latest 5 years.
     expect(items[4]!.paperCoverage).toEqual({ papers: [1], variants: [2], years: { from: 2022, to: 2026 } });

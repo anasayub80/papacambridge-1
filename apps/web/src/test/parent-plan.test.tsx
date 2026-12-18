@@ -336,7 +336,8 @@ describe("buying a plan for a child: the plans journey at their board and level"
     const result = priced();
     expect(result.ok).toBe(true);
     const compiledLines = result.ok ? result.snapshot.lines.filter((line) => line.kind === "included-product" && line.label === "Mathematics 0580 Compiled Past Papers") : [];
-    expect(compiledLines.map((line) => line.detail)).toEqual([1, 2, 3, 4].map((n) => `Latest 3 years · Paper ${n} · Variant 2`));
+    // Bulk Downloading: every available year, 10 for Mathematics 0580 (owner, 18 Dec 2026).
+    expect(compiledLines.map((line) => line.detail)).toEqual([1, 2, 3, 4].map((n) => `Latest 10 years · Paper ${n} · Variant 2`));
     for (const line of compiledLines) expect(line).toMatchObject({ included: true, amount: null });
     expect(within(side).getByRole("list", { name: "Your Predicted Papers" })).not.toHaveTextContent("Not charged yet");
     expect(within(side).getByRole("list", { name: "Your Predicted Papers" })).toHaveTextContent("$11.50");

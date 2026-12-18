@@ -79,6 +79,8 @@ const questionsOf = (d: ReturnType<typeof details>) => d.questions.map((question
 
 /** The latest 3 years in a sample line id ("…-y3-…" or "…-y3"), never 5, 7 or 10. */
 const latestThree = (id: string) => /-y3(-|$)/.test(id) && !/-y(5|7|10)(-|$)/.test(id);
+// Bulk Downloading (Compiled Past Papers): every available year, 10 for Mathematics 0580 (owner, 18 Dec 2026).
+const everyYear = (id: string) => /-y10(-|$)/.test(id);
 
 describe("subject mappings (central, Admin-ready, sample only)", () => {
   it("holds no mapping in an ordinary build, so nothing is assumed", () => {
@@ -127,7 +129,7 @@ describe("automatic set-up from the subject and the chosen variants", () => {
     expect(quoteProblemText("details-required", studentPlan("pro"))).toBe("Choose the variants and answer the questions for this subject on the Subjects step.");
   });
 
-  it("includes every paper of Mathematics 0580, Core and Extended, in the chosen variant, at the latest 3 years, never asking tier or years", () => {
+  it("includes every paper of Mathematics 0580, Core and Extended, in the chosen variant, every available year of compiled papers and Plus's 3 years of topicals, never asking tier or years", () => {
     const one = details("igcse", "plus", MATHS, { variants: ["v2"] });
     expect(one.missing).toEqual([]);
     expect(one.source).toBe("mapping");
@@ -135,11 +137,11 @@ describe("automatic set-up from the subject and the chosen variants", () => {
     expect(variantCount(one)).toBe(1);
     expect(papersOf(one)).toEqual(["p1", "p2", "p3", "p4"]);
     expect(questionsOf(one)).toEqual([["variants", ["v1", "v2", "v3"]]]);
-    // Every included past paper product is the latest 3 years, one line per paper in Variant 2.
+    // Compiled papers every available year, topicals Plus's latest 3 years: one line per paper in Variant 2.
     const papers = one.products.filter((set) => set.slot === "compiled-past-papers" || set.slot === "topical-papers").flatMap((set) => set.lines);
     expect(papers).toHaveLength(8);
     for (const id of papers) {
-      expect(latestThree(id), id).toBe(true);
+      expect(id.includes("compiled-past-papers") ? everyYear(id) : latestThree(id), id).toBe(true);
       expect(id, id).toMatch(/-v2(-|$)/);
     }
     for (const paper of ["p1", "p2", "p3", "p4"]) expect(papers.filter((id) => id.includes(`-${paper}-`)).length, paper).toBe(2);
@@ -152,7 +154,7 @@ describe("automatic set-up from the subject and the chosen variants", () => {
     expect(variantCount(two)).toBe(2);
     const compiled = two.products.find((set) => set.slot === "compiled-past-papers")!.lines;
     expect(compiled).toEqual(
-      ["v1", "v2"].flatMap((variant) => ["p1", "p2", "p3", "p4"].map((paper) => `${COMPILED}~0580-yr-y3-${paper}-${variant}`)),
+      ["v1", "v2"].flatMap((variant) => ["p1", "p2", "p3", "p4"].map((paper) => `${COMPILED}~0580-yr-y10-${paper}-${variant}`)),
     );
     expect(new Set(compiled).size).toBe(compiled.length);
     // A product not sold by paper or variant is included once.
@@ -199,7 +201,8 @@ describe("automatic set-up from the subject and the chosen variants", () => {
   it("names an included product it can't set up, and never swaps in another option or charges it", () => {
     // Physics 0625's Compiled Past Papers have no confirmed price.
     const physics = details("igcse", "ultra", "physics-0625", { variants: ["v1"] });
-    expect(physics.unresolved).toEqual([{ slot: "compiled-past-papers", title: "Compiled Past Papers", reason: "Its price isn’t confirmed yet." }]);
+    // Named in the plans as Bulk Downloading (owner, 18 Dec 2026).
+    expect(physics.unresolved).toEqual([{ slot: "compiled-past-papers", title: "Bulk Downloading", reason: "Its price isn’t confirmed yet." }]);
     expect(physics.products.some((set) => set.slot === "compiled-past-papers")).toBe(false);
     const { quote } = quoteFor("ultra", { subject: "physics-0625", included: null, added: [], answers: { variants: ["v1"] } });
     expect(quote.problems).toEqual([]);
@@ -340,7 +343,7 @@ describe("one row per included product", () => {
   it("joins an included product's papers and variants in the plans page and the checkout summary", () => {
     const { quote } = quoteFor("plus", { subject: MATHS, included: null, added: [], answers: { variants: ["v1", "v2"] } });
     const rows = mergeIncludedLines(quote.lines.filter((line) => line.included));
-    expect(rows.find((line) => line.label.endsWith("Compiled Past Papers"))?.detail).toBe("Latest 3 years · Paper 1, Paper 2, Paper 3, Paper 4 · Variant 1, Variant 2");
+    expect(rows.find((line) => line.label.endsWith("Compiled Past Papers"))?.detail).toBe("Latest 10 years · Paper 1, Paper 2, Paper 3, Paper 4 · Variant 1, Variant 2");
     expect(rows.find((line) => line.label.endsWith("Topical Past Papers"))?.detail).toBe("Latest 3 years · Paper 1, Paper 2, Paper 3, Paper 4 · Variant 1, Variant 2");
     const line = (id: string, detail: string): DemoPlanLine => ({ id, kind: "included-product", label: "Compiled Past Papers", detail, amount: null, included: true, sample: true });
     expect(joinIncludedRows([line("a", "Latest 3 years · Paper 2 · Variant 1"), line("b", "Latest 3 years · Paper 4 · Variant 1")]).map((row) => row.detail)).toEqual([

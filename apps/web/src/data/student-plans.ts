@@ -192,17 +192,19 @@ const GUARDIAN_DASHBOARD: PlanFeature = { name: "Parent / Guardian Dashboard", d
 const AD_FREE: PlanFeature = { name: "Ad-Free Study Experience", detail: "Study without advertising interruptions and enjoy a seamless learning experience", icon: "shield-check" };
 
 /**
- * The compiled product as a plan benefit (owner, 16 Dec 2026). The product, its URLs, catalogue category and
- * menu links keep its official name, `COMPILED_PAST_PAPERS_TITLE` ("Compiled Past Papers").
+ * The compiled product as a plan benefit: in the plans, Compiled Past Papers is named Bulk Downloading
+ * (owner, 18 Dec 2026; was "Bulk Download Past Papers", 16 Dec 2026), and it includes every year the
+ * product is sold for. The product, its URLs, catalogue category and menu links keep its official name,
+ * `COMPILED_PAST_PAPERS_TITLE` ("Compiled Past Papers").
  */
-export const BULK_DOWNLOAD_BENEFIT = "Bulk Download Past Papers";
+export const BULK_DOWNLOAD_BENEFIT = "Bulk Downloading";
 
 const GO_FEATURES: readonly PlanFeature[] = [
   REVISION_NOTES,
   // Directly under Revision Notes, wherever Go's benefits are listed (owner brief, 18 Dec 2026).
   AD_FREE,
-  // The compiled product (the matrix called it Yearly Past Papers), named in the plans as Bulk Download Past Papers (owner, 16 Dec 2026).
-  { name: BULK_DOWNLOAD_BENEFIT, detail: "The latest 3 years of question papers and mark schemes, by session and paper", icon: "compiled-past-papers" },
+  // The compiled product (the matrix called it Yearly Past Papers), named in the plans as Bulk Downloading, every available year (owner, 18 Dec 2026).
+  { name: BULK_DOWNLOAD_BENEFIT, detail: "Every available year of question papers and mark schemes, by session and paper", icon: "compiled-past-papers" },
   { name: "Write Papers Online", detail: "Write your answers directly in your browser", icon: "keyboard" },
   { name: "Full Featured Annotation", detail: "Annotate papers as you work through them", icon: "highlighter" },
   { name: "MCQ Solver", detail: "Solve multiple-choice papers and see why each answer is right", icon: "list-checks" },
@@ -281,7 +283,8 @@ export const STUDENT_PLAN_TIERS: readonly StudentPlanTier[] = [
   {
     id: "go",
     name: "Go",
-    summary: "Access revision notes, compiled past papers and essential AI study tools in an ad-free learning experience.",
+    // Compiled Past Papers by its plans name, Bulk Downloading (owner, 18 Dec 2026).
+    summary: "Access revision notes, Bulk Downloading of past papers and essential AI study tools in an ad-free learning experience.",
     price: usd(19),
     priceUnit: "USD · one-time",
     billing: "one-time",
@@ -655,7 +658,7 @@ export interface AddonSelection {
   readonly subject?: string | null;
   /**
    * The plan's own included products for its subject: one shop variation per included product and paper
-   * sat (the latest 3 years, the plan's type and package), never charged. Filled in by the quote.
+   * sat (the plan's years, type and package), never charged. Filled in by the quote.
    */
   readonly includes?: readonly string[];
   /** The subject's answers to its essential questions (`answers=`). */
@@ -705,8 +708,8 @@ export interface VariationFacts {
  * What a plan benefit includes of a shop category, option by option (owner brief, 16 Dec 2026: coverage
  * is decided per product variation, never for a whole category). `where` names, per option attribute,
  * the values the plan includes; an attribute left out means every value. Every benefit in `benefits`
- * is needed. Every included past paper product covers the latest 3 years (owner brief "Simplify Student
- * Plan Checkout", 17 Dec 2026: the shop's "Latest 3 years"; 5 and 10 years are paid add-ons where sold);
+ * is needed. Bulk Downloading (Compiled Past Papers) covers every available year (owner, 18 Dec 2026: `allYears`);
+ * topicals and Yearly Solved Past Papers cover the plan's years (`TOPICAL_YEARS`, `YEARLY_SOLVED_YEARS`);
  * "written solutions" is read as the shop's Basic package (PRODUCT, open decisions).
  */
 export interface PlanCoverageRule {
@@ -715,6 +718,11 @@ export interface PlanCoverageRule {
   readonly plans?: readonly StudentPlanId[];
   readonly category: ProductType;
   readonly where?: Readonly<Partial<Record<"type" | "years" | "package", readonly string[]>>>;
+  /**
+   * Every year the shop sells the product for (owner, 18 Dec 2026: Bulk Downloading includes all available
+   * years): for each paper and variant, the option with the most years ("Latest 10 years" where sold).
+   */
+  readonly allYears?: true;
   /** What it includes, in words, for the picker's note: "the latest 3 years, Basic package". */
   readonly summary?: string;
   /**
@@ -725,13 +733,13 @@ export interface PlanCoverageRule {
 }
 
 export const PLAN_COVERAGE: readonly PlanCoverageRule[] = [
-  // Three years by default on every plan (owner brief "Simplify Student Plan Checkout", 17 Dec 2026): the shop's "Latest 3 years".
+  // Bulk Downloading: every available year on every plan (owner, 18 Dec 2026; was the latest 3 years).
   {
     benefits: [BULK_DOWNLOAD_BENEFIT],
     category: "compiled-past-papers",
-    where: { years: ["y3"] },
-    summary: "the latest 3 years of Compiled Past Papers",
-    title: "Compiled Past Papers",
+    allYears: true,
+    summary: "every year Compiled Past Papers are sold for",
+    title: BULK_DOWNLOAD_BENEFIT,
   },
   // Topicals: 3 years on Plus, 5 on Pro and Ultra (owner, 17 Dec 2026; `TOPICAL_YEARS`).
   ...([["plus"], ["pro", "ultra"]] as const).flatMap((plans): PlanCoverageRule[] => {
@@ -804,9 +812,9 @@ export function ruleAllows(rule: PlanCoverageRule, facts: VariationFacts): boole
   });
 }
 
-/** A shop category the plan includes whole, whatever its options (a rule with no `where`). */
+/** A shop category the plan includes whole, whatever its options (a rule with no `where`, and not only the subject's papers in every year). */
 export function planIncludesCategory(tier: StudentPlanTier, category: ProductType): boolean {
-  return planCoverageRules(tier).some((rule) => rule.category === category && !rule.where);
+  return planCoverageRules(tier).some((rule) => rule.category === category && !rule.where && !rule.allYears);
 }
 
 const PACKAGE_RANK: Readonly<Record<string, number>> = { "pkg-basic": 1, "pkg-pro": 2, "pkg-premium": 3 };
@@ -1596,7 +1604,7 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
     id: "level",
     q: "Does a plan cover all my subjects?",
     // Plans are subject-based (owner brief "Subject-Based Student Plans", 16 Dec 2026).
-    a: "No. Each plan covers one subject at the exam board and level you choose, for example Cambridge IGCSE Mathematics. You choose the subject in step 2 with your paper variants, and the products the plan includes are set up for it automatically, for all its papers: the latest 3 years of past papers, and 3 years of topicals on Plus or 5 on Pro and Ultra. Each further variant you choose adds the plan’s price again, with the same products set up in that variant. Predicted Papers for your subjects can be added in step 3 at their own prices. You can change your exam board from the board button in the header, and your level from the Plans menu.",
+    a: `No. Each plan covers one subject at the exam board and level you choose, for example Cambridge IGCSE Mathematics. You choose the subject in step 2 with your paper variants, and the products the plan includes are set up for it automatically, for all its papers: every available year of past papers through ${BULK_DOWNLOAD_BENEFIT}, and ${TOPICAL_YEARS.plus} years of topicals on Plus or ${TOPICAL_YEARS.pro} on Pro and Ultra. Each further variant you choose adds the plan’s price again, with the same products set up in that variant. Predicted Papers for your subjects can be added in step 3 at their own prices. You can change your exam board from the board button in the header, and your level from the Plans menu.`,
   },
   {
     id: "predicted",

@@ -228,9 +228,9 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
       // The Predicted Papers variant at its full shop price ($16.50): no add-on discount.
       { kind: "variant", amount: 1650, included: false, sample: true },
     ]);
-    // The latest 3 years (5 of topicals), the chosen variant and every paper of the subject: no paper is asked.
+    // Every available year of compiled papers (10 here), 5 of topicals, the chosen variant and every paper of the subject: no paper is asked.
     expect(snapshot.lines.filter((line) => line.kind === "included-product" && line.detail).map((line) => line.detail)).toEqual(
-      expect.arrayContaining(["Latest 3 years · Paper 1 · Variant 2", "Latest 3 years · Paper 4 · Variant 2", "Latest 5 years · Paper 3 · Variant 2"]),
+      expect.arrayContaining(["Latest 10 years · Paper 1 · Variant 2", "Latest 10 years · Paper 4 · Variant 2", "Latest 5 years · Paper 3 · Variant 2"]),
     );
     expect(snapshot.lines.find((line) => line.kind === "variant")).toMatchObject({ id: `added-${ULTRA_PRED}`, detail: "May/Jun 2027 · Variant 2 · Pro" });
     // $199 and one $16.50 sample Predicted Papers variant: the included products are never charged.
