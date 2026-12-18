@@ -208,11 +208,13 @@
   /* Course covers (owner brief, 16 Dec 2026; `CourseCover`, `.ccov` in apps/web/src/app/covers.css): one
      printed colour per course type, taken from the study-pack covers so the shop and the courses read as one
      series, and the same in both themes. White text is 6.0:1 or more on each. Named by course category id
-     (the owner's three categories, 17 Dec 2026, each keeping its earlier colour); "uncategorised" is a
-     course not in a category yet (once a Crash Course, so the same colour as before). */
+     (the owner's three categories, 17 Dec 2026); "uncategorised" is a course not in a category yet (once a
+     Crash Course, so the same colour as before). Topical Solved Past Papers Video Courses take the Topical
+     Solved Past Papers teal, like the product (owner, 18 Dec 2026: "Teal, like product"; was the Topical
+     Past Papers green). */
   --cover-course-full-syllabus: var(--cover-practice);
   --cover-course-yearly-solved-past-papers: var(--cover-yearly-solved);
-  --cover-course-topical-solved-past-papers: var(--cover-topical);
+  --cover-course-topical-solved-past-papers: var(--cover-topical-solved);
   --cover-course-uncategorised: var(--cover-predicted);
 
   /* Video player (courses): controls sit over the picture, so they stay light-on-dark in both
