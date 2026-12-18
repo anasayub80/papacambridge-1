@@ -220,6 +220,12 @@ const GO_FEATURES: readonly PlanFeature[] = [
  */
 export const TOPICAL_YEARS: Readonly<Record<StudentPlanId, number | null>> = { go: null, plus: 3, pro: 5, ultra: 5 };
 
+/**
+ * Years of Ultra's Yearly Solved Past Papers and its yearly video course (owner, 18 Dec 2026: "Ultra plan
+ * have these things in 5 yrs not 3"; was 3). The card, the FAQ and the included product read it here.
+ */
+export const YEARLY_SOLVED_YEARS = 5;
+
 /** The benefits whose years differ by plan (`TOPICAL_YEARS`). */
 export const TOPICAL_BENEFITS: readonly string[] = ["Topical Past Papers", "Topical Solved Past Papers", "Topical Video Solutions"];
 
@@ -253,8 +259,8 @@ const PRO_FEATURES: readonly PlanFeature[] = [
 ];
 
 const ULTRA_FEATURES: readonly PlanFeature[] = [
-  { name: "Yearly Solved Past Papers", detail: "3 years of full past papers with written solutions", icon: "solved-papers" },
-  { name: "Yearly Video Solutions", detail: "3 years of video walkthroughs for full past papers", icon: "circle-play" },
+  { name: "Yearly Solved Past Papers", detail: `${YEARLY_SOLVED_YEARS} years of full past papers with written solutions`, icon: "solved-papers" },
+  { name: "Yearly Video Solutions", detail: `${YEARLY_SOLVED_YEARS} years of video walkthroughs for full past papers`, icon: "circle-play" },
   { name: "Ultra AI Reasoning", detail: "Top-tier AI models work through complex questions step by step", icon: "brain-circuit", note: 3 },
   {
     name: "Near-Unlimited AI Usage",
@@ -752,8 +758,9 @@ export const PLAN_COVERAGE: readonly PlanCoverageRule[] = [
   {
     benefits: ["Yearly Solved Past Papers"],
     category: "solved-papers",
-    where: { type: ["yearly"], years: ["y3"], package: ["pkg-basic"] },
-    summary: "the latest 3 years of Yearly Solved Past Papers, Basic package",
+    // Ultra's years (`YEARLY_SOLVED_YEARS`): 5 since 18 Dec 2026 (owner), was 3.
+    where: { type: ["yearly"], years: [`y${YEARLY_SOLVED_YEARS}`], package: ["pkg-basic"] },
+    summary: `the latest ${YEARLY_SOLVED_YEARS} years of Yearly Solved Past Papers, Basic package`,
     title: "Yearly Solved Past Papers",
   },
   { benefits: ["Practice/Mock Papers"], category: "practice-papers", title: "Practice/Mock Papers" },
@@ -1577,7 +1584,7 @@ export const PLAN_FAQS: readonly PlanFaq[] = [
     q: "What is included in PapaCambridge Student Plans?",
     // Go's order as its card lists it: the ad-free experience straight after Revision Notes; Pro leads with
     // Practice/Mock Papers (owner brief, 18 Dec 2026).
-    a: `Every plan includes Revision Notes, an ad-free study experience, ${BULK_DOWNLOAD_BENEFIT}, Write Papers Online, Full Featured Annotation, the MCQ Solver, Mark My Answers, the Study Assistant, progress tracking and the Parent / Guardian Dashboard. Plus adds the Full Syllabus Video Course, ${TOPICAL_YEARS.plus} years of Topical Past Papers, Topical Solved Past Papers and Topical Video Solutions, and enhanced AI usage. Pro has everything in Plus and adds Practice/Mock Papers, ${TOPICAL_YEARS.pro} years of topicals instead of ${TOPICAL_YEARS.plus}, AI Instructor 24/7 Calling and higher AI usage limits. Ultra adds Yearly Solved Past Papers, Yearly Video Solutions, Ultra AI Reasoning and near-unlimited AI usage. No plan includes Predicted Papers.`,
+    a: `Every plan includes Revision Notes, an ad-free study experience, ${BULK_DOWNLOAD_BENEFIT}, Write Papers Online, Full Featured Annotation, the MCQ Solver, Mark My Answers, the Study Assistant, progress tracking and the Parent / Guardian Dashboard. Plus adds the Full Syllabus Video Course, ${TOPICAL_YEARS.plus} years of Topical Past Papers, Topical Solved Past Papers and Topical Video Solutions, and enhanced AI usage. Pro has everything in Plus and adds Practice/Mock Papers, ${TOPICAL_YEARS.pro} years of topicals instead of ${TOPICAL_YEARS.plus}, AI Instructor 24/7 Calling and higher AI usage limits. Ultra adds ${YEARLY_SOLVED_YEARS} years of Yearly Solved Past Papers and Yearly Video Solutions, Ultra AI Reasoning and near-unlimited AI usage. No plan includes Predicted Papers.`,
   },
   {
     id: "subscription",

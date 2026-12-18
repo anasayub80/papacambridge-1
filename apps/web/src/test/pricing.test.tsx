@@ -152,7 +152,7 @@ const INCLUDED = {
   /** Pro's and Ultra's topicals: the latest 5 years (owner, 17 Dec 2026). */
   topical5: allPapers((p) => m0580("topical-papers", `top-y5-${p}-v2`)),
   solvedTopical5: allPapers((p) => m0580("solved-papers", `sol-topical-y5-${p}-v2-pkg-basic`)),
-  solvedYearly: allPapers((p) => m0580("solved-papers", `sol-yearly-y3-${p}-v2-pkg-basic`)),
+  solvedYearly: allPapers((p) => m0580("solved-papers", `sol-yearly-y5-${p}-v2-pkg-basic`)),
   practice: [m0580("practice-papers")],
   notes: [m0580("notes-and-books")],
 };
@@ -618,7 +618,7 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     expect(years("plus", "solved-papers")).toEqual([["y3"]]);
     expect(years("pro", "topical-papers")).toEqual([["y5"]]);
     expect(years("pro", "solved-papers")).toEqual([["y5"]]);
-    expect(years("ultra", "solved-papers")).toEqual([["y5"], ["y3"]]);
+    expect(years("ultra", "solved-papers")).toEqual([["y5"], ["y5"]]);
     // A plan covers one subject, and includes the products worked out for it from the subject and its answers (owner
     // brief "Simplify Student Plan Checkout", 17 Dec 2026). Until those are given, the subject's own
     // product of a kind the plan includes is "pending": never sold, as the plan may give it.
@@ -638,8 +638,9 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     expect(kind("pro", solvedFacts("topical", "y5", "pkg-pro"), proSet)).toBe("upgrade");
     expect(kind("pro", solvedFacts("topical", "y10", "pkg-premium"), proSet)).toBe("upgrade");
     expect(kind("pro", solvedFacts("yearly", "y3"), proSet)).toBe("extra");
-    // Ultra adds 3 years of Yearly Solved; 5 and 10 years, or a fuller package, are still for sale.
-    const ultraSet = setup([solvedFacts("topical", "y5"), solvedFacts("yearly", "y3")]);
+    // Ultra adds 5 years of Yearly Solved (owner, 18 Dec 2026; was 3), and so fewer years of it; 10 years, or a fuller package, are still for sale.
+    const ultraSet = setup([solvedFacts("topical", "y5"), solvedFacts("yearly", "y5")]);
+    expect(kind("ultra", solvedFacts("yearly", "y5"), ultraSet)).toBe("included");
     expect(kind("ultra", solvedFacts("yearly", "y3"), ultraSet)).toBe("included");
     expect(kind("ultra", solvedFacts("yearly", "y10"), ultraSet)).toBe("coverage");
     expect(kind("ultra", solvedFacts("topical", "y5", "pkg-premium"), ultraSet)).toBe("upgrade");
@@ -659,20 +660,20 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     expect(kind("go", solvedFacts("topical", "y3"), noSubject)).toBe("extra");
     // What a plan includes is never charged. No other product is ever added to a plan (owner, 17 Dec 2026: Predicted
     // Papers are the one add-on): one from an earlier link that the plan includes is left out and named; any other is left out.
-    // Only what the plan's rules give is included (Ultra's Yearly Solved is the latest 3 years, so 5 years is not).
-    const y3 = product("solved~y3", "solved-papers", 10, solvedFacts("yearly", "y3"));
-    const ultraOffer = { ...offerFor("ultra", [...PRODUCTS, y3]), included: [vid("ultra", "v1"), y3.id, "practice", "solved~b"] };
-    const ultra = planQuote(studentPlan("ultra"), { subject: SUBJECT, included: null, added: [], products: [y3.id, "solved~b", "practice"] }, ultraOffer);
+    // Only what the plan's rules give is included (Ultra's Yearly Solved is the latest 5 years, so `solved~b` is and 10 years is not).
+    const y10 = product("solved~y10", "solved-papers", 10, solvedFacts("yearly", "y10"));
+    const ultraOffer = { ...offerFor("ultra", [...PRODUCTS, y10]), included: [vid("ultra", "v1"), y10.id, "practice", "solved~b"] };
+    const ultra = planQuote(studentPlan("ultra"), { subject: SUBJECT, included: null, added: [], products: [y10.id, "solved~b", "practice"] }, ultraOffer);
     // An older offer naming a Predicted Papers variant as included is ignored: none is ever included (owner, 18 Dec 2026).
     expect(ultra.selection.included).toBeNull();
     expect(ultra.selection.includes).not.toContain(vid("ultra", "v1"));
     expect(ultra.selection.products).toEqual([]);
-    expect(ultra.selection.includes).toEqual([y3.id, "practice"]);
-    expect(ultra.alreadyIncluded.map((line) => line.id)).toEqual([y3.id, "practice"]);
+    expect(ultra.selection.includes).toEqual(["practice", "solved~b"]);
+    expect(ultra.alreadyIncluded.map((line) => line.id)).toEqual(["solved~b", "practice"]);
     expect(ultra.lines.filter((line) => line.kind === "product")).toEqual([]);
     expect(ultra.total).toEqual(usd(199));
     // Another subject's same products are never charged either.
-    const elsewhere = planQuote(studentPlan("ultra"), { subject: "physics-0625", included: null, added: [], products: [y3.id] }, { ...ultraOffer, subjects: [SUBJECT, "physics-0625"] });
+    const elsewhere = planQuote(studentPlan("ultra"), { subject: "physics-0625", included: null, added: [], products: [y10.id] }, { ...ultraOffer, subjects: [SUBJECT, "physics-0625"] });
     expect(elsewhere.selection.includes).toEqual([]);
     expect(elsewhere.selection.products).toEqual([]);
     expect(elsewhere.total).toEqual(usd(199));
@@ -1541,7 +1542,7 @@ describe("plans page: step 3, Predicted Papers beside a live preview", () => {
     ]);
     // Ultra's topicals are the latest 5 years; its Yearly Solved the latest 3.
     expect(detailsOf(items, "Mathematics 0580 Topical Solved Past Papers")).toEqual([1, 2, 3, 4].map((n) => `Latest 5 years · Paper ${n} · Variant 2 · Basic`));
-    expect(detailsOf(items, "Mathematics 0580 Yearly Solved Past Papers")).toEqual([1, 2, 3, 4].map((n) => `Latest 3 years · Paper ${n} · Variant 2 · Basic`));
+    expect(detailsOf(items, "Mathematics 0580 Yearly Solved Past Papers")).toEqual([1, 2, 3, 4].map((n) => `Latest 5 years · Paper ${n} · Variant 2 · Basic`));
     expect(screen.queryByRole("region", { name: "More Predicted Paper variants" })).toBeNull();
     // Sample credit packs exist in this build, but credits are not an add-on here (owner, 15 Dec 2026).
     expect(screen.queryByRole("group", { name: "AI credits · optional" })).toBeNull();

@@ -222,7 +222,7 @@ describe("automatic set-up from the subject and the chosen variants", () => {
     expect(included("ultra", ["v2"])).toContain("includes-caie-igcse-mathematics-0580-practice-papers");
     // Yearly Solved Past Papers are Ultra's only.
     expect(included("pro", ["v2"]).some((id) => id.includes("sol-yearly"))).toBe(false);
-    expect(included("ultra", ["v2"]).filter((id) => id.includes("sol-yearly-y3"))).toHaveLength(4);
+    expect(included("ultra", ["v2"]).filter((id) => id.includes("sol-yearly-y5"))).toHaveLength(4);
   });
 });
 

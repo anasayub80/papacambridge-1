@@ -82,8 +82,8 @@ describe("plan purchase access preview", () => {
     }
     // Topicals: the latest 5 years.
     expect(items[4]!.paperCoverage).toEqual({ papers: [1], variants: [2], years: { from: 2022, to: 2026 } });
-    // The included yearly solved Paper 4, Variant 2: the latest 3 years.
-    expect(items[15]!.paperCoverage).toEqual({ papers: [4], variants: [2], years: { from: 2024, to: 2026 } });
+    // The included yearly solved Paper 4, Variant 2: the latest 5 years (Ultra, owner 18 Dec 2026).
+    expect(items[15]!.paperCoverage).toEqual({ papers: [4], variants: [2], years: { from: 2022, to: 2026 } });
     // The paid Predicted Papers: the chosen variant, charged at the shop price (never discounted).
     expect(items[18]!.paperCoverage).toEqual({ papers: "all", variants: [2], years: "all" });
     const predicted = order.lines.find((line) => line.kind === "variant")!;
