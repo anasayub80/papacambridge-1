@@ -193,9 +193,15 @@ describe("1D.7 batch D: copy and polish", () => {
     expect(isMalformedPath("/parent/children/%E0%A4%A/progress")).toBe(true);
     expect(isMalformedPath("/parent/children/lk-7f3a9c2e/progress")).toBe(false);
     expect(isMalformedPath("/parent/children/%25/progress")).toBe(false);
+    // A redirect, never a rewrite: a same-origin rewrite onto `[...rest]` still answers 500 under
+    // `next start`, because Next.js decodes that route's params from the original path. The server-level
+    // check is qa/phase-1d7/scripts/cde-pqa012-server.mjs.
     const bad = proxy(new NextRequest("http://localhost/parent/children/%E0%A4%A/progress?x=1"));
-    expect(new URL(bad.headers.get("x-middleware-rewrite")!).pathname).toBe(MALFORMED_PARENT_PATH);
-    expect(new URL(bad.headers.get("x-middleware-rewrite")!).search).toBe("");
+    expect(bad.status).toBe(307);
+    expect(bad.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(new URL(bad.headers.get("location")!).pathname).toBe(MALFORMED_PARENT_PATH);
+    expect(new URL(bad.headers.get("location")!).search).toBe("");
+    expect(isMalformedPath(new URL(bad.headers.get("location")!).pathname)).toBe(false);
     const good = proxy(new NextRequest("http://localhost/parent/children/lk-7f3a9c2e"));
     expect(good.headers.get("x-middleware-next")).toBe("1");
     expect(good.headers.get("x-middleware-rewrite")).toBeNull();
