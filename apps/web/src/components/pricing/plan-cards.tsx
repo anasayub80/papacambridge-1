@@ -224,7 +224,7 @@ export function PlanCard({
   chosen: boolean;
   /** For a purchase of several subjects, the chosen card's one line ("3 subjects · $387 in all"), in place of its own total. */
   purchaseText?: string;
-  /** "Full access through your May/June 2027 CAIE exams", for the board chosen (`planAccessLine`); null shows none. */
+  /** "Full access through your May June 2027 CAIE exams", for the board chosen (`planAccessLine`); null shows none. */
   access?: string | null;
   onChoose: () => void;
 }) {

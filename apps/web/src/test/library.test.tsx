@@ -486,7 +486,7 @@ it("groups the sample student's history by day with Resume and Review actions, l
   expect(within(region).getAllByRole("heading", { level: 3 }).length).toBeGreaterThan(0);
   expect(within(region).getByText(/Past papers you read aren.t listed/)).toBeInTheDocument();
   // Paper reading and pack-page visits aren't recorded, so no sample of them is shown either.
-  expect(within(region).queryByText("Paper 4 (Extended), May/June 2025")).toBeNull();
+  expect(within(region).queryByText("Paper 4 (Extended), May June 2025")).toBeNull();
 });
 
 it("names the board only for another board's subjects and tags only what isn't simply open (1B.11G)", async () => {

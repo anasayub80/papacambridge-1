@@ -58,12 +58,19 @@ import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type
 import { jumpToComparison, PlanCard, PlanNotes } from "./plan-cards";
 import {
   PredictedPicker,
+  predictedChoice,
+  predictedLineOf,
+  predictedOptionsId,
+  predictedSelectionOf,
+  predictedShown,
   SUBJECT_FIELD_ID,
   SUBJECT_PANEL_ID,
   SubjectPicker,
   subjectTabId,
+  type PredictedDraft,
   type SubjectTab,
 } from "./plan-product-addons";
+import { focusOptions } from "@/components/store/configurator";
 import { questionId, SUBJECT_SEARCH_ID, SubjectChooser, SubjectDetails, type ChosenSubject } from "./plan-subjects";
 
 type AddonModule = typeof import("@/lib/plan-addons");
@@ -181,7 +188,13 @@ export function FixedPlanConfigurator({ board, level, purchase }: { board: ExamB
 /* ---------- Steps ---------- */
 
 type StepId = "plan" | "subjects" | "add-ons" | "review";
-const STEP_LABELS: Readonly<Record<StepId, string>> = { plan: "Student Plan", subjects: "Subjects", "add-ons": "Add-ons", review: "Review & checkout" };
+const STEP_LABELS: Readonly<Record<StepId, string>> = { plan: "Student Plan", subjects: "Subjects", "add-ons": "Predicted Papers", review: "Review & checkout" };
+/**
+ * A step's name. On the plans page step 3 is "Predicted Papers", the only add-on (owner brief "Checkout Flow &
+ * Predicted Papers", 18 Dec 2026; its URL stays `step=add-ons`). A purchase for someone else chooses its subject in
+ * that step too, so it keeps "Add-ons" there.
+ */
+const stepLabel = (step: StepId, multi: boolean) => (step === "add-ons" && !multi ? "Add-ons" : STEP_LABELS[step]);
 /** The plans page's four steps; a purchase for someone else (one subject, chosen with the add-ons) has no subjects step. */
 const stepsFor = (multi: boolean): readonly StepId[] => (multi ? ["plan", "subjects", "add-ons", "review"] : ["plan", "add-ons", "review"]);
 
@@ -190,13 +203,25 @@ const stepsFor = (multi: boolean): readonly StepId[] => (multi ? ["plan", "subje
  * see the steps"): each one but the current is a button. A step before the current one shows a check only once its
  * choice is made (`isDone`), so opening a later step early never marks the earlier ones done.
  */
-function Stepper({ steps, current, isDone, onGo }: { steps: readonly StepId[]; current: StepId; isDone: (step: StepId) => boolean; onGo: (step: StepId) => void }) {
+function Stepper({
+  steps,
+  current,
+  multi,
+  isDone,
+  onGo,
+}: {
+  steps: readonly StepId[];
+  current: StepId;
+  multi: boolean;
+  isDone: (step: StepId) => boolean;
+  onGo: (step: StepId) => void;
+}) {
   const at = steps.indexOf(current);
   return (
     <nav className="spcw-steps" aria-label="Plan steps">
       <ol>
         {steps.map((id, index) => {
-          const step = { id, label: STEP_LABELS[id] };
+          const step = { id, label: stepLabel(id, multi) };
           const state = index === at ? "current" : index < at && isDone(step.id) ? "done" : "todo";
           const body = (
             <>
@@ -272,7 +297,7 @@ function StepAhead({
         ? unfinished
           ? { state: "Finish your subjects first", why: "A subject still needs its paper variants or an answer: choose them on the Subjects step.", action: "Go to Subjects" }
           : { state: "Choose your subjects first", why: "Select at least one subject on the Subjects step.", action: "Choose your subjects" }
-        : { state: "Your order isn’t ready yet", why: why ?? "Finish the Add-ons step first.", action: "Go to Add-ons" };
+        : { state: "Your order isn’t ready yet", why: why ?? `Finish the ${stepLabel("add-ons", multi)} step first.`, action: `Go to ${stepLabel("add-ons", multi)}` };
   return (
     <section className="spcw-ahead" aria-labelledby={headingId}>
       <h2 id={headingId} tabIndex={-1} className="spcw-h">
@@ -291,6 +316,49 @@ function StepAhead({
         </button>
       </div>
     </section>
+  );
+}
+
+/** A record without one key. */
+function withoutKey<T>(record: Readonly<Record<string, T>>, key: string): Readonly<Record<string, T>> {
+  if (!(key in record)) return record;
+  const next = { ...record };
+  delete next[key];
+  return next;
+}
+
+/** A step's primary action: its words (`short` where the phone bar has no room) and whether it is ready. */
+interface StepActionDef {
+  readonly label: string;
+  readonly short?: string;
+  /** Not ready yet: it still answers, saying what is missing (`aria-disabled`, never `disabled`). */
+  readonly waiting: boolean;
+}
+
+/**
+ * One step's primary button, wherever it shows (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026): under
+ * the step ("main"), in the purchase summary beside it ("side") and in the phone and tablet bar ("bar", which screen
+ * readers skip: the step's own button does the same). One definition, so the three never differ.
+ */
+function StepAction({ action, place, onRun }: { action: StepActionDef; place: "main" | "side" | "bar"; onRun: () => void }) {
+  return (
+    <button
+      type="button"
+      className={`spc-btn spcw-next spcw-next--${place}`}
+      aria-disabled={action.waiting || undefined}
+      tabIndex={place === "bar" ? -1 : undefined}
+      onClick={onRun}
+    >
+      {action.short && place === "bar" ? (
+        <>
+          <span className="spcw-next__full">{action.label}</span>
+          <span className="spcw-next__short">{action.short}</span>
+        </>
+      ) : (
+        action.label
+      )}
+      <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+    </button>
   );
 }
 
@@ -401,6 +469,8 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   const predicted = useMemo(() => (addonModule && level ? addonModule.planPredictedCatalogue(board.slug, level) : null), [addonModule, board.slug, level]);
   // Every subject of the level from the curriculum catalogue, not only those with a shop product (owner brief, 18 Dec 2026).
   const subjects = useMemo(() => (addonModule && level ? addonModule.planSubjects(board.slug, level) : null), [addonModule, board.slug, level]);
+  // The level's popular subjects, listed first in the subjects step (provisional data, `data/popular-subjects.ts`).
+  const popular = useMemo(() => (addonModule && level ? addonModule.planPopularSubjects(board.slug, level) : []), [addonModule, board.slug, level]);
   /** A subject the level sells, or null (a subject outside them, or before they load). */
   const knownSubject = (id: string | null | undefined) => (id && subjects?.some((entry) => entry.id === id) ? id : null);
   const subjectLabel = (id: string | null | undefined) => subjects?.find((entry) => entry.id === id)?.label ?? null;
@@ -500,7 +570,8 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   const [flag, setFlag] = useState(false);
   // The subjects step: say which answer is missing once the student tried to continue without it.
   const [flagDetails, setFlagDetails] = useState(false);
-  const focusNext = useRef<{ readonly id: string; readonly block: ScrollLogicalPosition } | null>(null);
+  /** Where focus goes next; with `groups`, the first of those option groups (or the first choice) in the options `id` names. */
+  const focusNext = useRef<{ readonly id: string; readonly block: ScrollLogicalPosition; readonly groups?: readonly string[] } | null>(null);
   // Renders once more after a reveal that changes nothing else (the subject), so the focus below still moves.
   const [, setRevealed] = useState(0);
   useEffect(() => {
@@ -510,6 +581,10 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
     // Not there yet (a subject added or removed shows once its URL is written): kept for the next render.
     if (!element) return;
     focusNext.current = null;
+    if (target.groups) {
+      focusOptions(target.id, target.groups);
+      return;
+    }
     const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     element?.scrollIntoView?.({ block: target.block, behavior: reduce ? "auto" : "smooth" });
     element?.focus({ preventScroll: true });
@@ -591,6 +666,8 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
     const left = latestSubjects().filter((entry) => entry.subject !== id);
     update({ ...subjectSelectionsToParams(left.length ? left : [NO_ADDONS]), step: "subjects" });
     if (activeId === id) setActiveId(null);
+    // Its Predicted Papers choice in progress goes with it.
+    setDrafts((all) => withoutKey(all, id));
   };
   /**
    * Puts one subject on another plan; every other subject keeps its own. Step 1's plan is stored as no plan of
@@ -618,6 +695,73 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
     const kept = Object.entries(now[index]!.answers ?? {}).filter(([key]) => asked.includes(key) && key !== question);
     update({ [subjectParamKey("answers", index)]: answersToParam({ ...Object.fromEntries(kept), [question]: values }) });
   };
+  // Predicted Papers chosen in step 3 and not yet in the purchase, per subject (a purchase for one subject: one),
+  // kept while the student moves between subjects and steps, and added when they move on (`commitPredicted`;
+  // owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026: no "Add to purchase" button).
+  const [drafts, setDrafts] = useState<Readonly<Record<string, PredictedDraft>>>({});
+  /** The draft key of the subject whose Predicted Papers choice is only part made, once the student tried to move on. */
+  const [predictedFlag, setPredictedFlag] = useState<string | null>(null);
+  /** A subject's draft key: its id, or "one" for a purchase for one subject. */
+  const draftKey = (index: number) => (multi ? (selections[index]?.subject ?? `#${index}`) : "one");
+  /** A subject's Predicted Papers line in the purchase now (one per subject), or null. */
+  const predictedCommitted = (index: number): string | null => {
+    const entry = quotes[index]?.selection ?? selections[index];
+    if (!entry) return null;
+    return lines.find((line) => entry.added.includes(line.id) && (!entry.subject || line.subjectId === entry.subject))?.id ?? null;
+  };
+  /**
+   * Adds each subject's complete Predicted Papers choice to the purchase in place of the one before, so a subject
+   * never has two, when the student moves on ("Next subject", or "Continue to review" from the last subject). A
+   * choice only part made stops the move (unless `lenient`): it says what is missing, with "Clear choices" to go on
+   * without them. Nothing chosen adds nothing: Predicted Papers stay optional. False when the move should stop.
+   */
+  const commitPredicted = (indices: readonly number[], lenient = false): boolean => {
+    let blocked: { readonly index: number; readonly slug: string; readonly groups: readonly string[] } | null = null;
+    for (const index of indices) {
+      const draft = drafts[draftKey(index)];
+      const product = draft ? predicted?.find((entry) => entry.slug === draft.slug) : undefined;
+      if (!draft || !product) continue;
+      const committed = predictedCommitted(index);
+      const mine = committed && predictedLineOf(product, [committed]) ? committed : null;
+      // A choice started before the purchase changed some other way (the summary's ×) no longer applies.
+      if (draft.base !== mine) continue;
+      const choice = predictedChoice(product, predictedShown(product, draft, mine));
+      if (choice.kind === "ready") {
+        const now = quotes[index]?.selection ?? selections[index]!;
+        if (choice.lineId !== committed) writeSelectionAt(index, { ...now, added: [...now.added.filter((id) => id !== committed), choice.lineId] });
+      } else if (choice.kind !== "none" && !blocked && !lenient) {
+        blocked = { index, slug: product.slug, groups: choice.kind === "partial" ? choice.missing.map((group) => group.id) : [] };
+      }
+    }
+    if (!blocked) {
+      setPredictedFlag(null);
+      return true;
+    }
+    setPredictedFlag(draftKey(blocked.index));
+    if (blocked.index !== activeIndex) setActiveId(selections[blocked.index]?.subject ?? null);
+    focusNext.current = { id: predictedOptionsId(blocked.slug), block: "center", groups: blocked.groups };
+    setRevealed((count) => count + 1);
+    return false;
+  };
+  /** Every subject, in order: what "Continue to review" adds. */
+  const allIndices = selections.map((_, index) => index);
+  /** The open subject's Predicted Papers choice changed (null: dropped, another subject's product chosen). */
+  const setDraft = (next: PredictedDraft | null) => {
+    const key = draftKey(activeIndex);
+    setDrafts((all) => (next ? { ...all, [key]: next } : withoutKey(all, key)));
+  };
+  /** "Clear choices": nothing chosen for the open subject, and its Predicted Papers out of the purchase. */
+  const clearPredicted = (slug: string) => {
+    const product = predicted?.find((entry) => entry.slug === slug);
+    setDrafts((all) => ({ ...all, [draftKey(activeIndex)]: { slug, base: null, selection: product ? predictedSelectionOf(product, null) : {} } }));
+    setPredictedFlag(null);
+    const committed = predictedCommitted(activeIndex);
+    if (committed && quote) writeSelection({ ...quote.selection, added: quote.selection.added.filter((id) => id !== committed) });
+    // The button goes with the choice: focus moves to the first option.
+    focusNext.current = { id: predictedOptionsId(slug), block: "nearest", groups: [] };
+    setRevealed((count) => count + 1);
+  };
+
   // The subjects step: a subject is needed before the add-ons.
   const [needSubject, setNeedSubject] = useState(false);
   const subjectsErrorId = useId();
@@ -670,6 +814,8 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   // Continue to review"): the next subject's tab, else the review. Predicted Papers stay optional, so it never waits.
   const nextIndex = step === "add-ons" && multi && activeIndex + 1 < selections.length && selections[activeIndex + 1]?.subject ? activeIndex + 1 : null;
   const onward = () => {
+    // The open subject's Predicted Papers first ("Next subject"), or every subject's before the review.
+    if (!commitPredicted(nextIndex === null ? allIndices : [activeIndex])) return;
     if (nextIndex === null) {
       continueToReview();
       return;
@@ -713,6 +859,21 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   const billQuotes = quotes.filter((entry) => tabs.some((tab) => tab.id === entry.selection.subject));
   const bill = tier ? purchaseQuote(tier, billQuotes, (id) => lineSubject.get(id) ?? null) : null;
 
+  /**
+   * The step's one primary action (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026): under the step, in
+   * the purchase summary beside it and in the phone and tablet bar, each the same button with the same handler and
+   * state, so none can differ. `waiting`: not ready yet; pressing it says what is missing and where.
+   */
+  const action: StepActionDef | null =
+    step === "subjects"
+      ? { label: "Continue to Predicted Papers", short: "Continue", waiting: needsSubject && (!tabs.length || detailsNeeded) }
+      : step === "add-ons"
+        ? { label: nextIndex === null ? "Continue to review" : "Next subject", waiting: nextIndex === null && !ready }
+        : null;
+  /** What the step's action does: the same handler wherever the button shows. */
+  const runAction = () => (step === "subjects" ? continueToAddons() : onward());
+  const sideAction = action ? <StepAction action={action} place="side" onRun={runAction} /> : null;
+
   // The billing card beside the subjects (a plain bill: owner brief "Simplify the Subject Selection Page", 17 Dec
   // 2026) and the add-ons, and the phone's sticky total with Continue.
   const fromSubjects = step === "subjects";
@@ -720,7 +881,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
     tier && level && quote ? (
       <aside className="spcw-side" aria-label={fromSubjects || (order && order.subjects.length > 1) ? "Your purchase" : `Your ${quote.tier.name} plan`}>
         {fromSubjects ? (
-          <SubjectsBill board={board} level={level} order={bill} labelOf={(entry) => subjectLabel(entry.selection.subject) ?? "Subject"} />
+          <SubjectsBill board={board} level={level} order={bill} labelOf={(entry) => subjectLabel(entry.selection.subject) ?? "Subject"} action={sideAction} />
         ) : order && order.subjects.length > 1 ? (
           <PurchasePreview
             board={board}
@@ -731,6 +892,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
             statusOf={(entry) => tabs.find((tab) => tab.id === entry.selection.subject)?.status ?? "required"}
             onEdit={(index) => openSubject(index)}
             onRemove={(index, lineId) => writeSelectionAt(index, selectionWithout(order.subjects[index]!.selection, lineId))}
+            action={sideAction}
           />
         ) : (
           <PlanPreview
@@ -739,6 +901,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
             quote={quote}
             subject={subject?.label ?? null}
             onRemove={(lineId) => writeSelection(selectionWithout(quote.selection, lineId))}
+            action={sideAction}
           />
         )}
       </aside>
@@ -755,8 +918,14 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
       <Stepper
         steps={steps}
         current={step}
+        multi={multi}
         isDone={isDone}
-        onGo={(next) => go(next)}
+        onGo={(next) => {
+          // On to the review from the Predicted Papers step adds each complete choice, as "Continue to review" does;
+          // a step opened only to see it never stops for one part made.
+          if (step === "add-ons" && next === "review") commitPredicted(allIndices, true);
+          go(next);
+        }}
       />
 
       <div className="spcw-panel" key={step}>
@@ -828,6 +997,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                 boardCode={board.code}
                 levelName={level.name}
                 subjects={subjects}
+                popular={popular}
                 chosen={chosenSubjects}
                 max={PLAN_MAX_SUBJECTS}
                 missing={needSubject}
@@ -843,14 +1013,13 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                   <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
                   Change plan
                 </button>
-                <button type="button" className="spc-btn spcw-next" aria-disabled={(needsSubject && (!tabs.length || detailsNeeded)) || undefined} onClick={continueToAddons}>
-                  Continue to add-ons
-                  <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
-                </button>
+                {action ? <StepAction action={action} place="main" onRun={runAction} /> : null}
               </div>
             </section>
             {side}
-            <ContinueBar label={barLabel} total={barTotal} onContinue={continueToAddons} />
+            <ActionBar label={barLabel} total={barTotal}>
+              {action ? <StepAction action={action} place="bar" onRun={runAction} /> : null}
+            </ActionBar>
           </div>
         ) : null}
 
@@ -915,9 +1084,12 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                       quote={quote}
                       onReveal={(target) => reveal(target)}
                       scoped={multi}
-                      onAdd={(id) => writeSelection({ ...quote.selection, added: [...quote.selection.added, id] })}
+                      committed={predictedCommitted(activeIndex)}
+                      draft={drafts[draftKey(activeIndex)] ?? null}
+                      flagged={predictedFlag === draftKey(activeIndex)}
+                      onDraft={setDraft}
+                      onClear={clearPredicted}
                       onRemove={(id) => writeSelection({ ...quote.selection, added: quote.selection.added.filter((entry) => entry !== id) })}
-                      onReplace={(id) => writeSelection({ ...quote.selection, added: [id] })}
                     />
                   ) : null;
                   // Step 3 offers Predicted Papers only, for the open subject, at the shop's own prices (owner, 17 Dec
@@ -945,14 +1117,13 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                   <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
                   {multi ? "Back to subjects" : "Change plan"}
                 </button>
-                <button type="button" className="spc-btn spcw-next" aria-disabled={(nextIndex === null && !ready) || undefined} onClick={onward}>
-                  {nextIndex === null ? "Continue to review" : "Next subject"}
-                  <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
-                </button>
+                {action ? <StepAction action={action} place="main" onRun={runAction} /> : null}
               </div>
             </section>
             {side}
-            <ContinueBar label={barLabel} total={barTotal} onContinue={onward} />
+            <ActionBar label={barLabel} total={barTotal}>
+              {action ? <StepAction action={action} place="bar" onRun={runAction} /> : null}
+            </ActionBar>
           </div>
         ) : null}
 
@@ -983,6 +1154,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
               checkoutHref={purchase?.checkoutHref ?? planCheckoutHref}
               onEdit={(next) => go(next)}
               onEditSubjects={multi ? () => go("subjects") : undefined}
+              multi={multi}
             />
           )
         ) : null}
@@ -1239,6 +1411,7 @@ function PlanPreview({
   quote,
   subject,
   onRemove,
+  action,
 }: {
   board: ExamBoardCandidate;
   level: PlanLevel;
@@ -1246,6 +1419,8 @@ function PlanPreview({
   /** The plan's subject ("Mathematics 4024"), or null before it is chosen. */
   subject: string | null;
   onRemove: (lineId: string) => void;
+  /** The step's own action (`StepAction`), at the card's foot. */
+  action?: ReactNode;
 }) {
   const { tier } = quote;
   const unlocked = unlockedRows(quote);
@@ -1287,22 +1462,36 @@ function PlanPreview({
       ) : null}
       {/* No list of what the plan includes here (owner, 17 Dec 2026: "no need to show whats included"): what is charged. */}
       <CartLines quote={quote} onRemove={onRemove} />
-      <Totals quote={quote} />
+      <SummaryFoot action={action}>
+        <Totals quote={quote} />
+      </SummaryFoot>
     </div>
   );
 }
 
-/** The phone's sticky total and Continue (the page's own Continue button does the same; hidden from screen readers). */
-function ContinueBar({ label, total, onContinue }: { label: string; total: string; onContinue: () => void }) {
+/**
+ * The phone and tablet bar, kept in view at the foot of the screen: the total and the step's own action (the page's
+ * own button does the same, so screen readers skip the bar).
+ */
+function ActionBar({ label, total, children }: { label: string; total: string; children: ReactNode }) {
   return (
     <div className="spcw-bar" aria-hidden="true">
       <span className="spcw-bar__total">
         <span>{label}</span>
         <b className="pc-tabular">{total}</b>
       </span>
-      <button type="button" className="spc-btn" tabIndex={-1} onClick={onContinue}>
-        Continue
-      </button>
+      {children}
+    </div>
+  );
+}
+
+/** The step's action at the foot of the purchase summary, pinned there while a long summary scrolls (desktop). */
+function SummaryFoot({ children, action }: { children?: ReactNode; action?: ReactNode }) {
+  if (!action) return <>{children}</>;
+  return (
+    <div className="spcw-sum__foot">
+      {children}
+      <div className="spcw-sum__act">{action}</div>
     </div>
   );
 }
@@ -1313,7 +1502,20 @@ function ContinueBar({ label, total, onContinue }: { label: string; total: strin
  * It changes as soon as a subject is selected or removed, or its plan changed. Add-ons chosen earlier, if any,
  * are one line, so the bill still adds up. Never "$0.00" (Batch 5): with no subject, "None yet".
  */
-function SubjectsBill({ board, level, order, labelOf }: { board: ExamBoardCandidate; level: PlanLevel; order: PurchaseQuote | null; labelOf: (quote: PlanQuote) => string }) {
+function SubjectsBill({
+  board,
+  level,
+  order,
+  labelOf,
+  action,
+}: {
+  board: ExamBoardCandidate;
+  level: PlanLevel;
+  order: PurchaseQuote | null;
+  labelOf: (quote: PlanQuote) => string;
+  /** The step's own action (`StepAction`), at the card's foot. */
+  action?: ReactNode;
+}) {
   const count = order?.subjects.length ?? 0;
   const total = count && order?.total ? priceAmountLabel(order.total) : null;
   const sample = Boolean(order && count && purchaseHasSamplePrices(order));
@@ -1369,6 +1571,7 @@ function SubjectsBill({ board, level, order, labelOf }: { board: ExamBoardCandid
           <span className="pc-tabular">{total ?? (count ? "Not available" : "None yet")}</span>
         </p>
       </div>
+      <SummaryFoot action={action} />
     </div>
   );
 }
@@ -1546,6 +1749,7 @@ function PurchasePreview({
   statusOf,
   onEdit,
   onRemove,
+  action,
 }: {
   board: ExamBoardCandidate;
   level: PlanLevel;
@@ -1556,6 +1760,8 @@ function PurchasePreview({
   statusOf: (quote: PlanQuote) => SubjectStatus;
   onEdit: (index: number) => void;
   onRemove: (index: number, lineId: string) => void;
+  /** The step's own action (`StepAction`), at the card's foot. */
+  action?: ReactNode;
 }) {
   const keyOf = (quote: PlanQuote, index: number) => quote.selection.subject ?? `#${index}`;
   // The group opened or closed by hand, while that subject's tab was the open one; a new tab opens its own group.
@@ -1602,7 +1808,9 @@ function PurchasePreview({
           );
         })}
       </div>
-      <PurchaseTotals order={order} labelOf={labelOf} />
+      <SummaryFoot action={action}>
+        <PurchaseTotals order={order} labelOf={labelOf} />
+      </SummaryFoot>
     </div>
   );
 }
@@ -1637,6 +1845,17 @@ function PurchaseReview({
   // Each distinct plan in the order, in plan order: one when every subject is on the same plan.
   const plans = STUDENT_PLAN_TIERS.filter((plan) => order.subjects.some((quote) => quote.tier.id === plan.id));
   const [only] = plans.length === 1 ? plans : [];
+  // One demo checkout for every subject, in the fixture environment only; never a real payment or a plan.
+  const checkout: CheckoutDef =
+    process.env.PC_FIXTURES === "1"
+      ? {
+          label: "Continue to demo checkout",
+          href:
+            ready && first && order.total
+              ? planCheckoutHref({ board: board.slug, level: level.id, plan: tier.id, selection: first.selection, more: more.map((quote) => quote.selection) })
+              : null,
+        }
+      : { label: "Proceed to checkout", href: null };
   return (
     <div className="spcw-review">
       <h2 id={headingId} tabIndex={-1} className="spcw-h">
@@ -1726,33 +1945,16 @@ function PurchaseReview({
             <p className="spcw-sum__eyebrow">Payment summary</p>
             <PurchaseTotals order={order} labelOf={labelOf} />
             <p className="pcfg__pay">{PRICING_PAYMENT}.</p>
+            <CheckoutAction checkout={checkout} />
             {process.env.PC_FIXTURES === "1" ? (
-              // Fixture environment only: one demo checkout for every subject. Never a real payment or a plan.
               <>
-                {ready && first && order.total ? (
-                  <Link
-                    className="spc-btn"
-                    href={planCheckoutHref({ board: board.slug, level: level.id, plan: tier.id, selection: first.selection, more: more.map((quote) => quote.selection) })}
-                  >
-                    Continue to demo checkout
-                  </Link>
-                ) : (
-                  <button type="button" className="spc-btn" disabled>
-                    Continue to demo checkout
-                  </button>
-                )}
                 <p className="pcfg__avail">
                   Demo only: nothing is charged and no plan is activated.
                   {purchaseHasSamplePrices(order) ? " Predicted Papers prices are samples." : ""}
                 </p>
               </>
             ) : (
-              <>
-                <button type="button" className="spc-btn" disabled>
-                  Proceed to checkout
-                </button>
-                <p className="pcfg__avail">{PRICING_AVAILABILITY} Checkout isn&rsquo;t connected, so nothing is charged.</p>
-              </>
+              <p className="pcfg__avail">{PRICING_AVAILABILITY} Checkout isn&rsquo;t connected, so nothing is charged.</p>
             )}
             <p className="spc-terms">
               By buying a plan you agree to the <Link href={routes.legal("terms")}>Terms of use</Link>. See how PapaCambridge{" "}
@@ -1764,9 +1966,12 @@ function PurchaseReview({
       <div className="spcw-nav">
         <button type="button" className="spcw-back" onClick={() => onEdit("add-ons")}>
           <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
-          Back to add-ons
+          Back to {stepLabel("add-ons", true)}
         </button>
       </div>
+      <ActionBar label={purchaseHasSamplePrices(order) ? "Demo total" : "Total"} total={order.total ? priceAmountLabel(order.total) : "Not available"}>
+        <CheckoutAction checkout={checkout} inBar />
+      </ActionBar>
     </div>
   );
 }
@@ -1783,6 +1988,7 @@ function Review({
   checkoutHref,
   onEdit,
   onEditSubjects,
+  multi,
 }: {
   board: ExamBoardCandidate;
   level: PlanLevel;
@@ -1796,10 +2002,22 @@ function Review({
   onEdit: (step: StepId) => void;
   /** The plans page: back to the subjects step (a purchase for someone else chooses its subject with the add-ons). */
   onEditSubjects?: () => void;
+  /** The plans page (step 3 is "Predicted Papers"), not a purchase for someone else. */
+  multi: boolean;
 }) {
   const { tier } = quote;
   const paid = isPaidPlan(tier) || quote.lines.some((line) => line.kind !== "plan" && !line.included);
   const paidLines = quote.lines.filter((line) => line.kind !== "plan" && !line.included);
+  // Fixture environment only (Batch 5): a demo checkout of this choice. Never a real payment or a plan: an ordinary
+  // build keeps the disabled button. A free choice creates an account instead.
+  const checkout: CheckoutDef = !paid
+    ? { label: "Create your free account", href: routes.signUp("/learn") }
+    : process.env.PC_FIXTURES === "1"
+      ? {
+          label: "Continue to demo checkout",
+          href: ready && quote.total && !quote.problems.length ? checkoutHref({ board: board.slug, level: level.id, plan: tier.id, selection: quote.selection }) : null,
+        }
+      : { label: "Proceed to checkout", href: null };
   return (
     <div className="spcw-review">
       <h2 id={headingId} tabIndex={-1} className="spcw-h">
@@ -1880,22 +2098,9 @@ function Review({
             <Totals quote={quote} />
             {/* Every plan is a one-time payment (owner, 16 Dec 2026). */}
             <p className="pcfg__pay">{PRICING_PAYMENT}.</p>
+            <CheckoutAction checkout={checkout} />
             {paid && process.env.PC_FIXTURES === "1" ? (
-              // Fixture environment only (Batch 5): a demo checkout of this choice. Never a real
-              // payment or a plan: an ordinary build keeps the disabled button below.
               <>
-                {ready && quote.total && !quote.problems.length ? (
-                  <Link
-                    className="spc-btn"
-                    href={checkoutHref({ board: board.slug, level: level.id, plan: tier.id, selection: quote.selection })}
-                  >
-                    Continue to demo checkout
-                  </Link>
-                ) : (
-                  <button type="button" className="spc-btn" disabled>
-                    Continue to demo checkout
-                  </button>
-                )}
                 <p className="pcfg__avail">
                   Demo only: nothing is charged and no plan is activated.
                   {quoteHasSamplePrices(quote) ? " Predicted Papers prices are samples." : ""}
@@ -1907,29 +2112,44 @@ function Review({
               </>
             ) : paid ? (
               <>
-                <button type="button" className="spc-btn" disabled>
-                  Proceed to checkout
-                </button>
                 <p className="pcfg__avail">{PRICING_AVAILABILITY} Checkout isn&rsquo;t connected, so nothing is charged.</p>
                 <p className="spc-terms">
                   By buying a plan you agree to the <Link href={routes.legal("terms")}>Terms of use</Link>. See how PapaCambridge{" "}
                   <Link href={routes.legal("privacy")}>handles your data</Link>. {AI_DISCLOSURE}
                 </p>
               </>
-            ) : (
-              <Link className="spc-btn" href={routes.signUp("/learn")}>
-                Create your free account
-              </Link>
-            )}
+            ) : null}
           </div>
         </aside>
       </div>
       <div className="spcw-nav">
         <button type="button" className="spcw-back" onClick={() => onEdit("add-ons")}>
           <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
-          Back to add-ons
+          Back to {multi ? stepLabel("add-ons", multi) : "add-ons"}
         </button>
       </div>
+      <ActionBar label={quoteHasSamplePrices(quote) ? "Demo total" : "Total"} total={quote.total ? priceAmountLabel(quote.total) : "Not available"}>
+        <CheckoutAction checkout={checkout} inBar />
+      </ActionBar>
     </div>
+  );
+}
+
+/** The review's final action: a link once checkout can open, else the same words on a disabled button. */
+interface CheckoutDef {
+  readonly label: string;
+  readonly href: string | null;
+}
+
+/** The review's final action, in the payment summary and in the phone and tablet bar (which screen readers skip). */
+function CheckoutAction({ checkout, inBar = false }: { checkout: CheckoutDef; inBar?: boolean }) {
+  return checkout.href ? (
+    <Link className="spc-btn" href={checkout.href} tabIndex={inBar ? -1 : undefined}>
+      {checkout.label}
+    </Link>
+  ) : (
+    <button type="button" className="spc-btn" disabled tabIndex={inBar ? -1 : undefined}>
+      {checkout.label}
+    </button>
   );
 }

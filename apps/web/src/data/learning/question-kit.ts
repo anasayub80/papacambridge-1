@@ -7,7 +7,7 @@ import { LEARNING_CONTENT_VERSION, SYNTHETIC, type ContentBlock, type QuestionKi
  * subjects with topical question content in the prototype.
  */
 
-const SESSIONS: Readonly<Record<string, string>> = { fm: "Feb/March", mj: "May/June", on: "Oct/Nov" };
+const SESSIONS: Readonly<Record<string, string>> = { fm: "February March", mj: "May June", on: "October November" };
 const PAPER_NAMES: Readonly<Record<string, string>> = {
   "1": "Multiple choice (Core)",
   "2": "Multiple choice (Extended)",
@@ -25,7 +25,7 @@ export function sessionLabel(id: string): string {
   return SESSIONS[id] ?? id;
 }
 
-/** "2025-mj-42" → 2025, May/June, paper "4". */
+/** "2025-mj-42" → 2025, May June, paper "4". */
 export function parseSamplePaper(slug: string): { year: number; session: { id: string; label: string }; paper: string } {
   const match = /^(\d{4})-(fm|mj|on)-(\d)(\d)$/.exec(slug);
   if (!match) throw new Error(`Not a CAIE sample paper slug: ${slug}`);

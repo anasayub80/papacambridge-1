@@ -96,7 +96,7 @@ export function mcqPaperName(meta: Pick<McqPaperMeta, "componentTerm" | "compone
   return `${meta.componentTerm} ${meta.component} · ${meta.title}`;
 }
 
-/** "May/June 2025 · Variant 2 · Extended". */
+/** "May June 2025 · Variant 2 · Extended". */
 export function mcqPaperDetail(meta: Pick<McqPaperMeta, "sessionLabel" | "year" | "variantTerm" | "variant" | "tier">): string {
   return [`${meta.sessionLabel} ${meta.year}`, meta.variant !== null && meta.variantTerm ? `${meta.variantTerm} ${meta.variant}` : null, meta.tier]
     .filter(Boolean)

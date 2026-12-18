@@ -61,6 +61,7 @@ import { createElement } from "react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { stepAction, summaryAction } from "@/test/plan-step-helpers";
 
 const nav = vi.hoisted(() => ({ replace: vi.fn(), search: new URLSearchParams() }));
 vi.mock("next/navigation", () => ({
@@ -204,12 +205,13 @@ describe("level-based Student Plans (owner's pricing reference, 14 Dec 2026)", (
     for (const board of EXAM_BOARDS) {
       const series = PLAN_EXAM_SERIES[board.slug];
       expect(series, board.slug).toBeDefined();
-      // Each is one of the board's own series (May/Jun, May, Summer or April/May), in the year access ends (30 June 2027),
-      // named with no slash ("May June 2027", owner, 18 Dec 2026).
-      expect(series, board.slug).not.toContain("/");
+      // Each is one of the board's own series (May June, May, Summer or April May), in the year access ends (30 June 2027),
+      // named with no slash or hyphen ("May June 2027", owner, 18 Dec 2026), as the board's series are.
+      expect(series, board.slug).not.toMatch(/[/-]/);
+      expect(board.seriesPattern, board.slug).not.toMatch(/[/-]/);
       const name = series!.slice(0, -5);
       expect(series!.slice(-4), board.slug).toBe("2027");
-      expect(board.seriesPattern.split(" · ").map((entry) => entry.replace("/", " ")), board.slug).toContain(name === "May June" ? "May Jun" : name);
+      expect(board.seriesPattern.split(" · "), board.slug).toContain(name);
       expect(planAccessLine(board), board.slug).toBe(`Full access through your ${series} ${board.code} exams`);
     }
   });
@@ -838,7 +840,7 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     ]);
     expect(screen.queryByText(/Included products set up for/)).toBeNull();
     // Continue says what is missing, never moving on to the add-ons.
-    fireEvent.click(screen.getByRole("button", { name: "Continue to add-ons" }));
+    fireEvent.click(stepAction("Continue to Predicted Papers"));
     expect(within(variants).getByText("Choose at least one.")).toBeInTheDocument();
     expect(nav.replace).not.toHaveBeenCalled();
     // Each answer is saved in the URL as it is given.
@@ -893,31 +895,69 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     pick("Exam session", /^May June 2027/);
     pick("Variant", /^Variant 1/);
     pick("Package", /^Basic/);
-    // A complete choice adds nothing: only "Add to purchase" does (owner, 18 Dec 2026).
+    // No add button (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026): a complete choice changes nothing
+    // yet and says it is added when the student moves on; Continue to review adds it and goes on.
     expect(nav.replace.mock.calls.length).toBe(before);
+    expect(within(picker).queryByRole("button", { name: /Add to purchase|Replace in purchase|^Added$/ })).toBeNull();
+    expect(within(picker).getByText("Added to your purchase when you continue")).toBeInTheDocument();
     expect(sum.querySelector(".spcw-totals")).toHaveTextContent("Predicted PapersNone");
-    fireEvent.click(within(picker).getByRole("button", { name: "Add to purchase" }));
-    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=add-ons&${setUp([fixtureVariant("v1", "pkg-basic")])}`, { scroll: false });
+    fireEvent.click(stepAction("Continue to review"));
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=review&${setUp([fixtureVariant("v1", "pkg-basic")])}`, { scroll: false });
   });
 
-  it("adds Predicted Papers only on \"Add to purchase\", replaces them only on \"Replace in purchase\", and never changes the plan's own variants (owner, 18 Dec 2026; PC_FIXTURES=1)", async () => {
+  it("adds Predicted Papers when the student moves on, replaces the earlier choice rather than adding another, and never changes the plan's own variants (owner brief \"Checkout Flow & Predicted Papers\", 18 Dec 2026; PC_FIXTURES=1)", async () => {
     vi.stubEnv("PC_FIXTURES", "1");
     const v1 = fixtureVariant("v1", "pkg-basic");
-    renderPage(`level=igcse&plan=go&step=add-ons&${setUp([v1])}`);
-    const picker = await screen.findByRole("group", { name: "Choose your Predicted Papers" });
+    const first = renderPage(`level=igcse&plan=go&step=add-ons&${setUp([v1])}`);
+    let picker = await screen.findByRole("group", { name: "Choose your Predicted Papers" });
     const groupOf = (group: string) => within(picker).getByRole("group", { name: `Mathematics 0580 Predicted Papers: ${group}` });
-    // What is added shows as chosen, and its button says so.
+    // What is added shows as chosen, and says so.
     expect(within(groupOf("Variant")).getByRole("radio", { name: /^Variant 1/ })).toBeChecked();
-    expect(within(picker).getByRole("button", { name: "Added" })).toBeDisabled();
-    // Another variant: nothing changes until "Replace in purchase".
+    expect(within(picker).getByText("In your purchase")).toBeInTheDocument();
+    // Another variant: nothing changes until the student moves on, and then it replaces the first, never joins it.
     nav.replace.mockClear();
     fireEvent.click(within(groupOf("Variant")).getByRole("radio", { name: /^Variant 3/ }));
     expect(nav.replace).not.toHaveBeenCalled();
-    fireEvent.click(within(picker).getByRole("button", { name: "Replace in purchase" }));
+    expect(within(picker).getByText("Replaces your current choice when you continue")).toBeInTheDocument();
+    // The summary's copy of the action does the same as the step's own.
+    fireEvent.click(summaryAction("Continue to review", screen.getByRole("complementary", { name: "Your Go plan" })));
     const written = new URLSearchParams(nav.replace.mock.lastCall![0].split("?")[1]);
+    expect(written.get("step")).toBe("review");
     expect(written.get("variants")).toBe(fixtureVariant("v3", "pkg-basic"));
     // The plan's own variants (its study resources) are untouched.
     expect(written.get("answers")).toBe(new URLSearchParams(setUp()).get("answers"));
+    first.unmount();
+    nav.replace.mockClear();
+
+    // Back to the step and on again with nothing changed: still the one line, no duplicate.
+    const again = renderPage(`level=igcse&plan=go&step=add-ons&${setUp([fixtureVariant("v3", "pkg-basic")])}`);
+    picker = await screen.findByRole("group", { name: "Choose your Predicted Papers" });
+    expect(within(groupOf("Variant")).getByRole("radio", { name: /^Variant 3/ })).toBeChecked();
+    fireEvent.click(stepAction("Continue to review"));
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=review&${setUp([fixtureVariant("v3", "pkg-basic")])}`, { scroll: false });
+    again.unmount();
+    nav.replace.mockClear();
+
+    // Predicted Papers stay optional: with none chosen the student goes on without them.
+    const none = renderPage(`level=igcse&plan=go&step=add-ons&${setUp()}`);
+    await screen.findByRole("group", { name: "Choose your Predicted Papers" });
+    fireEvent.click(stepAction("Continue to review"));
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=review&${setUp()}`, { scroll: false });
+    none.unmount();
+    nav.replace.mockClear();
+
+    // Half a choice: Continue says what is missing and moves there, and Clear choices lets the student go on without them.
+    renderPage(`level=igcse&plan=go&step=add-ons&${setUp()}`);
+    picker = await screen.findByRole("group", { name: "Choose your Predicted Papers" });
+    fireEvent.click(within(groupOf("Exam session")).getByRole("radio", { name: /^May June 2027/ }));
+    fireEvent.click(stepAction("Continue to review"));
+    expect(nav.replace).not.toHaveBeenCalled();
+    expect(within(picker).getByText(/to add these Predicted Papers, or clear your choices to continue without them\.$/)).toBeInTheDocument();
+    await waitFor(() => expect(groupOf("Variant").contains(document.activeElement)).toBe(true));
+    fireEvent.click(within(picker).getByRole("button", { name: "Clear choices" }));
+    expect(within(groupOf("Exam session")).getAllByRole("radio").some((radio) => (radio as HTMLInputElement).checked)).toBe(false);
+    fireEvent.click(stepAction("Continue to review"));
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=review&${setUp()}`, { scroll: false });
   });
 
   it("lists each added Predicted Papers variant under the picker with its shop price, removable there (owner, 17 Dec 2026; PC_FIXTURES=1)", async () => {
@@ -1271,10 +1311,10 @@ describe("plans page: step 1, Student Plan", () => {
   it("shows four steps with the first current, and every later one open to see before a plan is chosen (owner, 18 Dec 2026)", () => {
     renderPage("level=igcse");
     const steps = screen.getByRole("navigation", { name: "Plan steps" });
-    expect(within(steps).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["1Student Plan", "2Subjects", "3Add-ons", "4Review & checkout"]);
+    expect(within(steps).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["1Student Plan", "2Subjects", "3Predicted Papers", "4Review & checkout"]);
     expect(within(steps).getByText("Student Plan").closest("[aria-current]")).toHaveAttribute("aria-current", "step");
     // "user should click or any time just to see the steps": each later step is a button from the start.
-    expect(within(steps).getAllByRole("button").map((button) => button.textContent)).toEqual(["2Subjects", "3Add-ons", "4Review & checkout"]);
+    expect(within(steps).getAllByRole("button").map((button) => button.textContent)).toEqual(["2Subjects", "3Predicted Papers", "4Review & checkout"]);
     fireEvent.click(within(steps).getByRole("button", { name: /Review & checkout/ }));
     expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&step=review", { scroll: false });
     // No add-ons tab or add-on cards beside the plans (owner brief, 14 Dec 2026). The comparison table below names the pass.
@@ -1517,7 +1557,7 @@ describe("plans page: step 3, Predicted Papers beside a live preview", () => {
     ahead.unmount();
     const { unmount } = renderPage("level=igcse&plan=plus&step=subjects&variants=v1");
     expect(await screen.findByRole("heading", { level: 2, name: "Choose your subjects" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Continue to add-ons" }));
+    fireEvent.click(stepAction("Continue to Predicted Papers"));
     expect(nav.replace).not.toHaveBeenCalled();
     const search = screen.getByRole("searchbox", { name: "Search subjects" });
     await waitFor(() => expect(document.activeElement).toBe(search));
@@ -1534,7 +1574,7 @@ describe("plans page: step 3, Predicted Papers beside a live preview", () => {
     expect(screen.getByRole("heading", { level: 3, name: "Predicted Papers" })).toBeInTheDocument();
     expect(screen.getByText("The Predicted Papers variants and their prices are not confirmed yet, so none can be chosen here.")).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(/nothing to set up/i);
-    fireEvent.click(screen.getByRole("button", { name: "Continue to review" }));
+    fireEvent.click(stepAction("Continue to review"));
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?${chosen.replace("step=add-ons", "step=review")}`, { scroll: false });
     expect(screen.queryByRole("button", { name: "Change plan" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Back to subjects" }));
@@ -1561,7 +1601,7 @@ describe("plans page: step 3, Predicted Papers beside a live preview", () => {
     expect(screen.getByRole("tab", { name: /^Mathematics 0580/ })).toHaveTextContent(/^Mathematics 0580$/);
     expect(document.body).not.toHaveTextContent(/Ready for checkout/);
     expect(within(screen.getByRole("navigation", { name: "Plan steps" })).getByRole("button", { name: /Review & checkout/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Continue to review" }));
+    fireEvent.click(stepAction("Continue to review"));
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=plus&step=review&${setUp()}`, { scroll: false });
     unmount();
     nav.replace.mockClear();
@@ -1574,13 +1614,13 @@ describe("plans page: step 3, Predicted Papers beside a live preview", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Review your order" })).toBeInTheDocument();
     const aheadSteps = screen.getByRole("navigation", { name: "Plan steps" });
     // Opening a later step early marks no earlier one done: only the chosen plan is.
-    expect(within(aheadSteps).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Student Plan (done)", "2Subjects", "3Add-ons", "4Review & checkout"]);
+    expect(within(aheadSteps).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Student Plan (done)", "2Subjects", "3Predicted Papers", "4Review & checkout"]);
     ahead.unmount();
     renderPage(`level=igcse&plan=plus&step=subjects&${new URLSearchParams({ subject: SUBJECT })}`);
     expect(await screen.findByRole("heading", { level: 2, name: "Choose your subjects" })).toBeInTheDocument();
     const steps = screen.getByRole("navigation", { name: "Plan steps" });
     expect(within(steps).getByRole("button", { name: /Review & checkout/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Continue to add-ons" }));
+    fireEvent.click(stepAction("Continue to Predicted Papers"));
     expect(nav.replace).not.toHaveBeenCalled();
     const question = document.getElementById(`plan-q-${SUBJECT}-${VARIANTS_QUESTION}`)!;
     await waitFor(() => expect(document.activeElement).toBe(question));

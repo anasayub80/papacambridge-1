@@ -54,7 +54,7 @@ export interface AiContext {
   /** Products whose purchase includes AI marking for this paper, as links ("See Mathematics 0580 …"). */
   readonly products: readonly { readonly label: string; readonly href: string }[];
   readonly signInHref: string;
-  /** "May/June 2025 · Paper 4 · Variant 2". */
+  /** "May June 2025 · Paper 4 · Variant 2". */
   readonly paperLabel: string;
 }
 

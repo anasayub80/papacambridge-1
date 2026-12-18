@@ -457,6 +457,9 @@ main { position: relative; }
 .pv__row { display: flex; align-items: center; gap: 1.6cqw; padding: 1.3cqw .4cqw; border-bottom: .15cqw solid var(--line-2); font-size: 1.6cqw; }
 .pv__row b { font-weight: 600; min-width: 13cqw; }
 .pv__row span { color: var(--muted); flex: 1; }
+/* Two shares for the session and document, so "October November · Question paper" stays on one line (owner brief
+   "Checkout Flow & Predicted Papers", 18 Dec 2026: sessions named in full, no slash). */
+.pv__row span:not(.pv__pill) { flex: 2; }
 .pv__pill { padding: .35cqw 1.1cqw; border-radius: 2cqw; font-size: 1.35cqw; font-weight: 600; background: var(--gray-100); color: var(--text-2); }
 .pv__pill--red { background: var(--accent); color: var(--on-accent); }
 .pv__pill--green { background: var(--green-tint); color: var(--green); }

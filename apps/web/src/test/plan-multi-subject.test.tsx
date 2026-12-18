@@ -26,6 +26,7 @@ import { planAddonOffer } from "@/lib/plan-addons";
 import { parsePlanSnapshot, planCheckoutFromParams, planCheckoutHref, planOrderTitle } from "@/lib/plan-checkout";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { stepAction, summaryAction } from "@/test/plan-step-helpers";
 
 const nav = vi.hoisted(() => ({ replace: vi.fn(), search: new URLSearchParams() }));
 vi.mock("next/navigation", () => ({
@@ -403,7 +404,7 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
     expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
     expect(screen.getByText("No CAIE IGCSE subject matches “zzz”.")).toBeInTheDocument();
     // Continue without a subject says so, at the search.
-    fireEvent.click(screen.getByRole("button", { name: "Continue to add-ons" }));
+    fireEvent.click(stepAction("Continue to Predicted Papers"));
     expect(nav.replace).not.toHaveBeenCalled();
     expect(screen.getByText("Choose at least one subject to continue.")).toBeInTheDocument();
   });
@@ -423,8 +424,12 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
     ]);
     expect(summary.querySelector(".spcw-totals__total")).toHaveTextContent(/^Total\$396\.00$/);
     const steps = screen.getByRole("navigation", { name: "Plan steps" });
-    expect(within(steps).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Student Plan (done)", "2Subjects", "3Add-ons", "4Review & checkout"]);
-    fireEvent.click(screen.getByRole("button", { name: "Continue to add-ons" }));
+    expect(within(steps).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Student Plan (done)", "2Subjects", "3Predicted Papers", "4Review & checkout"]);
+    fireEvent.click(stepAction("Continue to Predicted Papers"));
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?step=add-ons&${three.toString()}`, { scroll: false });
+    // The same action at the foot of the summary does the same (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026).
+    nav.replace.mockClear();
+    fireEvent.click(summaryAction("Continue to Predicted Papers", summary));
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?step=add-ons&${three.toString()}`, { scroll: false });
     unmount();
     nav.replace.mockClear();
@@ -454,8 +459,15 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
     }
     renderPage(`step=subjects&${plusQuery([MATHS, PHYSICS]).toString()}`);
     await screen.findByRole("list", { name: "Selected subjects" });
-    expect(screen.getByRole("button", { name: "Continue to add-ons" })).toHaveAttribute("aria-disabled", "true");
-    fireEvent.click(screen.getByRole("button", { name: "Continue to add-ons" }));
+    expect(stepAction("Continue to Predicted Papers")).toHaveAttribute("aria-disabled", "true");
+    // The summary's copy of the action waits too, and pressing it does what the step's own does.
+    const side = summaryAction("Continue to Predicted Papers", screen.getByRole("complementary", { name: "Your purchase" }));
+    expect(side).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(side);
+    expect(nav.replace).not.toHaveBeenCalled();
+    await waitFor(() => expect(document.activeElement?.id).toBe("plan-q-physics-0625-variants"));
+    (document.activeElement as HTMLElement).blur();
+    fireEvent.click(stepAction("Continue to Predicted Papers"));
     expect(nav.replace).not.toHaveBeenCalled();
     // Focus moves to Physics's one question, which variants, and it says so; nothing is chosen for the student.
     await waitFor(() => expect(document.activeElement?.id).toBe("plan-q-physics-0625-variants"));
@@ -579,9 +591,11 @@ describe("Student Plans: each subject on its own plan", () => {
     expect(bill.querySelector(".spcw-sum__base")).toHaveTextContent(/^\$248\.00 USD · one-time$/);
     expect([...bill.querySelectorAll(".spcw-bill")].map((row) => row.textContent)).toEqual(["Mathematics 0580Plus — $99.00", "Accounting 0452Pro — $149.00"]);
     expect(bill.querySelector(".spcw-totals__total")).toHaveTextContent(/^Total\$248\.00$/);
-    // A bill, not a set-up: no status, Set up, Edit, included products, add-ons or notes.
-    expect(bill).not.toHaveTextContent(/Configuration|Set up|Edit|Included|Predicted|Add-ons|per subject/);
-    expect(within(bill).queryAllByRole("button")).toHaveLength(0);
+    // A bill, not a set-up: no status, Set up, Edit, included products, add-ons or notes. Its one button is the step's
+    // own action at its foot (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026).
+    const action = summaryAction("Continue to Predicted Papers", bill);
+    expect(within(bill).getAllByRole("button")).toEqual([action]);
+    expect(bill.textContent!.replace(action.textContent!, "")).not.toMatch(/Configuration|Set up|Edit|Included|Predicted|Add-ons|per subject/);
     expect(within(bill).queryAllByRole("link")).toHaveLength(0);
     // The phone's sticky total says the same.
     expect(document.querySelector(".spcw-bar__total")).toHaveTextContent("Total$248.00");

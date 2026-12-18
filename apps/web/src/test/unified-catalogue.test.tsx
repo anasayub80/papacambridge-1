@@ -317,7 +317,7 @@ describe("free access on resource pages (fixture environment)", () => {
         subject={MATHS_SUBJECT}
         item="2025-mj-42"
         offer={offer}
-        intro={<h1>Paper 42 · May/June 2025</h1>}
+        intro={<h1>Paper 42 · May June 2025</h1>}
         back={{ label: "All Mathematics 0580 past papers", href: routes.pastPapers("caie", "igcse", "mathematics-0580") }}
       >
         <p>The reader</p>
@@ -325,7 +325,7 @@ describe("free access on resource pages (fixture environment)", () => {
     );
     expect(await screen.findByRole("heading", { level: 2, name: "You’ve used the free past papers for Mathematics 0580" })).toBeInTheDocument();
     expect(screen.queryByText("The reader")).toBeNull();
-    expect(screen.getByRole("heading", { level: 1, name: "Paper 42 · May/June 2025" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Paper 42 · May June 2025" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "All Mathematics 0580 past papers" })).toHaveAttribute("href", "/boards/caie/igcse/mathematics-0580/past-papers");
   });
 });

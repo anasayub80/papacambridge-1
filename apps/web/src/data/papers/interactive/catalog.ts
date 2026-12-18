@@ -3,7 +3,7 @@ import type { InteractivePaper, PaperScheme } from "./model";
 /*
  * Which listed papers can be answered online (option B prototype), kept apart from their content
  * so the paper listing and the reader can link to them without loading a whole paper. One paper
- * today: PapaCambridge's synthetic mathematics sample, as listed for 0580 May/June 2025 Paper 42.
+ * today: PapaCambridge's synthetic mathematics sample, as listed for 0580 May June 2025 Paper 42.
  */
 
 export interface InteractivePaperEntry {
@@ -17,7 +17,7 @@ export interface InteractivePaperEntry {
   readonly paper: number;
   /** The variant, or null where the board has none. */
   readonly variant: number | null;
-  /** "May/June 2025 · Paper 4 · Variant 2": the series and the heading the paper listing gives it. */
+  /** "May June 2025 · Paper 4 · Variant 2": the series and the heading the paper listing gives it. */
   readonly label: string;
 }
 
@@ -29,7 +29,7 @@ export const INTERACTIVE_PAPERS: readonly InteractivePaperEntry[] = [
     year: 2025,
     paper: 4,
     variant: 2,
-    label: "May/June 2025 · Paper 4 · Variant 2",
+    label: "May June 2025 · Paper 4 · Variant 2",
   },
 ];
 

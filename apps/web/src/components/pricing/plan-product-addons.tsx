@@ -1,6 +1,6 @@
 "use client";
 
-import { Configurator } from "@/components/store/configurator";
+import { Configurator, listText } from "@/components/store/configurator";
 import { MoneyText, PriceSummaryText } from "@/components/store/price";
 import { priceAmountLabel } from "@/data/pricing";
 import {
@@ -13,8 +13,8 @@ import {
   type QuoteLine,
   type StudentPlanTier,
 } from "@/data/student-plans";
-import { priceSummary, type ProductConfiguration, type Variation } from "@/lib/commerce/configuration";
-import { applyChoice, initialSelection, isSimpleConfiguration, missingGroups, resolveSelection, variationById, type Selection } from "@/lib/commerce/selection";
+import { priceSummary, type OptionGroup, type ProductConfiguration, type Variation } from "@/lib/commerce/configuration";
+import { applyChoice, initialSelection, isSimpleConfiguration, missingGroups, resolveSelection, variationById, visibleGroups, type Selection } from "@/lib/commerce/selection";
 import { lineIdFor } from "@/lib/commerce/store-product";
 import { holdsVariation, variationFacts } from "@/lib/plan-addon-view";
 import type { PlanAddonCategory, PlanAddonProduct, PlanSubject } from "@/lib/plan-addons";
@@ -455,10 +455,71 @@ function productVerdict(tier: StudentPlanTier, setup: PlanSetup, product: PlanAd
 /* ---------- Predicted Papers ---------- */
 
 /**
+ * A subject's Predicted Papers choice in progress, as its tiles show it (owner brief "Checkout Flow & Predicted
+ * Papers", 18 Dec 2026): no "Add to purchase" button; a complete choice is added to the purchase when the student
+ * moves on ("Next subject", or "Continue to review" from the last subject), replacing the one added before, so
+ * there is never a second line for it. `base` is the line (cart id) that was in the purchase when the choice
+ * started: once the purchase changes some other way (the summary's ×, a removed subject), the draft no longer
+ * applies and the tiles show the purchase again.
+ */
+export interface PredictedDraft {
+  /** The Predicted Papers product the options are for. */
+  readonly slug: string;
+  readonly base: string | null;
+  readonly selection: Selection;
+}
+
+/** How far a Predicted Papers choice has got: nothing chosen, part chosen, a combination not sold, or one line ready to add. */
+export type PredictedChoice =
+  | { readonly kind: "none" }
+  | { readonly kind: "partial"; readonly missing: readonly OptionGroup[] }
+  | { readonly kind: "no-match" }
+  | { readonly kind: "unavailable" }
+  | { readonly kind: "ready"; readonly lineId: string };
+
+/** Where a product's Predicted Papers options are (the configurator's id), for moving focus to what is missing. */
+export const predictedOptionsId = (slug: string) => `plan-pred-more-${slug}`;
+
+/** A product's line (cart id) among the ones added, or null. */
+export function predictedLineOf(product: PlanAddonProduct, added: readonly string[]): string | null {
+  const simple = product.config ? isSimpleConfiguration(product.config) : true;
+  return added.find((id) => (simple ? id === product.slug : id.startsWith(`${product.slug}~`))) ?? null;
+}
+
+/** The options a line stands for (its variation's), else nothing chosen. */
+export function predictedSelectionOf(product: PlanAddonProduct, lineId: string | null): Selection {
+  const view = product.view;
+  if (!view) return {};
+  const simple = product.config ? isSimpleConfiguration(product.config) : true;
+  const held = lineId ? view.variations.find((variation) => lineIdFor(product.slug, variation.id, simple) === lineId) : undefined;
+  return held ? Object.fromEntries(Object.entries(held.options).map(([group, value]) => [group, typeof value === "string" ? [value] : value])) : initialSelection(view);
+}
+
+/** The options shown for a product: the draft while it still applies, else what the purchase holds. */
+export function predictedShown(product: PlanAddonProduct, draft: PredictedDraft | null | undefined, committed: string | null): Selection {
+  return draft && draft.slug === product.slug && draft.base === committed ? draft.selection : predictedSelectionOf(product, committed);
+}
+
+/** Whether a choice is complete and sold, part made, or nothing at all (`PredictedChoice`). */
+export function predictedChoice(product: PlanAddonProduct, selection: Selection): PredictedChoice {
+  const view = product.view;
+  if (!view || !product.config) return { kind: "none" };
+  const touched = visibleGroups(view, selection).some((group) => (selection[group.id]?.length ?? 0) > 0);
+  if (!touched) return { kind: "none" };
+  const resolution = resolveSelection(view, selection);
+  if (resolution.status === "incomplete") return { kind: "partial", missing: resolution.missing };
+  if (resolution.status === "no-match") return { kind: "no-match" };
+  if (!resolution.purchasable) return { kind: "unavailable" };
+  // The line id comes from the shop's product, never from this narrowed view of it.
+  return { kind: "ready", lineId: lineIdFor(product.slug, resolution.variation.id, isSimpleConfiguration(product.config)) };
+}
+
+/**
  * Predicted Papers in the add-ons step (owner briefs, 16 and 17 Dec 2026), for the subject at their own shop
  * prices. They are add-ons only: no plan includes a variant (owner, 17 and 18 Dec 2026), so every variant is
  * offered and charged in full, and choosing none never stops checkout. No add-on discount reaches them
- * (`NO_DISCOUNT_CATEGORIES`).
+ * (`NO_DISCOUNT_CATEGORIES`). Exam session, variant and package; nothing is added as they are chosen, and there
+ * is no add button: the page adds a complete choice when the student moves on (owner brief, 18 Dec 2026).
  */
 export function PredictedPicker({
   tier,
@@ -468,9 +529,12 @@ export function PredictedPicker({
   locked = false,
   waiting = [],
   quote,
-  onAdd,
+  committed,
+  draft,
+  flagged = false,
+  onDraft,
+  onClear,
   onRemove,
-  onReplace,
   onReveal,
   scoped = false,
 }: {
@@ -485,10 +549,16 @@ export function PredictedPicker({
   waiting?: readonly string[];
   /** The plan's quote, for what is still to choose while locked. */
   quote?: PlanQuote;
-  onAdd: (id: string) => void;
+  /** The subject's Predicted Papers line in the purchase now, or null. */
+  committed: string | null;
+  /** The choice in progress, if any (`PredictedDraft`). */
+  draft: PredictedDraft | null;
+  /** The student tried to move on with a choice only part made: say what is missing. */
+  flagged?: boolean;
+  onDraft: (draft: PredictedDraft | null) => void;
+  /** Clears the choice and takes the subject's Predicted Papers out of the purchase. */
+  onClear: (slug: string) => void;
   onRemove: (id: string) => void;
-  /** Choosing replaces the subject's Predicted Papers (one per subject, no add button); without it, "Add variant". */
-  onReplace?: (id: string) => void;
   /** Opens and focuses a choice still open: "subject" or "details". */
   onReveal?: (target: string) => void;
   /** More variants only for the plan's own subject (a purchase for several subjects: each tab is one subject). */
@@ -499,8 +569,6 @@ export function PredictedPicker({
   if (!priced.length) {
     return <p className="pcfg__note">The Predicted Papers variants and their prices are not confirmed yet, so none can be chosen here.</p>;
   }
-  // Every variant is a paid add-on at its own price: none is included, so none is blocked or tagged as "additional".
-  const verdict = (product: PlanAddonProduct): Verdict => (product.config ? { kind: "addable" } : { kind: "blocked", text: "Price not confirmed" });
 
   return (
     <div className="pcfg__addons spcw-pred">
@@ -514,23 +582,138 @@ export function PredictedPicker({
             onReveal={onReveal}
           />
         ) : (
-          <SubjectOptions
-            purpose="pred-more"
-            products={priced}
-            viewFor={(product) => product.view}
-            verdict={verdict}
-            addedIds={added.map((line) => line.id)}
-            action="Add to purchase"
-            // Exam session, variant and package, then added only on "Add to purchase" (owner, 18 Dec 2026), never as
-            // they are chosen; one per subject, so adding another replaces it (owner, 17 Dec 2026).
-            onPick={(id) => (onReplace ? onReplace(id) : onAdd(id))}
-            chosen={onReplace ? (added.find((line) => !subject || line.subjectId === subject.id)?.id ?? null) : undefined}
-            fixed={scoped ? subject : null}
-          />
+          <PredictedOptions products={priced} fixed={scoped ? subject : null} committed={committed} draft={draft} flagged={flagged} onDraft={onDraft} onClear={onClear} />
         )}
       </fieldset>
       <AddedList label="Predicted Papers added" lines={added} waiting={waiting} prefix="added-" onRemove={onRemove} />
     </div>
+  );
+}
+
+/**
+ * The subject's Predicted Papers options (a purchase for one subject first picks the subject's product here), its
+ * price, and one line on what happens next: added when the student moves on, already in the purchase, or what is
+ * still to choose. Choosing never writes to the purchase; "Clear choices" empties it, so moving on adds nothing.
+ */
+function PredictedOptions({
+  products,
+  fixed,
+  committed,
+  draft,
+  flagged,
+  onDraft,
+  onClear,
+}: {
+  products: readonly PlanAddonProduct[];
+  fixed: PlanSubject | null;
+  committed: string | null;
+  draft: PredictedDraft | null;
+  flagged: boolean;
+  onDraft: (draft: PredictedDraft | null) => void;
+  onClear: (slug: string) => void;
+}) {
+  const selectId = useId();
+  // Coming back to the step: the subject of the papers already in the purchase stays chosen.
+  const [slug, setSlug] = useState(
+    () => draft?.slug ?? (committed ? (products.find((entry) => predictedLineOf(entry, [committed]) !== null)?.slug ?? "") : ""),
+  );
+  const product = fixed ? (products.find((entry) => entry.subjectId === fixed.id) ?? null) : (products.find((entry) => entry.slug === slug) ?? null);
+  if (fixed && !product) return <p className="spcw-prod__note">Not sold for {fixed.label} yet.</p>;
+  const picker = fixed ? null : (
+    <>
+      <label className="spcw-prod__field" htmlFor={selectId}>
+        Subject
+      </label>
+      <select
+        id={selectId}
+        className="spcw-prod__select"
+        value={slug}
+        onChange={(event) => {
+          setSlug(event.target.value);
+          // Another subject's product: a choice made for the one before no longer applies.
+          onDraft(null);
+        }}
+      >
+        <option value="">Choose a subject</option>
+        {products.map((entry) => (
+          <option key={entry.slug} value={entry.slug}>
+            {entry.subject}
+          </option>
+        ))}
+      </select>
+    </>
+  );
+  if (!product) return picker;
+  const view = product.view;
+  if (!product.config || !view) {
+    return (
+      <>
+        {picker}
+        <p className="spcw-prod__note">This product&rsquo;s options and price aren&rsquo;t confirmed yet, so it can&rsquo;t be added.</p>
+      </>
+    );
+  }
+  const own = product.slug === draft?.slug ? draft : null;
+  // The line in the purchase for this product: another product's line (a purchase for one subject) shows nothing chosen.
+  const mine = committed && predictedLineOf(product, [committed]) ? committed : null;
+  const shown = predictedShown(product, own, mine);
+  const choice = predictedChoice(product, shown);
+  const resolution = resolveSelection(view, shown);
+  const resolved = resolution.status === "resolved" ? resolution : null;
+  let price: ReactNode;
+  if (resolved && !resolved.purchasable) price = "Price not confirmed";
+  else if (resolved?.variation.price) price = <MoneyText money={resolved.variation.price} />;
+  else price = <PriceSummaryText price={priceSummary(view)} />;
+  const missing = choice.kind === "partial" ? listText(choice.missing.map((group) => group.label.toLowerCase())) : "";
+  const status =
+    choice.kind === "ready" ? (
+      choice.lineId === mine ? (
+        <span className="spcw-state" data-state="done">
+          <Check width={14} height={14} strokeWidth={2.8} aria-hidden="true" />
+          In your purchase
+        </span>
+      ) : mine ? (
+        "Replaces your current choice when you continue"
+      ) : (
+        "Added to your purchase when you continue"
+      )
+    ) : choice.kind === "partial" && !flagged ? (
+      `Choose the ${missing} to add them`
+    ) : null;
+  return (
+    <>
+      {picker}
+      <div className="spcw-prod__opts">
+        <Configurator
+          compact
+          id={predictedOptionsId(product.slug)}
+          labelPrefix={product.label}
+          config={view}
+          selection={shown}
+          onChoose={(group, values) => onDraft({ slug: product.slug, base: mine, selection: applyChoice(view, shown, group.id, values).selection })}
+          missing={flagged && choice.kind === "partial" ? choice.missing.map((group) => group.id) : []}
+        />
+        {choice.kind === "no-match" ? <p className="cfg__err">This combination isn&rsquo;t offered. Change one of the choices.</p> : null}
+        <div className="spcw-prod__row">
+          <span className="spcw-prod__price pc-tabular" aria-live="polite">
+            {price}
+          </span>
+          {status ? (
+            <span className="spcw-prod__status" aria-live="polite">
+              {status}
+            </span>
+          ) : null}
+        </div>
+        {flagged && choice.kind === "partial" ? (
+          <p className="cfg__err">{`Choose the ${missing} to add these Predicted Papers, or clear your choices to continue without them.`}</p>
+        ) : null}
+        {choice.kind !== "none" || mine ? (
+          <button type="button" className="spcw-link spcw-prod__clear" onClick={() => onClear(product.slug)}>
+            Clear choices
+          </button>
+        ) : null}
+      </div>
+    </>
   );
 }
 
@@ -666,7 +849,6 @@ function SubjectOptions({
   addedIds,
   action,
   onPick,
-  chosen,
   fixed = null,
 }: {
   purpose: string;
@@ -676,11 +858,6 @@ function SubjectOptions({
   addedIds: readonly string[];
   action: string;
   onPick: (id: string) => void;
-  /**
-   * One choice per subject: the variation (cart line id) added now, or null. Choosing options adds nothing; "Add to
-   * purchase" sends the choice to `onPick` (owner, 18 Dec 2026, in place of 17 Dec's adding as it is chosen).
-   */
-  chosen?: string | null;
   /**
    * The one subject these are for (a purchase for several subjects, where each tab adds to its own subject,
    * owner brief "Multi-Subject Student Plans", 16 Dec 2026): no subject list, its own product straight away.
@@ -722,7 +899,6 @@ function SubjectOptions({
             addedIds={addedIds}
             action={action}
             onPick={onPick}
-            chosen={chosen}
           />
         ) : (
           <p className="spcw-prod__note">This product&rsquo;s options and price aren&rsquo;t confirmed yet, so it can&rsquo;t be added.</p>
@@ -742,7 +918,6 @@ function ProductOptions({
   addedIds,
   action,
   onPick,
-  chosen,
 }: {
   id: string;
   slug: string;
@@ -754,21 +929,9 @@ function ProductOptions({
   addedIds: readonly string[];
   action: string;
   onPick: (id: string) => void;
-  /** One line per subject (`SubjectOptions.chosen`): the line added now, its options shown; adding another replaces it. */
-  chosen?: string | null;
 }) {
-  const single = chosen !== undefined;
-  const [selection, setSelection] = useState<Selection>(() => {
-    const held = chosen ? view.variations.find((variation) => lineIdFor(slug, variation.id, simple) === chosen) : undefined;
-    return held ? Object.fromEntries(Object.entries(held.options).map(([group, value]) => [group, typeof value === "string" ? [value] : value])) : initialSelection(view);
-  });
-  // A choice removed elsewhere (its × in the list) clears the options too, so nothing looks chosen.
-  const [shown, setShown] = useState(chosen);
-  if (single && shown !== chosen) {
-    setShown(chosen);
-    if (!chosen) setSelection(initialSelection(view));
-  }
-  // Choosing never adds: only the button does (owner, 18 Dec 2026: "only add … after the student explicitly confirms").
+  const [selection, setSelection] = useState<Selection>(() => initialSelection(view));
+  // Choosing never adds: only the button does.
   const choose = (next: Selection) => setSelection(next);
   const [flag, setFlag] = useState(false);
   const resolution = resolveSelection(view, selection);
@@ -776,7 +939,7 @@ function ProductOptions({
   // The line id comes from the shop's product, never from this narrowed view of it.
   const lineId = resolved ? lineIdFor(slug, resolved.variation.id, simple) : null;
   const judged = resolved ? verdict(resolved.variation) : null;
-  const already = lineId !== null && (single ? lineId === chosen : addedIds.includes(lineId));
+  const already = lineId !== null && addedIds.includes(lineId);
   const blocked = judged?.kind === "blocked" ? judged.text : null;
   const pick = () => {
     if (resolved?.purchasable && lineId && !blocked) onPick(lineId);
@@ -811,7 +974,7 @@ function ProductOptions({
           ) : (
             <>
               <Plus width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
-              {single && chosen ? "Replace in purchase" : action}
+              {action}
             </>
           )}
         </button>

@@ -47,7 +47,7 @@ describe("past paper listing", () => {
     renderListing("year=2025&session=mj&paper=4");
     expect(selectedOption(screen.getByRole("combobox", { name: "Year" }))).toBe("2025");
     expect(screen.getByText("3 papers in 1 series")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "May/June 2025" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "May June 2025" })).toBeInTheDocument();
   });
 
   it("writes filter changes to the URL without a navigation", async () => {
@@ -72,7 +72,7 @@ describe("past paper listing", () => {
     }
     // Series documents sit with the series heading, one line each (owner brief, 14 Dec 2026): what
     // they cover is still in the link's name, but "All Mathematics papers" is no longer shown under it.
-    const docs = screen.getByRole("list", { name: "May/June 2025 documents" });
+    const docs = screen.getByRole("list", { name: "May June 2025 documents" });
     expect(within(docs).getByRole("link", { name: "Grade thresholds, All Mathematics papers" })).toHaveTextContent("All Mathematics papers");
     expect(docs.querySelector(".pp-sdoc__scope")).toBeNull();
   });

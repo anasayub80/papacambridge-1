@@ -249,7 +249,7 @@ export function subjectPlanDetails(input: PlanDetailsInput): SubjectPlanDetails 
   return { scheme, mapping, source, questions, missing, variants: ready ? variants : [], papers: ready ? papers : null, session, products, unresolved, notes };
 }
 
-/** The plan's exam series as the shop names its session ("May/June 2027"), where one session matches it exactly. */
+/** The plan's exam series as the shop names its session ("May June 2027"), where one session matches it exactly. */
 function sessionFor(board: BoardSlug, views: readonly ProductConfiguration[]): string | null {
   const series = PLAN_EXAM_SERIES[board];
   const sessions = unionValues(views, ["session"]);

@@ -34,7 +34,7 @@ export interface SolutionPanelProps {
   videos: readonly VideoResource[];
   pick: SolutionPick;
   onPick: (pick: SolutionPick) => void;
-  /** "Paper 22 · May/June 2025". */
+  /** "Paper 22 · May June 2025". */
   paperLabel: string;
   /** Topic names for the videos' topics, with their learner-workspace links. */
   topics: Readonly<Record<string, { readonly name: string; readonly href: string }>>;

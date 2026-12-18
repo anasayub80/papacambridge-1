@@ -337,7 +337,7 @@ export function AiMarkingPanel({
   /** The products whose purchase includes AI marking for this paper (links for a closed note). */
   products: readonly { readonly label: string; readonly href: string }[];
   signInHref: string;
-  /** "May/June 2025 · Paper 4 · Variant 2". */
+  /** "May June 2025 · Paper 4 · Variant 2". */
   paperLabel: string;
   /** The question's figure has a drawing (drawings are never marked). */
   inked: boolean;

@@ -150,7 +150,7 @@ describe("generated test options (owner, 12 Dec 2026: \"Use test options\")", ()
     expect(labelsOf("caie-as-a-level-chemistry-9701-compiled-past-papers", "paper")).toEqual(["Paper 1", "Paper 2", "Paper 3", "Paper 4", "Paper 5"]);
     expect(labelsOf("caie-as-a-level-mathematics-9709-topical-papers", "paper")).toEqual(["Paper 1", "Paper 3", "Paper 4", "Paper 5", "Paper 6"]);
     expect(labelsOf("edexcel-international-a-level-biology-ybi11-topical-papers", "unit")).toEqual(["Unit 1", "Unit 2", "Unit 3"]);
-    // O Level sits no February/March session; February/March runs Variant 2 only.
+    // O Level sits no February March session; February March runs Variant 2 only.
     expect(labelsOf("caie-o-level-mathematics-syllabus-d-4024-predicted-papers", "session")).toEqual(["May June 2027", "October November 2027"]);
     const igcse = config("caie-igcse-chemistry-0620-predicted-papers");
     expect(new Set(igcse.variations.filter((v) => v.options.session === "2027-feb-mar").map((v) => v.options.variant))).toEqual(new Set(["v2"]));

@@ -4,7 +4,7 @@ import type { InteractivePaper, PaperField, PaperPart } from "./model";
 
 /*
  * The mathematics sample question paper, retyped for answering online (option B prototype). The
- * source is PapaCambridge's own SYNTHETIC sample PDF ("sample-maths-qp", listed as 0580 May/June
+ * source is PapaCambridge's own SYNTHETIC sample PDF ("sample-maths-qp", listed as 0580 May June
  * 2025 Paper 42 in the sample listing): original questions, invented marks, no board content.
  *
  * Retyping notes (to be checked by a proofreader against the PDF):

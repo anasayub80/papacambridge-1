@@ -347,7 +347,7 @@ describe("product page", () => {
     choose("Variant", "Variant 2");
     choose("Package", /^Pro/);
     const detail = screen.getByRole("region", { name: "Pro package" });
-    expect(within(detail).getByText("Worked answers to every question")).toBeInTheDocument();
+    expect(within(detail).getByText("Detailed Answers")).toBeInTheDocument();
     expect(within(detail).getByText("For Mathematics 0580 Predicted Papers · February March 2027 · Variant 2")).toBeInTheDocument();
     expect(within(detail).getByText(/It is not a Student Plan/)).toBeInTheDocument();
     expect(amount()).toBe("$16.5016 US dollars and 50 cents, sample price");

@@ -91,11 +91,11 @@ function Side({ active }: { active: number }) {
 
 function Finder() {
   const rows = [
-    ["Paper 4 · Variant 2", "May/June · Question paper", "QP"],
-    ["Paper 4 · Variant 2", "May/June · Mark scheme", "MS"],
-    ["Paper 2 · Variant 1", "May/June · Question paper", "QP"],
-    ["Paper 6 · Variant 3", "Oct/Nov · Question paper", "QP"],
-    ["Paper 6 · Variant 3", "Oct/Nov · Mark scheme", "MS"],
+    ["Paper 4 · Variant 2", "May June · Question paper", "QP"],
+    ["Paper 4 · Variant 2", "May June · Mark scheme", "MS"],
+    ["Paper 2 · Variant 1", "May June · Question paper", "QP"],
+    ["Paper 6 · Variant 3", "October November · Question paper", "QP"],
+    ["Paper 6 · Variant 3", "October November · Mark scheme", "MS"],
   ];
   return (
     <>
@@ -108,7 +108,7 @@ function Finder() {
           <div className="pv__chips">
             <span className="pv__chip is-on">2025</span>
             <span className="pv__chip">2024</span>
-            <span className="pv__chip is-on">May/June</span>
+            <span className="pv__chip is-on">May June</span>
             <span className="pv__chip">Paper 4</span>
             <span className="pv__chip">Mark schemes</span>
           </div>

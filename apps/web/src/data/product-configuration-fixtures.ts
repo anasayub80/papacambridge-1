@@ -153,15 +153,17 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     return n ? `Exam series ${SERIES_START - n + 1} to ${SERIES_START}, every session the syllabus ran (fixture)` : undefined;
   };
 
+  // The owner's package wording, letter for letter, wherever Predicted Papers packages show (owner brief, 18 Dec 2026).
+  // Premium (Cambridge candidate responses) is offered for CAIE only.
   const PREDICTED_PACKAGES = {
-    basic: v("pkg-basic", "Basic", { note: "Questions and mark schemes", includes: ["Predicted papers for the chosen session", "Mark schemes"] }),
+    basic: v("pkg-basic", "Basic", { note: "Questions with Mark Scheme", includes: ["Predicted papers for the chosen session", "Mark Scheme"] }),
     pro: v("pkg-pro", "Pro", {
-      note: "Adds worked answers",
-      includes: ["Predicted papers for the chosen session", "Mark schemes", "Worked answers to every question"],
+      note: "Questions with Mark Scheme and Detailed Answers",
+      includes: ["Predicted papers for the chosen session", "Mark Scheme", "Detailed Answers"],
     }),
     premium: v("pkg-premium", "Premium", {
-      note: "Adds annotated example answers",
-      includes: ["Predicted papers for the chosen session", "Mark schemes", "Worked answers to every question", "Annotated example answers"],
+      note: "Questions with Mark Scheme and Detailed Answers plus Latest Cambridge Candidate Responses",
+      includes: ["Predicted papers for the chosen session", "Mark Scheme", "Detailed Answers", "Latest Cambridge Candidate Responses"],
     }),
   };
 
@@ -194,7 +196,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
       packageGroup([PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.pro, PREDICTED_PACKAGES.premium]),
     ],
     axes: { session: ["2027-feb-mar", "2027-may-jun"], variant: ["v1", "v2", "v3", "all"], package: ["pkg-basic", "pkg-pro", "pkg-premium"] },
-    // February/March runs one variant only.
+    // February March runs one variant only.
     valid: (c) => c.session !== "2027-feb-mar" || c.variant === "v2",
     price: (c) =>
       c.variant === "all"
@@ -625,7 +627,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
    * Test options for a pack without hand-written ones, from its own data: its category decides the
    * groups; a Level group only for AS & A Level (and SL/HL for the IB); tiers only for UK boards'
    * Foundation & Higher subjects; its own papers, components or units; its board's sessions and
-   * wording (variants and February/March only for CAIE). Deterministic: the same pack always gets
+   * wording (variants and February March only for CAIE). Deterministic: the same pack always gets
    * the same options and prices.
    */
   const generated = (product: Product): ProductConfiguration => {

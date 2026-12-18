@@ -129,7 +129,7 @@ function renderWorkspace(itemSlug = "2025-mj-42", initialView: "single" | "split
 describe("reader with the index", () => {
   it("marks the open document and switches documents of this paper in place", async () => {
     renderWorkspace();
-    const index = screen.getByRole("navigation", { name: "Documents in May/June 2025" });
+    const index = screen.getByRole("navigation", { name: "Documents in May June 2025" });
     const open = within(index).getByRole("link", { current: "page" });
     expect(open).toHaveTextContent("Paper 4 · Variant 2");
     expect(open).toHaveAttribute("href", `${LISTING}/2025-mj-42`);
@@ -142,7 +142,7 @@ describe("reader with the index", () => {
     expect(screen.getAllByRole("radio", { name: /Mark scheme/ })[0]).toHaveAttribute("aria-checked", "true");
     await waitFor(() => expect(window.location.search).toBe("?doc=ms"));
 
-    expect(within(index).getByRole("link", { name: /All papers in May\/June 2025/ })).toHaveAttribute(
+    expect(within(index).getByRole("link", { name: /All papers in May June 2025/ })).toHaveAttribute(
       "href",
       `${LISTING}?year=2025&session=mj`,
     );
@@ -151,8 +151,8 @@ describe("reader with the index", () => {
   it("switches series without adding history", () => {
     renderWorkspace();
     const series = screen.getByRole("combobox", { name: "Series" });
-    expect(selectedOption(series)).toBe("May/June 2025");
-    chooseOption(series, "Oct/Nov 2024");
+    expect(selectedOption(series)).toBe("May June 2025");
+    chooseOption(series, "October November 2024");
     expect(nav.replace).toHaveBeenCalledWith(`${LISTING}/2024-on-42`, { scroll: false });
     expect(nav.push).not.toHaveBeenCalled();
   });

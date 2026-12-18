@@ -67,7 +67,7 @@ import { PartNavigator } from "./part-navigator";
 
 export interface AnswerContext {
   readonly subjectLabel: string;
-  /** "May/June 2025 · Paper 42". */
+  /** "May June 2025 · Paper 42". */
   readonly paperLabel: string;
   readonly readerHref: string;
   readonly backHref: string;

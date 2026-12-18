@@ -49,7 +49,7 @@ export interface Money {
 export interface OptionValue {
   /** Stable within its group ("2027-may-jun", "v1", "pkg-pro"); cart lines keep it. */
   readonly id: string;
-  /** As shown on the option: "May/June 2027". */
+  /** As shown on the option: "May June 2027". */
   readonly label: string;
   /** For summaries and cart lines when shorter than the label: "Paper 1". */
   readonly short?: string;
@@ -101,7 +101,7 @@ export interface Variation {
   readonly availabilityNote?: string;
   /** The exact materials of this variation; overrides the package's list. */
   readonly includes?: readonly string[];
-  /** What it covers, in exam terms: "May/June and October/November series, 2022 to 2024". */
+  /** What it covers, in exam terms: "May June and October November series, 2022 to 2024". */
   readonly coverage?: string;
   /** Delivery for this variation when it differs from the product's. */
   readonly delivery?: string;

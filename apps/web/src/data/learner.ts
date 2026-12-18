@@ -108,7 +108,7 @@ export const SAMPLE_CONTINUE: readonly ActivityItem[] = [
   {
     id: "resume-paper",
     kind: "paper",
-    title: "Paper 4 (Extended), May/June 2025",
+    title: "Paper 4 (Extended), May June 2025",
     subjectKey: "caie/igcse/mathematics-0580",
     detail: "Page 6 of 20 · question paper",
     progress: 0.3,
@@ -128,7 +128,7 @@ export const SAMPLE_CONTINUE: readonly ActivityItem[] = [
   {
     id: "resume-mcq",
     kind: "mcq",
-    title: "Paper 2 (Multiple Choice, Extended), May/June 2025",
+    title: "Paper 2 (Multiple Choice, Extended), May June 2025",
     subjectKey: "caie/igcse/biology-0610",
     detail: "18 of 40 questions answered",
     progress: 0.45,

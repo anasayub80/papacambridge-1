@@ -201,7 +201,7 @@ export interface TopicQuestion extends ContentRef {
   /** The board's component ("4"), with its name ("Theory"). */
   readonly paper: { readonly paper: string; readonly name: string };
   readonly year: number;
-  /** Board session id ("mj") and label ("May/June"). */
+  /** Board session id ("mj") and label ("May June"). */
   readonly session: { readonly id: string; readonly label: string };
   readonly source: QuestionSource | { readonly kind: "mcq-bank"; readonly paperId: string; readonly identifier: string; readonly number: number };
   /** Only explicitly synthetic ratings: nothing claims a verified difficulty. */

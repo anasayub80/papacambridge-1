@@ -106,7 +106,7 @@ describe("/mcq keeps the picker's space while the board is read (QA-44)", () => 
 describe("Answer online's loading state has the workspace's shape (QA-45)", () => {
   const CTX: AnswerContext = {
     subjectLabel: "Mathematics 0580",
-    paperLabel: "May/June 2025 · Paper 4 · Variant 2",
+    paperLabel: "May June 2025 · Paper 4 · Variant 2",
     readerHref: "/boards/caie/igcse/mathematics-0580/past-papers/2025-mj-42",
     backHref: "/boards/caie/igcse/mathematics-0580/past-papers/2025-mj-42",
     backLabel: "the paper",

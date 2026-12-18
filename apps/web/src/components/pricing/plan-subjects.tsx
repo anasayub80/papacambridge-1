@@ -9,8 +9,10 @@ import { VARIANTS_QUESTION, type PlanQuestion } from "@/lib/plan-included";
 
 /*
  * The plans page's subjects step (owner brief "Separate Subject Selection from the Add-ons Page", 17 Dec
- * 2026): step 2 of 1 Student Plan → 2 Subjects → 3 Add-ons → 4 Review & checkout. The student picks every
- * subject from a searchable list of the level's subjects; nothing is chosen for them. Each chosen subject is
+ * 2026): step 2 of 1 Student Plan → 2 Subjects → 3 Predicted Papers → 4 Review & checkout. The student picks every
+ * subject from a searchable list of the level's subjects, its popular ones first under "Popular Subjects" and the
+ * rest under "Other Subjects" (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026; the list is data,
+ * `data/popular-subjects.ts`); nothing is chosen for them. Each chosen subject is
  * its own Student Plan, and the student picks Go, Plus, Pro or Ultra for each one in its row (owner brief
  * "Simplify the Subject Selection Page", 17 Dec 2026): a new subject starts on the plan chosen in step 1.
  * The subject list comes first (owner, 17 Dec 2026: "bring subject card on top"). No administrative zone
@@ -65,6 +67,7 @@ export function SubjectChooser({
   boardCode,
   levelName,
   subjects,
+  popular = [],
   chosen,
   max,
   missing,
@@ -83,6 +86,8 @@ export function SubjectChooser({
   levelName: string;
   /** The level's subjects; null while they load. */
   subjects: readonly PlanSubject[] | null;
+  /** The level's popular subjects' ids, in order: listed first, under "Popular Subjects" (none: one list). */
+  popular?: readonly string[];
   /** The subjects in the purchase, in the order chosen, each with its plan. */
   chosen: readonly ChosenSubject[];
   /** At most this many subjects in one purchase (`PLAN_MAX_SUBJECTS`). */
@@ -102,6 +107,8 @@ export function SubjectChooser({
   const [query, setQuery] = useState("");
   const chosenHeading = useId();
   const listHeading = useId();
+  const popularHeading = useId();
+  const otherHeading = useId();
   const focusAfter = useRef<string | null>(null);
   useEffect(() => {
     const id = focusAfter.current;
@@ -142,6 +149,46 @@ export function SubjectChooser({
       </div>
     );
   }
+
+  /**
+   * Popular subjects first, in the data's order, then every other one (owner brief, 18 Dec 2026). Not while searching,
+   * where every match is one list, nor for a level with no popular list.
+   */
+  const popularShown = wanted ? [] : popular.flatMap((id) => shown.find((entry) => entry.id === id) ?? []);
+  const sections = popularShown.length ? { popular: popularShown, other: shown.filter((entry) => !popularShown.includes(entry)) } : null;
+  /** The subjects as checkboxes: the existing selection card, its name, then its syllabus code. */
+  const list = (entries: readonly PlanSubject[]) => (
+    <ul className="spcw-slist">
+      {entries.map((entry) => {
+        const on = chosenIds.has(entry.id);
+        const { name, code } = splitSubjectLabel(entry.label);
+        const held = chosen.find((item) => item.id === entry.id);
+        return (
+          <li key={entry.id}>
+            <label className="spcw-check spcw-subj" htmlFor={checkId(entry.id)}>
+              <input
+                id={checkId(entry.id)}
+                type="checkbox"
+                checked={on}
+                disabled={!on && full}
+                onChange={(event) => {
+                  if (event.target.checked) onAdd(entry.id);
+                  else if (held) remove(held, checkId(entry.id));
+                }}
+              />
+              <span className="spcw-subj__name">{name}</span>
+              {code ? (
+                <>
+                  {" "}
+                  <span className="spcw-subj__code">{code}</span>
+                </>
+              ) : null}
+            </label>
+          </li>
+        );
+      })}
+    </ul>
+  );
 
   /** Takes a subject out at once, never after asking (owner, 17 Dec 2026: "simple as uncheck, no double verification"). Focus stays near. */
   const remove = (entry: ChosenSubject, after: string) => {
@@ -246,41 +293,30 @@ export function SubjectChooser({
               {wanted ? `${shown.length} ${shown.length === 1 ? "subject matches" : "subjects match"} “${query.trim()}”.` : ""}
             </p>
             {full ? <p className="spcw-prod__note">Up to {max} subjects in one purchase.</p> : null}
-            {shown.length ? (
-              <div role="group" aria-labelledby={listHeading}>
-              <ul className="spcw-slist">
-                {shown.map((entry) => {
-                  const on = chosenIds.has(entry.id);
-                  const { name, code } = splitSubjectLabel(entry.label);
-                  const held = chosen.find((item) => item.id === entry.id);
-                  return (
-                    <li key={entry.id}>
-                      <label className="spcw-check spcw-subj" htmlFor={checkId(entry.id)}>
-                        <input
-                          id={checkId(entry.id)}
-                          type="checkbox"
-                          checked={on}
-                          disabled={!on && full}
-                          onChange={(event) => {
-                            if (event.target.checked) onAdd(entry.id);
-                            else if (held) remove(held, checkId(entry.id));
-                          }}
-                        />
-                        <span className="spcw-subj__name">{name}</span>
-                        {code ? (
-                          <>
-                            {" "}
-                            <span className="spcw-subj__code">{code}</span>
-                          </>
-                        ) : null}
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
-              </div>
-            ) : (
+            {!shown.length ? (
               <p className="spcw-prod__none">{`No ${boardCode} ${levelName} subject matches “${query.trim()}”.`}</p>
+            ) : sections ? (
+              // Popular first, then the rest, each its own group under its heading; searching lists every match as one.
+              <>
+                <div className="spcw-sgrp" role="group" aria-labelledby={popularHeading}>
+                  <h4 id={popularHeading} className="spcw-sgrp__h">
+                    Popular Subjects
+                  </h4>
+                  {list(sections.popular)}
+                </div>
+                {sections.other.length ? (
+                  <div className="spcw-sgrp" role="group" aria-labelledby={otherHeading}>
+                    <h4 id={otherHeading} className="spcw-sgrp__h">
+                      Other Subjects
+                    </h4>
+                    {list(sections.other)}
+                  </div>
+                ) : null}
+              </>
+            ) : (
+              <div role="group" aria-labelledby={listHeading}>
+                {list(shown)}
+              </div>
             )}
           </>
         )}

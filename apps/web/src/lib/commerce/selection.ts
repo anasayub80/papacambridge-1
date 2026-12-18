@@ -60,7 +60,7 @@ export function choiceGroups(config: ProductConfiguration): OptionGroup[] {
   return config.groups.filter((group) => distinctSets(config, group).size > 1);
 }
 
-/** Groups every variation has with the same value(s): shown as a fact ("Exam series: May/June 2027"). */
+/** Groups every variation has with the same value(s): shown as a fact ("Exam series: May June 2027"). */
 export function fixedGroups(config: ProductConfiguration): { group: OptionGroup; values: OptionValue[] }[] {
   const choices = choiceGroups(config);
   return config.groups

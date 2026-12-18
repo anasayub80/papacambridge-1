@@ -49,7 +49,7 @@ export function daysToGo(examDate: string, today: IsoDate): { readonly days: num
   return { days, label: days === -1 ? "Passed yesterday" : `Passed ${-days} days ago`, past: true };
 }
 
-/** "Physics: May/June 2027, 14 May 2027". */
+/** "Physics: May June 2027, 14 May 2027". */
 export function goalText(goal: Pick<ExamGoal, "session" | "examDate">): string {
   return goal.session ? `${goal.session} · ${formatDay(goal.examDate)}` : formatDay(goal.examDate);
 }

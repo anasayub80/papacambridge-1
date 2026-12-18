@@ -34,7 +34,7 @@ export const EXAM_BOARDS: readonly ExamBoardCandidate[] = [
     region: "International",
     qualifications: ["IGCSE", "O Level", "AS & A Level", "Pre-U"],
     sampleCodes: ["0580", "0610", "0625", "9709"],
-    seriesPattern: "Feb/Mar · May/Jun · Oct/Nov",
+    seriesPattern: "February March · May June · October November",
     legacyStatus: "Existing CAIE core",
   },
   {
@@ -44,7 +44,7 @@ export const EXAM_BOARDS: readonly ExamBoardCandidate[] = [
     region: "UK & International",
     qualifications: ["GCSE", "International GCSE", "A Level", "International A Level"],
     sampleCodes: ["4BI1", "4MA1", "1MA1", "9MA0"],
-    seriesPattern: "Jan · May/Jun · Oct/Nov",
+    seriesPattern: "January · May June · October November",
     legacyStatus: "Candidate multi-board expansion",
   },
   {
@@ -54,7 +54,7 @@ export const EXAM_BOARDS: readonly ExamBoardCandidate[] = [
     region: "England, Wales & NI",
     qualifications: ["GCSE", "AS & A Level"],
     sampleCodes: ["8461", "8300", "7402", "7408"],
-    seriesPattern: "May/Jun · Nov",
+    seriesPattern: "May June · November",
     legacyStatus: "Candidate multi-board expansion",
   },
   {
@@ -64,7 +64,7 @@ export const EXAM_BOARDS: readonly ExamBoardCandidate[] = [
     region: "United Kingdom",
     qualifications: ["GCSE", "AS & A Level"],
     sampleCodes: ["J247", "J560", "H420", "H556"],
-    seriesPattern: "May/Jun",
+    seriesPattern: "May June",
     legacyStatus: "Candidate multi-board expansion",
   },
   {
@@ -104,7 +104,7 @@ export const EXAM_BOARDS: readonly ExamBoardCandidate[] = [
     region: "Scotland",
     qualifications: ["National 5", "Higher", "Advanced Higher"],
     sampleCodes: ["C847", "C807", "C857"],
-    seriesPattern: "April/May",
+    seriesPattern: "April May",
     legacyStatus: "Candidate multi-board expansion",
   },
 ] as const;

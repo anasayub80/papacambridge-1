@@ -313,7 +313,7 @@ describe("figures added for the paper", () => {
 
 const CTX: AnswerContext = {
   subjectLabel: "Mathematics 0580",
-  paperLabel: "May/June 2025 · Paper 4 · Variant 2",
+  paperLabel: "May June 2025 · Paper 4 · Variant 2",
   readerHref: "/boards/caie/igcse/mathematics-0580/past-papers/2025-mj-42",
   backHref: "/boards/caie/igcse/mathematics-0580/past-papers/2025-mj-42",
   backLabel: "the paper",

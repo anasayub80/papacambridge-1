@@ -53,7 +53,7 @@ export const VIDEOS: readonly VideoResource[] = [
   define({
     id: `vid:${PHYSICS}:2025-mj-22`,
     kind: "paper-solution",
-    title: "Paper 22, May/June 2025: questions 1–5 worked through",
+    title: "Paper 22, May June 2025: questions 1–5 worked through",
     summary: "Each multiple-choice question solved in turn: read the question, rule out wrong options, check the answer.",
     subjectKey: PHYSICS,
     syllabusVersion: PHYSICS_SYLLABUS,
@@ -74,7 +74,7 @@ export const VIDEOS: readonly VideoResource[] = [
   define({
     id: `vid:${BIOLOGY}:2026-mj-21`,
     kind: "paper-solution",
-    title: "Paper 21, May/June 2026: questions 1–5 worked through",
+    title: "Paper 21, May June 2026: questions 1–5 worked through",
     summary: "The first five multiple-choice questions, one at a time, with the reason each wrong option fails.",
     subjectKey: BIOLOGY,
     syllabusVersion: BIOLOGY_SYLLABUS,

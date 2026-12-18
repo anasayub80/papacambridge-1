@@ -79,7 +79,7 @@ export interface PlanTask {
 export interface ExamGoal {
   readonly id: string;
   readonly subjectKey: string;
-  /** "May/June 2027": the student's choice; never an official timetable. */
+  /** "May June 2027": the student's choice; never an official timetable. */
   readonly session: string;
   /** The exam day the student entered. Not their Pro pass's end date. */
   readonly examDate: IsoDate;

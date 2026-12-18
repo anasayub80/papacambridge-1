@@ -30,6 +30,7 @@ import { subjectPlanDetails, variantCount, VARIANTS_QUESTION } from "@/lib/plan-
 import type { DemoPlanLine } from "@/lib/plan-checkout";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { stepAction } from "@/test/plan-step-helpers";
 
 const nav = vi.hoisted(() => ({ replace: vi.fn(), search: new URLSearchParams() }));
 vi.mock("next/navigation", () => ({
@@ -373,7 +374,7 @@ describe("plans page: the variants on the Subjects step, and the Predicted Paper
     expect(screen.queryByText(/administrative zone/i)).toBeNull();
     expect(screen.queryByRole("group", { name: /tier|paper/i })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Continue to add-ons" }));
+    fireEvent.click(stepAction("Continue to Predicted Papers"));
     expect(within(groups[0]!).getByText("Choose at least one.")).toBeInTheDocument();
     expect(groups[0]).toHaveFocus();
     expect(nav.replace.mock.calls.some(([url]) => String(url).includes("step=add-ons"))).toBe(false);
@@ -391,7 +392,7 @@ describe("plans page: the variants on the Subjects step, and the Predicted Paper
     expect(screen.queryByText(/Included products set up for/)).toBeNull();
     expect(screen.getAllByText(/Plus · 2 variants × \$99/).length).toBeGreaterThan(0);
     expect(screen.getAllByText("$198.00").length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", { name: "Continue to add-ons" }));
+    fireEvent.click(stepAction("Continue to Predicted Papers"));
     expect(lastQuery().get("step")).toBe("add-ons");
     unmount();
 
@@ -403,10 +404,10 @@ describe("plans page: the variants on the Subjects step, and the Predicted Paper
     expect(screen.queryByRole("button", { name: /Compiled Past Papers/ })).toBeNull();
     // Predicted Papers are optional: the blue button walks the subjects one by one, then on to the review (owner, 17 Dec 2026).
     expect(screen.queryByRole("button", { name: "Continue to review" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Next subject" }));
+    fireEvent.click(stepAction("Next subject"));
     expect(screen.getByRole("tab", { name: "Accounting 0452" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText("Up to 99% accurate predictions for Accounting 0452.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Next subject" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Continue to review" })).not.toHaveAttribute("aria-disabled");
+    expect(stepAction("Continue to review")).not.toHaveAttribute("aria-disabled");
   });
 });

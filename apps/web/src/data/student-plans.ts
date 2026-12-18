@@ -400,7 +400,7 @@ export const PLAN_ACCESS_UNTIL = "30 June 2027";
 
 /**
  * The exam series each board's plans run through: the board's own series ending by `PLAN_ACCESS_UNTIL`
- * (its May/June, May, Summer or April/May series, as `EXAM_BOARDS[].seriesPattern` names them). Shown under each
+ * (its May June, May, Summer or April May series, as `EXAM_BOARDS[].seriesPattern` names them). Shown under each
  * plan's price as "Full access through your May June 2027 CAIE exams" (owner brief "Pricing Card Payment & Exam Access Wording", 16 Dec 2026; no slash, owner, 18 Dec 2026); a board
  * without one shows no line, never an unconfirmed date.
  */

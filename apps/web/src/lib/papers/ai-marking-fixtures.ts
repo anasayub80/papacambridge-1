@@ -301,7 +301,7 @@ export function markPrepared(request: AiMarkingRequest): AiMarkingResult {
 
 /**
  * Synthetic purchases for reviewing AI marking's entitlement states on the one sample paper
- * (Mathematics 0580 May/June 2025 Paper 4 Variant 2). Each is a variation of the fixture product
+ * (Mathematics 0580 May June 2025 Paper 4 Variant 2). Each is a variation of the fixture product
  * configurations (`variationId`), and its coverage is what `variationCoverage` reads from that
  * variation (tested). The refunded, cancelled and revoked states assume access is withdrawn: the
  * real refund and cancellation rules are the owner's open decision.

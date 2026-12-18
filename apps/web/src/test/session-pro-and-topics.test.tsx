@@ -95,7 +95,7 @@ const CONFIG: PackageConfig = {
   id: "pro-2030-06",
   name: "June 2030 session",
   shortName: "June 2030",
-  session: { label: "May/June", year: 2030 },
+  session: { label: "May June", year: 2030 },
   sales: { from: "2029-09-01", until: "2030-06-15" },
   accessUntil: "2030-06-30",
   price: null,

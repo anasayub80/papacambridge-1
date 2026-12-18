@@ -49,7 +49,7 @@ function input(change: Partial<PlanInput> = {}): PlanInput {
 }
 
 function goal(subjectKey: string, examIn: number, startIn = 0): ExamGoal {
-  return { id: `g-${subjectKey}-${examIn}`, subjectKey, session: "May/June 2027", examDate: addDays(TODAY, examIn), startDate: addDays(TODAY, startIn), note: "" };
+  return { id: `g-${subjectKey}-${examIn}`, subjectKey, session: "May June 2027", examDate: addDays(TODAY, examIn), startDate: addDays(TODAY, startIn), note: "" };
 }
 
 function task(change: Partial<PlanTask>): PlanTask {
@@ -234,7 +234,7 @@ describe("task completion", () => {
 /* ---------- Goals and the record ---------- */
 
 describe("exam goals and the plan record", () => {
-  const draft = { subjectKey: PHYSICS, session: "May/June 2028", note: "" };
+  const draft = { subjectKey: PHYSICS, session: "May June 2028", note: "" };
 
   it("accepts real future days only, including 29 February in leap years", () => {
     expect(validateGoal({ ...draft, examDate: "2028-02-29", startDate: "2027-03-02" }, TODAY)).toEqual({});
@@ -251,15 +251,15 @@ describe("exam goals and the plan record", () => {
     expect(daysToGo("2027-03-01", TODAY).label).toBe("Today");
     expect(daysToGo("2027-02-26", TODAY)).toEqual({ days: -3, label: "Passed 3 days ago", past: true });
     expect(sortGoals([goal(PHYSICS, -3), goal(MATHS, 30), goal(PHYSICS, 10)], TODAY).map((g) => g.examDate)).toEqual([addDays(TODAY, 10), addDays(TODAY, 30), addDays(TODAY, -3)]);
-    expect(sessionOptions([["Feb/March", 3], ["May/June", 6], ["Oct/Nov", 11]], "2027-06-30" as IsoDate)).toEqual([
-      "May/June 2027",
-      "Oct/Nov 2027",
-      "Feb/March 2028",
-      "May/June 2028",
-      "Oct/Nov 2028",
-      "Feb/March 2029",
-      "May/June 2029",
-      "Oct/Nov 2029",
+    expect(sessionOptions([["February March", 3], ["May June", 6], ["October November", 11]], "2027-06-30" as IsoDate)).toEqual([
+      "May June 2027",
+      "October November 2027",
+      "February March 2028",
+      "May June 2028",
+      "October November 2028",
+      "February March 2029",
+      "May June 2029",
+      "October November 2029",
     ]);
   });
 

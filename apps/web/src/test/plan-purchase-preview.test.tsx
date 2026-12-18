@@ -114,7 +114,7 @@ describe("plan purchase access preview", () => {
     expect(within(benefits).getByText("Mark My Answers")).toBeInTheDocument();
     // AI marking: only what the products cover, and the open question about plans said plainly.
     expect(region).toHaveTextContent("This order would include AI marking on these papers");
-    expect(within(region).getByRole("link", { name: "May/June 2025 · Paper 4 · Variant 2" })).toHaveAttribute(
+    expect(within(region).getByRole("link", { name: "May June 2025 · Paper 4 · Variant 2" })).toHaveAttribute(
       "href",
       expect.stringMatching(/^\/boards\/caie\/igcse\/mathematics-0580\/past-papers\/.+\/answer$/),
     );

@@ -50,12 +50,12 @@ const S = (id: string, label: string, code: string, month: number, aliases: stri
   aliases,
 });
 
-const CAIE_FM = S("fm", "Feb/March", "F/M", 3, ["fm", "m", "feb", "february", "march", "mar"]);
-const CAIE_MJ = S("mj", "May/June", "M/J", 6, ["mj", "s", "summer", "may", "june", "jun"]);
-const CAIE_ON = S("on", "Oct/Nov", "O/N", 11, ["on", "w", "winter", "oct", "october", "nov", "november"]);
+const CAIE_FM = S("fm", "February March", "F/M", 3, ["fm", "m", "feb", "february", "march", "mar"]);
+const CAIE_MJ = S("mj", "May June", "M/J", 6, ["mj", "s", "summer", "may", "june", "jun"]);
+const CAIE_ON = S("on", "October November", "O/N", 11, ["on", "w", "winter", "oct", "october", "nov", "november"]);
 const JAN = S("jan", "January", "Jan", 1, ["jan", "january"]);
 const JUN = S("jun", "June", "Jun", 6, ["jun", "june", "summer", "s"]);
-const MAY_JUN = S("jun", "May/June", "Jun", 6, ["jun", "june", "may", "mj", "summer", "s"]);
+const MAY_JUN = S("jun", "May June", "Jun", 6, ["jun", "june", "may", "mj", "summer", "s"]);
 const OCT = S("oct", "October", "Oct", 10, ["oct", "october"]);
 const NOV = S("nov", "November", "Nov", 11, ["nov", "november", "w", "winter"]);
 const SUMMER = S("sum", "Summer", "Sum", 6, ["summer", "sum", "june", "jun"]);
@@ -421,7 +421,7 @@ function sessionsFor(plan: QualificationPlan, subject: Subject): ExamSession[] {
   );
 }
 
-/** The exam sessions a subject is sat in ("May/June" and its month), from the board's sample paper plan (Phase 1B.9 planner). Never dates. */
+/** The exam sessions a subject is sat in ("May June" and its month), from the board's sample paper plan (Phase 1B.9 planner). Never dates. */
 export function examSessionLabels(subject: Subject): [string, number][] {
   const plan = PLANS[`${subject.boardSlug}/${subject.qualificationSlug}`];
   return plan ? sessionsFor(plan, subject).map((session) => [session.label, session.month]) : [];

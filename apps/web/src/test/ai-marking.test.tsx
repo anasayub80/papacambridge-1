@@ -75,7 +75,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 const PAPER = MATHS_SAMPLE_PAPER;
-/** The one Answer Online paper: Mathematics 0580 May/June 2025 Paper 4 Variant 2. */
+/** The one Answer Online paper: Mathematics 0580 May June 2025 Paper 4 Variant 2. */
 const P42: AnswerPaperRef = INTERACTIVE_PAPERS[0]!;
 const plan = (state: PlanHolding["state"], board: PlanHolding["board"] = "caie", qualification = "igcse"): PlanHolding => ({ state, board, qualification });
 const LATEST_FIVE = { from: 2022, to: 2026 } as const;
@@ -200,7 +200,7 @@ describe("what a purchase covers", () => {
     expect(found?.type).toBe("paper");
     if (found?.type !== "paper") return;
     expect({ year: found.paper.year, paper: Number(found.paper.paper), variant: found.paper.variant ?? null }).toEqual({ year: entry.year, paper: entry.paper, variant: entry.variant });
-    expect(entry.label).toBe("May/June 2025 · Paper 4 · Variant 2");
+    expect(entry.label).toBe("May June 2025 · Paper 4 · Variant 2");
   });
 
   it("reads a variation's years, paper and variant, and fails closed on what it can't read", () => {
@@ -229,8 +229,8 @@ describe("what a purchase covers", () => {
     expect(productAiMarking(getProduct("caie-igcse-mathematics-0580-topical-solved-papers")!)).toBeNull();
     // The product page names the paper on eligible products only, and says which choices include it.
     const yearly = productAiMarking(getProduct("caie-igcse-mathematics-0580-compiled-past-papers")!)!;
-    expect(yearly.papers).toEqual([{ id: INTERACTIVE_PAPERS[0]!.id, label: "May/June 2025 · Paper 4 · Variant 2", href: "/boards/caie/igcse/mathematics-0580/past-papers/2025-mj-42/answer" }]);
-    expect(yearly.byVariation["0580-yr-y5-p4-all"]).toEqual(["May/June 2025 · Paper 4 · Variant 2"]);
+    expect(yearly.papers).toEqual([{ id: INTERACTIVE_PAPERS[0]!.id, label: "May June 2025 · Paper 4 · Variant 2", href: "/boards/caie/igcse/mathematics-0580/past-papers/2025-mj-42/answer" }]);
+    expect(yearly.byVariation["0580-yr-y5-p4-all"]).toEqual(["May June 2025 · Paper 4 · Variant 2"]);
     expect(yearly.byVariation["0580-yr-y5-p4-v2"]).toBeDefined();
     expect(yearly.byVariation["0580-yr-y5-p4-v1"]).toBeUndefined();
     expect(yearly.byVariation["0580-yr-y5-p2-all"]).toBeUndefined();
@@ -432,7 +432,7 @@ describe("separation", () => {
 
 const CTX: AnswerContext = {
   subjectLabel: "Mathematics 0580",
-  paperLabel: "May/June 2025 · Paper 4 · Variant 2",
+  paperLabel: "May June 2025 · Paper 4 · Variant 2",
   readerHref: "/boards/caie/igcse/mathematics-0580/past-papers/2025-mj-42",
   backHref: "/boards/caie/igcse/mathematics-0580/past-papers/2025-mj-42",
   backLabel: "the paper",
@@ -633,9 +633,9 @@ describe("AI marking as an included feature", () => {
     renderBuyBox("caie-igcse-mathematics-0580-compiled-past-papers");
     const fact = screen.getByText(/^AI marking included:/);
     expect(fact).toHaveTextContent(
-      "AI marking included: when your chosen papers include May/June 2025 · Paper 4 · Variant 2 on Answer Online, AI Mark Answer gives an AI estimate against its mark scheme, with nothing else to buy or switch on.",
+      "AI marking included: when your chosen papers include May June 2025 · Paper 4 · Variant 2 on Answer Online, AI Mark Answer gives an AI estimate against its mark scheme, with nothing else to buy or switch on.",
     );
-    expect(within(fact).getByRole("link", { name: "May/June 2025 · Paper 4 · Variant 2" })).toHaveAttribute("href", "/boards/caie/igcse/mathematics-0580/past-papers/2025-mj-42/answer");
+    expect(within(fact).getByRole("link", { name: "May June 2025 · Paper 4 · Variant 2" })).toHaveAttribute("href", "/boards/caie/igcse/mathematics-0580/past-papers/2025-mj-42/answer");
   });
 
   it("makes no claim on products that don't include an Answer Online paper", () => {
@@ -670,7 +670,7 @@ describe("AI marking as an included feature", () => {
     expect(lines).toHaveLength(1);
     const card = lines[0]!.closest(".mlib-card")!;
     expect(card).toHaveTextContent("Mathematics 0580 Yearly Solved Past Papers");
-    expect(lines[0]!.nextElementSibling).toHaveTextContent("Included on Answer Online for May/June 2025 · Paper 4 · Variant 2");
+    expect(lines[0]!.nextElementSibling).toHaveTextContent("Included on Answer Online for May June 2025 · Paper 4 · Variant 2");
     expect(within(card as HTMLElement).queryByRole("button", { name: /AI|activate|turn on/i })).toBeNull();
   });
 });

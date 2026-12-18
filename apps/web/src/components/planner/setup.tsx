@@ -298,7 +298,7 @@ function GoalForm({ env, subjectKey, goal, onSave, onCancel }: { env: PlannerEnv
         {options.length > 1 ? (
           <SelectField id={`${id}-session`} label="Exam session" optional value={draft.session} onValueChange={(session) => set({ session })} options={options} error={errors.session} />
         ) : (
-          <TextField id={`${id}-session`} label="Exam session" optional value={draft.session} maxLength={60} placeholder="e.g. May/June 2027" onChange={(e) => set({ session: e.target.value })} error={errors.session} />
+          <TextField id={`${id}-session`} label="Exam session" optional value={draft.session} maxLength={60} placeholder="e.g. May June 2027" onChange={(e) => set({ session: e.target.value })} error={errors.session} />
         )}
         <TextField
           id={`${id}-exam`}

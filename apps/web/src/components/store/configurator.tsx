@@ -4,7 +4,7 @@ import type { OptionGroup, OptionValue, ProductConfiguration } from "@/lib/comme
 import { fixedGroups, valueStates, visibleGroups, type Cleared, type Selection, type ValueState } from "@/lib/commerce/selection";
 import { Select } from "@papacambridge/ui/select";
 import { ChevronDown } from "lucide-react";
-import { Fragment, useId, type ReactNode } from "react";
+import { Fragment, useId, type CSSProperties, type ReactNode } from "react";
 
 /*
  * The product configurator (board-specific variations, 12 Dec 2026): one component for every pack,
@@ -76,6 +76,36 @@ function notOfferedText(group: OptionGroup, states: Map<string, ValueState>): st
   return [...reasons]
     .map(([key, names]) => (key ? `Not offered with ${key}: ${listText(names)}.` : `Not offered with your other choices: ${listText(names)}.`))
     .join(" ");
+}
+
+/**
+ * How wide a group's tiles need to be, in ems of the tile's own type: its widest label, or a note's share (notes are
+ * set smaller, and may wrap past `NOTE_EM`), so a tile row holds as many as fit those words on one line and no more
+ * (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026: "only introduce line breaks when the available screen
+ * width genuinely requires them"). store.css turns it into each tile's starting width.
+ */
+const NOTE_SCALE = 0.85;
+const NOTE_EM = 17;
+/**
+ * A line's width in ems of Plus Jakarta Sans at the tiles' weight, by kind of character (measured 18 Dec 2026: space
+ * .17, narrow letters and marks .33, lower case .59, figures .62, capitals .67, m and w .9). Close enough to size a
+ * tile; store.css allows a little more.
+ */
+export function textEm(text: string): number {
+  let em = 0;
+  for (const char of text) {
+    if (char === " ") em += 0.17;
+    else if (/[fijlrtI1.,:;'()/|!-]/.test(char)) em += 0.33;
+    else if (/[mwMW]/.test(char)) em += 0.9;
+    else if (/[A-Z]/.test(char)) em += 0.67;
+    else if (/[0-9]/.test(char)) em += 0.62;
+    else em += 0.59;
+  }
+  return em;
+}
+export function tileEm(values: readonly OptionValue[]): number {
+  const widest = Math.max(1, ...values.map((value) => Math.max(textEm(value.label), value.note ? Math.min(textEm(value.note) * NOTE_SCALE, NOTE_EM) : 0)));
+  return Math.round(widest * 100) / 100;
 }
 
 const tagFor = (state: ValueState | undefined) =>
@@ -189,7 +219,7 @@ export function Configurator({
                 <ChevronDown width={18} height={18} strokeWidth={2} aria-hidden="true" />
               </Select>
             ) : (
-              <div className="cfg__tiles">
+              <div className="cfg__tiles" style={{ "--cfg-tile-em": tileEm(group.values) } as CSSProperties}>
                 {group.values.map((value) => {
                   const state = states.get(value.id);
                   const checked = chosen.includes(value.id);

@@ -34,7 +34,7 @@ export interface QuestionSummary {
   readonly calculator: boolean;
   /** The first words of the question. */
   readonly preview: string;
-  /** "Sample paper 2025 May/June Paper 42, question 3" or the MCQ paper identifier. */
+  /** "Sample paper 2025 May June Paper 42, question 3" or the MCQ paper identifier. */
   readonly source: string;
 }
 

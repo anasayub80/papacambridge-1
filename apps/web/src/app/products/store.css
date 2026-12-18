@@ -283,7 +283,16 @@
   .cfg__legend-hint { font-weight: 400; color: var(--muted); }
   .cfg__legend-val { margin-left: auto; font-weight: 500; color: var(--accent-deep-text); }
   .cfg__help { margin-top: -6px; font-size: 13px; line-height: 19px; color: var(--muted); }
-  .cfg__tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+  /* Tiles take the width their words need and share the rest (owner brief "Checkout Flow & Predicted Papers", 18 Dec
+     2026): each tile starts at the group's widest label (`--cfg-tile-em`, from configurator.tsx, at the tile's type
+     size, with 5% to spare for the bolder chosen tile, plus its padding, border and radio: `--cfg-tile-chrome`), so a
+     row holds as many as fit whole and they grow equally to fill it; a row with fewer (the last) fills it too, never
+     leaving an empty space on the right. A tile is never narrower than its label, note or tag on one line
+     (`min-width: fit-content`; owner brief, 18 Dec 2026: option text on one line wherever the width permits, site-wide),
+     so a long note moves its tile to a row of its own rather than wrapping beside another. Never wider than the row:
+     on a narrow screen a long label wraps inside its tile. */
+  .cfg__tiles { --cfg-tile-fs: 15px; --cfg-tile-chrome: 60px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .cfg__tiles > .cfg__tile { flex: 1 1 calc(var(--cfg-tile-em, 6) * var(--cfg-tile-fs) * 1.05 + var(--cfg-tile-chrome)); min-width: 0; min-width: fit-content; max-width: 100%; }
   .cfg__tile { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; column-gap: 10px; row-gap: 2px; min-height: 52px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); font-size: 15px; line-height: 20px; font-weight: 500; color: var(--text-2); cursor: pointer; transition: border-color .2s, background-color .2s; }
   .cfg__tile:hover { border-color: var(--control-line); }
   .cfg__tile input { grid-row: 1 / span 3; align-self: center; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
@@ -307,7 +316,7 @@
   .cfg__group[aria-invalid="true"] .cfg__tile:not([data-off]), .cfg__group[aria-invalid="true"] .cfg__select { border-color: var(--danger); }
   .cfg--compact { gap: 14px; }
   .cfg--compact .cfg__legend { margin-bottom: 6px; font-size: 14px; }
-  .cfg--compact .cfg__tiles { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .cfg--compact .cfg__tiles { --cfg-tile-fs: 14px; gap: 8px; }
   .cfg--compact .cfg__tile, .cfg--compact .cfg__select { min-height: 44px; font-size: 14px; }
 
   /* The chosen package (a version of this pack, never a Student Plan) and the selection summary */

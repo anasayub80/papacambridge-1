@@ -72,7 +72,7 @@ export interface CatalogSubject {
   readonly mocks?: readonly CatalogMock[];
   /** Courses for the subject (lesson completion is resource completion, never mastery). */
   readonly courses?: readonly { readonly slug: string; readonly title: string; readonly lessons: number }[];
-  /** The exam sessions the subject is sat in: label and month ("May/June", 6), from the sample paper plan. Never dates. */
+  /** The exam sessions the subject is sat in: label and month ("May June", 6), from the sample paper plan. Never dates. */
   readonly x?: readonly (readonly [string, number])[];
 }
 

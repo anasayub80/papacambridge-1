@@ -17,7 +17,7 @@ export interface McqAssistantInput {
   readonly subjectKey: string;
   readonly question: McqQuestion;
   readonly number: number;
-  /** "Paper 22 · May/June 2025" or the practice set's label. */
+  /** "Paper 22 · May June 2025" or the practice set's label. */
   readonly setLabel: string;
   /** The paper (or attempt, for a mixed set) the question is in. */
   readonly resourceId: string;

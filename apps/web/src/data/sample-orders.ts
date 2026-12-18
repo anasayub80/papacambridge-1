@@ -115,7 +115,7 @@ export const SAMPLE_PURCHASE_ORDERS: readonly SampleOrder[] = process.env.PC_FIX
         category: "Predicted Papers",
         variation: "Paper 2, Paper 4",
         subjectKey: "caie/igcse/biology-0610",
-        session: "May/June 2026 session",
+        session: "May June 2026 session",
         unitAmount: 800,
       }),
     ],
@@ -280,7 +280,7 @@ export const SAMPLE_PASS_ORDERS: readonly SampleOrder[] = process.env.PC_FIXTURE
     placedOn: "2026-02-10",
     status: "completed",
     currency: "USD",
-    lines: [pro("pro-2026-06", "PapaCambridge Pro, June 2026 session", "May/June 2026")],
+    lines: [pro("pro-2026-06", "PapaCambridge Pro, June 2026 session", "May June 2026")],
   },
   {
     id: "so-1039",
@@ -289,7 +289,7 @@ export const SAMPLE_PASS_ORDERS: readonly SampleOrder[] = process.env.PC_FIXTURE
     placedOn: "2026-10-01",
     status: "completed",
     currency: "USD",
-    lines: [pro("pro-2026-11", "PapaCambridge Pro, November 2026 session", "October/November 2026")],
+    lines: [pro("pro-2026-11", "PapaCambridge Pro, November 2026 session", "October November 2026")],
   },
   {
     id: "so-1046",
@@ -298,7 +298,7 @@ export const SAMPLE_PASS_ORDERS: readonly SampleOrder[] = process.env.PC_FIXTURE
     placedOn: "2026-11-20",
     status: "completed",
     currency: "USD",
-    lines: [pro("pro-2027-06", "PapaCambridge Pro, June 2027 session", "May/June 2027")],
+    lines: [pro("pro-2027-06", "PapaCambridge Pro, June 2027 session", "May June 2027")],
   },
 ] : [];
 

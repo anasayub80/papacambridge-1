@@ -1,5 +1,6 @@
 import type { BoardSlug } from "@/data/boards";
 import { getSubjects } from "@/data/curriculum";
+import { popularSubjectIds } from "@/data/popular-subjects";
 import { getProducts, getProductType, productConfiguration, type Product, type ProductType } from "@/data/products";
 import {
   PLAN_PRODUCT_CATEGORIES,
@@ -196,4 +197,14 @@ export function planSubjects(board: BoardSlug, level: Pick<PlanLevel, "qualifica
   return getSubjects(board, level.qualification)
     .map((subject) => ({ id: subject.slug, label: subject.code ? `${subject.name} ${subject.code}` : subject.name }))
     .sort((a, b) => a.label.localeCompare(b.label));
+}
+
+/**
+ * The level's popular subjects, from `data/popular-subjects.ts` (provisional until the owner confirms it), in its
+ * order, each one the level really has: the subjects step lists them first, under "Popular Subjects" (owner brief
+ * "Checkout Flow & Predicted Papers", 18 Dec 2026). None where no list is held.
+ */
+export function planPopularSubjects(board: BoardSlug, level: Pick<PlanLevel, "qualification">): readonly string[] {
+  const held = new Set(getSubjects(board, level.qualification).map((subject) => subject.slug));
+  return popularSubjectIds(board, level.qualification).filter((id) => held.has(id));
 }
