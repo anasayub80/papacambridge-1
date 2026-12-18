@@ -201,7 +201,8 @@ export function subjectPlanDetails(input: PlanDetailsInput): SubjectPlanDetails 
   else {
     const answer = ask({
       id: VARIANTS_QUESTION,
-      label: "Which variants do you want?",
+      // For the study resources the plan includes, never Predicted Papers (owner, 18 Dec 2026).
+      label: "Select variants for your included study resources.",
       multiple: true,
       options: variantValues.map((value) => ({ id: value.id, label: value.label })),
     });

@@ -130,8 +130,9 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
   ): OptionGroup => ({ id, attribute, label, selection: "single", required: true, values, ...extra });
 
   const CAIE_SESSIONS = {
-    fm27: v("2027-feb-mar", "February/March 2027", { short: "Feb/Mar 2027" }),
-    mj27: v("2027-may-jun", "May/June 2027", { short: "May/Jun 2027" }),
+    // Session names in full, with no slash, everywhere they are bought (owner, 18 Dec 2026: "May June 2027").
+    fm27: v("2027-feb-mar", "February March 2027"),
+    mj27: v("2027-may-jun", "May June 2027"),
   };
 
   const variants = (count: 2 | 3) => {
@@ -399,7 +400,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     ],
     axes: { session: ["2027-may-jun"], variant: ["v1", "v2", "all"], package: ["pkg-basic", "pkg-pro", "pkg-premium"] },
     price: (c) => pick({ "pkg-basic": 1150, "pkg-pro": 1650, "pkg-premium": 2150 }, String(c.package))! * (c.variant === "all" ? 2 : 1),
-    availability: () => ["preorder", "Pre-order: released before the May/June 2027 exams (fixture)."],
+    availability: () => ["preorder", "Pre-order: released before the May June 2027 exams (fixture)."],
     delivery: PREDICTED_DELIVERY,
   });
 
@@ -529,7 +530,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     slug: "edexcel-gcse-mathematics-1ma1-predicted-papers",
     sku: "1ma1-pred",
     groups: [
-      group("series", "session", "Exam series", [v("2027-summer", "May/June 2027")]),
+      group("series", "session", "Exam series", [v("2027-summer", "May June 2027")]),
       group("tier", "tier", "Tier", [v("foundation", "Foundation"), v("higher", "Higher")]),
       packageGroup([PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.pro]),
     ],
@@ -603,10 +604,10 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
   /* ---------- Generated test options for every other sample pack ---------- */
 
   const TEST_YEAR = 2027;
-  const CAIE_SESSION_NAMES: Readonly<Record<string, { id: string; label: string; short: string }>> = {
-    fm: { id: "2027-feb-mar", label: "February/March", short: "Feb/Mar" },
-    mj: { id: "2027-may-jun", label: "May/June", short: "May/Jun" },
-    on: { id: "2027-oct-nov", label: "October/November", short: "Oct/Nov" },
+  const CAIE_SESSION_NAMES: Readonly<Record<string, { id: string; label: string }>> = {
+    fm: { id: "2027-feb-mar", label: "February March" },
+    mj: { id: "2027-may-jun", label: "May June" },
+    on: { id: "2027-oct-nov", label: "October November" },
   };
   const TYPE_SKU: Readonly<Record<ProductType, string>> = {
     "predicted-papers": "pred",
@@ -658,8 +659,9 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     const sessions = collection ? sessionsOf(collection.papers) : [];
     const sessionValues = sessions.map(({ session }) => {
       const caieName = caie ? CAIE_SESSION_NAMES[session.id] : undefined;
-      if (caieName) return v(caieName.id, `${caieName.label} ${TEST_YEAR}`, { short: `${caieName.short} ${TEST_YEAR}` });
-      return v(`${TEST_YEAR}-${session.id}`, board === "sqa" ? `${TEST_YEAR} diet` : `${session.label} ${TEST_YEAR}`);
+      if (caieName) return v(caieName.id, `${caieName.label} ${TEST_YEAR}`);
+      // "May June 2027", never "May/June 2027" (owner, 18 Dec 2026).
+      return v(`${TEST_YEAR}-${session.id}`, board === "sqa" ? `${TEST_YEAR} diet` : `${session.label.replace(/\s*\/\s*/g, " ")} ${TEST_YEAR}`);
     });
     const sessionTerm = caie || board === "ib" ? "session" : board === "sqa" ? "diet" : "series";
     const sessionGroup = sessionValues.length ? group("session", "session", `Exam ${sessionTerm}`, sessionValues) : null;

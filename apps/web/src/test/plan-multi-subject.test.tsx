@@ -61,7 +61,7 @@ const MATHS = { subject: "mathematics-0580", answers: "variants:v2" };
 const ACCOUNTING = { subject: "accounting-0452", answers: "variants:v1" };
 /** Physics with its variants not chosen yet: its plan can't be set up. */
 const PHYSICS = { subject: "physics-0625" };
-/** A paid Predicted Papers variant for Accounting (May/June 2027, Variant 1, Basic): $13.00 in the shop. */
+/** A paid Predicted Papers variant for Accounting (May June 2027, Variant 1, Basic): $13.00 in the shop. */
 const ACCOUNTING_PRED = "caie-igcse-accounting-0452-predicted-papers~caie-igcse-accounting-0452-pred-2027-may-jun-v1-pkg-basic";
 /** A shop product that is not Predicted Papers: it can no longer be added to a plan (owner, 17 Dec 2026). */
 const ACCOUNTING_EXTRA = "caie-igcse-accounting-0452-yearly-solved-papers~caie-igcse-accounting-0452-sol-yearly-y3-p1-pkg-basic";
@@ -192,7 +192,8 @@ describe("multi-subject Student Plans: one demo checkout for every subject", () 
     const result = planCheckoutFromParams(plusQuery([{ ...MATHS, answers: "variants:v1.v2" }]), planAddonOffer, { multiSubject: true });
     if (!result.ok) throw new Error(result.reason);
     const plan = result.snapshot.lines.find((line) => line.kind === "plan")!;
-    expect([plan.amount, plan.detail]).toEqual([19800, "2 variants × $99"]);
+    // Named as the plan's own study resources, never Predicted Papers (owner, 18 Dec 2026).
+    expect([plan.amount, plan.detail]).toEqual([19800, "Study resources for Variant 1, Variant 2 · 2 × $99"]);
     expect(result.snapshot.total).toBe(19800);
     // What it includes is set up for both variants, at no charge.
     const included = result.snapshot.lines.filter((line) => line.included);
@@ -304,7 +305,7 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
     expect(within(panel).getByRole("heading", { name: "Predicted Papers" })).toBeInTheDocument();
     expect(within(panel).getByText("Up to 99% accurate predictions for Accounting 0452.")).toBeInTheDocument();
     expect(within(panel).queryByRole("button", { name: "Predicted Papers" })).toBeNull();
-    expect(within(panel).getByRole("group", { name: "Choose your variants" })).toBeInTheDocument();
+    expect(within(panel).getByRole("group", { name: "Choose your Predicted Papers" })).toBeInTheDocument();
     expect(within(panel).queryByText(/Mathematics 0580/)).toBeNull();
     // No product cards and no "Included in your plan" card here.
     expect(within(panel).queryByRole("heading", { name: /includes for|Included in your plan/ })).toBeNull();
@@ -371,10 +372,10 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
         "Select your subjects, then choose a Student Plan and your paper variants for each one. What each plan includes is set up for you; you can add Predicted Papers in the next step.",
       ),
     ).toBeInTheDocument();
-    // The subject list first, then "Your subjects" below it (owner, 17 Dec 2026).
+    // "Your subjects" first, then the subject list below it, so what is chosen shows without scrolling (owner, 18 Dec 2026).
     const list = screen.getByRole("heading", { level: 3, name: "CAIE IGCSE subjects" });
     const yours = screen.getByRole("heading", { level: 3, name: "Your subjects" });
-    expect(list.compareDocumentPosition(yours) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(yours.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const facts = document.querySelector(".spcw-facts")!;
     expect(facts).toHaveTextContent(/^Exam boardCAIEQualificationIGCSE$/);
     // No product, variant or add-on on this page.
@@ -459,24 +460,26 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
     // Focus moves to Physics's one question, which variants, and it says so; nothing is chosen for the student.
     await waitFor(() => expect(document.activeElement?.id).toBe("plan-q-physics-0625-variants"));
     // Each question is named with its subject (hidden visually), as several subjects ask it.
-    const variants = screen.getByRole("group", { name: /Which variants do you want\?\s*\(Physics 0625\)/ });
+    const variants = screen.getByRole("group", { name: /Select variants for your included study resources\.\s*\(Physics 0625\)/ });
     expect(variants).toHaveTextContent("Choose at least one.");
     expect(within(variants).getAllByRole("checkbox").some((box) => (box as HTMLInputElement).checked)).toBe(false);
     // No tier, paper or practical question.
     expect(screen.queryByRole("group", { name: /tier|practical|Which papers/i })).toBeNull();
   });
 
-  it("asks only which variants, as checkboxes with no helper text, never a zone, paper or tier, and writes them to the subject's answers", async () => {
+  it("asks only which variants, as checkboxes under one line on what they are for, never a zone, paper or tier, and writes them to the subject's answers", async () => {
     // An older link's zone changes nothing.
     const { unmount } = renderPage(`step=subjects&${plusQuery([MATHS, { subject: "accounting-0452" }], { zone: "1" }).toString()}`);
     await screen.findByRole("list", { name: "Selected subjects" });
     expect(screen.queryByRole("heading", { name: /administrative zone/i })).toBeNull();
     expect(screen.queryByRole("combobox", { name: /zone/i })).toBeNull();
-    const question = screen.getByRole("group", { name: /Which variants do you want\?\s*\(Accounting 0452\)/ });
+    const question = screen.getByRole("group", { name: /Select variants for your included study resources\.\s*\(Accounting 0452\)/ });
     expect(within(question).getAllByRole("checkbox").map((box) => box.closest("label")!.textContent)).toEqual(["Variant 1", "Variant 2", "Variant 3"]);
     expect(within(question).queryAllByRole("radio")).toHaveLength(0);
-    // Only the question and its options: no helper text.
-    expect(question).toHaveTextContent(/^Which variants do you want\?\s*\(Accounting 0452\)\s*Variant 1\s*Variant 2\s*Variant 3$/);
+    // The question, one line on what the variants are for (the plan's own study resources, each at its price, never
+    // Predicted Papers: owner, 18 Dec 2026), and its options.
+    expect(question).toHaveTextContent(/^Select variants for your included study resources\.\s*\(Accounting 0452\)\s*For the study resources Plus includes: each variant adds Plus's price, \$99\. Predicted Papers are optional add-ons, chosen separately\.\s*Variant 1\s*Variant 2\s*Variant 3$/);
+    expect(question).toHaveAccessibleDescription(/^For the study resources Plus includes/);
     fireEvent.click(within(question).getByRole("checkbox", { name: "Variant 1" }));
     let written = new URLSearchParams(nav.replace.mock.lastCall![0].split("?")[1]);
     expect(written.get("answers2")).toBe("variants:v1");
@@ -484,7 +487,7 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
     // With Variant 1 chosen, ticking Variant 2 as well chooses both.
     unmount();
     renderPage(`step=subjects&${plusQuery([MATHS, ACCOUNTING]).toString()}`);
-    const again = await screen.findByRole("group", { name: /Which variants do you want\?\s*\(Accounting 0452\)/ });
+    const again = await screen.findByRole("group", { name: /Select variants for your included study resources\.\s*\(Accounting 0452\)/ });
     expect(within(again).getByRole("checkbox", { name: "Variant 1" })).toBeChecked();
     fireEvent.click(within(again).getByRole("checkbox", { name: "Variant 2" }));
     written = new URLSearchParams(nav.replace.mock.lastCall![0].split("?")[1]);

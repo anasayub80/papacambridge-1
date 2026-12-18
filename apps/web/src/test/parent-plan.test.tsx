@@ -44,7 +44,7 @@ const [AISHA, LEO, MAYA, JONAH] = SAMPLE_FAMILY.children as unknown as [
 ];
 const GUARDIAN = SAMPLE_FAMILY.guardian;
 
-/** The fixture shop's IGCSE Mathematics 0580 Predicted Papers, May/June 2027, Variant 2, Basic ($11.50 sample shop price). */
+/** The fixture shop's IGCSE Mathematics 0580 Predicted Papers, May June 2027, Variant 2, Basic ($11.50 sample shop price). */
 const PREDICTED = "caie-igcse-mathematics-0580-predicted-papers~0580-pred-2027-may-jun-v2-pkg-basic";
 /**
  * A Plus plan for IGCSE Mathematics 0580 in Variant 2 (PC_FIXTURES=1), from which what Plus includes is set up for
@@ -318,7 +318,7 @@ describe("buying a plan for a child: the plans journey at their board and level"
 
     // With the subject chosen, the one question shows beside it: which variants (no zone, papers or tier). The variant still waits.
     const chosen = renderPortal(planStepHref(AISHA.id, "buy"), <ParentPlanBuy linkId={AISHA.id} />, `plan=plus&step=add-ons&subject=mathematics-0580&variants=${PREDICTED}`);
-    const question = await screen.findByRole("group", { name: /Which variants do you want\?/ });
+    const question = await screen.findByRole("group", { name: /Select variants for your included study resources\./ });
     expect(within(question).getAllByRole("checkbox").map((box) => box.closest("label")!.textContent)).toEqual(["Variant 1", "Variant 2", "Variant 3"]);
     expect(within(question).getAllByRole("checkbox").every((box) => !(box as HTMLInputElement).checked)).toBe(true);
     expect(screen.queryByText(/administrative zone|Which tier|Which papers/i)).toBeNull();
@@ -329,7 +329,7 @@ describe("buying a plan for a child: the plans journey at their board and level"
     // Variant given: the summary names it (not what Plus includes, owner 17 Dec 2026), and the Predicted Papers variant is charged at its shop price.
     renderPortal(planStepHref(AISHA.id, "buy"), <ParentPlanBuy linkId={AISHA.id} />, `plan=plus&step=add-ons&subject=mathematics-0580&answers=variants:v2&variants=${PREDICTED}`);
     const side = await screen.findByRole("complementary", { name: "Your Plus plan" });
-    await waitFor(() => expect(side.querySelector(".spcw-sum__variants")).toHaveTextContent(/^Variant 2$/));
+    await waitFor(() => expect(side.querySelector(".spcw-sum__variants")).toHaveTextContent(/^Study resources for Variant 2$/));
     expect(side).not.toHaveTextContent("Included in your plan");
     expect(side).not.toHaveTextContent("Compiled Past Papers");
     // What Plus includes is still set up for every paper of Variant 2, never charged.

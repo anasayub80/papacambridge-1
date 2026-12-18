@@ -895,6 +895,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                 {!multi && subject && chosenSubjects[0] ? (
                   <SubjectDetails
                     subject={{ ...chosenSubjects[0], decided: null }}
+                    plan={subjectTier}
                     flag={flagDetails}
                     onAnswer={(question, values) => setAnswer(subject.id, question, values)}
                   />
@@ -928,6 +929,8 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                         <h3 className="spcw-addons__h" id={`${headingId}-opt`}>
                           Predicted Papers
                         </h3>
+                        {/* Owner's words, 18 Dec 2026. */}
+                        <p className="spcw-addons__lede">Predicted Papers are optional add-ons and are charged separately from your Student Plan.</p>
                         {/* Owner-supplied claim (17 Dec 2026), not yet evidenced: see docs/STATUS.md. */}
                         <p className="spcw-addons__lede">Up to 99% accurate predictions{subject ? ` for ${subject.label}` : ""}.</p>
                       </div>
@@ -1079,7 +1082,7 @@ function Totals({ quote }: { quote: PlanQuote }) {
     <div className="spcw-totals" aria-live="polite">
       <p>
         <span>
-          {quote.tier.name} plan{variantsText(quote)}
+          {quote.tier.name} Student Plan{variantsText(quote)}
         </span>
         <span className="pc-tabular">{priceAmountLabel(quote.planPrice)}</span>
       </p>
@@ -1259,9 +1262,10 @@ function PlanPreview({
         </p>
         {/* The subject's chosen variants under it (owner, 17 Dec 2026: "no need to show whats included"; brief 18 Dec 2026). */}
         {chosenVariantsText(quote) ? <p className="spcw-sum__variants">{chosenVariantsText(quote)}</p> : null}
+        {/* The subject's Student Plan charge, every variant counted, apart from any Predicted Papers (owner, 18 Dec 2026). */}
         <p className="spcw-sum__base">
           <span className="spcw-sum__amount" data-neutral={tier.neutral ? "" : undefined}>
-            {priceLabel(tier.price)}
+            {priceLabel(quote.planPrice)}
           </span>{" "}
           {tier.priceUnit}
         </p>
@@ -1393,9 +1397,18 @@ function planCountText(order: PurchaseQuote): string {
 }
 
 /** The paper variants chosen for a plan's subject, "Variant 1, Variant 2"; null before any is chosen. */
-function chosenVariantsText(quote: Pick<PlanQuote, "selection">): string | null {
+function chosenVariantsList(quote: Pick<PlanQuote, "selection">): string | null {
   const ids = quote.selection.answers?.variants ?? [];
   return ids.length ? ids.map((id) => (/^v\d+$/.test(id) ? `Variant ${id.slice(1)}` : id)).join(", ") : null;
+}
+
+/**
+ * What a plan's variants are for, "Study resources for Variant 1, Variant 2": the plan's own included resources,
+ * never Predicted Papers, which are charged apart (owner, 18 Dec 2026). Null before any is chosen.
+ */
+function chosenVariantsText(quote: Pick<PlanQuote, "selection">): string | null {
+  const list = chosenVariantsList(quote);
+  return list ? `Study resources for ${list}` : null;
 }
 
 /** " · 2 variants" after a plan's name where it covers more than one paper variant, each at the plan's price. */
@@ -1828,10 +1841,10 @@ function Review({
                   ) : null}
                 </dd>
               </div>
-              {chosenVariantsText(quote) ? (
+              {chosenVariantsList(quote) ? (
                 <div>
-                  <dt>Variants</dt>
-                  <dd>{chosenVariantsText(quote)}</dd>
+                  <dt>Included study resources</dt>
+                  <dd>{chosenVariantsList(quote)}</dd>
                 </div>
               ) : null}
               <div>

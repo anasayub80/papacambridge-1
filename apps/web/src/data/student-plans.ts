@@ -401,21 +401,21 @@ export const PLAN_ACCESS_UNTIL = "30 June 2027";
 /**
  * The exam series each board's plans run through: the board's own series ending by `PLAN_ACCESS_UNTIL`
  * (its May/June, May, Summer or April/May series, as `EXAM_BOARDS[].seriesPattern` names them). Shown under each
- * plan's price as "Full access through your May/June 2027 CAIE exams" (owner brief "Pricing Card Payment & Exam Access Wording", 16 Dec 2026); a board
+ * plan's price as "Full access through your May June 2027 CAIE exams" (owner brief "Pricing Card Payment & Exam Access Wording", 16 Dec 2026; no slash, owner, 18 Dec 2026); a board
  * without one shows no line, never an unconfirmed date.
  */
 export const PLAN_EXAM_SERIES: Readonly<Partial<Record<BoardSlug, string>>> = {
-  caie: "May/June 2027",
-  edexcel: "May/June 2027",
-  aqa: "May/June 2027",
-  ocr: "May/June 2027",
+  caie: "May June 2027",
+  edexcel: "May June 2027",
+  aqa: "May June 2027",
+  ocr: "May June 2027",
   ib: "May 2027",
   wjec: "Summer 2027",
   ccea: "Summer 2027",
-  sqa: "April/May 2027",
+  sqa: "April May 2027",
 };
 
-/** "Full access through your May/June 2027 CAIE exams", for the board chosen; null for a board with no series set. */
+/** "Full access through your May June 2027 CAIE exams", for the board chosen; null for a board with no series set. */
 export function planAccessLine(board: { readonly slug: BoardSlug; readonly code: string }): string | null {
   const series = PLAN_EXAM_SERIES[board.slug];
   return series ? `Full access through your ${series} ${board.code} exams` : null;
@@ -1302,6 +1302,15 @@ function sum(prices: readonly (PricingPrice | null)[]): { total: PricingPrice | 
   return { total: { amount: cents / 100, currency }, problem: null };
 }
 
+/** The plan line's detail: the variants its study resources are for, and "2 × $149" where each adds the plan's price. */
+function planDetail(selection: AddonSelection, planVariants: number, tier: StudentPlanTier): { detail?: string } {
+  const ids = selection.answers?.variants ?? [];
+  const names = ids.map((id) => (/^v\d+$/.test(id) ? `Variant ${id.slice(1)}` : id));
+  const each = planVariants > 1 ? `${planVariants} × ${priceLabel(tier.price)}` : null;
+  const detail = [names.length ? `Study resources for ${names.join(", ")}` : null, each].filter(Boolean).join(" · ");
+  return detail ? { detail } : {};
+}
+
 /**
  * The one price calculation for the plan card, the configurator, the purchase summary and the cart:
  * the plan's price plus only what is charged, never its included products (owner
@@ -1320,8 +1329,9 @@ export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offe
   const planVariants = Math.max(1, Math.floor(offer.variants ?? 1));
   const planPrice: PricingPrice = tier.price.amount === null ? tier.price : { ...tier.price, amount: Math.round(tier.price.amount * planVariants * 100) / 100 };
   const lines: QuoteLine[] = [
-    // "2 variants × $149": each variant at the plan's price, so the checkout's line reads as the steps' summary does.
-    { id: tier.id, kind: "plan", label: `${tier.name} plan`, price: priceOrNull(planPrice), ...(planVariants > 1 ? { detail: `${planVariants} variants × ${priceLabel(tier.price)}` } : {}) },
+    // "Study resources for Variant 1, Variant 2 · 2 × $149": each variant at the plan's price (owner, 17 Dec 2026), for
+    // the plan's own study resources, never Predicted Papers (owner, 18 Dec 2026), as the steps' summary says.
+    { id: tier.id, kind: "plan", label: `${tier.name} plan`, price: priceOrNull(planPrice), ...planDetail(clean, planVariants, tier) },
   ];
 
   const problems: QuoteProblem[] = [];

@@ -597,6 +597,7 @@
   .spcw-srow__qs { grid-area: qs; display: grid; gap: 12px; padding: 4px 8px 8px 0; }
   .spcw-q { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
   .spcw-q__legend { padding: 0; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
+  .spcw-q__hint { margin: -4px 0 0; color: var(--text-2); font-size: 13px; line-height: 19px; }
   .spcw-q__opts { display: flex; flex-wrap: wrap; gap: 8px; }
   .spcw-q__opt { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 500; cursor: pointer; transition: border-color .2s var(--ease), background-color .2s var(--ease); }
   .spcw-q__opt input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }

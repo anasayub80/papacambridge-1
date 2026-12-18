@@ -5,7 +5,7 @@ import { Search, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { PlanAnswers, StudentPlanId, StudentPlanTier } from "@/data/student-plans";
 import type { PlanSubject } from "@/lib/plan-addons";
-import type { PlanQuestion } from "@/lib/plan-included";
+import { VARIANTS_QUESTION, type PlanQuestion } from "@/lib/plan-included";
 
 /*
  * The plans page's subjects step (owner brief "Separate Subject Selection from the Add-ons Page", 17 Dec
@@ -157,6 +157,61 @@ export function SubjectChooser({
   return (
     <div className="spcw-subjects">
       {facts}
+      {/* Your subjects first, above the list, so the subjects, plans and variants chosen show without scrolling (owner, 18 Dec 2026). */}
+      {/* No accent outline once subjects are chosen (owner, 17 Dec 2026: "this blue line not needed"). */}
+      <section className="spcw-addon spcw-subject" aria-labelledby={chosenHeading}>
+        <div className="spcw-addon__head">
+          <h3 id={chosenHeading} className="spcw-addon__name">
+            Your subjects
+          </h3>
+          <p className="spcw-addon__price">
+            {chosen.length ? `${chosen.length} selected` : "None selected yet"}
+          </p>
+        </div>
+        {chosen.length ? (
+          <ul className="spcw-srows" aria-label="Selected subjects">
+            {chosen.map((entry) => (
+              <li key={entry.id} className="spcw-srow">
+                <span className="spcw-srow__name">{entry.label}</span>
+                <button
+                  type="button"
+                  id={removeId(entry.id)}
+                  className="spcw-schip__x spcw-srow__x"
+                  aria-label={`Remove ${entry.label}`}
+                  onClick={() => remove(entry, afterChip(entry.id))}
+                >
+                  <X width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
+                </button>
+                {/* Its plan: one choice of four, each with its price; arrow keys move between them. */}
+                <div className="spcw-pseg" role="radiogroup" aria-label={`Student Plan for ${entry.label}`}>
+                  {plans.map((plan) => (
+                    <label key={plan.id} className="spcw-pseg__opt" htmlFor={subjectPlanId(entry.id, plan.id)}>
+                      <input
+                        id={subjectPlanId(entry.id, plan.id)}
+                        type="radio"
+                        name={`plan-subject-plan-${entry.id}`}
+                        value={plan.id}
+                        checked={entry.plan.id === plan.id}
+                        onChange={() => onPlan(entry.id, plan.id)}
+                      />
+                      <span className="spcw-pseg__name">{plan.name}</span>{" "}
+                      <span className="spcw-pseg__price pc-tabular">{priceLabel(plan.price)}</span>
+                    </label>
+                  ))}
+                </div>
+                <SubjectDetails subject={entry} plan={entry.plan} flag={flagDetails} onAnswer={(question, values) => onAnswer(entry.id, question, values)} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="spcw-addon__desc">Select at least one subject below, then choose its plan and variants.</p>
+        )}
+        {missing && !chosen.length ? (
+          <p className="cfg__err" id={errorId}>
+            Choose at least one subject to continue.
+          </p>
+        ) : null}
+      </section>
 
       <section className="spcw-addon" aria-labelledby={listHeading}>
         <div className="spcw-addon__head">
@@ -165,7 +220,7 @@ export function SubjectChooser({
           </h3>
         </div>
         <p className="spcw-addon__desc">
-          {`Each subject you select is its own Student Plan, ${tier.name} to start with: change it, and choose its paper variants, in Your subjects below. What each plan includes is set up for you, and all of them are paid together, in one checkout.`}
+          {`Each subject you select is its own Student Plan, ${tier.name} to start with: change it, and choose its paper variants, in Your subjects above. What each plan includes is set up for you, and all of them are paid together, in one checkout.`}
         </p>
         {!subjects ? (
           <p className="spcw-prod__wait">Loading subjects…</p>
@@ -230,60 +285,6 @@ export function SubjectChooser({
           </>
         )}
       </section>
-      {/* No accent outline once subjects are chosen (owner, 17 Dec 2026: "this blue line not needed"). */}
-      <section className="spcw-addon spcw-subject" aria-labelledby={chosenHeading}>
-        <div className="spcw-addon__head">
-          <h3 id={chosenHeading} className="spcw-addon__name">
-            Your subjects
-          </h3>
-          <p className="spcw-addon__price">
-            {chosen.length ? `${chosen.length} selected` : "None selected yet"}
-          </p>
-        </div>
-        {chosen.length ? (
-          <ul className="spcw-srows" aria-label="Selected subjects">
-            {chosen.map((entry) => (
-              <li key={entry.id} className="spcw-srow">
-                <span className="spcw-srow__name">{entry.label}</span>
-                <button
-                  type="button"
-                  id={removeId(entry.id)}
-                  className="spcw-schip__x spcw-srow__x"
-                  aria-label={`Remove ${entry.label}`}
-                  onClick={() => remove(entry, afterChip(entry.id))}
-                >
-                  <X width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
-                </button>
-                {/* Its plan: one choice of four, each with its price; arrow keys move between them. */}
-                <div className="spcw-pseg" role="radiogroup" aria-label={`Student Plan for ${entry.label}`}>
-                  {plans.map((plan) => (
-                    <label key={plan.id} className="spcw-pseg__opt" htmlFor={subjectPlanId(entry.id, plan.id)}>
-                      <input
-                        id={subjectPlanId(entry.id, plan.id)}
-                        type="radio"
-                        name={`plan-subject-plan-${entry.id}`}
-                        value={plan.id}
-                        checked={entry.plan.id === plan.id}
-                        onChange={() => onPlan(entry.id, plan.id)}
-                      />
-                      <span className="spcw-pseg__name">{plan.name}</span>{" "}
-                      <span className="spcw-pseg__price pc-tabular">{priceLabel(plan.price)}</span>
-                    </label>
-                  ))}
-                </div>
-                <SubjectDetails subject={entry} flag={flagDetails} onAnswer={(question, values) => onAnswer(entry.id, question, values)} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="spcw-addon__desc">Select at least one subject above, then choose its plan and variants.</p>
-        )}
-        {missing && !chosen.length ? (
-          <p className="cfg__err" id={errorId}>
-            Choose at least one subject to continue.
-          </p>
-        ) : null}
-      </section>
 
     </div>
   );
@@ -295,10 +296,13 @@ export function SubjectChooser({
  */
 export function SubjectDetails({
   subject,
+  plan,
   flag,
   onAnswer,
 }: {
   subject: Pick<ChosenSubject, "id" | "label" | "questions" | "answers" | "missing" | "notes" | "decided">;
+  /** The subject's plan, for what each variant adds. */
+  plan?: Pick<StudentPlanTier, "name" | "price">;
   flag: boolean;
   onAnswer: (question: string, values: readonly string[]) => void;
 }) {
@@ -315,6 +319,7 @@ export function SubjectDetails({
           key={question.id}
           id={questionId(subject.id, question.id)}
           question={question}
+          hint={question.id === VARIANTS_QUESTION && plan ? variantsHint(plan) : undefined}
           subjectLabel={subject.label}
           value={subject.answers[question.id] ?? []}
           missing={flag && subject.missing.includes(question.id)}
@@ -326,9 +331,18 @@ export function SubjectDetails({
   );
 }
 
+/**
+ * Under the variants question: they choose the plan's own study resources, each at the plan's price (owner, 17 Dec
+ * 2026), and never Predicted Papers, an optional add-on chosen apart (owner, 18 Dec 2026).
+ */
+export function variantsHint(plan: Pick<StudentPlanTier, "name" | "price">): string {
+  return `For the study resources ${plan.name} includes: each variant adds ${plan.name}'s price, ${priceLabel(plan.price)}. Predicted Papers are optional add-ons, chosen separately.`;
+}
+
 function QuestionField({
   id,
   question,
+  hint,
   subjectLabel,
   value,
   missing,
@@ -336,12 +350,15 @@ function QuestionField({
 }: {
   id: string;
   question: PlanQuestion;
+  /** One line under the question. */
+  hint?: string;
   subjectLabel: string;
   value: readonly string[];
   missing: boolean;
   onChange: (values: readonly string[]) => void;
 }) {
   const errorId = useId();
+  const hintId = useId();
   const name = `${id}-opt`;
   // The values last chosen here, until the page shows them: two ticks in quick succession each build on the
   // one before, never on the value still shown, so the first isn't lost (Variant 1, then Variant 2 keeps both).
@@ -354,11 +371,22 @@ function QuestionField({
     onChange(next);
   };
   return (
-    <fieldset className="spcw-q" id={id} tabIndex={-1} aria-describedby={missing ? errorId : undefined} aria-invalid={missing || undefined}>
+    <fieldset
+      className="spcw-q"
+      id={id}
+      tabIndex={-1}
+      aria-describedby={[hint ? hintId : null, missing ? errorId : null].filter(Boolean).join(" ") || undefined}
+      aria-invalid={missing || undefined}
+    >
       <legend className="spcw-q__legend">
         {question.label}{" "}
         <span className="sr-only">({subjectLabel})</span>
       </legend>
+      {hint ? (
+        <p className="spcw-q__hint" id={hintId}>
+          {hint}
+        </p>
+      ) : null}
 
       <div className="spcw-q__opts">
         {question.options.map((option) => {

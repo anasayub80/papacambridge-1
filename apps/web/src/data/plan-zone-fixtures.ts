@@ -60,7 +60,7 @@ export function sampleZoneData(): ZoneData {
     id: "caie-sample-2027-may-jun",
     board: "caie",
     qualifications: ["igcse", "o-level", "as-a-level"],
-    session: { id: "2027-may-jun", label: "May/June 2027" },
+    session: { id: "2027-may-jun", label: "May June 2027" },
     zones: ZONES.map((id) => ({ id, label: `Zone ${id}` })),
     source: SOURCE,
   };

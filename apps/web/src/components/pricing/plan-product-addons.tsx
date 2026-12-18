@@ -505,11 +505,11 @@ export function PredictedPicker({
   return (
     <div className="pcfg__addons spcw-pred">
       <fieldset className="pcfg__set">
-        <legend className="pcfg__legend">Choose your variants</legend>
+        <legend className="pcfg__legend">Choose your Predicted Papers</legend>
         {locked ? (
           <SetupFirst
             title="Opens once your subject's details are given"
-            text={`Choose your subject's variants first. Predicted Papers aren't included in ${tier.name}: each is an optional add-on at its own price.`}
+            text={`Choose your subject and the variants for its included study resources first. Predicted Papers aren't included in ${tier.name}: they are optional add-ons, charged separately.`}
             todos={quote ? setupTodos(quote, subject) : []}
             onReveal={onReveal}
           />
@@ -520,15 +520,16 @@ export function PredictedPicker({
             viewFor={(product) => product.view}
             verdict={verdict}
             addedIds={added.map((line) => line.id)}
-            action="Add variant"
-            // One Predicted Papers choice per subject, added as it is chosen; a new choice replaces it (owner, 17 Dec 2026).
+            action="Add to purchase"
+            // Exam session, variant and package, then added only on "Add to purchase" (owner, 18 Dec 2026), never as
+            // they are chosen; one per subject, so adding another replaces it (owner, 17 Dec 2026).
             onPick={(id) => (onReplace ? onReplace(id) : onAdd(id))}
             chosen={onReplace ? (added.find((line) => !subject || line.subjectId === subject.id)?.id ?? null) : undefined}
             fixed={scoped ? subject : null}
           />
         )}
       </fieldset>
-      <AddedList label="Predicted Papers variants added" lines={added} waiting={waiting} prefix="added-" onRemove={onRemove} />
+      <AddedList label="Predicted Papers added" lines={added} waiting={waiting} prefix="added-" onRemove={onRemove} />
     </div>
   );
 }
@@ -676,8 +677,8 @@ function SubjectOptions({
   action: string;
   onPick: (id: string) => void;
   /**
-   * One choice per subject, made by choosing its options, with no add button (owner, 17 Dec 2026: "Instead of add
-   * variant button"): the variation (cart line id) now chosen, or null. Each complete choice goes to `onPick`.
+   * One choice per subject: the variation (cart line id) added now, or null. Choosing options adds nothing; "Add to
+   * purchase" sends the choice to `onPick` (owner, 18 Dec 2026, in place of 17 Dec's adding as it is chosen).
    */
   chosen?: string | null;
   /**
@@ -753,36 +754,29 @@ function ProductOptions({
   addedIds: readonly string[];
   action: string;
   onPick: (id: string) => void;
-  /** Choosing adds at once (`SubjectOptions.chosen`): the line chosen now, its options shown. */
+  /** One line per subject (`SubjectOptions.chosen`): the line added now, its options shown; adding another replaces it. */
   chosen?: string | null;
 }) {
-  const auto = chosen !== undefined;
+  const single = chosen !== undefined;
   const [selection, setSelection] = useState<Selection>(() => {
     const held = chosen ? view.variations.find((variation) => lineIdFor(slug, variation.id, simple) === chosen) : undefined;
     return held ? Object.fromEntries(Object.entries(held.options).map(([group, value]) => [group, typeof value === "string" ? [value] : value])) : initialSelection(view);
   });
   // A choice removed elsewhere (its × in the list) clears the options too, so nothing looks chosen.
   const [shown, setShown] = useState(chosen);
-  if (auto && shown !== chosen) {
+  if (single && shown !== chosen) {
     setShown(chosen);
     if (!chosen) setSelection(initialSelection(view));
   }
-  const choose = (next: Selection) => {
-    setSelection(next);
-    if (!auto) return;
-    const found = resolveSelection(view, next);
-    if (found.status !== "resolved" || !found.purchasable) return;
-    const nextId = lineIdFor(slug, found.variation.id, simple);
-    if (verdict(found.variation).kind === "blocked" || nextId === chosen) return;
-    onPick(nextId);
-  };
+  // Choosing never adds: only the button does (owner, 18 Dec 2026: "only add … after the student explicitly confirms").
+  const choose = (next: Selection) => setSelection(next);
   const [flag, setFlag] = useState(false);
   const resolution = resolveSelection(view, selection);
   const resolved = resolution.status === "resolved" ? resolution : null;
   // The line id comes from the shop's product, never from this narrowed view of it.
   const lineId = resolved ? lineIdFor(slug, resolved.variation.id, simple) : null;
   const judged = resolved ? verdict(resolved.variation) : null;
-  const already = lineId !== null && addedIds.includes(lineId);
+  const already = lineId !== null && (single ? lineId === chosen : addedIds.includes(lineId));
   const blocked = judged?.kind === "blocked" ? judged.text : null;
   const pick = () => {
     if (resolved?.purchasable && lineId && !blocked) onPick(lineId);
@@ -809,20 +803,18 @@ function ProductOptions({
           {judged?.kind === "addable" && judged.tag ? <span className="tag spcw-prod__verdict">{judged.tag}</span> : null}
           {price}
         </span>
-        {auto ? null : (
-          <button type="button" className="spcw-prod__add" disabled={already || Boolean(blocked) || (resolved !== null && !resolved.purchasable)} onClick={pick}>
-            {already ? (
-              "Added"
-            ) : blocked ? (
-              "Included"
-            ) : (
-              <>
-                <Plus width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
-                {action}
-              </>
-            )}
-          </button>
-        )}
+        <button type="button" className="spcw-prod__add" disabled={already || Boolean(blocked) || (resolved !== null && !resolved.purchasable)} onClick={pick}>
+          {already ? (
+            "Added"
+          ) : blocked ? (
+            "Included"
+          ) : (
+            <>
+              <Plus width={16} height={16} strokeWidth={2.4} aria-hidden="true" />
+              {single && chosen ? "Replace in purchase" : action}
+            </>
+          )}
+        </button>
       </div>
       {judged?.kind === "addable" && judged.note ? <p className="spcw-prod__note">{judged.note}</p> : null}
     </div>

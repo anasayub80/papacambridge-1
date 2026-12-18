@@ -103,7 +103,7 @@ describe("automatic set-up from the subject and the chosen variants", () => {
     expect(open.questions).toEqual([
       {
         id: VARIANTS_QUESTION,
-        label: "Which variants do you want?",
+        label: "Select variants for your included study resources.",
         multiple: true,
         options: [
           { id: "v1", label: "Variant 1" },
@@ -241,13 +241,14 @@ describe("billing: each variant the plan's price, included products at no charge
     // Quote amounts are dollars (the checkout's snapshot keeps cents).
     expect(one.planPrice.amount).toBe(99);
     expect(one.total?.amount).toBe(99);
-    expect(one.lines.find((line) => line.kind === "plan")).not.toHaveProperty("detail");
+    // One variant: no "× $99", only what the plan's study resources are for (owner, 18 Dec 2026).
+    expect(one.lines.find((line) => line.kind === "plan")).toMatchObject({ detail: "Study resources for Variant 2" });
 
     const two = quoteFor("plus", TWO).quote;
     expect(two.planVariants).toBe(2);
     expect(two.planPrice.amount).toBe(198);
     expect(two.total?.amount).toBe(198);
-    expect(two.lines.find((line) => line.kind === "plan")).toMatchObject({ price: { amount: 198 }, detail: "2 variants × $99" });
+    expect(two.lines.find((line) => line.kind === "plan")).toMatchObject({ price: { amount: 198 }, detail: "Study resources for Variant 1, Variant 2 · 2 × $99" });
     // Every included line, both variants', is free.
     const included = two.lines.filter((line) => line.included);
     expect(included.length).toBeGreaterThan(one.lines.filter((line) => line.included).length);
@@ -366,7 +367,7 @@ const lastQuery = () => new URLSearchParams(nav.replace.mock.lastCall![0].split(
 describe("plans page: the variants on the Subjects step, and the Predicted Papers add-on", () => {
   it("asks each subject only which variants, with no zone, and won't continue until they're chosen", async () => {
     renderPage("board=caie&level=igcse&plan=plus&step=subjects&subject=mathematics-0580&subject2=accounting-0452");
-    const groups = await screen.findAllByRole("group", { name: /Which variants do you want\?/ });
+    const groups = await screen.findAllByRole("group", { name: /Select variants for your included study resources\./ });
     expect(groups).toHaveLength(2);
     expect(within(groups[0]!).getAllByRole("checkbox").map((box) => box.closest("label")?.textContent)).toEqual(["Variant 1", "Variant 2", "Variant 3"]);
     expect(screen.queryByText(/administrative zone/i)).toBeNull();
@@ -386,7 +387,7 @@ describe("plans page: the variants on the Subjects step, and the Predicted Paper
     const query = "board=caie&level=igcse&plan=plus&zone=1&subject=mathematics-0580&answers=variants:v1.v2&subject2=accounting-0452&answers2=variants:v1";
     const { unmount } = renderPage(`${query}&step=subjects`);
     // No green "Included products set up for …" line under the variants (owner, 17 Dec 2026).
-    await screen.findAllByRole("group", { name: /Which variants do you want\?/ });
+    await screen.findAllByRole("group", { name: /Select variants for your included study resources\./ });
     expect(screen.queryByText(/Included products set up for/)).toBeNull();
     expect(screen.getAllByText(/Plus · 2 variants × \$99/).length).toBeGreaterThan(0);
     expect(screen.getAllByText("$198.00").length).toBeGreaterThan(0);
