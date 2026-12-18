@@ -68,14 +68,14 @@ export function PageIntro({
   );
 }
 
-/** Every discovery page states that its subjects and codes are sample data. */
+/** Every discovery page states that what it shows is sample data; the boards and subjects are real (owner, 18 Dec 2026). */
 export function PrototypeNote({ children }: { children?: ReactNode }) {
   return (
     <p className="note pg__note">
       <Info width={18} height={18} strokeWidth={1.9} aria-hidden="true" />
       <span>
         {children ??
-          "Prototype: boards, subjects and codes on this page are sample data for design review. They do not confirm which boards or subjects PapaCambridge will cover."}
+          "Prototype: the papers, questions and resources on this page are sample data for design review. The exam boards and subjects are real; which of them launch is not confirmed yet."}
       </span>
     </p>
   );

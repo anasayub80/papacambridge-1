@@ -3,12 +3,13 @@ import { BOARD_SLUGS } from "@/data/boards";
 import { runSyntheticSearch } from "./search-engine";
 
 describe("runSyntheticSearch", () => {
-  it("matches by syllabus code and equivalent 9-1 alias code", () => {
+  it("matches by syllabus code and an alias code", () => {
     const byPrimary = runSyntheticSearch({ query: "0610", board: "caie" });
     expect(byPrimary[0]?.syllabusCode).toBe("0610");
 
-    const byAlias = runSyntheticSearch({ query: "0970", board: "caie" });
-    expect(byAlias[0]?.id).toBe("subj-caie-biology-0610");
+    // Real catalogue (18 Dec 2026): an AS code is its merged A Level subject's alias.
+    const byAlias = runSyntheticSearch({ query: "7401", board: "aqa" });
+    expect(byAlias[0]?.id).toBe("subj-aqa-biology-7402");
   });
 
   it("puts the subject first for a bare syllabus code on its own board", () => {

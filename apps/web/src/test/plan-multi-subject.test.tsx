@@ -388,10 +388,16 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
     expect(document.body.textContent).not.toMatch(/\$0\.00/);
     // Search by name or syllabus code.
     const search = screen.getByRole("searchbox", { name: "Search subjects" });
+    // The real catalogue (18 Dec 2026): every CAIE IGCSE subject, same-name ones told apart by code.
     fireEvent.change(search, { target: { value: "062" } });
-    expect(screen.getAllByRole("checkbox").map((box) => box.closest("label")!.textContent)).toEqual(["Chemistry 0620", "Physics 0625"]);
+    expect(screen.getAllByRole("checkbox").map((box) => box.closest("label")!.textContent)).toEqual([
+      "Chemistry 0620",
+      "First Language English (UK) 0627",
+      "Mathematics (UK) 0626",
+      "Physics 0625",
+    ]);
     fireEvent.change(search, { target: { value: "accounting" } });
-    expect(screen.getAllByRole("checkbox").map((box) => box.closest("label")!.textContent)).toEqual(["Accounting 0452"]);
+    expect(screen.getAllByRole("checkbox").map((box) => box.closest("label")!.textContent)).toEqual(["Accounting 0452", "Accounting 0985"]);
     fireEvent.change(search, { target: { value: "zzz" } });
     expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
     expect(screen.getByText("No CAIE IGCSE subject matches “zzz”.")).toBeInTheDocument();

@@ -125,7 +125,7 @@ export function resourceLevelsRoute(resource: BrowseResource) {
                         <LastViewedBadge board={board.slug} qualification={qualification.slug} />
                       </span>
                       <span className="card-link__name">
-                        {subjects.length === 1 ? "1 sample subject" : `${subjects.length} sample subjects`}
+                        {subjects.length === 1 ? "1 subject" : `${subjects.length} subjects`}
                       </span>
                       <span className="card-link__meta">
                         <span className="min-w-0 truncate">

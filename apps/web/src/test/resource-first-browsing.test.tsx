@@ -111,7 +111,7 @@ for (const { label, resource, name, opens, has, levels, subjects, params } of RE
       const hrefs = within(list).getAllByRole("link").map((link) => link.getAttribute("href"));
       expect(hrefs).toHaveLength(getSubjects("caie", "igcse").filter(has).length);
       for (const href of hrefs) expect(href).toMatch(new RegExp(`^/boards/caie/igcse/[^/]+/${opens}$`));
-      expect(within(list).getByRole("link", { name: /^Mathematics/ })).toHaveAttribute(
+      expect(within(list).getByRole("link", { name: /^Mathematics.*0580/ })).toHaveAttribute(
         "href",
         `/boards/caie/igcse/mathematics-0580/${opens}`,
       );

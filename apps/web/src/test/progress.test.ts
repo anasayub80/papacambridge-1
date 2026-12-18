@@ -110,7 +110,7 @@ const QA = (score: number | null, extra: Partial<QuestionAttempt> = {}): Questio
 
 describe("progress catalog", () => {
   it("covers every subject with its syllabus version, and maps MCQ questions to subtopics", () => {
-    expect(Object.keys(catalog.subjects)).toHaveLength(195);
+    expect(Object.keys(catalog.subjects)).toHaveLength(932); // the real catalogue, 18 Dec 2026
     const syllabus = syllabusOf(catalog, PHYSICS)!;
     expect(syllabus.id).toBe("sample/physics/v1");
     expect(flatSubtopics(syllabus).length).toBeGreaterThan(syllabus.topics.length);

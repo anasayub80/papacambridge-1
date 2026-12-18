@@ -635,7 +635,8 @@ describe("learner Home", () => {
     expect(within(choose).getAllByRole("button", { name: /^Add .+ to My subjects$/ })).toHaveLength(Math.min(6, getSubjects("caie", "igcse").length));
     expect(within(choose).getByRole("link", { name: `All ${getSubjects("caie", "igcse").length} subjects` })).toHaveAttribute("href", "/learn/subjects");
     const subject = getSubjects("caie", "igcse")[0]!;
-    fireEvent.click(within(choose).getByRole("button", { name: new RegExp(`Add ${subject.name} to My subjects`) }));
+    // The first two are Accounting 0452 and 0985 (real catalogue, 18 Dec 2026): the first card's button.
+    fireEvent.click(within(choose).getAllByRole("button", { name: new RegExp(`Add ${subject.name} to My subjects`) })[0]!);
     const mine = await screen.findByRole("region", { name: "My subjects" });
     expect(within(mine).getByRole("link", { name: new RegExp(`^Open subject: ${subject.name}`) })).toHaveAttribute("href", `/learn/subjects/caie/igcse/${subject.slug}`);
     expect(screen.getByRole("region", { name: "Today’s plan" })).toBeInTheDocument();

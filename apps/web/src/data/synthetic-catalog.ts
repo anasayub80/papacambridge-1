@@ -73,7 +73,7 @@ function buildDiscoveryItems(): SearchableItem[] {
         id: `qual-${board.slug}-${qualification.slug}`,
         kind: "qualification",
         title: `${board.code} ${qualification.name}`,
-        subtitle: `${subjects.length} sample subjects`,
+        subtitle: subjects.length === 1 ? "1 subject" : `${subjects.length} subjects`,
         boardSlug: board.slug,
         boardCode: board.code,
         qualification: qualification.name,

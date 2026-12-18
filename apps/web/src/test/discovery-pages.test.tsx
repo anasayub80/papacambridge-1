@@ -187,9 +187,10 @@ describe("qualification subject directory page", () => {
     expect(within(switcher).getByRole("link", { name: "O Level" })).not.toHaveAttribute("aria-current");
 
     const subjects = getSubjects("caie", "igcse");
-    const biology = screen.getByRole("link", { name: /^Biology/ });
+    // Same-name subjects are told apart by their codes; 0970 is a subject of its own (real catalogue, 18 Dec 2026).
+    const biology = screen.getByRole("link", { name: /^Biology.*0610/ });
     expect(biology).toHaveAttribute("href", "/boards/caie/igcse/biology-0610");
-    expect(biology).toHaveTextContent("0610 / 0970 · Core & Extended");
+    expect(biology).toHaveTextContent("0610 · Core & Extended");
     expect(screen.getByText(`${subjects.length} subjects`)).toBeInTheDocument();
 
     const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
@@ -232,7 +233,8 @@ describe("subject hub", () => {
       "/courses?board=caie&qualification=igcse&subject=mathematics&code=0580",
     );
     expect(screen.getByText("Syllabus code").nextElementSibling).toHaveTextContent("0580");
-    expect(screen.getByText("Also listed as").nextElementSibling).toHaveTextContent("0980");
+    // 0980 is a subject of its own in the real catalogue (18 Dec 2026), so 0580 has no other code.
+    expect(screen.queryByText("Also listed as")).toBeNull();
     expect(screen.getByText("Tiers").nextElementSibling).toHaveTextContent("Core & Extended");
     // Phase 1A.3: yearly papers open the real sample listing. Phase 1A.4: topical papers and the
     // syllabus open their own pages. No standalone Revision Notes (owner brief, 14 Dec 2026).

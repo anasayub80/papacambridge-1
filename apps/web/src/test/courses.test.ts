@@ -112,7 +112,8 @@ describe("course fixtures", () => {
     expect(filterCourses(courses, { code: "0580" }).map((c) => c.subject.code)).toEqual(["0580", "0580"]);
     // Search by syllabus code, alias code, subject, board and category words.
     expect(filterCourses(courses, { q: "0580" })).toHaveLength(2);
-    expect(filterCourses(courses, { q: "0980" })).toHaveLength(2);
+    // 0980 is a subject of its own in the real catalogue (18 Dec 2026), no longer 0580's alias.
+    expect(filterCourses(courses, { q: "0980" })).toHaveLength(0);
     expect(filterCourses(courses, { q: "4bi1" }).map((c) => c.subject.code)).toEqual(["4BI1"]);
     expect(filterCourses(courses, { q: "physics crash" }).every((c) => c.category === "crash-courses")).toBe(true);
     expect(filterCourses(courses, { q: "cambridge biology" }).every((c) => c.board.slug === "caie")).toBe(true);

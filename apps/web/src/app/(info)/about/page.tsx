@@ -90,8 +90,8 @@ export default function AboutPage() {
           About this preview
         </h2>
         <p className="about__p">
-          This is a design preview. Boards, subjects, papers, products, courses and amounts are sample data, accounts and
-          checkout are demos, and nothing is sent or charged. Which boards and subjects launch, prices and policies are
+          This is a design preview. The exam boards and subjects are real; papers, products, courses and amounts are sample
+          data, accounts and checkout are demos, and nothing is sent or charged. Which boards and subjects launch, prices and policies are
           still being decided.
         </p>
         <div className="ph__ctas">

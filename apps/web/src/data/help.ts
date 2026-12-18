@@ -58,7 +58,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
       {
         id: "missing-subject",
         q: "Why can't I find my subject?",
-        a: "This preview shows sample subjects only. Which boards, subjects and documents launch is still being confirmed, so a missing subject here doesn't mean it won't be available.",
+        a: "Which boards, subjects and documents launch is still being confirmed, so a missing subject here doesn't mean it won't be available.",
         undecided: true,
       },
     ],

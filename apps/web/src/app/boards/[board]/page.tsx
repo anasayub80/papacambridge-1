@@ -107,7 +107,7 @@ export default async function BoardHubPage({ params }: PageProps<"/boards/[board
                     <span className="card-link__title">{qualification.name}</span>
                     <LastViewedBadge board={board.slug} qualification={qualification.slug} />
                   </span>
-                  <span className="card-link__name">{subjects.length} sample subjects</span>
+                  <span className="card-link__name">{subjects.length === 1 ? "1 subject" : `${subjects.length} subjects`}</span>
                   <span className="card-link__meta">
                     <span className="min-w-0 truncate">
                       {preview}

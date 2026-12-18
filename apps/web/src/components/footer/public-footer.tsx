@@ -107,8 +107,8 @@ export function PublicFooter() {
             Not a live service.
           </p>
           <p>
-            Exam boards, qualifications, subjects, codes, papers, products and courses shown on this preview are sample data
-            for design review. Product and course prices, which subjects the Student Plans cover, and checkout are not decided yet.
+            Papers, products and courses shown on this preview are sample data for design review; the exam boards, levels
+            and subjects are real. Product and course prices, which subjects the Student Plans cover, and checkout are not decided yet.
           </p>
         </div>
 

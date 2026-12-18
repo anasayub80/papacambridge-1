@@ -62,36 +62,38 @@ describe("subject directory search and filters", () => {
     if (!biology) return;
     expect(scoreSubject(biology, "0610")).toBeGreaterThan(scoreSubject(biology, "061"));
     expect(scoreSubject(biology, "061")).toBeGreaterThan(scoreSubject(biology, "bio"));
-    expect(scoreSubject(biology, "0970")).toBe(100);
+    // An alias code (an AS code merged into its A Level, real catalogue 18 Dec 2026) scores as the code.
+    expect(scoreSubject(getSubject("aqa", "as-a-level", "biology-7402")!, "7401")).toBe(100);
     expect(scoreSubject(biology, "chemistry")).toBe(0);
   });
 
-  it("finds subjects by name, code, 9–1 alias and common short forms", () => {
+  it("finds subjects by name, code and common short forms", () => {
     renderDirectory();
     const input = screen.getByLabelText("Search IGCSE subjects");
+    const total = getSubjects("caie", "igcse").length;
 
+    // Same-name subjects are told apart by their codes (real catalogue, 18 Dec 2026).
     fireEvent.change(input, { target: { value: "bio" } });
-    expect(subjectNames()).toEqual(["Biology"]);
-    expect(screen.getByText("1 of 17 subjects")).toBeInTheDocument();
+    expect(subjectNames()).toEqual(["Biology", "Biology", "Biology (UK)"]);
+    expect(screen.getByText(`3 of ${total} subjects`)).toBeInTheDocument();
 
     fireEvent.change(input, { target: { value: "0972" } });
-    expect(subjectNames()).toEqual(["Physics"]);
+    expect(subjectNames()).toEqual(["Physics (UK)"]);
 
     fireEvent.change(input, { target: { value: "maths" } });
-    expect(subjectNames()).toEqual(["Mathematics", "Additional Mathematics"]);
+    expect(subjectNames()).toEqual(
+      getSubjects("caie", "igcse").filter((s) => /mathematics/i.test(s.name)).map((s) => s.name),
+    );
   });
 
   it("filters by subject group and offers a clear way out of an empty result", () => {
     renderDirectory();
     const groups = screen.getByRole("radiogroup", { name: "Subject group" });
     fireEvent.click(within(groups).getByRole("radio", { name: "Sciences" }));
-    expect(subjectNames()).toEqual([
-      "Biology",
-      "Chemistry",
-      "Physics",
-      "Combined Science",
-      "Co-ordinated Sciences",
-    ]);
+    expect(subjectNames()).toEqual(
+      getSubjects("caie", "igcse").filter((s) => s.group === "sciences").map((s) => s.name),
+    );
+    expect(subjectNames()).toContain("Co-ordinated Sciences");
 
     fireEvent.change(screen.getByLabelText("Search IGCSE subjects"), { target: { value: "zzqq" } });
     expect(screen.getByText("No IGCSE subjects match “zzqq”")).toBeInTheDocument();
@@ -100,14 +102,14 @@ describe("subject directory search and filters", () => {
       "/search?q=zzqq",
     );
     fireEvent.click(screen.getByRole("button", { name: "Show all subjects" }));
-    expect(subjectNames()).toHaveLength(17);
+    expect(subjectNames()).toHaveLength(getSubjects("caie", "igcse").length);
     expect(within(groups).getByRole("radio", { name: "All" })).toHaveAttribute("aria-checked", "true");
   });
 
   it("hides group filters for short lists and works without codes", () => {
-    const subjects = getSubjects("sqa", "higher");
-    expect(subjects.length).toBeLessThan(9);
-    renderDirectory("sqa", "higher");
+    // Every real level is long now (SQA Higher has 48 subjects), so a short list of its first eight.
+    const subjects = getSubjects("sqa", "higher").slice(0, 8);
+    render(<SubjectDirectory board="sqa" qualificationSlug="higher" qualificationName="Higher" subjects={subjects} />);
     expect(screen.queryByRole("radiogroup")).toBeNull();
     expect(screen.getByLabelText("Search Higher subjects")).toHaveAttribute(
       "placeholder",
@@ -140,7 +142,7 @@ describe("subject directory search and filters", () => {
       />,
     );
     expect(screen.getByLabelText("Search IGCSE subjects")).toHaveValue("ch");
-    expect(subjectNames()).toEqual(["Chemistry"]);
+    expect(subjectNames()).toEqual(["Chemistry", "Chemistry", "Chemistry (UK)"]);
   });
 });
 

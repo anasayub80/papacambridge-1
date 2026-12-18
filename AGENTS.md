@@ -1,6 +1,6 @@
 # PapaCambridge workspace — agent instructions
 
-Repository: `bullbillion-dev/papacambridge`. Working project name: PapaCambridge. Status: greenfield redevelopment; product direction is defined in PRODUCT, detailed launch scope, brand, infrastructure and live deployment remain unapproved. This is an independent project. Do not import the reference project's product logic, identifiers, branding, credentials, data or infrastructure configuration.
+Repository: `bullbillion-dev/papacambridge`. Working project name: PapaCambridge. Status: greenfield redevelopment; product direction is defined in PRODUCT, detailed launch scope, brand, infrastructure and live deployment remain unapproved. This is an independent project. Do not import the reference project's product logic, identifiers, branding, credentials, data or infrastructure configuration. Exception (owner, 18 Dec 2026): papacambridge.com and papafy.com are the owner's own sites. Their public subject lists (board, level, subject name and code) are an approved catalogue source. Nothing else from them is approved.
 
 ## Read only what the task needs
 
