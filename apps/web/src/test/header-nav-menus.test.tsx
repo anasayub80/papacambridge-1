@@ -1,22 +1,25 @@
 /**
  * Header navigation, Past Papers and More (owner brief, 18 Dec 2026; saved verbatim at
  * `qa/briefs/header-nav-menus-brief.md`). Past Papers in two columns side by side, Free resources and
- * Premium resources (with a bare crown); More in three, Exam information unchanged, Study resources
- * (Practice/Mock Papers, Revision Notes, the board's library) and Features (Free Features, Premium
- * Features with the crown); the same sections and marks in the phone and tablet sheet. The approved
- * classification and the access rules stay as they are: the menu only groups and labels.
+ * Premium resources (with a bare crown); More in two, Exam information unchanged and Study resources
+ * (Practice/Mock Papers, Revision Notes, the board's library); the same sections and marks in the phone
+ * and tablet sheet. More's third column, Features (Free Features, Premium Features), became the top-level
+ * Features menu (owner, 19 Dec 2026, `qa/briefs/features-menu-brief.md`): each feature by category, an
+ * icon and a name per row, crowns on premium ones, and the two features pages as "All …" links. The
+ * approved classification and the access rules stay as they are: the menus only group and label.
  */
 import FreeFeaturesPage from "@/app/free-features/page";
-import { freeFeaturesHref, navMenus, premiumFeaturesHref, publicSection, type NavMenu } from "@/components/header/nav-data";
+import { NAV_ORDER, freeFeaturesHref, navMenus, premiumFeaturesHref, publicSection, type NavMenu } from "@/components/header/nav-data";
 import { PublicHeader } from "@/components/header/public-header";
 import { AppProviders } from "@/components/providers";
 import { EXAM_BOARDS, getBoardBySlug } from "@/data/boards";
 import { FREE_FEATURES_LEFT_OUT, freeFeatureHref, freeFeatures } from "@/data/free-features";
 import { FEATURE_RULES, type FeatureKey } from "@/data/learner-access";
-import { COMPARE_ID } from "@/data/plan-comparison";
+import { COMPARE_ID, COMPARED_NAMES, featurePageHref, planComparison } from "@/data/plan-comparison";
+import { BULK_DOWNLOAD_BENEFIT } from "@/data/student-plans";
 import { CATALOG_SECTIONS } from "@/data/resource-catalog";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { renderToString } from "react-dom/server";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -87,13 +90,13 @@ describe("the menus' sections", () => {
     expect(premium!.more!.href).toBe("/products?board=caie");
   });
 
-  it("makes More three columns: Exam information unchanged, Study resources, then Features", () => {
+  it("makes More two columns: Exam information unchanged and Study resources (Features has its own menu)", () => {
     for (const board of EXAM_BOARDS) {
       expect(shape(menu(navMenus(board), "resources")), board.slug).toEqual([
         { label: `Exam information · ${board.code}`, premium: false, items: ["Syllabus", "Timetable", "Grade Thresholds", "Exam Prep Guidance"], more: undefined },
         { label: `Study resources · ${board.code}`, premium: false, items: ["Practice/Mock Papers", "Revision Notes"], more: `All ${board.code} resources` },
-        { label: "Features", premium: false, items: ["Free Features", "Premium Features (premium)"], more: undefined },
       ]);
+      expect(menu(navMenus(board), "resources").footer, board.slug).toBeUndefined();
     }
     const more = menu(navMenus(getBoardBySlug("caie")), "resources");
     expect(more.groups[1]!.items.map((item) => item.href)).toEqual(["/products?type=practice-papers&board=caie", "/products?type=notes-and-books&board=caie"]);
@@ -106,7 +109,7 @@ describe("the menus' sections", () => {
     expect(COMPARE_ID).toBe("compare");
     expect(premiumFeaturesHref("caie")).toBe("/pricing?board=caie#compare");
     expect(premiumFeaturesHref(null)).toBe("/pricing#compare");
-    expect(menu(navMenus(null), "resources").groups[2]!.items[1]!.href).toBe("/pricing#compare");
+    expect(menu(navMenus(null), "features").footer![1]).toEqual({ label: "All premium features", href: "/pricing#compare", premium: true });
     // The plans page renders that section: "Compare Student Plans", every plan benefit from student-plans.ts.
     expect(read("app/pricing/page.tsx")).toContain("<PlanComparisonTable");
     expect(read("components/pricing/plan-comparison.tsx")).toContain("id={COMPARE_ID}");
@@ -125,10 +128,11 @@ describe("Free Features reaches MCQ Practice and Flashcards", () => {
   it("opens the Free Features page on the chosen board, from the drawer's data", () => {
     expect(freeFeaturesHref("caie")).toBe("/free-features?board=caie");
     expect(freeFeaturesHref(null)).toBe("/free-features");
-    expect(menu(navMenus(getBoardBySlug("edexcel")), "resources").groups[2]!.items[0]).toEqual({ label: "Free Features", href: "/free-features?board=edexcel" });
-    expect(menu(navMenus(null), "resources").groups[2]!.items[0]!.href).toBe("/free-features");
-    // It is under More, like MCQ Practice.
-    expect(publicSection("/free-features")).toBe("resources");
+    expect(menu(navMenus(getBoardBySlug("edexcel")), "features").footer![0]).toEqual({ label: "All free features", href: "/free-features?board=edexcel" });
+    expect(menu(navMenus(null), "features").footer![0]!.href).toBe("/free-features");
+    // It is in the Features menu, like MCQ Practice (owner, 19 Dec 2026; under More before).
+    expect(publicSection("/free-features")).toBe("features");
+    expect(publicSection("/mcq")).toBe("features");
   });
 
   it("lists Past Papers, MCQ Practice and Flashcards, each a link to its page on the board", async () => {
@@ -229,23 +233,238 @@ describe("the header drawer", () => {
     expect(trigger).toHaveFocus();
   });
 
-  it("shows More's three columns with the crown on Premium Features only, its name unchanged", () => {
+  it("shows More's two columns and no crown, Features having left it", () => {
     renderHeader();
     const trigger = within(screen.getByRole("navigation", { name: "Primary navigation" })).getByRole("button", { name: "More" });
     fireEvent.click(trigger);
     const drawer = document.getElementById(trigger.getAttribute("aria-controls")!)!;
     const columns = [...drawer.querySelectorAll(".gh__menu-cols > .gh__menu-col")];
-    expect(columns.map((column) => column.querySelector(".gh__menu-group")!.textContent)).toEqual(["Exam information · CAIE", "Study resources · CAIE", "Features"]);
-    expect(within(columns[2] as HTMLElement).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
-      ["Free Features", "/free-features?board=caie"],
-      ["Premium Features", "/pricing?board=caie#compare"],
+    expect(columns.map((column) => column.querySelector(".gh__menu-group")!.textContent)).toEqual(["Exam information · CAIE", "Study resources · CAIE"]);
+    expect(within(drawer).queryByRole("link", { name: /features/i })).toBeNull();
+    expect(drawer.querySelector(".gh__menu-foot")).toBeNull();
+    // Only Past Papers and Features carry crowns.
+    for (const id of ["predicted", "courses", "resources", "plans"]) expect(document.querySelectorAll(`#gh-menu-${id} [data-premium-mark]`), id).toHaveLength(0);
+  });
+});
+
+describe("the Features menu (owner, 19 Dec 2026)", () => {
+  const PAPERS = ["Past Papers", "Compiled Past Papers (premium)", "Yearly Solved Past Papers (premium)", "Topical Solved Past Papers (premium)", "Topical Past Papers (premium)", "Practice/Mock Papers (premium)"];
+  const VIDEO = ["Full Syllabus Video Courses (premium)", "Yearly Solved Past Papers Video Courses (premium)", "Topical Solved Past Papers Video Courses (premium)"];
+  const STUDY = ["MCQ Practice", "Flashcards", "Revision Notes (premium)"];
+  const APP = resolve(SRC, "app");
+  /** Whether an address opens a page of the app: its segments matched against `app/`, `[param]` folders and `(group)` folders included. */
+  const routeExists = (href: string): boolean => {
+    const walk = (dir: string, rest: string[]): boolean => {
+      const folders = readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+      if (folders.filter((name) => /^\(.+\)$/.test(name)).some((name) => walk(resolve(dir, name), rest))) return true;
+      if (rest.length === 0) return existsSync(resolve(dir, "page.tsx"));
+      const [head, ...tail] = rest;
+      if (folders.includes(head!) && walk(resolve(dir, head!), tail)) return true;
+      return folders.filter((name) => /^\[[^.]+\]$/.test(name)).some((name) => walk(resolve(dir, name), tail));
+    };
+    return walk(APP, new URL(href, "https://x.test").pathname.split("/").filter(Boolean));
+  };
+
+  it("sits between Courses and More, and More keeps its other groups", () => {
+    expect(NAV_ORDER).toEqual(["papers", "predicted", "courses", "features", "resources", "plans"]);
+    expect(navMenus(null).map((entry) => entry.label)).toEqual(["Past Papers", "Predicted Papers", "Courses", "Features", "More", "Plans"]);
+    expect(menu(navMenus(getBoardBySlug("caie")), "resources").groups.map((group) => group.label)).toEqual(["Exam information · CAIE", "Study resources · CAIE"]);
+  });
+
+  it("lists each feature in the plans comparison's categories, free first, with crowns on the premium ones", () => {
+    for (const board of [null, ...EXAM_BOARDS]) {
+      const at = (label: string) => (board ? `${label} · ${board.code}` : label);
+      const features = menu(navMenus(board), "features");
+      expect(shape(features), board?.slug).toEqual([
+        { label: at("Past papers & exam practice"), premium: false, items: PAPERS, more: undefined },
+        { label: at("Video courses"), premium: false, items: VIDEO, more: undefined },
+        { label: at("Study resources"), premium: false, items: STUDY, more: undefined },
+      ]);
+      expect(features.footer!.map((link) => (link.premium ? `${link.label} (premium)` : link.label))).toEqual(["All free features", "All premium features (premium)"]);
+      // Every row has an icon of its own within the menu, and no description.
+      const items = features.groups.flatMap((group) => group.items);
+      expect(items.every((item) => item.icon && !item.sub)).toBe(true);
+      expect(new Set(items.map((item) => item.icon)).size).toBe(items.length);
+    }
+    // The headings are the comparison's own category titles.
+    const titles = planComparison().categories.map((category) => category.title);
+    for (const group of menu(navMenus(null), "features").groups) expect(titles).toContain(group.label);
+  });
+
+  it("reads every row from the approved data: free from the Free Features list, premium from the plan benefits", () => {
+    const rows = new Map(planComparison().categories.flatMap((category) => category.rows.map((row) => [row.name, { row, category: category.title }] as const)));
+    const free = new Map(freeFeatures().map((feature) => [feature.title, feature]));
+    for (const board of [null, ...EXAM_BOARDS]) {
+      const slug = board?.slug ?? null;
+      for (const group of menu(navMenus(board), "features").groups) {
+        for (const item of group.items) {
+          if (item.premium) {
+            // A Student Plan benefit (Compiled Past Papers is the plans' Bulk Downloading), opening the page its comparison row opens.
+            const name = item.label === "Compiled Past Papers" ? BULK_DOWNLOAD_BENEFIT : item.label;
+            expect(COMPARED_NAMES, item.label).toContain(name);
+            expect(item.href, item.label).toBe(featurePageHref(rows.get(name)!.row.page!, slug));
+            expect(group.label?.startsWith(rows.get(name)!.category), item.label).toBe(true);
+            expect(free.has(item.label), item.label).toBe(false);
+          } else {
+            // A free feature of the Free Features page, opening its page on the board.
+            const feature = free.get(item.label);
+            expect(feature, item.label).toBeDefined();
+            expect(item.href, item.label).toBe(freeFeatureHref(feature!.id, slug));
+          }
+        }
+      }
+    }
+    // Past Papers opens where the Past Papers menu's does (the remembered level's subjects, here).
+    const caie = navMenus(getBoardBySlug("caie"), "/boards/caie/igcse");
+    expect(menu(caie, "features").groups[0]!.items[0]!.href).toBe(menu(caie, "papers").groups[0]!.items[0]!.href);
+  });
+
+  it("links every row and both overview pages to a page that exists, on the chosen board", () => {
+    for (const board of [null, ...EXAM_BOARDS]) {
+      const features = menu(navMenus(board), "features");
+      for (const link of [...features.groups.flatMap((group) => group.items), ...features.footer!]) {
+        expect(routeExists(link.href), `${board?.slug} ${link.label} ${link.href}`).toBe(true);
+        if (board) expect(link.href, link.label).toMatch(new RegExp(`(board=${board.slug}(&|#|$))|^/boards/${board.slug}/`));
+      }
+    }
+    expect(routeExists("/no-such-page")).toBe(false);
+  });
+
+  it("asks for a board when none is chosen, never picking one", () => {
+    const features = menu(navMenus(null), "features");
+    const hrefs = [...features.groups.flatMap((group) => group.items), ...features.footer!].map((link) => link.href);
+    expect(hrefs.join(" ")).not.toMatch(/board=|\/boards\/[a-z]/);
+    expect(hrefs[0]).toBe("/boards");
+  });
+
+  it("drops a free feature whose rule stops being free", async () => {
+    vi.resetModules();
+    vi.doMock("@/data/learner-access", async (original) => {
+      const actual = await original<typeof import("@/data/learner-access")>();
+      return { ...actual, FEATURE_RULES: { ...actual.FEATURE_RULES, flashcards: { ...actual.FEATURE_RULES.flashcards, tier: "pro" } } };
+    });
+    try {
+      const fresh = await import("@/components/header/nav-data");
+      const study = fresh.navMenus(null).find((entry) => entry.id === "features")!.groups[2]!;
+      expect(study.items.map((item) => item.label)).toEqual(["MCQ Practice", "Revision Notes"]);
+    } finally {
+      vi.doUnmock("@/data/learner-access");
+      vi.resetModules();
+    }
+  });
+
+  it("opens on hover where the device can hover", () => {
+    const original = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === "(hover: hover)",
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+    try {
+      renderHeader();
+      const trigger = within(screen.getByRole("navigation", { name: "Primary navigation" })).getByRole("button", { name: "Features" });
+      fireEvent.mouseEnter(trigger);
+      expect(trigger).toHaveAttribute("aria-expanded", "true");
+      expect(document.getElementById("gh-menu-features")).toHaveClass("is-open");
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
+  it("shows each row as a bare icon and its name, crowns on premium rows, then the two overview links; Escape returns focus", () => {
+    renderHeader();
+    const primary = screen.getByRole("navigation", { name: "Primary navigation" });
+    const items = [...primary.querySelectorAll(":scope > ul > li > button")].map((button) => button.textContent);
+    expect(items).toEqual(["Past Papers", "Predicted Papers", "Courses", "Features", "More", "Plans"]);
+    const trigger = within(primary).getByRole("button", { name: "Features" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const drawer = document.getElementById(trigger.getAttribute("aria-controls")!)!;
+    // A disclosure: Tab goes from the trigger into the panel.
+    expect(trigger.nextElementSibling).toBe(drawer);
+    const panel = within(drawer).getByRole("group", { name: "Features" });
+    const columns = [...panel.querySelectorAll(".gh__menu-cols > .gh__menu-col")];
+    expect(columns.map((column) => column.querySelector(".gh__menu-group")!.textContent)).toEqual(["Past papers & exam practice · CAIE", "Video courses · CAIE", "Study resources · CAIE"]);
+    const rows = columns.flatMap((column) => within(column as HTMLElement).getAllByRole("link"));
+    // Screen readers hear "premium" where the crown shows, since these names don't say it.
+    expect(rows.map((link) => link.textContent)).toEqual([...PAPERS, ...VIDEO, ...STUDY]);
+    for (const link of rows) {
+      const icons = link.querySelectorAll("svg.menu-ic");
+      expect(icons, link.textContent!).toHaveLength(1);
+      expect(icons[0]).toHaveAttribute("aria-hidden", "true");
+      expect(link.firstElementChild, link.textContent!).toBe(icons[0]);
+      const premium = link.textContent!.endsWith("(premium)");
+      expect(link.querySelectorAll("[data-premium-mark]"), link.textContent!).toHaveLength(premium ? 1 : 0);
+      expect(link.querySelectorAll(".sr-only"), link.textContent!).toHaveLength(premium ? 1 : 0);
+    }
+    expect(within(panel).getByRole("link", { name: /^Compiled Past Papers\s*\(premium\)$/ })).toHaveAttribute("href", "/products?type=compiled-past-papers&board=caie");
+    expect(within(panel).getByRole("link", { name: "MCQ Practice" })).toHaveAttribute("href", "/mcq?board=caie");
+    expect(within(panel).getByRole("link", { name: "Flashcards" })).toHaveAttribute("href", "/learn/flashcards?board=caie");
+    // No description lines in this panel.
+    expect(panel.querySelectorAll("small")).toHaveLength(0);
+    // The overview pages, in the accent "All …" style, under the columns; the crown on the premium one is decorative.
+    const footer = panel.querySelector(".gh__menu-foot")!;
+    expect([...footer.querySelectorAll("li")].every((li) => li.classList.contains("gh__menu-more"))).toBe(true);
+    expect(within(footer as HTMLElement).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["All free features", "/free-features?board=caie"],
+      ["All premium features", "/pricing?board=caie#compare"],
     ]);
-    const marks = drawer.querySelectorAll("[data-premium-mark]");
-    expect(marks).toHaveLength(1);
-    const premium = within(drawer).getByRole("link", { name: "Premium Features" });
-    expect(premium).toContainElement(marks[0] as HTMLElement);
-    // The other menus carry no crown.
-    for (const id of ["predicted", "courses", "plans"]) expect(document.querySelectorAll(`#gh-menu-${id} [data-premium-mark]`), id).toHaveLength(0);
+    expect(footer.querySelectorAll("[data-premium-mark]")).toHaveLength(1);
+    act(() => {
+      fireEvent.keyDown(window, { key: "Escape" });
+    });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).toHaveFocus();
+    expect(document.getElementById("gh-menu-features")).toHaveAttribute("inert");
+  });
+
+  it("styles the rows with bare icons only: no tile, fill, border or colour of their own", () => {
+    const css = read("app/site.css");
+    expect(css).toContain(".gh__menu-col a.gh__menu-ic { display: inline-flex; align-items: center; gap: 12px; }");
+    const icon = css.match(/\.menu-ic \{[^}]*\}/)![0];
+    expect(icon).not.toMatch(/background|border|color|padding|gradient|shadow/);
+    // The drawer's type: 20px names, 18px with the 16px header step; 13px uppercase headings.
+    expect(css).toMatch(/\.gh__menu-col a \{[^}]*font-size: 20px;/);
+    expect(css).toMatch(/@media \(max-width: 1535px\) \{\s*\.gh \{ --gh-pad: 12px; \}\s*\.gh__link \{[^}]*\}\s*\.gh__menu-col a \{ font-size: 18px; \}/);
+    expect(css).toMatch(/\.gh__menu-group \{[^}]*font-size: 13px;[^}]*text-transform: uppercase;/);
+  });
+
+  it("steps the header's links down at wider windows so six menus fit, and hands over to the sheet at 1439px", () => {
+    const css = read("app/site.css");
+    expect(css).toMatch(/@media \(max-width: 1679px\) \{\s*\.gh \{ --gh-pad: 18px; \}\s*\.gh__link \{ padding: 0 18px; font-size: 18px; \}/);
+    expect(css).toMatch(/@media \(max-width: 1535px\) \{\s*\.gh \{ --gh-pad: 12px; \}\s*\.gh__link \{ padding: 0 12px; font-size: 16px; \}/);
+    expect(css).toMatch(/@media \(max-width: 1439px\) \{\s*\.gh__nav \{ display: none; \}\s*\.gh__burger \{ display: grid; \}/);
+    // Never below the reference's 16px step (the type floor is far below it).
+    const sizes = [...css.matchAll(/\.gh__link \{[^}]*font-size: (\d+)px/g)].map((match) => Number(match[1]));
+    expect(Math.min(...sizes)).toBe(16);
+  });
+
+  it("has a Features section in the phone and tablet sheet, in the same place, names only", async () => {
+    renderHeader();
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
+    const dialog = await screen.findByRole("dialog", { name: "Navigation" });
+    const nav = within(dialog).getByRole("navigation", { name: "Mobile primary navigation" });
+    const order = [...nav.querySelectorAll(":scope > details:not(.mnav__menu--account) > summary")].map((summary) => summary.textContent);
+    expect(order).toEqual(["Past Papers", "Predicted Papers", "Courses", "Features", "More", "Plans"]);
+    const features = nav.querySelector<HTMLElement>("details.mnav__menu--features")!;
+    expect([...features.querySelectorAll(".mnav__group-h")].map((heading) => heading.textContent)).toEqual(["Past papers & exam practice · CAIE", "Video courses · CAIE", "Study resources · CAIE"]);
+    expect([...features.querySelectorAll(".mnav__links a")].map((link) => link.textContent)).toEqual([...PAPERS, ...VIDEO, ...STUDY]);
+    // Names only: no icon and no description line.
+    expect(features.querySelectorAll("svg.menu-ic, small")).toHaveLength(0);
+    // The overview links follow the columns as "All …" links (accent, 500), the crown on its last word.
+    const all = features.querySelector(":scope > .mnav__group--all")!;
+    expect([...all.querySelectorAll("a.mnav__more")].map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["All free features", "/free-features?board=caie"],
+      ["All premium features", "/pricing?board=caie#compare"],
+    ]);
+    for (const mark of features.querySelectorAll("[data-premium-mark]")) expect(mark.parentElement).toHaveClass("premium-glue");
+    expect(features.querySelectorAll("[data-premium-mark]")).toHaveLength(10);
   });
 });
 
@@ -256,21 +475,22 @@ describe("the phone and tablet sheet", () => {
     const dialog = await screen.findByRole("dialog", { name: "Navigation" });
     const papers = dialog.querySelector<HTMLElement>("details.mnav__menu--papers")!;
     const more = dialog.querySelector<HTMLElement>("details.mnav__menu--resources")!;
+    const features = dialog.querySelector<HTMLElement>("details.mnav__menu--features")!;
     const headings = (details: HTMLElement) => [...details.querySelectorAll(".mnav__group-h")].map((heading) => heading.textContent);
     expect(headings(papers)).toEqual(["Free resources · CAIE", "Premium resources · CAIE"]);
-    expect(headings(more)).toEqual(["Exam information · CAIE", "Study resources · CAIE", "Features"]);
+    expect(headings(more)).toEqual(["Exam information · CAIE", "Study resources · CAIE"]);
     // Columns: a grid of as many columns as groups (site.css, from 720px); one-group menus are unchanged.
     expect(papers.querySelector<HTMLElement>(":scope > .mnav__cols")!.style.getPropertyValue("--cols")).toBe("2");
-    expect(more.querySelector<HTMLElement>(":scope > .mnav__cols")!.style.getPropertyValue("--cols")).toBe("3");
+    expect(more.querySelector<HTMLElement>(":scope > .mnav__cols")!.style.getPropertyValue("--cols")).toBe("2");
+    expect(features.querySelector<HTMLElement>(":scope > .mnav__cols")!.style.getPropertyValue("--cols")).toBe("3");
     expect(dialog.querySelector("details.mnav__menu--courses .mnav__cols")).toBeNull();
-    // Crowns: the Premium resources heading and the Premium Features link, nowhere else.
+    // Crowns: the Premium resources heading, and in Features its 9 premium rows and "All premium features".
     const marks = [...dialog.querySelectorAll("[data-premium-mark]")];
-    expect(marks).toHaveLength(2);
+    expect(marks).toHaveLength(11);
     expect(marks[0]!.closest(".mnav__group-h")!.textContent).toBe("Premium resources · CAIE");
-    expect(marks[1]!.closest("a")).toHaveAttribute("href", "/pricing?board=caie#compare");
-    expect(within(more).getByRole("link", { name: "Free Features" })).toHaveAttribute("href", "/free-features?board=caie");
-    expect(within(more).getByRole("link", { name: "Premium Features" })).toBeInTheDocument();
-    expect(within(more).queryByRole("link", { name: /^MCQ Practice|^Flashcards/ })).toBeNull();
+    for (const mark of marks.slice(1)) expect(features).toContainElement(mark as HTMLElement);
+    expect(more.querySelector("[data-premium-mark]")).toBeNull();
+    expect(within(more).queryByRole("link", { name: /^MCQ Practice|^Flashcards|features/i })).toBeNull();
     expect(within(papers).getByRole("link", { name: "All CAIE products" })).toHaveAttribute("href", "/products?board=caie");
   });
 
@@ -286,10 +506,12 @@ describe("the phone and tablet sheet", () => {
     }
     // Structure, links and crowns are unchanged.
     expect(within(dialog).getByRole("link", { name: "Topical Solved Past Papers" })).toHaveAttribute("href", "/products?type=topical-solved-papers&board=caie");
-    expect(dialog.querySelectorAll("[data-premium-mark]")).toHaveLength(2);
+    expect(dialog.querySelectorAll("[data-premium-mark]")).toHaveLength(11);
     // A crown stays on its label's last word when the 18px names wrap in a narrow column.
     for (const mark of dialog.querySelectorAll("[data-premium-mark]")) expect(mark.parentElement).toHaveClass("premium-glue");
-    expect(within(dialog).getByRole("link", { name: "Premium Features" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: "All premium features" })).toBeInTheDocument();
+    // Names only in the Features section too: the drawer's icons stay out of the sheet.
+    expect(dialog.querySelectorAll("svg.menu-ic")).toHaveLength(0);
     expect(read("app/site.css")).toContain(".premium-glue { white-space: nowrap; }");
     // One size, set once on the menus: no menu name, category title, link or "All …" rule sets its own.
     const css = read("app/site.css");

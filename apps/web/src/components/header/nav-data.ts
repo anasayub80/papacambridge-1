@@ -2,34 +2,57 @@ import type { BoardSlug, ExamBoardCandidate } from "@/data/boards";
 import { COMPILED_PAST_PAPERS_ID, COMPILED_PAST_PAPERS_TITLE } from "@/data/compiled-past-papers";
 import { COURSE_MENU_ORDER, getCourseCategory } from "@/data/course-model";
 import { getQualifications, getSubjects } from "@/data/curriculum";
+import { freeFeatureHref, freeFeatures, type FreeFeatureId } from "@/data/free-features";
 import { TOPICAL_SOLVED_ID, TOPICAL_SOLVED_TITLE, YEARLY_SOLVED_ID, YEARLY_SOLVED_TITLE } from "@/data/solved-past-papers";
-import { COMPARE_ID } from "@/data/plan-comparison";
+import { COMPARE_ID, featurePageHref, planComparison } from "@/data/plan-comparison";
 import { PRICING_PATH } from "@/data/pricing";
 import { REVISION_NOTES_ID, REVISION_NOTES_TITLE } from "@/data/revision-notes-product";
-import { planLevels } from "@/data/student-plans";
+import { BULK_DOWNLOAD_BENEFIT, FULL_SYLLABUS_BENEFIT, planLevels, TOPICAL_VIDEO_BENEFIT, YEARLY_VIDEO_BENEFIT } from "@/data/student-plans";
 import { routes } from "@/lib/routes";
+
+/**
+ * The bare icons of the Features menu's rows (`menu-link-text.tsx` draws them; owner, 19 Dec 2026).
+ * Each is the icon the site already gives that feature (the Free Features page, the shop's category
+ * glyphs, the plans page's course icons), told apart where two would match inside one menu.
+ */
+export type MenuIconId =
+  | "file-text"
+  | "files"
+  | "file-check"
+  | "pen-line"
+  | "list-tree"
+  | "clipboard-check"
+  | "monitor-play"
+  | "circle-play"
+  | "list-video"
+  | "list-checks"
+  | "layers"
+  | "book-marked";
 
 /**
  * `sub` is a muted line under the label. `premium` marks a premium destination with the bare crown
  * (owner brief, 18 Dec 2026), in the header drawer and the phone menu alike; access stays the access
- * rule's job, never the menu's.
+ * rule's job, never the menu's. `icon` draws a bare icon before the label in the header drawer (the
+ * Features menu, owner 19 Dec 2026); the phone sheet shows names only.
  */
-export type NavLink = { label: string; href: string; sub?: string; premium?: true };
+export type NavLink = { label: string; href: string; sub?: string; premium?: true; icon?: MenuIconId };
 /**
  * A column: an optional heading (a link when `href` is set), its links and an "All …" link.
  * `premium` puts the crown beside the heading.
  */
 export type NavGroup = { label?: string; href?: string; premium?: true; items: NavLink[]; more?: NavLink };
-export type NavMenuId = "papers" | "predicted" | "courses" | "resources" | "plans";
-export type NavMenu = { id: NavMenuId; label: string; groups: NavGroup[] };
+export type NavMenuId = "papers" | "predicted" | "courses" | "features" | "resources" | "plans";
+/** `footer`: "All …" links for the whole menu, under its columns (Features: its two overview pages). */
+export type NavMenu = { id: NavMenuId; label: string; groups: NavGroup[]; footer?: NavLink[] };
 
 /**
  * The header's order (owner, 14 Dec 2026): Past Papers, Predicted Papers, Courses, More, then Plans
  * last, in the header and the phone menu alike, with the gradient plans icon; "More" replaces
  * "Others" (12 Dec 2026 label). Plans is a menu of the chosen board's levels (owner, 15 Dec 2026: the
  * level is chosen here, no longer on the plans page). The rest of the site still says Student Plans.
+ * Features joins between Courses and More (owner, 19 Dec 2026, `qa/briefs/features-menu-brief.md`).
  */
-export const NAV_ORDER = ["papers", "predicted", "courses", "resources", "plans"] as const;
+export const NAV_ORDER = ["papers", "predicted", "courses", "features", "resources", "plans"] as const;
 export type NavEntryId = (typeof NAV_ORDER)[number];
 export const STUDENT_PLANS_LINK = { id: "plans", label: "Plans", href: PRICING_PATH } as const;
 
@@ -43,19 +66,99 @@ const PREDICTED_ORDER: Partial<Record<BoardSlug, readonly string[]>> = { caie: [
 
 /**
  * The Plans page's "Compare Student Plans" table (`COMPARE_ID`): every Student Plan benefit, Go to
- * Ultra. More › Features › Premium Features opens it (owner brief, 18 Dec 2026), on the chosen board.
+ * Ultra. The Premium Features page (owner brief, 18 Dec 2026), on the chosen board: Features › "All
+ * premium features" opens it (19 Dec 2026).
  */
 export function premiumFeaturesHref(board: BoardSlug | null): string {
   return `${PRICING_PATH}${board ? `?${new URLSearchParams({ board }).toString()}` : ""}#${COMPARE_ID}`;
 }
 
 /**
- * Where More › Features › Free Features opens (owner, 18 Dec 2026, approving a small page): the free
- * features from the approved classification (`data/free-features.ts`): Past Papers, MCQ Practice and
- * Flashcards, each opening its page on the chosen board.
+ * The Free Features page (owner, 18 Dec 2026, approving a small page): the free features from the
+ * approved classification (`data/free-features.ts`): Past Papers, MCQ Practice and Flashcards, each
+ * opening its page on the chosen board. Features › "All free features" opens it (19 Dec 2026).
  */
 export function freeFeaturesHref(board: BoardSlug | null): string {
   return routes.freeFeatures({ board });
+}
+
+/**
+ * The Features menu's rows (owner, 19 Dec 2026): each feature the site has with a page of its own, in
+ * the categories of the plans page's "Compare Student Plans" (the Premium Features page), free ones
+ * first in each. Free: an entry of the Free Features page (`freeFeatures()`, `FEATURE_RULES`' free
+ * tier), shown only while it is free. Premium, with the crown: a Student Plan benefit, by its name in
+ * the comparison, opening the page its row there opens (`featurePageHref`).
+ *
+ * Left out until the owner decides: Write Papers Online, Full Featured Annotation and Mark My Answers
+ * (used inside a paper, with no page of their own: their row opens the board's past papers) and Track
+ * Your Progress (a plan benefit whose free rule is only proposed); Study Assistant, AI Instructor
+ * 24/7 Calling, the AI usage levels, Ad-Free and the Parent / Guardian Dashboard have no public page.
+ */
+type FeatureRow =
+  | { readonly free: FreeFeatureId; readonly icon: MenuIconId }
+  | { readonly benefit: string; readonly label?: string; readonly icon: MenuIconId };
+const FEATURE_COLUMNS: readonly { readonly category: string; readonly rows: readonly FeatureRow[] }[] = [
+  {
+    category: "papers",
+    // The Past Papers menu's order, then the mock papers.
+    rows: [
+      { free: "past-papers", icon: "file-text" },
+      // Bulk Downloading is the plans' name for Compiled Past Papers; menus keep the product's name.
+      { benefit: BULK_DOWNLOAD_BENEFIT, label: COMPILED_PAST_PAPERS_TITLE, icon: "files" },
+      { benefit: YEARLY_SOLVED_TITLE, icon: "file-check" },
+      { benefit: TOPICAL_SOLVED_TITLE, icon: "pen-line" },
+      { benefit: "Topical Past Papers", icon: "list-tree" },
+      { benefit: "Practice/Mock Papers", icon: "clipboard-check" },
+    ],
+  },
+  {
+    category: "video",
+    // The Courses menu's order.
+    rows: [
+      { benefit: FULL_SYLLABUS_BENEFIT, icon: "monitor-play" },
+      { benefit: YEARLY_VIDEO_BENEFIT, icon: "circle-play" },
+      { benefit: TOPICAL_VIDEO_BENEFIT, icon: "list-video" },
+    ],
+  },
+  {
+    category: "study",
+    rows: [
+      { free: "mcq-solver", icon: "list-checks" },
+      { free: "flashcards", icon: "layers" },
+      { benefit: REVISION_NOTES_TITLE, icon: "book-marked" },
+    ],
+  },
+];
+
+function featuresMenu(board: ExamBoardCandidate | null, pastPapersHref: string | undefined): NavMenu {
+  const slug = board?.slug ?? null;
+  const comparison = planComparison().categories;
+  const rows = new Map(comparison.flatMap((category) => category.rows).map((row) => [row.name, row]));
+  const free = new Map(freeFeatures().map((feature) => [feature.id, feature]));
+  const link = (row: FeatureRow): NavLink[] => {
+    if ("free" in row) {
+      const feature = free.get(row.free);
+      if (!feature) return [];
+      // Past Papers opens where the Past Papers menu's does (the board's levels, or the level's subjects).
+      const href = row.free === "past-papers" && pastPapersHref ? pastPapersHref : freeFeatureHref(row.free, slug);
+      return [{ label: feature.title, href, icon: row.icon }];
+    }
+    const benefit = rows.get(row.benefit);
+    if (!benefit?.page) return [];
+    return [{ label: row.label ?? benefit.name, href: featurePageHref(benefit.page, slug), premium: true, icon: row.icon }];
+  };
+  return {
+    id: "features",
+    label: "Features",
+    groups: FEATURE_COLUMNS.map((column) => {
+      const title = comparison.find((category) => category.id === column.category)!.title;
+      return { label: board ? `${title} · ${board.code}` : title, items: column.rows.flatMap(link) };
+    }).filter((group) => group.items.length > 0),
+    footer: [
+      { label: "All free features", href: freeFeaturesHref(slug) },
+      { label: "All premium features", href: premiumFeaturesHref(slug), premium: true },
+    ],
+  };
 }
 
 /**
@@ -94,7 +197,8 @@ function predictedLevels(board: BoardSlug) {
  *
  * More (owner brief, 18 Dec 2026): Exam information unchanged; Study resources is Practice/Mock Papers,
  * Revision Notes and "All {board} resources" (MCQ Practice and Flashcards left it, and More products is
- * gone); Features is Free Features and Premium Features, the latter with the crown.
+ * gone). Its Features column (Free Features, Premium Features) became the top-level Features menu
+ * (owner, 19 Dec 2026, `featuresMenu`), so More has two columns.
  */
 export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: string): NavMenu[] {
   // Until a board is chosen, every board-specific link opens the board list first (never a
@@ -155,6 +259,7 @@ export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: stri
         },
       ],
     },
+    featuresMenu(board, pastPapersHref),
     {
       id: "resources",
       label: "More",
@@ -177,14 +282,6 @@ export function navMenus(board: ExamBoardCandidate | null, pastPapersHref?: stri
             { label: REVISION_NOTES_TITLE, sub: "Focused notes for the current syllabus", href: routes.products({ type: REVISION_NOTES_ID, board: slug }) },
           ],
           more: { label: board ? `All ${board.code} resources` : "All resources", href: forBoard(routes.boardResources) },
-        },
-        {
-          // Only these two (owner brief, 18 Dec 2026), each opening an existing page or section.
-          label: "Features",
-          items: [
-            { label: "Free Features", href: freeFeaturesHref(slug) },
-            { label: "Premium Features", href: premiumFeaturesHref(slug), premium: true },
-          ],
         },
       ],
     },
@@ -228,8 +325,8 @@ export function publicSection(pathname: string | null): PublicSection {
   const [root] = parts;
   if (root === "pricing" || root === "pro") return "plans";
   if (root === "courses") return "courses";
-  // MCQ Practice and Free Features: both under More (More › Features › Free Features, 18 Dec 2026).
-  if (root === "mcq" || root === "free-features") return "resources";
+  // MCQ Practice and the Free Features page: both in the Features menu (owner, 19 Dec 2026; under More before).
+  if (root === "mcq" || root === "free-features") return "features";
   if (root === "preview") return parts.length === 2 ? (PREVIEW_SECTIONS[parts[1]!] ?? null) : null;
   if (root !== "boards") return null;
   // /boards/{board}/{resource}

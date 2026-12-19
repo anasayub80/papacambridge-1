@@ -66,12 +66,16 @@ describe("no standalone Revision Notes in navigation", () => {
       expect(items.filter((item) => isSection(item.label, item.href))).toEqual([]);
       // Every column still has items: no empty column where the link was.
       for (const group of more.groups) expect(group.items.length, group.label).toBeGreaterThan(0);
-      // Owner brief, 18 Dec 2026: Study resources holds the two products; Features is Free and Premium Features.
+      // Owner brief, 18 Dec 2026: Study resources holds the two products. Its Features column became the
+      // top-level Features menu (owner, 19 Dec 2026).
       expect(more.groups.map((group) => group.items.map((item) => item.label))).toEqual([
         ["Syllabus", "Timetable", "Grade Thresholds", "Exam Prep Guidance"],
         ["Practice/Mock Papers", "Revision Notes"],
-        ["Free Features", "Premium Features"],
       ]);
+      // Features lists the notes product too, opening the same category, never a notes section.
+      const features = navMenus(board).find((menu) => menu.id === "features")!;
+      const notes = features.groups.flatMap((group) => group.items).filter((item) => STANDALONE.test(item.label));
+      expect(notes.map((item) => item.href)).toEqual([board ? `/products?type=notes-and-books&board=${board.slug}` : "/products?type=notes-and-books"]);
     }
   });
 
@@ -106,7 +110,10 @@ describe("no standalone Revision Notes in navigation", () => {
     const dialog = within(await screen.findByRole("dialog", { name: "Navigation" }));
     expect(sectionLinks(dialog.getAllByRole("link"))).toEqual([]);
     for (const link of dialog.getAllByRole("link")) expect(link.getAttribute("href") ?? "").not.toMatch(/revision-notes/);
-    expect(dialog.getByRole("link", { name: /^Revision Notes/ })).toHaveAttribute("href", "/products?type=notes-and-books&board=caie");
+    // Two: More › Study resources and Features › Study resources (19 Dec 2026), both the product category.
+    const notes = dialog.getAllByRole("link", { name: /^Revision Notes/ });
+    expect(notes).toHaveLength(2);
+    for (const link of notes) expect(link).toHaveAttribute("href", "/products?type=notes-and-books&board=caie");
   });
 
   it("leaves it out of the footer, the homepage study library and the search examples", () => {

@@ -22,8 +22,8 @@ import { ThemeToggle } from "./theme-toggle";
 const canHover = () => window.matchMedia?.("(hover: hover)").matches ?? false;
 
 /**
- * 74px bar that scrolls away with the page (the Tickring header, restored 12 Dec 2026). Four menus
- * and the Plans link last, in the owner's order (14 Dec 2026). A menu opens on click (and on hover
+ * 74px bar that scrolls away with the page (the Tickring header, restored 12 Dec 2026). Six menus,
+ * Plans last, in the owner's order (14 Dec 2026; Features added 19 Dec 2026). A menu opens on click (and on hover
  * where the device can hover) into a full-width drawer flush under the bar, its links starting under
  * the trigger, as on Tickring. Each drawer follows its trigger in the DOM (a disclosure), so Tab goes
  * from the trigger into its links; it closes once focus leaves both. The current section is
@@ -113,7 +113,7 @@ export function PublicHeader() {
                 ) : null}
                 {group.items.map((link, i) => (
                   <li key={link.label} style={{ ["--i" as string]: i + 1 }}>
-                    <Link href={link.href} onClick={close}>
+                    <Link href={link.href} onClick={close} className={link.icon ? "gh__menu-ic" : undefined}>
                       <MenuLinkText link={link} />
                     </Link>
                   </li>
@@ -128,6 +128,18 @@ export function PublicHeader() {
               </ul>
             ))}
           </div>
+          {/* A menu's own "All …" links, under its columns (Features: the Free and Premium Features pages). */}
+          {menu.footer ? (
+            <ul className="gh__menu-col gh__menu-foot">
+              {menu.footer.map((link) => (
+                <li key={link.label} className="gh__menu-more" style={{ ["--i" as string]: Math.max(...menu.groups.map((group) => group.items.length)) + 1 }}>
+                  <Link href={link.href} onClick={close}>
+                    <MenuLinkText link={link} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       </div>
     </div>

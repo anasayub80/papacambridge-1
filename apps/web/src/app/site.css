@@ -118,8 +118,14 @@
 .gh__menu-group { padding: 0 var(--gh-pad); font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .gh__menu-more a { color: var(--accent-text); opacity: 1; }
 .gh__menu-more a:hover { color: var(--accent-hover); }
+/* Features (owner, 19 Dec 2026): each row a bare icon and the name, no description. The icon takes the
+   link's colour (no tile, fill or colour of its own) and starts where the column's heading starts. The
+   menu's two "All …" links run in one row under the columns. */
+.gh__menu-col a.gh__menu-ic { display: inline-flex; align-items: center; gap: 12px; }
+.menu-ic { flex: none; }
+.gh__menu-foot { flex-direction: row; flex-wrap: wrap; gap: 16px 24px; margin-top: 40px; }
 /* The premium mark (owner brief, 18 Dec 2026): a bare lucide crown after a premium heading or link (Past
-   Papers' Premium resources, More's Premium Features), in the accent text colour; no tile, fill or border.
+   Papers' Premium resources, the Features menu's premium rows), in the accent text colour; no tile, fill or border.
    The same mark in the phone sheet. */
 .premium-mark { display: inline-block; margin-left: 6px; vertical-align: -2px; color: var(--accent-text); }
 .premium-glue { white-space: nowrap; }
@@ -1475,25 +1481,25 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 /* Menu links use only the reference header's three steps: 20px text with 24px side padding,
    18px with 18px, 16px with 12px, weight 400, a 20px chevron 4px from the text; the drawer's
    links take the same side padding and drop to 18px with the 16px step. The header carries a wider
-   logo and five actions (board pill, search, theme, cart, Sign in), so each step starts at a wider
-   window than in the reference: 20px from 1536px, 18px from 1440px, 16px from 1360px. Measured
-   with the longest board code ("Edexcel") and a 15px classic scrollbar, the links keep at least
-   52px from the logo and the board pill signed out (20px would fit from 1518px, 18px from
-   1411px), and at least 32px signed in, where "My learning" is 37-41px wider than "Sign in".
-   At 1359px and below the menu button and sheet take over; Sign in stays in the bar down to
-   1181px. */
-@media (max-width: 1535px) {
+   logo, six menus and five actions (board pill, search, theme, cart, profile), so each step starts
+   at a wider window than in the reference: 20px from 1680px, 18px from 1536px, 16px from 1440px,
+   and at 1439px and below the menu button and sheet take over. Measured 19 Dec 2026, when Features
+   became the sixth menu, with the widest board pill ("Choose board", no board chosen, 174px) and a
+   15px classic scrollbar: at the start of each step the link text keeps at least 32px from the
+   logo and the pill (the least width for that: 16px 1420px, 18px 1533px, 20px 1647px) and no
+   button overlaps them. Before Features the steps started at 1360, 1440 and 1536px. */
+@media (max-width: 1679px) {
   .gh { --gh-pad: 18px; }
   .gh__link { padding: 0 18px; font-size: 18px; }
   .gh__link.is-current::after { left: 18px; right: 18px; }
 }
-@media (max-width: 1439px) {
+@media (max-width: 1535px) {
   .gh { --gh-pad: 12px; }
   .gh__link { padding: 0 12px; font-size: 16px; }
   .gh__menu-col a { font-size: 18px; }
   .gh__link.is-current::after { left: 12px; right: 12px; }
 }
-@media (max-width: 1359px) {
+@media (max-width: 1439px) {
   .gh__nav { display: none; }
   .gh__burger { display: grid; }
   .gh__actions { margin-left: auto; }
