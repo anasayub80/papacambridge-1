@@ -51,26 +51,28 @@ import {
   type StudentPlanId,
   type StudentPlanTier,
 } from "@/data/student-plans";
+import type { PlanAddonProduct } from "@/lib/plan-addons";
 import { routes } from "@/lib/routes";
 import { ArrowDown, ArrowLeft, ArrowRight, Check, ChevronDown, Lock, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { startTransition, useEffect, useId, useMemo, useOptimistic, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { jumpToComparison, PlanCard, PlanNotes } from "./plan-cards";
 import {
   PredictedPicker,
   predictedChoice,
+  predictedDraftApplies,
   predictedLineOf,
   predictedOptionsId,
   predictedSelectionFor,
   predictedSelectionOf,
-  predictedShown,
   SUBJECT_FIELD_ID,
   SUBJECT_PANEL_ID,
   SubjectPicker,
   subjectTabId,
   type PredictedApplied,
   type PredictedApply,
+  type PredictedChoose,
   type PredictedDraft,
   type SubjectTab,
 } from "./plan-product-addons";
@@ -121,10 +123,17 @@ function useAddonModule(needed: boolean): AddonModule | null {
 type Update = Readonly<Record<string, string | null>>;
 
 function useChoices() {
-  const params = useSearchParams();
+  const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const current = params.toString();
+  const current = searchParams.toString();
+  // The query just written, shown at once while the URL catches up: Next.js fetches the page again for a new query
+  // (about half a second on the test site, 19 Dec 2026), and a choice, its price and the totals must show the moment
+  // it is made (owner brief "Fix Real-Time Pricing Updates — Predicted Papers Checkout", 19 Dec 2026). The URL stays
+  // the one record of the choices; this is only what the page shows of it until it arrives (React's `useOptimistic`,
+  // held until the router's navigation is done).
+  const [shown, show] = useOptimistic(current);
+  const params = useMemo(() => new URLSearchParams(shown), [shown]);
   // The last query written and not yet shown: two choices made in quick succession (two variants, or a
   // variant then a Predicted Papers add-on) each build on the one before, never on a stale render, so none is lost.
   const pending = useRef<string | null>(null);
@@ -139,7 +148,10 @@ function useChoices() {
     }
     const query = next.toString();
     pending.current = query;
-    router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
+    startTransition(() => {
+      show(query);
+      router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
+    });
   };
   /** The newest query: the one just written, while it isn't shown yet. */
   const latest = () => new URLSearchParams(pending.current ?? current);
@@ -707,9 +719,11 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
     const kept = Object.entries(now[index]!.answers ?? {}).filter(([key]) => asked.includes(key) && key !== question);
     update({ [subjectParamKey("answers", index)]: answersToParam({ ...Object.fromEntries(kept), [question]: values }) });
   };
-  // Predicted Papers chosen in step 3 and not yet in the purchase, per subject (a purchase for one subject: one),
-  // kept while the student moves between subjects and steps, and added when they move on (`commitPredicted`;
-  // owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026: no "Add to purchase" button).
+  // Each subject's Predicted Papers options as the student left them (a purchase for one subject: one), kept while
+  // they move between subjects and steps. What is bought is the purchase itself (the URL's selection, priced by
+  // `planQuote`): a complete choice is put there the moment it is made, so its line, the subject's subtotal and the
+  // total follow at once (owner brief "Fix Real-Time Pricing Updates — Predicted Papers Checkout", 19 Dec 2026), with
+  // no "Add to purchase" button (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026).
   const [drafts, setDrafts] = useState<Readonly<Record<string, PredictedDraft>>>({});
   /** The draft key of the subject whose Predicted Papers choice is only part made, once the student tried to move on. */
   const [predictedFlag, setPredictedFlag] = useState<string | null>(null);
@@ -722,29 +736,58 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
     return lines.find((line) => entry.added.includes(line.id) && (!entry.subject || line.subjectId === entry.subject))?.id ?? null;
   };
   /**
-   * Adds each subject's complete Predicted Papers choice to the purchase in place of the one before, so a subject
-   * never has two, when the student moves on ("Next subject", or "Continue to review" from the last subject). A
-   * choice only part made stops the move (unless `lenient`): it says what is missing, with "Clear choices" to go on
-   * without them. Nothing chosen adds nothing: Predicted Papers stay optional. False when the move should stop.
+   * The URL change that makes a subject's Predicted Papers in the purchase `line` (or none), in place of its line
+   * before: one per subject, so moving on, going back or coming back from the review never adds a second. Built on
+   * the URL just written, so choices made in quick succession (Arrow keys) each build on the one before. `was`: the
+   * product's lines the purchase may still show until the change arrives (`PredictedDraft.was`).
    */
-  const commitPredicted = (indices: readonly number[], lenient = false): boolean => {
-    let blocked: { readonly index: number; readonly slug: string; readonly groups: readonly string[] } | null = null;
-    for (const index of indices) {
+  const predictedChange = (index: number, product: PlanAddonProduct, line: string | null): { readonly change: Update; readonly was: readonly (string | null)[] } => {
+    const shown = quotes[index]?.selection ?? selections[index];
+    if (!shown) return { change: {}, was: [] };
+    const newest = subjectSelectionsFromParams(latest()).selections[index];
+    const committed = predictedCommitted(index);
+    const kept = shown.added.filter((id) => id !== committed && predictedLineOf(product, [id]) === null);
+    const key = subjectParamKey("variants", index);
+    const value = selectionToParam({ ...shown, added: line ? [...kept, line] : kept });
+    const was = [...new Set([predictedLineOf(product, shown.added), newest ? predictedLineOf(product, newest.added) : null])].filter((id) => id !== line);
+    return { change: value === latest().get(key) ? {} : { [key]: value }, was };
+  };
+  /**
+   * A Predicted Papers option chosen for the open subject. A complete choice is its line in the purchase at once (a
+   * changed one replaces it); one not complete takes it out, as an incomplete choice is never charged. Null: another
+   * product picked (a purchase for one subject), so the options chosen for the one before no longer apply.
+   */
+  const choosePredicted: PredictedChoose = (slug, selection) => {
+    const key = draftKey(activeIndex);
+    const product = predicted?.find((entry) => entry.slug === slug);
+    if (!selection || !product) {
+      setDrafts((all) => withoutKey(all, key));
+      return;
+    }
+    const choice = predictedChoice(product, selection);
+    const line = choice.kind === "ready" ? choice.lineId : null;
+    const { change, was } = predictedChange(activeIndex, product, line);
+    setDrafts((all) => ({ ...all, [key]: { slug, selection, line, was } }));
+    if (Object.keys(change).length) update(change);
+  };
+  /**
+   * Before the student moves on ("Next subject", or "Continue to review" from the last subject): a choice only part
+   * made stops the move, saying what is missing, with "Clear choices" to go on without it. Nothing is added here: a
+   * complete choice is already in the purchase, once. Nothing chosen stops nothing: Predicted Papers stay optional.
+   * False when the move should stop.
+   */
+  const checkPredicted = (indices: readonly number[]): boolean => {
+    const blocked = indices.flatMap((index) => {
       const draft = drafts[draftKey(index)];
       const product = draft ? predicted?.find((entry) => entry.slug === draft.slug) : undefined;
-      if (!draft || !product) continue;
+      if (!draft || !product) return [];
       const committed = predictedCommitted(index);
       const mine = committed && predictedLineOf(product, [committed]) ? committed : null;
-      // A choice started before the purchase changed some other way (the summary's ×) no longer applies.
-      if (draft.base !== mine) continue;
-      const choice = predictedChoice(product, predictedShown(product, draft, mine));
-      if (choice.kind === "ready") {
-        const now = quotes[index]?.selection ?? selections[index]!;
-        if (choice.lineId !== committed) writeSelectionAt(index, { ...now, added: [...now.added.filter((id) => id !== committed), choice.lineId] });
-      } else if (choice.kind !== "none" && !blocked && !lenient) {
-        blocked = { index, slug: product.slug, groups: choice.kind === "partial" ? choice.missing.map((group) => group.id) : [] };
-      }
-    }
+      if (!predictedDraftApplies(product, draft, mine)) return [];
+      const choice = predictedChoice(product, draft.selection);
+      if (choice.kind === "none" || choice.kind === "ready") return [];
+      return [{ index, slug: product.slug, groups: choice.kind === "partial" ? choice.missing.map((group) => group.id) : [] }];
+    })[0];
     if (!blocked) {
       setPredictedFlag(null);
       return true;
@@ -755,34 +798,48 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
     setRevealed((count) => count + 1);
     return false;
   };
-  /** Every subject, in order: what "Continue to review" adds. */
+  /** Every subject, in order: what "Continue to review" checks. */
   const allIndices = selections.map((_, index) => index);
-  /** The open subject's Predicted Papers choice changed (null: dropped, another subject's product chosen). */
-  const setDraft = (next: PredictedDraft | null) => {
-    const key = draftKey(activeIndex);
-    setDrafts((all) => (next ? { ...all, [key]: next } : withoutKey(all, key)));
-  };
-  /** "Clear choices": nothing chosen for the open subject, and its Predicted Papers out of the purchase. */
+  /** "Clear choices": nothing chosen for the open subject, and its Predicted Papers out of the purchase at once. */
   const clearPredicted = (slug: string) => {
+    const key = draftKey(activeIndex);
     const product = predicted?.find((entry) => entry.slug === slug);
-    setDrafts((all) => ({ ...all, [draftKey(activeIndex)]: { slug, base: null, selection: product ? predictedSelectionOf(product, null) : {} } }));
+    if (product) {
+      const { change, was } = predictedChange(activeIndex, product, null);
+      setDrafts((all) => ({ ...all, [key]: { slug, selection: predictedSelectionOf(product, null), line: null, was } }));
+      if (Object.keys(change).length) update(change);
+    } else {
+      setDrafts((all) => withoutKey(all, key));
+    }
     setPredictedFlag(null);
-    const committed = predictedCommitted(activeIndex);
-    if (committed && quote) writeSelection({ ...quote.selection, added: quote.selection.added.filter((id) => id !== committed) });
     // The button goes with the choice: focus moves to the first option.
     focusNext.current = { id: predictedOptionsId(slug), block: "nearest", groups: [] };
     setRevealed((count) => count + 1);
   };
   /**
+   * A paid line out of the purchase (the summary's ×, or Remove under the options), by its quote line id. A subject's
+   * Predicted Papers options go with their line, so the tiles show what is bought.
+   */
+  const removeLine = (index: number, lineId: string) => {
+    const now = quotes[index]?.selection ?? selections[index];
+    if (!now) return;
+    writeSelectionAt(index, selectionWithout(now, lineId));
+    const id = lineId.startsWith("added-") ? lineId.slice("added-".length) : null;
+    const key = draftKey(index);
+    const draft = drafts[key];
+    if (id && draft && (draft.line === id || draft.was.includes(id))) setDrafts((all) => withoutKey(all, key));
+  };
+  /**
    * "Apply to both subjects" (owner brief, 19 Dec 2026): the open subject's complete Predicted Papers choice becomes
-   * every other subject's choice in progress, in that subject's own product at its own price, where it sells the
-   * same options (`predictedSelectionFor`); the others keep theirs. Like a choice made on each tab, it is added when
-   * the student moves on (`commitPredicted`). Nothing else changes: no discount, no second exam session.
+   * every other subject's choice, in that subject's own product at its own price, where it sells the same options
+   * (`predictedSelectionFor`); the others keep theirs. Like a choice made on each tab, each is in the purchase at once,
+   * in place of that subject's line before. Nothing else changes: no discount, no second exam session.
    */
   const applyPredicted: PredictedApply = (slug, choice) => {
     const source = predicted?.find((entry) => entry.slug === slug);
     if (!source) return [];
     const next: Record<string, PredictedDraft> = {};
+    let change: Update = {};
     const outcomes = selections.flatMap((entry, index): PredictedApplied[] => {
       const label = subjectLabel(entry.subject);
       if (index === activeIndex || !label || !knownSubject(entry.subject)) return [];
@@ -790,12 +847,15 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
       if (!own || !addonsOpen(own) || !addonsFor(own.tier).length) return [{ subject: label, kind: "skipped", reason: "details" }];
       const target = predicted?.find((product) => product.subjectId === entry.subject);
       const mapped = target ? predictedSelectionFor(source, choice, target) : null;
-      if (!target || !mapped) return [{ subject: label, kind: "skipped", reason: "not-offered" }];
-      const committed = predictedCommitted(index);
-      next[draftKey(index)] = { slug: target.slug, base: committed && predictedLineOf(target, [committed]) ? committed : null, selection: mapped.selection };
+      const picked = target && mapped ? predictedChoice(target, mapped.selection) : null;
+      if (!target || !mapped || picked?.kind !== "ready") return [{ subject: label, kind: "skipped", reason: "not-offered" }];
+      const written = predictedChange(index, target, picked.lineId);
+      change = { ...change, ...written.change };
+      next[draftKey(index)] = { slug: target.slug, selection: mapped.selection, line: picked.lineId, was: written.was };
       return [{ subject: label, kind: "applied", price: mapped.price }];
     });
     setDrafts((all) => ({ ...all, ...next }));
+    if (Object.keys(change).length) update(change);
     return outcomes;
   };
 
@@ -852,7 +912,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   const nextIndex = step === "add-ons" && multi && activeIndex + 1 < selections.length && selections[activeIndex + 1]?.subject ? activeIndex + 1 : null;
   const onward = () => {
     // The open subject's Predicted Papers first ("Next subject"), or every subject's before the review.
-    if (!commitPredicted(nextIndex === null ? allIndices : [activeIndex])) return;
+    if (!checkPredicted(nextIndex === null ? allIndices : [activeIndex])) return;
     if (nextIndex === null) {
       continueToReview();
       return;
@@ -929,7 +989,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
             labelOf={(entry) => subjectLabel(entry.selection.subject) ?? "Subject not chosen yet"}
             statusOf={(entry) => tabs.find((tab) => tab.id === entry.selection.subject)?.status ?? "required"}
             onEdit={(index) => openSubject(index)}
-            onRemove={(index, lineId) => writeSelectionAt(index, selectionWithout(order.subjects[index]!.selection, lineId))}
+            onRemove={removeLine}
             action={sideAction}
           />
         ) : (
@@ -938,7 +998,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
             level={level}
             quote={quote}
             subject={subject?.label ?? null}
-            onRemove={(lineId) => writeSelection(selectionWithout(quote.selection, lineId))}
+            onRemove={(lineId) => removeLine(activeIndex, lineId)}
             action={sideAction}
             multi={multi}
           />
@@ -959,12 +1019,8 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
         current={step}
         multi={multi}
         isDone={isDone}
-        onGo={(next) => {
-          // On to the review from the Predicted Papers step adds each complete choice, as "Continue to review" does;
-          // a step opened only to see it never stops for one part made.
-          if (step === "add-ons" && next === "review") commitPredicted(allIndices, true);
-          go(next);
-        }}
+        // Every complete Predicted Papers choice is in the purchase already; a step opened only to see it never stops for one part made.
+        onGo={(next) => go(next)}
       />
 
       <div className="spcw-panel" key={step}>
@@ -1127,9 +1183,9 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                       committed={predictedCommitted(activeIndex)}
                       draft={drafts[draftKey(activeIndex)] ?? null}
                       flagged={predictedFlag === draftKey(activeIndex)}
-                      onDraft={setDraft}
+                      onChoose={choosePredicted}
                       onClear={clearPredicted}
-                      onRemove={(id) => writeSelection({ ...quote.selection, added: quote.selection.added.filter((entry) => entry !== id) })}
+                      onRemove={(id) => removeLine(activeIndex, `added-${id}`)}
                       applyAll={multi && tabs.length > 1 ? { count: tabs.length, onApply: applyPredicted } : undefined}
                     />
                   ) : null;

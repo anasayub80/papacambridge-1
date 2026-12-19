@@ -428,8 +428,9 @@ describe("multi-subject Student Plans: step 2's subject tabs and combined summar
     fireEvent.click(stepAction("Continue to Predicted Papers"));
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?step=add-ons&${three.toString()}`, { scroll: false });
     // The same action at the foot of the summary does the same (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026).
+    // The page shows a written URL at once; this test's URL never changes, so the step is drawn again: find the summary again.
     nav.replace.mockClear();
-    fireEvent.click(summaryAction("Continue to Predicted Papers", summary));
+    fireEvent.click(summaryAction("Continue to Predicted Papers", screen.getByRole("complementary", { name: "Your purchase" })));
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?step=add-ons&${three.toString()}`, { scroll: false });
     unmount();
     nav.replace.mockClear();

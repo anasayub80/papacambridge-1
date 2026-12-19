@@ -18,8 +18,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /*
  * The owner brief "Checkout Flow & Predicted Papers" (18 Dec 2026): the package words, exam sessions with no slash,
- * Predicted Papers added as the student moves on (no add button), the step named "Predicted Papers", the step's action
- * beside the summary, popular subjects first, and tiles as wide as their words.
+ * Predicted Papers with no add button, the step named "Predicted Papers", the step's action beside the summary, popular
+ * subjects first, and tiles as wide as their words. Since the owner brief "Fix Real-Time Pricing Updates" (19 Dec 2026)
+ * a complete choice is in the purchase as soon as it is made, not when the student moves on: here the router's URL
+ * never changes, so these tests read what is written (`predicted-papers-live-pricing.test.tsx` shows the page).
  */
 
 const nav = vi.hoisted(() => ({ replace: vi.fn(), search: new URLSearchParams() }));
@@ -91,8 +93,8 @@ describe("Predicted Papers packages and exam sessions", () => {
   });
 });
 
-describe("Predicted Papers added as the student moves on (no add button)", () => {
-  it("adds each subject's choice on Next subject and on Continue to review, each with its own plan, and totals them", async () => {
+describe("Predicted Papers in the purchase as they are chosen (no add button)", () => {
+  it("writes each subject's complete choice at once, each with its own plan; Next subject and Continue to review add nothing, and the review totals them", async () => {
     const { unmount } = renderPage(`step=add-ons&${TWO}`);
     let picker = await screen.findByRole("group", { name: "Choose your Predicted Papers" });
     const pick = (product: string, group: string, value: RegExp) =>
@@ -100,16 +102,23 @@ describe("Predicted Papers added as the student moves on (no add button)", () =>
     expect(within(picker).queryByRole("button", { name: /Add to purchase|Replace in purchase/ })).toBeNull();
     pick("Mathematics 0580", "Exam session", /^May June 2027/);
     pick("Mathematics 0580", "Variant", /^Variant 1/);
-    pick("Mathematics 0580", "Package", /^Basic/);
+    // Not complete yet: nothing written, nothing charged.
     expect(nav.replace).not.toHaveBeenCalled();
-    fireEvent.click(stepAction("Next subject"));
+    pick("Mathematics 0580", "Package", /^Basic/);
+    // Complete: in the purchase at once (owner brief "Fix Real-Time Pricing Updates", 19 Dec 2026).
     expect(lastQuery().get("variants")).toBe(MATHS_LINE);
     expect(lastQuery().get("variants2")).toBeNull();
+    expect(within(picker).getByText("In your purchase")).toBeInTheDocument();
+    const writes = nav.replace.mock.calls.length;
+    fireEvent.click(stepAction("Next subject"));
+    // Moving on writes nothing more: the line is already there, once.
+    expect(nav.replace.mock.calls.length).toBe(writes);
     expect(screen.getByRole("tab", { name: /^Accounting 0452/ })).toHaveAttribute("aria-selected", "true");
     picker = screen.getByRole("group", { name: "Choose your Predicted Papers" });
     pick("Accounting 0452", "Exam session", /^May June 2027/);
     pick("Accounting 0452", "Variant", /^Variant 3/);
     pick("Accounting 0452", "Package", /^Basic/);
+    expect(lastQuery().get("variants2")).toBe(ACCOUNTING_LINE);
     // From the last subject, the summary's action is Continue to review, as the step's own is.
     fireEvent.click(summaryAction("Continue to review", screen.getByRole("complementary", { name: "Your purchase" })));
     const written = lastQuery();
@@ -133,7 +142,7 @@ describe("Predicted Papers added as the student moves on (no add button)", () =>
     expect(payment.querySelector(".spcw-totals__total")).toHaveTextContent(`$${total.toFixed(2)}`);
   });
 
-  it("goes back and on again without a duplicate, and edits a subject's choice in place", async () => {
+  it("goes back and on again without a duplicate, and edits a subject's choice in place at once", async () => {
     const added = new URLSearchParams(TWO);
     added.set("variants", MATHS_LINE);
     added.set("variants2", ACCOUNTING_LINE);
@@ -143,11 +152,14 @@ describe("Predicted Papers added as the student moves on (no add button)", () =>
     // Next subject with nothing changed writes nothing.
     fireEvent.click(stepAction("Next subject"));
     expect(nav.replace).not.toHaveBeenCalled();
-    // Accounting's package changed: it replaces Accounting's line only, and Mathematics' line stays.
+    // Accounting's package changed: it replaces Accounting's line only, at once, and Mathematics' line stays.
     const accounting = screen.getByRole("group", { name: "Choose your Predicted Papers" });
     fireEvent.click(within(within(accounting).getByRole("group", { name: "Accounting 0452 Predicted Papers: Package" })).getByRole("radio", { name: /^Pro/ }));
-    expect(within(accounting).getByText("Replaces your current choice when you continue")).toBeInTheDocument();
+    expect(lastQuery().get("variants2")).toBe(ACCOUNTING_LINE.replace("pkg-basic", "pkg-pro"));
+    expect(lastQuery().get("variants")).toBe(MATHS_LINE);
+    expect(within(accounting).getByText("In your purchase")).toBeInTheDocument();
     fireEvent.click(stepAction("Continue to review"));
+    expect(lastQuery().get("step")).toBe("review");
     expect(lastQuery().get("variants")).toBe(MATHS_LINE);
     expect(lastQuery().get("variants2")).toBe(ACCOUNTING_LINE.replace("pkg-basic", "pkg-pro"));
   });
@@ -321,7 +333,7 @@ describe("Predicted Papers packages with their prices (owner brief, 19 Dec 2026)
 });
 
 describe("Apply to both subjects (owner brief, 19 Dec 2026)", () => {
-  it("gives the other subject the open subject's complete choice with one press, at its own price, added as the student moves on", async () => {
+  it("gives the other subject the open subject's complete choice with one press, at its own price, in the purchase at once", async () => {
     renderPage(`step=add-ons&${TWO}`);
     let picker = await screen.findByRole("group", { name: "Choose your Predicted Papers" });
     const card = picker.closest<HTMLElement>(".spcw-pred__card")!;
@@ -339,20 +351,22 @@ describe("Apply to both subjects (owner brief, 19 Dec 2026)", () => {
     pickIn(picker, "Mathematics 0580", "Variant", /^Variant 1/);
     pickIn(picker, "Mathematics 0580", "Package", /^Basic/);
     expect(apply).not.toHaveAttribute("aria-disabled");
+    expect(lastQuery().get("variants")).toBe(MATHS_LINE);
     fireEvent.click(apply);
     const accounting = priceOf(ACCOUNTING, { session: "2027-may-jun", variant: "v1", package: "pkg-basic" });
-    expect(within(card).getByRole("status")).toHaveTextContent(`Applied to Accounting 0452 at ${formatMoney(accounting)}. Added to your purchase when you continue.`);
-    // Nothing is written until the student moves on, as with a choice made on each tab.
-    expect(nav.replace).not.toHaveBeenCalled();
-    fireEvent.click(stepAction("Next subject"));
+    expect(within(card).getByRole("status")).toHaveTextContent(`Applied to Accounting 0452 at ${formatMoney(accounting)}. Added to your purchase.`);
+    // In the purchase at once, as a choice made on each tab is, in one write; Mathematics' line stays.
     expect(lastQuery().get("variants")).toBe(MATHS_LINE);
-    expect(lastQuery().get("variants2")).toBeNull();
-    // Accounting's tab shows the same options chosen, to be added when the student continues.
+    expect(lastQuery().get("variants2")).toBe(ACCOUNTING_LINE.replace("-v3-", "-v1-"));
+    const writes = nav.replace.mock.calls.length;
+    fireEvent.click(stepAction("Next subject"));
+    expect(nav.replace.mock.calls.length).toBe(writes);
+    // Accounting's tab shows the same options chosen, in the purchase.
     picker = screen.getByRole("group", { name: "Choose your Predicted Papers" });
     for (const [group, value] of [["Exam session", /^May June 2027/], ["Variant", /^Variant 1/], ["Package", /^Basic/]] as const) {
       expect(within(within(picker).getByRole("group", { name: `Accounting 0452 Predicted Papers: ${group}` })).getByRole("radio", { name: value })).toBeChecked();
     }
-    expect(within(picker).getByText("Added to your purchase when you continue")).toBeInTheDocument();
+    expect(within(picker).getByText("In your purchase")).toBeInTheDocument();
     fireEvent.click(stepAction("Continue to review"));
     const written = lastQuery();
     expect(written.get("step")).toBe("review");
@@ -375,8 +389,10 @@ describe("Apply to both subjects (owner brief, 19 Dec 2026)", () => {
     const accounting = priceOf(ACCOUNTING, { session: "2027-may-jun", variant: "v1", package: "pkg-premium" });
     // Physics 0625 has no Premium package: it keeps its own choice (none), never a near match.
     expect(within(card).getByRole("status")).toHaveTextContent(
-      `Applied to Accounting 0452 at ${formatMoney(accounting)}. Added to your purchase when you continue. Not applied to Physics 0625: it isn't sold with these options. Choose on its own tab.`,
+      `Applied to Accounting 0452 at ${formatMoney(accounting)}. Added to your purchase. Not applied to Physics 0625: it isn't sold with these options. Choose on its own tab.`,
     );
+    expect(lastQuery().get("variants2")).toBe(ACCOUNTING_LINE.replace("-v3-", "-v1-").replace("pkg-basic", "pkg-premium"));
+    expect(lastQuery().get("variants3")).toBeNull();
     fireEvent.click(screen.getByRole("tab", { name: /^Physics 0625/ }));
     const physics = screen.getByRole("group", { name: "Choose your Predicted Papers" });
     expect(within(physics).getAllByRole("radio").some((radio) => (radio as HTMLInputElement).checked)).toBe(false);
@@ -412,7 +428,7 @@ describe("Apply to both subjects (owner brief, 19 Dec 2026)", () => {
         { subject: "Chemistry 0620", kind: "skipped", reason: "details" },
       ]),
     ).toBe(
-      `Applied to Accounting 0452 at ${formatMoney(money)}. Added to your purchase when you continue. Not applied to Physics 0625: it isn't sold with these options. Choose on its own tab. Not applied to Chemistry 0620 yet: give its details in the subjects step first.`,
+      `Applied to Accounting 0452 at ${formatMoney(money)}. Added to your purchase. Not applied to Physics 0625: it isn't sold with these options. Choose on its own tab. Not applied to Chemistry 0620 yet: give its details in the subjects step first.`,
     );
   });
 

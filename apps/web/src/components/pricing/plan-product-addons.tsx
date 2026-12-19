@@ -468,18 +468,25 @@ function productVerdict(tier: StudentPlanTier, setup: PlanSetup, product: PlanAd
 /* ---------- Predicted Papers ---------- */
 
 /**
- * A subject's Predicted Papers choice in progress, as its tiles show it (owner brief "Checkout Flow & Predicted
- * Papers", 18 Dec 2026): no "Add to purchase" button; a complete choice is added to the purchase when the student
- * moves on ("Next subject", or "Continue to review" from the last subject), replacing the one added before, so
- * there is never a second line for it. `base` is the line (cart id) that was in the purchase when the choice
- * started: once the purchase changes some other way (the summary's ×, a removed subject), the draft no longer
- * applies and the tiles show the purchase again.
+ * A subject's Predicted Papers options as its tiles show them. No "Add to purchase" button (owner brief "Checkout
+ * Flow & Predicted Papers", 18 Dec 2026), and nothing waits for the student to move on (owner brief "Fix Real-Time
+ * Pricing Updates — Predicted Papers Checkout", 19 Dec 2026): a complete choice is the subject's one line in the
+ * purchase at once, in place of the one before, and a choice not complete has none. The purchase itself (the URL's
+ * selection, priced by `planQuote`) stays the one record of what is bought; this only keeps the options of a choice
+ * not complete yet, and what was clicked while the purchase catches up.
  */
 export interface PredictedDraft {
   /** The Predicted Papers product the options are for. */
   readonly slug: string;
-  readonly base: string | null;
   readonly selection: Selection;
+  /** The line (cart id) this choice puts in the purchase: its own once complete, else none. */
+  readonly line: string | null;
+  /**
+   * The product's line in the purchase when the choice was made, still shown for a moment while the URL written
+   * for it is on its way (a server round trip): the tiles keep the student's choice meanwhile. Removing the line
+   * some other way (the summary's ×) drops the draft, so the tiles then show the purchase again.
+   */
+  readonly was: readonly (string | null)[];
 }
 
 /** How far a Predicted Papers choice has got: nothing chosen, part chosen, a combination not sold, or one line ready to add. */
@@ -508,9 +515,14 @@ export function predictedSelectionOf(product: PlanAddonProduct, lineId: string |
   return held ? Object.fromEntries(Object.entries(held.options).map(([group, value]) => [group, typeof value === "string" ? [value] : value])) : initialSelection(view);
 }
 
-/** The options shown for a product: the draft while it still applies, else what the purchase holds. */
+/** Whether a draft is what the purchase shows for its product: its own line (none for a choice not complete), or the one before while that write is on its way. */
+export function predictedDraftApplies(product: PlanAddonProduct, draft: PredictedDraft | null | undefined, committed: string | null): draft is PredictedDraft {
+  return Boolean(draft && draft.slug === product.slug && (draft.line === committed || draft.was.includes(committed)));
+}
+
+/** The options shown for a product: the draft while it applies, else what the purchase holds. */
 export function predictedShown(product: PlanAddonProduct, draft: PredictedDraft | null | undefined, committed: string | null): Selection {
-  return draft && draft.slug === product.slug && draft.base === committed ? draft.selection : predictedSelectionOf(product, committed);
+  return predictedDraftApplies(product, draft, committed) ? draft.selection : predictedSelectionOf(product, committed);
 }
 
 /** Whether a choice is complete and sold, part made, or nothing at all (`PredictedChoice`). */
@@ -552,6 +564,9 @@ export type PredictedApplied =
 /** Gives every other subject the open subject's complete choice (its product and options); says what each came to. */
 export type PredictedApply = (slug: string, selection: Selection) => readonly PredictedApplied[];
 
+/** The open subject's Predicted Papers options as now chosen for a product, or null when another product is picked instead. */
+export type PredictedChoose = (slug: string, selection: Selection | null) => void;
+
 /**
  * The open subject's complete Predicted Papers choice for another subject's product ("apply this on all/both", owner
  * brief of 19 Dec 2026): the same exam session, variant and package (and any other option both ask), resolved in that
@@ -590,7 +605,7 @@ export function predictedAppliedText(outcomes: readonly PredictedApplied[]): str
   const notOffered = skipped("not-offered");
   const waiting = skipped("details");
   const parts: string[] = [];
-  if (applied.length) parts.push(`Applied to ${listText(applied)}. Added to your purchase when you continue.`);
+  if (applied.length) parts.push(`Applied to ${listText(applied)}. Added to your purchase.`);
   if (notOffered.length) {
     const one = notOffered.length === 1;
     parts.push(`Not applied to ${listText(notOffered)}: ${one ? "it isn't" : "they aren't"} sold with these options. Choose on ${one ? "its" : "their"} own tab.`);
@@ -603,8 +618,9 @@ export function predictedAppliedText(outcomes: readonly PredictedApplied[]): str
  * Predicted Papers in the add-ons step (owner briefs, 16 and 17 Dec 2026), for the subject at their own shop
  * prices. They are add-ons only: no plan includes a variant (owner, 17 and 18 Dec 2026), so every variant is
  * offered and charged in full, and choosing none never stops checkout. No add-on discount reaches them
- * (`NO_DISCOUNT_CATEGORIES`). Exam session, variant and package; nothing is added as they are chosen, and there
- * is no add button: the page adds a complete choice when the student moves on (owner brief, 18 Dec 2026).
+ * (`NO_DISCOUNT_CATEGORIES`). Exam session, variant and package, with no add button (owner brief, 18 Dec 2026): a
+ * complete choice is in the purchase as soon as it is made, and its summary and totals follow at once (owner brief,
+ * 19 Dec 2026).
  */
 export function PredictedPicker({
   tier,
@@ -617,7 +633,7 @@ export function PredictedPicker({
   committed,
   draft,
   flagged = false,
-  onDraft,
+  onChoose,
   onClear,
   onRemove,
   onReveal,
@@ -637,11 +653,12 @@ export function PredictedPicker({
   quote?: PlanQuote;
   /** The subject's Predicted Papers line in the purchase now, or null. */
   committed: string | null;
-  /** The choice in progress, if any (`PredictedDraft`). */
+  /** The options as the student left them, if any (`PredictedDraft`). */
   draft: PredictedDraft | null;
   /** The student tried to move on with a choice only part made: say what is missing. */
   flagged?: boolean;
-  onDraft: (draft: PredictedDraft | null) => void;
+  /** A product's options chosen (its complete choice goes into the purchase at once), or null: another product picked. */
+  onChoose: PredictedChoose;
   /** Clears the choice and takes the subject's Predicted Papers out of the purchase. */
   onClear: (slug: string) => void;
   onRemove: (id: string) => void;
@@ -687,7 +704,7 @@ export function PredictedPicker({
             committed={committed}
             draft={draft}
             flagged={flagged}
-            onDraft={onDraft}
+            onChoose={onChoose}
             onClear={onClear}
             applyAll={applyAll}
           />
@@ -712,8 +729,8 @@ function PredictedHead({ headingId, action }: { headingId: string; action?: Reac
 
 /**
  * The subject's Predicted Papers options (a purchase for one subject first picks the subject's product here), its
- * price, and one line on what happens next: added when the student moves on, already in the purchase, or what is
- * still to choose. Choosing never writes to the purchase; "Clear choices" empties it, so moving on adds nothing.
+ * price, and one line on where it stands: in the purchase, or what is still to choose. Each option chosen goes to the
+ * page (`onChoose`), which puts a complete choice in the purchase at once; "Clear choices" takes it out again.
  */
 function PredictedOptions({
   headingId,
@@ -722,7 +739,7 @@ function PredictedOptions({
   committed,
   draft,
   flagged,
-  onDraft,
+  onChoose,
   onClear,
   applyAll,
 }: {
@@ -733,7 +750,7 @@ function PredictedOptions({
   committed: string | null;
   draft: PredictedDraft | null;
   flagged: boolean;
-  onDraft: (draft: PredictedDraft | null) => void;
+  onChoose: PredictedChoose;
   onClear: (slug: string) => void;
   applyAll?: { readonly count: number; readonly onApply: PredictedApply };
 }) {
@@ -769,7 +786,7 @@ function PredictedOptions({
         onChange={(event) => {
           setSlug(event.target.value);
           // Another subject's product: a choice made for the one before no longer applies.
-          onDraft(null);
+          onChoose(event.target.value, null);
         }}
       >
         <option value="">Choose a subject</option>
@@ -803,23 +820,19 @@ function PredictedOptions({
   else if (resolved?.variation.price) price = <MoneyText money={resolved.variation.price} />;
   else price = <PriceSummaryText price={priceSummary(view)} />;
   const missing = choice.kind === "partial" ? listText(choice.missing.map((group) => group.label.toLowerCase())) : "";
+  // A complete choice is in the purchase from the moment it is made (owner brief, 19 Dec 2026: no "Added to your
+  // purchase when you continue"), its price in the summary beside it; one not complete is never charged.
   const status =
     choice.kind === "ready" ? (
-      choice.lineId === mine ? (
-        <span className="spcw-state" data-state="done">
-          <Check width={14} height={14} strokeWidth={2.8} aria-hidden="true" />
-          In your purchase
-        </span>
-      ) : mine ? (
-        "Replaces your current choice when you continue"
-      ) : (
-        "Added to your purchase when you continue"
-      )
+      <span className="spcw-state" data-state="done">
+        <Check width={14} height={14} strokeWidth={2.8} aria-hidden="true" />
+        In your purchase
+      </span>
     ) : choice.kind === "partial" && !flagged ? (
       `Choose the ${missing} to add them`
     ) : null;
   // "Apply to both subjects" (owner brief, 19 Dec 2026): one press gives every other subject this complete choice,
-  // each at its own price, to be added when the student moves on as their own choices are. Before the choice is
+  // each at its own price, in the purchase at once as their own choices would be. Before the choice is
   // complete it still answers (`aria-disabled`, never `disabled`): it says what is missing and moves there.
   const ready = choice.kind === "ready";
   const toChoose = ready ? [] : choice.kind === "partial" ? choice.missing : missingGroups(view, shown);
@@ -861,7 +874,7 @@ function PredictedOptions({
           labelPrefix={product.label}
           config={view}
           selection={shown}
-          onChoose={(group, values) => onDraft({ slug: product.slug, base: mine, selection: applyChoice(view, shown, group.id, values).selection })}
+          onChoose={(group, values) => onChoose(product.slug, applyChoice(view, shown, group.id, values).selection)}
           missing={flagged && choice.kind === "partial" ? choice.missing.map((group) => group.id) : []}
           priceOf={predictedPackagePrice(view, shown)}
         />

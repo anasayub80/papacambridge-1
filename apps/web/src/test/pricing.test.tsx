@@ -895,17 +895,17 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     pick("Exam session", /^May June 2027/);
     pick("Variant", /^Variant 1/);
     pick("Package", /^Basic/);
-    // No add button (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026): a complete choice changes nothing
-    // yet and says it is added when the student moves on; Continue to review adds it and goes on.
-    expect(nav.replace.mock.calls.length).toBe(before);
+    // No add button (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026): a complete choice is in the purchase
+    // at once (owner brief "Fix Real-Time Pricing Updates", 19 Dec 2026), and Continue to review only goes on.
+    expect(nav.replace.mock.calls.length).toBe(before + 1);
+    expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=add-ons&${setUp([fixtureVariant("v1", "pkg-basic")])}`, { scroll: false });
     expect(within(picker).queryByRole("button", { name: /Add to purchase|Replace in purchase|^Added$/ })).toBeNull();
-    expect(within(picker).getByText("Added to your purchase when you continue")).toBeInTheDocument();
-    expect(sum.querySelector(".spcw-totals")).toHaveTextContent("Predicted PapersNone");
+    expect(within(picker).getByText("In your purchase")).toBeInTheDocument();
     fireEvent.click(stepAction("Continue to review"));
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=review&${setUp([fixtureVariant("v1", "pkg-basic")])}`, { scroll: false });
   });
 
-  it("adds Predicted Papers when the student moves on, replaces the earlier choice rather than adding another, and never changes the plan's own variants (owner brief \"Checkout Flow & Predicted Papers\", 18 Dec 2026; PC_FIXTURES=1)", async () => {
+  it("puts Predicted Papers in the purchase as they are chosen, replaces the earlier choice rather than adding another, and never changes the plan's own variants (owner briefs \"Checkout Flow & Predicted Papers\", 18 Dec 2026, and \"Fix Real-Time Pricing Updates\", 19 Dec 2026; PC_FIXTURES=1)", async () => {
     vi.stubEnv("PC_FIXTURES", "1");
     const v1 = fixtureVariant("v1", "pkg-basic");
     const first = renderPage(`level=igcse&plan=go&step=add-ons&${setUp([v1])}`);
@@ -914,11 +914,12 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     // What is added shows as chosen, and says so.
     expect(within(groupOf("Variant")).getByRole("radio", { name: /^Variant 1/ })).toBeChecked();
     expect(within(picker).getByText("In your purchase")).toBeInTheDocument();
-    // Another variant: nothing changes until the student moves on, and then it replaces the first, never joins it.
+    // Another variant: it replaces the first at once, never joins it.
     nav.replace.mockClear();
     fireEvent.click(within(groupOf("Variant")).getByRole("radio", { name: /^Variant 3/ }));
-    expect(nav.replace).not.toHaveBeenCalled();
-    expect(within(picker).getByText("Replaces your current choice when you continue")).toBeInTheDocument();
+    expect(nav.replace).toHaveBeenCalledTimes(1);
+    expect(new URLSearchParams(nav.replace.mock.lastCall![0].split("?")[1]).get("variants")).toBe(fixtureVariant("v3", "pkg-basic"));
+    expect(within(picker).getByText("In your purchase")).toBeInTheDocument();
     // The summary's copy of the action does the same as the step's own.
     fireEvent.click(summaryAction("Continue to review", screen.getByRole("complementary", { name: "Your Go plan" })));
     const written = new URLSearchParams(nav.replace.mock.lastCall![0].split("?")[1]);
@@ -1356,10 +1357,12 @@ describe("plans page: step 1, Student Plan", () => {
 
   it("chooses a plan and moves to the subjects step, for Go too, without starting checkout", () => {
     renderPage("level=igcse");
-    const [go, , , ultra] = planCards();
+    const [, , , ultra] = planCards();
     fireEvent.click(within(ultra!).getByRole("button", { name: "Get started: Ultra" }));
     expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=ultra&step=subjects", { scroll: false });
-    fireEvent.click(within(go!).getByRole("button", { name: "Get started: Go" }));
+    // The page shows a written URL at once; this test's URL never changes, so step 1 is drawn again: find Go again.
+    const [goAgain] = planCards();
+    fireEvent.click(within(goAgain!).getByRole("button", { name: "Get started: Go" }));
     expect(nav.replace).toHaveBeenLastCalledWith("/pricing?level=igcse&plan=go&step=subjects", { scroll: false });
   });
 
