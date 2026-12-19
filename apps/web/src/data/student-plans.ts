@@ -1361,6 +1361,9 @@ function planDetail(selection: AddonSelection, planVariants: number, tier: Stude
   return detail ? { detail } : {};
 }
 
+/** How a Predicted Papers line's name starts ("Predicted Papers: Mathematics 0580"); the live summary leaves it out under its own heading. */
+export const PREDICTED_LINE_PREFIX = "Predicted Papers: ";
+
 /**
  * The one price calculation for the plan card, the configurator, the purchase summary and the cart:
  * the plan's price plus only what is charged, never its included products (owner
@@ -1411,7 +1414,7 @@ export function planQuote(tier: StudentPlanTier, selection: AddonSelection, offe
     variantLines.push({
       id: `added-${variant.id}`,
       kind: "variant",
-      label: `Predicted Papers: ${variant.subject}`,
+      label: `${PREDICTED_LINE_PREFIX}${variant.subject}`,
       detail: variant.detail,
       category: "predicted-papers",
       price: priceOrNull(variant.price),

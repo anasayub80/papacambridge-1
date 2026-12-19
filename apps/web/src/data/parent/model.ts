@@ -1,4 +1,5 @@
 import type { IsoDate } from "@/lib/calendar-date";
+import type { LinkEventKind, RelationshipLabel, ShareCategory } from "@/lib/guardian-links/contract";
 
 /*
  * What the Parent / Guardian Portal prototype (Phase 1D.2) shows, as types only. Production would
@@ -17,8 +18,12 @@ import type { IsoDate } from "@/lib/calendar-date";
  * each mock and test attempt as its own result, with its marks by topic and source.
  */
 
-/** Display labels chosen at linking (G9). They grant nothing: every link has the same scope. */
-export type RelationshipLabel = "Parent" | "Guardian";
+/**
+ * Display labels chosen at linking (G9), the five sharing categories (G21) and the link history's
+ * event kinds now live in the relationship contract both portals share (Phase 1B.12B,
+ * lib/guardian-links/contract.ts); re-exported here unchanged, so every parent import stays as it was.
+ */
+export type { LinkEventKind, RelationshipLabel, ShareCategory };
 
 /** A guardian account: one per verified address, never two (owner decision, 16 Dec 2026). */
 export interface GuardianIdentity {
@@ -74,20 +79,11 @@ export interface ClosedRequest {
 }
 
 /**
- * The academic categories a student chooses to share with each guardian (G21, approved 16 Dec 2026).
- * They are the approved matrix's Shared and Summary rows (1D.1 §5), grouped as a student would pick
- * them; a student can only narrow them for one guardian. Nothing private is ever a category.
- */
-export type ShareCategory = "practice" | "results" | "completion" | "days" | "finished";
-
-/**
  * One event in a link's history, with its day (G19). The guardian sees their own link's events; who
  * ended a link is never said (G16). "checkout": the student typed this guardian's address when
  * buying a Student Plan (owner decision G25, 16 Dec 2026); "verified": the guardian then confirmed
  * the address with a one-time code and accepted.
  */
-export type LinkEventKind = "requested" | "accepted" | "code" | "checkout" | "verified" | "sharing" | "ended";
-
 export interface LinkEvent {
   readonly day: IsoDate;
   readonly kind: LinkEventKind;

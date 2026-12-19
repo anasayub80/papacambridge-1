@@ -83,7 +83,7 @@ function PurchaseFacts({ guardian, link, snapshot, parties = true }: { guardian:
         <dd>{snapshot.subjectName ?? "Not named"}</dd>
       </div>
       <div>
-        <dt>Plan</dt>
+        <dt>Student Plan</dt>
         <dd>{snapshot.planName}</dd>
       </div>
     </dl>

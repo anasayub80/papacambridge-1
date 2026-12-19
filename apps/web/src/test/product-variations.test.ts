@@ -73,7 +73,7 @@ describe("configuration fixtures", () => {
     const configs = allConfigs();
     expect(configs.length).toBeGreaterThanOrEqual(20);
     for (const c of configs) {
-      expect(validateConfiguration(c), c.productId).toEqual([]);
+      expect(validateConfiguration(c, getProduct(c.productId)?.type), c.productId).toEqual([]);
       expect(getProduct(c.productId), c.productId).toBeDefined();
       expect(c.source.kind).toBe("fixture");
       expect(c.currency).toBe("USD");
@@ -89,8 +89,8 @@ describe("configuration fixtures", () => {
         expect(c.groups.some((g) => g.attribute === "variant" || /variant/i.test(g.label)), c.productId).toBe(false);
       }
     }
-    expect(config(SLUGS.edexcelPredicted).groups.map((g) => g.label)).toEqual(["Exam series", "Tier", "Package"]);
-    expect(config(SLUGS.sqaPredicted).groups[0]!.label).toBe("Exam diet");
+    expect(config(SLUGS.edexcelPredicted).groups.map((g) => g.label)).toEqual(["Exam Series", "Tier", "Plan"]);
+    expect(config(SLUGS.sqaPredicted).groups[0]!.label).toBe("Exam Diet");
     expect(config(SLUGS.aqaTopical).groups.map((g) => g.label)).toEqual(["Tier", "Paper", "Years"]);
     expect(config(SLUGS.edexcelUnits).groups[0]).toMatchObject({ label: "Units", selection: "multiple" });
   });
@@ -98,7 +98,8 @@ describe("configuration fixtures", () => {
   it("keep product packages apart from the Student Plans", () => {
     for (const c of allConfigs()) {
       for (const group of c.groups.filter((g) => g.attribute === "package")) {
-        expect(group.label).toBe("Package");
+        // "Plan" on Predicted Papers (owner brief, 19 Dec 2026), "Package" on every other product.
+        expect(group.label, c.productId).toBe(getProduct(c.productId)!.type === "predicted-papers" ? "Plan" : "Package");
         expect(group.help).toMatch(/not Student Plans/);
         for (const value of group.values) {
           expect(value.id).toMatch(/^pkg-/);
@@ -121,7 +122,7 @@ describe("generated test options (owner, 12 Dec 2026: \"Use test options\")", ()
     for (const product of products) {
       const c = productConfiguration(product.slug);
       expect(c, product.slug).not.toBeNull();
-      expect(validateConfiguration(c!), product.slug).toEqual([]);
+      expect(validateConfiguration(c!, product.type), product.slug).toEqual([]);
       if (NO_PRICE_ON_PURPOSE.has(product.slug)) continue;
       const priced = c!.variations.find(isPurchasable);
       expect(priced, product.slug).toBeDefined();
@@ -183,7 +184,14 @@ describe("validateConfiguration", () => {
     expect(validateConfiguration({ ...base, variations: [{ ...first, price: { amount: 900, currency: "XTS" } }] }).length).toBeGreaterThan(0);
     const predicted = config(SLUGS.predicted);
     const plans = predicted.groups.map((g) => (g.attribute === "package" ? { ...g, label: "Plan", values: g.values.map((v) => ({ ...v, id: v.id.replace("pkg-", "") })) } : g));
-    expect(validateConfiguration({ ...predicted, groups: plans }).length).toBeGreaterThan(0);
+    expect(validateConfiguration({ ...predicted, groups: plans }, "predicted-papers").length).toBeGreaterThan(0);
+    // "Plan" names a package group on Predicted Papers only (owner brief, 19 Dec 2026); its values stay `pkg-` ids.
+    expect(validateConfiguration(predicted, "predicted-papers")).toEqual([]);
+    expect(validateConfiguration(predicted).join(" ")).toMatch(/labelled like the Student Plans/);
+    const solved = config(SLUGS.yearlySolved);
+    const solvedPlan = { ...solved, groups: solved.groups.map((g) => (g.attribute === "package" ? { ...g, label: "Plan" } : g)) };
+    expect(validateConfiguration(solved, "yearly-solved-papers")).toEqual([]);
+    expect(validateConfiguration(solvedPlan, "yearly-solved-papers").join(" ")).toMatch(/labelled like the Student Plans/);
     expect(validateConfiguration({ ...base, variations: [] }).length).toBeGreaterThan(0);
   });
 });
@@ -233,9 +241,9 @@ describe("option resolver", () => {
 
   it("shows a group every variation shares as a fact, not a question", () => {
     expect(fixedGroups(config(SLUGS.olevelPredicted)).map(({ group, values }) => [group.label, values.map((v) => v.label)])).toEqual([
-      ["Exam session", ["May June 2027"]],
+      ["Exam Session", ["May June 2027"]],
     ]);
-    expect(visibleGroups(config(SLUGS.olevelPredicted), {}).map((g) => g.label)).toEqual(["Variant", "Package"]);
+    expect(visibleGroups(config(SLUGS.olevelPredicted), {}).map((g) => g.label)).toEqual(["Variant", "Plan"]);
     expect(isSimpleConfiguration(config(SLUGS.olevelNotes))).toBe(true);
   });
 

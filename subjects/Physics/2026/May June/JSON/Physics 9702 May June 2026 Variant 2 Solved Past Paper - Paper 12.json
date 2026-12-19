@@ -1,0 +1,930 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "paper": {
+    "board": "Cambridge International Education",
+    "qualification": "Cambridge International AS & A Level",
+    "subject": "Physics",
+    "syllabus_code": "9702",
+    "syllabus_version": "2025–2027",
+    "year": 2026,
+    "session": "May/June",
+    "component": "12",
+    "variant_or_tier": "2",
+    "language": "English",
+    "scope": "Full component: all 40 multiple-choice questions",
+    "total_marks": 40
+  },
+  "sources": [
+    {
+      "id": "qp",
+      "role": "question_paper",
+      "title": "9702/12 May/June 2026 question paper",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9702_s26_qp_12.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "ms",
+      "role": "mark_scheme",
+      "title": "9702/12 May/June 2026 mark scheme",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9702_s26_ms_12.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "report",
+      "role": "examiner_report",
+      "title": "9702 Physics June 2026 Principal Examiner Report for Teachers",
+      "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9702%20Physics%20June%202026%20Examiner%20Report.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "syllabus",
+      "role": "syllabus",
+      "title": "Cambridge International AS & A Level Physics 9702 syllabus for 2025–2027",
+      "url": "https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01",
+      "label": "1",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Choose the row that classifies scalar and vector quantities correctly.",
+      "answer_markdown": "**C.** Energy and power have magnitude only, so both are scalars. Force and momentum each have magnitude and direction, so both are vectors. Every other row puts a scalar (power or work) in the vector column or momentum in the scalar column.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, Question 1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 1 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02",
+      "label": "2",
+      "marks": 1,
+      "command": "Determine",
+      "status": "verified",
+      "task_summary": "Find the SI base units of intensity.",
+      "answer_markdown": "**A.** Intensity is power per unit area. Power is measured in $\\mathrm{W} = \\mathrm{J\\,s^{-1}} = \\mathrm{kg\\,m^{2}\\,s^{-3}}$.\n\n$$\\text{intensity} = \\dfrac{\\text{power}}{\\text{area}}$$\n\n$$\\text{units} = \\dfrac{\\mathrm{kg\\,m^{2}\\,s^{-3}}}{\\mathrm{m^{2}}} = \\mathrm{kg\\,s^{-3}}$$\n\nThe SI base units of intensity are **$\\mathrm{kg\\,s^{-3}}$**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, Question 2"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 2 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q03",
+      "label": "3",
+      "marks": 1,
+      "command": "Deduce",
+      "status": "verified",
+      "task_summary": "Find the percentage changes to $Q$ and $R$ needed to keep three coplanar forces in equilibrium after $P$ rises by $10\\%$.",
+      "answer_markdown": "**A.** In equilibrium the three forces form a closed vector triangle. With the directions unchanged, the angles of the triangle are unchanged, so any new triangle is similar to the original. Scaling side $P$ by $1.10$ scales every side by $1.10$. Both $Q$ and $R$ must therefore increase by **$10\\%$**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, Question 3"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 3 (key A)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 6, Paper 9702/12, Question 3"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Resolving gives\n\n$$Q = P \\qquad R = \\sqrt{2}\\,P$$\n\nso both are proportional to $P$. When $P$ rises by $10\\%$:\n\n$$R_{\\mathrm{new}} = 1.1 \\times \\sqrt{2}\\,P$$\n\nThe absolute increase in $R$ is larger than that in $Q$, but as a fraction of $R$ it is still $10\\%$:\n\n$$\\dfrac{0.1 \\times \\sqrt{2}\\,P}{\\sqrt{2}\\,P} \\times 100\\% = 10\\%$$\n\nOptions C and D confuse an absolute increase with a percentage increase."
+    },
+    {
+      "id": "q04",
+      "label": "4",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Decide which reading is more precise and which is more accurate for a $62.00\\,\\mathrm{cm}$ rod.",
+      "answer_markdown": "**C.** Precision depends on the resolution of the reading. Y is read to $0.01\\,\\mathrm{cm}$ and X only to $0.1\\,\\mathrm{cm}$, so **Y is more precise**. Accuracy is closeness to the true value. X differs from $62.00\\,\\mathrm{cm}$ by $0.5\\,\\mathrm{cm}$ and Y by $0.65\\,\\mathrm{cm}$, so **X is more accurate**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, Question 4"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 4 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q05",
+      "label": "5",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Compare two journeys from P to R, one direct and one via Q in a shorter time.",
+      "answer_markdown": "**C.** Both objects start at P and finish at R, so they have the **same displacement**. The route via Q is longer, so the distances differ. The times differ, so neither the average speeds nor the average velocities are equal, since\n\n$$\\text{average velocity} = \\dfrac{\\text{displacement}}{\\text{time}}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, Question 5"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 5 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q06",
+      "label": "6",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Choose the velocity–time graph for a glider bouncing elastically between two buffers at constant speed.",
+      "answer_markdown": "**D.** Between collisions the speed is constant, so $v$ is a horizontal line. A perfectly elastic collision with a fixed buffer reverses the velocity without changing its magnitude, so $v$ switches between $+v$ and $-v$. The glider covers the same track length each way at the same speed, so every interval has the same duration. Graph **D** shows equal magnitudes and equal time intervals.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, Question 6"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 6 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q07",
+      "label": "7",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Find the distance between the markers for uniform deceleration from $50\\,\\mathrm{m\\,s^{-1}}$ to $10\\,\\mathrm{m\\,s^{-1}}$ taking at least $20\\,\\mathrm{s}$.",
+      "answer_markdown": "**D.** For uniform deceleration:\n\n$$s = \\dfrac{(u + v)}{2}\\,t$$\n\n$$s = \\dfrac{(50 + 10)}{2} \\times 20$$\n\n$$s = 600\\,\\mathrm{m}$$\n\nAt this spacing a train that brakes correctly takes exactly $20\\,\\mathrm{s}$, so a train that passes marker 2 sooner was going too fast.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, Question 7"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 7 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q08",
+      "label": "8",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Identify the measurement not needed to find $g$ for a falling body.",
+      "answer_markdown": "**C.** Using\n\n$$s = ut + \\dfrac{1}{2}gt^{2}$$\n\n$g$ depends only on the distance fallen $s$, the initial velocity $u$ and the time $t$. The acceleration of free fall is independent of mass, so **the mass of the body** is not required.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, Question 8"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 8 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q09",
+      "label": "9",
+      "marks": 1,
+      "command": "Recall",
+      "status": "verified",
+      "task_summary": "State the definition of linear momentum.",
+      "answer_markdown": "**D.** Linear momentum $p = mv$, the **product of mass and velocity**. Force per unit time and force $\\times$ time describe other quantities; force $\\times$ time is impulse, which equals the change in momentum.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, Question 9"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 9 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q10",
+      "label": "10",
+      "marks": 1,
+      "command": "Deduce",
+      "status": "verified",
+      "task_summary": "Find which change increases the terminal velocity of a hollow steel object falling through air.",
+      "answer_markdown": "**A.** At terminal velocity, weight $=$ drag $+$ upthrust. A solid object of the same dimensions has a greater weight but the same shape and volume, so the drag at a given speed and the upthrust are unchanged. It must reach a higher speed before drag balances the larger weight, so the terminal velocity increases.\n\nTerminal velocity does not depend on the drop height or on the initial velocity, because the object reaches the same steady speed either way.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, Question 10"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 10 (key A)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 6, Paper 9702/12, Question 10"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Distractor B assumes speed keeps increasing with height, which ignores the fact that the object already reaches terminal velocity. C and D change only the initial speed, not the final balance of forces."
+    },
+    {
+      "id": "q11",
+      "label": "11",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Find the force from the sand on a $4.50\\,\\mathrm{kg}$ ball decelerating at $8.00 \\times 10^{2}\\,\\mathrm{m\\,s^{-2}}$.",
+      "answer_markdown": "**D.** Take upwards as positive. The resultant force on the ball is $F - mg = ma$, so:\n\n$$F = m(a + g)$$\n\n$$F = 4.50 \\times (800 + 9.81)$$\n\n$$F = 3644\\,\\mathrm{N} \\approx 3640\\,\\mathrm{N}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, Question 11"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 11 (key D)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 6, Paper 9702/12, Question 11"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The force from the sand must provide the deceleration and also support the weight. Using $F = ma$ alone gives $3600\\,\\mathrm{N}$ (option C), the most common wrong answer."
+    },
+    {
+      "id": "q12",
+      "label": "12",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Identify the statement that is not a requirement for a Newton's third law pair.",
+      "answer_markdown": "**C.** A Newton's third law pair is equal in magnitude, opposite in direction, of the same type, and acts on different objects. The objects do not need to be in contact. For example, the Earth and the Moon exert equal and opposite gravitational forces on each other across empty space. So **the forces act on objects in contact** is not a requirement.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, Question 12"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 12 (key C)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 7, Paper 9702/12, Question 12"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The forces act on two different bodies. Forces that balance on one object are an equilibrium pair, not a third-law pair. Distractor B came from confusing the two."
+    },
+    {
+      "id": "q13",
+      "label": "13",
+      "marks": 1,
+      "command": "Deduce",
+      "status": "verified",
+      "task_summary": "Find the change that makes a floating hydrometer sit lower, decreasing $h$.",
+      "answer_markdown": "**B.** A floating hydrometer has upthrust $=$ weight:\n\n$$\\rho g V_{\\mathrm{sub}} = W$$\n\nwhere $V_{\\mathrm{sub}}$ is the submerged volume. The weight $W$ is fixed. If the liquid density $\\rho$ decreases, $V_{\\mathrm{sub}}$ must increase, so the hydrometer sinks further and the length $h$ above the surface decreases. Adding more liquid or changing the air pressure does not change the balance of forces.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, Question 13"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 13 (key B)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 7, Paper 9702/12, Question 13"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "$h$ is the length *above* the surface. A denser liquid (option D) makes the hydrometer float higher and increases $h$."
+    },
+    {
+      "id": "q14",
+      "label": "14",
+      "marks": 1,
+      "command": "Recall",
+      "status": "verified",
+      "task_summary": "Identify the force and distance used to calculate the torque of a couple.",
+      "answer_markdown": "**A.** The torque of a couple $=$ magnitude of **one** of the forces $\\times$ **perpendicular distance between the lines of action** of the two forces.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, Question 14"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 14 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q15",
+      "label": "15",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Find the mass of one sheet of paper from its density, dimensions and the pack thickness.",
+      "answer_markdown": "**B.** Thickness of one sheet:\n\n$$t = \\dfrac{50\\,\\mathrm{mm}}{500} = 0.10\\,\\mathrm{mm} = 1.0 \\times 10^{-4}\\,\\mathrm{m}$$\n\nVolume of one sheet:\n\n$$V = 0.210 \\times 0.300 \\times 1.0 \\times 10^{-4} = 6.3 \\times 10^{-6}\\,\\mathrm{m^{3}}$$\n\nMass:\n\n$$m = \\rho V$$\n\n$$m = 800 \\times 6.3 \\times 10^{-6}$$\n\n$$m = 5.0 \\times 10^{-3}\\,\\mathrm{kg} \\approx 5\\,\\mathrm{g}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, Question 15"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 15 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q16",
+      "label": "16",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Choose the correct statement about equilibrium.",
+      "answer_markdown": "**B.** Equilibrium requires both zero resultant force and zero resultant torque. If a system is in equilibrium, it therefore **must have no resultant torque**. A is wrong because forces can act if they cancel. C and D each give only one of the two conditions, so neither guarantees equilibrium.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, Question 16"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 16 (key B)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 7, Paper 9702/12, Question 16"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Both conditions are needed together. C and D state one condition as if it were sufficient."
+    },
+    {
+      "id": "q17",
+      "label": "17",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Find the electrical input power to a $25\\%$ efficient motor lifting $3.0\\,\\mathrm{N}$ through $1.2\\,\\mathrm{m}$ in $3.0\\,\\mathrm{s}$.",
+      "answer_markdown": "**C.** Useful output power:\n\n$$P_{\\mathrm{out}} = \\dfrac{mgh}{t} = \\dfrac{3.0 \\times 1.2}{3.0} = 1.2\\,\\mathrm{W}$$\n\nInput power:\n\n$$P_{\\mathrm{in}} = \\dfrac{P_{\\mathrm{out}}}{\\text{efficiency}} = \\dfrac{1.2}{0.25}$$\n\n$$P_{\\mathrm{in}} = 4.8\\,\\mathrm{W}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, Question 17"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 17 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q18",
+      "label": "18",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Find the speed of an alpha particle with $2.2 \\times 10^{-13}\\,\\mathrm{J}$ of kinetic energy.",
+      "answer_markdown": "**C.** An alpha particle has mass $m \\approx 4\\,\\mathrm{u}$:\n\n$$m = 4 \\times 1.66 \\times 10^{-27} = 6.64 \\times 10^{-27}\\,\\mathrm{kg}$$\n\nKinetic energy:\n\n$$E_{\\mathrm{k}} = \\dfrac{1}{2}mv^{2}$$\n\n$$v = \\sqrt{\\dfrac{2E_{\\mathrm{k}}}{m}}$$\n\n$$v = \\sqrt{\\dfrac{2 \\times 2.2 \\times 10^{-13}}{6.64 \\times 10^{-27}}}$$\n\n$$v = 8.1 \\times 10^{6}\\,\\mathrm{m\\,s^{-1}}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, Question 18"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 18 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q19",
+      "label": "19",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Find the unstretched length of a spring stretched to $80\\,\\mathrm{mm}$ with $0.010\\,\\mathrm{J}$ of work and $k = 22.5\\,\\mathrm{N\\,m^{-1}}$.",
+      "answer_markdown": "**B.** Work done $=$ elastic potential energy:\n\n$$W = \\dfrac{1}{2}kx^{2}$$\n\n$$x = \\sqrt{\\dfrac{2W}{k}} = \\sqrt{\\dfrac{2 \\times 0.010}{22.5}}$$\n\n$$x = 0.030\\,\\mathrm{m} = 30\\,\\mathrm{mm}$$\n\nUnstretched length:\n\n$$L = 80 - 30 = 50\\,\\mathrm{mm}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, Question 19"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 19 (key B)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 7, Paper 9702/12, Question 19"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "$30\\,\\mathrm{mm}$ is the extension, not the original length (option A). Omitting the factor of one half gives $x = 20\\,\\mathrm{mm}$ and a length of $60\\,\\mathrm{mm}$ (option C)."
+    },
+    {
+      "id": "q20",
+      "label": "20",
+      "marks": 1,
+      "command": "Recall",
+      "status": "verified",
+      "task_summary": "Identify the meaning of elastic deformation of a wire.",
+      "answer_markdown": "**D.** Deformation is elastic when the wire returns to its original length, so **the extension returns to zero when the tensile force is removed**. Proportionality between extension and force (option B) describes Hooke's law, not elasticity.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, Question 20"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 20 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q21",
+      "label": "21",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "State what the shaded area under a force–extension graph represents.",
+      "answer_markdown": "**B.** The area under a force–extension graph equals the work done in stretching the object. Within the limit of proportionality, this work is stored as **elastic potential energy** at extension $P$:\n\n$$E_{\\mathrm{P}} = \\dfrac{1}{2}FP$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, Question 21"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 21 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q22",
+      "label": "22",
+      "marks": 1,
+      "command": "Recall",
+      "status": "verified",
+      "task_summary": "Order ultraviolet, visible and infrared radiation from shortest to longest wavelength.",
+      "answer_markdown": "**C.** Wavelength increases from **ultraviolet** (about $10^{-8}\\,\\mathrm{m}$) through **visible light** ($400$–$700\\,\\mathrm{nm}$) to **infrared** (about $10^{-6}$ to $10^{-3}\\,\\mathrm{m}$).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, Question 22"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 22 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q23",
+      "label": "23",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Find the frequency of a wave from a displacement–distance graph and its speed $1.6\\,\\mathrm{m\\,s^{-1}}$.",
+      "answer_markdown": "**D.** From the graph, the crests are at $5\\,\\mathrm{cm}$ and $25\\,\\mathrm{cm}$, so the wavelength $\\lambda = 20\\,\\mathrm{cm} = 0.20\\,\\mathrm{m}$.\n\n$$f = \\dfrac{v}{\\lambda} = \\dfrac{1.6}{0.20}$$\n\n$$f = 8.0\\,\\mathrm{Hz}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, Question 23"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 23 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q24",
+      "label": "24",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Find the velocity of a siren source emitting $1100\\,\\mathrm{Hz}$ that is heard at $1000\\,\\mathrm{Hz}$ by a stationary observer.",
+      "answer_markdown": "**B.** The observed frequency is lower than the emitted frequency, so the source is moving away. For a receding source:\n\n$$f_{\\mathrm{o}} = \\dfrac{f_{\\mathrm{s}}\\,v}{v + v_{\\mathrm{s}}}$$\n\n$$1000 = \\dfrac{1100 \\times 340}{340 + v_{\\mathrm{s}}}$$\n\n$$340 + v_{\\mathrm{s}} = 374$$\n\n$$v_{\\mathrm{s}} = 34\\,\\mathrm{m\\,s^{-1}}$$\n\nThe source moves at **$34\\,\\mathrm{m\\,s^{-1}}$ away** from the car.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, Question 24"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 24 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q25",
+      "label": "25",
+      "marks": 1,
+      "command": "Deduce",
+      "status": "verified",
+      "task_summary": "Find how the amplitude of a sound wave varies with distance $r$ from a point source.",
+      "answer_markdown": "**A.** Intensity is proportional to amplitude squared, and the intensity from a point source spreads over a sphere:\n\n$$I \\propto a^{2} \\qquad I = \\dfrac{P}{4\\pi r^{2}} \\propto \\dfrac{1}{r^{2}}$$\n\n$$a^{2} \\propto \\dfrac{1}{r^{2}}$$\n\n$$a \\propto \\dfrac{1}{r}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, Question 25"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 25 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q26",
+      "label": "26",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Choose the wavelength and gap-width pair that gives the most diffraction.",
+      "answer_markdown": "**C.** Diffraction is greatest when the gap width is about the same as the wavelength. Only **C** (wavelength $10^{0}\\,\\mathrm{m} = 1\\,\\mathrm{m}$, gap $10^{0}\\,\\mathrm{m} = 1\\,\\mathrm{m}$) matches them. In A and D the gap is $100$ times the wavelength. In B the gap is much smaller than the wavelength, so little wave energy passes through.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, Question 26"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 26 (key C)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 7, Paper 9702/12, Question 26"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Maximum diffraction occurs when gap $\\approx \\lambda$. In option B the gap is much smaller than the wavelength, and some candidates chose it."
+    },
+    {
+      "id": "q27",
+      "label": "27",
+      "marks": 1,
+      "command": "Deduce",
+      "status": "verified",
+      "task_summary": "Find a possible ratio of wavelengths $\\frac{\\lambda_{\\mathrm{X}}}{\\lambda_{\\mathrm{Y}}}$ for two lights that both give maxima at $45°$ with the same grating.",
+      "answer_markdown": "**D.** Use $d\\sin\\theta = n\\lambda$. Both $d$ and $\\theta$ are fixed, so $n_{\\mathrm{X}}\\lambda_{\\mathrm{X}} = n_{\\mathrm{Y}}\\lambda_{\\mathrm{Y}}$. With $n_{\\mathrm{X}} = 2$:\n\n$$\\dfrac{\\lambda_{\\mathrm{X}}}{\\lambda_{\\mathrm{Y}}} = \\dfrac{n_{\\mathrm{Y}}}{n_{\\mathrm{X}}} = \\dfrac{n_{\\mathrm{Y}}}{2}$$\n\nwhere $n_{\\mathrm{Y}}$ is a whole number, giving $0.5$, $1.0$, **$1.5$**, $2.0$ and so on. Of the options, only $1.50$ is possible ($n_{\\mathrm{Y}} = 3$).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, Question 27"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 27 (key D)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 7, Paper 9702/12, Question 27"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The order numbers must be integers. Writing the ratio as $n_{\\mathrm{Y}}$ over $n_{\\mathrm{X}}$ quickly removes $0.25$, $0.75$ and $1.25$."
+    },
+    {
+      "id": "q28",
+      "label": "28",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Choose the amplitude–distance graph for the stationary wave in the tube.",
+      "answer_markdown": "**A.** The diagram has a node at the closed end $x = 0$, antinodes at the open end $x = L$ and one third of the way along, and a node in between:\n\n$$\\text{nodes:}\\quad x = 0, \\quad x = \\dfrac{2L}{3}$$\n\n$$\\text{antinodes:}\\quad x = \\dfrac{L}{3}, \\quad x = L$$\n\nAmplitude is a magnitude and cannot be negative, so the graph is zero at the nodes and maximum at the antinodes. Graph **A** has these features. B and D go negative and show displacement, and C has the wrong node positions.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 13, Question 28"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 28 (key A)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 7, Paper 9702/12, Question 28"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Amplitude is never negative. Graphs that dip below the axis show displacement at an instant, not amplitude."
+    },
+    {
+      "id": "q29",
+      "label": "29",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Find the resultant amplitude of two waves of amplitude $0.50\\,\\mathrm{m}$ and $0.30\\,\\mathrm{m}$ meeting in antiphase.",
+      "answer_markdown": "**B.** A phase difference of $180°$ means the displacements are always in opposite directions, so the resultant amplitude is the difference:\n\n$$A = 0.50 - 0.30 = 0.20\\,\\mathrm{m}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 13, Question 29"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 29 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q30",
+      "label": "30",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Identify the two quantities that give the energy dissipated in a resistor when the time is unknown.",
+      "answer_markdown": "**C.** Potential difference is the energy transferred per unit charge, so\n\n$$W = QV$$\n\nCharge and p.d. give the energy directly. The pairs in A and B give the power ($IV$ or $I^{2}R$), and the pair in D needs the time, which is unknown:\n\n$$W = \\dfrac{Q^{2}R}{t}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 13, Question 30"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 30 (key C)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 8, Paper 9702/12, Question 30"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "$IV$ is power, not energy. Without the time it cannot give the energy dissipated (option A)."
+    },
+    {
+      "id": "q31",
+      "label": "31",
+      "marks": 1,
+      "command": "Deduce",
+      "status": "verified",
+      "task_summary": "Find an expression for the current through a block in terms of $n$, $q$, $V$ and $t$.",
+      "answer_markdown": "**B.** The block contains $nV$ charge carriers, with total charge magnitude $nqV$. On average each carrier crosses the block in time $t$, so this charge flows past any cross-section in time $t$.\n\n$$I = \\dfrac{Q}{t} = \\dfrac{nqV}{t}$$\n\nEquivalent route: use $I = Anvq$ with cross-sectional area $A = ac$ and drift speed\n\n$$v = \\dfrac{b}{t}$$\n\n$$I = ac \\times n \\times \\dfrac{b}{t} \\times q = \\dfrac{nqabc}{t} = \\dfrac{nqV}{t}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 14, Question 31"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 31 (key B)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 8, Paper 9702/12, Question 31"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Option C uses the cross-sectional area ($bc$) in place of the volume. Option D treats the volume $V$ as though it were the drift speed $v$ in $I = Anvq$."
+    },
+    {
+      "id": "q32",
+      "label": "32",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Choose the component and change that increase the component's resistance.",
+      "answer_markdown": "**A.** A larger current heats the lamp filament. Its metal lattice ions vibrate more, so electrons collide with them more often and the **resistance of the filament lamp increases**. An LDR's resistance falls as light intensity increases. A diode's resistance falls as forward current increases. An NTC thermistor's resistance falls as temperature increases.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 14, Question 32"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 32 (key A)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 8, Paper 9702/12, Question 32"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q33",
+      "label": "33",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Find the new resistance when a wire is reformed with half the diameter at constant volume.",
+      "answer_markdown": "**D.** Halving the diameter makes the cross-sectional area one quarter of the original. The volume $AL$ is unchanged, so the length becomes $4L$.\n\n$$R = \\dfrac{\\rho L}{A}$$\n\n$$R_{\\mathrm{new}} = \\dfrac{\\rho\\,(4L)}{\\frac{1}{4}A} = \\dfrac{16\\rho L}{A}$$\n\n$$R_{\\mathrm{new}} = 16R$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 14, Question 33"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 33 (key D)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 8, Paper 9702/12, Question 33"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Both changes increase the resistance. Taking account of the smaller area only gives $4R$ (option C)."
+    },
+    {
+      "id": "q34",
+      "label": "34",
+      "marks": 1,
+      "command": "Recall",
+      "status": "verified",
+      "task_summary": "Identify the description of the e.m.f. of a battery.",
+      "answer_markdown": "**B.** E.m.f. is the energy transferred (from chemical to electrical) per unit charge in driving charge **around the complete circuit**, including the internal resistance. The other options cover only one section of the circuit.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 15, Question 34"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 34 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q35",
+      "label": "35",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Find the new terminal p.d. after a second $4.0\\,\\Omega$ resistor is added in parallel with the first.",
+      "answer_markdown": "**B.** Initially:\n\n$$I = \\dfrac{V}{R} = \\dfrac{12}{4.0} = 3.0\\,\\mathrm{A}$$\n\n$$E = I(R + r) = 3.0 \\times (4.0 + 2.0) = 18\\,\\mathrm{V}$$\n\nWith two $4.0\\,\\Omega$ resistors in parallel the external resistance is $2.0\\,\\Omega$:\n\n$$I = \\dfrac{E}{R + r} = \\dfrac{18}{2.0 + 2.0} = 4.5\\,\\mathrm{A}$$\n\nNew voltmeter reading:\n\n$$V = IR = 4.5 \\times 2.0$$\n\n$$V = 9.0\\,\\mathrm{V}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 15, Question 35"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 35 (key B)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 8, Paper 9702/12, Question 35"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The voltmeter reads the terminal p.d. The smaller external resistance increases the current, so more p.d. is lost across the internal resistance. The terminal p.d. does not stay at $12\\,\\mathrm{V}$ (option C)."
+    },
+    {
+      "id": "q36",
+      "label": "36",
+      "marks": 1,
+      "command": "Recall",
+      "status": "verified",
+      "task_summary": "Identify the conservation laws behind Kirchhoff's first and second laws.",
+      "answer_markdown": "**A.** Kirchhoff's first law (the sum of currents into a junction equals the sum out) follows from conservation of **charge**. The second law (the sum of e.m.f.s equals the sum of p.d.s around a loop) follows from conservation of **energy**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 15, Question 36"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 36 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q37",
+      "label": "37",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Find resistor X in parallel with a $100\\,\\Omega + 400\\,\\Omega$ branch, given $18.0\\,\\mathrm{V}$ and a battery current of $0.108\\,\\mathrm{A}$.",
+      "answer_markdown": "**C.** Current in the $500\\,\\Omega$ branch:\n\n$$I_{1} = \\dfrac{18.0}{100 + 400} = 0.036\\,\\mathrm{A}$$\n\nCurrent in X:\n\n$$I_{\\mathrm{X}} = 0.108 - 0.036 = 0.072\\,\\mathrm{A}$$\n\nResistance of X:\n\n$$X = \\dfrac{18.0}{0.072}$$\n\n$$X = 250\\,\\Omega$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 16, Question 37"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 37 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q38",
+      "label": "38",
+      "marks": 1,
+      "command": "Recall",
+      "status": "verified",
+      "task_summary": "Identify the two particles emitted in $\\beta^{+}$ decay.",
+      "answer_markdown": "**D.** In $\\beta^{+}$ decay a proton changes to a neutron:\n\n$$\\mathrm{p} \\rightarrow \\mathrm{n} + \\mathrm{e}^{+} + \\nu$$\n\nThe emitted particles are a **positron and an (electron) neutrino**. The lepton number of the positron is $-1$ and that of the neutrino is $+1$, so lepton number is conserved.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 16, Question 38"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 38 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q39",
+      "label": "39",
+      "marks": 1,
+      "command": "Recall",
+      "status": "verified",
+      "task_summary": "Identify which particle is a lepton.",
+      "answer_markdown": "**A.** Leptons are fundamental particles that do not feel the strong force, such as electrons and **neutrinos**. A proton is a hadron (a baryon made of three quarks). Quarks and antiquarks are not leptons.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 16, Question 39"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 39 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q40",
+      "label": "40",
+      "marks": 1,
+      "command": "Deduce",
+      "status": "verified",
+      "task_summary": "Find the sequence of $\\alpha$ and $\\beta^{-}$ emissions that produces an isotope of the original nucleus.",
+      "answer_markdown": "**B.** An isotope has the same proton number. Each $\\alpha$ emission decreases $Z$ by $2$, and each $\\beta^{-}$ emission increases $Z$ by $1$. Only option B gives a net change of zero:\n\n$$\\beta^{-},\\ \\beta^{-},\\ \\alpha:\\quad \\Delta Z = +1 + 1 - 2 = 0$$\n\n(A: $\\Delta Z = -2$, C: $\\Delta Z = -6$, D: $\\Delta Z = +3$.)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 16, Question 40"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 40 (key B)"
+        }
+      ],
+      "visual_ids": []
+    }
+  ],
+  "visuals": [],
+  "gaps": []
+}

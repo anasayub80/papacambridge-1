@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="364.00pt" height="156.22pt" viewBox="0 0 364.00 156.22" role="img" aria-labelledby="title description">
+<title id="title">Binding maximum and minimum prices</title>
+<desc id="description">Below the equilibrium price, a binding ceiling causes excess demand. Above the equilibrium price, a binding floor causes excess supply.</desc>
+<text x="89.100" y="10.500" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="bold">Binding maximum price</text>
+<line x1="40.000" y1="124.300" x2="40.000" y2="30.680" stroke="#000000" stroke-width="1"/><polygon points="40.000,23.600 42.320,32.270 37.680,32.270" fill="#000000"/>
+<line x1="40.000" y1="124.300" x2="151.120" y2="124.300" stroke="#000000" stroke-width="1"/><polygon points="158.200,124.300 149.530,126.620 149.530,121.980" fill="#000000"/>
+<text x="34.000" y="134.300" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="end" font-weight="normal">O</text>
+<text x="0.800" y="53.000" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal">price</text>
+<text x="98.200" y="152.700" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal">quantity</text>
+<line x1="40.000" y1="76.500" x2="93.500" y2="76.500" stroke="#000000" stroke-width="0.5" stroke-dasharray="3 2"/>
+<line x1="93.500" y1="76.500" x2="93.500" y2="124.300" stroke="#000000" stroke-width="0.5" stroke-dasharray="3 2"/>
+<line x1="36.500" y1="76.500" x2="40.000" y2="76.500" stroke="#000000" stroke-width="1"/>
+<line x1="93.500" y1="124.300" x2="93.500" y2="127.800" stroke="#000000" stroke-width="1"/>
+<text x="23.715" y="79.800" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal">P</text><text x="31.055" y="82.250" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="6.5" text-anchor="start" font-weight="normal">e</text>
+<text x="87.498" y="138.300" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal">Q</text><text x="96.058" y="140.750" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="6.5" text-anchor="start" font-weight="normal">e</text>
+<line x1="48.000" y1="115.000" x2="139.000" y2="38.000" stroke="#000000" stroke-width="1"/>
+<line x1="48.000" y1="38.000" x2="139.000" y2="115.000" stroke="#000000" stroke-width="1"/>
+<text x="140.900" y="37.200" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal">S</text>
+<text x="141.100" y="118.900" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal">D</text>
+<line x1="40.000" y1="95.000" x2="145.700" y2="95.000" stroke="#000000" stroke-width="1"/>
+<line x1="36.500" y1="95.000" x2="40.000" y2="95.000" stroke="#000000" stroke-width="1"/>
+<text x="23.715" y="98.300" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal">P</text><text x="31.055" y="100.750" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="6.5" text-anchor="start" font-weight="normal">c</text>
+<line x1="71.636" y1="95.000" x2="71.636" y2="124.300" stroke="#000000" stroke-width="0.5" stroke-dasharray="3 2"/>
+<line x1="71.636" y1="124.300" x2="71.636" y2="127.800" stroke="#000000" stroke-width="1"/>
+<text x="65.634" y="138.300" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal">Q</text><text x="74.194" y="140.750" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="6.5" text-anchor="start" font-weight="normal">s</text>
+<line x1="115.364" y1="95.000" x2="115.364" y2="124.300" stroke="#000000" stroke-width="0.5" stroke-dasharray="3 2"/>
+<line x1="115.364" y1="124.300" x2="115.364" y2="127.800" stroke="#000000" stroke-width="1"/>
+<text x="109.361" y="138.300" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal">Q</text><text x="117.921" y="140.750" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="6.5" text-anchor="start" font-weight="normal">d</text>
+<text x="294.700" y="10.500" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="bold">Binding minimum price</text>
+<line x1="245.600" y1="124.300" x2="245.600" y2="30.680" stroke="#000000" stroke-width="1"/><polygon points="245.600,23.600 247.920,32.270 243.280,32.270" fill="#000000"/>
+<line x1="245.600" y1="124.300" x2="356.720" y2="124.300" stroke="#000000" stroke-width="1"/><polygon points="363.800,124.300 355.130,126.620 355.130,121.980" fill="#000000"/>
+<text x="239.600" y="134.300" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="end" font-weight="normal">O</text>
+<text x="206.400" y="53.000" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal">price</text>
+<text x="303.800" y="152.700" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal">quantity</text>
+<line x1="245.600" y1="76.500" x2="299.100" y2="76.500" stroke="#000000" stroke-width="0.5" stroke-dasharray="3 2"/>
+<line x1="299.100" y1="76.500" x2="299.100" y2="124.300" stroke="#000000" stroke-width="0.5" stroke-dasharray="3 2"/>
+<line x1="242.100" y1="76.500" x2="245.600" y2="76.500" stroke="#000000" stroke-width="1"/>
+<line x1="299.100" y1="124.300" x2="299.100" y2="127.800" stroke="#000000" stroke-width="1"/>
+<text x="229.315" y="79.800" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal">P</text><text x="236.655" y="82.250" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="6.5" text-anchor="start" font-weight="normal">e</text>
+<text x="293.097" y="138.300" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal">Q</text><text x="301.657" y="140.750" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="6.5" text-anchor="start" font-weight="normal">e</text>
+<line x1="253.600" y1="115.000" x2="344.600" y2="38.000" stroke="#000000" stroke-width="1"/>
+<line x1="253.600" y1="38.000" x2="344.600" y2="115.000" stroke="#000000" stroke-width="1"/>
+<text x="346.500" y="37.200" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal">S</text>
+<text x="346.700" y="118.900" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal">D</text>
+<line x1="245.600" y1="58.000" x2="351.300" y2="58.000" stroke="#000000" stroke-width="1"/>
+<line x1="242.100" y1="58.000" x2="245.600" y2="58.000" stroke="#000000" stroke-width="1"/>
+<text x="229.315" y="61.300" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal">P</text><text x="236.655" y="63.750" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="6.5" text-anchor="start" font-weight="normal">f</text>
+<line x1="320.964" y1="58.000" x2="320.964" y2="124.300" stroke="#000000" stroke-width="0.5" stroke-dasharray="3 2"/>
+<line x1="320.964" y1="124.300" x2="320.964" y2="127.800" stroke="#000000" stroke-width="1"/>
+<text x="314.961" y="138.300" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal">Q</text><text x="323.521" y="140.750" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="6.5" text-anchor="start" font-weight="normal">s</text>
+<line x1="277.236" y1="58.000" x2="277.236" y2="124.300" stroke="#000000" stroke-width="0.5" stroke-dasharray="3 2"/>
+<line x1="277.236" y1="124.300" x2="277.236" y2="127.800" stroke="#000000" stroke-width="1"/>
+<text x="271.234" y="138.300" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal">Q</text><text x="279.794" y="140.750" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="6.5" text-anchor="start" font-weight="normal">d</text>
+</svg>

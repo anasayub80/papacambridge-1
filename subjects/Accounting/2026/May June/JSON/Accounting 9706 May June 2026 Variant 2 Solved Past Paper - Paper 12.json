@@ -1,0 +1,709 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "paper": {
+    "board": "Cambridge International Education",
+    "qualification": "Cambridge International AS & A Level",
+    "subject": "Accounting",
+    "syllabus_code": "9706",
+    "syllabus_version": "2026–2028, Version 2 (December 2025)",
+    "year": 2026,
+    "session": "May/June",
+    "component": "12",
+    "variant_or_tier": "2",
+    "language": "English",
+    "scope": "Full component",
+    "total_marks": 30
+  },
+  "sources": [
+    {
+      "id": "qp",
+      "role": "question_paper",
+      "title": "9706/12 May/June 2026 Question Paper",
+      "url": "https://pastpapers.co/api/file/caie/A-Level/Accounting-9706/2026-May-June/9706%20Accounting%20June%202026%20Question%20Paper%20%2012.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "ms",
+      "role": "mark_scheme",
+      "title": "9706/12 May/June 2026 Mark Scheme",
+      "url": "https://pastpapers.co/api/file/caie/A-Level/Accounting-9706/2026-May-June/9706%20Accounting%20June%202026%20Mark%20Scheme%20%2012.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "report",
+      "role": "examiner_report",
+      "title": "May/June 2026 Principal Examiner Report for Teachers",
+      "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9706%20Accounting%20June%202026%20Examiner%20Report.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "syllabus-v2",
+      "role": "syllabus",
+      "title": "Accounting 9706 syllabus for 2026–2028, Version 2",
+      "url": "https://studylib.net/doc/28186322/accounting-syllabus",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "syllabus",
+      "role": "syllabus",
+      "title": "Accounting 9706 syllabus for 2026–2028, Version 3",
+      "url": "https://www.cambridgeinternational.org/Images/697417-2026-2028-syllabus.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01",
+      "label": "1",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Identify the advantages of operating as a limited company.",
+      "status": "verified",
+      "answer_markdown": "**C.** A limited company has its own legal identity. The company also decides whether to declare dividends. These are statements 2 and 3.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, question 1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 1"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02",
+      "label": "2",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Identify the concept behind the inventory valuation rule.",
+      "status": "verified",
+      "answer_markdown": "**D.** Prudence. Writing inventory down when net realisable value falls below cost prevents an overstatement of assets and profit.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, question 2"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q03",
+      "label": "3",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Identify the capital and inventory balances after gross profit has been calculated.",
+      "status": "verified",
+      "answer_markdown": "**C.** Opening capital and closing inventory. The trading calculation has brought closing inventory into the accounts. Capital still awaits the transfer of the year’s final profit or loss.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, question 3"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 3"
+        },
+        {
+          "source_id": "report",
+          "locator": "p. 4, question 3"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q04",
+      "label": "4",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Calculate the revenue expenditure relating to the delivery van.",
+      "status": "verified",
+      "answer_markdown": "**B.** Insurance, servicing and repairs, and fuel are running costs. Revenue expenditure is \\$1,000 + \\$3,000 + \\$10,000 = **\\$14,000**. The question treats the initial logo painting as part of the van’s capital cost.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, question 4"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 4"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q05",
+      "label": "5",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Identify the double entry for the vehicle trade-in allowance.",
+      "status": "verified",
+      "answer_markdown": "**D.** Debit motor vehicles at cost and credit disposal. The allowance is part of the cost of the new vehicle and counts as disposal proceeds for the old one.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, question 5"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 5"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q06",
+      "label": "6",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Correct the annual profit for the treatment of an asset disposal.",
+      "status": "verified",
+      "answer_markdown": "**A.** Annual depreciation = (\\$25,000 − \\$5,000) ÷ 4 = \\$5,000. Carrying amount on disposal = \\$25,000 − \\$5,000 = \\$20,000, giving a disposal loss of \\$5,000. Remove the \\$15,000 proceeds from revenue and charge the loss. Corrected profit = \\$65,000 − \\$15,000 − \\$5,000 = **\\$45,000**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, question 6"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 6"
+        },
+        {
+          "source_id": "report",
+          "locator": "p. 4, question 6"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q07",
+      "label": "7",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Identify the benefits of accounting verification and reconciliation.",
+      "status": "verified",
+      "answer_markdown": "**B.** These procedures check arithmetic and yield useful information, for example by flagging unexplained differences for management. These are statements 1 and 4.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, question 7"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 7"
+        },
+        {
+          "source_id": "report",
+          "locator": "p. 4, question 7"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q08",
+      "label": "8",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Find the opening balance of the suspense account.",
+      "status": "verified",
+      "answer_markdown": "**D.** The sales correction debits suspense \\$23,600. The returns correction credits sales returns \\$9,100 to reverse the wrong debit and credits purchases returns \\$9,100 to record the return. Its balancing debit to suspense is \\$18,200. The stationery reclassification balances on its own. Total debits to suspense = \\$23,600 + \\$18,200 = \\$41,800, so it started with a **\\$41,800 credit balance**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, question 8"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 8"
+        },
+        {
+          "source_id": "report",
+          "locator": "p. 4, question 8"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The examiner report describes the $18,200 correction as a credit to suspense. The journal requires a debit to suspense, which agrees with the opening credit balance in the published answer key."
+    },
+    {
+      "id": "q09",
+      "label": "9",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Calculate the change to the cash-book bank balance.",
+      "status": "verified",
+      "answer_markdown": "**C.** Increase the payment entered in the cash book from \\$60 to \\$80. The bank balance **decreases by \\$20**. The unpresented cheque and the bank’s deposit error belong in the reconciliation.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, question 9"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 9"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q10",
+      "label": "10",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Identify the debit entry in a sales ledger control account.",
+      "status": "verified",
+      "answer_markdown": "**A.** Interest charged to customers increases the amount they owe. Debit the sales ledger control account.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, question 10"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 10"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q11",
+      "label": "11",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Reconstruct the unadjusted purchases ledger control balance.",
+      "status": "verified",
+      "answer_markdown": "**A.** Corrected supplier balances total \\$39,500 − \\$1,300 contra = \\$38,200. The omitted \\$850 of purchases increases the control balance, and the omitted \\$200 discount decreases it. Reverse those two adjustments to find the original credit balance: \\$38,200 − \\$850 + \\$200 = **\\$37,550**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, question 11"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 11"
+        },
+        {
+          "source_id": "report",
+          "locator": "p. 4, question 11"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q12",
+      "label": "12",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Calculate and identify the transfer from the irrecoverable debts allowance.",
+      "status": "verified",
+      "answer_markdown": "**B.** The closing allowance is 2% × \\$180,000 = \\$3,600. It drops by \\$4,500 − \\$3,600 = \\$900. **Debit the allowance \\$900** and credit profit or loss by the same amount.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, question 12"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 12"
+        },
+        {
+          "source_id": "report",
+          "locator": "p. 5, question 12"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q13",
+      "label": "13",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Recalculate profit after correcting the posting errors.",
+      "status": "verified",
+      "answer_markdown": "**B.** The two income accounts are reclassified with no change to total income. Bank charges reduce profit by \\$1,600. Correcting wages reverses a \\$2,000 credit and records a \\$2,000 debit, reducing profit by \\$4,000. Corrected profit = \\$134,000 − \\$1,600 − \\$4,000 = **\\$128,400**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, question 13"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 13"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q14",
+      "label": "14",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Identify which items belong in the trading section.",
+      "status": "verified",
+      "answer_markdown": "**D.** Deduct goods taken by the owner from purchases and deduct sales returns from revenue. These are statements 3 and 4.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, question 14"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 14"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q15",
+      "label": "15",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Correct profit and closing capital for the owner’s private fuel.",
+      "status": "verified",
+      "answer_markdown": "**C.** Removing private fuel from expenses increases profit to \\$12,650 + \\$1,930 = **\\$14,580**. Record \\$1,930 as drawings. That offsets the increase in profit when updating capital, so closing capital is **\\$52,780**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, question 15"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 15"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q16",
+      "label": "16",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Find opening capital from the closing balances and annual loss.",
+      "status": "verified",
+      "answer_markdown": "**C.** Assets = \\$78,000 + \\$64,000 + \\$21,000 + \\$11,900 = \\$174,900. Liabilities = \\$25,700 + \\$15,200 = \\$40,900. Closing capital = \\$134,000. Adding back the \\$4,900 loss gives opening capital of **\\$138,900**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, question 16"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 16"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q17",
+      "label": "17",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Identify the default rule on division of partnership profits and losses.",
+      "status": "verified",
+      "answer_markdown": "**B.** Under the Partnership Act 1890 default rules, partners share profits and losses equally when they have made no agreement on the split.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, question 17"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 17"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q18",
+      "label": "18",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Calculate Jay’s closing current account balance.",
+      "status": "verified",
+      "answer_markdown": "**B.** Jay’s share of annual profit is \\$36,600 ÷ 3 = \\$12,200. Interest on his loan is 5% × \\$16,000 = \\$800. After drawings and the opening debit, the balance is \\$12,200 + \\$800 − \\$6,500 − \\$2,800 = **\\$3,700 credit**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, question 18"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 18"
+        },
+        {
+          "source_id": "report",
+          "locator": "p. 5, question 18"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q19",
+      "label": "19",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Identify the transaction that leaves total equity unchanged.",
+      "status": "verified",
+      "answer_markdown": "**A.** A bonus issue transfers an amount from reserves to share capital. The decrease in one equity account offsets the increase in the other.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, question 19"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 19"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q20",
+      "label": "20",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Calculate the cash raised from the share issues.",
+      "status": "verified",
+      "answer_markdown": "**D.** Original shares = \\$400,000 ÷ \\$0.50 = 800,000. The bonus adds 200,000 shares, giving 1,000,000 before the rights issue. The rights issue sells 500,000 shares at \\$0.50 + \\$0.15 = \\$0.65 each. Cash raised = 500,000 × \\$0.65 = **\\$325,000**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, question 20"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 20"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q21",
+      "label": "21",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Identify the correct uses of accounting information.",
+      "status": "verified",
+      "answer_markdown": "**C.** Employees use profitability and liquidity to assess the security of their jobs and wages. Suppliers use payables turnover to assess how quickly the company pays its suppliers. These are statements 2 and 4.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, question 21"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 21"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q22",
+      "label": "22",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Select the formula for non-current asset turnover.",
+      "status": "verified",
+      "answer_markdown": "**B.** Divide net revenue by the total carrying amount (net book value) of non-current assets. The result gives the revenue generated per dollar invested in those assets, expressed in times.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, question 22"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 22"
+        },
+        {
+          "source_id": "report",
+          "locator": "p. 5, question 22"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q23",
+      "label": "23",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Calculate total basic pay and overtime for the job.",
+      "status": "verified",
+      "answer_markdown": "**C.** Each worker works 70 hours per week: 40 at \\$25 and 30 at \\$25 × 1.40 = \\$35. Weekly pay per worker is \\$1,000 + \\$1,050 = \\$2,050. For eight workers and two weeks, total wages = \\$2,050 × 8 × 2 = **\\$32,800**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, question 23"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 23"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q24",
+      "label": "24",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Identify the product best suited to job costing.",
+      "status": "verified",
+      "answer_markdown": "**A.** Aeroplanes suit job costing because the costs of a specific aircraft or customer order can be collected and traced as a separate job.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, question 24"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 24"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q25",
+      "label": "25",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Calculate the production cost per table.",
+      "status": "verified",
+      "answer_markdown": "**B.** Total labour = \\$7,500 + \\$20,000 + \\$5,500 = \\$33,000. Absorbed fixed overhead = 20% × \\$33,000 = \\$6,600. Cost per table = (\\$8,000 + \\$33,000 + \\$6,600) ÷ 1,000 = **\\$47.60**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, question 25"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 25"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q26",
+      "label": "26",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Calculate the overhead absorption rate per labour hour.",
+      "status": "verified",
+      "answer_markdown": "**A.** Divide budgeted overhead by budgeted labour hours. \\$136,000 ÷ 10,568 = **\\$12.87 per labour hour**, rounded to cents.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, question 26"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 26"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q27",
+      "label": "27",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Determine the production volume implied by identical costing profits.",
+      "status": "verified",
+      "answer_markdown": "**D.** Production equals sales, so inventory quantity stays constant. Fixed production overhead is therefore neither deferred in additional inventory nor released from a reduction in inventory.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, question 27"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 27"
+        },
+        {
+          "source_id": "report",
+          "locator": "p. 5, question 27"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q28",
+      "label": "28",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Identify the statement that falls outside the assumptions of break-even analysis.",
+      "status": "verified",
+      "answer_markdown": "**D.** The model assumes total fixed costs are constant within the relevant range. Fixed cost per unit changes with output because the same total is spread across a different number of units.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, question 28"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, question 28"
+        },
+        {
+          "source_id": "report",
+          "locator": "p. 5, question 28"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q29",
+      "label": "29",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Compare absorption costing profit with marginal costing profit.",
+      "status": "verified",
+      "answer_markdown": "**A.** Closing inventory = 1,200 − 1,000 = 200 units. Fixed production cost absorbed per unit = \\$30,000 ÷ 1,200 = \\$25. Absorption costing carries 200 × \\$25 = \\$5,000 of fixed cost into closing inventory, so absorption profit is **\\$5,000 higher**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, question 29"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, question 29"
+        },
+        {
+          "source_id": "report",
+          "locator": "p. 5, question 29"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q30",
+      "label": "30",
+      "marks": 1,
+      "command": "Choose",
+      "task_summary": "Identify the time horizon supported by cost–volume–profit analysis.",
+      "status": "verified",
+      "answer_markdown": "**D.** Cost–volume–profit analysis supports short-term decisions. Over that horizon, the assumptions about selling price, variable cost per unit and total fixed costs are more likely to hold.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, question 30"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, question 30"
+        }
+      ],
+      "visual_ids": []
+    }
+  ],
+  "visuals": [],
+  "gaps": []
+}

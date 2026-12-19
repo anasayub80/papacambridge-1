@@ -1,10 +1,14 @@
+import { CatalogSolvedPapersSection } from "@/components/papers/solved/yearly-solved-list";
 import { StoreCatalog } from "@/components/store/catalog";
+import { isBoardSlug } from "@/data/boards";
 import { currentCatalogAddress } from "@/data/compiled-past-papers";
 import { getSection, readSection } from "@/data/resource-catalog";
-import { currentSolvedCatalogAddress } from "@/data/solved-past-papers";
+import { currentSolvedCatalogAddress, YEARLY_SOLVED_ID } from "@/data/solved-past-papers";
 import { routes } from "@/lib/routes";
+import { listSolvedPapersBySubject } from "@/lib/yearly-solved-papers/store";
 import type { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
+import "../boards/[board]/[qualification]/[subject]/yearly-solved-papers/[item]/solved.css";
 import "./store.css";
 
 const DESCRIPTION = "Sample catalog of compiled, yearly solved, topical solved and topical past papers, with predicted and mock papers, and revision notes.";
@@ -36,8 +40,13 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
   const key = new URLSearchParams(
     Object.entries(params).flatMap(([name, value]) => (typeof value === "string" ? [[name, value]] : [])),
   ).toString();
+  const sectionId = readSection(typeof params.type === "string" ? params.type : undefined);
+  const boardParam = typeof params.board === "string" && isBoardSlug(params.board) ? params.board : undefined;
+  const solvedSubjects = sectionId === YEARLY_SOLVED_ID ? listSolvedPapersBySubject(boardParam) : [];
+  const fromPath = key ? `/products?${key}` : "/products";
   return (
     <div className="wrap pg store-pg">
+      {solvedSubjects.length > 0 ? <CatalogSolvedPapersSection subjects={solvedSubjects} fromPath={fromPath} /> : null}
       <StoreCatalog key={key} />
     </div>
   );

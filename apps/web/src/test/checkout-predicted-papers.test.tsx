@@ -53,7 +53,8 @@ const lastQuery = () => new URLSearchParams(nav.replace.mock.lastCall![0].split(
 
 const PACKAGE_WORDS = {
   Basic: "Questions with Mark Scheme",
-  Pro: "Questions with Mark Scheme and Detailed Answers",
+  // "Standard", the Predicted Papers plan once called "Pro" (owner, 19 Dec 2026: "Name them apart").
+  Standard: "Questions with Mark Scheme and Detailed Answers",
   Premium: "Questions with Mark Scheme and Detailed Answers plus Latest Cambridge Candidate Responses",
 } as const;
 
@@ -78,7 +79,7 @@ describe("Predicted Papers packages and exam sessions", () => {
     expect(Object.fromEntries(pkg.values.map((value) => [value.label, value.note]))).toEqual(PACKAGE_WORDS);
     renderPage(`step=add-ons&${TWO}`);
     const picker = await screen.findByRole("group", { name: "Choose your Predicted Papers" });
-    const packages = within(picker).getByRole("group", { name: "Mathematics 0580 Predicted Papers: Package" });
+    const packages = within(picker).getByRole("group", { name: "Mathematics 0580 Predicted Papers: Plan" });
     for (const [name, words] of Object.entries(PACKAGE_WORDS)) {
       expect(within(packages).getByRole("radio", { name: new RegExp(`^${name}`) }).closest("label")).toHaveTextContent(words);
     }
@@ -100,11 +101,11 @@ describe("Predicted Papers in the purchase as they are chosen (no add button)", 
     const pick = (product: string, group: string, value: RegExp) =>
       fireEvent.click(within(within(picker).getByRole("group", { name: `${product} Predicted Papers: ${group}` })).getByRole("radio", { name: value }));
     expect(within(picker).queryByRole("button", { name: /Add to purchase|Replace in purchase/ })).toBeNull();
-    pick("Mathematics 0580", "Exam session", /^May June 2027/);
+    pick("Mathematics 0580", "Exam Session", /^May June 2027/);
     pick("Mathematics 0580", "Variant", /^Variant 1/);
     // Not complete yet: nothing written, nothing charged.
     expect(nav.replace).not.toHaveBeenCalled();
-    pick("Mathematics 0580", "Package", /^Basic/);
+    pick("Mathematics 0580", "Plan", /^Basic/);
     // Complete: in the purchase at once (owner brief "Fix Real-Time Pricing Updates", 19 Dec 2026).
     expect(lastQuery().get("variants")).toBe(MATHS_LINE);
     expect(lastQuery().get("variants2")).toBeNull();
@@ -115,9 +116,9 @@ describe("Predicted Papers in the purchase as they are chosen (no add button)", 
     expect(nav.replace.mock.calls.length).toBe(writes);
     expect(screen.getByRole("tab", { name: /^Accounting 0452/ })).toHaveAttribute("aria-selected", "true");
     picker = screen.getByRole("group", { name: "Choose your Predicted Papers" });
-    pick("Accounting 0452", "Exam session", /^May June 2027/);
+    pick("Accounting 0452", "Exam Session", /^May June 2027/);
     pick("Accounting 0452", "Variant", /^Variant 3/);
-    pick("Accounting 0452", "Package", /^Basic/);
+    pick("Accounting 0452", "Plan", /^Basic/);
     expect(lastQuery().get("variants2")).toBe(ACCOUNTING_LINE);
     // From the last subject, the summary's action is Continue to review, as the step's own is.
     fireEvent.click(summaryAction("Continue to review", screen.getByRole("complementary", { name: "Your purchase" })));
@@ -154,7 +155,7 @@ describe("Predicted Papers in the purchase as they are chosen (no add button)", 
     expect(nav.replace).not.toHaveBeenCalled();
     // Accounting's package changed: it replaces Accounting's line only, at once, and Mathematics' line stays.
     const accounting = screen.getByRole("group", { name: "Choose your Predicted Papers" });
-    fireEvent.click(within(within(accounting).getByRole("group", { name: "Accounting 0452 Predicted Papers: Package" })).getByRole("radio", { name: /^Pro/ }));
+    fireEvent.click(within(within(accounting).getByRole("group", { name: "Accounting 0452 Predicted Papers: Plan" })).getByRole("radio", { name: /^Standard/ }));
     expect(lastQuery().get("variants2")).toBe(ACCOUNTING_LINE.replace("pkg-basic", "pkg-pro"));
     expect(lastQuery().get("variants")).toBe(MATHS_LINE);
     expect(within(accounting).getByText("In your purchase")).toBeInTheDocument();
@@ -240,14 +241,16 @@ describe("option text on one line where the width allows (owner brief, 18 Dec 20
 
 /*
  * The owner brief of 19 Dec 2026 (`qa/briefs/predicted-papers-step-brief.md`): each package with its own price, read
- * from the product's variations; "Apply to both subjects" ("to all {n}" with more), which gives the other subjects the
+ * from the product's variations; "Apply to both subjects" (worded "Apply these options to both subjects", or "to all
+ * subjects" with more, since the status badges brief of 19 Dec 2026), which gives the other subjects the
  * open subject's complete choice in their own products at their own prices; and the options in a card like "Your
  * subjects". Fixture prices are synthetic samples (PC_FIXTURES=1).
  */
 const MATHS = "caie-igcse-mathematics-0580-predicted-papers";
 const ACCOUNTING = "caie-igcse-accounting-0452-predicted-papers";
 const PHYSICS = "caie-igcse-physics-0625-predicted-papers";
-const PACKAGE_IDS = { Basic: "pkg-basic", Pro: "pkg-pro", Premium: "pkg-premium" } as const;
+// Standard keeps the id `pkg-pro`, so saved selections and URLs still resolve.
+const PACKAGE_IDS = { Basic: "pkg-basic", Standard: "pkg-pro", Premium: "pkg-premium" } as const;
 
 /** A fixture variation's price (in cents) by its options. */
 const priceOf = (slug: string, options: Readonly<Record<string, string>>) =>
@@ -283,7 +286,7 @@ describe("Predicted Papers packages with their prices (owner brief, 19 Dec 2026)
     const groupOf = (name: string) => within(picker).getByRole("group", { name: `Mathematics 0580 Predicted Papers: ${name}` });
     const config = productConfiguration(MATHS)!;
     const expectPrice = (name: string, text: string, spoken: string) => {
-      const radio = within(groupOf("Package")).getByRole("radio", { name: new RegExp(`^${name}`) });
+      const radio = within(groupOf("Plan")).getByRole("radio", { name: new RegExp(`^${name}`) });
       // As shown (the spoken words sit beside it for screen readers).
       expect(radio.closest("label")!.querySelector(".cfg__tile-price [aria-hidden='true']"), name).toHaveTextContent(new RegExp(`^${escaped(text)}$`));
       // Part of the package's spoken name.
@@ -296,10 +299,10 @@ describe("Predicted Papers packages with their prices (owner brief, 19 Dec 2026)
       expectPrice(name, `From ${formatMoney(low)}`, `From ${spokenMoney(low)}`);
     }
     // Only the packages carry prices.
-    expect(groupOf("Exam session").querySelector(".cfg__tile-price")).toBeNull();
+    expect(groupOf("Exam Session").querySelector(".cfg__tile-price")).toBeNull();
     expect(groupOf("Variant").querySelector(".cfg__tile-price")).toBeNull();
     // Session and variant chosen: each package's exact price for them; All variants: its own.
-    pickIn(picker, "Mathematics 0580", "Exam session", /^May June 2027/);
+    pickIn(picker, "Mathematics 0580", "Exam Session", /^May June 2027/);
     for (const variant of ["v1", "all"]) {
       pickIn(picker, "Mathematics 0580", "Variant", variant === "all" ? /^All variants/ : /^Variant 1/);
       for (const [name, id] of Object.entries(PACKAGE_IDS)) {
@@ -308,7 +311,7 @@ describe("Predicted Papers packages with their prices (owner brief, 19 Dec 2026)
       }
     }
     // The line under the options still gives the chosen package's price.
-    pickIn(picker, "Mathematics 0580", "Package", /^Pro/);
+    pickIn(picker, "Mathematics 0580", "Plan", /^Standard/);
     expect(picker.querySelector(".spcw-prod__price")).toHaveTextContent(formatMoney(priceOf(MATHS, { session: "2027-may-jun", variant: "all", package: "pkg-pro" })));
   });
 
@@ -321,8 +324,8 @@ describe("Predicted Papers packages with their prices (owner brief, 19 Dec 2026)
     // The card's title names the options' group.
     const title = within(card).getByRole("heading", { level: 4, name: "Choose your Predicted Papers" });
     expect(picker).toHaveAttribute("aria-labelledby", title.id);
-    for (const name of ["Exam session", "Variant", "Package"]) expect(within(picker).getByRole("group", { name: `Mathematics 0580 Predicted Papers: ${name}` })).toBeInTheDocument();
-    pickIn(picker, "Mathematics 0580", "Exam session", /^May June 2027/);
+    for (const name of ["Exam Session", "Variant", "Plan"]) expect(within(picker).getByRole("group", { name: `Mathematics 0580 Predicted Papers: ${name}` })).toBeInTheDocument();
+    pickIn(picker, "Mathematics 0580", "Exam Session", /^May June 2027/);
     expect(picker.querySelector(".spcw-prod__price")).not.toBeNull();
     expect(within(picker).getByRole("button", { name: "Clear choices" })).toBeInTheDocument();
     const rules = readFileSync(resolve(import.meta.dirname, "../app/pricing/pricing.css"), "utf8").match(/[^{}]*(spcw-pred__|cfg__tile-price)[^{]*\{[^}]*\}/g) ?? [];
@@ -337,19 +340,20 @@ describe("Apply to both subjects (owner brief, 19 Dec 2026)", () => {
     renderPage(`step=add-ons&${TWO}`);
     let picker = await screen.findByRole("group", { name: "Choose your Predicted Papers" });
     const card = picker.closest<HTMLElement>(".spcw-pred__card")!;
-    const apply = within(card).getByRole("button", { name: "Apply to both subjects" });
+    // Worded "Apply these options to both subjects" since the owner brief of 19 Dec 2026 (status badges).
+    const apply = within(card).getByRole("button", { name: "Apply these options to both subjects" });
     // Reachable and announced before the choice is complete: it says what is missing and moves there, writing nothing.
     expect(apply).toBeEnabled();
     expect(apply).toHaveAttribute("aria-disabled", "true");
-    expect(apply).toHaveAccessibleDescription("Choose the exam session, variant and package first.");
+    expect(apply).toHaveAccessibleDescription("Choose the exam session, variant and plan first.");
     fireEvent.click(apply);
-    expect(within(card).getByRole("status")).toHaveTextContent("Choose the exam session, variant and package first, then apply them to both subjects.");
-    await waitFor(() => expect(within(picker).getByRole("group", { name: "Mathematics 0580 Predicted Papers: Exam session" }).contains(document.activeElement)).toBe(true));
-    pickIn(picker, "Mathematics 0580", "Exam session", /^May June 2027/);
+    expect(within(card).getByRole("status")).toHaveTextContent("Choose the exam session, variant and plan first, then apply them to both subjects.");
+    await waitFor(() => expect(within(picker).getByRole("group", { name: "Mathematics 0580 Predicted Papers: Exam Session" }).contains(document.activeElement)).toBe(true));
+    pickIn(picker, "Mathematics 0580", "Exam Session", /^May June 2027/);
     // A new choice: the old line goes.
     expect(within(card).getByRole("status")).toBeEmptyDOMElement();
     pickIn(picker, "Mathematics 0580", "Variant", /^Variant 1/);
-    pickIn(picker, "Mathematics 0580", "Package", /^Basic/);
+    pickIn(picker, "Mathematics 0580", "Plan", /^Basic/);
     expect(apply).not.toHaveAttribute("aria-disabled");
     expect(lastQuery().get("variants")).toBe(MATHS_LINE);
     fireEvent.click(apply);
@@ -363,7 +367,7 @@ describe("Apply to both subjects (owner brief, 19 Dec 2026)", () => {
     expect(nav.replace.mock.calls.length).toBe(writes);
     // Accounting's tab shows the same options chosen, in the purchase.
     picker = screen.getByRole("group", { name: "Choose your Predicted Papers" });
-    for (const [group, value] of [["Exam session", /^May June 2027/], ["Variant", /^Variant 1/], ["Package", /^Basic/]] as const) {
+    for (const [group, value] of [["Exam Session", /^May June 2027/], ["Variant", /^Variant 1/], ["Plan", /^Basic/]] as const) {
       expect(within(within(picker).getByRole("group", { name: `Accounting 0452 Predicted Papers: ${group}` })).getByRole("radio", { name: value })).toBeChecked();
     }
     expect(within(picker).getByText("In your purchase")).toBeInTheDocument();
@@ -375,17 +379,17 @@ describe("Apply to both subjects (owner brief, 19 Dec 2026)", () => {
     for (const key of ["plan", "tier2", "answers", "answers2"]) expect(written.get(key), key).toBe(TWO.get(key));
   });
 
-  it("says Apply to all 3 subjects with three, and leaves a subject whose product doesn't sell the choice as it was", async () => {
+  it("says Apply these options to all subjects with three, and leaves a subject whose product doesn't sell the choice as it was", async () => {
     const three = new URLSearchParams(TWO);
     three.set("subject3", "physics-0625");
     three.set("answers3", "variants:v1");
     renderPage(`step=add-ons&${three}`);
     const picker = await screen.findByRole("group", { name: "Choose your Predicted Papers" });
     const card = picker.closest<HTMLElement>(".spcw-pred__card")!;
-    pickIn(picker, "Mathematics 0580", "Exam session", /^May June 2027/);
+    pickIn(picker, "Mathematics 0580", "Exam Session", /^May June 2027/);
     pickIn(picker, "Mathematics 0580", "Variant", /^Variant 1/);
-    pickIn(picker, "Mathematics 0580", "Package", /^Premium/);
-    fireEvent.click(within(card).getByRole("button", { name: "Apply to all 3 subjects" }));
+    pickIn(picker, "Mathematics 0580", "Plan", /^Premium/);
+    fireEvent.click(within(card).getByRole("button", { name: "Apply these options to all subjects" }));
     const accounting = priceOf(ACCOUNTING, { session: "2027-may-jun", variant: "v1", package: "pkg-premium" });
     // Physics 0625 has no Premium package: it keeps its own choice (none), never a near match.
     expect(within(card).getByRole("status")).toHaveTextContent(
@@ -436,6 +440,6 @@ describe("Apply to both subjects (owner brief, 19 Dec 2026)", () => {
     const one = new URLSearchParams({ board: "caie", level: "igcse", plan: "plus", subject: "mathematics-0580", answers: "variants:v2" });
     renderPage(`step=add-ons&${one}`);
     const picker = await screen.findByRole("group", { name: "Choose your Predicted Papers" });
-    expect(within(picker.closest<HTMLElement>(".spcw-pred__card")!).queryByRole("button", { name: /^Apply to/ })).toBeNull();
+    expect(within(picker.closest<HTMLElement>(".spcw-pred__card")!).queryByRole("button", { name: /^Apply\b/ })).toBeNull();
   });
 });

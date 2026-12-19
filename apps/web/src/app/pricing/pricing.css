@@ -505,6 +505,8 @@
   .spcw-line > span:first-child { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .spcw-line__sub { color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .spcw-line__sub .tag { padding: 0 8px; margin-right: 2px; vertical-align: 1px; }
+  /* "Added" after a Predicted Papers line's name (owner brief, 19 Dec 2026), in the run of its words like the tags above. */
+  .spcw-line__added { padding: 0 8px; margin-left: 2px; vertical-align: 1px; }
   .spcw-totals { display: grid; padding-top: 6px; border-top: 1px solid var(--line-2); }
   .spcw-totals > p { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; color: var(--text-2); font-size: 15px; line-height: 22px; }
   .spcw-totals > .spcw-totals__total { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--text); font-size: 18px; line-height: 26px; font-weight: 600; }
@@ -528,17 +530,21 @@
   .spcw-tabs { display: grid; gap: 12px; min-width: 0; margin-top: 4px; }
   .spcw-tabs__bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 8px; min-width: 0; }
   /* The add-ons step's subjects, as step 2's subject list (`.spcw-check`, owner 17 Dec 2026): bordered buttons,
-     the open one in the chosen colours; green with a tick, and no checkbox, once its Predicted Papers are added. */
+     the open one in the chosen colours; a green dot, and no checkbox, once its Predicted Papers are added. */
   .spcw-tabs__list { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%; }
   .spcw-tab { display: flex; align-items: center; gap: 12px; flex: none; min-height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); text-align: left; cursor: pointer; transition: border-color .2s var(--ease), background-color .2s var(--ease); }
   .spcw-tab:hover { border-color: var(--accent); }
   .spcw-tab[aria-selected="true"] { border-color: var(--accent); background: var(--accent-tint); }
   .spcw-tab:focus-visible, .spcw-sgroup__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 14px; }
-  /* Added: a green border and tick on the same solid surface, never a tinted fill (owner brief, 18 Dec 2026: no glassy cards). */
-  .spcw-tab[data-added] { border-color: var(--green); }
-  .spcw-tab[data-added][aria-selected="true"] { box-shadow: inset 0 0 0 1px var(--green); }
-  .spcw-tab__tick { flex: none; color: var(--green); }
-  .spcw-tab__name { font-size: 15px; line-height: 22px; font-weight: 500; white-space: nowrap; }
+  /* Added: a green border on the same solid surface, never a tinted fill (owner brief, 18 Dec 2026: no glassy cards), and an
+     8px green dot 8px after the name and syllabus code (owner brief, 19 Dec 2026, in place of the tick). The open tab keeps
+     its blue border and tint, added or not, so which subject is open never reads as its status. The dot is a border, so
+     forced colours still draw it. */
+  .spcw-tab[data-added]:not([aria-selected="true"]) { border-color: var(--green); }
+  .spcw-tab__dot { flex: none; width: 8px; height: 8px; margin-left: -4px; border: 4px solid var(--green); border-radius: 50%; }
+  /* A name on one line where the row allows; on the narrowest phones (320px) it wraps inside its tab, never past the card. */
+  .spcw-tab { max-width: 100%; }
+  .spcw-tab__name { min-width: 0; font-size: 15px; line-height: 22px; font-weight: 500; overflow-wrap: break-word; }
   /* No fine print beside Predicted Papers' options (owner, 17 Dec 2026: "no bullshit details there"). */
   .spcw-pred .cfg__help { display: none; }
   /* Predicted Papers' variant cards (owner brief, 18 Dec 2026): the flow's own type sizes (15px names, 13px notes),
@@ -547,7 +553,6 @@
      outside. Solid surfaces only. */
   .spcw-pred .cfg--compact { gap: 18px; }
   .spcw-pred .cfg--compact .cfg__legend { margin-bottom: 8px; font-size: 15px; line-height: 22px; }
-  .spcw-pred .cfg__legend-val { color: var(--text-2); }
   .spcw-pred .cfg--compact .cfg__tiles { --cfg-tile-fs: 15px; --cfg-tile-chrome: 66px; gap: 10px; }
   .spcw-pred .cfg--compact .cfg__tile { min-height: 52px; padding: 12px 16px; column-gap: 12px; row-gap: 2px; color: var(--text); font-size: 15px; line-height: 22px; }
   .spcw-pred .cfg__tile-note, .spcw-pred .cfg__tile-tag { font-size: 13px; line-height: 18px; font-weight: 400; }
@@ -562,7 +567,12 @@
      package's words, so they keep the row's width. */
   .spcw-pred__card { gap: 16px; }
   .spcw-pred__head { align-items: center; }
-  .spcw-pred__apply { flex: none; }
+  /* "Apply these options to both subjects" (owner brief, 19 Dec 2026): the outline pill with an accent border and a bare
+     lightning icon, so it stands out from the card's plain links without the primary fill. */
+  .spcw-pred .spcw-pred__apply, .spcw-pred .spcw-pred__apply:hover { border-color: var(--accent); }
+  /* On one line where the width allows; on the narrowest phones its words wrap inside the card, never past it. */
+  .spcw-pred .spcw-pred__apply { flex: none; max-width: 100%; white-space: normal; text-align: center; }
+  .spcw-pred__apply svg { flex: none; color: var(--accent); }
   .spcw-pred__applied { margin-top: -8px; color: var(--text-2); font-size: var(--type-note); line-height: 20px; }
   .spcw-pred__applied:empty { margin-top: -16px; }
   .spcw-pred .cfg__group[data-group="package"] .cfg__tiles > .cfg__tile { flex-basis: 100%; }
@@ -639,6 +649,11 @@
   .spcw-subj__code { flex: none; color: var(--muted); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
   .spcw-subject--tabs { gap: 4px; }
   .spcw-subject--tabs .spcw-addon__head { align-items: center; }
+  /* "N of M added" (owner brief, 19 Dec 2026): the shared green tag at the top right, before "Edit subjects". It is a
+     polite live region; with none added it holds only words for screen readers and takes no room. */
+  .spcw-subject__tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 16px; margin-left: auto; }
+  .spcw-subject__count { display: flex; }
+  .spcw-subject__count .tag { font-variant-numeric: tabular-nums; }
   /* Under a subject's row, its paper variants (owner, 17 Dec 2026: no zone, "only Variants option"; no help text,
      "details not needed"), as many as the student likes, each at the plan's price: check options, never pre-chosen. */
   .spcw-srow:has(.spcw-srow__qs) { grid-template-areas: "name plan x" "qs qs qs"; }
@@ -674,16 +689,13 @@
   }
   @media (prefers-reduced-motion: reduce) { .spcw-tab, .spcw-schip__x, .spcw-sgroup__chev, .spcw-pseg__opt, .spcw-q__opt { transition: none; } }
   .spcw-bar { display: none; }
-  /* Phones and tablets: the summary sits under the step, so the bar at the foot of the screen carries the step's
-     action and total (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026), and the summary's own copy of the
-     action is left out. */
+  /* Phones and tablets: the summary sits under the step, and the bar at the foot of the screen carries the step's
+     action and total as a tap shortcut (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026). The Subjects and
+     Predicted Papers steps have no action under the step (owner briefs, 19 Dec 2026), so the summary keeps its own at
+     every width: Tab and screen readers reach it there (the bar is hidden from them). */
   @media (max-width: 1024px) {
     .spcw-cols { grid-template-columns: minmax(0, 1fr); }
     .spcw-side { position: static; }
-    .spcw-sum__act { display: none; }
-    /* The Subjects step has no action under the step (owner brief, 19 Dec 2026): the summary under it keeps its own,
-       so Tab and screen readers reach Continue (the bar is hidden from them). */
-    .spcw[data-step="subjects"] .spcw-sum__act { display: block; }
     .spcw-bar { position: sticky; bottom: 12px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding: 8px 8px 8px 18px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow-2); }
     .spcw-bar .spc-btn { width: auto; min-width: 0; min-height: 44px; padding: 0 20px; font-size: 15px; }
     .spcw-bar__total { display: grid; color: var(--muted); font-size: 13px; line-height: 18px; white-space: nowrap; }

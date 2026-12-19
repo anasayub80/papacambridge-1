@@ -478,7 +478,8 @@
   .lnotice > svg { flex: none; margin-top: 2px; color: var(--amber); }
   .lnotice[data-state="expired"] > svg { color: var(--muted); }
   .lnotice > span { flex: 1 1 320px; }
-  .lnotice__go { flex: none; margin-left: auto; color: var(--accent-text); font-weight: 600; white-space: nowrap; }
+  /* The deep blue on the amber tint (1B.12B; as QA-10 did on grey): the accent there measured 4.09:1. */
+  .lnotice__go { flex: none; margin-left: auto; color: var(--accent-deep-text); font-weight: 600; white-space: nowrap; }
   .lnotice__go:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 

@@ -8,7 +8,7 @@ import { routes } from "@/lib/routes";
  * account area reads as one place; orders and receipts live under Settings.
  */
 
-export type AccountSectionId = "overview" | "account" | "security" | "study" | "appearance" | "orders" | "pro" | "privacy";
+export type AccountSectionId = "overview" | "account" | "security" | "study" | "appearance" | "orders" | "pro" | "guardians" | "privacy";
 
 export interface AccountSection {
   readonly id: AccountSectionId;
@@ -57,13 +57,37 @@ export const ACCOUNT_GROUPS: readonly AccountGroup[] = [
   },
 ];
 
+/** The sections every build has. */
 export const ACCOUNT_SECTIONS: readonly AccountSection[] = ACCOUNT_GROUPS.flatMap((group) => group.items);
+
+/**
+ * Parents and guardians (Phase 1B.12B, SG1): the Privacy group's first item, only in builds with the
+ * Parent / Guardian prototype (a default production build folds this to null, and the section's
+ * routes answer 404 there). It stays out of ACCOUNT_GROUPS and ACCOUNT_SECTIONS, which list what every
+ * build has; the settings column and the path lookup below add it.
+ */
+export const GUARDIANS_SECTION: AccountSection | null =
+  process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1"
+    ? { id: "guardians", label: "Parents and guardians", sub: "Who can see how your studies are going", href: routes.learnGuardians() }
+    : null;
+
+/** The settings column as this build shows it. */
+export const ACCOUNT_NAV_GROUPS: readonly AccountGroup[] = GUARDIANS_SECTION
+  ? ACCOUNT_GROUPS.map((group) => (group.id === "privacy" ? { ...group, items: [GUARDIANS_SECTION, ...group.items] } : group))
+  : ACCOUNT_GROUPS;
+
+const BUILD_SECTIONS: readonly AccountSection[] = ACCOUNT_NAV_GROUPS.flatMap((group) => group.items);
+
+/** A section's label in this build (the top bar's "where you are"), or null. */
+export function accountSectionLabel(id: AccountSectionId): string | null {
+  return BUILD_SECTIONS.find((section) => section.id === id)?.label ?? null;
+}
 
 /** The section a path belongs to (orders includes an order and its receipt), or null outside the area. */
 export function activeAccountSection(pathname: string | null): AccountSectionId | null {
   const path = (pathname ?? "").replace(/\/+$/, "") || "/";
   if (path === routes.learnSettings()) return "overview";
-  for (const section of ACCOUNT_SECTIONS) {
+  for (const section of BUILD_SECTIONS) {
     if (section.id !== "overview" && (path === section.href || path.startsWith(`${section.href}/`))) return section.id;
   }
   return null;

@@ -1,0 +1,592 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "paper": {
+    "board": "Cambridge International Education",
+    "qualification": "Cambridge International AS & A Level",
+    "subject": "Physics",
+    "syllabus_code": "9702",
+    "syllabus_version": "2025–2027",
+    "year": 2026,
+    "session": "May/June",
+    "component": "32",
+    "variant_or_tier": "2",
+    "language": "English",
+    "scope": "Full component: Questions 1 and 2, all parts. Practical readings are an illustrative sample set consistent with the mark scheme's expected ranges and the confidential-instructions apparatus.",
+    "total_marks": 40
+  },
+  "sources": [
+    {
+      "id": "qp",
+      "role": "question_paper",
+      "title": "9702/32 May/June 2026 question paper (Paper 3 Advanced Practical Skills 2)",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9702_s26_qp_32.pdf",
+      "filename": "9702_s26_qp_32.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "ms",
+      "role": "mark_scheme",
+      "title": "9702/32 May/June 2026 mark scheme",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9702_s26_ms_32.pdf",
+      "filename": "9702_s26_ms_32.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "ci",
+      "role": "other",
+      "title": "9702/32 May/June 2026 confidential instructions (apparatus and supervisor guidance)",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9702_s26_ci_32.pdf",
+      "filename": "9702_s26_ci_32.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "report",
+      "role": "examiner_report",
+      "title": "9702 Physics June 2026 Principal Examiner Report for Teachers (Paper 9702/32 from PDF p. 38)",
+      "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9702%20Physics%20June%202026%20Examiner%20Report.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "syllabus",
+      "role": "syllabus",
+      "title": "Cambridge International AS & A Level Physics 9702 syllabus for 2025–2027",
+      "url": "https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01a",
+      "label": "1(a)",
+      "marks": 2,
+      "command": "Measure and record; Calculate",
+      "status": "verified",
+      "task_summary": "Set up the two-nail and spring equilibrium arrangement with mass D = 300 g, record $m$, measure the coiled spring length $L$ and the height $h$ of D above the bench, and calculate $T = L + h$.",
+      "answer_markdown": "*Illustrative sample readings.*\n\n$$m = 300\\,\\mathrm{g}$$\n\nThe coiled part of the spring was measured with the 30 cm ruler held alongside it, at eye level. Two readings were taken: 11.0 cm and 11.0 cm. The height of the bottom of D above the bench was measured with the metre rule held vertically against a set square: 15.3 cm.\n\n$$L = 11.0\\,\\mathrm{cm}$$\n\n$$h = 15.3\\,\\mathrm{cm}$$\n\n$$T = L + h = 11.0 + 15.3$$\n\n$$T = 26.3\\,\\mathrm{cm}$$",
+      "marking_note": "The final $L$ must lie in the range $3.0\\,\\mathrm{cm} \\leq L \\leq 16.0\\,\\mathrm{cm}$, carry a unit and be recorded to the nearest $0.1\\,\\mathrm{cm}$ ($1\\,\\mathrm{mm}$), as must any raw readings of $L$.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "pp. 2–3, 1(a), Figure 1.1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 7, 1(a)"
+        },
+        {
+          "source_id": "ci",
+          "locator": "p. 4, apparatus for Question 1"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 39, Paper 9702/32, Question 1(a)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q01b",
+      "label": "1(b)",
+      "marks": 10,
+      "command": "Record",
+      "status": "verified",
+      "task_summary": "Repeat for six different masses, keeping AB perpendicular to BC, and record $m$, $L$, $h$ and $T$ in a single results table.",
+      "answer_markdown": "*Illustrative sample readings.* For each mass the stands were moved until string AB was perpendicular to section BC (checked with the set square) before $L$ and $h$ were measured.\n\n| $m$ / g | $L$ / cm | $h$ / cm | $T$ / cm |\n|---|---|---|---|\n| 100 | 5.3 | 18.3 | 23.6 |\n| 150 | 6.9 | 17.4 | 24.3 |\n| 200 | 8.2 | 16.7 | 24.9 |\n| 300 | 11.0 | 15.3 | 26.3 |\n| 400 | 13.6 | 14.3 | 27.9 |\n| 500 | 15.7 | 13.5 | 29.2 |\n\nCheck of the last row:\n\n$$T = L + h = 15.7 + 13.5 = 29.2\\,\\mathrm{cm}$$",
+      "marking_note": "Six different masses earn the four data marks. The masses run from $100\\,\\mathrm{g}$ ($\\leq 150\\,\\mathrm{g}$) to $500\\,\\mathrm{g}$ ($\\geq 450\\,\\mathrm{g}$), $L$ rises as $m$ rises, every heading is quantity / unit, every $h$ is to the nearest mm and each $T$ equals $L + h$.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, 1(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "pp. 7–8, 1(b)"
+        },
+        {
+          "source_id": "ci",
+          "locator": "p. 4, masses available: 100 g hanger, 3 × 100 g, 2 × 50 g"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 39, Paper 9702/32, Question 1(b)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q01c-i",
+      "label": "1(c)(i)",
+      "marks": 3,
+      "command": "Plot",
+      "status": "verified",
+      "task_summary": "Plot $T$ on the $y$-axis against $m$ on the $x$-axis on the grid provided.",
+      "answer_markdown": "Axes: $T$ / cm on the $y$-axis and $m$ / g on the $x$-axis.\n\nScales: $m$ from 100 g to 500 g at 50 g per 2 cm (a false origin on the $m$-axis); $T$ from 23.5 cm to 29.5 cm at 0.5 cm per 2 cm. The points fill the whole width and the whole height of the grid, and the scale labels are 2 cm apart.\n\nAll six points from the table are plotted as small, sharp crosses, each to within half a small square.",
+      "marking_note": "Linear scales with labels every 2 cm, points covering more than half the grid in both directions, and fine crosses no wider than half a small square secure the axes and plotting marks. All six points lie within $0.1\\,\\mathrm{cm}$ of a straight line, inside the $\\pm 0.5\\,\\mathrm{cm}$ quality tolerance.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "pp. 4–5, 1(c)(i) and graph grid"
+        },
+        {
+          "source_id": "ms",
+          "locator": "pp. 8–9, 1(c)(i)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 39, Paper 9702/32, Question 1(c)(i)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q1-t-against-m"
+      ]
+    },
+    {
+      "id": "q01c-ii",
+      "label": "1(c)(ii)",
+      "marks": 1,
+      "command": "Draw",
+      "status": "verified",
+      "task_summary": "Draw the straight line of best fit.",
+      "answer_markdown": "A single thin ruled line is drawn from $m = 100\\,\\mathrm{g}$ to $m = 500\\,\\mathrm{g}$, spanning every plotted point. In the lower half of the line the points at 100 g and 150 g lie just above it and the points at 200 g and 300 g lie just below it. In the upper half the point at 400 g lies above it and the point at 500 g lies below it. The scatter is therefore balanced along the full length of the line, and every point is within $0.1\\,\\mathrm{cm}$ of it.",
+      "marking_note": "The line must be judged by the balance of the points along its whole length, not just by an equal count above and below. Rotating or shifting this line would not improve the fit.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, 1(c)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 10, 1(c)(ii)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 40, Paper 9702/32, Question 1(c)(ii)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q1-t-against-m"
+      ]
+    },
+    {
+      "id": "q01c-iii",
+      "label": "1(c)(iii)",
+      "marks": 2,
+      "command": "Determine",
+      "status": "verified",
+      "task_summary": "Determine the gradient and $y$-intercept of the best-fit line.",
+      "answer_markdown": "Read-offs from the line (marked as the triangle on the graph): (125 g, 23.91 cm) and (475 g, 28.86 cm). The hypotenuse is more than half the length of the line.\n\n$$\\mathrm{gradient} = \\dfrac{\\Delta T}{\\Delta m} = \\dfrac{28.86 - 23.91}{475 - 125}$$\n\n$$\\mathrm{gradient} = \\dfrac{4.95}{350} = 0.0141\\,\\mathrm{cm\\,g^{-1}}$$\n\nThe $m$-axis starts at 100 g, so the intercept cannot be read from the $T$-axis. Substitute a point on the line into $y = mx + c$:\n\n$$c = y - mx = 28.86 - (0.01414 \\times 475)$$\n\n$$c = 28.86 - 6.72 = 22.1\\,\\mathrm{cm}$$\n\n$$\\mathrm{gradient} = 0.0141\\,\\mathrm{cm\\,g^{-1}}$$\n\n$$y\\text{-intercept} = 22.1\\,\\mathrm{cm}$$",
+      "marking_note": "Both read-offs are on the drawn line, and the substitution is shown. Because the graph has a false origin on the $m$-axis, the intercept comes from $y = mx + c$ and not from where the line meets the drawn $T$-axis.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, 1(c)(iii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 11, 1(c)(iii)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF pp. 38 and 40, Paper 9702/32, key messages and Question 1(c)(iii)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q1-t-against-m"
+      ]
+    },
+    {
+      "id": "q01d",
+      "label": "1(d)",
+      "marks": 2,
+      "command": "Determine",
+      "status": "verified",
+      "task_summary": "Use the gradient and intercept to find $p$ and $q$ in $T = pm + q$, with units.",
+      "answer_markdown": "Comparing $T = pm + q$ with $y = mx + c$: $p$ is the gradient and $q$ is the $y$-intercept.\n\n$$p = 0.0141\\,\\mathrm{cm\\,g^{-1}}$$\n\n$$q = 22.1\\,\\mathrm{cm}$$",
+      "marking_note": "$p$ and $q$ must be the graph's own gradient and intercept, not values recalculated from table rows. Neither is given as a fraction or to one significant figure, and the units follow from $T$ in cm and $m$ in g.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, 1(d)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 12, 1(d)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 40, Paper 9702/32, Question 1(d)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02a",
+      "label": "2(a)",
+      "marks": 1,
+      "command": "Measure and record",
+      "status": "verified",
+      "task_summary": "With the smaller-loop wire hanging from the pivoted card, measure the height $H$ of corner Z above the bench and enter it in Table 2.1 for $n = 0$.",
+      "answer_markdown": "*Illustrative sample readings.* The metre rule was held vertically on the bench beside corner Z without touching the card. Two readings were taken: 42.9 cm and 42.9 cm.\n\n$$H = 42.9\\,\\mathrm{cm}$$\n\nThis is entered in Table 2.1 in the row $n = 0$.",
+      "marking_note": "$H$ must exceed $40.0\\,\\mathrm{cm}$ (the pin is about 40 cm above the bench and Z is above the pin) and be recorded to the nearest mm.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "pp. 7–8, 2(a), Figure 2.1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 2(a)"
+        },
+        {
+          "source_id": "ci",
+          "locator": "pp. 5–6, apparatus for Question 2"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 40, Paper 9702/32, Question 2(a)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02b",
+      "label": "2(b)",
+      "marks": 1,
+      "command": "Measure; Plot; Draw",
+      "status": "verified",
+      "task_summary": "Add paper clips one at a time, recording $H$ for $n = 1$ to $4$ in Table 2.1, then plot $H$ against $n$ on Figure 2.2 and draw a smooth curve of best fit.",
+      "answer_markdown": "*Illustrative sample readings.*\n\n| $n$ | $H$ / cm |\n|---|---|\n| 0 | 42.9 |\n| 1 | 45.9 |\n| 2 | 47.8 |\n| 3 | 49.1 |\n| 4 | 49.7 |\n\nOn Figure 2.2 the $H$-axis runs from 42 cm to 50 cm at 2 cm per large square, so the points spread over the full height of the grid. The five points are plotted as small crosses and a single smooth curve is drawn through them. The curve rises steeply at first and then flattens.",
+      "marking_note": "The data mark needs five values of $H$ that increase as $n$ increases. Starting the $H$-axis near 42 cm, not at zero, spreads the points out so that the curve can be read accurately in 2(c)(iii).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "pp. 8–9, 2(b), Table 2.1, Figure 2.2"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 2(b)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 40, Paper 9702/32, Question 2(b)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q2-h-against-n"
+      ]
+    },
+    {
+      "id": "q02c-i",
+      "label": "2(c)(i)",
+      "marks": 2,
+      "command": "Measure and record",
+      "status": "verified",
+      "task_summary": "Raise the beaker until the loop touches the water, lower it slowly and record $H$ at the instant the loop breaks away from the surface.",
+      "answer_markdown": "*Illustrative sample readings.* The beaker was lowered slowly, watching the rule at corner Z, and the experiment was repeated.\n\n$$H_1 = 48.0\\,\\mathrm{cm} \\qquad H_2 = 48.4\\,\\mathrm{cm}$$\n\n$$\\mathrm{mean}\\ H = \\dfrac{48.0 + 48.4}{2}$$\n\n$$H = 48.2\\,\\mathrm{cm}$$",
+      "marking_note": "The value is greater than the 2(a) value ($42.9\\,\\mathrm{cm}$), and the repeat readings shown earn the second mark.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "pp. 9–10, 2(c)(i), Figure 2.3"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 2(c)(i)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF pp. 40–41, Paper 9702/32, Question 2(c)(i)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02c-ii",
+      "label": "2(c)(ii)",
+      "marks": 1,
+      "command": "Estimate",
+      "status": "verified",
+      "task_summary": "Estimate the percentage uncertainty in the break-away value of $H$, showing working.",
+      "answer_markdown": "Absolute uncertainty = half the range of the repeat readings:\n\n$$\\Delta H = \\dfrac{48.4 - 48.0}{2} = 0.2\\,\\mathrm{cm}$$\n\n$$\\mathrm{percentage\\ uncertainty} = \\dfrac{\\Delta H}{H} \\times 100 = \\dfrac{0.2}{48.2} \\times 100$$\n\n$$\\mathrm{percentage\\ uncertainty} = 0.4\\%$$",
+      "marking_note": "The absolute uncertainty must be $2\\,\\mathrm{mm} \\leq \\Delta H \\leq 6\\,\\mathrm{mm}$, reflecting the difficulty of catching the instant of break-away rather than only the 1 mm resolution of the rule. Multiplying by 100 must be shown.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, 2(c)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 2(c)(ii)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 41, Paper 9702/32, Question 2(c)(ii)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02c-iii",
+      "label": "2(c)(iii)",
+      "marks": 1,
+      "command": "Determine; Calculate",
+      "status": "verified",
+      "task_summary": "Use the curve on Figure 2.2 to find $n$ (to 0.1) for this $H$, then calculate $F = nW$ with $W = 0.0032\\,\\mathrm{N}$.",
+      "answer_markdown": "Reading across from $H = 48.2\\,\\mathrm{cm}$ to the curve and down to the $n$-axis (dashed construction on Figure 2.2):\n\n$$n = 2.2$$\n\n$$F = nW = 2.2 \\times 0.0032$$\n\n$$F = 0.00704\\,\\mathrm{N}$$",
+      "marking_note": "$n$ must be given to the nearest 0.1 and agree with the drawn curve to within 0.1. $F$ must follow correctly from that $n$.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, 2(c)(iii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 2(c)(iii)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 41, Paper 9702/32, Question 2(c)(iii)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q2-h-against-n"
+      ]
+    },
+    {
+      "id": "q02d",
+      "label": "2(d)",
+      "marks": 1,
+      "command": "Measure and record",
+      "status": "verified",
+      "task_summary": "Remove the wire and measure the diameter $d$ of the smaller loop.",
+      "answer_markdown": "*Illustrative sample readings.* The diameter was measured with the 30 cm ruler across two perpendicular diameters of the loop: 1.6 cm and 1.6 cm.\n\n$$d = 1.6\\,\\mathrm{cm}$$",
+      "marking_note": "$d$ must be in the range $1.0\\,\\mathrm{cm} \\leq d \\leq 2.0\\,\\mathrm{cm}$, include a unit and be recorded to the nearest mm. A radius or circumference would be out of range.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, 2(d)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 2(d)"
+        },
+        {
+          "source_id": "ci",
+          "locator": "p. 6, Note 2: loop A ≈ 1.5 cm, loop B ≈ 2.5 cm"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 41, Paper 9702/32, Question 2(d)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02e",
+      "label": "2(e)",
+      "marks": 2,
+      "command": "Measure and record; Calculate",
+      "status": "verified",
+      "task_summary": "Repeat the break-away measurement, the read-off of $n$, the calculation of $F$ and the measurement of $d$ for the larger loop.",
+      "answer_markdown": "*Illustrative sample readings.* $H$ readings at break-away: 49.2 cm and 49.6 cm.\n\n$$H = \\dfrac{49.2 + 49.6}{2} = 49.4\\,\\mathrm{cm}$$\n\nFrom the curve on Figure 2.2:\n\n$$n = 3.3$$\n\n$$F = nW = 3.3 \\times 0.0032 = 0.0106\\,\\mathrm{N}$$\n\n$d$ readings: 2.5 cm and 2.5 cm.\n\n$$d = 2.5\\,\\mathrm{cm}$$",
+      "marking_note": "A second $H$ and a different $d$ are recorded, and the second $H$ ($49.4\\,\\mathrm{cm}$) is greater than the first ($48.2\\,\\mathrm{cm}$), as expected for the larger loop.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, 2(e)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 2(e)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 41, Paper 9702/32, Question 2(e)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q2-h-against-n"
+      ]
+    },
+    {
+      "id": "q02f-i",
+      "label": "2(f)(i)",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Use $F = 2\\pi dk$ to calculate a value of $k$ for each loop.",
+      "answer_markdown": "Rearranging $F = 2\\pi dk$, with $d$ in metres:\n\n$$k = \\dfrac{F}{2\\pi d}$$\n\nFirst loop:\n\n$$k = \\dfrac{0.00704}{2\\pi \\times 0.016} = \\dfrac{0.00704}{0.1005}$$\n\n$$k = 0.070\\,\\mathrm{N\\,m^{-1}}$$\n\nSecond loop:\n\n$$k = \\dfrac{0.0106}{2\\pi \\times 0.025} = \\dfrac{0.0106}{0.1571}$$\n\n$$k = 0.067\\,\\mathrm{N\\,m^{-1}}$$",
+      "marking_note": "Each $k$ uses its own $F$ and $d$. The values are given to 2 significant figures, never as fractions or to 1 significant figure.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, 2(f)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 14, 2(f)(i)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF pp. 41–42, Paper 9702/32, Question 2(f)(i)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02f-ii",
+      "label": "2(f)(ii)",
+      "marks": 1,
+      "command": "Justify",
+      "status": "verified",
+      "task_summary": "Justify the number of significant figures given for $k$.",
+      "answer_markdown": "$k$ is calculated from the raw measurements $H$ and $d$. $H$ was recorded to 3 significant figures (48.2 cm) and $d$ to 2 significant figures (1.6 cm). $k$ is therefore given to 2 significant figures, the smaller of these.",
+      "marking_note": "The justification must refer to the significant figures of the raw readings, $H$ and $d$ (or $n$ and $d$), not of $F$. $F$ is calculated from the measured $H$.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, 2(f)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 14, 2(f)(ii)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 42, Paper 9702/32, Question 2(f)(ii)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02g",
+      "label": "2(g)",
+      "marks": 1,
+      "command": "Explain",
+      "status": "verified",
+      "task_summary": "Using a stated 10% uncertainty in $k$, explain whether the results support $F = 2\\pi dk$.",
+      "answer_markdown": "$$\\mathrm{percentage\\ difference} = \\dfrac{0.070 - 0.067}{0.067} \\times 100$$\n\n$$\\mathrm{percentage\\ difference} = 4.5\\%$$\n\n$4.5\\% < 10\\%$, the uncertainty in $k$, so the two values of $k$ agree within the uncertainty. **The results support the relationship.**",
+      "marking_note": "Credit needs a calculated percentage difference and an explicit comparison with the given 10%, with a consistent conclusion. Vague references to accuracy, or to the uncertainty from 2(c)(ii), gain no credit.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, 2(g)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 15, 2(g)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 42, Paper 9702/32, Question 2(g)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02h-i",
+      "label": "2(h)(i)",
+      "marks": 4,
+      "command": "Describe",
+      "status": "verified",
+      "task_summary": "Describe four sources of uncertainty or limitations of the procedure.",
+      "answer_markdown": "1. Only two sets of readings were taken, which is not enough to draw a valid conclusion about the relationship.\n2. It is difficult to measure $H$ at the instant the loop breaks away from the water, because the loop and the rule must be watched at the same time while lowering the beaker, and $H$ changes suddenly.\n3. It is difficult to measure $d$ because the loop is small, so its percentage uncertainty is large, and the loop is not perfectly circular.\n4. It is difficult to measure $H$ because the rule can move the card when it touches it, and there is parallax when reading the level of corner Z.",
+      "marking_note": "Each measurement difficulty names the quantity and gives a reason. Points A to D in the mark scheme are covered; point E covers apparatus problems, such as a card that is not horizontal at the start.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 13, 2(h)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "pp. 16–17, 2(h)(i)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF pp. 42–43, Paper 9702/32, Question 2(h)(i)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02h-ii",
+      "label": "2(h)(ii)",
+      "marks": 4,
+      "command": "Describe",
+      "status": "verified",
+      "task_summary": "Describe four improvements to the experiment.",
+      "answer_markdown": "1. Take readings for more loops of different diameters and plot a graph of $F$ against $d$.\n2. Video the card and beaker with a rule in view, then play back to find $H$ at the instant the loop breaks away.\n3. Measure $d$ with vernier calipers, and average the internal and external diameters.\n4. Clamp the metre rule vertically beside corner Z so that it does not touch the card.",
+      "marking_note": "Each improvement matches a stated limitation and goes beyond what the supplied apparatus already allows. The graph point earns credit because it refers to a graph; a video recording needs a rule in view, not a timer.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 13, 2(h)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "pp. 18–19, 2(h)(ii)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 43, Paper 9702/32, Question 2(h)(ii)"
+        }
+      ],
+      "visual_ids": []
+    }
+  ],
+  "visuals": [
+    {
+      "id": "fig-q1-t-against-m",
+      "question_ids": [
+        "q01c-i",
+        "q01c-ii",
+        "q01c-iii"
+      ],
+      "required": true,
+      "caption": "Graph of T against m with the best-fit line and the gradient triangle (illustrative sample readings).",
+      "alt_text": "Graph grid 16 cm wide and 24 cm tall. The m-axis runs from 100 g to 500 g in 50 g steps and the T-axis from 23.5 cm to 29.5 cm in 0.5 cm steps. Six crosses at (100, 23.6), (150, 24.3), (200, 24.9), (300, 26.3), (400, 27.9) and (500, 29.2) lie close to a straight best-fit line. A right-angled triangle on the line runs from (125, 23.91) to (475, 28.86), with a rise of 4.95 cm over a run of 350 g, giving a gradient of 0.0141 cm per gram and a y-intercept of 22.1 cm. The working is printed on the graph as typeset equations.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Physics 9702 May June 2026 Variant 2 Solved Past Paper - Paper 32 - fig-q1-t-against-m.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, 1(c) graph grid: printed grid 453.5 × 680.3 pt (160 × 240 mm, 2 mm squares, 0.25/0.45/0.7 pt rules) at x 70.9–524.4 pt, y 65.0–745.3 pt; asset box 496 × 722 pt including scale numbers and axis labels, Arial-metric Liberation Sans 9.5–10.5 pt, drawn at 1:1 page scale"
+        },
+        {
+          "source_id": "ms",
+          "locator": "pp. 8–11, 1(c)(i)–(iii)"
+        }
+      ]
+    },
+    {
+      "id": "fig-q2-h-against-n",
+      "question_ids": [
+        "q02b",
+        "q02c-iii",
+        "q02e"
+      ],
+      "required": true,
+      "caption": "Figure 2.2 completed: H against n with the curve of best fit and the read-offs for both loops (illustrative sample readings).",
+      "alt_text": "Square grid 8 cm by 8 cm. The n-axis runs from 0 to 4 and the H-axis from 42 cm to 50 cm in 2 cm steps. Five crosses at (0, 42.9), (1, 45.9), (2, 47.8), (3, 49.1) and (4, 49.7) lie on a smooth curve that rises steeply and then levels off. Dashed lines from H = 48.2 cm and H = 49.4 cm meet the curve at n = 2.2 and n = 3.3.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Physics 9702 May June 2026 Variant 2 Solved Past Paper - Paper 32 - fig-q2-h-against-n.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, Figure 2.2: printed grid 226.7 × 226.7 pt (80 × 80 mm, 2 mm squares, 0.25/0.45/0.7 pt rules) at x 223.9–450.6 pt, y 65.0–291.7 pt, printed labels 11 pt Arial; asset box 332 × 280 pt, drawn at 1:1 page scale"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 2(b), 2(c)(iii), 2(e)"
+        }
+      ]
+    }
+  ],
+  "gaps": []
+}

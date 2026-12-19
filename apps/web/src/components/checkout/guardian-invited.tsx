@@ -1,6 +1,7 @@
 "use client";
 
 import { invitationEmailPath, usePlacedInvitation } from "@/lib/guardian-invitation";
+import { routes } from "@/lib/routes";
 import { ArrowRight, Mail } from "lucide-react";
 import Link from "next/link";
 
@@ -23,10 +24,17 @@ export function GuardianInvited({ orderRef }: { orderRef: string }) {
           they confirm that address and accept, and you can change what they see or end the link at any time. No email is
           sent in this demo.
         </p>
-        <Link className="link-arrow" href={invitationEmailPath(invitation.token)}>
-          Preview the invitation email
-          <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
-        </Link>
+        <span className="ocf__links">
+          <Link className="link-arrow" href={invitationEmailPath(invitation.token)}>
+            Preview the invitation email
+            <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+          </Link>
+          {/* Phase 1B.12B (SG17): where the student follows or cancels it. */}
+          <Link className="link-arrow" href={routes.learnGuardians()}>
+            Manage parents and guardians
+            <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+          </Link>
+        </span>
       </div>
     </li>
   );

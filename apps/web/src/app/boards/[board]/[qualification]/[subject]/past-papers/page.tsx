@@ -10,6 +10,7 @@ import { subjectKey } from "@/data/learner";
 import { getPastPapers, pluralDocLabel } from "@/data/past-papers";
 import { papersWithVideos } from "@/data/video/catalog";
 import { routes } from "@/lib/routes";
+import { getSolvedPapersForSubject } from "@/lib/yearly-solved-papers/store";
 import { freeSubjectOf, resourceDescription } from "@/lib/subject-page";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
@@ -87,6 +88,7 @@ export default async function PastPapersPage({ params, searchParams }: Props) {
         qualificationName={qualification.name}
         subjectSlug={subject.slug}
         videoPapers={[...papersWithVideos(subjectKey(board.slug, qualification.slug, subject.slug))]}
+        solvedPapers={getSolvedPapersForSubject(board.slug, qualification.slug, subject.slug).map((entry) => entry.paperSlug)}
       />
 
       <RelatedResources found={{ ...found, terms }} current="past-papers" />

@@ -886,15 +886,15 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     expect(within(picker).queryByRole("combobox", { name: "Subject" })).toBeNull();
     const groupOf = (group: string) => within(picker).getByRole("group", { name: `Mathematics 0580 Predicted Papers: ${group}` });
     const pick = (group: string, value: RegExp) => fireEvent.click(within(groupOf(group)).getByRole("radio", { name: value }));
-    // Exam session, then variant, then package (owner, 18 Dec 2026), the sessions named with no slash.
+    // Exam Session, then variant, then plan (owner, 18 Dec 2026), the sessions named with no slash.
     const groups = [...picker.querySelectorAll("fieldset")].map((set) => set.querySelector("legend")?.textContent ?? "");
-    expect(groups.filter((name) => /Exam session|Variant|Package/.test(name)).map((name) => name.replace(/^Mathematics 0580 Predicted Papers: /, ""))).toEqual(["Exam session", "Variant", "Package"]);
-    expect(within(groupOf("Exam session")).getAllByRole("radio").map((radio) => radio.closest("label")!.textContent)).toEqual(["February March 2027", "May June 2027"]);
+    expect(groups.filter((name) => /Exam Session|Variant|Plan/.test(name)).map((name) => name.replace(/^Mathematics 0580 Predicted Papers: /, ""))).toEqual(["Exam Session", "Variant", "Plan"]);
+    expect(within(groupOf("Exam Session")).getAllByRole("radio").map((radio) => radio.closest("label")!.textContent)).toEqual(["February March 2027", "May June 2027"]);
     const before = nav.replace.mock.calls.length;
     // The plan's study resources are for Variant 2; Predicted Papers for Variant 1, chosen apart (owner, 18 Dec 2026).
-    pick("Exam session", /^May June 2027/);
+    pick("Exam Session", /^May June 2027/);
     pick("Variant", /^Variant 1/);
-    pick("Package", /^Basic/);
+    pick("Plan", /^Basic/);
     // No add button (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026): a complete choice is in the purchase
     // at once (owner brief "Fix Real-Time Pricing Updates", 19 Dec 2026), and Continue to review only goes on.
     expect(nav.replace.mock.calls.length).toBe(before + 1);
@@ -950,13 +950,13 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     // Half a choice: Continue says what is missing and moves there, and Clear choices lets the student go on without them.
     renderPage(`level=igcse&plan=go&step=add-ons&${setUp()}`);
     picker = await screen.findByRole("group", { name: "Choose your Predicted Papers" });
-    fireEvent.click(within(groupOf("Exam session")).getByRole("radio", { name: /^May June 2027/ }));
+    fireEvent.click(within(groupOf("Exam Session")).getByRole("radio", { name: /^May June 2027/ }));
     fireEvent.click(stepAction("Continue to review"));
     expect(nav.replace).not.toHaveBeenCalled();
     expect(within(picker).getByText(/to add these Predicted Papers, or clear your choices to continue without them\.$/)).toBeInTheDocument();
     await waitFor(() => expect(groupOf("Variant").contains(document.activeElement)).toBe(true));
     fireEvent.click(within(picker).getByRole("button", { name: "Clear choices" }));
-    expect(within(groupOf("Exam session")).getAllByRole("radio").some((radio) => (radio as HTMLInputElement).checked)).toBe(false);
+    expect(within(groupOf("Exam Session")).getAllByRole("radio").some((radio) => (radio as HTMLInputElement).checked)).toBe(false);
     fireEvent.click(stepAction("Continue to review"));
     expect(nav.replace).toHaveBeenLastCalledWith(`/pricing?level=igcse&plan=go&step=review&${setUp()}`, { scroll: false });
   });
@@ -991,7 +991,10 @@ describe("what a plan includes, Predicted Papers as the one add-on, and no disco
     // The paid variant, with its options and its own shop price.
     const rows = within(cart).getAllByRole("listitem");
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toHaveTextContent("Predicted Papers: Mathematics 0580");
+    // The subject alone under "Your Predicted Papers" (owner, 19 Dec 2026); its Remove still names the whole line.
+    expect(rows[0]!.querySelector(".spcw-line")).toHaveTextContent(/^Mathematics 0580\b/);
+    expect(rows[0]).not.toHaveTextContent("Predicted Papers:");
+    expect(within(rows[0]!).getByRole("button", { name: /^Remove Predicted Papers: Mathematics 0580/ })).toBeInTheDocument();
     expect(rows[0]).toHaveTextContent(line!.detail);
     expect(rows[0]).toHaveTextContent(`$${line!.price.amount!.toFixed(2)}`);
     expect(within(rows[0]!).getByText("Sample")).toBeInTheDocument();
@@ -1659,7 +1662,7 @@ describe("plans page: step 3, Predicted Papers beside a live preview", () => {
     expect(sum).not.toHaveTextContent(/AI credits/);
     // The variant in the link is a Predicted Papers add-on, charged at its full shop price on top of Ultra's $199.
     const cart = within(sum).getByRole("list", { name: "Your Predicted Papers" });
-    expect(cart).toHaveTextContent(`Predicted Papers: Mathematics 0580`);
+    expect(cart.querySelector(".spcw-line")).toHaveTextContent(/^Mathematics 0580\b/);
     expect(cart).toHaveTextContent(`$${line!.price.amount!.toFixed(2)}`);
     expect(sum.querySelector(".spcw-totals__total")).toHaveTextContent(`$${(199 + line!.price.amount!).toFixed(2)}`);
   });

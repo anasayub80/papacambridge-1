@@ -12,6 +12,17 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   poweredByHeader: false,
+  // Trace supplied Yearly Solved Past Papers JSON + visual assets (never PDFs or markdown) into
+  // serverless routes that read `subjects/` at runtime, so Vercel deployments serve them cleanly.
+  outputFileTracingIncludes: {
+    "/products": ["../../subjects/**/JSON/**/*"],
+    "/products/*": ["../../subjects/**/JSON/**/*"],
+    "/boards/**/*": ["../../subjects/**/JSON/**/*"],
+    "/yearly-solved-papers/**/*": ["../../subjects/**/JSON/**/*"],
+  },
+  outputFileTracingExcludes: {
+    "/*": ["../../subjects/**/*.pdf", "../../subjects/**/*.md"],
+  },
   // There are no free topical papers pages (owner, 18 Dec 2026: Topical Past Papers are sold only as the
   // product). Their old addresses open the Topical Past Papers products: a board's or a level's list, or
   // the subject's product (src/lib/topical-papers.ts). Temporary (307), so the decision stays reversible.

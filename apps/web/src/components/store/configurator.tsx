@@ -43,9 +43,13 @@ function wrappable(label: string): ReactNode {
   ));
 }
 
-const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+/**
+ * A group's name inside a sentence: each capitalised word in lower case ("Exam Session" → "exam session"; owner, 19
+ * Dec 2026: the name itself is "Exam Session"), an acronym kept ("AS Level" → "AS level").
+ */
+const lower = (text: string) => text.replace(/\b([A-Z])(?=[a-z])/g, (letter) => letter.toLowerCase());
 
-/** "Exam session, Variant and Package". */
+/** "Exam Session, Variant and Package". */
 export function listText(items: readonly string[]): string {
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
@@ -120,6 +124,7 @@ export function Configurator({
   id,
   labelPrefix,
   priceOf,
+  showChosen = true,
 }: {
   config: ProductConfiguration;
   selection: Selection;
@@ -135,6 +140,11 @@ export function Configurator({
    * owner brief of 19 Dec 2026); null for none. Tiles only: a dropdown's rows stay plain.
    */
   priceOf?: (group: OptionGroup, value: OptionValue) => ReactNode;
+  /**
+   * The chosen value repeated after each group's name ("Variant  Variant 2"). The plans page's Predicted Papers leave
+   * it out (owner, 19 Dec 2026): the chosen tile already shows it.
+   */
+  showChosen?: boolean;
 }) {
   const uid = useId();
   const groups = visibleGroups(config, selection);
@@ -186,7 +196,7 @@ export function Configurator({
                   · choose one or more
                 </span>
               ) : null}
-              {chosen.length > 0 && !dropdown ? (
+              {showChosen && chosen.length > 0 && !dropdown ? (
                 <span className="cfg__legend-val" aria-hidden="true">
                   {group.values
                     .filter((v) => chosen.includes(v.id))

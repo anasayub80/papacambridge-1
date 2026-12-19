@@ -16,7 +16,8 @@ import { FORMER_SOLVED_ID, SOLVED_SKU, TOPICAL_SOLVED_ID, YEARLY_SOLVED_ID } fro
  * diet). Every value, price and text here is made up:
  * - Prices are sample amounts in US dollars (Batch 5, 15 Dec 2026), labelled "Sample" wherever they
  *   show. They are not the reference sites' prices, and bundles ("All papers") have their own amounts.
- * - Package names (Basic / Pro / Premium) are versions of one pack, never Student Plans.
+ * - Package names (Basic / Pro / Premium; on Predicted Papers the plans Basic / Standard / Premium) are versions of one
+ *   pack, never Student Plans, and never named like one (Go / Plus / Pro / Ultra on Predicted Papers, owner 19 Dec 2026).
  * - The tables below are expanded into explicit variation records here, the way an importer would
  *   expand an approved rule. The storefront only ever reads the listed variations.
  * - Every other sample pack gets GENERATED test options (owner, 12 Dec 2026, "Use test options"),
@@ -157,7 +158,9 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
   // Premium (Cambridge candidate responses) is offered for CAIE only.
   const PREDICTED_PACKAGES = {
     basic: v("pkg-basic", "Basic", { note: "Questions with Mark Scheme", includes: ["Predicted papers for the chosen session", "Mark Scheme"] }),
-    pro: v("pkg-pro", "Pro", {
+    // "Standard", not "Pro" (owner, 19 Dec 2026: "Name them apart" from the Pro Student Plan). The id stays `pkg-pro`, so
+    // saved selections, cart lines and URLs that name it still resolve; prices and inclusions are unchanged.
+    standard: v("pkg-pro", "Standard", {
       note: "Questions with Mark Scheme and Detailed Answers",
       includes: ["Predicted papers for the chosen session", "Mark Scheme", "Detailed Answers"],
     }),
@@ -178,6 +181,9 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
 
   const PACKAGE_HELP = "Versions of this product only. They are not Student Plans.";
   const packageGroup = (values: readonly OptionValue[]) => group("package", "package", "Package", values, { help: PACKAGE_HELP });
+  // Predicted Papers name the same group "Plan" (owner brief, 19 Dec 2026: "Replace “Package” with “Plan”" across all
+  // Predicted Papers products); the values, their `pkg-` ids and the help stay. Other products keep "Package".
+  const predictedPlanGroup = (values: readonly OptionValue[]) => group("package", "package", "Plan", values, { help: PACKAGE_HELP });
 
   const PREDICTED_DELIVERY = "Released before the exams of the chosen session; you are told when they are ready (fixture wording).";
   const FILES_DELIVERY = "Digital files, opened from My Library (fixture wording).";
@@ -191,9 +197,9 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     slug: "caie-igcse-mathematics-0580-predicted-papers",
     sku: "0580-pred",
     groups: [
-      group("session", "session", "Exam session", [CAIE_SESSIONS.fm27, CAIE_SESSIONS.mj27]),
+      group("session", "session", "Exam Session", [CAIE_SESSIONS.fm27, CAIE_SESSIONS.mj27]),
       group("variant", "variant", "Variant", variants(3)),
-      packageGroup([PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.pro, PREDICTED_PACKAGES.premium]),
+      predictedPlanGroup([PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.standard, PREDICTED_PACKAGES.premium]),
     ],
     axes: { session: ["2027-feb-mar", "2027-may-jun"], variant: ["v1", "v2", "v3", "all"], package: ["pkg-basic", "pkg-pro", "pkg-premium"] },
     // February March runs one variant only.
@@ -293,10 +299,10 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     slug: "caie-as-a-level-accounting-9706-predicted-papers",
     sku: "9706-pred",
     groups: [
-      group("session", "session", "Exam session", [CAIE_SESSIONS.fm27, CAIE_SESSIONS.mj27]),
+      group("session", "session", "Exam Session", [CAIE_SESSIONS.fm27, CAIE_SESSIONS.mj27]),
       group("variant", "variant", "Variant", variants(3)),
       group("level", "level", "Level", LEVELS),
-      packageGroup([PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.pro, PREDICTED_PACKAGES.premium]),
+      predictedPlanGroup([PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.standard, PREDICTED_PACKAGES.premium]),
     ],
     axes: {
       session: ["2027-feb-mar", "2027-may-jun"],
@@ -396,9 +402,9 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     slug: "caie-o-level-accounting-7707-predicted-papers",
     sku: "7707-pred",
     groups: [
-      group("session", "session", "Exam session", [CAIE_SESSIONS.mj27]),
+      group("session", "session", "Exam Session", [CAIE_SESSIONS.mj27]),
       group("variant", "variant", "Variant", variants(2)),
-      packageGroup([PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.pro, PREDICTED_PACKAGES.premium]),
+      predictedPlanGroup([PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.standard, PREDICTED_PACKAGES.premium]),
     ],
     axes: { session: ["2027-may-jun"], variant: ["v1", "v2", "all"], package: ["pkg-basic", "pkg-pro", "pkg-premium"] },
     price: (c) => pick({ "pkg-basic": 1150, "pkg-pro": 1650, "pkg-premium": 2150 }, String(c.package))! * (c.variant === "all" ? 2 : 1),
@@ -465,9 +471,9 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     slug: "caie-igcse-physics-0625-predicted-papers",
     sku: "0625-pred",
     groups: [
-      group("session", "session", "Exam session", [CAIE_SESSIONS.fm27, CAIE_SESSIONS.mj27]),
+      group("session", "session", "Exam Session", [CAIE_SESSIONS.fm27, CAIE_SESSIONS.mj27]),
       group("variant", "variant", "Variant", variants(3)),
-      packageGroup([PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.pro]),
+      predictedPlanGroup([PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.standard]),
     ],
     axes: { session: ["2027-feb-mar", "2027-may-jun"], variant: ["v1", "v2", "v3", "all"], package: ["pkg-basic", "pkg-pro"] },
     valid: (c) => c.session !== "2027-feb-mar" || c.variant === "v2",
@@ -532,9 +538,9 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     slug: "edexcel-gcse-mathematics-1ma1-predicted-papers",
     sku: "1ma1-pred",
     groups: [
-      group("series", "session", "Exam series", [v("2027-summer", "May June 2027")]),
+      group("series", "session", "Exam Series", [v("2027-summer", "May June 2027")]),
       group("tier", "tier", "Tier", [v("foundation", "Foundation"), v("higher", "Higher")]),
-      packageGroup([PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.pro]),
+      predictedPlanGroup([PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.standard]),
     ],
     axes: { series: ["2027-summer"], tier: ["foundation", "higher"], package: ["pkg-basic", "pkg-pro"] },
     price: (c) => pick({ "pkg-basic": 1150, "pkg-pro": 1650 }, String(c.package)),
@@ -589,13 +595,13 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
     slug: "sqa-national-5-mathematics-predicted-papers",
     sku: "n5-maths-pred",
     groups: [
-      group("diet", "session", "Exam diet", [v("2027", "2027 diet")]),
+      group("diet", "session", "Exam Diet", [v("2027", "2027 diet")]),
       group("paper", "paper", "Paper", [
         v("p1", "Paper 1"),
         v("p2", "Paper 2"),
         v("both", "Both papers", { covers: ["p1", "p2"] }),
       ]),
-      packageGroup([PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.pro]),
+      predictedPlanGroup([PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.standard]),
     ],
     axes: { diet: ["2027"], paper: ["p1", "p2", "both"], package: ["pkg-basic", "pkg-pro"] },
     price: (c) => Math.round(pick({ "pkg-basic": 950, "pkg-pro": 1350 }, String(c.package))! * (c.paper === "both" ? 1.8 : 1)),
@@ -666,7 +672,10 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
       return v(`${TEST_YEAR}-${session.id}`, board === "sqa" ? `${TEST_YEAR} diet` : `${session.label.replace(/\s*\/\s*/g, " ")} ${TEST_YEAR}`);
     });
     const sessionTerm = caie || board === "ib" ? "session" : board === "sqa" ? "diet" : "series";
-    const sessionGroup = sessionValues.length ? group("session", "session", `Exam ${sessionTerm}`, sessionValues) : null;
+    // "Exam Session" (owner, 19 Dec 2026), and the other boards' terms the same way: "Exam Series", "Exam Diet".
+    const sessionGroup = sessionValues.length
+      ? group("session", "session", `Exam ${sessionTerm.charAt(0).toUpperCase()}${sessionTerm.slice(1)}`, sessionValues)
+      : null;
 
     const variantsBySession = new Map(sessions.map(({ variants }, i) => [sessionValues[i]!.id, variants]));
     const allVariants = [...new Set(sessions.flatMap((s) => s.variants))].sort((a, b) => a - b);
@@ -707,7 +716,7 @@ export function buildFixtureConfigurations(products: readonly Product[] = []): R
             variantGroup,
             levelGroup,
             tierGroup,
-            packageGroup(caie ? [PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.pro, PREDICTED_PACKAGES.premium] : [PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.pro]),
+            predictedPlanGroup(caie ? [PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.standard, PREDICTED_PACKAGES.premium] : [PREDICTED_PACKAGES.basic, PREDICTED_PACKAGES.standard]),
           ],
           {
             valid: variantRuns,

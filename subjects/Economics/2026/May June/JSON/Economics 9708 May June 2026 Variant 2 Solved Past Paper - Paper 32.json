@@ -1,0 +1,692 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "paper": {
+    "board": "Cambridge International Education",
+    "qualification": "Cambridge International AS & A Level",
+    "subject": "Economics",
+    "syllabus_code": "9708",
+    "syllabus_version": "2026–2028, Version 2 (December 2025)",
+    "year": 2026,
+    "session": "May/June",
+    "component": "32",
+    "variant_or_tier": "2",
+    "language": "English",
+    "scope": "Full component",
+    "total_marks": 30
+  },
+  "sources": [
+    {
+      "id": "qp",
+      "role": "question_paper",
+      "title": "9708/32 May/June 2026 question paper",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_32.pdf",
+      "identity_verified": true,
+      "publisher": "Cambridge International Education"
+    },
+    {
+      "id": "ms",
+      "role": "mark_scheme",
+      "title": "9708/32 May/June 2026 mark scheme",
+      "url": "https://pastpapers.co/api/file/caie/A-Level/Economics-9708/2026-May-June/9708%20Economics%20June%202026%20Mark%20Scheme%20%2032.pdf",
+      "identity_verified": true,
+      "publisher": "Cambridge International Education"
+    },
+    {
+      "id": "report",
+      "role": "examiner_report",
+      "title": "May/June 2026 Principal Examiner Report for Teachers",
+      "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9708%20Economics%20June%202026%20Examiner%20Report.pdf",
+      "identity_verified": true,
+      "publisher": "Cambridge International Education"
+    },
+    {
+      "id": "syllabus",
+      "role": "syllabus",
+      "title": "Economics 9708 syllabus for 2026–2028, Version 2",
+      "url": "https://www.cambridgeinternational.org/Images/697423-2026-2028-syllabus.pdf",
+      "identity_verified": true,
+      "publisher": "Cambridge International Education"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01",
+      "label": "1",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Utility maximisation across different goods",
+      "answer_markdown": "**C.** Consumers allocate spending so the marginal utility per dollar is equal across goods. Otherwise, moving a dollar to the good with higher marginal utility per dollar would raise total utility.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q1, p. 2"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q1, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02",
+      "label": "2",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Reasons for keeping a business small",
+      "answer_markdown": "**D.** A small firm can stay close to its customers and provide a more personal service. Expanding would make that harder to maintain.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q2, p. 2"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q2, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q03",
+      "label": "3",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Effect of improved transport on average total cost",
+      "answer_markdown": "**B.** Better local transport reduces costs from outside the firm and shifts its average total cost curve down to ATC₂. At the existing output of Q₁, the new cost is C₃.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q3, p. 2"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q3, p. 2"
+        },
+        {
+          "source_id": "report",
+          "locator": "Paper 9708/32, Q3, PDF p. 31"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q04",
+      "label": "4",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Identifying the good with efficient output",
+      "answer_markdown": "**B.** For good B, marginal social cost is \\$10 + \\$5 = \\$15 and marginal social benefit is \\$5 + \\$10 = \\$15. They are equal at the last unit produced, so this quantity is allocatively efficient.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q4, p. 3"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q4, p. 2"
+        },
+        {
+          "source_id": "report",
+          "locator": "Paper 9708/32, Q4, PDF p. 31"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q05",
+      "label": "5",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Condition for profitable price discrimination",
+      "answer_markdown": "**A.** Different price elasticities of demand give the firm a reason to set different prices. It can charge a higher price in the market where buyers are less responsive to price.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q5, p. 3"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q5, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q06",
+      "label": "6",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Short-run change in profit from shutting down",
+      "answer_markdown": "**B.** Each unit contributes \\$2 − \\$1.50 = \\$0.50 towards fixed costs and profit. Closing removes the contribution of 20,000 × \\$0.50 = \\$10,000 while the fixed costs remain payable. Monthly profit falls from \\$5,000 to a \\$5,000 loss.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q6, p. 3"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q6, p. 2"
+        },
+        {
+          "source_id": "report",
+          "locator": "Paper 9708/32, Q6, PDF p. 31"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q07",
+      "label": "7",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Interpreting an indifference-curve diagram for wheat",
+      "answer_markdown": "**C.** The steeper budget line shows a higher wheat price, yet the move from S to T increases wheat consumption. Wheat is therefore a Giffen good. The move from S to W holds the original relative prices constant and isolates the income effect.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q7, p. 4"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q7, p. 2"
+        },
+        {
+          "source_id": "report",
+          "locator": "Paper 9708/32, Q7, PDF p. 31"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q08",
+      "label": "8",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Meaning of economic rent for a worker",
+      "answer_markdown": "**A.** Economic rent is earnings above transfer earnings, the minimum wage required to keep the worker in that employment.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q8, p. 4"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q8, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q09",
+      "label": "9",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Policies that make income distribution more equitable",
+      "answer_markdown": "**C.** A larger tax-free allowance lets workers keep more income before income tax applies. Higher means-tested benefits direct more support to people with lower incomes.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q9, p. 5"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q9, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q10",
+      "label": "10",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Why property rights can address river pollution",
+      "answer_markdown": "**A.** Giving affected parties enforceable rights gives them a legal basis to claim compensation for damage caused by the pollution.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q10, p. 5"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q10, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q11",
+      "label": "11",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Effect of a tax equal to the external cost",
+      "answer_markdown": "**B.** XY is the gap between marginal social cost and marginal private cost at Q₂. The tax makes the firm bear the external cost of its fumes and reduces output towards the socially efficient quantity Q₂.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q11, p. 6"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q11, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q12",
+      "label": "12",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "When a union can raise wages without reducing employment",
+      "answer_markdown": "**D.** A rise in demand for the product increases firms’ derived demand for labour. The resulting shift in labour demand can support a higher wage while maintaining employment.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q12, p. 6"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q12, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q13",
+      "label": "13",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Function shared by broad and narrow money",
+      "answer_markdown": "**A.** Both measures include balances that can be kept for future use. The narrow measure contains the most liquid balances, while the broad measure adds less liquid holdings such as savings deposits.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q13, p. 6"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q13, p. 2"
+        },
+        {
+          "source_id": "report",
+          "locator": "Paper 9708/32, Q13, PDF p. 32"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q14",
+      "label": "14",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Meaning of T in the equation of exchange",
+      "answer_markdown": "**D.** T is the volume of transactions over the period. Multiplying it by the average transaction price P gives the total money value of transactions.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q14, p. 7"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q14, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q15",
+      "label": "15",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Unemployment associated with a negative output gap",
+      "answer_markdown": "**A.** Aggregate demand is below the level needed to sustain full-employment output. Firms therefore produce less and need fewer workers, causing cyclical unemployment.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q15, p. 7"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q15, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q16",
+      "label": "16",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Closed-economy multiplier with income tax",
+      "answer_markdown": "**B.** An extra \\$1 of gross income leaves \\$0.80 after tax. Households spend ¾ × \\$0.80 = \\$0.60, so the multiplier is 1 ÷ (1 − 0.60) = 2.5.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q16, p. 7"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q16, p. 2"
+        },
+        {
+          "source_id": "report",
+          "locator": "Paper 9708/32, Q16, PDF p. 32"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q17",
+      "label": "17",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Cause of unemployment outside the natural rate",
+      "answer_markdown": "**D.** A general decline in economic activity weakens aggregate demand and creates cyclical unemployment. The natural rate reflects factors such as job-search frictions and structural mismatches.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q17, p. 7"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q17, p. 2"
+        },
+        {
+          "source_id": "report",
+          "locator": "Paper 9708/32, Q17, PDF p. 32"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q18",
+      "label": "18",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Explaining rises in employment, unemployment and real output",
+      "answer_markdown": "**B.** Higher real GDP shows actual growth. The labour force has also expanded because both employment and unemployment rose. This can increase potential output, with some new entrants finding work and others still looking for it.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q18, p. 7"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q18, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q19",
+      "label": "19",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Name for cash hoarding at very low interest rates",
+      "answer_markdown": "**B.** In a liquidity trap, people prefer holding cash even at very low interest rates. A further monetary expansion may therefore add to cash holdings with little effect on spending or investment.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q19, p. 8"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q19, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q20",
+      "label": "20",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Correct axis labels for the Laffer curve",
+      "answer_markdown": "**C.** The horizontal axis measures the tax rate. The vertical axis measures total tax revenue collected at that rate.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q20, p. 8"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q20, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q21",
+      "label": "21",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Consumer prices versus the rate of inflation",
+      "answer_markdown": "**C.** The graph shows the percentage change in prices, which stays above zero throughout. Inflation slows in some years, but the price level keeps rising year on year.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q21, p. 9"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q21, p. 2"
+        },
+        {
+          "source_id": "report",
+          "locator": "Paper 9708/32, Q21, PDF p. 32"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q22",
+      "label": "22",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Likely capital-flow effect of cutting interest rates",
+      "answer_markdown": "**D.** Lower domestic interest rates reduce the return on domestic short-term assets relative to foreign assets. Investors can move funds abroad in search of higher returns.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q22, p. 9"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q22, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q23",
+      "label": "23",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Likely effect on inflation of a prolonged fall in real GDP",
+      "answer_markdown": "**C.** Falling output commonly leaves spare capacity and weakens demand pressure on prices, so demand-pull inflation is likely to decrease.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q23, p. 10"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q23, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q24",
+      "label": "24",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Rightward shift in the Phillips curve",
+      "answer_markdown": "**A.** At any given inflation rate, X₂ shows a higher unemployment rate than X₁. This is consistent with a higher natural rate of unemployment.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q24, p. 10"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q24, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q25",
+      "label": "25",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Exchange-rate policy to manage depreciation and the current account",
+      "answer_markdown": "**B.** Setting a lower fixed exchange rate allows a controlled fall and gives the authorities a rate to defend. The cheaper currency can make exports more competitive and imports dearer, improving the current account if trade volumes respond enough.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q25, p. 10"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q25, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q26",
+      "label": "26",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Why depreciation can worsen the trade balance initially",
+      "answer_markdown": "**D.** With price-inelastic export supply, firms cannot expand export volumes much in the short run. The higher domestic-currency cost of imports can then outweigh any increase in export receipts, worsening the trade balance at first.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q26, p. 11"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q26, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q27",
+      "label": "27",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Comparing living standards using HDI and GNI per capita",
+      "answer_markdown": "**A.** Australia’s HDI of 0.944 exceeds the US figure of 0.926. HDI combines income, health and education, so the data indicate a higher living standard in Australia on this broader measure.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q27, p. 11"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q27, p. 2"
+        },
+        {
+          "source_id": "report",
+          "locator": "Paper 9708/32, Q27, PDF p. 32"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q28",
+      "label": "28",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Fiscal policy to diversify Angola’s economy",
+      "answer_markdown": "**D.** A subsidy is government expenditure, so it is a fiscal measure. Supporting tourist hotels develops tourism and gives Angola another source of activity beyond oil.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q28, p. 11"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q28, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q29",
+      "label": "29",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "How the structure of employment changes with development",
+      "answer_markdown": "**A.** As economies develop, demand for services such as healthcare, finance and leisure tends to grow. The service sector therefore tends to employ a larger share of workers.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q29, p. 11"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q29, p. 3"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q30",
+      "label": "30",
+      "marks": 1,
+      "command": "Select",
+      "status": "verified",
+      "task_summary": "Balance-of-payments effects of inward foreign direct investment",
+      "answer_markdown": "**C.** The initial inward investment is recorded as a credit in the financial account. Future profits sent abroad could weaken the current account, while additional exports could strengthen it, so the longer-run impact is uncertain.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q30, p. 12"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q30, p. 3"
+        }
+      ],
+      "visual_ids": []
+    }
+  ],
+  "visuals": [],
+  "gaps": []
+}

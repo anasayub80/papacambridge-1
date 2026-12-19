@@ -232,7 +232,7 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
     expect(snapshot.lines.filter((line) => line.kind === "included-product" && line.detail).map((line) => line.detail)).toEqual(
       expect.arrayContaining(["Latest 10 years · Paper 1 · Variant 2", "Latest 10 years · Paper 4 · Variant 2", "Latest 5 years · Paper 3 · Variant 2"]),
     );
-    expect(snapshot.lines.find((line) => line.kind === "variant")).toMatchObject({ id: `added-${ULTRA_PRED}`, detail: "May June 2027 · Variant 2 · Pro" });
+    expect(snapshot.lines.find((line) => line.kind === "variant")).toMatchObject({ id: `added-${ULTRA_PRED}`, detail: "May June 2027 · Variant 2 · Standard" });
     // $199 and one $16.50 sample Predicted Papers variant: the included products are never charged.
     expect(snapshot.total).toBe(21550);
     expect(snapshot.sampleTotal).toBe(true);
@@ -337,7 +337,7 @@ describe("Student Plan demo checkout (fixture environment only, Batch 5)", () =>
     expect(within(summary).queryByText(/Latest 3 years/)).toBeNull();
     expect(within(summary).queryByText(/CAIE IGCSE ·/)).toBeNull();
     expect(screen.getByText(/One-time payment, access until 30 June 2027, no automatic renewal/)).toBeInTheDocument();
-    expect(within(summary).getByText("May June 2027 · Variant 2 · Pro")).toBeInTheDocument();
+    expect(within(summary).getByText("May June 2027 · Variant 2 · Standard")).toBeInTheDocument();
     expect(within(summary).getAllByText("Sample price")).toHaveLength(1);
     expect(within(summary).getByText(/Demo total/).closest(".otot__total")).toHaveTextContent("Demo totalSample$215.50");
     expect(within(summary).getByText("215 US dollars and 50 cents, sample price")).toBeInTheDocument();

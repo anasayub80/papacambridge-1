@@ -52,6 +52,24 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+/**
+ * Whether a source file uses NODE_ENV outside the guards it may use. The Parent / Guardian prototype's
+ * own literal is allowed where its checkout field and invitation notice sit (Phase 1D.3B;
+ * parent-boundary.test.ts checks them) and where the student's Parents and guardians section is wired
+ * in (1B.12B; guardian-links-boundary.test.ts checks them); any other NODE_ENV use is not. The demo
+ * flashcard decks (owner brief, 17 Dec 2026) are demo content, not a reviewer control: they show in
+ * `pnpm dev` and the test deployment and leave a default production build, by this literal in these two
+ * files only (flashcards-discovery.test.tsx). Their sample progress stays PC_FIXTURES-only. The student's
+ * "Simulate the guardian's side" (1B.12B, approved 1B.12A §9.4) may use exactly the parent's stricter
+ * reviewer literal, which no production build passes, and only in components/account/guardians/.
+ */
+function usesNodeEnvOutsideItsGuards(path: string, source: string): boolean {
+  let text = source.replaceAll('process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1"', "");
+  if (/data\/learning\/(demo\/index|flashcard-subjects)\.ts$/.test(path)) text = text.replaceAll('process.env.NODE_ENV !== "production" || process.env.PC_FIXTURES === "1"', "");
+  if (path.startsWith("components/account/guardians/")) text = text.replaceAll('process.env.NODE_ENV !== "production" && process.env.PC_FIXTURES === "1"', "");
+  return /process\.env\.NODE_ENV/.test(text);
+}
+
 const ordinary = () => vi.stubEnv("PC_FIXTURES", "0");
 const signInAsSample = () => window.sessionStorage.setItem(DEMO_ACCOUNT_KEY, JSON.stringify(SAMPLE_STUDENT));
 
@@ -79,18 +97,25 @@ describe("fixture guard (PC_FIXTURES)", () => {
     // hard stop that keeps imported content out of every production build, tested in content-review.test.ts.
     const offenders = sourceFiles(SRC)
       .filter((file) => !file.endsWith("lib/admin-paths.ts") && !file.endsWith("lib/parent-paths.ts") && !file.endsWith("lib/content/review.ts"))
-      // The Parent / Guardian prototype's own literal is allowed where its checkout field and invitation
-      // notice sit (Phase 1D.3B; parent-boundary.test.ts checks them); any other NODE_ENV use is not.
-      // The demo flashcard decks (owner brief, 17 Dec 2026) are demo content, not a reviewer control: they
-      // show in `pnpm dev` and the test deployment and leave a default production build, by this literal in
-      // these two files only (flashcards-discovery.test.tsx). Their sample progress stays PC_FIXTURES-only.
-      .filter((file) => {
-        let text = readFileSync(file, "utf8").replaceAll('process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1"', "");
-        if (/data\/learning\/(demo\/index|flashcard-subjects)\.ts$/.test(file)) text = text.replaceAll('process.env.NODE_ENV !== "production" || process.env.PC_FIXTURES === "1"', "");
-        return /process\.env\.NODE_ENV/.test(text);
-      })
+      .filter((file) => usesNodeEnvOutsideItsGuards(relative(SRC, file).split("\\").join("/"), readFileSync(file, "utf8")))
       .map((file) => relative(SRC, file));
     expect(offenders).toEqual([]);
+  });
+
+  it("allows the student's guardian simulation only the stricter reviewer literal, and only in its own folder (1B.12B)", () => {
+    const strict = 'process.env.NODE_ENV !== "production" && process.env.PC_FIXTURES === "1"';
+    // In components/account/guardians, exactly the stricter literal is allowed: no production build has it.
+    expect(usesNodeEnvOutsideItsGuards("components/account/guardians/parts.tsx", `const Sim = ${strict} ? a : null;`)).toBe(false);
+    // Anything looser, or any other NODE_ENV use, is still an offence there.
+    expect(usesNodeEnvOutsideItsGuards("components/account/guardians/parts.tsx", 'const Sim = process.env.NODE_ENV !== "production" ? a : null;')).toBe(true);
+    expect(usesNodeEnvOutsideItsGuards("components/account/guardians/parts.tsx", 'const Sim = process.env.NODE_ENV === "development" && process.env.PC_FIXTURES === "1" ? a : null;')).toBe(true);
+    expect(usesNodeEnvOutsideItsGuards("components/account/guardians/parts.tsx", 'const Sim = process.env.NODE_ENV !== "production" || process.env.PC_FIXTURES === "1" ? a : null;')).toBe(true);
+    // The same literal anywhere else in learner or public code is still an offence.
+    for (const elsewhere of ["components/account/overview.tsx", "components/learner/home-dashboard.tsx", "components/account/guardians-extra.tsx", "lib/guardian-links/student-store.ts"]) {
+      expect(usesNodeEnvOutsideItsGuards(elsewhere, `const Sim = ${strict} ? a : null;`), elsewhere).toBe(true);
+    }
+    // And the folder uses it: the reviewer simulation is loaded behind it.
+    expect(read("components/account/guardians/parts.tsx")).toContain(`${strict}\n    ? dynamic(() => import("./guardian-sim")`);
   });
 
   it("keeps the imported-content readers out of browser code", () => {

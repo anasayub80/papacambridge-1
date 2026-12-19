@@ -55,6 +55,20 @@ export const routes = {
     item: string,
     params: { attempt?: string | null; part?: string | null; from?: string | null } = {},
   ) => withParams(`/boards/${board}/${qualification}/${subject}/past-papers/${item}/answer`, params),
+  /** Available Yearly Solved Past Papers for one subject (actual JSON content integration). */
+  yearlySolvedPapers: (board: BoardSlug, qualification: string, subject: string) =>
+    `/boards/${board}/${qualification}/${subject}/yearly-solved-papers`,
+  /**
+   * Reading a Yearly Solved Past Paper online (questions with provided solutions underneath):
+   * `part` opens at a specific question part id, `from` is the same-site page Back returns to.
+   */
+  yearlySolvedPaper: (
+    board: BoardSlug,
+    qualification: string,
+    subject: string,
+    item: string,
+    params: { part?: string | null; from?: string | null } = {},
+  ) => withParams(`/boards/${board}/${qualification}/${subject}/yearly-solved-papers/${item}`, params),
   /**
    * A topic's written sample note (Phase 1B.4). There is no standalone Revision Notes section (owner
    * brief, 14 Dec 2026): no list of notes by board, level or subject, and only written notes have a page.
@@ -228,6 +242,14 @@ export const routes = {
   learnOrders: (params: Record<string, string | null | undefined> = {}) => withParams("/learn/settings/orders", params),
   learnOrder: (order: string) => `/learn/settings/orders/${order}`,
   learnReceipt: (order: string) => `/learn/settings/orders/${order}/receipt`,
+  /**
+   * Parents and guardians (Phase 1B.12B, SG1–SG2): the section, Link with a code, one request and one
+   * parent or guardian, by opaque id ("rq-…", "lk-…"). Built only with the Parent / Guardian prototype.
+   */
+  learnGuardians: () => "/learn/settings/guardians",
+  learnGuardianLink: () => "/learn/settings/guardians/link",
+  learnGuardianRequest: (id: string) => `/learn/settings/guardians/requests/${encodeURIComponent(id)}`,
+  learnGuardian: (id: string) => `/learn/settings/guardians/${encodeURIComponent(id)}`,
   /** Free MCQ solver (Phase 1B.3): discovery, browse, start, workspace and results. */
   /** Free Features (owner, 18 Dec 2026): the free features, each opening its page on `?board=`. */
   freeFeatures: (params: { board?: string | null } = {}) => withParams("/free-features", params),

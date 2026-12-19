@@ -13,6 +13,12 @@ import { createTabStore, useTabStore, type TabStore } from "./tab-store";
  * out, no account or link is created, and the address alone opens nothing. Its holder proves it with
  * a one-time code and accepts before they see anything about the student (the Parent / Guardian
  * portal, components/parent). The address must be an example address, like every demo address.
+ *
+ * Phase 1B.12B (approved 1B.12A §8, SG10): each invitation also records the owner id of the demo
+ * account that paid, so that account's Parents and guardians section lists its own invitations and
+ * no other account's. The token is unchanged. The student may cancel an open one: the guardian's
+ * link then reads like any link that doesn't work (the portal's existing "unknown"), and nothing
+ * about the student is disclosed. Invitations recorded before this carry no owner and are not listed.
  */
 
 export interface CheckoutInvitation {
@@ -27,6 +33,10 @@ export interface CheckoutInvitation {
   readonly student: string;
   readonly boardCode: string;
   readonly levelName: string;
+  /** The paying demo account's owner id (1B.12B); absent on invitations made before it. */
+  readonly owner?: string;
+  /** The day the student cancelled it (1B.12B, SG10). */
+  readonly cancelled?: string;
 }
 
 export const GUARDIAN_INVITES_KEY = "pc_guardian_invites_v1";
@@ -64,6 +74,8 @@ export interface PurchaseResult {
   readonly student: string;
   readonly boardCode: string;
   readonly levelName: string;
+  /** The paying demo account's owner id (1B.12B). */
+  readonly owner?: string;
 }
 
 /**
@@ -76,24 +88,43 @@ export function invitationsAfter(list: readonly CheckoutInvitation[], result: Pu
   const address = result.address.trim().toLowerCase();
   if (!result.paid || !address) return list;
   if (invitationFor(list, result)) return list;
+  const token = invitationToken(result.ref, address, result.student);
+  // A cancelled invitation is never made again under its own token (1B.12B): the student makes a code instead (SG11).
+  if (list.some((item) => item.token === token)) return list;
   return [
     ...list,
     {
-      token: invitationToken(result.ref, address, result.student),
+      token,
       ref: result.ref,
       address,
       sent: result.day,
       student: result.student,
       boardCode: result.boardCode,
       levelName: result.levelName,
+      ...(result.owner ? { owner: result.owner } : {}),
     },
   ];
 }
 
-/** The invitation a purchase made, or that an earlier one made for the same address and student. */
+/** The invitation a purchase made, or that an earlier one made for the same address and student (a cancelled one never counts). */
 export function invitationFor(list: readonly CheckoutInvitation[], result: Pick<PurchaseResult, "address" | "student">): CheckoutInvitation | null {
   const address = result.address.trim().toLowerCase();
-  return address ? (list.find((item) => item.address === address && item.student === result.student) ?? null) : null;
+  return address ? (list.find((item) => item.address === address && item.student === result.student && !item.cancelled) ?? null) : null;
+}
+
+/** The invitations one demo account's purchases made, cancelled ones included (1B.12B). */
+export function invitationsOf(list: readonly CheckoutInvitation[], owner: string): readonly CheckoutInvitation[] {
+  return owner ? list.filter((item) => item.owner === owner) : [];
+}
+
+/**
+ * The student cancels one of their own open invitations (SG10). Only the account that made it can,
+ * and only once; anything else changes nothing. Returns the list unchanged when refused.
+ */
+export function cancelledInvitations(list: readonly CheckoutInvitation[], token: string, owner: string, day: string): readonly CheckoutInvitation[] {
+  const target = list.find((item) => item.token === token);
+  if (!target || !owner || target.owner !== owner || target.cancelled) return list;
+  return list.map((item) => (item === target ? { ...item, cancelled: day } : item));
 }
 
 /** The plan order last placed in this tab, by its reference, and the token of the invitation it made or got back. */
@@ -126,6 +157,7 @@ function parseList(value: unknown): readonly CheckoutInvitation[] {
       typeof item === "object" &&
       item !== null &&
       ["token", "ref", "address", "sent", "student", "boardCode", "levelName"].every((key) => typeof (item as Record<string, unknown>)[key] === "string") &&
+      ["owner", "cancelled"].every((key) => (item as Record<string, unknown>)[key] === undefined || typeof (item as Record<string, unknown>)[key] === "string") &&
       isDemoEmail((item as CheckoutInvitation).address),
   );
 }
@@ -156,14 +188,49 @@ export function guardianInviteStore(): TabStore<InviteBook> {
   return store;
 }
 
+/**
+ * The invitations the Parent / Guardian portal can open: one the student cancelled is left out, so
+ * its link reads like any unknown link (SG10), the portal's existing state.
+ */
 export function useCheckoutInvitations(): readonly CheckoutInvitation[] {
+  return openInvitations(useTabStore(guardianInviteStore(), parseBook).invitations);
+}
+
+// The last list and its open invitations, so the same stored list always gives the same array.
+let lastList: readonly CheckoutInvitation[] | null = null;
+let lastOpen: readonly CheckoutInvitation[] = [];
+
+/** The invitations not cancelled, as one stable array per stored list. */
+export function openInvitations(list: readonly CheckoutInvitation[]): readonly CheckoutInvitation[] {
+  if (list !== lastList) {
+    lastList = list;
+    lastOpen = list.some((item) => item.cancelled) ? list.filter((item) => !item.cancelled) : list;
+  }
+  return lastOpen;
+}
+
+/** Every invitation recorded in this tab, cancelled ones included: the student's side picks its own by owner (1B.12B). */
+export function useAllCheckoutInvitations(): readonly CheckoutInvitation[] {
   return useTabStore(guardianInviteStore(), parseBook).invitations;
+}
+
+/** The student's cancellation, recorded where the portal reads it (1B.12B, SG10). True if it changed anything. */
+export function cancelInvitation(token: string, owner: string, day: string): boolean {
+  let changed = false;
+  guardianInviteStore().update((current) => {
+    const invitations = cancelledInvitations(current.invitations, token, owner, day);
+    changed = invitations !== current.invitations;
+    return changed ? { ...current, invitations } : current;
+  });
+  return changed;
 }
 
 /** The invitation the order with this reference made, if it is the plan order last placed in this tab. */
 export function usePlacedInvitation(ref: string): CheckoutInvitation | null {
   const book = useTabStore(guardianInviteStore(), parseBook);
-  return placedInvitation(book.invitations, book.placed, ref);
+  const invitation = placedInvitation(book.invitations, book.placed, ref);
+  // Cancelled since (1B.12B): the confirmation no longer says it was sent.
+  return invitation?.cancelled ? null : invitation;
 }
 
 /**

@@ -32,7 +32,7 @@ import { lineIdFor } from "@/lib/commerce/store-product";
 import { holdsVariation, variationFacts } from "@/lib/plan-addon-view";
 import type { PlanAddonCategory, PlanAddonProduct, PlanSubject } from "@/lib/plan-addons";
 import type { UnresolvedProduct } from "@/lib/plan-included";
-import { ArrowRight, Check, ChevronDown, Lock, Plus, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Lock, Plus, X, Zap } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 /*
@@ -170,9 +170,24 @@ export interface SubjectTab {
   readonly label: string;
   /** "required": its variants are still to choose; "ready": nothing left to choose. */
   readonly status: "required" | "ready";
-  /** Its paid add-ons (Predicted Papers), charged or waiting: a tick on its tab when any. */
+  /** Its paid add-ons (Predicted Papers), charged or waiting: what removing the subject would take with it. */
   readonly addons: number;
+  /** Its Predicted Papers are in the purchase (`predictedInPurchase`): a green dot on its tab, counted in "N of M added". */
+  readonly predicted: boolean;
 }
+
+/**
+ * A quote line that is a subject's Predicted Papers in the purchase, charged: never a choice only part made (it has no
+ * line) or one waiting uncharged (`PlanQuote.held`).
+ */
+export const isPredictedLine = (line: QuoteLine) => line.kind === "variant" && !line.included;
+
+/**
+ * Whether a subject's Predicted Papers are in the purchase, read from its quote: the selection `planQuote` prices, never
+ * the options on screen. Its tab's dot, the "N of M added" counter and the summary's "Added" read it, so they always
+ * agree with the totals (owner brief "Predicted Papers checkout: selected UI enhancements", 19 Dec 2026).
+ */
+export const predictedInPurchase = (quote: Pick<PlanQuote, "lines">) => quote.lines.some(isPredictedLine);
 
 /**
  * Several subjects in one purchase: their tabs and which one is open. Subjects are chosen, added and removed
@@ -226,15 +241,31 @@ export function SubjectPicker({
   const errorId = useId();
   const missing = flag && !subject;
   if (tabs) {
+    // How many subjects have Predicted Papers in the purchase (owner brief, 19 Dec 2026: "1 of 2 added"), never one
+    // only part chosen; none added shows no badge. A polite live region, so a change is announced in full words.
+    const added = tabs.tabs.filter((tab) => tab.predicted).length;
+    const total = tabs.tabs.length;
     return (
       <section className="spcw-addon spcw-subject spcw-subject--tabs" aria-labelledby={headingId}>
         <div className="spcw-addon__head">
           <h3 id={headingId} className="spcw-addon__name">
             Your subjects
           </h3>
-          <button type="button" className="spcw-link" onClick={tabs.onEdit}>
-            Edit subjects
-          </button>
+          <div className="spcw-subject__tools">
+            <p className="spcw-subject__count" role="status">
+              {added ? (
+                <span className="tag tag--green">
+                  <span aria-hidden="true">{`${added} of ${total} added`}</span>
+                  <span className="sr-only">{`Predicted Papers added for ${added} of ${total} subjects`}</span>
+                </span>
+              ) : (
+                <span className="sr-only">No Predicted Papers added yet</span>
+              )}
+            </p>
+            <button type="button" className="spcw-link" onClick={tabs.onEdit}>
+              Edit subjects
+            </button>
+          </div>
         </div>
         <SubjectTabs control={tabs} />
       </section>
@@ -317,16 +348,17 @@ function SubjectTabs({ control }: { control: SubjectTabsControl }) {
               id={subjectTabId(tab.id)}
               className="spcw-tab"
               data-status={tab.status}
-              data-added={tab.addons > 0 ? "" : undefined}
+              data-added={tab.predicted ? "" : undefined}
               aria-selected={tab.id === current.id}
               aria-controls={SUBJECT_PANEL_ID}
               tabIndex={tab.id === current.id ? 0 : -1}
               onClick={() => control.onSelect(tab.id)}
             >
-              {/* Bordered like step 2's subject list, no checkbox; green with a tick once Predicted Papers are added (owner, 17 Dec 2026). */}
+              {/* Bordered like step 2's subject list, no checkbox. Predicted Papers in the purchase: a green dot right after
+                  the name and syllabus code (owner brief, 19 Dec 2026, in place of the 17 Dec tick), the open tab staying blue. */}
               <span className="spcw-tab__name">{tab.label}</span>
-              {tab.addons > 0 ? <Check className="spcw-tab__tick" width={16} height={16} strokeWidth={3} aria-hidden="true" /> : null}
-              {tab.addons > 0 ? <span className="sr-only">, Predicted Papers added</span> : null}
+              {tab.predicted ? <span className="spcw-tab__dot" aria-hidden="true" /> : null}
+              {tab.predicted ? <span className="sr-only">, Predicted Papers added</span> : null}
               {/* No "Ready for checkout" (owner, 17 Dec 2026): only a subject still to finish says so. */}
               {tab.status === "ready" ? null : (
                 <span className="spcw-tab__status">
@@ -667,8 +699,9 @@ export function PredictedPicker({
   /** More variants only for the plan's own subject (a purchase for several subjects: each tab is one subject). */
   scoped?: boolean;
   /**
-   * Several subjects in the purchase: "Apply to both subjects" (or "to all {n}") gives each of the others the open
-   * subject's complete choice (owner brief, 19 Dec 2026). `count` is every subject, the open one included.
+   * Several subjects in the purchase: "Apply these options to both subjects" ("to all subjects" with three or more)
+   * gives each of the others the open subject's complete choice (owner briefs, 19 Dec 2026). `count` is every subject,
+   * the open one included.
    */
   applyAll?: { readonly count: number; readonly onApply: PredictedApply };
 }) {
@@ -848,10 +881,13 @@ function PredictedOptions({
     setApplied({ slug: product.slug, selection: shown, text: predictedAppliedText(applyAll.onApply(product.slug, shown)) });
   };
   const said = applied && applied.slug === product.slug && sameSelection(applied.selection, shown) ? applied.text : "";
+  // The owner's words (brief of 19 Dec 2026): "both" with two subjects, "all" with more, never a count.
+  const applyLabel = applyAll && applyAll.count > 2 ? "Apply these options to all subjects" : "Apply these options to both subjects";
   const action = applyAll ? (
     <>
       <button type="button" className="btn btn--outline btn--sm spcw-pred__apply" aria-disabled={!ready || undefined} aria-describedby={ready ? undefined : applyHintId} onClick={apply}>
-        {`Apply to ${everyone}`}
+        <Zap width={16} height={16} strokeWidth={2} aria-hidden="true" />
+        {applyLabel}
       </button>
       <span id={applyHintId} hidden>
         {`${needs}.`}
@@ -877,6 +913,8 @@ function PredictedOptions({
           onChoose={(group, values) => onChoose(product.slug, applyChoice(view, shown, group.id, values).selection)}
           missing={flagged && choice.kind === "partial" ? choice.missing.map((group) => group.id) : []}
           priceOf={predictedPackagePrice(view, shown)}
+          // No choice repeated after each heading (owner, 19 Dec 2026): the chosen tile shows it.
+          showChosen={false}
         />
         {choice.kind === "no-match" ? <p className="cfg__err">This combination isn&rsquo;t offered. Change one of the choices.</p> : null}
         <div className="spcw-prod__row">
@@ -914,7 +952,7 @@ const FACT_NAMES: Readonly<Record<string, readonly [string, string]>> = {
   unit: ["Unit", "Units"],
   variant: ["Variant", "Variants"],
   package: ["Package", "Package"],
-  session: ["Exam session", "Exam session"],
+  session: ["Exam Session", "Exam Session"],
   level: ["Level", "Levels"],
   tier: ["Tier", "Tier"],
   edition: ["Edition", "Edition"],

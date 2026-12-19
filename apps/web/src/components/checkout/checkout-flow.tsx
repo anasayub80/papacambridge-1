@@ -23,6 +23,7 @@ import {
   useDemoAccount,
 } from "@/lib/demo-state";
 import { useOwnedIds } from "@/lib/account/owned-items";
+import { useStudyOwner } from "@/lib/owner";
 import { planDemoReference, planOrderTitle, planTermsText, type DemoPlanSnapshot } from "@/lib/plan-checkout";
 import { DEMO_OUTCOMES, DEMO_PROCESSING_MS, type DemoOutcome } from "./demo-payment";
 import { PlanOrderSummary } from "./plan-order-summary";
@@ -118,6 +119,8 @@ function OrderSummary({ items, owned, scope }: { items: readonly PrototypeCartIt
 export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSnapshot; readonly changeHref: string; readonly here: string } } = {}) {
   const { items, clearCart } = useCart();
   const account = useDemoAccount();
+  // The paying account's owner id: its Parents and guardians section lists the invitation (1B.12B).
+  const { owner } = useStudyOwner();
   const ownedList = useOwnedIds();
   const hydrated = useHydrated();
   const router = useRouter();
@@ -229,6 +232,7 @@ export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSna
     const planSnapshot = plan?.snapshot ?? null;
     const guardianAddress = values["co-guardian"].trim();
     const studentName = account?.name ?? values["co-name"].trim();
+    const payer = owner;
     timer.current = window.setTimeout(() => {
       timer.current = null;
       // Declined and cancelled both leave the order unplaced, with Try again; the message says which.
@@ -253,6 +257,7 @@ export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSna
             student: studentName,
             boardCode: planSnapshot.boardCode,
             levelName: planSnapshot.levelName,
+            owner: payer,
           };
           void import("@/lib/guardian-invitation").then((module) => module.recordPurchase(purchase));
         }
@@ -644,7 +649,7 @@ export function CheckoutFlow({ plan }: { plan?: { readonly snapshot: DemoPlanSna
                 <PlanOrderSummary plan={plan.snapshot} changeHref={plan.changeHref} />
                 <div className="otot__notes">
                   <p>
-                    Prices in US dollars. {plan.snapshot.subjectPlans ? "Each subject's plan price is that plan's own price" : `The plan price is the ${plan.snapshot.planName} price`}
+                    Prices in US dollars. {plan.snapshot.subjectPlans ? "Each subject's Student Plan price is that plan's own price" : `The Student Plan price is the ${plan.snapshot.planName} price`}
                     {plan.snapshot.sampleTotal ? "; Predicted Papers prices are samples for this demo" : ""}. Nothing is ever
                     charged.
                   </p>

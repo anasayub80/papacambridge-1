@@ -112,7 +112,7 @@ export function PlanAccessPreview({ plan }: { plan: DemoPlanSnapshot }) {
         </p>
         <dl className="ocf-prev__facts">
           <div>
-            <dt>Plan</dt>
+            <dt>Student Plan</dt>
             <dd>
               {plan.planName} · {plan.boardCode} {plan.levelName}
               {plan.subjects

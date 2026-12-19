@@ -40,7 +40,7 @@ const PAGES: readonly FreeFeature[] = [
 export const FREE_FEATURES_LEFT_OUT: Readonly<Partial<Record<FeatureKey, string>>> = {
   annotations: "Free in FEATURE_RULES, but the Student Plans list Full Featured Annotation as a plan benefit; how much is free is not settled",
   mistakes: "A proposed rule (FEATURE_PLAN §4.1), not approved",
-  progress: "A proposed rule, not approved, and Track Your Progress is a Student Plan benefit",
+  progress: "Track Your Progress is premium (owner, 19 Dec 2026), a Student Plan benefit",
   "course-previews": "A proposed rule, not approved",
 };
 

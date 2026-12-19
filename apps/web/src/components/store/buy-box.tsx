@@ -41,6 +41,8 @@ export function BuyBox({
   const resolved = resolution?.status === "resolved" ? resolution : null;
   const packageGroup = config?.groups.find((group) => group.attribute === "package");
   const chosenPackage: OptionValue | undefined = packageGroup ? valueById(packageGroup, selection[packageGroup.id]?.[0] ?? "") : undefined;
+  // The package group's own name in a sentence: "plan" on Predicted Papers (owner brief, 19 Dec 2026), else "package".
+  const packageWord = packageGroup ? packageGroup.label.toLowerCase() : "package";
 
   return (
     <div className="sbuy">
@@ -114,6 +116,7 @@ export function BuyBox({
           {packageGroup && chosenPackage ? (
             <PackageDetail
               name={chosenPackage.label}
+              word={packageWord}
               includes={variation?.includes ?? chosenPackage.includes ?? []}
               scope={scopeText(product, config, selection, packageGroup.id)}
             />
@@ -190,7 +193,7 @@ export function BuyBox({
             <Link href={plansHref} aria-label="Not included: compare the Student Plans">
               Not included
             </Link>
-            . Products and their packages are sold separately and never include a Student Plan.
+            {`. Products and their ${packageWord}s are sold separately and never include a Student Plan.`}
           </span>
         </li>
         <li>
@@ -247,12 +250,13 @@ function scopeText(
   return [`${subjectLabelOf(product)} ${product.typeTitle}`, ...parts].join(" · ");
 }
 
-function PackageDetail({ name, includes, scope }: { name: string; includes: readonly string[]; scope: string }) {
+/** What the chosen package holds; `word` is the group's own name, "package" or (Predicted Papers) "plan". */
+function PackageDetail({ name, word, includes, scope }: { name: string; word: string; includes: readonly string[]; scope: string }) {
   return (
-    <section className="spkg" aria-label={`${name} package`}>
+    <section className="spkg" aria-label={`${name} ${word}`}>
       <p className="spkg__h">
         <PackageCheck width={18} height={18} strokeWidth={2} aria-hidden="true" />
-        {name} package includes
+        {`${name} ${word} includes`}
       </p>
       <ul className="spkg__list">
         {includes.map((line) => (
@@ -263,7 +267,7 @@ function PackageDetail({ name, includes, scope }: { name: string; includes: read
         ))}
       </ul>
       <p className="spkg__scope">For {scope}</p>
-      <p className="spkg__note">A package is a version of this product only. It is not a Student Plan and doesn&rsquo;t include one.</p>
+      <p className="spkg__note">{`A ${word} is a version of this product only. It is not a Student Plan and doesn’t include one.`}</p>
     </section>
   );
 }

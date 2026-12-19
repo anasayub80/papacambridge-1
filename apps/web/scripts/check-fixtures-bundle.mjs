@@ -84,6 +84,14 @@ const MUST_NOT_SHIP = [
   // 17 Dec 2026; data/learning/demo, lib/learning/flashcard-samples.ts): a default build keeps only the 1B.4 decks.
   "demo-flashcards/",
   "Load sample flashcard progress",
+  // The student side's sample parents and guardians and the reviewer-only "Simulate the guardian's side"
+  // (1B.12B, data/guardian-links/student-sample.ts and components/account/guardians/guardian-sim.tsx).
+  "Synthetic student-side guardian fixture: names, addresses, codes and links are made up.",
+  "Rosa Calder",
+  "rq-a41c7e",
+  "iv-s6e1a40c2d",
+  "H4RT8NVE",
+  "Simulate the guardian’s side",
 ];
 
 /** Reported only: fixture data that still ships as labelled sample content. */

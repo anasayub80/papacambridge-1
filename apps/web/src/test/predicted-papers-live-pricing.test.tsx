@@ -123,7 +123,7 @@ const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const tabName = (subject: Subject) => new RegExp(`^${escaped(subject.name)}`);
 const picker = () => screen.getByRole("group", { name: "Choose your Predicted Papers" });
 const card = () => picker().closest<HTMLElement>(".spcw-pred__card")!;
-const pick = (subject: Subject, group: "Exam session" | "Variant" | "Package", value: RegExp) =>
+const pick = (subject: Subject, group: "Exam Session" | "Variant" | "Plan", value: RegExp) =>
   fireEvent.click(within(within(picker()).getByRole("group", { name: `${subject.name} Predicted Papers: ${group}` })).getByRole("radio", { name: value }));
 const checkedValues = () => within(picker()).queryAllByRole("radio").filter((radio) => (radio as HTMLInputElement).checked).map((radio) => (radio as HTMLInputElement).value);
 const summary = () => screen.getByRole("complementary", { name: "Your purchase" });
@@ -159,21 +159,21 @@ describe("Predicted Papers in the purchase the moment they are chosen (owner bri
     await screen.findByRole("group", { name: "Choose your Predicted Papers" });
     expectPurchase({ maths: null, addMaths: null });
     // Session and variant only: nothing charged, and the line says what is still to choose.
-    pick(MATHS, "Exam session", /^May June 2027/);
+    pick(MATHS, "Exam Session", /^May June 2027/);
     pick(MATHS, "Variant", /^All variants/);
     expect(urlLines(MATHS)).toEqual([]);
-    expect(within(picker()).getByText("Choose the package to add them")).toBeInTheDocument();
+    expect(within(picker()).getByText("Choose the plan to add them")).toBeInTheDocument();
     expectPurchase({ maths: null, addMaths: null });
     // Pro: in the purchase at once, with its options and price, no Next subject or Continue needed.
-    pick(MATHS, "Package", /^Pro/);
+    pick(MATHS, "Plan", /^Standard/);
     const pro = { session: "2027-may-jun", variant: "all", package: "pkg-pro" };
     expect(urlLines(MATHS)).toEqual([lineOf(MATHS, pro)]);
     expectPurchase({ maths: priceOf(MATHS, pro), addMaths: null });
-    expect(cartOf(MATHS)[0]).toMatch(/May June 2027 · All variants.* · Pro/);
+    expect(cartOf(MATHS)[0]).toMatch(/May June 2027 · All variants.* · Standard/);
     expect(within(picker()).getByText("In your purchase")).toBeInTheDocument();
     expect(picker().querySelector(".spcw-prod__price")).toHaveTextContent(usd(priceOf(MATHS, pro)));
     // Premium: replaces Pro at once, never beside it.
-    pick(MATHS, "Package", /^Premium/);
+    pick(MATHS, "Plan", /^Premium/);
     const premium = { ...pro, package: "pkg-premium" };
     expect(urlLines(MATHS)).toEqual([lineOf(MATHS, premium)]);
     expectPurchase({ maths: priceOf(MATHS, premium), addMaths: null });
@@ -210,17 +210,17 @@ describe("Predicted Papers in the purchase the moment they are chosen (owner bri
     renderPage(OWNER);
     await screen.findByRole("group", { name: "Choose your Predicted Papers" });
     const maths = { session: "2027-may-jun", variant: "all", package: "pkg-pro" };
-    pick(MATHS, "Exam session", /^May June 2027/);
+    pick(MATHS, "Exam Session", /^May June 2027/);
     pick(MATHS, "Variant", /^All variants/);
-    pick(MATHS, "Package", /^Pro/);
+    pick(MATHS, "Plan", /^Standard/);
     // The other subject's tab: nothing chosen there, and Mathematics' line stays in the purchase.
     fireEvent.click(screen.getByRole("tab", { name: tabName(ADD_MATHS) }));
     expect(checkedValues()).toEqual([]);
     expectPurchase({ maths: priceOf(MATHS, maths), addMaths: null });
     const addMaths = { session: "2027-oct-nov", variant: "v2", package: "pkg-basic" };
-    pick(ADD_MATHS, "Exam session", /^October November 2027/);
+    pick(ADD_MATHS, "Exam Session", /^October November 2027/);
     pick(ADD_MATHS, "Variant", /^Variant 2/);
-    pick(ADD_MATHS, "Package", /^Basic/);
+    pick(ADD_MATHS, "Plan", /^Basic/);
     expect(urlLines(ADD_MATHS)).toEqual([lineOf(ADD_MATHS, addMaths)]);
     expect(urlLines(MATHS)).toEqual([lineOf(MATHS, maths)]);
     expectPurchase({ maths: priceOf(MATHS, maths), addMaths: priceOf(ADD_MATHS, addMaths) });
@@ -234,10 +234,10 @@ describe("Predicted Papers in the purchase the moment they are chosen (owner bri
     renderPage(OWNER);
     await screen.findByRole("group", { name: "Choose your Predicted Papers" });
     const choice = { session: "2027-may-jun", variant: "v1", package: "pkg-premium" };
-    pick(MATHS, "Exam session", /^May June 2027/);
+    pick(MATHS, "Exam Session", /^May June 2027/);
     pick(MATHS, "Variant", /^Variant 1/);
-    pick(MATHS, "Package", /^Premium/);
-    fireEvent.click(within(card()).getByRole("button", { name: "Apply to both subjects" }));
+    pick(MATHS, "Plan", /^Premium/);
+    fireEvent.click(within(card()).getByRole("button", { name: "Apply these options to both subjects" }));
     expect(within(card()).getByRole("status")).toHaveTextContent(`Applied to ${ADD_MATHS.name} at ${usd(priceOf(ADD_MATHS, choice))}. Added to your purchase.`);
     expect(urlLines(MATHS)).toEqual([lineOf(MATHS, choice)]);
     expect(urlLines(ADD_MATHS)).toEqual([lineOf(ADD_MATHS, choice)]);
@@ -248,7 +248,7 @@ describe("Predicted Papers in the purchase the moment they are chosen (owner bri
     expect(checkedValues()).toEqual(["2027-may-jun", "v1", "pkg-premium"]);
     expect(within(picker()).getByText("In your purchase")).toBeInTheDocument();
     // Changing it there changes that subject's line only.
-    pick(ADD_MATHS, "Package", /^Basic/);
+    pick(ADD_MATHS, "Plan", /^Basic/);
     const basic = { ...choice, package: "pkg-basic" };
     expect(urlLines(ADD_MATHS)).toEqual([lineOf(ADD_MATHS, basic)]);
     expect(urlLines(MATHS)).toEqual([lineOf(MATHS, choice)]);
@@ -259,10 +259,10 @@ describe("Predicted Papers in the purchase the moment they are chosen (owner bri
     renderPage(OWNER);
     await screen.findByRole("group", { name: "Choose your Predicted Papers" });
     const choice = { session: "2027-may-jun", variant: "v2", package: "pkg-pro" };
-    pick(MATHS, "Exam session", /^May June 2027/);
+    pick(MATHS, "Exam Session", /^May June 2027/);
     pick(MATHS, "Variant", /^Variant 2/);
-    pick(MATHS, "Package", /^Pro/);
-    fireEvent.click(within(card()).getByRole("button", { name: "Apply to both subjects" }));
+    pick(MATHS, "Plan", /^Standard/);
+    fireEvent.click(within(card()).getByRole("button", { name: "Apply these options to both subjects" }));
     expectPurchase({ maths: priceOf(MATHS, choice), addMaths: priceOf(ADD_MATHS, choice) });
     // Clear choices on Mathematics: its line goes, Additional Mathematics' stays.
     fireEvent.click(within(picker()).getByRole("button", { name: "Clear choices" }));
@@ -285,17 +285,17 @@ describe("Predicted Papers in the purchase the moment they are chosen (owner bri
     await screen.findByRole("group", { name: "Choose your Predicted Papers" });
     const maths = { session: "2027-may-jun", variant: "all", package: "pkg-pro" };
     const addMaths = { session: "2027-may-jun", variant: "v2", package: "pkg-premium" };
-    pick(MATHS, "Exam session", /^May June 2027/);
+    pick(MATHS, "Exam Session", /^May June 2027/);
     pick(MATHS, "Variant", /^All variants/);
-    pick(MATHS, "Package", /^Pro/);
+    pick(MATHS, "Plan", /^Standard/);
     // Next subject only opens the next tab: nothing more is written.
     const writes = nav.replace.mock.calls.length;
     fireEvent.click(stepAction("Next subject"));
     expect(nav.replace.mock.calls.length).toBe(writes);
     expect(screen.getByRole("tab", { name: tabName(ADD_MATHS) })).toHaveAttribute("aria-selected", "true");
-    pick(ADD_MATHS, "Exam session", /^May June 2027/);
+    pick(ADD_MATHS, "Exam Session", /^May June 2027/);
     pick(ADD_MATHS, "Variant", /^Variant 2/);
-    pick(ADD_MATHS, "Package", /^Premium/);
+    pick(ADD_MATHS, "Plan", /^Premium/);
     const total = usd(2 * PLAN() + priceOf(MATHS, maths) + priceOf(ADD_MATHS, addMaths));
     expectPurchase({ maths: priceOf(MATHS, maths), addMaths: priceOf(ADD_MATHS, addMaths) });
     // Continue to review: one line each, as in the summary.
@@ -335,7 +335,7 @@ describe("Predicted Papers in the purchase the moment they are chosen (owner bri
   it("still stops Next subject for a choice only part made, which is never charged, and Clear choices lets the student go on", async () => {
     renderPage(OWNER);
     await screen.findByRole("group", { name: "Choose your Predicted Papers" });
-    pick(MATHS, "Exam session", /^May June 2027/);
+    pick(MATHS, "Exam Session", /^May June 2027/);
     fireEvent.click(stepAction("Next subject"));
     expect(screen.getByRole("tab", { name: tabName(MATHS) })).toHaveAttribute("aria-selected", "true");
     expect(within(picker()).getByText(/to add these Predicted Papers, or clear your choices to continue without them\.$/)).toBeInTheDocument();
@@ -356,11 +356,11 @@ describe("Predicted Papers in the purchase the moment they are chosen (owner bri
     expectPurchase({ maths: priceOf(MATHS, basic), addMaths: null });
     nav.held = true;
     // Pro, then Premium, before either URL arrives: the options, the summary and the totals show each at once.
-    pick(MATHS, "Package", /^Pro/);
+    pick(MATHS, "Plan", /^Standard/);
     expect(nav.search.get("variants")).toBe(lineOf(MATHS, basic));
     expect(checkedValues()).toEqual(["2027-may-jun", "v1", "pkg-pro"]);
     expectPurchase({ maths: priceOf(MATHS, pro), addMaths: null });
-    pick(MATHS, "Package", /^Premium/);
+    pick(MATHS, "Plan", /^Premium/);
     expect(checkedValues()).toEqual(["2027-may-jun", "v1", "pkg-premium"]);
     expectPurchase({ maths: priceOf(MATHS, premium), addMaths: null });
     // Pro's URL arrives first, then Premium's: the page never steps back to Pro.
@@ -371,8 +371,8 @@ describe("Predicted Papers in the purchase the moment they are chosen (owner bri
     expect(urlLines(MATHS)).toEqual([lineOf(MATHS, premium)]);
     expectPurchase({ maths: priceOf(MATHS, premium), addMaths: null });
     // Pro and straight back to Basic before Pro's URL arrives: Basic is what is bought.
-    pick(MATHS, "Package", /^Pro/);
-    pick(MATHS, "Package", /^Basic/);
+    pick(MATHS, "Plan", /^Standard/);
+    pick(MATHS, "Plan", /^Basic/);
     expect(checkedValues()).toEqual(["2027-may-jun", "v1", "pkg-basic"]);
     expectPurchase({ maths: priceOf(MATHS, basic), addMaths: null });
     while (nav.queue.length) await arrive();

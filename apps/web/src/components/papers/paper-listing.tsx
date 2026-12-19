@@ -27,7 +27,7 @@ import { rememberListing } from "@/lib/paper-return";
 import { routes } from "@/lib/routes";
 import { replaceSearchParams } from "@/lib/url-state";
 import { EmptyState, ErrorState, Skeleton } from "@papacambridge/ui";
-import { CirclePlay, Columns2, ListChecks, PencilLine, Search, SlidersHorizontal, X } from "lucide-react";
+import { BookOpen, CirclePlay, Columns2, ListChecks, PencilLine, Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
@@ -45,11 +45,14 @@ export interface PaperListingProps {
   subjectSlug: string;
   /** Paper slugs with a solution video (1B.6): their rows add "Video solution · Pro". */
   videoPapers?: readonly string[];
+  /** Paper slugs with an integrated Yearly Solved Past Paper (`subjects/` JSON). */
+  solvedPapers?: readonly string[];
   /** Same-site page "Solve online" returns to (1B.11E: the learner-area listing). */
   solveFrom?: string;
 }
 
 const NO_VIDEOS: readonly string[] = [];
+const NO_SOLVED: readonly string[] = [];
 
 function clean(filters: PaperFilters): PaperFilters {
   return Object.fromEntries(
@@ -57,7 +60,7 @@ function clean(filters: PaperFilters): PaperFilters {
   ) as PaperFilters;
 }
 
-export function PaperListing({ board, qualificationSlug, qualificationName, subjectSlug, videoPapers = NO_VIDEOS, solveFrom }: PaperListingProps) {
+export function PaperListing({ board, qualificationSlug, qualificationName, subjectSlug, videoPapers = NO_VIDEOS, solvedPapers = NO_SOLVED, solveFrom }: PaperListingProps) {
   const collection = useMemo(
     () => getPastPapersFor(board, qualificationSlug, subjectSlug),
     [board, qualificationSlug, subjectSlug],
@@ -70,6 +73,7 @@ export function PaperListing({ board, qualificationSlug, qualificationName, subj
       qualificationSlug={qualificationSlug}
       qualificationName={qualificationName}
       videoPapers={videoPapers}
+      solvedPapers={solvedPapers}
       solveFrom={solveFrom}
     />
   );
@@ -81,6 +85,7 @@ function ListingBody({
   qualificationSlug,
   qualificationName,
   videoPapers,
+  solvedPapers,
   solveFrom,
 }: {
   collection: PastPaperCollection;
@@ -88,6 +93,7 @@ function ListingBody({
   qualificationSlug: string;
   qualificationName: string;
   videoPapers: readonly string[];
+  solvedPapers: readonly string[];
   solveFrom?: string;
 }) {
   const router = useRouter();
@@ -131,6 +137,11 @@ function ListingBody({
   // Opens the reader with its solution panel (the student's own request, so it may open).
   const videoHref = (paper: PastPaper) =>
     videoPapers.includes(paper.slug) ? routes.paper(board, qualificationSlug, subject.slug, paper.slug, { watch: "1" }) : null;
+  // Opens the integrated Yearly Solved Past Paper when actual JSON content exists for this paper.
+  const solvedHref = (paper: PastPaper) =>
+    solvedPapers.includes(paper.slug)
+      ? routes.yearlySolvedPaper(board, qualificationSlug, subject.slug, paper.slug, { from: solveFrom ?? null })
+      : null;
 
   // Enter opens the paper when the search names exactly one (e.g. a pasted identifier).
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -339,6 +350,7 @@ function ListingBody({
               seriesHref={(slug) => routes.paper(board, qualificationSlug, subject.slug, slug)}
               paperHref={paperHref}
               videoHref={videoHref}
+              solvedHref={solvedHref}
               solveFrom={solveFrom}
             />
           ))}
@@ -389,6 +401,7 @@ function SeriesSection({
   seriesHref,
   paperHref,
   videoHref,
+  solvedHref,
   solveFrom,
 }: {
   solveFrom?: string;
@@ -398,6 +411,7 @@ function SeriesSection({
   seriesHref: (slug: string) => string;
   paperHref: (paper: PastPaper, doc?: DocKind, split?: boolean) => string;
   videoHref: (paper: PastPaper) => string | null;
+  solvedHref: (paper: PastPaper) => string | null;
 }) {
   const headingId = useId();
   const docs = group.docs.filter((doc) => doc.available);
@@ -433,7 +447,7 @@ function SeriesSection({
       </div>
       <ul className="pp-rows">
         {group.papers.map((paper) => (
-          <PaperRow key={paper.slug} paper={paper} collection={collection} paperHref={paperHref} videoHref={videoHref(paper)} solveFrom={solveFrom} />
+          <PaperRow key={paper.slug} paper={paper} collection={collection} paperHref={paperHref} videoHref={videoHref(paper)} solvedHref={solvedHref(paper)} solveFrom={solveFrom} />
         ))}
       </ul>
     </section>
@@ -445,6 +459,7 @@ function PaperRow({
   collection,
   paperHref,
   videoHref,
+  solvedHref,
   solveFrom,
 }: {
   solveFrom?: string;
@@ -452,6 +467,7 @@ function PaperRow({
   collection: PastPaperCollection;
   paperHref: (paper: PastPaper, doc?: DocKind, split?: boolean) => string;
   videoHref: string | null;
+  solvedHref: string | null;
 }) {
   const titleId = useId();
   const detail = paperDetail(paper);
@@ -527,6 +543,13 @@ function PaperRow({
             <PencilLine width={16} height={16} strokeWidth={2} aria-hidden="true" />
             <span>Answer</span>
             <span className="pp-act__long-only"> this paper</span>
+          </Link>
+        ) : null}
+        {solvedHref ? (
+          <Link href={solvedHref} className="pp-act pp-act--solve">
+            <BookOpen width={16} height={16} strokeWidth={2} aria-hidden="true" />
+            <span>Solved</span>
+            <span className="pp-act__long-only"> paper</span>
           </Link>
         ) : null}
         {videoHref ? (

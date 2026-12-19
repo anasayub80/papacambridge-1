@@ -1,0 +1,278 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "paper": {
+    "board": "Cambridge International Education",
+    "qualification": "Cambridge International AS & A Level",
+    "subject": "Accounting",
+    "syllabus_code": "9706",
+    "syllabus_version": "2026–2028, Version 2 (December 2025)",
+    "year": 2026,
+    "session": "May/June",
+    "component": "42",
+    "variant_or_tier": "2",
+    "language": "English",
+    "scope": "Full component",
+    "total_marks": 50
+  },
+  "sources": [
+    {
+      "id": "qp",
+      "role": "question_paper",
+      "title": "9706/42 May/June 2026 Question Paper",
+      "url": "https://pastpapers.co/api/file/caie/A-Level/Accounting-9706/2026-May-June/9706%20Accounting%20June%202026%20Question%20Paper%20%2042.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "ms",
+      "role": "mark_scheme",
+      "title": "9706/42 May/June 2026 Mark Scheme",
+      "url": "https://pastpapers.co/api/file/caie/A-Level/Accounting-9706/2026-May-June/9706%20Accounting%20June%202026%20Mark%20Scheme%20%2042.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "insert",
+      "role": "insert",
+      "title": "9706/42 May/June 2026 Insert",
+      "url": "https://pastpapers.co/api/file/caie/A-Level/Accounting-9706/2026-May-June/9706%20Accounting%20June%202026%20Insert%20%2042.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "report",
+      "role": "examiner_report",
+      "title": "May/June 2026 Principal Examiner Report for Teachers",
+      "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9706%20Accounting%20June%202026%20Examiner%20Report.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "syllabus-v2",
+      "role": "syllabus",
+      "title": "Accounting 9706 syllabus for 2026–2028, Version 2",
+      "url": "https://studylib.net/doc/28186322/accounting-syllabus",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "syllabus",
+      "role": "syllabus",
+      "title": "Accounting 9706 syllabus for 2026–2028, Version 3",
+      "url": "https://www.cambridgeinternational.org/Images/697417-2026-2028-syllabus.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01a",
+      "label": "1(a)",
+      "marks": 2,
+      "command": "State",
+      "task_summary": "Give two drawbacks of just-in-time inventory management.",
+      "status": "verified",
+      "answer_markdown": "1. A late materials delivery can stop production because Y Limited holds little buffer stock.\n2. Placing smaller orders more frequently can raise ordering and delivery costs.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, Q1(a)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 6, Q1(a)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q01b",
+      "label": "1(b)",
+      "marks": 4,
+      "command": "Prepare",
+      "task_summary": "Prepare the monthly materials purchases budget for September to November.",
+      "status": "verified",
+      "answer_markdown": "**Y Limited — materials purchases budget**\n\n| | September | October | November |\n|---|---:|---:|---:|\n| Next month’s sales (units) | 4,200 | 5,000 | 6,600 |\n| Increase in minimum finished goods (units) | 0 | 400 | 0 |\n| Production (units) | 4,200 | 5,400 | 6,600 |\n| Material needed at 2 kg per unit (kg) | 8,400 | 10,800 | 13,200 |\n| Cost per kg | \\$4.50 | \\$5.00 | \\$5.00 |\n| **Budgeted purchases** | **\\$37,800** | **\\$54,000** | **\\$66,000** |\n\nProduction covers the following month’s sales. In October, 900 − 500 = 400 extra units are made to raise the minimum finished goods inventory.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, Q1(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 6, Q1(b)"
+        },
+        {
+          "source_id": "insert",
+          "locator": "p. 2, Source A, items 1–3"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 28, Paper 42, Q1(b)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Budget purchases at the full purchase price. The settlement discount affects the following month’s cash payment."
+    },
+    {
+      "id": "q01c",
+      "label": "1(c)",
+      "marks": 12,
+      "command": "Prepare",
+      "task_summary": "Prepare the monthly cash budget for September to November.",
+      "status": "verified",
+      "answer_markdown": "**Y Limited — cash budget (\\$)**\n\n| | September | October | November |\n|---|---:|---:|---:|\n| **Receipts** | | | |\n| Cash sales in the current month | 21,600 | 25,200 | 30,000 |\n| Credit sales collected from the previous month | 172,800 | 194,400 | 226,800 |\n| **Total receipts** | **194,400** | **219,600** | **256,800** |\n| **Payments** | | | |\n| Materials suppliers | 31,752 | 37,044 | 52,920 |\n| Basic wages | 84,000 | 108,000 | 138,600 |\n| Production bonus | 0 | 0 | 1,200 |\n| Fixed costs from the current month | 48,000 | 50,400 | 52,920 |\n| Fixed costs from the previous month | 12,000 | 12,000 | 12,600 |\n| Advertising | 0 | 40,000 | 0 |\n| **Total payments** | **175,752** | **247,444** | **258,240** |\n| **Net cash movement** | **18,648** | **(27,844)** | **(1,440)** |\n| Cash at the beginning of the month | 18,000 | 36,648 | 8,804 |\n| **Cash at the end of the month** | **36,648** | **8,804** | **7,364** |\n\n**Workings**\n\n- **Receipts.** Take 10% of current-month sales and 90% of previous-month sales at \\$60 a unit. For September, (3,600 × \\$60 × 10%) + (3,200 × \\$60 × 90%) = \\$194,400.\n- **Suppliers.** Pay 98% of the previous month’s purchases. August production supplies September’s sales of 3,600 units, so September’s payment is 3,600 × 2 × \\$4.50 × 98% = \\$31,752. The October and November payments are \\$37,800 × 98% and \\$54,000 × 98%.\n- **Wages.** Pay basic wages when production takes place. September is 4,200 × \\$20 = \\$84,000, October is 5,400 × \\$20 = \\$108,000, and November is 6,600 × (\\$20 × 1.05) = \\$138,600.\n- **Bonus.** October production exceeds 4,800 by 600 units. The bonus of 600 × \\$20 × 10% = \\$1,200 is paid in November. The bonus earned on November production falls into December’s cash budget.\n- **Fixed costs.** Cash fixed costs incurred in August and September are \\$60,000 each. October’s costs are \\$60,000 × 1.05 = \\$63,000 and November’s are \\$63,000 × 1.05 = \\$66,150. Pay 80% in the month incurred and 20% the next month.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "pp. 4–5, Q1(c)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "pp. 7–8, Q1(c)"
+        },
+        {
+          "source_id": "insert",
+          "locator": "p. 2, Source A, items 1–7"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 28, Paper 42, Q1(c)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q01d",
+      "label": "1(d)",
+      "marks": 7,
+      "command": "Advise and justify",
+      "task_summary": "Recommend whether Y Limited should reduce its October advertising budget.",
+      "status": "verified",
+      "answer_markdown": "I would cut the October advertising budget to a smaller campaign. The full \\$40,000 is paid in October and leaves only \\$8,804 at October month-end and \\$7,364 at November month-end. Reducing the immediate payment would give Y Limited more room to meet its bills.\n\nThe higher sales planned for November and December depend on how customers respond. Most extra sales receipts would arrive a month after the sale, and Y Limited may need more production capacity to supply a large increase in orders. A targeted offer could also attract customers, although a discount would reduce the amount earned per unit.\n\nThere is a case for keeping some advertising. A new competitor has entered the market, so the campaign could keep Y Limited’s product visible and protect its market share. If the additional receipts exceed the cost of the campaign and of serving the extra customers, the campaign could improve cash later. The small cash cushion and uncertain timing of the return justify a reduced campaign.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, Q1(d) and additional information"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 8, Q1(d)"
+        },
+        {
+          "source_id": "insert",
+          "locator": "p. 2, Source A, items 1, 6 and 7"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 28, Paper 42, Q1(d)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02a",
+      "label": "2(a)",
+      "marks": 6,
+      "command": "Calculate",
+      "task_summary": "Find the absorption production cost per unit for P1 and P2.",
+      "status": "verified",
+      "answer_markdown": "Total machine hours = (4,000 × 4) + (2,000 × 2) = **20,000 hours**.\n\nOverhead absorption rate = \\$300,000 ÷ 20,000 = **\\$15 per machine hour**.\n\n| Production cost per unit (\\$) | P1 | P2 |\n|---|---:|---:|\n| Direct materials | 2 × 20 = 40 | 2 × 28 = 56 |\n| Direct labour | 3 × 18 = 54 | 5 × 30 = 150 |\n| Production overhead | 4 × 15 = 60 | 2 × 15 = 30 |\n| **Total cost per unit** | **154** | **236** |",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, Q2(a)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 9, Q2(a)"
+        },
+        {
+          "source_id": "insert",
+          "locator": "p. 3, Source B"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02b",
+      "label": "2(b)",
+      "marks": 4,
+      "command": "State",
+      "task_summary": "Give two advantages and two disadvantages of activity-based costing.",
+      "status": "verified",
+      "answer_markdown": "**Advantages**\n\n1. Assigning overhead by activity usage gives more accurate product costs when products use activities in different proportions.\n2. Managers can see which activities consume the most resources and identify where costs could be reduced.\n\n**Disadvantages**\n\n1. Gathering and maintaining data for several cost drivers takes staff time.\n2. Implementing the system can incur software and training costs.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, Q2(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 9, Q2(b)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02c",
+      "label": "2(c)",
+      "marks": 8,
+      "command": "Calculate and state",
+      "task_summary": "Calculate the change in overhead per unit when switching to activity-based costing and give its direction for each product.",
+      "status": "verified",
+      "answer_markdown": "**Activity rates**\n\n- Rate per order = \\$100,000 ÷ (120 + 80) = **\\$500**.\n- Rate per inspection hour = \\$88,000 ÷ [(4,000 × 1.25) + (2,000 × 3)] = **\\$8**.\n- Rate per machine hour = \\$112,000 ÷ 20,000 = **\\$5.60**.\n\n| Production overhead | P1 | P2 |\n|---|---:|---:|\n| Materials ordering | 120 × \\$500 = \\$60,000 | 80 × \\$500 = \\$40,000 |\n| Inspection | 5,000 × \\$8 = \\$40,000 | 6,000 × \\$8 = \\$48,000 |\n| Machine running | 16,000 × \\$5.60 = \\$89,600 | 4,000 × \\$5.60 = \\$22,400 |\n| Total overhead under ABC | \\$189,600 | \\$110,400 |\n| Overhead per unit under ABC | \\$189,600 ÷ 4,000 = \\$47.40 | \\$110,400 ÷ 2,000 = \\$55.20 |\n| Overhead per unit under absorption costing | \\$60.00 | \\$30.00 |\n| **Change per unit** | **\\$12.60 decrease** | **\\$25.20 increase** |",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "pp. 8–9, Q2(c) and additional information"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 10, Q2(c)"
+        },
+        {
+          "source_id": "insert",
+          "locator": "p. 3, Source B"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 29, Paper 42, Q2(c)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Compare the overhead per unit under the two methods. Inspection hours per unit must be multiplied by each product’s production volume."
+    },
+    {
+      "id": "q02d",
+      "label": "2(d)",
+      "marks": 7,
+      "command": "Advise and justify",
+      "task_summary": "Assess the proposal to launch P2 with P1’s 50% mark-up.",
+      "status": "verified",
+      "answer_markdown": "I would reject an automatic 50% mark-up for P2. Using the existing rate would make pricing simpler and extend a policy that has been profitable for P1. However, switching to activity-based costing only reallocates the same \\$300,000 of overhead. Total profit would stay the same if prices, costs and sales volumes stayed the same.\n\nWith ABC, P2’s production cost is \\$56 + \\$150 + \\$55.20 = \\$261.20 per unit, so Peter’s mark-up gives a launch price of \\$391.80. The directors should compare this with rival prices. A lower introductory mark-up could help an unfamiliar product gain customers. P2 uses more labour and inspection per unit, which may reflect a quality difference. If customers value that difference, they may be willing to pay a premium. P1’s overhead allocation has fallen by \\$12.60 per unit under ABC, so it could carry a higher mark-up at its existing price if the directors adopt ABC.\n\nSet P2’s launch mark-up using competitor prices and evidence of customers’ willingness to pay. That gives a firmer basis for the decision than applying P1’s rate to a new product.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, Q2(d) and additional information"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 10, Q2(d)"
+        },
+        {
+          "source_id": "insert",
+          "locator": "p. 3, Source B"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 29, Paper 42, Q2(d)"
+        }
+      ],
+      "visual_ids": []
+    }
+  ],
+  "visuals": [],
+  "gaps": []
+}

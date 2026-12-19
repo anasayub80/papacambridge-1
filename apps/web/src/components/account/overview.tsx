@@ -9,12 +9,20 @@ import { STUDENT_PLAN } from "@/data/pricing";
 import { sampleOrderHistory } from "@/lib/account/orders";
 import { routes } from "@/lib/routes";
 import { CircleHelp, CreditCard, Gem, Palette, ShieldCheck, SlidersHorizontal, UserRound, Database } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import { ACCOUNT_SECTIONS, LEGACY_SETTINGS_ANCHORS } from "./account-nav";
 import { AccountWho, Row, Rows, SettingsGroup } from "./rows";
 
 export const THEME_LABELS = { light: "Light", dark: "Dark", system: "System · follows your device" } as const;
+
+// Parents and guardians (Phase 1B.12B, SG1): its row, with a live value, only in builds with the
+// Parent / Guardian prototype; a default production build drops it with the literal check.
+const GuardiansRow =
+  process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1"
+    ? dynamic(() => import("./guardians/entry-points").then((module) => module.GuardiansRow), { ssr: false })
+    : null;
 
 /**
  * Settings overview (Phase 1B.10A): who is signed in, then each part of the account with what it
@@ -83,6 +91,7 @@ export function SettingsOverview() {
       </SettingsGroup>
       <SettingsGroup id="ov-privacy" title="Privacy and help">
         <Rows>
+          {(process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1") && GuardiansRow ? <GuardiansRow /> : null}
           <Row icon={Database} label="Privacy and data" value="What this prototype keeps, and resetting it" href={routes.learnSettings("privacy")} />
           <Row icon={CircleHelp} label="Help centre" value="Accounts, orders and plan questions" href={routes.help("account")} />
         </Rows>

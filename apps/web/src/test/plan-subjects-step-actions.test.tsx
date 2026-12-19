@@ -83,10 +83,10 @@ describe("plans page, Subjects step actions (owner brief, 19 Dec 2026)", () => {
     expect(lastQuery().get("step")).toBe("add-ons");
   });
 
-  it("keeps the summary's Continue shown at 1024px and below on the Subjects step, and Change plan at the row's right", () => {
+  it("keeps the summary's Continue shown at 1024px and below, and Change plan at the row's right", () => {
     const css = readFileSync(resolve(import.meta.dirname, "..", "app/pricing/pricing.css"), "utf8");
-    const narrow = css.match(/@media \(max-width: 1024px\) \{[^@]*?\.spcw-sum__act \{ display: none; \}[^@]*?\.spcw-bar \{/)?.[0] ?? "";
-    expect(narrow).toContain('.spcw[data-step="subjects"] .spcw-sum__act { display: block; }');
+    // The Subjects and Predicted Papers steps have no action under the step (owner briefs, 19 Dec 2026): no rule hides the summary's.
+    expect(css).not.toMatch(/\.spcw-sum__act[^{]*\{[^}]*display: none/);
     expect(css).toMatch(/\.spcw-subjects__top > \.spcw-back \{ margin-left: auto; \}/);
   });
 });

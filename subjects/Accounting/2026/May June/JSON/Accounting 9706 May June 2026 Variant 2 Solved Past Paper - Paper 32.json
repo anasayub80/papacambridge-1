@@ -1,0 +1,421 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "paper": {
+    "board": "Cambridge International Education",
+    "qualification": "Cambridge International AS & A Level",
+    "subject": "Accounting",
+    "syllabus_code": "9706",
+    "syllabus_version": "2026–2028, Version 2 (December 2025)",
+    "year": 2026,
+    "session": "May/June",
+    "component": "32",
+    "variant_or_tier": "2",
+    "language": "English",
+    "scope": "Full component",
+    "total_marks": 75
+  },
+  "sources": [
+    {
+      "id": "qp",
+      "role": "question_paper",
+      "title": "9706/32 May/June 2026 Question Paper",
+      "url": "https://pastpapers.co/api/file/caie/A-Level/Accounting-9706/2026-May-June/9706%20Accounting%20June%202026%20Question%20Paper%20%2032.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "ms",
+      "role": "mark_scheme",
+      "title": "9706/32 May/June 2026 Mark Scheme",
+      "url": "https://pastpapers.co/api/file/caie/A-Level/Accounting-9706/2026-May-June/9706%20Accounting%20June%202026%20Mark%20Scheme%20%2032.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "insert",
+      "role": "insert",
+      "title": "9706/32 May/June 2026 Insert",
+      "url": "https://pastpapers.co/api/file/caie/A-Level/Accounting-9706/2026-May-June/9706%20Accounting%20June%202026%20Insert%20%2032.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "report",
+      "role": "examiner_report",
+      "title": "May/June 2026 Principal Examiner Report for Teachers",
+      "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9706%20Accounting%20June%202026%20Examiner%20Report.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "syllabus-v2",
+      "role": "syllabus",
+      "title": "Accounting 9706 syllabus for 2026–2028, Version 2",
+      "url": "https://studylib.net/doc/28186322/accounting-syllabus",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "syllabus",
+      "role": "syllabus",
+      "title": "Accounting 9706 syllabus for 2026–2028, Version 3",
+      "url": "https://www.cambridgeinternational.org/Images/697417-2026-2028-syllabus.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01a",
+      "label": "1(a)",
+      "marks": 2,
+      "command": "State",
+      "task_summary": "Give two paired differences between the accounts of a club and those of a trading business.",
+      "status": "verified",
+      "answer_markdown": "| Club | Trading business |\n|---|---|\n| It prepares an income and expenditure account. | It prepares a statement of profit or loss. |\n| It shows its accumulated fund in the statement of financial position. | It shows the owner's capital or the shareholders' equity. |",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q1(a), p. 2"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q1(a), p. 6"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q01b",
+      "label": "1(b)",
+      "marks": 5,
+      "command": "Explain",
+      "task_summary": "Explain the ten-year treatment of City Leisure Club's life membership fees using an accounting concept.",
+      "status": "verified",
+      "answer_markdown": "Under the accruals (matching) concept, the Club recognises the fee income over the periods in which it provides membership benefits. On receipt, it credits all \\$50,000 to the life membership fund. It then transfers \\$50,000 ÷ 10 = \\$5,000 per year from the fund to the income and expenditure account. At 31 December 2025 the remaining \\$45,000 is carried forward as a non-current liability in the statement of financial position.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q1(b), p. 3"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q1(b), p. 6"
+        },
+        {
+          "source_id": "insert",
+          "locator": "Source A, p. 2"
+        },
+        {
+          "source_id": "report",
+          "locator": "Paper 9706/32, Q1(b), PDF p. 21"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q01c",
+      "label": "1(c)",
+      "marks": 5,
+      "command": "Prepare",
+      "task_summary": "Work out the café's annual profit and present its statement of profit or loss.",
+      "status": "verified",
+      "answer_markdown": "**City Leisure Club café**  \n**Statement of profit or loss for the year ended 31 December 2025**\n\n| Item | Amount ($) |\n|---|---:|\n| Café sales | 57,600 |\n| Opening inventory | 5,800 |\n| Purchases | 37,200 |\n| Less closing inventory | (7,000) |\n| **Cost of sales** | **(36,000)** |\n| **Gross profit** | **21,600** |\n| Café wages | (13,000) |\n| **Profit for the year** | **8,600** |\n\nAt a 60% mark-up, sales are 160% of cost. Cost of sales is \\$57,600 × 100 ÷ 160 = \\$36,000. Gross profit is \\$57,600 − \\$36,000 = \\$21,600. Purchases on an accruals basis are \\$36,500 + \\$8,400 − \\$7,700 = \\$37,200. Opening inventory is \\$36,000 − \\$37,200 + \\$7,000 = \\$5,800.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q1(c), p. 3"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q1(c), p. 7"
+        },
+        {
+          "source_id": "insert",
+          "locator": "Source A, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q01d",
+      "label": "1(d)",
+      "marks": 8,
+      "command": "Prepare",
+      "task_summary": "Prepare the Club's annual income and expenditure account with accrual and depreciation adjustments.",
+      "status": "verified",
+      "answer_markdown": "**City Leisure Club**  \n**Income and expenditure account for the year ended 31 December 2025**\n\n| Item | Amount ($) |\n|---|---:|\n| Annual subscriptions | 292,000 |\n| Life membership income released | 5,000 |\n| Gain on disposal of club equipment | 800 |\n| Café profit | 8,600 |\n| **Total income** | **306,400** |\n| Activities expenses | 54,300 |\n| Administrative expenses | 224,400 |\n| Building depreciation | 6,000 |\n| Club equipment depreciation | 17,715 |\n| **Total expenditure** | **302,415** |\n| **Surplus for the year** | **3,985** |\n\n| Working | Calculation ($) |\n|---|---|\n| Annual subscriptions | 288,000 cash receipts − 11,200 opening arrears + 9,600 closing arrears + 8,800 opening advances − 3,200 closing advances = 292,000 |\n| Life membership income | 50,000 ÷ 10 = 5,000 |\n| Gain on disposal | 6,700 proceeds − 5,900 carrying amount = 800 |\n| Administrative expenses | 212,200 paid + 7,500 opening prepayment + 4,700 closing accrual = 224,400 |\n| Building depreciation | 300,000 × 2% = 6,000 |\n| Club equipment depreciation | (92,000 + 32,000 − 5,900) × 15% = 17,715 |",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q1(d), p. 4"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q1(d), p. 7"
+        },
+        {
+          "source_id": "insert",
+          "locator": "Source A, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q01e",
+      "label": "1(e)",
+      "marks": 5,
+      "command": "Prepare",
+      "task_summary": "Show the Club's accumulated fund and liabilities at year-end.",
+      "status": "verified",
+      "answer_markdown": "**City Leisure Club**  \n**Statement of financial position extract at 31 December 2025**\n\n| Item | Amount ($) |\n|---|---:|\n| Accumulated fund at 1 January 2025 | 346,000 |\n| Add surplus for the year | 3,985 |\n| **Accumulated fund at 31 December 2025** | **349,985** |\n| **Non-current liability** | |\n| Life membership fund | 45,000 |\n| **Current liabilities** | |\n| Subscriptions received in advance | 3,200 |\n| Café trade payables | 8,400 |\n| Accrued administrative expenses | 4,700 |\n| **Total current liabilities** | **16,300** |\n| **Total accumulated fund and liabilities** | **411,285** |\n\nOpening accumulated fund is opening assets less opening liabilities. Opening assets are \\$36,000 + \\$11,200 + \\$210,000 + \\$92,000 + \\$5,800 + \\$7,500 = \\$362,500. Opening liabilities are \\$8,800 + \\$7,700 = \\$16,500. The accumulated fund is \\$362,500 − \\$16,500 = \\$346,000.\n\nThe closing total agrees with the closing assets of \\$90,300 bank + \\$9,600 arrears + \\$204,000 building + \\$100,385 club equipment + \\$7,000 café inventory = \\$411,285. The equipment closes at \\$92,000 + \\$32,000 − \\$5,900 − \\$17,715 = \\$100,385.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q1(e), p. 5"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q1(e), p. 8"
+        },
+        {
+          "source_id": "insert",
+          "locator": "Source A, p. 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02a",
+      "label": "2(a)",
+      "marks": 2,
+      "command": "State",
+      "task_summary": "Identify two purposes of a cash flow statement.",
+      "status": "verified",
+      "answer_markdown": "1. It helps users assess whether the business generates enough cash to meet its obligations.\n2. It explains why profit for the period and the change in cash and cash equivalents differ.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q2(a), p. 6"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q2(a), p. 9"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02b",
+      "label": "2(b)",
+      "marks": 18,
+      "command": "Prepare",
+      "task_summary": "Prepare W plc's annual IAS 7 statement of cash flows by the indirect method.",
+      "status": "verified",
+      "answer_markdown": "**W plc**  \n**Statement of cash flows for the year ended 31 March 2026**\n\n| Item | Amount ($) |\n|---|---:|\n| **Operating activities** | |\n| Operating profit | 134,000 |\n| Add depreciation on office building | 24,500 |\n| Add depreciation on motor vehicles | 28,200 |\n| Add loss on motor vehicle disposal | 3,400 |\n| Decrease in inventory | 17,000 |\n| Increase in trade receivables | (21,000) |\n| Increase in trade payables | 18,000 |\n| **Cash generated from operations** | **204,100** |\n| Interest paid | (6,000) |\n| Income tax paid | (24,500) |\n| **Net cash from operating activities** | **173,600** |\n| **Investing activities** | |\n| Proceeds from motor vehicle disposal | 11,000 |\n| Purchase of motor vehicle | (56,000) |\n| **Net cash used in investing activities** | **(45,000)** |\n| **Financing activities** | |\n| Proceeds from issue of ordinary shares | 117,000 |\n| Dividends paid | (70,400) |\n| **Net cash from financing activities** | **46,600** |\n| **Net increase in cash and cash equivalents** | **175,200** |\n| Cash and cash equivalents at 1 April 2025 | 88,100 |\n| **Cash and cash equivalents at 31 March 2026** | **263,300** |\n\n| Working | Calculation ($) |\n|---|---|\n| Operating profit | 103,000 profit for the year + 27,000 tax charge + (50,000 × 8%) finance cost = 134,000 |\n| Office building depreciation | 228,000 + 66,000 revaluation increase − 269,500 = 24,500 |\n| Motor vehicle carrying amount on sale | 36,000 − 21,600 = 14,400 |\n| Motor vehicle depreciation | 74,400 + 56,000 − 14,400 − 87,800 = 28,200 |\n| Loss on the vehicle sale | 14,400 − 11,000 = 3,400 |\n| Working capital changes | Inventory fell by 99,000 − 82,000 = 17,000. Receivables rose by 124,000 − 103,000 = 21,000. Payables rose by 89,000 − 71,000 = 18,000. |\n| Interest paid | 2,000 opening payable + 4,000 charge − 0 closing payable = 6,000 |\n| Tax paid | 24,500 opening payable + 27,000 charge − 27,000 closing payable = 24,500 |\n| Share issue proceeds | (420,000 − 320,000) + (79,000 − 62,000) = 117,000 |\n| Dividends paid | 320,000 ÷ 5 = 64,000 shares at both payment dates. Final dividend was 64,000 × 0.75 = 48,000. Interim dividend was 64,000 × 0.35 = 22,400. Total was 70,400. |",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q2(b), pp. 6–8"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q2(b), pp. 10–11"
+        },
+        {
+          "source_id": "insert",
+          "locator": "Source B, pp. 4–5"
+        },
+        {
+          "source_id": "report",
+          "locator": "Paper 9706/32, Q2(b), PDF p. 22"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The share issue came after both dividend payments, so both use 64,000 shares. The building's revaluation increases its carrying amount without generating cash."
+    },
+    {
+      "id": "q02c",
+      "label": "2(c)",
+      "marks": 5,
+      "command": "Advise and justify",
+      "task_summary": "Evaluate the two uses of the adjacent building and recommend an option to W plc.",
+      "status": "verified",
+      "answer_markdown": "Moving into the larger building gives W plc room to handle the expected increase in business. Selling its present office would also release funds towards the \\$600,000 purchase, although the company still needs to confirm the sale proceeds and the remaining funding.\n\nLetting the new building could generate regular rental income. W plc would have to finance the purchase while keeping its existing office, and the lease could prevent it from using the extra space when it needs to expand.\n\nI recommend moving into the larger building if the demand forecast supports the move and the directors can fund the gap after the old office is sold. This uses the additional space for the expected expansion and lowers the amount W plc needs to raise compared with retaining both buildings.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q2(c), p. 9"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q2(c), p. 12"
+        },
+        {
+          "source_id": "insert",
+          "locator": "Source B, pp. 4–5"
+        },
+        {
+          "source_id": "report",
+          "locator": "Paper 9706/32, Q2(c), PDF p. 22"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q03a",
+      "label": "3(a)",
+      "marks": 4,
+      "command": "Calculate",
+      "task_summary": "Calculate the agreed price G Limited pays to take over the partnership business.",
+      "status": "verified",
+      "answer_markdown": "| Calculation | Amount ($) |\n|---|---:|\n| Agreed value of assets acquired (511,700 − 30,000 for vehicle A − 37,700 cash) | 444,000 |\n| Average profit for the past three years ((154,000 + 110,000 + 96,000) ÷ 3) | 120,000 |\n| Goodwill (120,000 × 2) | 240,000 |\n| **Purchase consideration (444,000 + 240,000)** | **684,000** |",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q3(a), p. 10"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q3(a), p. 12"
+        },
+        {
+          "source_id": "insert",
+          "locator": "Source C, p. 6"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q03b-i",
+      "label": "3(b)(i)",
+      "marks": 3,
+      "command": "Calculate",
+      "task_summary": "Find each partner's capital balance immediately before the sale.",
+      "status": "verified",
+      "answer_markdown": "The partnership's net assets are \\$530,700 − \\$78,000 = \\$452,700. Removing Ben's credit current account and Andy's debit current account leaves combined fixed capital of \\$452,700 − \\$12,500 + \\$9,800 = \\$450,000.\n\n| Partner | Calculation | Capital ($) |\n|---|---|---:|\n| Andy | 450,000 × 2/3 | **300,000** |\n| Ben | 450,000 × 1/3 | **150,000** |",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q3(b)(i), p. 10"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q3(b)(i), p. 13"
+        },
+        {
+          "source_id": "insert",
+          "locator": "Source C, p. 6"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q03b-ii",
+      "label": "3(b)(ii)",
+      "marks": 4,
+      "command": "Calculate",
+      "task_summary": "Work out the realisation result and allocate it in the partners' profit-sharing ratio.",
+      "status": "verified",
+      "answer_markdown": "| Realisation working | Amount ($) |\n|---|---:|\n| Purchase consideration from G Limited | 684,000 |\n| Agreed value of motor vehicle A taken by Andy | 30,000 |\n| Discount on settlement of payables (50,000 × 5%) | 2,500 |\n| Carrying amount of assets realised (530,700 − 37,700 cash) | (493,000) |\n| **Profit on realisation** | **223,500** |\n| **Andy's share (223,500 × 2/3)** | **149,000** |\n| **Ben's share (223,500 × 1/3)** | **74,500** |",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q3(b)(ii), p. 12"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q3(b)(ii), p. 13"
+        },
+        {
+          "source_id": "insert",
+          "locator": "Source C, p. 6"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q03b-iii",
+      "label": "3(b)(iii)",
+      "marks": 5,
+      "command": "Prepare",
+      "task_summary": "Close both capital accounts and show each bank settlement.",
+      "status": "verified",
+      "answer_markdown": "**Partners' capital accounts at 31 December 2025**\n\n| Debit | Andy ($) | Ben ($) | Credit | Andy ($) | Ben ($) |\n|---|---:|---:|---|---:|---:|\n| Current account | 9,800 | | Balance brought down | 300,000 | 150,000 |\n| Motor vehicle A | 30,000 | | Current account | | 12,500 |\n| Shares in G Limited | 342,000 | 342,000 | Realisation profit | 149,000 | 74,500 |\n| Bank | 67,200 | | Bank | | 105,000 |\n| **Total** | **449,000** | **342,000** | **Total** | **449,000** | **342,000** |\n\nG Limited issues the same number of shares to each partner, so each receives \\$684,000 ÷ 2 = \\$342,000 in shares. The partnership pays Andy \\$449,000 − \\$9,800 − \\$30,000 − \\$342,000 = \\$67,200. Ben pays the partnership \\$342,000 − \\$150,000 − \\$12,500 − \\$74,500 = \\$105,000.\n\nAs a check, the partnership pays its creditors \\$78,000 − \\$2,500 = \\$75,500. With \\$37,700 initially at bank, Ben's \\$105,000 contribution leaves exactly \\$67,200 for the payment to Andy.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q3(b)(iii), pp. 12–13"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q3(b)(iii), p. 14"
+        },
+        {
+          "source_id": "insert",
+          "locator": "Source C, p. 6"
+        },
+        {
+          "source_id": "report",
+          "locator": "Paper 9706/32, Q3(b)(iii), PDF p. 23"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q03c",
+      "label": "3(c)",
+      "marks": 4,
+      "command": "Prepare",
+      "task_summary": "Record the acquisition of the partnership in G Limited's general journal.",
+      "status": "verified",
+      "answer_markdown": "**G Limited general journal, 31 December 2025**\n\n| Account | Debit ($) | Credit ($) |\n|---|---:|---:|\n| Machinery | 103,000 | |\n| Equipment | 50,000 | |\n| Motor vehicle B | 46,000 | |\n| Inventory | 137,000 | |\n| Trade receivables | 108,000 | |\n| Goodwill | 240,000 | |\n| Ordinary share capital | | 480,000 |\n| Share premium | | 204,000 |\n| **Total** | **684,000** | **684,000** |\n\nNominal capital is 240,000 newly issued shares × \\$2 = \\$480,000. The excess of the consideration over nominal capital is \\$684,000 − \\$480,000 = \\$204,000, credited to share premium.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q3(c), p. 14"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q3(c), p. 15"
+        },
+        {
+          "source_id": "insert",
+          "locator": "Source C, p. 6"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q03d",
+      "label": "3(d)",
+      "marks": 5,
+      "command": "Advise and justify",
+      "task_summary": "Evaluate Calvin's proposed share settlement and board appointment and give G Limited a recommendation.",
+      "status": "verified",
+      "answer_markdown": "Acquiring the leather supplier could secure a regular supply of an important input. Calvin's experience could also improve leather purchasing and help the directors run the acquired business.\n\nIssuing 80,000 shares gives Calvin about 12.9% of the enlarged 620,000-share capital and reduces each existing shareholder's percentage interest. Giving Calvin a board seat also reduces the existing directors' relative influence and could complicate decisions if the directors disagree on how to manage the supplier.\n\nI would accept Calvin's request if the value of the supplier and the expected benefits of reliable deliveries justify the shareholding and board seat. For a furniture manufacturer that depends on leather, greater supply security and Calvin's relevant expertise can justify the dilution if the acquisition price is supported by a valuation.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "Q3(d), p. 15"
+        },
+        {
+          "source_id": "ms",
+          "locator": "Q3(d), p. 15"
+        },
+        {
+          "source_id": "insert",
+          "locator": "Source C, p. 6"
+        },
+        {
+          "source_id": "report",
+          "locator": "Paper 9706/32, Q3(d), PDF p. 23"
+        }
+      ],
+      "visual_ids": []
+    }
+  ],
+  "visuals": [],
+  "gaps": []
+}

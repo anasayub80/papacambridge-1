@@ -4,7 +4,7 @@ import { useLearner } from "@/components/learner/learner-context";
 import { PageHead, SampleFootnote } from "@/components/learner/parts";
 import { PREVIEW_STORAGE } from "@/data/legal";
 import { routes } from "@/lib/routes";
-import { Database, HardDrive, MonitorSmartphone, ServerOff } from "lucide-react";
+import { Database, HardDrive, MonitorSmartphone, ServerOff, UsersRound } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { AccountMessage, AccountNote, Row, Rows, SettingsGroup } from "./rows";
@@ -59,6 +59,10 @@ export function PrivacySettings() {
             note="No cloud sync: another tab or device never sees this tab’s records, and nothing is sent anywhere."
           />
           <Row icon={Database} label="Storage notice" value="Every key, what it’s for and how long it lasts" href={routes.legal("cookies")} />
+          {/* Phase 1B.12B (SG1): only in builds with the Parent / Guardian prototype. */}
+          {process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1" ? (
+            <Row icon={UsersRound} label="Parents and guardians" value="Who can see your progress" href={routes.learnGuardians()} />
+          ) : null}
         </Rows>
       </SettingsGroup>
 

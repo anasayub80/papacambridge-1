@@ -32,6 +32,13 @@ const SubjectProgressLine = dynamic(() => import("@/components/progress/home-pro
   loading: () => <span className="lhsub__progress lhsub__progress--none">&nbsp;</span>,
 });
 
+// Parents and guardians (Phase 1B.12B, SG3): one line while a request waits, only in builds with the
+// Parent / Guardian prototype (a default production build drops it with the literal check).
+const GuardianRequestNotice =
+  process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1"
+    ? dynamic(() => import("@/components/account/guardians/entry-points").then((module) => module.GuardianRequestNotice), { ssr: false })
+    : null;
+
 // My products uses My Library's cards and covers; only the sample student has any, so it loads apart.
 const HomeProducts = dynamic(() => import("./home-products").then((module) => module.HomeProducts), {
   ssr: false,
@@ -256,6 +263,7 @@ export function HomeDashboard({ library }: { library: HomeLibrary }) {
         </div>
       </header>
       <ProNotice />
+      {(process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1") && GuardianRequestNotice ? <GuardianRequestNotice /> : null}
       <div className="lhome__body">
         <ContinueSection items={items} />
         {!items.length && hasSubjects && board && qualification ? <StartSection board={board} qualification={qualification} /> : null}

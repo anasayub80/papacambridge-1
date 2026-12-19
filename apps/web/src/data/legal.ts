@@ -76,7 +76,27 @@ export const PREVIEW_STORAGE: readonly StorageEntry[] = [
   { key: "pc_admin_preview_v1", purpose: "Development builds only: the role and sample state the admin prototype is previewing", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
   { key: "pc_admin_sidebar", purpose: "Development builds only: whether the admin prototype's sidebar is collapsed", where: "Local storage", lasts: UNTIL_CLEARED },
   { key: "pc_parent_preview_v1", purpose: "Review builds with sample data only: which sample guardian scenario and section state the Parent / Guardian prototype is showing", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
-  { key: "pc_guardian_invites_v1", purpose: "Review builds only: the parent or guardian invitation a demo Student Plan order made, so its email preview and invitation page can open (nothing is sent)", where: "Session storage", lasts: UNTIL_TAB_CLOSES },
+  {
+    key: "pc_guardian_invites_v1",
+    // Phase 1B.12B: every build records which demo account ordered; only builds with the student's side
+    // (the Parent / Guardian prototype) can cancel an invitation.
+    purpose: `Review builds only: the parent or guardian invitation a demo Student Plan order made, which demo account made it${
+      process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1" ? " and whether it was cancelled" : ""
+    }, so its email preview and invitation page can open (nothing is sent)`,
+    where: "Session storage",
+    lasts: UNTIL_TAB_CLOSES,
+  },
+  // Phase 1B.12B: only listed in builds with the Parent / Guardian prototype, the only builds that write it.
+  ...(process.env.NODE_ENV !== "production" || process.env.PC_PARENT_PROTOTYPE === "1"
+    ? ([
+        {
+          key: "pc_guardian_links_v1",
+          purpose: "Review builds only: each demo account's parent and guardian requests, link codes and links on the student's side (nothing is sent or linked)",
+          where: "Session storage",
+          lasts: UNTIL_TAB_CLOSES,
+        },
+      ] satisfies StorageEntry[])
+    : []),
 ];
 
 export const LEGAL_DOCS: readonly LegalDoc[] = [

@@ -1,5 +1,6 @@
 import type { ChildLink, GuardianIdentity, RelationshipLabel, SampleFamily, SampleInvitation } from "@/data/parent/model";
 import { addDays, compareDates, type IsoDate } from "@/lib/calendar-date";
+import { INVITATION_DAYS, SIGN_IN_CODE_LIMITS } from "@/lib/guardian-links/contract";
 import { invitationLinkId, type CheckoutInvitation } from "@/lib/guardian-invitation";
 import { EMPTY_LINKS, normalizeAddress, type LinkState } from "./links";
 
@@ -17,11 +18,15 @@ import { EMPTY_LINKS, normalizeAddress, type LinkState } from "./links";
  *   information about the student appears.
  */
 
-/** Sign-in code limits are not decided (G14): reversible prototype defaults, labelled where they show. */
-export const CODE_LIMITS = { length: 6, minutes: 10, resendSeconds: 60, resends: 3, tries: 5 } as const;
+/**
+ * Sign-in code limits are not decided (G14): reversible prototype defaults, labelled where they show.
+ * They and the invitation lifetime come from the relationship contract both sides share (Phase
+ * 1B.12B), re-exported here unchanged.
+ */
+export const CODE_LIMITS = SIGN_IN_CODE_LIMITS;
 
 /** An invitation stays open this long after it is sent (prototype default, G14). */
-export const INVITATION_DAYS = 14;
+export { INVITATION_DAYS };
 
 export function invitationOpenUntil(sent: IsoDate): IsoDate {
   return addDays(sent, INVITATION_DAYS);

@@ -26,6 +26,7 @@ import {
   planLevels,
   planOf,
   planQuote,
+  PREDICTED_LINE_PREFIX,
   productsToParam,
   purchaseHasSamplePrices,
   purchaseQuote,
@@ -59,9 +60,11 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { startTransition, useEffect, useId, useMemo, useOptimistic, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { jumpToComparison, PlanCard, PlanNotes } from "./plan-cards";
 import {
+  isPredictedLine,
   PredictedPicker,
   predictedChoice,
   predictedDraftApplies,
+  predictedInPurchase,
   predictedLineOf,
   predictedOptionsId,
   predictedSelectionFor,
@@ -360,11 +363,12 @@ interface StepActionDef {
 }
 
 /**
- * One step's primary button, wherever it shows (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026): under
- * the step ("main"), in the purchase summary beside it ("side") and in the phone and tablet bar ("bar", which screen
- * readers skip: the step's own button does the same). One definition, so the three never differ.
+ * One step's primary button, wherever it shows (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026): in the
+ * purchase summary ("side"; since the owner's briefs of 19 Dec 2026 the only one, none under the step) and in the
+ * phone and tablet bar ("bar", which screen readers skip: the summary's button does the same). One definition, so the
+ * two never differ.
  */
-function StepAction({ action, place, onRun }: { action: StepActionDef; place: "main" | "side" | "bar"; onRun: () => void }) {
+function StepAction({ action, place, onRun }: { action: StepActionDef; place: "side" | "bar"; onRun: () => void }) {
   return (
     <button
       type="button"
@@ -933,6 +937,8 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
         label,
         status: quoteReady(entry) ? "ready" : "required",
         addons: entry.lines.filter((line) => line.kind === "variant" || line.kind === "product").length + entry.held.length,
+        // From the same quote the totals come from, so its dot and the "N of M added" count never disagree with them.
+        predicted: predictedInPurchase(entry),
       } satisfies SubjectTab,
     ];
   });
@@ -959,8 +965,10 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   /**
    * The step's one primary action (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026): under the step, in
    * the purchase summary beside it and in the phone and tablet bar, each the same button with the same handler and
-   * state, so none can differ. The Subjects step has none under it (owner brief, 19 Dec 2026): its summary's button
-   * is the one, shown at every width (pricing.css). `waiting`: not ready yet; pressing it says what is missing and where.
+   * state, so none can differ. The Subjects and Predicted Papers steps have none under them (owner briefs, 19 Dec
+   * 2026): the summary's button is the one, shown at every width (pricing.css). On Predicted Papers it reads "Next
+   * subject" until the last subject, then "Continue to review", and stops on a half-made choice as before. `waiting`:
+   * not ready yet; pressing it says what is missing and where.
    */
   const action: StepActionDef | null =
     step === "subjects"
@@ -1214,7 +1222,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                   <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
                   {multi ? "Back to subjects" : "Change plan"}
                 </button>
-                {action ? <StepAction action={action} place="main" onRun={runAction} /> : null}
+                {/* No action under the card (owner, 19 Dec 2026): the summary's is the step's one, at every width. */}
               </div>
             </section>
             {side}
@@ -1372,7 +1380,7 @@ function Totals({ quote, multi = true }: { quote: PlanQuote; /** False for a pur
         </span>
         <span className="pc-tabular">{quote.total ? priceAmountLabel(quote.total) : "Not available"}</span>
       </p>
-      {sample ? <p className="pcfg__note">Includes sample Predicted Papers prices for this demo. The plan price is the real price.</p> : null}
+      {sample ? <p className="pcfg__note">Includes sample Predicted Papers prices for this demo. The Student Plan price is the real price.</p> : null}
       {quote.total && quote.problems.length ? <p className="pcfg__note">The total so far. Checkout needs the remaining choices below.</p> : null}
       {quote.problems.length ? (
         <ul className="pcfg__why">
@@ -1389,10 +1397,31 @@ function Totals({ quote, multi = true }: { quote: PlanQuote; /** False for a pur
  * One summary line's words: its name, then one muted line with the "Sample" tag and its options, so a
  * long list stays compact (owner brief "Live Add-ons Summary & Dynamic Pricing", 16 Dec 2026).
  */
-function LineText({ line, detail }: { line: PlanQuote["lines"][number]; detail: ReactNode }) {
+function LineText({
+  line,
+  detail,
+  status,
+  name = line.label,
+}: {
+  line: PlanQuote["lines"][number];
+  detail: ReactNode;
+  /** A tag after the name, such as "Added". */
+  status?: ReactNode;
+  /** The name shown, when not the line's own label. */
+  name?: string;
+}) {
   return (
     <span className="spcw-line">
-      <span>{line.label}</span>
+      <span>
+        {/* The tag runs on after the name's last word, never alone on a line of its own. */}
+        {status ? (
+          <span>
+            {name} {status}
+          </span>
+        ) : (
+          name
+        )}
+      </span>
       {line.sample || detail ? (
         <span className="spcw-line__sub">
           {line.sample ? <span className="tag tag--amber">Sample</span> : null}
@@ -1431,6 +1460,13 @@ function AddonLines({ quote, details = false }: { quote: PlanQuote; details?: bo
 const REMOVABLE: ReadonlySet<PlanQuote["lines"][number]["kind"]> = new Set(["variant", "product"]);
 
 /**
+ * A line's name under the summary's "Your Predicted Papers": a subject's Predicted Papers by the subject alone (owner,
+ * 19 Dec 2026: "Predicted Papers:" before it repeated the heading). Its Remove button keeps the whole label.
+ */
+const cartName = (line: PlanQuote["lines"][number]) =>
+  line.category === "predicted-papers" && line.label.startsWith(PREDICTED_LINE_PREFIX) ? line.label.slice(PREDICTED_LINE_PREFIX.length) : line.label;
+
+/**
  * Step 2's paid add-ons as a live cart (owner brief "Live Add-ons Summary & Dynamic Pricing", 16 Dec
  * 2026): each with its options, price and a Remove that changes the same selection as step 2's own.
  * After Remove, focus moves to the next line's Remove, else the one before, else the list's heading.
@@ -1459,7 +1495,21 @@ function CartLines({ quote, onRemove }: { quote: PlanQuote; onRemove: (lineId: s
         <ul className="pcfg__lines spcw-cart" aria-labelledby={headingId} ref={listRef}>
           {lines.map((line, index) => (
             <li key={line.id}>
-              <LineText line={line} detail={line.detail ?? null} />
+              <LineText
+                line={line}
+                name={cartName(line)}
+                detail={line.detail ?? null}
+                // A subject's Predicted Papers in the purchase (owner brief, 19 Dec 2026): "Added" beside the line, going
+                // with it; never on one waiting uncharged.
+                status={
+                  !held.has(line.id) && isPredictedLine(line) ? (
+                    <span className="tag tag--green spcw-line__added">
+                      <span className="sr-only">, </span>
+                      Added
+                    </span>
+                  ) : null
+                }
+              />
               {held.has(line.id) ? <span className="tag">Not charged yet</span> : <span className="pc-tabular">{lineAmount(line)}</span>}
               {REMOVABLE.has(line.kind) ? (
                 <button
@@ -1759,7 +1809,7 @@ function PurchaseTotals({ order, labelOf }: { order: PurchaseQuote; labelOf: (qu
         </span>
         <span className="pc-tabular">{order.total ? priceAmountLabel(order.total) : "Not available"}</span>
       </p>
-      {sample ? <p className="pcfg__note">Includes sample Predicted Papers prices for this demo. The plan price is the real price.</p> : null}
+      {sample ? <p className="pcfg__note">Includes sample Predicted Papers prices for this demo. The Student Plan price is the real price.</p> : null}
       {order.total && rows.length ? <p className="pcfg__note">The total so far. Checkout needs the remaining choices below.</p> : null}
       {rows.length ? (
         <ul className="pcfg__why">
@@ -1972,7 +2022,8 @@ function PurchaseReview({
             </div>
             <dl className="spcw-dl">
               <div>
-                <dt>{only ? "Plan" : "Plans"}</dt>
+                {/* "Student Plan", never a bare "Plan", which Predicted Papers now use (owner, 19 Dec 2026). */}
+                <dt>{only ? "Student Plan" : "Student Plans"}</dt>
                 <dd>{only ? only.name : "Each subject's own, below"}</dd>
               </div>
               <div>
@@ -2134,7 +2185,7 @@ function Review({
             </div>
             <dl className="spcw-dl">
               <div>
-                <dt>Plan</dt>
+                <dt>Student Plan</dt>
                 <dd>{tier.name}</dd>
               </div>
               <div>

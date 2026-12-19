@@ -1,5 +1,6 @@
 import type { ChildLink, ClosedRequest, EndedLink, LinkEvent, PendingRequest, RelationshipLabel, SampleFamily, ShareCategory } from "@/data/parent/model";
 import { addDays, type IsoDate } from "@/lib/calendar-date";
+import { PROTOTYPE_LIMITS } from "@/lib/guardian-links/contract";
 import { ALL_CATEGORIES } from "./sharing";
 
 /*
@@ -20,9 +21,10 @@ import { ALL_CATEGORIES } from "./sharing";
 
 /**
  * Invitation and code lifetimes and limits are not decided (G14). These are reversible prototype
- * defaults, labelled wherever they show.
+ * defaults, labelled wherever they show, shared with the student's side through the relationship
+ * contract (Phase 1B.12B) and re-exported here unchanged.
  */
-export const PROTOTYPE_LIMITS = { requestDays: 14, codeHours: 24, codeTries: 5, waitMinutes: 15 } as const;
+export { PROTOTYPE_LIMITS };
 
 export const LIMITS_NOTE = `Prototype defaults, not decided yet: a request stays open for ${PROTOTYPE_LIMITS.requestDays} days, and a link code works once, for ${PROTOTYPE_LIMITS.codeHours} hours, with ${PROTOTYPE_LIMITS.codeTries} tries before a ${PROTOTYPE_LIMITS.waitMinutes}-minute wait.`;
 

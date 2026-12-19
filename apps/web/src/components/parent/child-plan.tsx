@@ -119,7 +119,7 @@ function PurchaseDetails({
           <dd>{priced.ok ? (priced.snapshot.subjectName ?? "Not named") : "Not available"}</dd>
         </div>
         <div>
-          <dt>Plan</dt>
+          <dt>Student Plan</dt>
           <dd>{priced.ok ? priced.snapshot.planName : "Not available"}</dd>
         </div>
         <div>

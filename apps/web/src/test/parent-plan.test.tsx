@@ -210,7 +210,7 @@ describe("the Student Plan page", () => {
       ["Exam board", "CAIE"],
       ["Qualification", "IGCSE"],
       ["Subject", "Mathematics 0580"],
-      ["Plan", "Plus"],
+      ["Student Plan", "Plus"],
       ["Receipt sent to", GUARDIAN.address],
       ["Reference", "DEMO-GD4-81KC"],
     ]);
@@ -297,7 +297,9 @@ describe("buying a plan for a child: the plans journey at their board and level"
     const sum = screen.getByRole("complementary", { name: "Your Plus plan" });
     const cart = await within(sum).findByRole("list", { name: "Your Predicted Papers" });
     expect(within(cart).getAllByRole("listitem")).toHaveLength(1);
-    expect(within(cart).getByRole("listitem")).toHaveTextContent("Predicted Papers: Mathematics 0580");
+    // The subject alone under "Your Predicted Papers" (owner, 19 Dec 2026), waiting, so with no "Added".
+    expect(within(cart).getByRole("listitem")).toHaveTextContent(/^Mathematics 0580Sample/);
+    expect(within(cart).getByRole("listitem").querySelector(".spcw-line__added")).toBeNull();
     expect(within(cart).getByRole("listitem")).toHaveTextContent("Not charged yet");
     expect(document.body.textContent).not.toContain("Compiled Past Papers");
     expect(sum).toHaveTextContent("Predicted Papers marked “Not charged yet” wait until your subject and its details are chosen");
@@ -364,7 +366,7 @@ describe("the demo checkout for a child", () => {
       ["Exam board", "CAIE"],
       ["Qualification", "IGCSE"],
       ["Subject", "Mathematics 0580"],
-      ["Plan", "Plus"],
+      ["Student Plan", "Plus"],
     ]);
     // Included resources and optional add-ons, apart.
     const review = screen.getByRole("region", { name: /Review and place the demo order/ });

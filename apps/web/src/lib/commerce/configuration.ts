@@ -12,7 +12,9 @@
  *   never computed: "All variants" is its own value with its own variation and price.
  * - A missing price (`null`) means it can't be bought; it is never guessed.
  * - Product packages (Basic / Pro / Premium of one pack) are values of a "package" group with
- *   `pkg-` ids. They are not Student Plans (data/pricing.ts) and never grant one.
+ *   `pkg-` ids. They are not Student Plans (data/pricing.ts) and never grant one. On Predicted Papers the
+ *   group is named "Plan" and its values Basic / Standard / Premium (owner, 19 Dec 2026: "Name them apart"),
+ *   so none is named like a Student Plan; everywhere else "Package".
  *
  * Plain data, so it can travel from the server to the product page, and later come from an import
  * or the Admin Portal. `validateConfiguration` is the gate any importer or editor must pass.
@@ -68,7 +70,7 @@ export interface OptionGroup {
   /** Stable within the product ("session", "units"). */
   readonly id: string;
   readonly attribute: OptionAttribute;
-  /** The board's own term: "Exam session", "Exam series", "Exam diet", "Tier", "Units". */
+  /** The board's own term: "Exam Session", "Exam Series", "Exam Diet", "Tier", "Units". */
   readonly label: string;
   /** "multiple": choose one or more (each chosen set must be a listed variation). */
   readonly selection: "single" | "multiple";
@@ -199,10 +201,18 @@ const PLAN_IDS = new Set(["basic", "pro", "premium"]);
 const SITE_PATH = /^\/(?!\/)[^\s\\]*$/;
 
 /**
- * Every problem with a configuration, in words (empty when it is sound). Importers and, later, the
- * Admin Portal must refuse a configuration that fails; tests run it on every fixture.
+ * The one category whose package group is named "Plan" (owner brief, 19 Dec 2026,
+ * `qa/briefs/predicted-papers-labels-cleanup-brief.md`: "Replace “Package” with “Plan”" across all Predicted Papers
+ * products). Its values keep their `pkg-` ids and are still never Student Plans. Every other product keeps the check.
  */
-export function validateConfiguration(config: ProductConfiguration): string[] {
+const PLAN_LABELLED_PACKAGES = new Set(["predicted-papers"]);
+
+/**
+ * Every problem with a configuration, in words (empty when it is sound). Importers and, later, the
+ * Admin Portal must refuse a configuration that fails; tests run it on every fixture. `category` is the product's
+ * (data/products.ts `ProductType`); without it, the strictest rules apply.
+ */
+export function validateConfiguration(config: ProductConfiguration, category?: string): string[] {
   const errors: string[] = [];
   const err = (message: string) => errors.push(`${config.productId}: ${message}`);
 
@@ -229,7 +239,9 @@ export function validateConfiguration(config: ProductConfiguration): string[] {
       }
     }
     if (group.attribute === "package") {
-      if (/\bplans?\b/i.test(group.label)) err(`package group "${group.id}" is labelled like the Student Plans`);
+      if (/\bplans?\b/i.test(group.label) && !(category && PLAN_LABELLED_PACKAGES.has(category))) {
+        err(`package group "${group.id}" is labelled like the Student Plans`);
+      }
       for (const value of group.values) {
         if (!value.id.startsWith("pkg-") || PLAN_IDS.has(value.id)) err(`package value "${value.id}" must use a "pkg-" id, never a Student Plan id`);
       }

@@ -108,6 +108,11 @@ const PARENT_MAY_IMPORT = [
   // The invitation a Student Plan checkout made (1D.3B, G25): stands in for the server that will send
   // it. It loads no account, learner or cart state (see the purity check below).
   "@/lib/guardian-invitation",
+  // The relationship contract both portals share (Phase 1B.12B, approved 1B.12A §9.4): these two
+  // exact modules, never the folder. Types, constants and pure rules only; they load no store
+  // (guardian-links-boundary.test.ts checks them). The student's store and sample stay out of reach.
+  "@/lib/guardian-links/contract",
+  "@/lib/guardian-links/lifecycle",
   ...PLAN_PURCHASE_MODULES,
 ];
 

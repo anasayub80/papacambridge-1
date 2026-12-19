@@ -1,6 +1,6 @@
 "use client";
 
-import { ACCOUNT_SECTIONS, activeAccountSection } from "@/components/account/account-nav";
+import { accountSectionLabel, activeAccountSection } from "@/components/account/account-nav";
 import { useBoard, useRecentQualification } from "@/context/board-provider";
 import { DEFAULT_BOARD_SLUG } from "@/data/boards";
 import { getQualifications } from "@/data/curriculum";
@@ -30,7 +30,7 @@ function settingsLabel(path: string): string | null {
   if (/\/orders\/[^/]+\/receipt$/.test(path)) return "Receipt";
   if (/\/orders\/[^/]+$/.test(path)) return "Order";
   const id = activeAccountSection(path);
-  return id && id !== "overview" ? (ACCOUNT_SECTIONS.find((section) => section.id === id)?.label ?? null) : null;
+  return id && id !== "overview" ? accountSectionLabel(id) : null;
 }
 
 /** Where the student is: "Dashboard / My subjects / Physics 0625 / Motion", each level a link. */

@@ -325,28 +325,31 @@ describe("product page", () => {
 
   it("rules out options the earlier choices don't offer, keeps compatible choices and says what was cleared", async () => {
     renderWithProviders(await page(MATHS_PREDICTED));
-    choose("Exam session", "May June 2027");
+    choose("Exam Session", "May June 2027");
     choose("Variant", "Variant 1");
-    choose("Package", /^Basic/);
+    choose("Plan", /^Basic/);
     expect(screen.getByText("Pre-order")).toBeInTheDocument();
 
-    choose("Exam session", "February March 2027");
+    choose("Exam Session", "February March 2027");
     expect(screen.getByText("Variant 1 isn’t offered with February March 2027, so Variant was cleared. Choose again.")).toBeInTheDocument();
     expect(radio("Variant", "Variant 1")).not.toBeChecked();
     expect(radio("Variant", "Variant 1")).toBeDisabled();
     expect(radio("Variant", "Variant 2")).toBeEnabled();
     expect(screen.getByText("Not offered with February March 2027: Variant 1, Variant 3 and All variants.")).toBeInTheDocument();
-    expect(radio("Package", /^Basic/)).toBeChecked();
+    expect(radio("Plan", /^Basic/)).toBeChecked();
     expect(storedCart()).toEqual([]);
   });
 
-  it("describes the chosen package as a version of this product, never a Student Plan", async () => {
+  it("describes the chosen plan (Predicted Papers' name for a package, owner 19 Dec 2026) as a version of this product, never a Student Plan", async () => {
     renderWithProviders(await page(MATHS_PREDICTED));
     expect(screen.getByText("Versions of this product only. They are not Student Plans.")).toBeInTheDocument();
-    choose("Exam session", "February March 2027");
+    choose("Exam Session", "February March 2027");
     choose("Variant", "Variant 2");
-    choose("Package", /^Pro/);
-    const detail = screen.getByRole("region", { name: "Pro package" });
+    choose("Plan", /^Standard/);
+    const detail = screen.getByRole("region", { name: "Standard plan" });
+    expect(within(detail).getByText("Standard plan includes")).toBeInTheDocument();
+    expect(within(detail).getByText("A plan is a version of this product only. It is not a Student Plan and doesn’t include one.")).toBeInTheDocument();
+    expect(screen.getByText(/Products and their plans are sold separately and never include a Student Plan\./)).toBeInTheDocument();
     expect(within(detail).getByText("Detailed Answers")).toBeInTheDocument();
     expect(within(detail).getByText("For Mathematics 0580 Predicted Papers · February March 2027 · Variant 2")).toBeInTheDocument();
     expect(within(detail).getByText(/It is not a Student Plan/)).toBeInTheDocument();
@@ -515,14 +518,14 @@ describe("product page", () => {
 
   it("uses each board's own terms and options", async () => {
     let view = renderWithProviders(await page("edexcel-gcse-mathematics-1ma1-predicted-papers"));
-    expect(screen.getByText("Exam series")).toBeInTheDocument();
+    expect(screen.getByText("Exam Series")).toBeInTheDocument();
     expect(screen.getByText("May June 2027")).toBeInTheDocument();
     expect(group("Tier")).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Variant" })).toBeNull();
     view.unmount();
 
     view = renderWithProviders(await page("sqa-national-5-mathematics-predicted-papers"));
-    expect(screen.getByText("Exam diet")).toBeInTheDocument();
+    expect(screen.getByText("Exam Diet")).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Variant" })).toBeNull();
     view.unmount();
 
