@@ -119,13 +119,11 @@
 .gh__menu-more a { color: var(--accent-text); opacity: 1; }
 .gh__menu-more a:hover { color: var(--accent-hover); }
 /* Features (owner, 19 Dec 2026): each row a bare icon and the name, no description. The icon takes the
-   link's colour (no tile, fill or colour of its own) and starts where the column's heading starts. The
-   menu's two "All …" links run in one row under the columns. */
+   link's colour (no tile, fill or colour of its own) and starts where the column's heading starts. */
 .gh__menu-col a.gh__menu-ic { display: inline-flex; align-items: center; gap: 12px; }
 .menu-ic { flex: none; }
-.gh__menu-foot { flex-direction: row; flex-wrap: wrap; gap: 16px 24px; margin-top: 40px; }
 /* The premium mark (owner brief, 18 Dec 2026): a bare lucide crown after a premium heading or link (Past
-   Papers' Premium resources, the Features menu's premium rows), in the accent text colour; no tile, fill or border.
+   Papers' Premium resources and Features' Premium features), in the accent text colour; no tile, fill or border.
    The same mark in the phone sheet. */
 .premium-mark { display: inline-block; margin-left: 6px; vertical-align: -2px; color: var(--accent-text); }
 .premium-glue { white-space: nowrap; }

@@ -52,11 +52,11 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
   const menus = navMenus(selectedBoard, pastPapersHref);
 
   // The same menus and groups as the header, Plans (the board's levels) last with its sparkle. A menu
-  // with columns (Past Papers, More) lays them side by side from 720px, as the header drawer does, and
-  // stacks them on phones; premium headings and links carry the same crown (owner brief, 18 Dec 2026).
+  // with columns (Past Papers, Features, More) lays them side by side from 720px, as the header drawer does, and
+  // stacks them on phones; premium headings carry the same crown (owner brief, 18 Dec 2026).
   // Names only, at the menus' own type size (owner brief, 19 Dec 2026): no description lines and no
   // icons (the Features menu's icons are the header drawer's); weight, spacing and indentation set the
-  // levels apart (site.css). A menu's own "All …" links (Features) follow its columns, as one more group.
+  // levels apart (site.css).
   const column = (group: (typeof menus)[number]["groups"][number]) => (
     <div className="mnav__group" key={group.label ?? group.items[0]?.label}>
       {group.label ? (
@@ -104,15 +104,6 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
       ) : (
         menu.groups.map(column)
       )}
-      {menu.footer ? (
-        <div className="mnav__group mnav__group--all">
-          {menu.footer.map((link) => (
-            <Link key={link.label} className="mnav__more" href={link.href} onClick={close}>
-              <MenuLinkText link={link} namesOnly />
-            </Link>
-          ))}
-        </div>
-      ) : null}
     </details>
   );
 

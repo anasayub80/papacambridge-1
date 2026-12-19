@@ -72,10 +72,9 @@ describe("no standalone Revision Notes in navigation", () => {
         ["Syllabus", "Timetable", "Grade Thresholds", "Exam Prep Guidance"],
         ["Practice/Mock Papers", "Revision Notes"],
       ]);
-      // Features lists the notes product too, opening the same category, never a notes section.
+      // Features lists tools, not products (owner, 19 Dec 2026): no notes there.
       const features = navMenus(board).find((menu) => menu.id === "features")!;
-      const notes = features.groups.flatMap((group) => group.items).filter((item) => STANDALONE.test(item.label));
-      expect(notes.map((item) => item.href)).toEqual([board ? `/products?type=notes-and-books&board=${board.slug}` : "/products?type=notes-and-books"]);
+      expect(features.groups.flatMap((group) => group.items).filter((item) => STANDALONE.test(item.label))).toEqual([]);
     }
   });
 
@@ -110,9 +109,9 @@ describe("no standalone Revision Notes in navigation", () => {
     const dialog = within(await screen.findByRole("dialog", { name: "Navigation" }));
     expect(sectionLinks(dialog.getAllByRole("link"))).toEqual([]);
     for (const link of dialog.getAllByRole("link")) expect(link.getAttribute("href") ?? "").not.toMatch(/revision-notes/);
-    // Two: More › Study resources and Features › Study resources (19 Dec 2026), both the product category.
+    // One: More › Study resources, the product category (Features lists tools only, 19 Dec 2026).
     const notes = dialog.getAllByRole("link", { name: /^Revision Notes/ });
-    expect(notes).toHaveLength(2);
+    expect(notes).toHaveLength(1);
     for (const link of notes) expect(link).toHaveAttribute("href", "/products?type=notes-and-books&board=caie");
   });
 

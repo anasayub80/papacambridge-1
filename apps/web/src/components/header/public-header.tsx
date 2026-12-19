@@ -128,18 +128,6 @@ export function PublicHeader() {
               </ul>
             ))}
           </div>
-          {/* A menu's own "All …" links, under its columns (Features: the Free and Premium Features pages). */}
-          {menu.footer ? (
-            <ul className="gh__menu-col gh__menu-foot">
-              {menu.footer.map((link) => (
-                <li key={link.label} className="gh__menu-more" style={{ ["--i" as string]: Math.max(...menu.groups.map((group) => group.items.length)) + 1 }}>
-                  <Link href={link.href} onClick={close}>
-                    <MenuLinkText link={link} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : null}
         </div>
       </div>
     </div>
