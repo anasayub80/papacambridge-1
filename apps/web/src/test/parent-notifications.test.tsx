@@ -1,4 +1,5 @@
 import { ChildAccess } from "@/components/parent/child-access";
+import { compareDates, formatDay } from "@/lib/calendar-date";
 import { applyLinkAction, type LinkState } from "@/components/parent/links";
 import { childPageHref, notificationsHref, parentLocation } from "@/components/parent/nav-config";
 import {
@@ -119,8 +120,9 @@ describe("the notification model", () => {
   it("writes each notification at read time, newest first, with an opaque id and a page the guardian may open", () => {
     const items = notesFor(linksOf("two-children"));
     expect(items.map((item) => `${item.day} ${item.kind} ${item.read ? "read" : "unread"}`)).toEqual([
-      "2026-12-12 invitation unread",
+      // A day's rows child by child, rows about no child last (owner decision on PQA-010, 18 Dec 2026).
       "2026-12-12 new-result unread",
+      "2026-12-12 invitation unread",
       "2026-12-10 new-result unread",
       "2026-12-09 new-result read",
       "2026-12-08 new-result read",
@@ -189,6 +191,21 @@ describe("the notification model", () => {
         expect(text).not.toContain(`/parent/children/${AISHA.id}/results`);
         // The count is taken after the scoping: Aisha's one unread result no longer counts.
         expect(unreadCount(items)).toBe(unreadCount(all) - 1);
+      } else if (hidden === "days") {
+        // Without study days a result is told once its week is over, dated that Monday, and says only its week
+        // (owner decision, 18 Dec 2026): this week's results wait, and no result shows the day it was sat.
+        const aisha = items.filter((item) => item.kind === "new-result" && item.child?.id === AISHA.id);
+        for (const item of aisha) {
+          expect(new Date(`${item.day}T00:00:00Z`).getUTCDay()).toBe(1);
+          expect(item.body).toMatch(/, in the week of \d{1,2} \w+ \d{4}$/);
+        }
+        // A Monday's own date is also its week's: every other day must not appear.
+        for (const result of AISHA_RESULTS.filter((item) => new Date(`${item.day}T00:00:00Z`).getUTCDay() !== 1)) expect(text).not.toContain(formatDay(result.day));
+        expect(aisha.every((item) => compareDates(item.day, SAMPLE_FAMILY.asOf) <= 0)).toBe(true);
+        // Nothing else changes.
+        expect(items.filter((item) => !(item.kind === "new-result" && item.child?.id === AISHA.id)).map((item) => item.id)).toEqual(
+          all.filter((item) => !(item.kind === "new-result" && item.child?.id === AISHA.id)).map((item) => item.id),
+        );
       } else {
         // Results don't depend on the other categories, and nothing else about them is ever written.
         expect(items.map((item) => item.id)).toEqual(all.map((item) => item.id));

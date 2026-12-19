@@ -47,6 +47,7 @@ import {
   type PlanProductAddon,
   type PlanQuote,
   type PurchaseQuote,
+  type QuoteProblem,
   type StudentPlanId,
   type StudentPlanTier,
 } from "@/data/student-plans";
@@ -195,6 +196,14 @@ const STEP_LABELS: Readonly<Record<StepId, string>> = { plan: "Student Plan", su
  * that step too, so it keeps "Add-ons" there.
  */
 const stepLabel = (step: StepId, multi: boolean) => (step === "add-ons" && !multi ? "Add-ons" : STEP_LABELS[step]);
+/**
+ * What keeps a quote from checkout, in this flow's own step names (1D.7 PQA-016): a purchase for someone else chooses
+ * its subject's variants and answers on its Add-ons step, as it has no Subjects step.
+ */
+function problemText(problem: QuoteProblem, tier: StudentPlanTier, multi: boolean): string {
+  if (!multi && problem === "details-required") return `Choose the variants and answer the questions for this subject on the ${stepLabel("add-ons", multi)} step.`;
+  return quoteProblemText(problem, tier);
+}
 /** The plans page's four steps; a purchase for someone else (one subject, chosen with the add-ons) has no subjects step. */
 const stepsFor = (multi: boolean): readonly StepId[] => (multi ? ["plan", "subjects", "add-ons", "review"] : ["plan", "add-ons", "review"]);
 
@@ -902,6 +911,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
             subject={subject?.label ?? null}
             onRemove={(lineId) => writeSelection(selectionWithout(quote.selection, lineId))}
             action={sideAction}
+            multi={multi}
           />
         )}
       </aside>
@@ -977,7 +987,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
             multi={multi}
             headingId={headingId}
             unfinished={needs === "subjects" && hasSubject}
-            why={needs === "add-ons" && tier && order?.problems[0] ? quoteProblemText(order.problems[0], tier) : null}
+            why={needs === "add-ons" && tier && order?.problems[0] ? problemText(order.problems[0], tier, multi) : null}
             onGo={(next) => go(next)}
           />
         ) : null}
@@ -1246,7 +1256,7 @@ function Included({ tier, collapsed = false }: { tier: StudentPlanTier; collapse
   );
 }
 
-function Totals({ quote }: { quote: PlanQuote }) {
+function Totals({ quote, multi = true }: { quote: PlanQuote; /** False for a purchase for someone else: its step names differ. */ multi?: boolean }) {
   const sample = quoteHasSamplePrices(quote);
   // No charged add-on: "None", never "$0.00" (Batch 5).
   const addons = quote.lines.some((line) => line.kind !== "plan" && line.kind !== "discount" && !line.included);
@@ -1280,7 +1290,7 @@ function Totals({ quote }: { quote: PlanQuote }) {
       {quote.problems.length ? (
         <ul className="pcfg__why">
           {quote.problems.map((problem) => (
-            <li key={problem}>{quoteProblemText(problem, quote.tier)}</li>
+            <li key={problem}>{problemText(problem, quote.tier, multi)}</li>
           ))}
         </ul>
       ) : null}
@@ -1412,6 +1422,7 @@ function PlanPreview({
   subject,
   onRemove,
   action,
+  multi = true,
 }: {
   board: ExamBoardCandidate;
   level: PlanLevel;
@@ -1421,6 +1432,8 @@ function PlanPreview({
   onRemove: (lineId: string) => void;
   /** The step's own action (`StepAction`), at the card's foot. */
   action?: ReactNode;
+  /** False for a purchase for someone else, whose steps have no Subjects step. */
+  multi?: boolean;
 }) {
   const { tier } = quote;
   const unlocked = unlockedRows(quote);
@@ -1463,7 +1476,7 @@ function PlanPreview({
       {/* No list of what the plan includes here (owner, 17 Dec 2026: "no need to show whats included"): what is charged. */}
       <CartLines quote={quote} onRemove={onRemove} />
       <SummaryFoot action={action}>
-        <Totals quote={quote} />
+        <Totals quote={quote} multi={multi} />
       </SummaryFoot>
     </div>
   );
@@ -2095,7 +2108,7 @@ function Review({
         <aside className="spcw-side" aria-label="Payment summary">
           <div className="spcw-sum">
             <p className="spcw-sum__eyebrow">Payment summary</p>
-            <Totals quote={quote} />
+            <Totals quote={quote} multi={multi} />
             {/* Every plan is a one-time payment (owner, 16 Dec 2026). */}
             <p className="pcfg__pay">{PRICING_PAYMENT}.</p>
             <CheckoutAction checkout={checkout} />

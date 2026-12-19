@@ -369,7 +369,7 @@ describe("one subject", () => {
 
   it("switches child to the other child's Progress, never their subject or filter", async () => {
     renderPortal(subjectHref(AISHA.id, PHYSICS), <SubjectProgress linkId={AISHA.id} subject="physics-0625" />, "show=needs-practice");
-    fireEvent.click(await screen.findByRole("button", { name: "Child: Aisha, CAIE IGCSE. Switch child" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Aisha, CAIE IGCSE, switch child" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: /Leo/ }));
     expect(nav.push).toHaveBeenCalledWith(childHref(LEO.id, "progress"));
   });
@@ -511,10 +511,12 @@ describe("a category the student keeps to themselves never leaks", () => {
     expect(within(region("Study days")).getByRole("table")).toBeInTheDocument();
   });
 
-  it("keeps results off Progress and Activity whether shared or not", async () => {
+  it("keeps results off Activity: without results, its mocks and tests aren't counted and say so", async () => {
     renderWithSim(childHref(AISHA.id, "activity"), AISHA.id, <ChildActivity linkId={AISHA.id} />);
     await stopSharing("results");
-    expect(shown()).not.toMatch(/not shared|Paper 2 mock|\d+ of \d+ marks/);
+    // Owner decision, 18 Dec 2026: a hidden category never shows through another one's counts.
+    expect(shown()).not.toMatch(/Paper 2 mock|\d+ of \d+ marks|Mock exams\s*\d|Practice tests\s*\d/);
+    expect([...page().querySelectorAll(".gd-ns")].map((note) => note.textContent)).toEqual(["Mock exams and practice tests: not shared. Aisha chooses what to share with you."]);
   });
 
   it("shows each category when it is shared", async () => {
@@ -585,7 +587,7 @@ describe("live changes and sections", () => {
     renderPortal(childHref(AISHA.id, "activity"), <ChildActivity linkId={AISHA.id} />);
     expect(await screen.findByRole("heading", { level: 1, name: "Activity" })).toBeInTheDocument();
     expect(screen.getAllByRole("status", { name: /^Loading / })).toHaveLength(3);
-    expect(screen.getByRole("button", { name: "Child: Aisha, CAIE IGCSE. Switch child" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Aisha, CAIE IGCSE, switch child" })).toBeEnabled();
   });
 
   it("fails one section on its own on each page, and loads it on Try again", async () => {

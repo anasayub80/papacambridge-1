@@ -184,7 +184,7 @@ describe("marks by marking source", () => {
   });
 
   it("counts results, never marks: no overall score, average or ranking", () => {
-    expect(resultsSummary(AISHA_RECORD.results)).toEqual({ total: 6, mocks: 3, tests: 3, subjects: 3, marking: 1, bySource: { answerKey: 5, selfMarked: 3 }, first: "2026-11-04" });
+    expect(resultsSummary(AISHA_RECORD.results)).toEqual({ total: 6, mocks: 3, tests: 3, subjects: 3, marking: 1, bySource: { answerKey: 5, selfMarked: 3 }, first: "2026-11-04", firstWeekOnly: false });
     expect(Object.keys(resultsSummary(AISHA_RECORD.results))).not.toEqual(expect.arrayContaining(["average", "score", "percent"]));
     expect(resultsSummary([])).toMatchObject({ total: 0, first: null });
   });
@@ -403,7 +403,7 @@ describe("Results", () => {
 
   it("switches child to the other child's Results, never the result or the filters", async () => {
     renderPortal(resultHref(AISHA.id, "rs-41a"), <ResultDetail linkId={AISHA.id} resultId="rs-41a" />, "");
-    fireEvent.click(await screen.findByRole("button", { name: "Child: Aisha, CAIE IGCSE. Switch child" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Aisha, CAIE IGCSE, switch child" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: /Leo/ }));
     expect(nav.push).toHaveBeenCalledWith(childHref(LEO.id, "results"));
   });
@@ -566,7 +566,7 @@ describe("Reports", () => {
 
   it("switches child to the other child's Reports, never the period", async () => {
     renderPortal(reportHref(AISHA.id, "last-8-weeks"), <PeriodReportPage linkId={AISHA.id} periodId="last-8-weeks" />);
-    fireEvent.click(await screen.findByRole("button", { name: "Child: Aisha, CAIE IGCSE. Switch child" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Aisha, CAIE IGCSE, switch child" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: /Leo/ }));
     expect(nav.push).toHaveBeenCalledWith(childHref(LEO.id, "reports"));
   });
@@ -657,7 +657,7 @@ describe("sections load and fail on their own", () => {
     const results = renderPortal(childHref(AISHA.id, "results"), <ChildResults linkId={AISHA.id} />);
     expect(await screen.findByRole("heading", { level: 1, name: "Results" })).toBeInTheDocument();
     expect(screen.getAllByRole("status", { name: /^Loading / })).toHaveLength(2);
-    expect(screen.getByRole("button", { name: "Child: Aisha, CAIE IGCSE. Switch child" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Aisha, CAIE IGCSE, switch child" })).toBeEnabled();
     results.unmount();
     renderPortal(reportHref(AISHA.id, "last-4-weeks"), <PeriodReportPage linkId={AISHA.id} periodId="last-4-weeks" />);
     expect(await screen.findByRole("heading", { level: 1, name: "Aisha’s report: last 4 weeks" })).toBeInTheDocument();

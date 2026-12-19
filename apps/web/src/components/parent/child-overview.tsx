@@ -1,7 +1,6 @@
 "use client";
 
 import type { ChildLink, ChildRecord, ShareCategory } from "@/data/parent/model";
-import { formatDay } from "@/lib/calendar-date";
 import Link from "next/link";
 import { Notices } from "./entry-screens";
 import { childPageHref, portalTitle, PORTAL_NAME, resultHref, subjectHref } from "./nav-config";
@@ -22,7 +21,8 @@ import {
   type TopicView,
 } from "./overview-model";
 import { useParentUi } from "./parent-context";
-import { CategoryBar, CategoryTag, DataSection, longDay, NotShared, PageHead, PracticeNote, SampleTag, SectionSkeleton, usePortalTitle, weekdayName, weekdayShort } from "./parts";
+import { CategoryBar, CategoryTag, DataSection, FinishedNotShared, longDay, NotShared, PageHead, PracticeNote, SampleTag, SectionSkeleton, usePortalTitle, weekdayName, weekdayShort, whenLong, whenText } from "./parts";
+import { ACTIVITY_SOURCE, hiddenFinishedSources } from "./sharing";
 
 type Hidden = ReadonlySet<ShareCategory>;
 
@@ -128,7 +128,7 @@ function WeekFigures({ record, hidden, name }: { record: ChildRecord; hidden: Hi
               <>
                 <span className="gd-fact__v">{mock.answerKey ? scoreText(mock.answerKey) : mock.selfMarked ? scoreText(mock.selfMarked) : "Not marked"}</span>
                 <span className="gd-fact__note">
-                  {mock.subject} {mock.code} {mock.title} · {mock.answerKey ? "answer key" : "self-marked"} · {formatDay(mock.day)}
+                  {mock.subject} {mock.code} {mock.title} · {mock.answerKey ? "answer key" : "self-marked"} · {whenText(mock)}
                 </span>
               </>
             ) : (
@@ -233,7 +233,7 @@ function Results({ linkId, record }: { linkId: string; record: ChildRecord }) {
                   {result.subject} {result.code} · {result.title}
                 </Link>
               </h3>
-              <span className="gd-res__day">{formatDay(result.day)}</span>
+              <span className="gd-res__day">{whenText(result)}</span>
             </div>
             <p className="gd-res__scores">
               <span className="tag">{result.timed ? "Timed" : "Untimed"}</span>
@@ -251,7 +251,7 @@ function Results({ linkId, record }: { linkId: string; record: ChildRecord }) {
             {change ? (
               <p className="gd-res__change">
                 {change.delta === 0 ? "The same as" : change.delta > 0 ? `Up ${change.delta} ${change.delta === 1 ? "mark" : "marks"} from` : `${-change.delta} ${change.delta === -1 ? "mark" : "marks"} fewer than`} the
-                earlier attempt of this mock ({change.from.earned} of {change.from.available}, {change.source}, {formatDay(change.day)})
+                earlier attempt of this mock ({change.from.earned} of {change.from.available}, {change.source}, {whenText(change)})
               </p>
             ) : null}
           </li>
@@ -261,22 +261,36 @@ function Results({ linkId, record }: { linkId: string; record: ChildRecord }) {
   );
 }
 
-function Activity({ record }: { record: ChildRecord }) {
+/** Recently finished items: only the kinds whose own category is shared; the rest say "not shared" (owner decision, 18 Dec 2026). */
+function Activity({ record, hidden, name }: { record: ChildRecord; hidden: Hidden; name: string }) {
   const days = recentActivity(record);
-  if (!days.length) return <p className="gd-empty">Nothing finished yet.</p>;
+  const sources = hiddenFinishedSources(hidden);
+  const notShared = <FinishedNotShared name={name} sources={sources} />;
+  if (sources.length === new Set(Object.values(ACTIVITY_SOURCE)).size) return notShared;
+  if (!days.length) {
+    return (
+      <>
+        <p className="gd-empty">{sources.length ? `Nothing finished yet in what ${name} shares with you.` : "Nothing finished yet."}</p>
+        {notShared}
+      </>
+    );
+  }
   return (
-    <ul className="gd-days">
-      {days.map((day) => (
-        <li key={day.day} className="gd-day">
-          <h3 className="gd-day__date">{longDay(day.day)}</h3>
-          <ul className="gd-day__items">
-            {day.items.map((text) => (
-              <li key={text}>{text}</li>
-            ))}
-          </ul>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="gd-days">
+        {days.map((day) => (
+          <li key={day.day} className="gd-day">
+            <h3 className="gd-day__date">{whenLong(day)}</h3>
+            <ul className="gd-day__items">
+              {day.items.map((text) => (
+                <li key={text}>{text}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+      {notShared}
+    </>
   );
 }
 
@@ -342,7 +356,7 @@ function Overview({ link, record, hidden }: { link: ChildLink; record: ChildReco
             {() => (hidden.has("results") ? <NotShared name={link.name} what="Results" /> : <Results linkId={link.id} record={record} />)}
           </DataSection>
           <DataSection id="gd-activity" title="Recent activity">
-            {() => (hidden.has("finished") ? <NotShared name={link.name} what="What they finished" /> : <Activity record={record} />)}
+            {() => (hidden.has("finished") ? <NotShared name={link.name} what="What they finished" /> : <Activity record={record} hidden={hidden} name={link.name} />)}
           </DataSection>
           <AboutFigures />
         </>

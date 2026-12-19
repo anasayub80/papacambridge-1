@@ -31,7 +31,7 @@ export function AccountMenu() {
     <Menu
       align="end"
       trigger={
-        <button type="button" className="gd-ib gd-me" aria-label={`Account menu, ${guardian.name}, sample guardian`}>
+        <button type="button" className="gd-ib gd-me" aria-label={`${guardian.initials}, account menu, ${guardian.name}, sample guardian`}>
           <span className="gd-avatar" aria-hidden="true">
             {guardian.initials}
           </span>

@@ -107,7 +107,7 @@ describe("1D.7 batch C: responsive and keyboard", () => {
     expect(context["text-overflow"]).toBe("ellipsis");
     // Tablets show the name alone (phones already did), and the button's name still carries the board and level.
     expect(media(PARENT_CSS, "(max-width: 880px)")).toMatch(/\.gd-top__sep, \.gd-switch__ctx\s*\{\s*display:\s*none;\s*\}/);
-    expect(read("components/parent/child-switcher.tsx")).toContain("aria-label={current ? `Child: ${current.name}, ${current.board} ${current.level}. Switch child`");
+    expect(read("components/parent/child-switcher.tsx")).toContain("aria-label={current ? `${current.name}, ${current.board} ${current.level}, switch child`");
   });
 
   it("PQA-006: the shared checkbox draws its focus ring (Tailwind 4 needs the outline style named)", () => {
@@ -247,10 +247,16 @@ describe("1D.7 batch E: PQA-007, the Buy page's gradient prices", () => {
     return (hi! + 0.05) / (lo! + 0.05);
   };
 
-  it("sizes the shared plan cards as /pricing does, so the prices are large text", () => {
-    const k = rule(PRICING_CSS, ".prc")["--plan-type-k"];
+  it("sizes the shared plan cards from one theme token, so the prices are large text wherever the cards show", () => {
+    // Owner decision, 18 Dec 2026: the shared correction, in the centralized theme tokens.
+    const k = TOKENS.match(/--plan-type-k:\s*([\d.]+);/)?.[1];
     expect(k).toBeTruthy();
-    expect(rule(PARENT_CSS, ".gd-buy")["--plan-type-k"]).toBe(k);
+    expect(PARENT_CSS).not.toMatch(/--plan-type-k:/);
+    // /pricing's own copy, while it keeps one, can only repeat the token.
+    const own = PRICING_CSS.match(/--plan-type-k:\s*([\d.]+);/)?.[1];
+    if (own) expect(own).toBe(k);
+    // The payment summary's figure is a fixed size, also large text.
+    expect(parseFloat(rule(PRICING_CSS, ".spcw-sum__amount")["font-size"]!)).toBeGreaterThanOrEqual(24);
     // Large text (WCAG 1.4.3): 24px, or 18.66px bold. Both price sizes clear 24px at this scale.
     const amount = rule(PRICING_CSS, ".spc-card__amount")["font-size"]!;
     const text = rule(PRICING_CSS, ".spc-card__price[data-text] .spc-card__amount")["font-size"]!;

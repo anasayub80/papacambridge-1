@@ -247,7 +247,9 @@ export function ParentPlanCheckout({ linkId, result, changeQuery }: { linkId: st
   const guardian = view.guardian!;
   const buyHref = planStepHref(link.id, "buy");
   if (!result.ok) {
-    return <CannotBuy link={link} title="This plan choice can’t be checked out" lede={`${result.reason} Nothing was charged.`} retry={{ href: buyHref, label: `Choose a plan for ${link.name}` }} />;
+    // The plans flow's reason, in this flow's step names: a parent chooses variants on Add-ons (1D.7 PQA-016).
+    const reason = result.reason.replace("on the Subjects step", "on the Add-ons step");
+    return <CannotBuy link={link} title="This plan choice can’t be checked out" lede={`${reason} Nothing was charged.`} retry={{ href: buyHref, label: `Choose a plan for ${link.name}` }} />;
   }
   const { snapshot, selection } = result;
   const problem = beneficiaryProblem(planTarget(link), { board: snapshot.board, level: snapshot.level, boardCode: snapshot.boardCode, levelName: snapshot.levelName, subject: selection.subject }, plans);

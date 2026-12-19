@@ -33,8 +33,9 @@ import {
   type TopicView,
 } from "./overview-model";
 import { useParentUi } from "./parent-context";
-import { DataSection, longDay, NotShared, PageHead, PracticeNote, SampleTag, SectionSkeleton, usePortalTitle, weekdayName } from "./parts";
+import { DataSection, FinishedNotShared, longDay, NotShared, PageHead, PracticeNote, SampleTag, SectionSkeleton, usePortalTitle, weekdayName, whenText } from "./parts";
 import { coverage, periodReport, type Coverage, type DayRange, type PeriodReport, type ReportWeek } from "./report-model";
+import { finishedKindShown, hiddenFinishedSources } from "./sharing";
 
 /*
  * Reports (S13) and one period's report (S14), Phase 1D.5. A document-style summary of what the
@@ -461,8 +462,12 @@ function FinishedChart({ report }: { report: PeriodReport }) {
   );
 }
 
-function Finished({ report }: { report: PeriodReport }) {
+/** Finished activities by type and week; only the kinds whose own category is shared (owner decision, 18 Dec 2026). */
+function Finished({ report, hidden, name }: { report: PeriodReport; hidden: ReadonlySet<ShareCategory>; name: string }) {
   const recorded = report.weeks.filter((week) => week.kind === "recorded");
+  const kinds = ACTIVITY_KINDS.filter((kind) => finishedKindShown(kind, hidden));
+  const notShared = <FinishedNotShared name={name} sources={hiddenFinishedSources(hidden)} />;
+  if (!kinds.length) return notShared;
   if (!recorded.length) return <p className="gd-sentence">There are no records for this period, so nothing can be said about finished activities.</p>;
   return (
     <>
@@ -477,7 +482,7 @@ function Finished({ report }: { report: PeriodReport }) {
           <thead>
             <tr>
               <th scope="col">Week</th>
-              {ACTIVITY_KINDS.map((kind) => (
+              {kinds.map((kind) => (
                 <th scope="col" key={kind}>
                   {ACTIVITY_LABELS[kind].type}
                 </th>
@@ -490,7 +495,7 @@ function Finished({ report }: { report: PeriodReport }) {
               item.kind === "recorded" ? (
                 <tr key={item.week.start}>
                   <th scope="row">{weekLabel(item)}</th>
-                  {ACTIVITY_KINDS.map((kind) => (
+                  {kinds.map((kind) => (
                     <td key={kind}>{item.week.finished[kind]}</td>
                   ))}
                   <td>{item.week.total}</td>
@@ -498,7 +503,7 @@ function Finished({ report }: { report: PeriodReport }) {
               ) : (
                 <tr key={item.start} data-none="">
                   <th scope="row">{weekLabel(item)}</th>
-                  <td colSpan={ACTIVITY_KINDS.length + 1} className="gd-muted">
+                  <td colSpan={kinds.length + 1} className="gd-muted">
                     No records for this week
                   </td>
                 </tr>
@@ -509,7 +514,7 @@ function Finished({ report }: { report: PeriodReport }) {
             <tfoot>
               <tr>
                 <th scope="row">This period</th>
-                {ACTIVITY_KINDS.map((kind) => (
+                {kinds.map((kind) => (
                   <td key={kind}>{report.finished[kind]}</td>
                 ))}
                 <td>{report.finishedTotal}</td>
@@ -518,6 +523,7 @@ function Finished({ report }: { report: PeriodReport }) {
           ) : null}
         </table>
       </div>
+      {notShared}
     </>
   );
 }
@@ -552,7 +558,7 @@ function ResultsTable({ report, record, linkId }: { report: PeriodReport; record
             const sources = sourceScores(result);
             return (
               <tr key={result.id}>
-                <td className="gd-rtable__date">{formatDay(result.day)}</td>
+                <td className="gd-rtable__date">{whenText(result)}</td>
                 <th scope="row">
                   <Link className="gd-rtable__link" href={resultHref(linkId, result.id)}>
                     {result.subject} {result.code} · {result.title}
@@ -731,7 +737,7 @@ function Report({ link, record, hidden, periodId }: { link: ChildLink; record: C
               {() => (hidden.has("days") ? <NotShared name={name} what="Study days" /> : <StudyDays report={report} />)}
             </DataSection>
             <DataSection id="gd-rp-finished" title="Activities finished" action={<Scope period />}>
-              {() => (hidden.has("finished") ? <NotShared name={name} what="What they finished" /> : <Finished report={report} />)}
+              {() => (hidden.has("finished") ? <NotShared name={name} what="What they finished" /> : <Finished report={report} hidden={hidden} name={name} />)}
             </DataSection>
             <DataSection id="gd-rp-results" title="Mock exam and practice test results" action={<Scope period />} failsInPreview>
               {() => (hidden.has("results") ? <NotShared name={name} what="Mock and test results" /> : <ResultsTable report={report} record={record} linkId={link.id} />)}

@@ -172,10 +172,10 @@ describe("the portal shell", () => {
     const bar = screen.getByRole("banner");
     expect(within(bar).getByText("Parent / Guardian")).toBeInTheDocument();
     expect(within(bar).getByRole("link", { name: "PapaCambridge Parent / Guardian home" })).toHaveAttribute("href", "/parent");
-    expect(await within(bar).findByRole("button", { name: "Child: Aisha, CAIE IGCSE. Switch child" })).toBeInTheDocument();
+    expect(await within(bar).findByRole("button", { name: "Aisha, CAIE IGCSE, switch child" })).toBeInTheDocument();
     // The bell names its unread count (1D.6): two results and an invitation since the sample's last read.
     expect(await within(bar).findByRole("link", { name: "Notifications, 3 unread" })).toHaveAttribute("href", "/parent/notifications");
-    expect(within(bar).getByRole("button", { name: "Account menu, Sam Morgan, sample guardian" })).toBeInTheDocument();
+    expect(within(bar).getByRole("button", { name: "SM, account menu, Sam Morgan, sample guardian" })).toBeInTheDocument();
     // No board picker, cart, search or sidebar.
     expect(screen.queryByRole("button", { name: /board/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /cart/i })).not.toBeInTheDocument();
@@ -188,7 +188,7 @@ describe("the portal shell", () => {
 
   it("switches child from the switcher and keeps the section", async () => {
     renderPortal(childHref(AISHA.id, "progress"), <ChildProgress linkId={AISHA.id} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Child: Aisha, CAIE IGCSE. Switch child" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Aisha, CAIE IGCSE, switch child" }));
     const leo = await screen.findByRole("menuitem", { name: /Leo/ });
     expect(within(leo).getByText("CAIE · A Level")).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: /All children/ })).toBeInTheDocument();
@@ -199,7 +199,7 @@ describe("the portal shell", () => {
 
   it("offers Children, Settings, the three themes and Sign out in the account menu", async () => {
     renderPortal("/parent", <p>home</p>);
-    fireEvent.click(await screen.findByRole("button", { name: "Account menu, Sam Morgan, sample guardian" }));
+    fireEvent.click(await screen.findByRole("button", { name: "SM, account menu, Sam Morgan, sample guardian" }));
     expect(await screen.findByText("Sample guardian, not a sign-in")).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: /Children/ })).not.toHaveTextContent("Planned");
     expect(screen.getByRole("menuitem", { name: /Settings/ })).not.toHaveTextContent("Planned");
@@ -211,7 +211,7 @@ describe("the portal shell", () => {
 
   it("signs out to the entry screen, in this tab only (1D.3B)", async () => {
     renderPortal("/parent", <PortalHome />);
-    fireEvent.click(await screen.findByRole("button", { name: "Account menu, Sam Morgan, sample guardian" }));
+    fireEvent.click(await screen.findByRole("button", { name: "SM, account menu, Sam Morgan, sample guardian" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }));
     expect(await screen.findByRole("heading", { level: 1, name: "See how your child’s study is going" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/parent/sign-in");
@@ -258,7 +258,7 @@ describe("the portal home", () => {
       expect([...step.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim())).toHaveLength(0);
       expect(step.children).toHaveLength(1);
     }
-    expect(await screen.findByRole("button", { name: "No children linked. Choose a child" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "No children linked, choose a child" })).toBeInTheDocument();
   });
 
   it("shows a waiting request by the address typed, never a name", async () => {
@@ -278,7 +278,7 @@ describe("the portal home", () => {
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/parent/sign-in");
     expect(screen.getByText("With a one-time code sent to your email. There’s no password.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "What guardians see" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Switch child|Choose a child/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /switch child|choose a child/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Account menu/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Prototype: guardian scenarios" })).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Aisha|Leo|Maya|Sam Morgan/);
@@ -346,7 +346,7 @@ describe("the child overview", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Aisha" })).toBeInTheDocument();
     expect(screen.getAllByRole("status", { name: /^Loading / }).length).toBe(5);
     expect(screen.getByRole("navigation", { name: "Aisha: sections" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Child: Aisha, CAIE IGCSE. Switch child" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Aisha, CAIE IGCSE, switch child" })).toBeEnabled();
   });
 
   it("fails some sections on their own and loads them on Try again", async () => {
@@ -401,7 +401,7 @@ describe("access that ended, unknown links and planned destinations", () => {
     renderPortal(childHref(AISHA.id), <ChildOverview linkId={AISHA.id} />);
     expect(await screen.findByText("Access to Leo’s information ended")).toBeInTheDocument();
     expect(screen.getByText(/This happens when either of you ends the link/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Child: Aisha, CAIE IGCSE. Switch child" }));
+    fireEvent.click(screen.getByRole("button", { name: "Aisha, CAIE IGCSE, switch child" }));
     await screen.findByRole("menuitem", { name: /Aisha/ });
     expect(screen.queryByRole("menuitem", { name: /Leo/ })).not.toBeInTheDocument();
   });

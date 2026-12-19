@@ -146,7 +146,7 @@ function NotificationList({ items, headingId }: { items: readonly GuardianNotifi
   };
   const focusHeading = () => requestAnimationFrame(() => document.getElementById(headingId)?.focus());
   const readOne = (item: GuardianNotification) => {
-    markRead([item.id]);
+    markRead(item.covers);
     announce("Marked as read.");
     // In Unread the row leaves the list: focus its section; otherwise the row stays, so its link keeps focus.
     if (current.show === "unread") focusHeading();
@@ -187,7 +187,7 @@ function NotificationList({ items, headingId }: { items: readonly GuardianNotifi
                   <NotificationRow
                     key={item.id}
                     item={item}
-                    onOpen={() => markRead([item.id])}
+                    onOpen={() => markRead(item.covers)}
                     onRead={() => readOne(item)}
                     linkRef={(node) => {
                       if (node) links.current.set(item.id, node);
@@ -227,7 +227,7 @@ export function NotificationsPage() {
   const headingId = "gd-nt-title";
 
   const markAll = () => {
-    markRead(unread.map((item) => item.id));
+    markRead(unread.flatMap((item) => item.covers));
     announce(`${plural(unread.length, "notification", "notifications")} marked as read.`);
     // The button goes once nothing is unread: focus the section it belonged to.
     requestAnimationFrame(() => document.getElementById(headingId)?.focus());

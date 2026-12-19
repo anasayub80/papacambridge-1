@@ -1,4 +1,5 @@
-import type { ChildRecord, ShareCategory } from "@/data/parent/model";
+import type { ActivityKind, ChildRecord, EarlierWeek, ShareCategory } from "@/data/parent/model";
+import { addDays } from "@/lib/calendar-date";
 
 /*
  * What a student shares with one guardian (G21, approved 16 Dec 2026): the approved matrix's
@@ -56,9 +57,59 @@ export function hiddenFor(shared: readonly ShareCategory[]): ReadonlySet<ShareCa
 }
 
 /**
+ * Where each kind of finished item comes from. "What they finished" lists items by day, so an item
+ * shows only while the category it belongs to is shared as well: a mock or test is a result, a set of
+ * questions is practice, a video or topic note is course progress (owner decision, 18 Dec 2026: a
+ * hidden category never shows through another one's counts, lists or labels).
+ */
+export const ACTIVITY_SOURCE: Readonly<Record<ActivityKind, ShareCategory>> = {
+  mcq: "practice",
+  questions: "practice",
+  mock: "results",
+  test: "results",
+  video: "completion",
+  note: "completion",
+};
+
+/** The finished items' sources a student keeps hidden, in the order a page lists them, with what they cover. */
+export const FINISHED_SOURCE_LABELS: readonly { readonly category: ShareCategory; readonly label: string }[] = [
+  { category: "practice", label: "Question practice" },
+  { category: "results", label: "Mock exams and practice tests" },
+  { category: "completion", label: "Videos and topic notes" },
+];
+
+export function hiddenFinishedSources(hidden: ReadonlySet<ShareCategory>): readonly string[] {
+  return FINISHED_SOURCE_LABELS.filter((source) => hidden.has(source.category)).map((source) => source.label);
+}
+
+/** Whether a kind of finished item may be counted or listed for this guardian. */
+export function finishedKindShown(kind: ActivityKind, hidden: ReadonlySet<ShareCategory>): boolean {
+  return !hidden.has("finished") && !hidden.has(ACTIVITY_SOURCE[kind]);
+}
+
+/** The Monday of a date's week. */
+export function weekStartOf(day: string): string {
+  const weekday = (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7;
+  return addDays(day, -weekday);
+}
+
+/** Without study days, a dated item keeps only its week (its Monday), marked so the page writes "week of". */
+function toWeek<T extends { readonly day: string }>(item: T): T & { readonly weekOnly: true } {
+  return { ...item, day: weekStartOf(item.day), weekOnly: true };
+}
+
+function finishedCounts(finished: EarlierWeek["finished"], hidden: ReadonlySet<ShareCategory>): EarlierWeek["finished"] {
+  return Object.fromEntries(Object.entries(finished).filter(([kind]) => !hidden.has(ACTIVITY_SOURCE[kind as ActivityKind])));
+}
+
+/**
  * A child's record as the server would send it to this guardian: every category the student turned
  * off is emptied before it reaches the page (BLUEPRINT §6: a hidden category is never sent and then
  * hidden by the UI). The page reads `hidden` to say "Not shared" instead of "nothing yet".
+ *
+ * Nothing shared may stand in for something hidden (owner decision, 18 Dec 2026): finished items
+ * keep only the kinds whose own category is shared (`ACTIVITY_SOURCE`), and without study days a
+ * result's or finished item's day becomes its week, so neither shows which days they studied.
  */
 export function scopeRecord(record: ChildRecord | null, hidden: ReadonlySet<ShareCategory>): ChildRecord | null {
   if (!record || hidden.size === 0) return record;
@@ -75,13 +126,13 @@ export function scopeRecord(record: ChildRecord | null, hidden: ReadonlySet<Shar
       course: completion ? subject.course : null,
       ...(completion && subject.resources ? { resources: subject.resources } : {}),
     })),
-    results: hidden.has("results") ? [] : record.results,
-    activity: finished ? record.activity : [],
+    results: hidden.has("results") ? [] : days ? record.results : record.results.map(toWeek),
+    activity: finished ? record.activity.filter((item) => !hidden.has(ACTIVITY_SOURCE[item.kind])).map((item) => (days ? item : toWeek(item))) : [],
     // Earlier weeks (1D.4) keep only what is shared: their days with "days", their counts with
     // "finished". With neither, no week is sent at all; where records begin goes with the days.
     ...(days && record.since ? { since: record.since } : {}),
     ...(record.earlier && (days || finished)
-      ? { earlier: record.earlier.map((week) => ({ start: week.start, studied: days ? week.studied : [], finished: finished ? week.finished : {} })) }
+      ? { earlier: record.earlier.map((week) => ({ start: week.start, studied: days ? week.studied : [], finished: finished ? finishedCounts(week.finished, hidden) : {} })) }
       : {}),
   };
 }

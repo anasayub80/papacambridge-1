@@ -203,7 +203,7 @@ describe("Profile", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save name" }));
     expect(screen.getByText(/Your name is now Sam Rivers\. Simulated in this tab: nothing is saved\./)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("button", { name: "Change your display name" })).toHaveFocus());
-    expect(screen.getByRole("button", { name: "Account menu, Sam Rivers, sample guardian" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "SR, account menu, Sam Rivers, sample guardian" })).toBeInTheDocument();
   });
 
   it("shows the descriptive label for each linked child, which grants nothing", async () => {

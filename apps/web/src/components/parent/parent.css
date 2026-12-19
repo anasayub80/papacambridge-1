@@ -228,6 +228,9 @@
   .gd-ns { display: flex; align-items: flex-start; gap: 10px; padding: 16px 20px; border: 1px dashed var(--line); border-radius: 16px; color: var(--text-2); font-size: 14px; line-height: 22px; }
   .gd-ns__icon { flex: none; margin-top: 2px; color: var(--muted); }
   .gd-ns b { color: var(--text); font-weight: 600; }
+  /* Kinds of finished item left out because their own category isn't shared (owner decision, 18 Dec 2026). */
+  .gd-ns-list { display: grid; gap: 8px; }
+  .gd-ns-list:not(:first-child) { margin-top: 16px; }
   .gd-fact .gd-fact__v--ns { color: var(--text-2); font-size: 18px; line-height: 32px; }
 
   /* ---------- Children (S5) ---------- */
@@ -397,10 +400,6 @@
   .gd-buy__back { margin-top: 16px; font-size: 14px; line-height: 22px; }
   .gd-buy__back a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .gd-buy .spc-band.gd-buy__band { margin-top: 32px; padding: 32px 32px 40px; border-radius: 24px; }
-  /* The shared plan cards size their text by --plan-type-k, which /pricing sets on .prc (pricing.css). Without it
-     here every size fell back to 16px, so the gradient prices were small text below 4.5:1 (1D.7 PQA-007). With it
-     the cards match /pricing, and the prices are large text (34.6px/600), where the light gradient's 3.33:1 meets 3:1. */
-  .gd-buy { --plan-type-k: .961; }
   .gd-buy__wait { min-height: 100vh; }
   .gd-buy .pcfg__for { margin-bottom: 20px; }
   .gd-buy__for { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text-2); font-size: 15px; line-height: 22px; }
@@ -751,6 +750,10 @@
   @media (max-width: 880px) {
     .gd-top__start { gap: 8px; }
     .gd-top__sep, .gd-switch__ctx { display: none; }
+    /* A long name may take a second line in the button before it's cut (owner decision on PQA-005, 18 Dec 2026:
+       the name stays identifiable at every width). One-line names look as before; the page's heading, the menu
+       and the button's accessible name always hold the whole name. */
+    .gd-switch__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 18px; white-space: normal; overflow-wrap: anywhere; text-align: start; }
   }
 
   /* Phones: the top bar scrolls away and the section row sticks; the mark replaces the wordmark;

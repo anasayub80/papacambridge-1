@@ -38,7 +38,7 @@ import {
   type SourceScore,
 } from "./overview-model";
 import { useParentUi } from "./parent-context";
-import { DataSection, FilterPill, longDay, NotShared, PageHead, PracticeNote, SampleTag, SectionSkeleton, usePortalTitle } from "./parts";
+import { DataSection, FilterPill, longDay, NotShared, PageHead, PracticeNote, SampleTag, SectionSkeleton, usePortalTitle, whenLong, whenText } from "./parts";
 
 /*
  * Results (S10) and one result (S11), Phase 1D.5. Mock exams and practice tests, each with its marks
@@ -126,7 +126,7 @@ function ResultsSoFar({ results }: { results: readonly ResultRecord[] }) {
   return (
     <>
       <p className="gd-sentence">
-        Latest: {latest.title}, {latest.subject} {latest.code}, on {longDay(latest.day)}.
+        Latest: {latest.title}, {latest.subject} {latest.code}, {latest.weekOnly ? `in the ${whenText(latest)}` : `on ${longDay(latest.day)}`}.
       </p>
       <dl className="gd-key">
         <div className="gd-fact">
@@ -140,7 +140,7 @@ function ResultsSoFar({ results }: { results: readonly ResultRecord[] }) {
           <dt>Subjects with results</dt>
           <dd>
             <span className="gd-fact__v">{summary.subjects}</span>
-            <span className="gd-fact__note">Since {formatDay(summary.first!)}</span>
+            <span className="gd-fact__note">Since {summary.firstWeekOnly ? `the week of ${formatDay(summary.first!)}` : formatDay(summary.first!)}</span>
           </dd>
         </div>
         <div className="gd-fact">
@@ -160,7 +160,7 @@ function ChangeLine({ comparison }: { comparison: AttemptComparison }) {
   if (comparison.kind === "not-compared") {
     return (
       <p className="gd-res__change gd-res__change--none">
-        Not compared with the previous attempt ({formatDay(comparison.previous.day)}): {NOT_COMPARED_TEXT[comparison.reason].replace(/^./, (first) => first.toLowerCase())}
+        Not compared with the previous attempt ({whenText(comparison.previous)}): {NOT_COMPARED_TEXT[comparison.reason].replace(/^./, (first) => first.toLowerCase())}
       </p>
     );
   }
@@ -169,7 +169,7 @@ function ChangeLine({ comparison }: { comparison: AttemptComparison }) {
       {comparison.changes.map((change) => (
         <p key={change.source} className="gd-res__change">
           <ChangeIcon change={change} />
-          {changeText(change)} from the previous attempt ({change.from.earned} of {change.from.available}, {SOURCE_WORDS[change.source]}, {formatDay(comparison.previous.day)})
+          {changeText(change)} from the previous attempt ({change.from.earned} of {change.from.available}, {SOURCE_WORDS[change.source]}, {whenText(comparison.previous)})
         </p>
       ))}
     </>
@@ -207,7 +207,7 @@ function ResultRow({ linkId, result, results }: { linkId: string; result: Result
             {result.subject} {result.code} · {result.title}
           </Link>
         </h3>
-        <span className="gd-res__day">{formatDay(result.day)}</span>
+        <span className="gd-res__day">{whenText(result)}</span>
       </div>
       <p className="gd-res__scores">
         <span className="tag">{RESULT_KIND_LABELS[result.kind].one}</span>
@@ -470,12 +470,12 @@ function Attempts({ linkId, result, results }: { linkId: string; result: ResultR
   return (
     <>
       {comparison?.kind === "compared" ? (
-        <ul className="gd-cmp" aria-label={`Compared with the previous attempt, ${formatDay(comparison.previous.day)}`}>
+        <ul className="gd-cmp" aria-label={`Compared with the previous attempt, ${whenText(comparison.previous)}`}>
           {comparison.changes.map((change) => (
             <li key={change.source} className="gd-cmp__row" data-direction={change.direction}>
               <ChangeIcon change={change} />
               <span>
-                <b>{changeText(change)}</b> by {SOURCE_WORDS[change.source]}: {change.from.earned} of {change.from.available} marks on {formatDay(comparison.previous.day)}, {change.to.earned} of{" "}
+                <b>{changeText(change)}</b> by {SOURCE_WORDS[change.source]}: {change.from.earned} of {change.from.available} marks on {whenText(comparison.previous)}, {change.to.earned} of{" "}
                 {change.to.available} this time.
               </span>
             </li>
@@ -483,7 +483,7 @@ function Attempts({ linkId, result, results }: { linkId: string; result: ResultR
         </ul>
       ) : comparison ? (
         <p className="gd-cmp__none">
-          <b>Not compared with the previous attempt ({formatDay(comparison.previous.day)}).</b> {NOT_COMPARED_TEXT[comparison.reason]}
+          <b>Not compared with the previous attempt ({whenText(comparison.previous)}).</b> {NOT_COMPARED_TEXT[comparison.reason]}
         </p>
       ) : (
         <p className="gd-sentence">
@@ -499,10 +499,10 @@ function Attempts({ linkId, result, results }: { linkId: string; result: ResultR
               <span className="gd-attempt__day">
                 {item.id === result.id ? (
                   <>
-                    {formatDay(item.day)} <span className="tag">This attempt</span>
+                    {whenText(item)} <span className="tag">This attempt</span>
                   </>
                 ) : (
-                  <Link href={resultHref(linkId, item.id)}>{formatDay(item.day)}</Link>
+                  <Link href={resultHref(linkId, item.id)}>{whenText(item)}</Link>
                 )}
               </span>
               <span className="gd-attempt__marks">
@@ -526,7 +526,7 @@ function ResultPage({ link, result, results }: { link: ChildLink; result: Result
         eyebrow={`${link.name} · ${link.board} · ${link.level}`}
         title={result.title}
         tags={<SampleTag />}
-        lede={`${result.subject} ${result.code} · ${RESULT_KIND_LABELS[result.kind].one} · ${result.timed ? "Timed" : "Untimed"} · ${longDay(result.day)}`}
+        lede={`${result.subject} ${result.code} · ${RESULT_KIND_LABELS[result.kind].one} · ${result.timed ? "Timed" : "Untimed"} · ${whenLong(result)}`}
       >
         <p className="gd-head__links">
           <Link href={childHref(link.id, "results")}>All of {link.name}’s results</Link>

@@ -1,5 +1,5 @@
 import type { ChildLink, SampleFamily, SampleInvitation } from "@/data/parent/model";
-import { compareDates, type IsoDate } from "@/lib/calendar-date";
+import { addDays, compareDates, formatDay, type IsoDate } from "@/lib/calendar-date";
 import type { CheckoutInvitation } from "@/lib/guardian-invitation";
 import { invitationChild, invitationOpenUntil, invitationStatus } from "./accounts";
 import { normalizeAddress, type LinkState } from "./links";
@@ -76,6 +76,11 @@ export const DEFAULT_PREFERENCES: NotificationPreferences = { links: true, plans
 export interface GuardianNotification {
   /** Opaque: never a link id, address, name or token. */
   readonly id: string;
+  /**
+   * The events it stands for, marked read together: itself, or every change a child made to what they share on
+   * one day (owner decision on PQA-010, 18 Dec 2026: one row per child per day, never how many changes).
+   */
+  readonly covers: readonly string[];
   readonly kind: NotificationKind;
   readonly group: NotificationGroup;
   readonly day: IsoDate;
@@ -152,18 +157,29 @@ export function guardianNotifications(sources: NotificationSources): GuardianNot
   const { links, family } = sources;
   const readIds = sources.readIds ?? new Set<string>();
   const preferences = sources.preferences ?? DEFAULT_PREFERENCES;
-  const out: Omit<GuardianNotification, "group" | "read">[] = [];
+  /** `who`: the child a row is about, for ordering a day's rows child by child; never shown. */
+  const out: (Omit<GuardianNotification, "group" | "read" | "covers"> & { covers?: string[]; who?: string })[] = [];
   const children = getAccountDestination("children").href;
 
   // Links: from each active link's own history (the access page's), never a second record.
   for (const link of links.linked) {
+    // A child's changes to what they share on one day are one row (PQA-010): it says they changed it, never how often.
+    const sharingDays = new Map<string, string[]>();
     (links.history[link.id] ?? []).forEach((event, index) => {
       const id = opaqueId(`history|${link.id}|${index}|${event.kind}`);
       if (event.kind === "accepted") {
         out.push({ id, kind: "request-accepted", day: event.day, title: `${link.name} accepted your request`, body: `You can now see what ${link.name} chooses to share with you.`, href: childHref(link.id), child: childOf(link) });
       } else if (event.kind === "sharing") {
+        const same = sharingDays.get(event.day);
+        if (same) {
+          same.push(id);
+          return;
+        }
+        const covers = [id];
+        sharingDays.set(event.day, covers);
         out.push({
-          id,
+          id: opaqueId(`sharing|${link.id}|${event.day}`),
+          covers,
           kind: "sharing-changed",
           day: event.day,
           title: `${link.name} changed what they share with you`,
@@ -184,6 +200,7 @@ export function guardianNotifications(sources: NotificationSources): GuardianNot
       body: "This happens when either of you ends the link. Their information no longer shows here.",
       href: children,
       child: null,
+      who: ended.name,
     });
   }
   // A request not accepted: the address the guardian typed, never a name (G15).
@@ -236,22 +253,37 @@ export function guardianNotifications(sources: NotificationSources): GuardianNot
     const record = scopeRecord(family.records[link.id] ?? null, hiddenFor(sharedFor(links.sharing, link.id)));
     const result = record?.results.find((item) => item.id === update.resultId);
     if (!result) continue;
+    // Without study days the result carries its week only, and is told once that week is over, so the day the
+    // notification arrives can't show which day they studied (owner decision, 18 Dec 2026). Not yet: nothing.
+    const day = result.weekOnly ? addDays(result.day, 7) : result.day;
+    if (result.weekOnly && compareDates(day, family.asOf) > 0) continue;
     out.push({
       id: update.id,
       kind: "new-result",
-      day: result.day,
+      day,
       // The subject in the title keeps each link's name distinct when one child has two new results.
       title: `${link.name} has a new ${result.kind === "mock" ? "mock exam" : "practice test"} result in ${result.subject}`,
-      body: `${result.subject} ${result.code} · ${result.title}`,
+      body: `${result.subject} ${result.code} · ${result.title}${result.weekOnly ? `, in the week of ${formatDay(result.day)}` : ""}`,
       href: resultHref(link.id, result.id),
       child: childOf(link),
     });
   }
 
+  // A day's rows child by child (PQA-010: clear child context), rows about no child (an invitation, a request) last.
+  const whoOf = (item: (typeof out)[number]) => item.child?.name ?? item.who ?? null;
+  const byChild = (a: (typeof out)[number], b: (typeof out)[number]) => {
+    const [x, y] = [whoOf(a), whoOf(b)];
+    return x === y ? 0 : x === null ? 1 : y === null ? -1 : x.localeCompare(y);
+  };
   return out
     .filter((item) => preferences[groupOf(item.kind)])
-    .map((item) => ({ ...item, group: groupOf(item.kind), read: readIds.has(item.id) || compareDates(item.day, family.notificationsReadUpTo) <= 0 }))
-    .sort((a, b) => compareDates(b.day, a.day) || KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || a.title.localeCompare(b.title));
+    .sort((a, b) => compareDates(b.day, a.day) || byChild(a, b) || KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || a.title.localeCompare(b.title))
+    .map((row) => {
+      const { covers, ...item } = row;
+      delete item.who;
+      const all = covers ?? [item.id];
+      return { ...item, covers: all, group: groupOf(item.kind), read: all.every((id) => readIds.has(id)) || compareDates(item.day, family.notificationsReadUpTo) <= 0 };
+    });
 }
 
 export function unreadCount(items: readonly GuardianNotification[]): number {

@@ -18,7 +18,8 @@ import {
   type StudyWeek,
 } from "./overview-model";
 import { useParentUi } from "./parent-context";
-import { CourseMeter, DataSection, NotShared, PageHead, PracticeNote, SampleTag, SectionSkeleton, usePortalTitle, weekdayName } from "./parts";
+import { CourseMeter, DataSection, FinishedNotShared, NotShared, PageHead, PracticeNote, SampleTag, SectionSkeleton, usePortalTitle, weekdayName } from "./parts";
+import { finishedKindShown, hiddenFinishedSources } from "./sharing";
 
 /*
  * Activity (S12), Phase 1D.4: which days a child studied, week by week, what they finished each week
@@ -121,9 +122,15 @@ function StudyDays({ weeks }: { weeks: readonly StudyWeek[] }) {
   );
 }
 
-/** Activities finished each week: this week by type, then every week as bars with a table. */
-function Finished({ weeks }: { weeks: readonly StudyWeek[] }) {
+/**
+ * Activities finished each week: this week by type, then every week as bars with a table. Only the kinds whose
+ * own category is shared are counted; the others say "not shared" (owner decision, 18 Dec 2026).
+ */
+function Finished({ weeks, hidden, name }: { weeks: readonly StudyWeek[]; hidden: Hidden; name: string }) {
   const id = useId();
+  const kinds = ACTIVITY_KINDS.filter((kind) => finishedKindShown(kind, hidden));
+  const notShared = <FinishedNotShared name={name} sources={hiddenFinishedSources(hidden)} />;
+  if (!kinds.length) return notShared;
   const current = weeks[0]!;
   const totals = activityTotals(weeks);
   const all = ACTIVITY_KINDS.reduce((sum, kind) => sum + totals[kind], 0);
@@ -141,7 +148,7 @@ function Finished({ weeks }: { weeks: readonly StudyWeek[] }) {
     <>
       <p className="gd-sentence">{sentence}</p>
       <dl className="gd-types" aria-label="Finished this week, by type">
-        {ACTIVITY_KINDS.map((kind) => (
+        {kinds.map((kind) => (
           <div key={kind} className="gd-types__row" data-none={current.finished[kind] === 0 || undefined}>
             <dt>{ACTIVITY_LABELS[kind].type}</dt>
             <dd>{current.finished[kind] ? activityCountText(kind, current.finished[kind]) : "None this week"}</dd>
@@ -172,7 +179,7 @@ function Finished({ weeks }: { weeks: readonly StudyWeek[] }) {
                 <thead>
                   <tr>
                     <th scope="col">Week</th>
-                    {ACTIVITY_KINDS.map((kind) => (
+                    {kinds.map((kind) => (
                       <th scope="col" key={kind}>
                         {ACTIVITY_LABELS[kind].type}
                       </th>
@@ -184,7 +191,7 @@ function Finished({ weeks }: { weeks: readonly StudyWeek[] }) {
                   {weeks.map((week) => (
                     <tr key={week.start}>
                       <th scope="row">{week.current ? "This week" : `Week of ${formatDay(week.start)}`}</th>
-                      {ACTIVITY_KINDS.map((kind) => (
+                      {kinds.map((kind) => (
                         <td key={kind}>{week.finished[kind]}</td>
                       ))}
                       <td>{week.total}</td>
@@ -196,6 +203,7 @@ function Finished({ weeks }: { weeks: readonly StudyWeek[] }) {
           </details>
         </figure>
       ) : null}
+      {notShared}
       <p className="gd-caption">
         Counts by week, never by time of day. <SampleTag />
       </p>
@@ -291,7 +299,7 @@ function Activity({ link, record, hidden }: { link: ChildLink; record: ChildReco
           hidden.has("finished") ? (
             <NotShared name={link.name} what="What they finished" />
           ) : weeks.length ? (
-            <Finished weeks={weeks} />
+            <Finished weeks={weeks} hidden={hidden} name={link.name} />
           ) : (
             <p className="gd-empty">Nothing finished yet.</p>
           )

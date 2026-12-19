@@ -267,7 +267,7 @@ describe("the Children page", () => {
     fireEvent.click(within(sim).getByRole("button", { name: "Accept as Jonah" }));
     const linked = await screen.findByRole("list", { name: "Linked children" });
     expect(within(linked).getByRole("link", { name: "Jonah" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Jonah. Choose a child" }));
+    fireEvent.click(screen.getByRole("button", { name: "Jonah, choose a child" }));
     expect(await screen.findByRole("menuitem", { name: /Jonah/ })).toBeInTheDocument();
   });
 

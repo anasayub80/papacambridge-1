@@ -42,6 +42,16 @@ export function longDay(date: string): string {
   return `${WEEKDAY.format(toUtc(date))} ${formatDay(date)}`;
 }
 
+/** A dated item's when: "10 December 2026", or "week of 7 December 2026" when only its week is shared (`weekOnly`). */
+export function whenText(item: { readonly day: string; readonly weekOnly?: true }): string {
+  return item.weekOnly ? `week of ${formatDay(item.day)}` : formatDay(item.day);
+}
+
+/** As `whenText`, with the weekday: "Thursday 10 December 2026", or "Week of 7 December 2026". */
+export function whenLong(item: { readonly day: string; readonly weekOnly?: true }): string {
+  return item.weekOnly ? `Week of ${formatDay(item.day)}` : longDay(item.day);
+}
+
 export function weekdayName(date: string): string {
   return WEEKDAY.format(toUtc(date));
 }
@@ -259,6 +269,21 @@ export function NotShared({ name, what }: { name: string; what: string }) {
         <b>{what}: not shared.</b> {name} chooses what to share with you.
       </span>
     </p>
+  );
+}
+
+/**
+ * The kinds of finished item this list leaves out because their own category isn't shared (owner decision,
+ * 18 Dec 2026): each says "not shared", in the approved neutral words, rather than a zero.
+ */
+export function FinishedNotShared({ name, sources }: { name: string; sources: readonly string[] }) {
+  if (!sources.length) return null;
+  return (
+    <div className="gd-ns-list">
+      {sources.map((what) => (
+        <NotShared key={what} name={name} what={what} />
+      ))}
+    </div>
   );
 }
 

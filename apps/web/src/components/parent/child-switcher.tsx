@@ -32,10 +32,12 @@ export function ChildSwitcher() {
         <button
           type="button"
           className="gd-switch"
-          aria-label={current ? `Child: ${current.name}, ${current.board} ${current.level}. Switch child` : `${triggerText}. Choose a child`}
+          // Starts with the words it shows (WCAG 2.5.3 Label in Name, 1D.7 PQA-015), so "Aisha" said aloud finds it.
+          aria-label={current ? `${current.name}, ${current.board} ${current.level}, switch child` : `${triggerText}, choose a child`}
         >
           <span className="gd-switch__name">{triggerText}</span>
-          {context ? <span className="gd-switch__ctx">{context}</span> : null}
+          {/* A space between the name and the board, as the page reads it (a flex container doesn't draw it). */}
+          {context ? <> <span className="gd-switch__ctx">{context}</span></> : null}
           <ChevronsUpDown width={16} height={16} strokeWidth={2} aria-hidden="true" />
         </button>
       }

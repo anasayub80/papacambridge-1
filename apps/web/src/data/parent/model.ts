@@ -209,6 +209,11 @@ export interface ResultRecord {
   readonly subject: string;
   readonly code: string;
   readonly day: IsoDate;
+  /**
+   * Set when the student doesn't share study days with this guardian: `day` is then the Monday of the result's
+   * week, never the day itself, so a result can't show which days they studied (owner decision, 18 Dec 2026).
+   */
+  readonly weekOnly?: true;
   readonly timed: boolean;
   readonly answerKey?: Score;
   readonly selfMarked?: Score;
@@ -223,6 +228,8 @@ export interface ActivityItem {
   readonly day: IsoDate;
   readonly kind: ActivityKind;
   readonly text: string;
+  /** As `ResultRecord.weekOnly`: without study days, `day` is its week's Monday. */
+  readonly weekOnly?: true;
 }
 
 /**

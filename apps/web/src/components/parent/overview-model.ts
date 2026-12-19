@@ -502,7 +502,7 @@ export function changeFromEarlier(
   const comparison = compareWithPrevious(result, results);
   if (comparison?.kind !== "compared") return null;
   const change = comparison.changes[0]!;
-  return { source: SOURCE_WORDS[change.source], from: change.from, day: comparison.previous.day, delta: change.delta };
+  return { source: SOURCE_WORDS[change.source], from: change.from, day: comparison.previous.day, ...(comparison.previous.weekOnly ? { weekOnly: true as const } : {}), delta: change.delta };
 }
 
 export interface TopicMarks {
@@ -647,6 +647,8 @@ export interface ResultsSummary {
   /** Results with marks from each source: counts of results, never marks added up. */
   readonly bySource: Readonly<Record<SourceId, number>>;
   readonly first: string | null;
+  /** The first result carries its week only (study days not shared). */
+  readonly firstWeekOnly: boolean;
 }
 
 /** What the shared results hold, as counts: never an overall score, average or ranking. */
@@ -660,21 +662,24 @@ export function resultsSummary(results: readonly ResultRecord[]): ResultsSummary
     marking: results.filter(stillMarking).length,
     bySource: { answerKey: results.filter((result) => result.answerKey).length, selfMarked: results.filter((result) => result.selfMarked).length },
     first: ordered[ordered.length - 1]?.day ?? null,
+    firstWeekOnly: ordered[ordered.length - 1]?.weekOnly === true,
   };
 }
 
 export interface ActivityDay {
   readonly day: string;
+  /** The items carry their week only (study days not shared): `day` is its Monday. */
+  readonly weekOnly?: true;
   readonly items: readonly string[];
 }
 
 /** Up to five completed items, newest day first, grouped by day. */
 export function recentActivity(record: ChildRecord): ActivityDay[] {
-  const days: { day: string; items: string[] }[] = [];
+  const days: { day: string; weekOnly?: true; items: string[] }[] = [];
   for (const item of [...record.activity].sort((a, b) => compareDates(b.day, a.day)).slice(0, ACTIVITY_LIMIT)) {
     const last = days[days.length - 1];
     if (last && last.day === item.day) last.items.push(item.text);
-    else days.push({ day: item.day, items: [item.text] });
+    else days.push({ day: item.day, ...(item.weekOnly ? { weekOnly: true as const } : {}), items: [item.text] });
   }
   return days;
 }
