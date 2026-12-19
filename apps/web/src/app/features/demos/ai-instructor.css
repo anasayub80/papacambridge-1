@@ -1,0 +1,150 @@
+@layer theme, base, components, utilities;
+
+/* ==========================================================================
+   AI Instructor 24/7 Calling: the design preview of a proposed call window
+   (components/features/demos/ai-instructor-demo.tsx). The call's stage borrows the course player's
+   light-on-dark frame and caption style (`--vp-*`, the same in both themes); the controls and the
+   lesson steps sit on the page's own surfaces. Tokens only; both themes.
+   ========================================================================== */
+
+@layer components {
+  /* ---------- Bar (as the MCQ demo's) ---------- */
+  .fl-call__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--card); }
+  .fl-call__title { display: flex; flex-direction: column; gap: var(--space-label); min-width: 0; margin-right: auto; }
+  .fl-call__title span { font-size: 16px; line-height: 24px; font-weight: 500; }
+  .fl-call__title small { font-size: var(--type-meta); line-height: 18px; color: var(--muted); }
+
+  .fl-call__body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+  .fl-call__main { display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 24px; }
+
+  /* ---------- The call's stage ---------- */
+  .fl-call__stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    min-height: 360px;
+    overflow: hidden;
+    padding: 24px;
+    border-radius: 16px;
+    background: var(--vp-frame);
+    color: var(--vp-ink);
+    container-type: inline-size;
+  }
+  .fl-call[data-phase="live"] .fl-call__stage { padding: 64px 16px 112px; }
+  .fl-call__stage :focus-visible { outline: 2px solid var(--vp-focus); outline-offset: 3px; }
+
+  .fl-call__card { display: grid; justify-items: center; gap: 10px; max-width: 520px; text-align: center; }
+  .fl-call__k { color: var(--vp-ink-2); font-size: var(--type-meta); line-height: 18px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .fl-call__h { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -.2px; text-wrap: balance; }
+  .fl-call__h:focus { outline: none; }
+  .fl-call__h:focus-visible { outline: 2px solid var(--vp-focus); outline-offset: 4px; border-radius: 4px; }
+  .fl-call__p { max-width: 440px; color: var(--vp-ink-2); font-size: 15px; line-height: 22px; text-wrap: pretty; }
+  .fl-call__go { margin-top: 10px; background: var(--vp-big); color: var(--vp-big-ink); }
+  .fl-call__go:hover { background: var(--vp-ink); }
+  .fl-call__tnum { font-variant-numeric: tabular-nums; }
+
+  .fl-call__covered { display: grid; gap: 8px; margin: 6px 0 4px; text-align: left; }
+  .fl-call__covered li { display: flex; gap: 10px; font-size: 16px; line-height: 24px; }
+  .fl-call__covered svg { flex: none; margin-top: 3px; color: var(--vp-fill); }
+
+  /* On call: who is on the line, top; the instructor, centred; captions, bottom. */
+  .fl-call__status { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  .fl-call__on, .fl-call__you { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 12px; border-radius: 999px; background: var(--vp-overlay); font-size: var(--type-meta); line-height: 20px; font-weight: 600; }
+  .fl-call__on i { width: 8px; height: 8px; border-radius: 50%; background: var(--vp-fill); }
+  .fl-call__you { color: var(--vp-ink-2); }
+  .fl-call__you[data-speaking] { color: var(--vp-ink); }
+
+  .fl-call__who { display: grid; justify-items: center; gap: 4px; text-align: center; }
+  .fl-call__name { margin-top: 12px; font-size: 22px; line-height: 30px; font-weight: 600; }
+  .fl-call__state { color: var(--vp-ink-2); font-size: var(--type-note); line-height: 20px; }
+
+  /* Level bars beside whoever is speaking. Still unless a line is being spoken. */
+  .fl-call__voice { display: inline-flex; align-items: center; gap: 6px; height: 48px; }
+  .fl-call__voice i { width: 6px; height: 100%; border-radius: 3px; background: var(--vp-track); transform: scaleY(.16); transition: transform .3s var(--ease), background-color .3s; }
+  .fl-call__voice[data-on] i { background: var(--vp-fill); animation: fl-call-level .9s var(--ease) infinite alternate; }
+  .fl-call__voice[data-on] i:nth-child(2) { animation-delay: -.45s; }
+  .fl-call__voice[data-on] i:nth-child(3) { animation-delay: -.2s; }
+  .fl-call__voice[data-on] i:nth-child(4) { animation-delay: -.65s; }
+  .fl-call__voice[data-on] i:nth-child(5) { animation-delay: -.35s; }
+  .fl-call__voice--sm { gap: 2px; height: 14px; }
+  .fl-call__voice--sm i { width: 3px; border-radius: 2px; }
+  @keyframes fl-call-level { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+
+  .fl-call__cc { position: absolute; left: 16px; right: 16px; bottom: 20px; display: flex; justify-content: center; }
+  .fl-call__line { max-width: min(100%, 720px); padding: 8px 14px; border-radius: 8px; background: var(--vp-overlay); font-size: clamp(16px, 2.4cqi, 20px); line-height: 1.45; text-align: center; text-wrap: pretty; animation: fl-call-in .3s var(--ease); }
+  .fl-call__who-k { color: var(--vp-fill); font-weight: 700; }
+  .fl-call__off { padding: 4px 12px; border-radius: 999px; background: var(--vp-overlay); color: var(--vp-ink-2); font-size: var(--type-meta); line-height: 20px; }
+  @keyframes fl-call-in { from { opacity: 0; transform: translateY(6px); } }
+
+  /* ---------- Call controls (round, labelled; on the page's surface) ---------- */
+  .fl-call__ctrls { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; }
+  .fl-call__clock { justify-self: start; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text-2); font-size: 15px; line-height: 22px; font-weight: 600; }
+  .fl-call__btns { display: flex; gap: 12px; }
+  .fl-call__btn { display: grid; justify-items: center; gap: 6px; min-width: 76px; color: var(--text-2); font-size: var(--type-meta); line-height: 18px; font-weight: 500; cursor: pointer; }
+  .fl-call__ic { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--text); transition: background-color .2s, border-color .2s, color .2s; }
+  .fl-call__btn:hover .fl-call__ic { background: var(--gray-100); }
+  /* On (muted, captions shown): tint, accent edge and weight, never colour alone. */
+  .fl-call__btn[aria-pressed="true"] { color: var(--text); font-weight: 600; }
+  .fl-call__btn[aria-pressed="true"] .fl-call__ic { border-color: var(--accent); background: var(--accent-tint); color: var(--accent-deep-text); }
+  .fl-call__btn--end { color: var(--text); }
+  .fl-call__btn--end .fl-call__ic { border-color: var(--danger); background: var(--danger); color: var(--bg); }
+  .fl-call__btn--end:hover .fl-call__ic { border-color: var(--danger); background: var(--danger); box-shadow: var(--shadow-1); }
+  .fl-call__btn:focus-visible { outline: none; }
+  .fl-call__btn:focus-visible .fl-call__ic { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* ---------- Lesson steps ---------- */
+  .fl-call__side { display: flex; flex-direction: column; gap: 14px; padding: 24px 20px; border-left: 1px solid var(--line); background: var(--card); }
+  .fl-call__side-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+  .fl-call__side-h { font-size: 16px; line-height: 24px; font-weight: 600; }
+  .fl-call__count { color: var(--muted); font-size: var(--type-meta); line-height: 18px; font-variant-numeric: tabular-nums; }
+  .fl-call__seg { display: flex; gap: 4px; }
+  .fl-call__seg i { flex: 1 1 0; height: 4px; border-radius: 999px; background: var(--line); transition: background-color .3s; }
+  .fl-call__seg i[data-on] { background: var(--accent); }
+  .fl-call__steps { display: grid; gap: 2px; }
+  .fl-call__steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 48px; padding: 6px 10px; border-radius: 10px; color: var(--text-2); }
+  .fl-call__steps li[data-state="now"] { background: var(--accent-tint); box-shadow: inset 3px 0 0 var(--accent); color: var(--text); }
+  .fl-call__n { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); font-size: var(--type-meta); line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .fl-call__steps li[data-state="now"] .fl-call__n { border-color: var(--accent); color: var(--accent-deep-text); }
+  .fl-call__steps li[data-state="done"] .fl-call__n { border-color: var(--green-line); background: var(--green-tint); color: var(--green); }
+  .fl-call__st { display: grid; min-width: 0; }
+  .fl-call__st span { font-size: 15px; line-height: 22px; }
+  .fl-call__steps li[data-state="now"] .fl-call__st span { font-weight: 600; }
+  .fl-call__st small { color: var(--muted); font-size: var(--type-meta); line-height: 18px; }
+  .fl-call__play { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fl-call .fl-call__play .btn[aria-disabled="true"] { border-color: var(--disabled-border); background: var(--disabled-bg); color: var(--disabled-text); cursor: not-allowed; }
+  .fl-call__hint { color: var(--muted); font-size: var(--type-note); line-height: 20px; text-wrap: pretty; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1060px) {
+    .fl-call__body { grid-template-columns: 1fr; }
+    .fl-call__side { border-top: 1px solid var(--line); border-left: 0; }
+    .fl-call__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  }
+  @media (max-width: 720px) {
+    .fl-call__bar { padding: 12px 16px; }
+    .fl-call__main { gap: 16px; padding: 12px; }
+    .fl-call__stage { aspect-ratio: auto; min-height: 420px; border-radius: 12px; }
+    .fl-call[data-phase="live"] .fl-call__stage { padding: 64px 12px 136px; }
+    .fl-call__cc { left: 12px; right: 12px; bottom: 12px; }
+    .fl-call__h { font-size: 20px; line-height: 28px; }
+    .fl-call__ctrls { grid-template-columns: 1fr; justify-items: center; }
+    .fl-call__clock { justify-self: center; }
+    .fl-call__btns { gap: 8px; }
+    .fl-call__side { padding: 20px 16px; }
+    .fl-call__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* Narrow phones: one step a row, so no step name wraps. */
+  @media (max-width: 480px) {
+    .fl-call__steps { grid-template-columns: 1fr; gap: 2px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fl-call__line { animation: none; }
+    .fl-call__voice i, .fl-call__seg i, .fl-call__ic { transition: none; }
+    /* Still bars of different heights show who is speaking. */
+    .fl-call__voice[data-on] i { animation: none; transform: scaleY(.55); }
+    .fl-call__voice[data-on] i:nth-child(2), .fl-call__voice[data-on] i:nth-child(4) { transform: scaleY(.85); }
+    .fl-call__voice[data-on] i:nth-child(3) { transform: scaleY(1); }
+  }
+}

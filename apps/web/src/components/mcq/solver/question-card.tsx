@@ -80,7 +80,8 @@ export interface QuestionCardProps {
   readonly onClear: (questionId: string) => void;
   readonly onStrike: (questionId: string, option: string) => void;
   readonly onFlag: (questionId: string) => void;
-  readonly onSave: (question: McqQuestion) => void;
+  /** Save to My Library; left out where nothing can be saved (the feature page's demo), which hides the button. */
+  readonly onSave?: (question: McqQuestion) => void;
   readonly onCheck: (questionId: string) => void;
   readonly onReveal: (questionId: string) => void;
   readonly onTryAgain: (questionId: string) => void;
@@ -139,20 +140,22 @@ function QuestionCardBase(props: QuestionCardProps) {
           >
             <Flag width={18} height={18} strokeWidth={2} aria-hidden="true" fill={flagged ? "currentColor" : "none"} />
           </button>
-          <button
-            type="button"
-            className="mq-ibtn"
-            aria-pressed={props.saved}
-            aria-label={`Save ${label}`}
-            title={props.saved ? "Saved to My Library" : "Save to My Library"}
-            onClick={() => props.onSave(question)}
-          >
-            {props.saved ? (
-              <BookmarkCheck width={18} height={18} strokeWidth={2} aria-hidden="true" />
-            ) : (
-              <Bookmark width={18} height={18} strokeWidth={2} aria-hidden="true" />
-            )}
-          </button>
+          {props.onSave ? (
+            <button
+              type="button"
+              className="mq-ibtn"
+              aria-pressed={props.saved}
+              aria-label={`Save ${label}`}
+              title={props.saved ? "Saved to My Library" : "Save to My Library"}
+              onClick={() => props.onSave?.(question)}
+            >
+              {props.saved ? (
+                <BookmarkCheck width={18} height={18} strokeWidth={2} aria-hidden="true" />
+              ) : (
+                <Bookmark width={18} height={18} strokeWidth={2} aria-hidden="true" />
+              )}
+            </button>
+          ) : null}
           {props.canShowInPaper ? (
             <button type="button" className="mq-ibtn" aria-label={`Show ${label} in the question paper`} title="Show in the question paper" onClick={() => props.onShowInPaper(question)}>
               <FileText width={18} height={18} strokeWidth={2} aria-hidden="true" />

@@ -240,7 +240,7 @@ function PartView({
   attempt: PaperAttempt;
   scheme: SchemeState;
   actions: PaperActions;
-  ai: AiContext;
+  ai?: AiContext;
   hasNext: boolean;
 }) {
   const ref = attempt.parts.find((entry) => entry.id === part.id);
@@ -287,7 +287,7 @@ function PartView({
   const Heading = part.label ? "h3" : "h2";
   // AI marking: the result belongs to the answer it marked; a changed answer clears it.
   const answerText = partAnswerText(part, attempt);
-  const aiNow = aiView(ai.entries[part.id] ?? null, answerKey(answerText), ai.gate, hasAnswerText(answerText));
+  const aiNow = ai ? aiView(ai.entries[part.id] ?? null, answerKey(answerText), ai.gate, hasAnswerText(answerText)) : null;
   const aiPanelId = `pa-ai-${part.id}`;
   const selfMark = () => {
     focusScheme.current = true;
@@ -333,7 +333,7 @@ function PartView({
         <div className="pa-part__foot">
           <StateTag state={state} score={mark?.score ?? null} max={part.marks} />
           <div className="pa-part__acts">
-            <AiMarkButton id={aiButtonId(part.id)} gate={ai.gate} view={aiNow} name={name.toLowerCase()} panelId={aiPanelId} onPress={() => actions.aiPress(part)} />
+            {ai ? <AiMarkButton id={aiButtonId(part.id)} gate={ai.gate} view={aiNow} name={name.toLowerCase()} panelId={aiPanelId} onPress={() => actions.aiPress(part)} /> : null}
             {!checked ? (
               <button type="button" className={`btn btn--sm ${state === "answered" ? "btn--primary" : "btn--neutral"}`} onClick={selfMark}>
                 {state === "answered" ? "Check answer" : "Show the mark scheme"}
@@ -341,29 +341,33 @@ function PartView({
               </button>
             ) : null}
           </div>
-          <p className="sr-only" role="status">
-            {aiAnnouncement(aiNow, name)}
-          </p>
+          {ai ? (
+            <p className="sr-only" role="status">
+              {aiAnnouncement(aiNow, name)}
+            </p>
+          ) : null}
         </div>
 
-        <AiMarkingPanel
-          id={aiPanelId}
-          gate={ai.gate}
-          view={aiNow}
-          name={name.toLowerCase()}
-          headingLevel={part.label ? 4 : 3}
-          scheme={partScheme}
-          editable={!locked}
-          checked={checked}
-          partId={part.id}
-          products={ai.products}
-          signInHref={ai.signInHref}
-          paperLabel={ai.paperLabel}
-          inked={attempt.inked.includes(question.id)}
-          onRetry={() => actions.aiPress(part)}
-          onSelfMark={selfMark}
-          onUsePrepared={(prepared) => actions.aiUsePrepared(part, prepared)}
-        />
+        {ai ? (
+          <AiMarkingPanel
+            id={aiPanelId}
+            gate={ai.gate}
+            view={aiNow}
+            name={name.toLowerCase()}
+            headingLevel={part.label ? 4 : 3}
+            scheme={partScheme}
+            editable={!locked}
+            checked={checked}
+            partId={part.id}
+            products={ai.products}
+            signInHref={ai.signInHref}
+            paperLabel={ai.paperLabel}
+            inked={attempt.inked.includes(question.id)}
+            onRetry={() => actions.aiPress(part)}
+            onSelfMark={selfMark}
+            onUsePrepared={(prepared) => actions.aiUsePrepared(part, prepared)}
+          />
+        ) : null}
 
         {checked ? (
           <div ref={schemeRef} className="pa-scheme" tabIndex={-1} aria-label={`Mark scheme for ${name.toLowerCase()}`}>
@@ -415,7 +419,8 @@ export function PaperQuestionView({
   scheme: SchemeState;
   settings: ToolSettings;
   actions: PaperActions;
-  ai: AiContext;
+  /** AI Mark Answer for every part; left out where no AI marking is offered (the Write Papers Online page's demo), which hides it. */
+  ai?: AiContext;
   /** The paper's last part (it has no "Next part"). */
   lastPartId: string;
 }) {

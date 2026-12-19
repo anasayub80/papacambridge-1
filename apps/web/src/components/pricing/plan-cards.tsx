@@ -1,5 +1,6 @@
 "use client";
 
+import "@/app/pricing/plan-benefit-links.css";
 import type { BoardSlug } from "@/data/boards";
 import { COMPARE_HEADING_ID, COMPARE_ID } from "@/data/plan-comparison";
 import { priceAmountLabel, priceLabel, type PricingPrice } from "@/data/pricing";
@@ -48,7 +49,9 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import Link from "next/link";
 import { useId, useSyncExternalStore, type MouseEvent } from "react";
+import { useBenefitLink } from "./benefit-links";
 
 /*
  * The Student Plan cards (pricing redesign brief, 14 Dec 2026), drawn after the Gemini pricing cards:
@@ -144,13 +147,28 @@ export function Note({ n }: { n?: number }) {
   );
 }
 
+/**
+ * A benefit's name: a link to its feature landing page once live (feature landing pages brief, 19 Dec
+ * 2026, Phase 6), in the name's own colour with a quiet underline (`plan-benefit-links.css`); plain
+ * text otherwise, and always where no plans page hands the links down (the guardian checkout).
+ */
+function BenefitName({ name }: { name: string }) {
+  const page = useBenefitLink(name);
+  if (!page) return <>{name}</>;
+  return (
+    <Link className="spc-card__link" href={page}>
+      {name}
+    </Link>
+  );
+}
+
 function Row({ feature }: { feature: PlanFeature }) {
   return (
     <li>
       <BenefitIcon icon={feature.icon} size={20} />
       <span>
         <b>
-          {feature.name}
+          <BenefitName name={feature.name} />
           <Note n={feature.note} />
         </b>
         <span>{feature.detail}</span>
@@ -165,7 +183,7 @@ function AlsoRow({ feature }: { feature: PlanFeature }) {
     <li>
       <BenefitIcon icon={feature.icon} size={20} />
       <b>
-        {feature.name}
+        <BenefitName name={feature.name} />
         <Note n={feature.note} />
       </b>
     </li>

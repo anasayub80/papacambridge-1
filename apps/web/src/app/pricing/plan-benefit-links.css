@@ -1,0 +1,22 @@
+@layer theme, base, components, utilities;
+
+/*
+ * A plan card's benefit name that opens its feature landing page (feature landing pages brief,
+ * 19 Dec 2026, Phase 6): the name's own colour and weight, a quiet hairline underline that says it is
+ * a link, full strength on hover. No chevron: a card lists only its benefits' own icons.
+ */
+@layer components {
+  .spc-card__link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    border-radius: 4px;
+    transition: text-decoration-color .2s;
+  }
+  .spc-card__link:hover { text-decoration-color: currentColor; }
+  @media (prefers-reduced-motion: reduce) {
+    .spc-card__link { transition: none; }
+  }
+}

@@ -1,0 +1,152 @@
+@layer theme, base, components, utilities;
+
+/* ==========================================================================
+   The annotation pages' demonstration (components/features/demos/annotation-demo.tsx): the reader's
+   annotation toolbar and layer (workspace.css) over a synthetic question paper and mark scheme. The
+   pages are drawn in page points: `--u` is one point at the page's current width, so text, figure and
+   marks scale together and stay aligned at any width. Pages follow the site theme, as the reader's
+   do by default: dark pages and lightened ink in the dark theme. Tokens only.
+   ========================================================================== */
+
+@layer components {
+  .fl-ann { display: flex; flex-direction: column; min-height: 640px; }
+
+  /* The demo bar, as the MCQ Solver demo's. */
+  .fl-ann__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--card); }
+  .fl-ann__title { display: flex; flex-direction: column; gap: var(--space-label); min-width: 0; margin-right: auto; }
+  .fl-ann__title span { font-size: 16px; line-height: 24px; font-weight: 500; }
+  .fl-ann__title small { font-size: var(--type-meta); line-height: 18px; color: var(--muted); }
+
+  /* The reader's toolbar, on the frame's surfaces. */
+  .fl-ann .ws-annot-row { border-bottom-color: var(--line); }
+
+  /* Which document the tools act on: the panes' headings on wide screens. */
+  .fl-ann__docs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--line-2); background: var(--bg); }
+  .fl-ann__doc {
+    min-height: 48px;
+    padding: 0 20px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: color .2s, box-shadow .2s;
+  }
+  .fl-ann__doc + .fl-ann__doc { border-left: 1px solid var(--line-2); }
+  .fl-ann__doc:hover { color: var(--text); }
+  .fl-ann__doc[aria-checked="true"] { color: var(--text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+  .fl-ann__doc:focus-visible { outline-offset: -4px; }
+
+  .fl-ann__panes { display: grid; flex: 1 1 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fl-ann__pane { display: flex; min-width: 0; }
+  .fl-ann__pane + .fl-ann__pane { border-left: 1px solid var(--line-2); }
+
+  /* The desk and page: the reader's surfaces (`.pdf-view`, `.pdf-page`), not scrolling here. */
+  .fl-ann .fl-ann__desk {
+    display: flex;
+    flex: 1 1 auto;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px;
+    overflow: visible;
+    overscroll-behavior: auto;
+    scrollbar-gutter: auto;
+    touch-action: auto;
+  }
+  .fl-ann .fl-ann__page { width: min(100%, 480px); aspect-ratio: 480 / 600; container-type: inline-size; }
+  [data-theme="dark"] .fl-ann .fl-ann__desk {
+    --pdf-paper: var(--pdf-dark-paper);
+    --annot-red: var(--annot-dark-red);
+    --annot-blue: var(--annot-dark-blue);
+    --annot-green: var(--annot-dark-green);
+    --annot-black: var(--annot-dark-black);
+    --annot-yellow: var(--annot-dark-yellow);
+    --annot-note-bg: var(--annot-dark-note-bg);
+    --annot-note-ink: var(--annot-dark-note-ink);
+  }
+  [data-theme="dark"] .fl-ann .annot__stroke--highlighter { opacity: .5; mix-blend-mode: screen; }
+
+  /* ---------- The sample pages, in page points ---------- */
+  .fl-ann__sheet {
+    --u: calc(100cqw / 480);
+    --fl-ann-ink: var(--annot-black);
+    --fl-ann-muted: color-mix(in srgb, var(--fl-ann-ink) 64%, var(--pdf-paper));
+    --fl-ann-rule: color-mix(in srgb, var(--fl-ann-ink) 34%, var(--pdf-paper));
+    position: absolute;
+    inset: 0;
+    padding: calc(var(--u) * 28) calc(var(--u) * 32);
+    color: var(--fl-ann-ink);
+    font-size: calc(var(--u) * 20);
+    line-height: 1.4;
+  }
+  .fl-ann__strip {
+    padding-bottom: calc(var(--u) * 10);
+    border-bottom: calc(var(--u) * 1.25) solid var(--fl-ann-rule);
+    color: var(--fl-ann-muted);
+    font-size: calc(var(--u) * 18.5);
+    line-height: 1.35;
+    text-align: center;
+  }
+  .fl-ann__row { display: grid; grid-template-columns: calc(var(--u) * 40) minmax(0, 1fr) calc(var(--u) * 36); align-items: baseline; }
+  .fl-ann__row--q { grid-template-columns: calc(var(--u) * 40) minmax(0, 1fr); margin-top: calc(var(--u) * 20); }
+  .fl-ann__num { font-weight: 700; }
+  .fl-ann__num--part { font-weight: 400; }
+  .fl-ann__marks { font-weight: 600; text-align: right; }
+  .fl-ann__fig { margin: calc(var(--u) * 6) 0 0; }
+  .fl-ann__circuit { display: block; width: 100%; height: auto; }
+  .fl-ann__fig figcaption { color: var(--fl-ann-muted); font-size: calc(var(--u) * 18.5); line-height: 1.35; text-align: center; }
+  .fl-ann__part { margin-top: calc(var(--u) * 16); }
+  .fl-ann__lines { display: grid; margin: calc(var(--u) * 2) calc(var(--u) * 36) 0 calc(var(--u) * 40); }
+  .fl-ann__line { display: flex; align-items: flex-end; gap: calc(var(--u) * 12); height: calc(var(--u) * 34); }
+  .fl-ann__line::after { content: ""; flex: 1 1 auto; margin-bottom: calc(var(--u) * 5); border-bottom: calc(var(--u) * 1.5) dotted var(--fl-ann-rule); }
+  .fl-ann__line-label { line-height: 1.2; }
+
+  .fl-ann__heading { margin-top: calc(var(--u) * 20); font-weight: 700; }
+  .fl-ann__table { width: 100%; margin-top: calc(var(--u) * 14); border-collapse: collapse; }
+  .fl-ann__table :is(th, td) {
+    padding: calc(var(--u) * 8) calc(var(--u) * 10);
+    border: calc(var(--u) * 1.25) solid var(--fl-ann-rule);
+    text-align: left;
+    vertical-align: top;
+  }
+  .fl-ann__table thead th { font-weight: 700; }
+  .fl-ann__table tbody th { width: calc(var(--u) * 76); font-weight: 600; }
+  .fl-ann__table .fl-ann__marks { width: calc(var(--u) * 76); text-align: right; }
+  .fl-ann__table tfoot th { font-weight: 700; text-align: right; }
+  .fl-ann__point { display: block; }
+  .fl-ann__guide { display: block; margin-top: calc(var(--u) * 6); color: var(--fl-ann-muted); font-size: calc(var(--u) * 18.5); line-height: 1.35; font-style: italic; }
+
+  /* ---------- Narrower: one document at a time, chosen with the switch ---------- */
+  @media (max-width: 1060px) {
+    .fl-ann__docs {
+      display: flex;
+      align-self: center;
+      gap: 2px;
+      margin: 16px 16px 0;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card);
+    }
+    .fl-ann__doc { min-height: 40px; padding: 0 16px; border-radius: 999px; white-space: nowrap; }
+    .fl-ann__doc + .fl-ann__doc { border-left: 0; }
+    .fl-ann__doc[aria-checked="true"] { background: var(--accent-tint); color: var(--accent-deep-text); box-shadow: none; }
+    .fl-ann__doc:focus-visible { outline-offset: 2px; }
+    .fl-ann__panes { grid-template-columns: minmax(0, 1fr); }
+    .fl-ann__pane:not([data-active]) { display: none; }
+    .fl-ann__pane + .fl-ann__pane { border-left: 0; }
+    /* The switch sits on the desk. */
+    .fl-ann { background: var(--pdf-desk); }
+    .fl-ann .fl-ann__desk { padding-top: 16px; }
+  }
+  @media (max-width: 720px) {
+    .fl-ann { min-height: 560px; }
+    .fl-ann__bar { padding: 12px 16px; }
+    .fl-ann__docs { margin: 12px 12px 0; }
+    .fl-ann .fl-ann__desk { padding: 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fl-ann__doc { transition: none; }
+  }
+}

@@ -60,6 +60,140 @@
 | Rejected UI v1 (Phase 1A.1 + 1A.2 design, design-asset Phase A, concept art) | Rejected by the owner 8 Dec 2026; archived locally (below) | None. Its layout directions (design-asset Phases B and C) are superseded; the pack's brand assets and artwork stay in use (owner, 8 Dec 2026) |
 | Production release | None. The owner's Vercel test deployment (`papacambridge-1.vercel.app`, `noindex`) rebuilds from `main`; since 12 Dec 2026 its builds show the test data (owner request: `next.config.ts` sets `PC_FIXTURES=1` when `VERCEL=1`; `PC_FIXTURES=0` in the Vercel project turns it off) | No production deployment or migration; remove the Vercel test-data line before any real launch |
 
+## Feature landing pages: audit, feature registry, a page for every feature, discovery pages, menu and plan links (owner brief "PapaCambridge — Complete Feature Landing Pages and Navigation System", 19 Dec 2026; saved verbatim at `qa/briefs/feature-landing-pages-brief.md`; the audit, registry and MCQ Solver reference page came first; the owner answered the open questions the same day (below) and approved the page's design ("yeah its great now"), and the other pages, the discovery pages, the menu and the plan links followed on it; built and checked the same day in an APFS clone of `HEAD` plus this work; not committed)
+
+**Audit.** Access comes from `FEATURE_RULES` (`data/learner-access.ts`); plans from `STUDENT_PLAN_TIERS[].includes` (`data/student-plans.ts`, matching `data/plan-comparison.ts`). In the "Plans" column, "Every plan" means Go, Plus, Pro and Ultra.
+
+| Feature | Real status | Route or interface | Access rule | Plans | Reusable components |
+|---|---|---|---|---|---|
+| MCQ Solver (Flash Reveal is part of it) | Built (1B.3) | `/mcq` → subject → paper → solve | `mcq-solver`: free, owner | Every plan | `components/mcq/solver` (`QuestionCard`, `Navigator`), `lib/mcq` |
+| Flashcards | Built; sample decks for a few maths and science topics | `/learn/flashcards`, after sign-in | `flashcards`: free, owner (19 Dec 2026) | None | `components/flashcards` |
+| Basic Annotation | Built; pen, highlighter, eraser, text notes; kept in the tab only | the paper reader | `reader`, `annotations`: free | None | `components/workspace/annotations` |
+| Full Featured Annotation (the owner's Advanced Annotation) | Not built; what it adds over Basic is undefined | none | none | Every plan | the free annotation layer |
+| Write Papers Online | Built, on retyped interactive papers only | `routes.paperAnswer` | none (plan benefit) | Every plan | the answer workspace |
+| Mark My Answers | Self-marking built; AI estimates only with fixtures | the answer workspace | none (plan benefit) | Every plan | `ai-marking.tsx` |
+| Track Your Progress | Built | `/learn/progress`, after sign-in | `progress`: premium, owner (19 Dec 2026; was free, proposed) | Every plan | `components/progress` |
+| Study Assistant | Panel built; replies only with fixtures | paper, note and course pages | none (plan benefit) | Every plan | the assistant panel |
+| Parent / Guardian Dashboard | Prototype; 404 in production builds | `/parent` | none (plan benefit) | Every plan | `components/parent` (public code may not import it) |
+| AI Instructor 24/7 Calling | Not built | none | none | Pro, Ultra | none |
+| Ad-Free Study Experience | Not built; the site shows no ads | none | none | Every plan | none |
+| Enhanced AI Usage | Not built; no AI provider or quota | none | none | Plus, Pro, Ultra | none |
+| Higher AI Usage Limits | Not built; no AI provider or quota | none | none | Pro, Ultra | none |
+| Ultra AI Reasoning | Not built | none | none | Ultra | none |
+| Near-Unlimited AI Usage | Not built | none | none | Ultra | none |
+
+Enhanced AI Usage (Plus) is not in the brief's list, but the Plus card and the comparison table show it, so it is in the registry with the other AI usage levels (owner: keep what the plans show).
+
+**Registry** (`data/features/registry.ts`):
+
+- **Entries:** the brief's 14 features and Enhanced AI Usage, each with:
+  - name and aliases;
+  - summary (a plan benefit's own detail text) and icon;
+  - category and slug;
+  - real status and a status note;
+  - access source, tool source and related features;
+  - whether it appears in the menu.
+- **Access:** `featureAccess()` works out Free, Premium or undecided from `FEATURE_RULES` and the plan inclusions. It holds no prices and no tiers of its own.
+- **Links:**
+  - `featureToolHref()` gives the same destinations as the header's Features menu, the board included;
+  - `featurePagePath()` returns a path only for a live page;
+  - `featureSitemapEntries()` builds sitemap entries.
+- **Live pages:** all 15 entries (`pageLive`), each with content in `data/features/page-content.ts`.
+
+**Reference page `/features/mcq-solver`** (`app/features/[feature]/page.tsx`):
+
+- **Route:** one route, statically generated for live pages only; other slugs 404.
+- **Sections:** hero, a live demo, benefits, steps, capabilities, the tool on a phone, access, related features, FAQ and a closing CTA. The design rules are in UI_GUIDELINES §4, "Feature landing pages".
+- **Files:**
+  - copy in `data/features/mcq-solver-page.ts`;
+  - the shared layout in `components/features/feature-landing.tsx`;
+  - styles in `app/features/features.css`.
+- **The demo** (`components/features/demos/mcq-solver-demo.tsx`):
+  - it is the solver's own `QuestionCard` and `Navigator`, on the first five single questions of the synthetic CAIE IGCSE Physics 0625 sample paper;
+  - the attempt lives in memory only and never touches the attempt, library or progress stores;
+  - mark keys load when an answer is first checked;
+  - the demo loads lazily, within one viewport of the screen;
+  - it is labelled "Synthetic sample".
+- **`question-card.tsx`:** `onSave` became optional, and the Save button shows only where it is passed. The solver is unchanged.
+- **Access shown:** "Free for everyone · Also in every Student Plan". No prices.
+- **Board:** CTAs keep the remembered board (`/mcq?board=`, `/pricing?board=…#plans`).
+- **SEO:**
+  - title, description, canonical and Open Graph addresses on `https://papacambridge.com` (the root layout's `metadataBase`, `lib/site-url.ts`), no share image yet;
+  - WebApplication (with its production URL) and FAQPage JSON-LD;
+  - `app/sitemap.ts` lists the live feature pages on the production domain;
+  - the root layout stays `noindex`.
+- **Menu:** the Features menu's MCQ Solver opens `/features/mcq-solver` (one address for every board). Each other item opens its landing page once that is live, and its tool until then. `/features/…` pages mark Features as the current menu.
+
+**Every feature's page (after the design approval).** All 15 follow the reference page (UI_GUIDELINES §4, "Feature landing pages"); copy in `data/features/<slug>-page.ts`, demos in `components/features/demos/`, each loaded on its own (`feature-demo-slot.tsx`, setups prepared on the server in `data/features/demos.ts`).
+
+- **Built tools, with a live demo on the tool's own components and synthetic data held in memory, never the learner stores:**
+  - Flashcards: the study screen's card and round logic, six cards from the synthetic Physics 0625 "Motion" deck;
+  - Basic and Full Featured Annotation: one demo on the reader's annotation toolbar and layer, over a synthetic question paper and mark scheme;
+  - Write Papers Online and Mark My Answers: one demo on the answer workspace's navigator and question view, on the synthetic Mathematics 0580 sample paper; Mark My Answers adds a sample student's answers and sample AI results labelled "Sample result · Written in advance, not AI";
+  - Track Your Progress: My progress's own Overview, Strengths and weaknesses and Mistakes views on an invented student;
+  - Study Assistant: the panel's own messages and follow-ups, with scripted replies labelled "Written in advance, not AI".
+- **Parent / Guardian Dashboard:** six recorded screens of the `/parent` prototype with its sample family (desktop and phone, light and dark: 24 WebP images, 1.3 MB, in `public/features/parent-guardian-dashboard/`, one fetched at a time), because public code may not import the portal. No prices.
+- **Not built (`soon`: "Coming soon" and "Design preview" tags; copy only from the plan line and its AI footnote):**
+  - AI Instructor 24/7 Calling: a proposed call window with a scripted lesson, with no sound, microphone, recording or sending;
+  - Ultra AI Reasoning: a proposed step-by-step layout on a question written in advance.
+- **Plan benefits with nothing to try:** Ad-Free has no demo (the site shows no advertising); the three AI usage levels compare the plans' own AI levels and tools, with no numbers.
+- **Discovery pages:** `/features`, `/features/free` and `/features/premium` (`components/features/feature-overview.tsx`): one band per registry category, the AI usage levels as one row, CollectionPage JSON-LD; in the sitemap.
+- **Menu (Phase 2):** each Features item opens its landing page; Premium also lists AI Instructor 24/7 Calling, Parent / Guardian Dashboard and Ad-Free; "All free features" and "All premium features" open the discovery pages. The AI usage levels are not listed.
+- **Plan links (Phase 6):** a benefit's name on a plan card or in Compare Student Plans opens its landing page. The plans page hands the links down (`components/pricing/benefit-links.tsx`), so the guardian checkout, which shares the cards, keeps plain names and loads no learner modules (`parent-boundary.test.ts`). No price, inclusion, limit, duration or checkout change.
+- **Existing files changed for the demos (backward compatible):**
+  - `components/learning/flashcards/flashcard-study.tsx`: exports `CardView` and `answerPart`;
+  - `components/workspace/annotations/store.ts`: documents whose key starts `memory/` are never stored (`MEMORY_KEY_PREFIX`, `forgetMemoryAnnotations`); every other key as before. The MCQ Solver demo's rough work now uses it: it had been written to session storage;
+  - `components/papers/answer/paper-question.tsx`: `ai` is optional, and without it AI Mark Answer isn't shown (the Write Papers Online demo);
+  - `test/flashcards-discovery.test.tsx`: Features › Flashcards opens `/features/flashcards`.
+- **Copy:** sample-data features are described as the full features (owner), so the pages don't state prototype storage limits ("kept in this tab", "on this device"). Demos stay labelled "Synthetic sample", and FAQs that list the available papers or decks say "In this preview … synthetic samples": remove those lines when real content replaces the samples.
+- **Shared layout:** the hero eyebrow wraps between name and tier on a narrow screen; headings keep "Parent /" together.
+- **Found, not fixed (existing tool):** in Strengths and weaknesses, "Mistakes in this topic" opens Mistakes filtered by subject only: `lib/progress/filters.ts` clears `topic` whenever `subject` is in the change. The Track Your Progress demo shows it as it is.
+
+**Checks:** in an APFS clone of `HEAD` (`2a6b1a2`) plus only this work, with its own `pnpm install`. The full working copy's clone fails `pnpm typecheck` in `data/legal.ts`, which is another session's uncommitted 1B.12B work.
+
+- `pnpm lint`: 0 errors, and the existing `prototype/pro-access` warning.
+- `pnpm typecheck`: passes.
+- `pnpm test`: 100 files, 1,644 tests pass, including the new `feature-registry` and `feature-landing` tests (22).
+- `pnpm build`: passes. `/features/mcq-solver` is prerendered (SSG) with `noindex`, its canonical URL and JSON-LD; `sitemap.xml` is empty.
+- `pnpm check:fixtures-bundle`: passes.
+- **Browser:** headless Chrome on a `PC_FIXTURES=1` dev server, at 375, 768, 1440 and 1920 px in light and dark.
+  - No horizontal overflow, and no console errors.
+  - The demo checks an answer, shows feedback and opens a question from the navigator.
+  - Keyboard: 47 Tab stops in reading order, each with a visible focus ring.
+  - Evidence: `qa/feature-pages/` (screenshots, `keyboard.md`, `run-log.json`).
+- **After the owner's answers (same clone, rerun):**
+  - `pnpm lint` (0 errors), `pnpm typecheck`, `pnpm test` (1,644 pass), `pnpm build` and `pnpm check:fixtures-bundle` all pass;
+  - the built page's canonical, `og:url` and JSON-LD `url` are `https://papacambridge.com/features/mcq-solver`; `sitemap.xml` lists it; `noindex` stays;
+  - in the browser, Features › MCQ Solver opens the feature page, with no console errors (`qa/feature-pages/menu-mcq-solver-opens-feature-page-1440-dark.jpg`).
+- **Found and fixed in QA:**
+  - the demo's figures needed `app/content.css`;
+  - the hero title wrapped badly at 375 px, so the size floor went from 44 to 38 px, with balanced wrapping.
+
+- **After every page (same clone, rerun):**
+  - `pnpm lint` (0 errors, the existing warning), `pnpm typecheck`, `pnpm test` (112 files, 1,749 tests), `pnpm build` (the 15 pages, `/features`, `/features/free` and `/features/premium` prerendered; `sitemap.xml` lists 18 addresses on the production domain; `noindex` stays) and `pnpm check:fixtures-bundle` all pass. The bundle check now reports "Sample reply" in 6 files (report-only): the Study Assistant demo's own label;
+  - the full working copy, other sessions' unfinished work included: `vitest`, 117 files, 1,846 tests pass;
+  - each page's own browser pass at 375, 768, 1440 and 1920 px in both themes, its demo states and a keyboard pass, in `qa/feature-pages/<slug>/`.
+  - after integration, the pages as they now stand at 375, 768, 1440 and 1920 px in both themes: 8 of the 18 (the three discovery pages, MCQ Solver, Flashcards, both annotation pages and Write Papers Online), with no overflow, each headline phrase on one line, every demo loaded and no console errors (`qa/feature-pages/final/`); the owner skipped the rest.
+
+**Owner's answers (19 Dec 2026)** and what changed:
+
+1. **Track Your Progress is premium.** `FEATURE_RULES.progress` is now premium, basis owner. It changes labels only: the learner's subject Progress tile now says "Student Plan", like the other premium tools; nothing is blocked.
+2. **Flashcards are free.** `FEATURE_RULES.flashcards` basis is now owner.
+3. **Full Featured Annotation is the Advanced Annotation.** One entry, `full-featured-annotation`. What it adds over Basic is still not defined.
+4. **Sample-data features:** pages describe Study Assistant, Mark My Answers and the Parent / Guardian Dashboard as the full features. The owner will replace the sample data. Demos on the pages stay labelled "Synthetic sample".
+5. **AI Instructor, Ad-Free and the AI usage levels get their own pages.** Where nothing is built, the demonstration is a clearly identified design preview (brief, Phase 5).
+6. **Enhanced AI Usage:** keep only what the UI shows. The plans show it, so it is in the registry (not in the menu).
+7. **Domain:** `https://papacambridge.com` (BLUEPRINT "Search and URLs").
+8. **Menu:** the owner opened MCQ from the Features menu and got `/mcq`, not the feature page, as on the reference site. The menu now opens the landing page.
+
+**Design:** approved by the owner on 19 Dec 2026 ("yeah its great now"), as the template for the other feature pages.
+
+**Still open for the owner:**
+
+1. **Full Featured Annotation:** what it adds over Basic Annotation (saving to the account, downloading, more tools?), so its page can say so. Until then both annotation pages describe the same tools and share one demo; the Full Featured page claims no difference.
+2. **Mark My Answers' AI marking:** the plans list it in every Student Plan ("marked automatically, with feedback"), and the page presents AI marking as part of it; the prototype grants AI marking through product purchases, and plan-based AI marking is recorded as undecided (`plan-access-preview.tsx`). Which is right?
+3. **`/free-features`** now overlaps `/features/free`: keep both, or send one to the other?
+
 ## Header: Features menu corrected to the site's tools, Free and Premium (owner brief "Correct the Features Navigation Menu", 19 Dec 2026; saved verbatim at `qa/briefs/features-menu-correction-brief.md`; built and checked the same day in an APFS clone of the main checkout; committed to `main` and pushed the same day on the owner's instruction ("Commit and push"))
 
 - **Menu:** Features now lists tools only, in two columns: "Free features · {board}" and "Premium features · {board}" (crown on the heading). Free: Flashcards, MCQ Solver, Basic Annotation, then "All free features". Premium: Write Papers Online, Mark My Answers, Full Featured Annotation (the owner's Advanced Annotation, one entry), Track Your Progress, Study Assistant, then "All premium features". Every row is a bare icon and a name. Past Papers, the four paper products, Practice/Mock Papers, the three video course categories and Revision Notes left Features; their own menus are unchanged. Supersedes the rows of the 19 Dec section below; Track Your Progress (owner: "Premium", 19 Dec 2026) is in Premium.

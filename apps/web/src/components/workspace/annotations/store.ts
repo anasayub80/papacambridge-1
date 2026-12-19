@@ -5,7 +5,8 @@
  * any zoom or pane size. Each document has its own undo and redo history. Persistence is
  * temporary and local: `sessionStorage`, one key per document, cleared when the tab closes. The
  * one exception is drawing on an interactive past paper (keys starting `paper/`), kept in
- * `localStorage` so the attempt resumes after the browser closes, like its answers.
+ * `localStorage` so the attempt resumes after the browser closes, like its answers. Documents
+ * whose key starts `memory/` (the feature pages' demonstrations) are never stored at all.
  * Nothing is sent to a server in this prototype.
  */
 import { useSyncExternalStore } from "react";
@@ -103,9 +104,14 @@ export function sanitiseAnnotations(raw: unknown): Annotation[] {
 /** Documents whose drawings stay on this device (interactive past paper attempts). */
 export const DEVICE_KEY_PREFIX = "paper/";
 
+/** Documents kept in memory only, never written to any storage (a feature page's demonstration). */
+export const MEMORY_KEY_PREFIX = "memory/";
+
+const inMemory = (key: string) => key.startsWith(MEMORY_KEY_PREFIX);
+
 function storage(key: string): Storage | null {
   try {
-    if (typeof window === "undefined") return null;
+    if (typeof window === "undefined" || inMemory(key)) return null;
     return key.startsWith(DEVICE_KEY_PREFIX) ? window.localStorage : window.sessionStorage;
   } catch {
     return null;
@@ -131,6 +137,12 @@ export function forgetDeviceAnnotations(prefix: string) {
   } catch {
     // Storage unavailable: nothing was kept.
   }
+}
+
+/** Drops the in-memory documents whose key starts with `prefix` (a demonstration that starts again or closes). */
+export function forgetMemoryAnnotations(prefix: string) {
+  if (!inMemory(prefix)) return;
+  for (const key of [...entries.keys()]) if (key.startsWith(prefix)) entries.delete(key);
 }
 
 function snapshot(entry: Entry): AnnotationDocState {
@@ -177,6 +189,11 @@ function save(key: string, entry: Entry) {
 }
 
 function scheduleSave(key: string, entry: Entry) {
+  if (inMemory(key)) {
+    // Nothing is written: marks stay unsaved for as long as the page is open.
+    entry.status = entry.items.length ? "draft" : "empty";
+    return;
+  }
   entry.status = "draft";
   if (entry.timer) clearTimeout(entry.timer);
   entry.timer = setTimeout(() => {

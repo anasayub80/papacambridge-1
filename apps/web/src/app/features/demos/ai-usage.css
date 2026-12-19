@@ -1,0 +1,67 @@
+@layer theme, base, components, utilities;
+
+/* The AI usage pages' demonstration: the Student Plans' AI levels and tools (components/features/demos/ai-usage-demo.tsx). */
+@layer components {
+  .fl-aiu { display: flex; flex-direction: column; min-height: 640px; }
+  .fl-aiu__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--card); }
+  .fl-aiu__title { display: flex; flex-direction: column; gap: var(--space-label); min-width: 0; margin-right: auto; }
+  .fl-aiu__title span { font-size: 16px; line-height: 24px; font-weight: 500; }
+  .fl-aiu__title small { font-size: var(--type-meta); line-height: 18px; color: var(--muted); }
+
+  .fl-aiu__body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .fl-aiu__pick { display: flex; flex-direction: column; gap: 32px; padding: 40px; border-right: 1px solid var(--line); }
+  .fl-aiu__tools { display: flex; flex-direction: column; padding: 40px; background: var(--card); }
+  .fl-aiu__label { font-size: var(--type-note); line-height: 20px; font-weight: 500; color: var(--muted); }
+
+  .fl-aiu__plans { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .fl-aiu__plan {
+    min-width: 88px;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text-2);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color .2s, border-color .2s, color .2s;
+  }
+  .fl-aiu__plan:hover { background: var(--gray-50); }
+  .fl-aiu__plan[aria-checked="true"] { border-color: var(--accent-line); background: var(--accent-tint); color: var(--accent-deep-text); font-weight: 600; }
+
+  .fl-aiu__level h3 { margin-top: 8px; font-size: 32px; line-height: 40px; font-weight: 500; letter-spacing: -.4px; }
+  .fl-aiu__detail { margin-top: 8px; max-width: 46ch; font-size: 17px; line-height: 26px; color: var(--text-2); }
+  .fl-aiu__meter { margin-top: 28px; }
+  .fl-aiu__steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .fl-aiu__steps > span { height: 12px; border-radius: 999px; background: var(--line); transition: background-color .25s; }
+  .fl-aiu__steps > span.is-on { background: var(--accent); }
+  .fl-aiu__scale { display: flex; justify-content: space-between; margin-top: 8px; font-size: var(--type-min); line-height: 16px; color: var(--muted); }
+
+  .fl-aiu__tools ul { margin-top: 12px; border-top: 1px solid var(--line); }
+  .fl-aiu__tools li { border-bottom: 1px solid var(--line); }
+  .fl-aiu__row { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 4px; color: var(--text); }
+  a.fl-aiu__row { text-decoration: none; transition: background-color .2s; }
+  a.fl-aiu__row:hover { background: var(--gray-50); }
+  .fl-aiu__tool { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: 16px; line-height: 24px; font-weight: 500; }
+  .fl-aiu__tool small { font-size: var(--type-meta); line-height: 18px; font-weight: 400; color: var(--muted); }
+  .fl-aiu__yes { flex: none; color: var(--accent-text); }
+  .fl-aiu__no { flex: none; color: var(--muted); }
+  .is-out .fl-aiu__tool { color: var(--muted); }
+  .fl-aiu__go { flex: none; color: var(--muted); }
+  .fl-aiu__note { margin-top: auto; padding-top: 24px; font-size: var(--type-note); line-height: 20px; color: var(--muted); }
+
+  @media (max-width: 900px) {
+    .fl-aiu__body { grid-template-columns: minmax(0, 1fr); }
+    .fl-aiu__pick { padding: 28px 20px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .fl-aiu__tools { padding: 28px 20px; }
+    .fl-aiu__level h3 { font-size: 26px; line-height: 34px; }
+  }
+  @media (max-width: 480px) {
+    .fl-aiu__bar { padding: 12px 16px; }
+    .fl-aiu__plan { min-width: 0; flex: 1 1 calc(50% - 4px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fl-aiu__plan, .fl-aiu__steps > span, a.fl-aiu__row { transition: none; }
+  }
+}

@@ -479,9 +479,10 @@ function Study({ context, deck, from }: { context: FlashcardContext; deck: Flash
 }
 
 /** The answer box is the topic questions' text field, two lines to start, with its typing tools. */
-const answerPart = (cardId: string): QuestionPart => ({ id: cardId, label: "", stem: [], marks: 0, response: "text", lines: 2 });
+export const answerPart = (cardId: string): QuestionPart => ({ id: cardId, label: "", stem: [], marks: 0, response: "text", lines: 2 });
 
-function CardView({
+/** One card: tap or click to flip, drag the flipped card to rate it. Exported for the Flashcards landing page's demo. */
+export function CardView({
   card,
   flipped,
   reducedMotion,

@@ -1,11 +1,25 @@
-import { BotMessageSquare, ChartColumn, CheckCheck, Highlighter, Keyboard, Layers, ListChecks, PenLine, type LucideIcon } from "lucide-react";
+import {
+  BotMessageSquare,
+  ChartColumn,
+  CheckCheck,
+  Highlighter,
+  Keyboard,
+  Layers,
+  ListChecks,
+  PenLine,
+  PhoneCall,
+  ShieldCheck,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import type { MenuIconId, NavLink } from "./nav-data";
 
 /**
  * The Features menu's icons (owner, 19 Dec 2026): bare lucide icons, no tile, fill or colour of their
  * own; they take the link's colour. The site's own icon for each tool: Flashcards and MCQ Solver as on
  * the Free Features page, the plans page's benefit icons for the premium tools, and the reader's
- * annotation pen for Basic Annotation (Full Featured Annotation has the plans' Highlighter).
+ * annotation pen for Basic Annotation (Full Featured Annotation has the plans' Highlighter); the plans'
+ * icons too for the benefits with a landing page only (AI Instructor, Parent / Guardian Dashboard, Ad-Free).
  */
 const MENU_ICONS: Readonly<Record<MenuIconId, LucideIcon>> = {
   layers: Layers,
@@ -16,6 +30,9 @@ const MENU_ICONS: Readonly<Record<MenuIconId, LucideIcon>> = {
   highlighter: Highlighter,
   "chart-column": ChartColumn,
   "bot-message-square": BotMessageSquare,
+  "phone-call": PhoneCall,
+  users: Users,
+  "shield-check": ShieldCheck,
 };
 
 /**

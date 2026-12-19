@@ -1,6 +1,7 @@
 import type { BoardSlug, ExamBoardCandidate } from "@/data/boards";
 import { COMPILED_PAST_PAPERS_ID, COMPILED_PAST_PAPERS_TITLE } from "@/data/compiled-past-papers";
 import { COURSE_MENU_ORDER, getCourseCategory } from "@/data/course-model";
+import { feature as featureEntry, FEATURES_FREE_PATH, FEATURES_PREMIUM_PATH, featurePagePath, type FeatureId } from "@/data/features/registry";
 import { getQualifications, getSubjects } from "@/data/curriculum";
 import { freeFeatureHref, freeFeatures, type FreeFeatureId } from "@/data/free-features";
 import { TOPICAL_SOLVED_ID, TOPICAL_SOLVED_TITLE, YEARLY_SOLVED_ID, YEARLY_SOLVED_TITLE } from "@/data/solved-past-papers";
@@ -24,7 +25,10 @@ export type MenuIconId =
   | "check-check"
   | "highlighter"
   | "chart-column"
-  | "bot-message-square";
+  | "bot-message-square"
+  | "phone-call"
+  | "users"
+  | "shield-check";
 
 /**
  * `sub` is a muted line under the label. `icon` draws a bare icon before the label in the header
@@ -61,8 +65,8 @@ const PREDICTED_ORDER: Partial<Record<BoardSlug, readonly string[]>> = { caie: [
 
 /**
  * The Plans page's "Compare Student Plans" table (`COMPARE_ID`): every Student Plan benefit, Go to
- * Ultra. The Premium Features page (owner brief, 18 Dec 2026), on the chosen board: Features › "All
- * premium features" opens it (19 Dec 2026).
+ * Ultra, on the chosen board. Features › "All premium features" opened it until /features/premium
+ * existed (owner brief, 19 Dec 2026, Phase 3); kept for the pages that link the comparison.
  */
 export function premiumFeaturesHref(board: BoardSlug | null): string {
   return `${PRICING_PATH}${board ? `?${new URLSearchParams({ board }).toString()}` : ""}#${COMPARE_ID}`;
@@ -71,7 +75,8 @@ export function premiumFeaturesHref(board: BoardSlug | null): string {
 /**
  * The Free Features page (owner, 18 Dec 2026, approving a small page): the free features from the
  * approved classification (`data/free-features.ts`): Past Papers, MCQ Practice and Flashcards, each
- * opening its page on the chosen board. Features › "All free features" opens it (19 Dec 2026).
+ * opening its page on the chosen board. Features › "All free features" opened it until /features/free
+ * existed (owner brief, 19 Dec 2026, Phase 3).
  */
 export function freeFeaturesHref(board: BoardSlug | null): string {
   return routes.freeFeatures({ board });
@@ -91,29 +96,40 @@ export function freeFeaturesHref(board: BoardSlug | null): string {
  * paper (annotation, writing online, marking, the Study Assistant) open the paper selection flow:
  * where the Past Papers menu starts, on the chosen board.
  *
- * Not listed (owner brief, 19 Dec 2026): AI Instructor 24/7 Calling has no page or tool yet, and the
- * Parent / Guardian Dashboard is a prototype kept apart from public code (a 404 in a production build);
- * Ad-Free and the AI usage levels are plan benefits, not destinations.
+ * AI Instructor 24/7 Calling, the Parent / Guardian Dashboard and Ad-Free Study Experience have no
+ * public tool (nothing built, a prototype kept apart from public code, a plan benefit): each is listed
+ * only once its landing page is live (`pageOnly`). The AI usage levels are never listed (the brief:
+ * discoverable through the AI pages, the overview and the plans). Each column ends in its discovery
+ * page, /features/free or /features/premium (owner brief, 19 Dec 2026, Phase 3).
+ *
+ * Each item opens its feature landing page (`/features/{slug}`) once that page is live in the feature
+ * registry, as the brief asks ("Every feature menu item must open its dedicated public-facing
+ * explanation page"); until then it opens the tool as above, so no item points at a missing page.
  */
-type FeatureTool =
+type FeatureTool = { readonly feature: FeatureId } & (
   | { readonly free: FreeFeatureId; readonly label?: string; readonly icon: MenuIconId }
   | { readonly annotations: true; readonly label: string; readonly icon: MenuIconId }
-  | { readonly benefit: string; readonly inPaper?: true; readonly icon: MenuIconId };
+  | { readonly benefit: string; readonly inPaper?: true; readonly icon: MenuIconId }
+  | { readonly pageOnly: true; readonly icon: MenuIconId }
+);
 const FREE_TOOLS: readonly FeatureTool[] = [
-  { free: "flashcards", icon: "layers" },
-  { free: "mcq-solver", label: "MCQ Solver", icon: "list-checks" },
+  { feature: "flashcards", free: "flashcards", icon: "layers" },
+  { feature: "mcq-solver", free: "mcq-solver", label: "MCQ Solver", icon: "list-checks" },
   // The reader's own annotation pen.
-  { annotations: true, label: "Basic Annotation", icon: "pen-line" },
+  { feature: "basic-annotation", annotations: true, label: "Basic Annotation", icon: "pen-line" },
 ];
 // The plans page's icon for each.
 const PREMIUM_TOOLS: readonly FeatureTool[] = [
-  { benefit: "Write Papers Online", icon: "keyboard" },
-  { benefit: "Mark My Answers", icon: "check-check" },
+  { feature: "write-papers-online", benefit: "Write Papers Online", icon: "keyboard" },
+  { feature: "mark-my-answers", benefit: "Mark My Answers", icon: "check-check" },
   // Advanced Annotation: one entry, the plans' Full Featured Annotation.
-  { benefit: "Full Featured Annotation", icon: "highlighter" },
-  { benefit: "Track Your Progress", icon: "chart-column" },
+  { feature: "full-featured-annotation", benefit: "Full Featured Annotation", icon: "highlighter" },
+  { feature: "track-your-progress", benefit: "Track Your Progress", icon: "chart-column" },
   // It works inside the paper, note and course pages, so it has no page of its own.
-  { benefit: "Study Assistant", inPaper: true, icon: "bot-message-square" },
+  { feature: "study-assistant", benefit: "Study Assistant", inPaper: true, icon: "bot-message-square" },
+  { feature: "ai-instructor", pageOnly: true, icon: "phone-call" },
+  { feature: "parent-guardian-dashboard", pageOnly: true, icon: "users" },
+  { feature: "ad-free", pageOnly: true, icon: "shield-check" },
 ];
 
 function featuresMenu(board: ExamBoardCandidate | null, pastPapersHref: string | undefined): NavMenu {
@@ -123,7 +139,16 @@ function featuresMenu(board: ExamBoardCandidate | null, pastPapersHref: string |
   const papers = pastPapersHref ?? (slug ? routes.boardPastPapers(slug) : routes.boards());
   const rows = new Map(planComparison().categories.flatMap((category) => category.rows).map((row) => [row.name, row]));
   const free = new Map(freeFeatures().map((feature) => [feature.id, feature]));
+  // A live landing page takes the item's place; the tool's own conditions still decide whether it is listed.
   const link = (tool: FeatureTool): NavLink[] => {
+    const page = featurePagePath(tool.feature);
+    return toolLink(tool).map((item) => (page ? { ...item, href: page } : item));
+  };
+  const toolLink = (tool: FeatureTool): NavLink[] => {
+    if ("pageOnly" in tool) {
+      const page = featurePagePath(tool.feature);
+      return page ? [{ label: featureEntry(tool.feature).name, href: page, icon: tool.icon }] : [];
+    }
     if ("free" in tool) {
       const feature = free.get(tool.free);
       return feature ? [{ label: tool.label ?? feature.title, href: freeFeatureHref(tool.free, slug), icon: tool.icon }] : [];
@@ -138,8 +163,8 @@ function featuresMenu(board: ExamBoardCandidate | null, pastPapersHref: string |
     return benefit.page ? [{ label: benefit.name, href: featurePageHref(benefit.page, slug), icon: tool.icon }] : [];
   };
   const groups: NavGroup[] = [
-    { label: at("Free features"), items: FREE_TOOLS.flatMap(link), more: { label: "All free features", href: freeFeaturesHref(slug) } },
-    { label: at("Premium features"), premium: true, items: PREMIUM_TOOLS.flatMap(link), more: { label: "All premium features", href: premiumFeaturesHref(slug) } },
+    { label: at("Free features"), items: FREE_TOOLS.flatMap(link), more: { label: "All free features", href: FEATURES_FREE_PATH } },
+    { label: at("Premium features"), premium: true, items: PREMIUM_TOOLS.flatMap(link), more: { label: "All premium features", href: FEATURES_PREMIUM_PATH } },
   ];
   return { id: "features", label: "Features", groups: groups.filter((group) => group.items.length > 0) };
 }
@@ -308,8 +333,8 @@ export function publicSection(pathname: string | null): PublicSection {
   const [root] = parts;
   if (root === "pricing" || root === "pro") return "plans";
   if (root === "courses") return "courses";
-  // MCQ Practice and the Free Features page: both in the Features menu (owner, 19 Dec 2026; under More before).
-  if (root === "mcq" || root === "free-features") return "features";
+  // MCQ Practice, the Free Features page and the feature landing pages: all in the Features menu (owner, 19 Dec 2026).
+  if (root === "mcq" || root === "free-features" || root === "features") return "features";
   if (root === "preview") return parts.length === 2 ? (PREVIEW_SECTIONS[parts[1]!] ?? null) : null;
   if (root !== "boards") return null;
   // /boards/{board}/{resource}

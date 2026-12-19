@@ -1,0 +1,49 @@
+/* ==========================================================================
+   Parent / Guardian Dashboard feature page: the recorded-screens viewer inside the demo frame
+   (`.fl-demo__frame`, app/features/features.css). A title bar and the screens' tabs on the card
+   surface, then the chosen screen on the frame's soft stage, its caption and Previous / Next.
+   Tokens only (no fixed colours).
+   ========================================================================== */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Fills the slot's reserved height (its min-height), so the page never moves when it loads. */
+  .fl-pg { display: flex; flex-direction: column; min-height: inherit; }
+
+  .fl-pg__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--card); }
+  .fl-pg__title { display: flex; flex-direction: column; gap: var(--space-label); min-width: 0; margin-right: auto; }
+  .fl-pg__title span { font-size: 16px; line-height: 24px; font-weight: 500; }
+  .fl-pg__title small { font-size: var(--type-meta); line-height: 18px; color: var(--muted); }
+
+  /* The tabs sit on the bar's surface; the open panel (a Tab stop of its own) is the stage. */
+  .fl-pg__tabs { display: flex; flex: 1; flex-direction: column; }
+  .fl-pg__tabs > [role="tabpanel"]:not([hidden]) { display: flex; flex: 1; flex-direction: column; }
+  /* The frame clips anything outside it, so the panel's focus ring is drawn inside its edge (the
+     primitive's ring sits outside, in the utilities layer: only an important rule here outranks it). */
+  .fl-pg__tabs > [role="tabpanel"]:focus-visible { outline-offset: -4px !important; }
+  .fl-pg__list { padding: 0 12px; background: var(--card); }
+
+  .fl-pg__stage { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 16px; width: 100%; max-width: 1000px; margin: 0 auto; padding: 24px 24px 20px; }
+  .fl-pg__shot { overflow: hidden; width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+  .fl-pg__shot img { display: block; width: 100%; height: auto; }
+
+  .fl-pg__cap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  .fl-pg__place { flex: none; font-size: var(--type-meta); line-height: 20px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .fl-pg__text { flex: 1 1 320px; min-width: 0; font-size: 16px; line-height: 24px; color: var(--text-2); text-wrap: pretty; }
+  .fl-pg__pager { display: flex; flex: none; gap: var(--space-inline); margin-left: auto; }
+
+  @media (max-width: 1060px) {
+    .fl-pg__stage { padding: 24px 16px 20px; gap: 16px; }
+  }
+  @media (max-width: 720px) {
+    .fl-pg__bar { padding: 12px 16px; }
+    .fl-pg__list { padding: 0 4px; }
+    .fl-pg__stage { padding: 16px 12px; }
+    /* The phone recording, never wider than the phone it was recorded on. */
+    .fl-pg__shot { max-width: 390px; margin-inline: auto; border-radius: 12px; }
+    .fl-pg__text { flex-basis: 100%; order: 2; font-size: var(--type-note); line-height: 20px; }
+    .fl-pg__pager { order: 1; }
+    .fl-pg__pager .btn { min-height: 44px; }
+  }
+}

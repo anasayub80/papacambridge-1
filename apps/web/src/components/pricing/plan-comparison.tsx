@@ -6,6 +6,7 @@ import { COMPARE_HEADING_ID, COMPARE_ID, featurePageHref, type ComparisonCell, t
 import { ArrowRight, Check, ChevronDown, ChevronRight, Crown } from "lucide-react";
 import Link from "next/link";
 import { Suspense, useId, useState } from "react";
+import { useBenefitLink } from "./benefit-links";
 import { BenefitIcon, Note } from "./plan-cards";
 import { useHydrated, usePlanLevel } from "./plan-configurator";
 
@@ -117,14 +118,17 @@ export function PlanComparisonTable({ comparison }: { comparison: PlanComparison
 }
 
 function FeatureHeader({ row, board }: { row: ComparisonRow; board: BoardSlug | null }) {
+  // The feature's landing page once live (feature landing pages brief, Phase 6), else the page that offers it.
+  const landing = useBenefitLink(row.name);
+  const href = landing ?? (row.page ? featurePageHref(row.page, board) : null);
   return (
     <th scope="row">
       <span className="spc-cmp__feat">
         <BenefitIcon icon={row.icon} />
         <span>
           <b>
-            {row.page ? (
-              <Link className="spc-cmp__name" href={featurePageHref(row.page, board)}>
+            {href ? (
+              <Link className="spc-cmp__name" href={href}>
                 {row.name}
                 {/* A word joiner (CSS) and no wrapping keep the chevron on the name's last line. */}
                 <span className="spc-cmp__go" aria-hidden="true">

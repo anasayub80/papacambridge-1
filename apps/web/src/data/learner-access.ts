@@ -63,7 +63,8 @@ export const FEATURE_RULES: Readonly<Record<FeatureKey, ToolRule>> = {
     built: true,
     note: "Today's sample notes stay open. Which written notes are Pro is not decided",
   },
-  flashcards: { tier: "free", basis: "proposed", built: true, note: "Sample decks for some topics of a few maths and science subjects" },
+  // Free: owner, 19 Dec 2026 (feature landing pages, question 2).
+  flashcards: { tier: "free", basis: "owner", built: true, note: "Sample decks for some topics of a few maths and science subjects" },
   // Topic videos are not on the owner's plan list, so no plan is named for them.
   "revision-videos": { tier: "pro", basis: "owner", built: true, note: "Sample videos for a few topics; beside the notes in the topic workspace" },
   "crash-courses": { tier: "pro", basis: "owner", built: true, note: "Which crash courses Pro includes is not decided", plan: "crash-course" },
@@ -87,7 +88,8 @@ export const FEATURE_RULES: Readonly<Record<FeatureKey, ToolRule>> = {
   strengths: { tier: "undecided", basis: "undecided", built: true, note: "Topic categories from your marked answers" },
   mistakes: { tier: "free", basis: "proposed", built: true },
   "custom-tests": { tier: "undecided", basis: "undecided", built: true, note: "Built from each subject's sample questions" },
-  progress: { tier: "free", basis: "proposed", built: true },
+  // Track Your Progress is premium, a Student Plan benefit (owner, 19 Dec 2026).
+  progress: { tier: "pro", basis: "owner", built: true },
   "study-assistant": { tier: "pro", basis: "owner", built: true, note: "Prototype with sample replies; no AI yet", plan: "assistant-more" },
   "study-planner": { tier: "undecided", basis: "undecided", built: true, note: "A weekly plan from your subjects, exam dates and free time" },
   reader: { tier: "free", basis: "owner", built: true },

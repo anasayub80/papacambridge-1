@@ -1,5 +1,9 @@
 import { AppProviders } from "@/components/providers";
+import { BenefitLinksProvider } from "@/components/pricing/benefit-links";
+import { PlanCard } from "@/components/pricing/plan-cards";
 import { PlanComparisonTable } from "@/components/pricing/plan-comparison";
+import { benefitPageLinks, FEATURES, featurePageForBenefit, featurePagePath } from "@/data/features/registry";
+import { NO_ADDONS, planQuote, STUDENT_PLAN_TIERS } from "@/data/student-plans";
 import { isCourseCategory } from "@/data/course-model";
 import { featurePageHref, planComparison, type ComparisonRow } from "@/data/plan-comparison";
 import { isProductType } from "@/data/products";
@@ -25,6 +29,7 @@ vi.mock("next/navigation", () => ({
 beforeEach(() => window.localStorage.clear());
 
 const SRC = resolve(import.meta.dirname, "..");
+const read = (path: string) => readFileSync(resolve(SRC, path), "utf8");
 const rows = (): ComparisonRow[] => planComparison().categories.flatMap((category) => [...category.rows]);
 const row = (name: string) => rows().find((entry) => entry.name === name)!;
 
@@ -45,9 +50,12 @@ function pageFile(href: string): string {
 
 const renderTable = (board: string | null = "caie") => {
   if (board) window.localStorage.setItem("pc_selected_board", board);
+  // As the plans page renders it: each benefit's landing page handed down (Phase 6).
   return render(
     <AppProviders>
-      <PlanComparisonTable comparison={planComparison()} />
+      <BenefitLinksProvider links={benefitPageLinks()}>
+        <PlanComparisonTable comparison={planComparison()} />
+      </BenefitLinksProvider>
     </AppProviders>,
   );
 };
@@ -108,9 +116,10 @@ describe("Compare Student Plans: each feature opens its page (owner, 18 Dec 2026
     renderTable("caie");
     const table = screen.getByRole("table", { name: /feature by feature/ });
     const link = within(table).getByRole("link", { name: "Mark My Answers" });
-    await waitFor(() => expect(link).toHaveAttribute("href", "/boards/caie/past-papers"));
+    // A feature's landing page once live (feature landing pages brief, Phase 6), else where the site offers it.
+    await waitFor(() => expect(link).toHaveAttribute("href", featurePageForBenefit("Mark My Answers") ?? "/boards/caie/past-papers"));
     expect(within(table).getByRole("link", { name: "Topical Past Papers" })).toHaveAttribute("href", "/products?type=topical-papers&board=caie");
-    expect(within(table).getByRole("link", { name: "MCQ Solver" })).toHaveAttribute("href", "/mcq?board=caie");
+    expect(within(table).getByRole("link", { name: "MCQ Solver" })).toHaveAttribute("href", "/features/mcq-solver");
     // The chevron is decorative, and the name stays one piece of text (rows are found by it).
     const chevron = link.querySelector(".spc-cmp__go")!;
     expect(chevron).toHaveAttribute("aria-hidden", "true");
@@ -119,10 +128,13 @@ describe("Compare Student Plans: each feature opens its page (owner, 18 Dec 2026
     // The name link sits in the row header, beside its footnote, never wrapping it (no nested links).
     expect(link.closest("th")).toHaveAttribute("scope", "row");
     for (const anchor of table.querySelectorAll("a")) expect(anchor.querySelector("a")).toBeNull();
-    // A benefit with no page of its own stays text.
-    expect(within(table).queryByRole("link", { name: "Ad-Free Study Experience" })).toBeNull();
-    expect(within(table).getByText("Ad-Free Study Experience")).toBeInTheDocument();
-    expect(within(table).queryByRole("link", { name: /Ultra AI Reasoning/ })).toBeNull();
+    // A benefit with neither a landing page nor a page of its own stays text.
+    for (const entry of rows()) {
+      const landing = featurePageForBenefit(entry.name);
+      if (landing || entry.page) continue;
+      expect(within(table).queryByRole("link", { name: entry.name }), entry.name).toBeNull();
+      expect(within(table).getByText(entry.name)).toBeInTheDocument();
+    }
     // "Also sold on its own" stays where a product exists.
     expect(within(table).getAllByRole("link", { name: "Also sold on its own" })).toHaveLength(5);
   });
@@ -131,11 +143,14 @@ describe("Compare Student Plans: each feature opens its page (owner, 18 Dec 2026
     window.localStorage.setItem("pc_selected_board", "caie");
     const html = renderToString(
       <AppProviders>
-        <PlanComparisonTable comparison={planComparison()} />
+        <BenefitLinksProvider links={benefitPageLinks()}>
+          <PlanComparisonTable comparison={planComparison()} />
+        </BenefitLinksProvider>
       </AppProviders>,
     );
     expect(html).toContain('href="/products?type=compiled-past-papers"');
-    expect(html).toContain('href="/boards"');
+    // A landing page has one address for every board.
+    expect(html).toContain('href="/features/mcq-solver"');
     expect(html).not.toContain("board=caie");
   });
 
@@ -148,5 +163,74 @@ describe("Compare Student Plans: each feature opens its page (owner, 18 Dec 2026
     expect(rule(".spc-cmp__go")).toMatch(/white-space: nowrap/);
     expect(css).toContain('.spc-cmp__go::before { content: "\\2060"; }');
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.spc-cmp__name:hover \.spc-cmp__go svg \{ transform: none; \}/);
+  });
+});
+
+describe("Plan cards and the comparison open each feature's landing page (feature landing pages brief, 19 Dec 2026, Phase 6)", () => {
+  it("finds the landing page through the feature registry, for every benefit a feature names", () => {
+    for (const entry of FEATURES.filter((item) => item.access.benefit)) {
+      expect(featurePageForBenefit(entry.access.benefit!), entry.id).toBe(featurePagePath(entry.id));
+    }
+    expect(featurePageForBenefit("MCQ Solver")).toBe("/features/mcq-solver");
+    expect(featurePageForBenefit("Bulk Downloading")).toBeNull();
+    // What the plans page hands down: every benefit with a live landing page, and only those.
+    const links = benefitPageLinks();
+    for (const [name, page] of Object.entries(links)) expect(featurePageForBenefit(name), name).toBe(page);
+    expect(links["MCQ Solver"]).toBe("/features/mcq-solver");
+    expect(read("app/pricing/page.tsx")).toContain("<BenefitLinksProvider links={benefitPageLinks()}>");
+  });
+
+  it("links nothing where no plans page hands the links down (the guardian checkout shares the cards)", () => {
+    const tier = STUDENT_PLAN_TIERS[0]!;
+    const { container } = render(
+      <AppProviders>
+        <PlanCard tier={tier} quote={planQuote(tier, NO_ADDONS)} chosen={false} onChoose={() => {}} />
+      </AppProviders>,
+    );
+    expect(container.querySelectorAll("a.spc-card__link")).toHaveLength(0);
+    expect(screen.getByText("MCQ Solver")).toBeInTheDocument();
+    // The shared pricing parts never load the feature registry (which reads the learner access rules).
+    for (const file of ["components/pricing/plan-cards.tsx", "components/pricing/plan-comparison.tsx", "components/pricing/benefit-links.tsx"]) {
+      expect(read(file), file).not.toMatch(/data\/features\/registry/);
+    }
+  });
+
+  it("links each card's benefit names to their live landing pages, underlined quietly, and leaves the rest as text", () => {
+    for (const tier of STUDENT_PLAN_TIERS) {
+      const { container, unmount } = render(
+        <AppProviders>
+          <BenefitLinksProvider links={benefitPageLinks()}>
+            <PlanCard tier={tier} quote={planQuote(tier, NO_ADDONS)} chosen={false} onChoose={() => {}} />
+          </BenefitLinksProvider>
+        </AppProviders>,
+      );
+      const names = [...container.querySelectorAll(".spc-card__list b, .spc-card__also b")];
+      expect(names.length, tier.id).toBeGreaterThan(0);
+      for (const name of names) {
+        const text = name.firstChild?.textContent ?? "";
+        const landing = featurePageForBenefit(text);
+        const link = name.querySelector("a.spc-card__link");
+        if (landing) {
+          expect(link, `${tier.id} ${text}`).toHaveAttribute("href", landing);
+          // The name alone: a card lists only its benefits' own icons.
+          expect(link!.textContent).toBe(text);
+          expect(link!.querySelector("svg")).toBeNull();
+        } else {
+          expect(link, `${tier.id} ${text}`).toBeNull();
+        }
+      }
+      // The choose button and the footnotes are untouched: no link inside a link.
+      for (const anchor of container.querySelectorAll("a")) expect(anchor.querySelector("a")).toBeNull();
+      unmount();
+    }
+    // MCQ Solver is listed on every card (a Student Plan benefit too) and opens its page.
+    render(
+      <AppProviders>
+        <BenefitLinksProvider links={benefitPageLinks()}>
+          <PlanCard tier={STUDENT_PLAN_TIERS[0]!} quote={planQuote(STUDENT_PLAN_TIERS[0]!, NO_ADDONS)} chosen={false} onChoose={() => {}} />
+        </BenefitLinksProvider>
+      </AppProviders>,
+    );
+    expect(screen.getByRole("link", { name: "MCQ Solver" })).toHaveAttribute("href", "/features/mcq-solver");
   });
 });

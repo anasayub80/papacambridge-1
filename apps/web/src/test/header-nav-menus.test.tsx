@@ -14,6 +14,7 @@ import { NAV_ORDER, freeFeaturesHref, navMenus, premiumFeaturesHref, publicSecti
 import { PublicHeader } from "@/components/header/public-header";
 import { AppProviders } from "@/components/providers";
 import { EXAM_BOARDS, getBoardBySlug } from "@/data/boards";
+import { FEATURES, feature, featurePagePath, type FeatureId } from "@/data/features/registry";
 import { FREE_FEATURES_LEFT_OUT, freeFeatureHref, freeFeatures } from "@/data/free-features";
 import { FEATURE_RULES, type FeatureKey } from "@/data/learner-access";
 import { COMPARE_ID, COMPARED_NAMES, featurePageHref, planComparison } from "@/data/plan-comparison";
@@ -104,11 +105,12 @@ describe("the menus' sections", () => {
     expect(JSON.stringify(more)).not.toMatch(/More products|MCQ Practice|Flashcards/);
   });
 
-  it("links Premium Features to the plans' comparison on the chosen board, and asks for none when there is none", () => {
+  it("links Premium Features to its discovery page; the plans' comparison keeps the chosen board", () => {
     expect(COMPARE_ID).toBe("compare");
     expect(premiumFeaturesHref("caie")).toBe("/pricing?board=caie#compare");
     expect(premiumFeaturesHref(null)).toBe("/pricing#compare");
-    expect(menu(navMenus(null), "features").groups[1]!.more).toEqual({ label: "All premium features", href: "/pricing#compare" });
+    // Features › "All premium features" opens /features/premium now (owner brief, 19 Dec 2026, Phase 3).
+    expect(menu(navMenus(null), "features").groups[1]!.more).toEqual({ label: "All premium features", href: "/features/premium" });
     // The plans page renders that section: "Compare Student Plans", every plan benefit from student-plans.ts.
     expect(read("app/pricing/page.tsx")).toContain("<PlanComparisonTable");
     expect(read("components/pricing/plan-comparison.tsx")).toContain("id={COMPARE_ID}");
@@ -127,11 +129,13 @@ describe("Free Features reaches MCQ Practice and Flashcards", () => {
   it("opens the Free Features page on the chosen board, from the drawer's data", () => {
     expect(freeFeaturesHref("caie")).toBe("/free-features?board=caie");
     expect(freeFeaturesHref(null)).toBe("/free-features");
-    expect(menu(navMenus(getBoardBySlug("edexcel")), "features").groups[0]!.more).toEqual({ label: "All free features", href: "/free-features?board=edexcel" });
-    expect(menu(navMenus(null), "features").groups[0]!.more!.href).toBe("/free-features");
+    // Features › "All free features" opens /features/free now (owner brief, 19 Dec 2026, Phase 3).
+    expect(menu(navMenus(getBoardBySlug("edexcel")), "features").groups[0]!.more).toEqual({ label: "All free features", href: "/features/free" });
+    expect(menu(navMenus(null), "features").groups[0]!.more!.href).toBe("/features/free");
     // It is in the Features menu, like MCQ Practice (owner, 19 Dec 2026; under More before).
     expect(publicSection("/free-features")).toBe("features");
     expect(publicSection("/mcq")).toBe("features");
+    expect(publicSection("/features/mcq-solver")).toBe("features");
   });
 
   it("lists Past Papers, MCQ Practice and Flashcards, each a link to its page on the board", async () => {
@@ -247,9 +251,13 @@ describe("the header drawer", () => {
 
 describe("the Features menu (owner, 19 Dec 2026; corrected the same day)", () => {
   const FREE = ["Flashcards", "MCQ Solver", "Basic Annotation"];
-  const PREMIUM = ["Write Papers Online", "Mark My Answers", "Full Featured Annotation", "Track Your Progress", "Study Assistant"];
+  /** The plan benefits with no public tool: listed once their landing page is live (owner brief, 19 Dec 2026, Phase 2). */
+  const PAGE_ONLY = (["ai-instructor", "parent-guardian-dashboard", "ad-free"] as const).filter((id) => featurePagePath(id)).map((id) => feature(id).name);
+  const PREMIUM = ["Write Papers Online", "Mark My Answers", "Full Featured Annotation", "Track Your Progress", "Study Assistant", ...PAGE_ONLY];
   /** The products, courses and plan capabilities the correction takes out: each has its own menu, or no page. */
-  const NOT_LISTED = /Past Papers$|Compiled|Practice\/Mock|Video Course|Revision Notes|Flash Reveal|Ad-Free|AI Usage|AI Reasoning|AI Instructor|Guardian/;
+  const NOT_LISTED = /Past Papers$|Compiled|Practice\/Mock|Video Course|Revision Notes|Flash Reveal|AI Usage|AI Reasoning/;
+  /** A tool's place in the menu: its live landing page, else the tool. */
+  const pageOr = (id: FeatureId, tool: string) => featurePagePath(id) ?? tool;
   const APP = resolve(SRC, "app");
   /** Whether an address opens a page of the app: its segments matched against `app/`, `[param]` folders and `(group)` folders included. */
   const routeExists = (href: string): boolean => {
@@ -306,15 +314,22 @@ describe("the Features menu (owner, 19 Dec 2026; corrected the same day)", () =>
       const papers = slug ? `/boards/${slug}/past-papers` : "/boards";
       const [freeColumn, premiumColumn] = menu(navMenus(board), "features").groups;
       // Free: two entries of the Free Features page (MCQ Solver is the plans' and the rule's name for MCQ Practice) and the reader's annotations.
-      expect(freeColumn!.items.map((item) => item.href), board?.slug).toEqual([freeFeatureHref("flashcards", slug), freeFeatureHref("mcq-solver", slug), papers]);
+      // MCQ Solver opens its feature landing page, which is live (feature landing pages brief, 19 Dec 2026).
+      expect(freeColumn!.items.map((item) => item.href), board?.slug).toEqual([
+        pageOr("flashcards", freeFeatureHref("flashcards", slug)),
+        "/features/mcq-solver",
+        pageOr("basic-annotation", papers),
+      ]);
       expect(free.get("mcq-solver")!.title).toBe("MCQ Practice");
       expect(COMPARED_NAMES).toContain("MCQ Solver");
       expect([FEATURE_RULES.flashcards.tier, FEATURE_RULES["mcq-solver"].tier, FEATURE_RULES.annotations.tier, FEATURE_RULES.reader.tier]).toEqual(["free", "free", "free", "free"]);
       for (const item of premiumColumn!.items) {
-        // A Student Plan benefit by its name, opening the page its comparison row opens; tools used on a paper open the paper selection.
+        // A Student Plan benefit by its name, opening its landing page once live, else the page its
+        // comparison row opens; tools used on a paper open the paper selection.
         expect(COMPARED_NAMES, item.label).toContain(item.label);
+        const id = FEATURES.find((entry) => entry.name === item.label)!.id;
         const page = rows.get(item.label)!.page;
-        expect(item.href, item.label).toBe(page && page.kind !== "board-past-papers" ? featurePageHref(page, slug) : papers);
+        expect(item.href, item.label).toBe(pageOr(id, page && page.kind !== "board-past-papers" ? featurePageHref(page, slug) : papers));
       }
     }
     // The Study Assistant has no page of its own: it works inside a paper, note or course.
@@ -323,10 +338,13 @@ describe("the Features menu (owner, 19 Dec 2026; corrected the same day)", () =>
     const caie = navMenus(getBoardBySlug("caie"), "/boards/caie/igcse");
     const start = menu(caie, "papers").groups[0]!.items[0]!.href;
     const byLabel = new Map(links(menu(caie, "features")).map((link) => [link.label, link.href]));
-    for (const label of ["Basic Annotation", "Write Papers Online", "Mark My Answers", "Full Featured Annotation", "Study Assistant"]) expect(byLabel.get(label), label).toBe(start);
-    expect(byLabel.get("Track Your Progress")).toBe("/learn/progress");
-    expect(byLabel.get("MCQ Solver")).toBe("/mcq?board=caie");
-    expect(byLabel.get("Flashcards")).toBe("/learn/flashcards?board=caie");
+    for (const id of ["basic-annotation", "write-papers-online", "mark-my-answers", "full-featured-annotation", "study-assistant"] as const) {
+      expect(byLabel.get(feature(id).name), id).toBe(pageOr(id, start));
+    }
+    expect(byLabel.get("Track Your Progress")).toBe(pageOr("track-your-progress", "/learn/progress"));
+    // A live feature landing page replaces the tool (feature landing pages brief, 19 Dec 2026).
+    expect(byLabel.get("MCQ Solver")).toBe("/features/mcq-solver");
+    expect(byLabel.get("Flashcards")).toBe(pageOr("flashcards", "/learn/flashcards?board=caie"));
   });
 
   it("links every row and both overview pages to a page that exists, on the chosen board", () => {
@@ -335,9 +353,11 @@ describe("the Features menu (owner, 19 Dec 2026; corrected the same day)", () =>
         expect(routeExists(link.href), `${board?.slug} ${link.label} ${link.href}`).toBe(true);
         // The student's own progress has no board in its address, as from its comparison row.
         if (link.label === "Track Your Progress") {
-          expect(link.href).toBe("/learn/progress");
+          expect(link.href).toBe(pageOr("track-your-progress", "/learn/progress"));
           continue;
         }
+        // A feature landing page has one address for every board; the remembered board goes on with its links.
+        if (link.href.startsWith("/features/")) continue;
         if (board) expect(link.href, link.label).toMatch(new RegExp(`(board=${board.slug}(&|#|$))|^/boards/${board.slug}/`));
       }
     }
@@ -347,7 +367,8 @@ describe("the Features menu (owner, 19 Dec 2026; corrected the same day)", () =>
   it("asks for a board when none is chosen, never picking one", () => {
     const hrefs = links(menu(navMenus(null), "features")).map((link) => link.href);
     expect(hrefs.join(" ")).not.toMatch(/board=|\/boards\/[a-z]/);
-    expect(hrefs.filter((href) => href === "/boards")).toHaveLength(5);
+    // A paper is chosen from the boards; a landing page or the student's own pages need no board.
+    for (const href of hrefs) expect(href, href).toMatch(/^(\/boards|\/features(\/|$)|\/learn\/)/);
   });
 
   it("drops a free tool whose rule stops being free", async () => {
@@ -417,14 +438,14 @@ describe("the Features menu (owner, 19 Dec 2026; corrected the same day)", () =>
       expect(icons[0]).toHaveAttribute("aria-hidden", "true");
       expect(link.firstElementChild, link.textContent!).toBe(icons[0]);
     }
-    expect(within(panel).getByRole("link", { name: "MCQ Solver" })).toHaveAttribute("href", "/mcq?board=caie");
-    expect(within(panel).getByRole("link", { name: "Track Your Progress" })).toHaveAttribute("href", "/learn/progress");
+    expect(within(panel).getByRole("link", { name: "MCQ Solver" })).toHaveAttribute("href", "/features/mcq-solver");
+    expect(within(panel).getByRole("link", { name: "Track Your Progress" })).toHaveAttribute("href", pageOr("track-your-progress", "/learn/progress"));
     // No description lines in this panel.
     expect(panel.querySelectorAll("small")).toHaveLength(0);
     // Each column ends in its overview page, in the accent "All …" style.
     expect(columns.map((column) => [column.querySelector(".gh__menu-more a")!.textContent, column.querySelector(".gh__menu-more a")!.getAttribute("href")])).toEqual([
-      ["All free features", "/free-features?board=caie"],
-      ["All premium features", "/pricing?board=caie#compare"],
+      ["All free features", "/features/free"],
+      ["All premium features", "/features/premium"],
     ]);
     act(() => {
       fireEvent.keyDown(window, { key: "Escape" });
@@ -470,8 +491,8 @@ describe("the Features menu (owner, 19 Dec 2026; corrected the same day)", () =>
     expect(features.querySelectorAll("svg.menu-ic, small")).toHaveLength(0);
     // Each section ends in its overview page ("All …", accent, 500).
     expect([...features.querySelectorAll(".mnav__group > a.mnav__more")].map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
-      ["All free features", "/free-features?board=caie"],
-      ["All premium features", "/pricing?board=caie#compare"],
+      ["All free features", "/features/free"],
+      ["All premium features", "/features/premium"],
     ]);
     // The crown once, on the Premium features heading, kept on its last word.
     const marks = features.querySelectorAll("[data-premium-mark]");

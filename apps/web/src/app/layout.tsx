@@ -8,9 +8,12 @@ import { PublicHeader } from "@/components/header/public-header";
 import { AppProviders } from "@/components/providers";
 import { RevealObserver } from "@/components/reveal-observer";
 import { SiteChrome, SiteMain } from "@/components/site-chrome";
+import { SITE_URL } from "@/lib/site-url";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  // Canonical and Open Graph addresses resolve against the production domain (owner, 19 Dec 2026).
+  metadataBase: SITE_URL,
   title: {
     default: `${BRAND_MANIFEST.name}: past papers, study resources and courses`,
     template: `%s · ${BRAND_MANIFEST.name}`,

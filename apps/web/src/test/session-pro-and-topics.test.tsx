@@ -399,7 +399,8 @@ describe("subject workspace", () => {
     expect(within(study).getByRole("link", { name: /^Progress/ })).toHaveAttribute("href", "/learn/subjects/caie/igcse/mathematics-0580/progress");
     for (const tile of tiles) expect(tile.textContent, tile.textContent ?? "").not.toMatch(/Free|proposed|not decided/);
     // Hidden commas keep each tile's link name readable, never "ProgressMistakes…".
-    expect(within(study).getByRole("link", { name: /^Progress/ })).toHaveAccessibleName("Progress, Mistakes, strengths and weak spots");
+    // Track Your Progress is premium (owner, 19 Dec 2026): its tile names the plan, like the other premium tools.
+    expect(within(study).getByRole("link", { name: /^Progress/ })).toHaveAccessibleName("Progress, Student Plan, Mistakes, strengths and weak spots");
     for (const link of within(study).getAllByRole("link")) expect(link.textContent ?? "").not.toMatch(/[a-z][A-Z]/);
     // Every tile either opens a page or says plainly that there is nothing yet.
     for (const tile of tiles) expect(within(tile).queryByRole("link") !== null || /Nothing for this subject yet/.test(tile.textContent ?? "")).toBe(true);

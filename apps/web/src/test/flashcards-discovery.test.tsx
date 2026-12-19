@@ -330,10 +330,11 @@ describe("ways into flashcards", () => {
       expect(group.more).toEqual({ label: `All ${board.code} resources`, href: `/boards/${slug}/resources` });
     }
     // The header links Flashcards once, from the Features menu (owner, 19 Dec 2026), as a free feature
-    // opening its page on the board; More still doesn't.
+    // opening its landing page (feature landing pages brief, 19 Dec 2026), which opens the decks on the
+    // board; More still doesn't.
     const menus = navMenus(getBoardBySlug("caie"));
-    const flashcards = menus.flatMap((menu) => menu.groups.flatMap((group) => group.items.map((item) => ({ menu: menu.id, ...item })))).filter((item) => /learn\/flashcards/.test(item.href));
-    expect(flashcards).toEqual([{ menu: "features", label: "Flashcards", href: "/learn/flashcards?board=caie", icon: "layers" }]);
+    const flashcards = menus.flatMap((menu) => menu.groups.flatMap((group) => group.items.map((item) => ({ menu: menu.id, ...item })))).filter((item) => /flashcards/.test(item.href));
+    expect(flashcards).toEqual([{ menu: "features", label: "Flashcards", href: "/features/flashcards", icon: "layers" }]);
     expect(read("app/boards/[board]/resources/page.tsx")).toContain("routes.learnFlashcardDecks({ board: board.slug })");
     expect(boardHasFlashcards("caie")).toBe(true);
   });
