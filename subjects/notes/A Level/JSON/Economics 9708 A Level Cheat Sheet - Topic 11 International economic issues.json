@@ -1,0 +1,956 @@
+{
+ "schema_version": "1.0",
+ "kind": "cheat_sheet",
+ "qualification": {
+  "board": "Cambridge International",
+  "level": "AS & A Level",
+  "subject": "Economics",
+  "code": "9708",
+  "syllabus_version": "2026-2028 (Version 2)",
+  "stage": "A Level",
+  "papers": [
+   "Paper 3",
+   "Paper 4"
+  ]
+ },
+ "topic": {
+  "number": "11",
+  "title": "International economic issues",
+  "refs": [
+   "11.1",
+   "11.2",
+   "11.3",
+   "11.4",
+   "11.5",
+   "11.6"
+  ],
+  "key_concepts": [
+   "Progress and development",
+   "Scarcity and choice",
+   "Time"
+  ]
+ },
+ "status": "ready",
+ "sections": [
+  {
+   "id": "11-1",
+   "ref": "11.1",
+   "title": "Policies to correct BoP disequilibrium",
+   "objectives": [
+    "11.1.1",
+    "11.1.2",
+    "11.1.3"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "text": "BoP components",
+     "ref": "11.1.1"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Account",
+      "Contains"
+     ],
+     "rows": [
+      [
+       "**Current**",
+       "Goods; services; primary income (wages, interest, profits, dividends); secondary income (remittances, current aid)"
+      ],
+      [
+       "**Capital**",
+       "Capital transfers (debt forgiveness); non-produced non-financial assets (brands, land for embassies)"
+      ],
+      [
+       "**Financial**",
+       "FDI (≥10%); portfolio; other investment (loans); reserve assets"
+      ]
+     ],
+     "widths": [
+      20,
+      80
+     ]
+    },
+    {
+     "type": "text",
+     "md": "**CA + KA + FA + errors = 0.** CA deficit ⇒ net financial **inflow** (borrowing, asset sales, reserves fall). **Disequilibrium** = *persistent* CA imbalance not financed by normal flows. Twin deficits: $(S-I)+(T-G)=(X-M)$."
+    },
+    {
+     "type": "subheading",
+     "text": "Policy effects",
+     "ref": "11.1.2"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Policy (cut deficit)",
+      "Route",
+      "Snag"
+     ],
+     "rows": [
+      [
+       "Fiscal: ↑T, ↓G",
+       "Reducing: ↓Y ⇒ ↓M ($\\Delta M = \\mathrm{MPM} \\times \\Delta Y$)",
+       "Jobs, growth lost"
+      ],
+      [
+       "Monetary: ↑r",
+       "Reducing: ↓C, ↓I",
+       "Hot money ⇒ appreciation ⇒ CA worse"
+      ],
+      [
+       "Supply-side",
+       "Switching: ↓unit costs, ↑quality",
+       "Long lags; only cure for structural"
+      ],
+      [
+       "Tariff/quota/export subsidy",
+       "Switching",
+       "Retaliation, WTO, inflation, DWL"
+      ],
+      [
+       "Devaluation",
+       "Switching",
+       "Needs M-L; J curve; imported inflation"
+      ]
+     ],
+     "widths": [
+      30,
+      40,
+      30
+     ]
+    },
+    {
+     "type": "figure",
+     "id": "tariff",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 11 International economic issues - fig-tariff.svg",
+     "caption": "Tariff: imports Q1–Q4 → Q2–Q3; domestic output Q1 → Q2. **Must show world supply** (MS 42/J26).",
+     "alt": "Tariff diagram with world supply lines.",
+     "width_mm": 58
+    },
+    {
+     "type": "subheading",
+     "text": "Switching vs reducing",
+     "ref": "11.1.3"
+    },
+    {
+     "type": "definition",
+     "term": "Expenditure-switching",
+     "md": "changes **relative prices** so spending moves from imports to domestic goods (tariffs, devaluation, export subsidies, supply-side)."
+    },
+    {
+     "type": "definition",
+     "term": "Expenditure-reducing",
+     "md": "cuts the **level** of AD so imports fall (contractionary fiscal/monetary)."
+    },
+    {
+     "type": "text",
+     "md": "**Absorption**: $X - M = Y - A$. At full employment switching needs reducing too (complements)."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Cause (cyclical vs structural)? PED of X and M? Spare capacity? Retaliation? Conflict with growth/jobs (10.3.2). Address **persistent** in the question; explain \"takes time\"/\"depends on PED\", don’t just assert."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "↑interest rate is **reducing**, not switching; its appreciation switches spending **towards** imports."
+    }
+   ]
+  },
+  {
+   "id": "11-2",
+   "ref": "11.2",
+   "title": "Exchange rates",
+   "objectives": [
+    "11.2.1",
+    "11.2.2",
+    "11.2.3",
+    "11.2.4",
+    "11.2.5"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "text": "Measurement",
+     "ref": "11.2.1"
+    },
+    {
+     "type": "text",
+     "md": "**Nominal**: market price of one currency in another. **Real** $= e \\times \\frac{P_d}{P_f}$ (price competitiveness): £1 = \\$1.20 fixed, UK inflation 5%, US 2% ⇒ $1.20 \\times \\frac{1.05}{1.02} = 1.235$, **real appreciation 2.9%**. **Trade-weighted**: value vs a **basket**, weights = trade shares: $\\%\\Delta = \\sum w_i \\%\\Delta e_i$; e.g. $0.5(10)+0.3(-5)+0.2(0)=+3.5\\%$."
+    },
+    {
+     "type": "subheading",
+     "text": "Fixed and managed",
+     "ref": "11.2.2"
+    },
+    {
+     "type": "text",
+     "md": "**Fixed**: par value held by CB. Downward pressure ⇒ CB **buys** own currency with **reserves**, ↑r, exchange controls, IMF loan. Upward ⇒ sells own currency (reserves ↑, inflation unless sterilised). **Managed**: market rate + intervention, often in a **band** (China ±2%; Denmark ±2.25%; HK \\$7.75–7.85 board)."
+    },
+    {
+     "type": "table",
+     "header": [
+      "",
+      "Fixed",
+      "Floating"
+     ],
+     "rows": [
+      [
+       "Certainty",
+       "High",
+       "Low"
+      ],
+      [
+       "Inflation discipline",
+       "Strong",
+       "Weak"
+      ],
+      [
+       "Auto CA correction",
+       "No (reserves fall)",
+       "Yes"
+      ],
+      [
+       "Monetary freedom",
+       "Lost",
+       "Full"
+      ],
+      [
+       "Reserves",
+       "Large",
+       "Small"
+      ]
+     ],
+     "widths": [
+      40,
+      30,
+      30
+     ]
+    },
+    {
+     "type": "subheading",
+     "text": "Revaluation vs devaluation",
+     "ref": "11.2.3"
+    },
+    {
+     "type": "text",
+     "md": "Official ↑/↓ of a **fixed** par value. Floating: appreciation/depreciation. Devalue when reserves run out / persistent deficit (UK 1967; China 2015)."
+    },
+    {
+     "type": "subheading",
+     "text": "Changes under each system",
+     "ref": "11.2.4"
+    },
+    {
+     "type": "text",
+     "md": "**Floating**: trade flows, relative inflation (PPP), relative **r** (hot money), speculation, FDI, commodity prices. **Fixed**: only official realignment or collapse (UK 1992, Thailand 1997, CHF 2015). **Managed**: within band; intervene at limits; band reset."
+    },
+    {
+     "type": "subheading",
+     "text": "Marshall–Lerner and J curve",
+     "ref": "11.2.5"
+    },
+    {
+     "type": "equation",
+     "latex": "|\\mathrm{PED}_x| + |\\mathrm{PED}_m| > 1",
+     "label": "M-L: depreciation improves CA if"
+    },
+    {
+     "type": "figure",
+     "id": "jcurve",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 11 International economic issues - fig-jcurve.svg",
+     "caption": "J curve: SR inelastic (sum < 1) ⇒ deficit worsens; LR elastic ⇒ improves. Revaluation ⇒ **reverse J**.",
+     "alt": "J curve.",
+     "width_mm": 55
+    },
+    {
+     "type": "text",
+     "md": "Why SR inelastic: contracts, recognition lags, habit, capacity. Side-effects: **ToT worsen**, imported inflation, \\$-debt burden ↑."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Non-price competitiveness; import content of exports; spare capacity; world demand; retaliation; inflation erodes the **real** depreciation (UK 2007–09 ≈25% fall, small CA gain)."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "\"Devaluation\" for a floating currency; TWI ≠ \"one currency vs another\"."
+    }
+   ]
+  },
+  {
+   "id": "11-3",
+   "ref": "11.3",
+   "title": "Economic development",
+   "objectives": [
+    "11.3.1",
+    "11.3.2",
+    "11.3.3",
+    "11.3.4"
+   ],
+   "blocks": [
+    {
+     "type": "text",
+     "md": "**Growth** = ↑real GDP; **development** = ↑living standards & welfare (health, education, freedom). Growth **enables** development."
+    },
+    {
+     "type": "subheading",
+     "text": "By level of development",
+     "ref": "11.3.1"
+    },
+    {
+     "type": "text",
+     "md": "**Developed** (Japan) · **Emerging** (India, Brazil, Vietnam: industrialising, agriculture share **falling**) · **Developing** (Kenya) · **LDCs** (UN: Chad, Niger). HDI tiers: ≥0.800 very high; 0.700 high; 0.550 medium."
+    },
+    {
+     "type": "subheading",
+     "text": "By national income",
+     "ref": "11.3.2"
+    },
+    {
+     "type": "text",
+     "md": "World Bank, GNI per capita (Atlas, US\\$, July): **low** < ~\\$1 150 · **lower-middle** · **upper-middle** · **high** > ~\\$14 000. Income only; market rates."
+    },
+    {
+     "type": "subheading",
+     "text": "Indicators",
+     "ref": "11.3.3"
+    },
+    {
+     "type": "text",
+     "md": "**GNI** = GDP + net primary income from abroad; **NNI** = GNI − depreciation; use **real per capita**. **PPP**: 300 000 pesos at 20/\\$ = \\$15 000 but at PPP 12/\\$ = \\$25 000. Comparison issues: informal/subsistence, non-marketed work, distribution, composition (defence), externalities, leisure, quality, data. **Non-monetary**: life expectancy, IMR, literacy, water, doctors."
+    },
+    {
+     "type": "table",
+     "header": [
+      "Composite",
+      "Content",
+      "Weakness"
+     ],
+     "rows": [
+      [
+       "**HDI** (UNDP)",
+       "Geo. mean of life expectancy, schooling (mean + expected), ln GNI pc PPP",
+       "No inequality, environment, freedom"
+      ],
+      [
+       "**MEW** (Nordhaus–Tobin)",
+       "+leisure, housework, durables; −regrettables, pollution",
+       "Subjective valuation"
+      ],
+      [
+       "**MPI**",
+       "$H \\times A$; 10 indicators; poor if ≥⅓ deprived",
+       "Surveys infrequent; arbitrary"
+      ]
+     ],
+     "widths": [
+      20,
+      50,
+      30
+     ]
+    },
+    {
+     "type": "text",
+     "md": "**Kuznets curve** (1955): inverted U, inequality ↑ then ↓ as income per head rises (farm → industry, then education/welfare). Not inevitable (East Asia); inequality rising again in HICs."
+    },
+    {
+     "type": "subheading",
+     "text": "Comparisons",
+     "ref": "11.3.4"
+    },
+    {
+     "type": "text",
+     "md": "Real per capita growth ≈ nominal − inflation − pop. growth: $\\frac{1.12}{1.05 \\times 1.03} - 1 = 3.6\\%$; doubles in $70/3.6 \\approx 20$ yrs. Over time: quality, new goods, informal shift, base year. Between: PPP, data, population, needs."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Use a **dashboard** (GNI pc PPP + HDI + Gini + MPI): GNI alone misses non-material SoL, distribution, sustainability (P4 J26 Q5)."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Higher GNI **per capita** ≠ larger total national income (no population data). Use **GNI**, not GDP, when asked."
+    }
+   ]
+  },
+  {
+   "id": "11-4",
+   "ref": "11.4",
+   "title": "Characteristics at different levels of development",
+   "objectives": [
+    "11.4.1",
+    "11.4.2",
+    "11.4.3"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "text": "Population",
+     "ref": "11.4.1"
+    },
+    {
+     "type": "text",
+     "md": "Birth/death rate per 1000 pop.; **IMR** = infant deaths < 1 yr per 1000 **live births**; net migration = in − out. Growth % $= \\frac{BR - DR + NM}{10}$: $\\frac{30-10-2}{10} = 1.8\\%$. High BR: children as labour/pension, high IMR, low female education. DR ↓: vaccination, water. Pyramids: LIC wide base (youth dependency); HIC top-heavy (ageing). Dependency ratio = (aged 0–14 + 65+) ÷ (aged 15–64) × 100."
+    },
+    {
+     "type": "text",
+     "md": "**Optimum population**: maximises output per head given resources & technology; shifts with technology. **Urbanisation**: ↑% urban; push/pull migration; agglomeration vs slums, informal sector, congestion."
+    },
+    {
+     "type": "subheading",
+     "text": "Gini and Lorenz",
+     "ref": "11.4.2"
+    },
+    {
+     "type": "figure",
+     "id": "lorenz",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 11 International economic issues - fig-lorenz.svg",
+     "caption": "Gini $= \\frac{A}{A+B} = 1 - 2B$. Quintiles 5,10,15,20,50%: $B = \\frac{0.2 \\times 3.00}{2} = 0.30$, $G = 0.40$.",
+     "alt": "Lorenz curve.",
+     "width_mm": 52
+    },
+    {
+     "type": "text",
+     "md": "Closer to diagonal = more equal. $B = \\sum \\frac{(x_i - x_{i-1})(y_i + y_{i-1})}{2}$."
+    },
+    {
+     "type": "subheading",
+     "text": "Economic structure",
+     "ref": "11.4.3"
+    },
+    {
+     "type": "text",
+     "md": "**Primary** (extraction) → **secondary** (manufacturing) → **tertiary** (services) as income rises (Engel’s law, farm productivity). Trade: LICs export few **primary** goods (volatile, Prebisch–Singer ↓ToT); MICs manufactures in value chains; HICs services/high-tech, **intra-industry**."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Same Gini, different Lorenz shapes; income ≠ wealth; optimum population unmeasurable; premature deindustrialisation."
+    }
+   ]
+  },
+  {
+   "id": "11-5",
+   "ref": "11.5",
+   "title": "Relationships between countries",
+   "objectives": [
+    "11.5.1",
+    "11.5.2",
+    "11.5.3",
+    "11.5.4",
+    "11.5.5",
+    "11.5.6",
+    "11.5.7"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "text": "Aid",
+     "ref": "11.5.1"
+    },
+    {
+     "type": "text",
+     "md": "Forms: **bilateral/multilateral**, **tied/untied**, grant/soft loan, project/programme, humanitarian/development, technical. UN aid to buy Indian vaccines = **multilateral + tied**. Reasons: moral (0.7% GNI target), savings/forex gaps, political, self-interest. **Harrod–Domar** $g = s/k$: $s=15\\%, k=5 \\Rightarrow g=3\\%$. Effects: + investment, health; − dependency, corruption, tied costs, Dutch disease, debt. Importance: now < FDI & remittances for most."
+    },
+    {
+     "type": "subheading",
+     "text": "Trade and investment",
+     "ref": "11.5.2"
+    },
+    {
+     "type": "text",
+     "md": "\"Trade not aid\": export-led growth (Korea, Vietnam) vs import substitution. Barriers: HIC farm subsidies, tariff escalation. Flows: FDI, portfolio (hot), remittances."
+    },
+    {
+     "type": "subheading",
+     "text": "MNCs",
+     "ref": "11.5.3"
+    },
+    {
+     "type": "definition",
+     "term": "MNC",
+     "md": "firm owning/controlling operations in more than one country."
+    },
+    {
+     "type": "table",
+     "header": [
+      "Host benefits",
+      "Host costs"
+     ],
+     "rows": [
+      [
+       "Jobs, AD & LRAS ↑, multiplier",
+       "Profit repatriation (primary income outflow)"
+      ],
+      [
+       "Technology, skills, infrastructure",
+       "Transfer pricing, tax holidays, local firms displaced"
+      ],
+      [
+       "Tax, exports, FA inflow",
+       "Externalities, exploitation, Dutch disease, footloose"
+      ]
+     ],
+     "widths": [
+      50,
+      50
+     ]
+    },
+    {
+     "type": "subheading",
+     "text": "FDI",
+     "ref": "11.5.4"
+    },
+    {
+     "type": "text",
+     "md": "Lasting interest & control (≥10%); **greenfield** vs **brownfield**. AD ↑ and LRAS ↑ ⇒ growth without inflation; BoP: FA inflow now, income outflows later."
+    },
+    {
+     "type": "subheading",
+     "text": "External debt",
+     "ref": "11.5.5"
+    },
+    {
+     "type": "text",
+     "md": "Owed by **all residents to foreigners**, in foreign currency (≠ national debt). Causes: CA deficits, development borrowing, ↑world r, **depreciation**, commodity price falls, shocks, corruption. Consequences: debt service (opportunity cost), overhang, default, IMF austerity. Debt service ratio $= \\frac{3}{12} = 25\\%$. Relief: HIPC 1996, MDRI 2005, G20 Common Framework."
+    },
+    {
+     "type": "subheading",
+     "text": "IMF",
+     "ref": "11.5.6"
+    },
+    {
+     "type": "text",
+     "md": "Bretton Woods 1944: monetary cooperation, **exchange-rate stability**, expand **trade**, **short-term BoP loans** with **conditionality**; surveillance; SDRs. Critique: austerity, one-size-fits-all (vs infant industry), HIC voting, moral hazard (Argentina 2018, Sri Lanka 2023)."
+    },
+    {
+     "type": "subheading",
+     "text": "World Bank",
+     "ref": "11.5.7"
+    },
+    {
+     "type": "text",
+     "md": "**Long-term** development & poverty: IBRD (MICs), IDA (grants/soft loans to poorest), IFC (private sector). Critique: dam projects, debt, conditions."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Outcomes depend on governance, type (greenfield/linkages vs enclave), terms negotiated, currency and use of debt; \"always beneficial\" is too strong (P4 N25 Q5)."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Confusing external with national debt; MNC withdrawal does not *create* external debt."
+    }
+   ]
+  },
+  {
+   "id": "11-6",
+   "ref": "11.6",
+   "title": "Globalisation",
+   "objectives": [
+    "11.6.1",
+    "11.6.2",
+    "11.6.3"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "text": "Meaning, causes, consequences",
+     "ref": "11.6.1"
+    },
+    {
+     "type": "text",
+     "md": "Growing integration via flows of goods, services, capital, labour, technology. Causes: containerisation, ICT, WTO (China 2001), capital liberalisation, MNCs. + specialisation, scale, cheaper goods, FDI, poverty ↓ (China, Vietnam). − structural unemployment in HICs, inequality, environment, contagion (2008), sovereignty. **Discuss both HICs and LICs** (else L2 max)."
+    },
+    {
+     "type": "subheading",
+     "text": "Integration stages",
+     "ref": "11.6.2"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Stage",
+      "Adds",
+      "Example"
+     ],
+     "rows": [
+      [
+       "FTA",
+       "No internal tariffs; own external tariffs",
+       "USMCA, AfCFTA"
+      ],
+      [
+       "Customs union",
+       "+ common external tariff",
+       "SACU, Mercosur"
+      ],
+      [
+       "(Common market)",
+       "+ free factor movement",
+       "EU Single Market"
+      ],
+      [
+       "Monetary union",
+       "+ single currency & CB",
+       "Eurozone"
+      ],
+      [
+       "Full economic union",
+       "+ harmonised fiscal policy",
+       "none fully"
+      ]
+     ],
+     "widths": [
+      28,
+      44,
+      28
+     ]
+    },
+    {
+     "type": "text",
+     "md": "Monetary union: − transaction costs & FX risk vs loss of own r and exchange rate, asymmetric shocks (Greece)."
+    },
+    {
+     "type": "subheading",
+     "text": "Trade creation and diversion",
+     "ref": "11.6.3"
+    },
+    {
+     "type": "figure",
+     "id": "customs",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 11 International economic issues - fig-customs.svg",
+     "caption": "Creation **a + b** (cheaper partner replaces costly domestic output; more consumption); diversion **c** (old imports now cost Pp not Pw). Net = $2 + 2 - 2 = +2$.",
+     "alt": "Customs union diagram.",
+     "width_mm": 62
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Creation dominates if partner cost ≈ world cost, high pre-union tariff, elastic D and S; plus dynamic gains (scale, competition, FDI)."
+    }
+   ]
+  },
+  {
+   "id": "exam-hacks",
+   "title": "Exam hacks",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "**P4 essays (14 AO1/AO2 + 6 AO3)**: define every term in the question; one diagram fully labelled; analyse 2 developed chains rather than 6 lists.",
+      "**Persistent deficit** questions: one **reducing** (AD/AS) + one **switching** (tariff with world supply or devaluation + M-L/J); judge on cause.",
+      "**Exchange-rate fall** essay: cover all aims (growth, jobs, inflation, CA) and the **conflict**; use J curve timing.",
+      "**Living standards**: real GNI **per capita** at PPP → limits → HDI/MPI/Gini → judgement (material vs non-material).",
+      "**MNC/globalisation**: always separate HICs vs LICs and short vs long run; end with \"depends on…\" **plus** what it most depends on.",
+      "**P3 traps**: J curve = inelastic in SR; reverse J for revaluation; CA deficit ⇒ capital **inflow**; IMF = BoP/stability, World Bank = development; customs union has biggest trade-shift; UN-funded + named supplier = multilateral + tied.",
+      "**Calcs**: TWI = weighted sum; real ER = $e \\times P_d / P_f$; Gini via trapeziums; growth % = (BR − DR + NM)/10; MPI = H × A; $g = s/k$."
+     ]
+    }
+   ]
+  }
+ ],
+ "coverage": [
+  {
+   "objective": "11.1.1",
+   "summary": "Identify the current, capital and financial accounts and explain why the BoP sums to zero",
+   "sections": [
+    "11-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.1.2",
+   "summary": "Analyse how fiscal, monetary, supply-side, protectionist and exchange rate policies affect the BoP",
+   "sections": [
+    "11-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.1.3",
+   "summary": "Distinguish and evaluate expenditure-switching and expenditure-reducing policies",
+   "sections": [
+    "11-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.2.1",
+   "summary": "Distinguish nominal and real exchange rates; calculate a trade-weighted rate",
+   "sections": [
+    "11-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.2.2",
+   "summary": "Explain how fixed and managed exchange rates are determined and defended",
+   "sections": [
+    "11-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.2.3",
+   "summary": "Distinguish revaluation and devaluation (and appreciation/depreciation)",
+   "sections": [
+    "11-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.2.4",
+   "summary": "Explain how and why exchange rates change under floating, fixed and managed systems",
+   "sections": [
+    "11-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.2.5",
+   "summary": "Analyse exchange-rate changes using the Marshall–Lerner condition and the J curve",
+   "sections": [
+    "11-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.3.1",
+   "summary": "Classify economies by level of development (developed, developing, emerging, least developed)",
+   "sections": [
+    "11-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.3.2",
+   "summary": "Classify economies by national income (low, lower-middle, upper-middle, high)",
+   "sections": [
+    "11-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.3.3",
+   "summary": "Evaluate indicators: real GDP/GNI/NNI per capita, PPP, non-monetary, HDI, MEW, MPI, Kuznets",
+   "sections": [
+    "11-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.3.4",
+   "summary": "Compare growth and living standards over time and between countries",
+   "sections": [
+    "11-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.4.1",
+   "summary": "Explain birth, death, infant mortality, migration rates; optimum population; urbanisation",
+   "sections": [
+    "11-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.4.2",
+   "summary": "Calculate a Gini coefficient and analyse income distribution with a Lorenz curve",
+   "sections": [
+    "11-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.4.3",
+   "summary": "Explain employment by sector and the pattern of trade at different levels of development",
+   "sections": [
+    "11-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.5.1",
+   "summary": "Explain the forms, reasons for, effects and importance of international aid",
+   "sections": [
+    "11-5"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.5.2",
+   "summary": "Analyse the role of trade and investment between HICs and LICs",
+   "sections": [
+    "11-5"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.5.3",
+   "summary": "Define an MNC, explain its activities and evaluate its consequences",
+   "sections": [
+    "11-5"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.5.4",
+   "summary": "Define FDI and evaluate its consequences",
+   "sections": [
+    "11-5"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.5.5",
+   "summary": "Explain the causes and consequences of external debt",
+   "sections": [
+    "11-5"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.5.6",
+   "summary": "Explain and evaluate the role of the International Monetary Fund (IMF)",
+   "sections": [
+    "11-5"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.5.7",
+   "summary": "Explain and evaluate the role of the World Bank",
+   "sections": [
+    "11-5"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.6.1",
+   "summary": "Explain the meaning of globalisation and analyse its causes and consequences",
+   "sections": [
+    "11-6"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.6.2",
+   "summary": "Distinguish a free trade area, customs union, monetary union and full economic union",
+   "sections": [
+    "11-6"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "11.6.3",
+   "summary": "Explain and illustrate trade creation and trade diversion",
+   "sections": [
+    "11-6"
+   ],
+   "status": "covered"
+  }
+ ],
+ "sources": [
+  {
+   "id": "syl",
+   "role": "syllabus",
+   "title": "Cambridge International AS & A Level Economics 9708 syllabus 2026-2028 (Version 2)",
+   "url": "https://www.cambridgeinternational.org/Images/697423-2026-2028-syllabus.pdf",
+   "pages": "32-34",
+   "used_for": "Master list of learning points 11.1.1-11.6.3 and topic introduction/key concepts"
+  },
+  {
+   "id": "er26",
+   "role": "examiner_report",
+   "title": "9708 June 2026 Examiner Report",
+   "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9708%20Economics%20June%202026%20Examiner%20Report.pdf",
+   "used_for": "Examiners-say and common-mistake callouts (J curve MCQ, BoP balancing, external debt, IMF role, integration stages, expenditure-switching/reducing essay, GNI and standard of living essay, tariff diagram)"
+  },
+  {
+   "id": "ms42s26",
+   "role": "mark_scheme",
+   "title": "9708/42 Mark Scheme May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_ms_42.pdf",
+   "used_for": "Q1(b) tariff/expenditure-switching diagram requirements; Q5 GNI and standard of living indicative content"
+  },
+  {
+   "id": "qp42s26",
+   "role": "question_paper",
+   "title": "9708/42 Question Paper May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_42.pdf",
+   "used_for": "Data response on US trade deficit, tariffs and LIC external debt; essay Q5"
+  },
+  {
+   "id": "ms42w25",
+   "role": "mark_scheme",
+   "title": "9708/42 Mark Scheme October/November 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_ms_42.pdf",
+   "used_for": "Q5 MNCs in low-income countries indicative content and evaluation"
+  },
+  {
+   "id": "qp42w25",
+   "role": "question_paper",
+   "title": "9708/42 Question Paper October/November 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_qp_42.pdf",
+   "used_for": "Essay Q4 (fall in exchange rate) and Q5 (MNCs)"
+  },
+  {
+   "id": "ms42s25",
+   "role": "mark_scheme",
+   "title": "9708/42 Mark Scheme May/June 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_ms_42.pdf",
+   "used_for": "Q5 globalisation and living standards in HICs and LICs indicative content"
+  },
+  {
+   "id": "qp32",
+   "role": "question_paper",
+   "title": "9708/32 Question Papers May/June 2025, October/November 2025, May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_32.pdf",
+   "used_for": "Multiple-choice traps: trade-weighted rate, tied/multilateral aid, Lorenz curve, reverse J curve, HDI vs GNI, IMF conditions, customs union diagram"
+  },
+  {
+   "id": "undp",
+   "role": "reference",
+   "title": "UNDP Human Development Report technical notes (HDI and MPI methodology)",
+   "url": "https://hdr.undp.org/data-center/documentation-and-downloads",
+   "used_for": "HDI goalposts and tiers; MPI dimensions and formula"
+  },
+  {
+   "id": "wb",
+   "role": "reference",
+   "title": "World Bank country income classifications (GNI per capita, Atlas method)",
+   "url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519",
+   "used_for": "Income-group thresholds (approximate)"
+  },
+  {
+   "id": "nt72",
+   "role": "reference",
+   "title": "Nordhaus, W. and Tobin, J. (1972) Is Growth Obsolete? NBER",
+   "url": "https://www.nber.org/books-and-chapters/economic-research-retrospect-and-prospect-volume-5-economic-growth/growth-obsolete",
+   "used_for": "Measure of Economic Welfare adjustments"
+  },
+  {
+   "id": "imf",
+   "role": "reference",
+   "title": "IMF: About the IMF / IMF lending factsheets",
+   "url": "https://www.imf.org/en/About",
+   "used_for": "IMF purposes, lending facilities, conditionality; Sri Lanka and Argentina programmes"
+  },
+  {
+   "id": "wbg",
+   "role": "reference",
+   "title": "World Bank Group: who we are (IBRD, IDA, IFC, MIGA, ICSID)",
+   "url": "https://www.worldbank.org/en/who-we-are",
+   "used_for": "World Bank Group institutions and mission"
+  }
+ ]
+}

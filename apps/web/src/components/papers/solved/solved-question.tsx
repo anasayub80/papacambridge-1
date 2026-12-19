@@ -1,18 +1,43 @@
-import type { SolvedPaperPart, SolvedPaperQuestionGroup, SolvedPaperVisual } from "@/lib/yearly-solved-papers/model";
+import type {
+  SolvedPaperPart,
+  SolvedPaperQuestionGroup,
+  SolvedPaperVisual,
+  SolvedQuestionCrop,
+} from "@/lib/yearly-solved-papers/model";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { SolvedInlineText, SolvedMarkdown } from "./solved-content";
 
 /*
  * One numbered question of a Yearly Solved Past Paper. Reuses the exact printed-page layout of
  * Solve Online (`PaperQuestionView`: `.pa-q`, `.pa-part`, number gutter, part label, marks in
- * brackets), replacing the answer-writing area underneath each part with the actual provided
- * solution, its diagrams/figures and any marking note from the supplied JSON.
+ * brackets), displaying the authentic cropped question blocks from the paper PDF (falling back to
+ * `task_summary` if no crop exists) with the actual JSON worked solution directly underneath.
  */
 
 export const solvedPartDomId = (partId: string) => `sp-part-${partId}`;
 export const solvedPartHeadingId = (partId: string) => `sp-h-${partId}`;
 
 const marksText = (n: number) => `${n} mark${n === 1 ? "" : "s"}`;
+
+function QuestionCropStack({ crops, alt }: { crops: readonly SolvedQuestionCrop[]; alt: string }) {
+  return (
+    <div className="sp-qimgs">
+      {crops.map((crop, idx) => (
+        <div key={`${crop.src}-${idx}`} className="sp-qimg">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={crop.src}
+            width={crop.width}
+            height={crop.height}
+            alt={crops.length > 1 ? `${alt} (part ${idx + 1})` : alt}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function SolvedPartView({
   part,
@@ -26,6 +51,7 @@ function SolvedPartView({
     .map((id) => visuals[id])
     .filter((v): v is SolvedPaperVisual => Boolean(v));
   const blocked = part.status !== "verified";
+  const hasCrops = Boolean(part.questionCrops?.length);
 
   return (
     <section
@@ -34,13 +60,23 @@ function SolvedPartView({
       aria-labelledby={solvedPartHeadingId(part.id)}
       data-status={blocked ? "review" : "verified"}
     >
+      {part.introCrops?.length ? (
+        <div className="sp-part-intro">
+          <QuestionCropStack crops={part.introCrops} alt={`Question ${part.label} shared information`} />
+        </div>
+      ) : null}
+
       <div className="pa-part__head">
         <Heading id={solvedPartHeadingId(part.id)} className="pa-part__label" tabIndex={-1}>
           <span className="sr-only">Question {part.label}</span>
           {part.partLabel ? <span aria-hidden="true">{part.partLabel}</span> : null}
         </Heading>
         <div className="pa-part__stem">
-          <SolvedInlineText text={part.task_summary} />
+          {hasCrops ? (
+            <QuestionCropStack crops={part.questionCrops!} alt={part.task_summary || `Question ${part.label}`} />
+          ) : (
+            <SolvedInlineText text={part.task_summary} />
+          )}
         </div>
         <span className="pa-part__marks pc-tabular" aria-label={marksText(part.marks)}>
           [{part.marks}]
@@ -82,7 +118,11 @@ function SolvedPartView({
                       />
                     </div>
                   ) : null}
-                  {visual.caption ? <figcaption className="sp-fig__cap">{visual.caption}</figcaption> : null}
+                  {visual.caption ? (
+                    <figcaption className="sp-fig__cap">
+                      <SolvedInlineText text={visual.caption} />
+                    </figcaption>
+                  ) : null}
                 </figure>
               ))}
             </div>
@@ -132,6 +172,11 @@ export function SolvedQuestionView({
         </span>
       )}
       <div className="pa-q__body">
+        {group.introCrops?.length ? (
+          <div className="pa-q__intro sp-q-intro">
+            <QuestionCropStack crops={group.introCrops} alt={`Question ${group.number} information`} />
+          </div>
+        ) : null}
         {group.parts.map((part) => (
           <SolvedPartView key={part.id} part={part} visuals={visuals} />
         ))}

@@ -5,7 +5,6 @@ import { FEATURE_RULES } from "@/data/learner-access";
 import { getProduct } from "@/data/products";
 import { COMPARISON, FREE_DETAILS } from "@/data/pro";
 import { TOPIC_RESOURCES } from "@/data/topic-resources";
-import { FREE_METERS, freeLimit } from "@/lib/access/free-limits";
 import { previewRedirect } from "@/lib/preview-redirects";
 import { BROWSE_RESOURCES, routes } from "@/lib/routes";
 import { topicalPapersHref } from "@/lib/topical-papers";
@@ -90,9 +89,7 @@ describe("Topical Past Papers links open the products", () => {
 });
 
 describe("nothing free about topical papers", () => {
-  it("counts nothing and has no free rule, Pro row or topic resource", () => {
-    expect(FREE_METERS["topical-papers"].counts).toBeNull();
-    expect(freeLimit("topical-papers")).toBeNull();
+  it("has no free rule, Pro row or topic resource", () => {
     expect(Object.keys(FEATURE_RULES)).not.toContain("topical-papers");
     expect(COMPARISON.flatMap((group) => group.rows.map((row) => row.id))).not.toContain("topical-papers");
     expect(Object.keys(FREE_DETAILS)).not.toContain("topical-papers");

@@ -1,0 +1,580 @@
+{
+  "version": 1,
+  "paperId": "caie/as-a-level/chemistry-9701/2026-mj-42",
+  "pdfMtime": 1797676813000,
+  "referencePages": [],
+  "questionIntros": {
+    "q2": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/intro-q2.jpg",
+        "width": 924,
+        "height": 58,
+        "page": 7
+      }
+    ]
+  },
+  "partIntros": {
+    "q01b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/pintro-q01b-i.jpg",
+        "width": 924,
+        "height": 44,
+        "page": 1
+      }
+    ],
+    "q01d-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/pintro-q01d-i.jpg",
+        "width": 924,
+        "height": 44,
+        "page": 2
+      }
+    ],
+    "q02d-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/pintro-q02d-i.jpg",
+        "width": 924,
+        "height": 42,
+        "page": 9
+      }
+    ],
+    "q03a-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/pintro-q03a-i.jpg",
+        "width": 924,
+        "height": 475,
+        "page": 10
+      }
+    ],
+    "q05b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/pintro-q05b-i.jpg",
+        "width": 924,
+        "height": 260,
+        "page": 17
+      }
+    ],
+    "q06a-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/pintro-q06a-i.jpg",
+        "width": 924,
+        "height": 42,
+        "page": 20
+      }
+    ],
+    "q06c-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/pintro-q06c-i.jpg",
+        "width": 924,
+        "height": 296,
+        "page": 21
+      }
+    ],
+    "q06e-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/pintro-q06e-i.jpg",
+        "width": 924,
+        "height": 750,
+        "page": 24
+      }
+    ],
+    "q07a-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/pintro-q07a-i.jpg",
+        "width": 924,
+        "height": 107,
+        "page": 26
+      }
+    ],
+    "q07b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/pintro-q07b-i.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 26
+      }
+    ],
+    "q07d-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/pintro-q07d-i.jpg",
+        "width": 924,
+        "height": 782,
+        "page": 28
+      }
+    ],
+    "q08b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/pintro-q08b-i.jpg",
+        "width": 924,
+        "height": 311,
+        "page": 30
+      }
+    ],
+    "q09b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/pintro-q09b-i.jpg",
+        "width": 924,
+        "height": 512,
+        "page": 35
+      }
+    ],
+    "q09c-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/pintro-q09c-i.jpg",
+        "width": 924,
+        "height": 646,
+        "page": 36
+      }
+    ]
+  },
+  "partCrops": {
+    "q01a-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q01a-i.jpg",
+        "width": 924,
+        "height": 108,
+        "page": 1
+      }
+    ],
+    "q01a-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q01a-ii.jpg",
+        "width": 924,
+        "height": 63,
+        "page": 1
+      }
+    ],
+    "q01b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q01b-i.jpg",
+        "width": 924,
+        "height": 243,
+        "page": 1
+      }
+    ],
+    "q01b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q01b-ii.jpg",
+        "width": 924,
+        "height": 70,
+        "page": 1
+      }
+    ],
+    "q01c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q01c.jpg",
+        "width": 924,
+        "height": 63,
+        "page": 2
+      }
+    ],
+    "q01d-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q01d-i.jpg",
+        "width": 924,
+        "height": 63,
+        "page": 2
+      }
+    ],
+    "q01d-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q01d-ii.jpg",
+        "width": 924,
+        "height": 110,
+        "page": 3
+      }
+    ],
+    "q01e": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q01e.jpg",
+        "width": 924,
+        "height": 535,
+        "page": 3
+      }
+    ],
+    "q01f-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q01f-i.jpg",
+        "width": 924,
+        "height": 33,
+        "page": 5
+      }
+    ],
+    "q01f-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q01f-ii.jpg",
+        "width": 924,
+        "height": 28,
+        "page": 5
+      }
+    ],
+    "q01g": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q01g.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 5
+      }
+    ],
+    "q01h": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q01h.jpg",
+        "width": 924,
+        "height": 525,
+        "page": 6
+      }
+    ],
+    "q02a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q02a.jpg",
+        "width": 924,
+        "height": 371,
+        "page": 7
+      }
+    ],
+    "q02b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q02b.jpg",
+        "width": 924,
+        "height": 318,
+        "page": 7
+      }
+    ],
+    "q02c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q02c.jpg",
+        "width": 924,
+        "height": 63,
+        "page": 9
+      }
+    ],
+    "q02d-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q02d-i.jpg",
+        "width": 924,
+        "height": 68,
+        "page": 9
+      }
+    ],
+    "q02d-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q02d-ii.jpg",
+        "width": 924,
+        "height": 109,
+        "page": 9
+      }
+    ],
+    "q02d-iii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q02d-iii.jpg",
+        "width": 924,
+        "height": 69,
+        "page": 9
+      }
+    ],
+    "q03a-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q03a-i.jpg",
+        "width": 924,
+        "height": 108,
+        "page": 10
+      }
+    ],
+    "q03a-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q03a-ii.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 10
+      }
+    ],
+    "q03a-iii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q03a-iii.jpg",
+        "width": 924,
+        "height": 250,
+        "page": 11
+      }
+    ],
+    "q03b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q03b.jpg",
+        "width": 924,
+        "height": 864,
+        "page": 12
+      }
+    ],
+    "q03c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q03c.jpg",
+        "width": 924,
+        "height": 108,
+        "page": 14
+      }
+    ],
+    "q04a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q04a.jpg",
+        "width": 924,
+        "height": 68,
+        "page": 15
+      }
+    ],
+    "q04b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q04b.jpg",
+        "width": 924,
+        "height": 296,
+        "page": 15
+      }
+    ],
+    "q04c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q04c.jpg",
+        "width": 924,
+        "height": 268,
+        "page": 15
+      }
+    ],
+    "q05a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q05a.jpg",
+        "width": 924,
+        "height": 64,
+        "page": 17
+      }
+    ],
+    "q05b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q05b-i.jpg",
+        "width": 924,
+        "height": 109,
+        "page": 17
+      }
+    ],
+    "q05b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q05b-ii.jpg",
+        "width": 924,
+        "height": 85,
+        "page": 17
+      }
+    ],
+    "q05b-iii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q05b-iii.jpg",
+        "width": 924,
+        "height": 224,
+        "page": 18
+      }
+    ],
+    "q05c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q05c.jpg",
+        "width": 924,
+        "height": 183,
+        "page": 18
+      }
+    ],
+    "q06a-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q06a-i.jpg",
+        "width": 924,
+        "height": 86,
+        "page": 20
+      }
+    ],
+    "q06a-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q06a-ii.jpg",
+        "width": 924,
+        "height": 91,
+        "page": 20
+      }
+    ],
+    "q06b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q06b.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 20
+      }
+    ],
+    "q06c-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q06c-i.jpg",
+        "width": 924,
+        "height": 63,
+        "page": 21
+      }
+    ],
+    "q06c-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q06c-ii.jpg",
+        "width": 924,
+        "height": 109,
+        "page": 21
+      }
+    ],
+    "q06d": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q06d.jpg",
+        "width": 924,
+        "height": 661,
+        "page": 23
+      }
+    ],
+    "q06e-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q06e-i.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 24
+      }
+    ],
+    "q06e-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q06e-ii.jpg",
+        "width": 924,
+        "height": 59,
+        "page": 25
+      }
+    ],
+    "q07a-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q07a-i.jpg",
+        "width": 924,
+        "height": 63,
+        "page": 26
+      }
+    ],
+    "q07a-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q07a-ii.jpg",
+        "width": 924,
+        "height": 63,
+        "page": 26
+      }
+    ],
+    "q07b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q07b-i.jpg",
+        "width": 924,
+        "height": 63,
+        "page": 26
+      }
+    ],
+    "q07b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q07b-ii.jpg",
+        "width": 924,
+        "height": 63,
+        "page": 26
+      }
+    ],
+    "q07c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q07c.jpg",
+        "width": 924,
+        "height": 109,
+        "page": 26
+      }
+    ],
+    "q07d-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q07d-i.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 28
+      }
+    ],
+    "q07d-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q07d-ii-p1.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 28
+      }
+    ],
+    "q08a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q08a.jpg",
+        "width": 924,
+        "height": 86,
+        "page": 30
+      }
+    ],
+    "q08b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q08b-i.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 30
+      }
+    ],
+    "q08b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q08b-ii.jpg",
+        "width": 924,
+        "height": 697,
+        "page": 31
+      }
+    ],
+    "q08b-iii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q08b-iii.jpg",
+        "width": 924,
+        "height": 224,
+        "page": 32
+      }
+    ],
+    "q08c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q08c.jpg",
+        "width": 924,
+        "height": 429,
+        "page": 33
+      }
+    ],
+    "q09a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q09a.jpg",
+        "width": 924,
+        "height": 353,
+        "page": 34
+      }
+    ],
+    "q09b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q09b-i.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 35
+      }
+    ],
+    "q09b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q09b-ii.jpg",
+        "width": 924,
+        "height": 316,
+        "page": 35
+      }
+    ],
+    "q09c-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q09c-i.jpg",
+        "width": 924,
+        "height": 63,
+        "page": 36
+      }
+    ],
+    "q09c-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/chemistry-9701/2026-mj-42/part-q09c-ii.jpg",
+        "width": 924,
+        "height": 63,
+        "page": 36
+      }
+    ]
+  }
+}

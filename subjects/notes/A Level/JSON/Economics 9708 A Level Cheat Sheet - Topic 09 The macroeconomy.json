@@ -1,0 +1,1055 @@
+{
+ "schema_version": "1.0",
+ "kind": "cheat_sheet",
+ "qualification": {
+  "board": "Cambridge International",
+  "level": "AS & A Level",
+  "subject": "Economics",
+  "code": "9708",
+  "syllabus_version": "2026-2028 (Version 2)",
+  "stage": "A Level",
+  "papers": [
+   "Paper 3",
+   "Paper 4"
+  ]
+ },
+ "topic": {
+  "number": "9",
+  "title": "The macroeconomy",
+  "refs": [
+   "9.1",
+   "9.2",
+   "9.3",
+   "9.4"
+  ],
+  "key_concepts": [
+   "The margin and decision-making",
+   "Time",
+   "Equilibrium and disequilibrium",
+   "Progress and development"
+  ]
+ },
+ "status": "ready",
+ "sections": [
+  {
+   "id": "9-1",
+   "ref": "9.1",
+   "title": "The circular flow of income",
+   "objectives": [
+    "9.1.1",
+    "9.1.2",
+    "9.1.3"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "9.1.1",
+     "text": "Multiplier"
+    },
+    {
+     "type": "definition",
+     "term": "Multiplier",
+     "md": "$k = \\Delta Y / \\Delta J$: final change in income ÷ initial change in injection. Rounds shrink because of withdrawals."
+    },
+    {
+     "type": "table",
+     "header": [
+      "Economy",
+      "k"
+     ],
+     "rows": [
+      [
+       "Closed, no govt",
+       "$\\frac{1}{1-\\mathrm{mpc}} = \\frac{1}{\\mathrm{mps}}$"
+      ],
+      [
+       "Closed + govt",
+       "$\\frac{1}{\\mathrm{mps}+\\mathrm{mrt}}$"
+      ],
+      [
+       "Open, no govt",
+       "$\\frac{1}{\\mathrm{mps}+\\mathrm{mpm}}$"
+      ],
+      [
+       "Open + govt",
+       "$\\frac{1}{\\mathrm{mps}+\\mathrm{mrt}+\\mathrm{mpm}} = \\frac{1}{\\mathrm{mpw}}$"
+      ]
+     ],
+     "widths": [
+      1.3,
+      2
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "apc = C/Y, mpc = ΔC/ΔY; aps = S/Y, mps = ΔS/ΔY; apm = M/Y, mpm = ΔM/ΔY; art = T/Y, mrt = ΔT/ΔY.",
+      "Closed, no govt: apc + aps = 1, mpc + mps = 1. mrt > art ⇒ progressive tax.",
+      "mpc out of disposable income × (1 − t) = mpc out of gross income (t = 0.2, mpc$_d$ 0.75 ⇒ 0.6 ⇒ k = 2.5).",
+      "**Equilibrium**: AD = Y (Keynesian cross) ⇔ J = W. ΔY = k × ΔAD. E.g. C = 20 + 0.8Y, I = 30 ⇒ Y = 250; ΔI = 10 ⇒ ΔY = 50."
+     ]
+    },
+    {
+     "type": "figure",
+     "id": "kcross",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 09 The macroeconomy - fig-kcross.svg",
+     "caption": "Keynesian cross: ΔAD shifts AD up; ΔY = k × ΔAD (here k = 2).",
+     "alt": "Keynesian cross",
+     "width_mm": 56,
+     "objectives": [
+      "9.1.1"
+     ]
+    },
+    {
+     "type": "figure",
+     "id": "jw",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 09 The macroeconomy - fig-jw.svg",
+     "caption": "J/W: ΔJ raises Y until ΔW = ΔJ; steeper W (higher mpw) ⇒ smaller k.",
+     "alt": "Injections withdrawals diagram",
+     "width_mm": 56,
+     "objectives": [
+      "9.1.1"
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "9.1.2",
+     "text": "Components of AD"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Component",
+      "Autonomous / induced",
+      "Key determinants"
+     ],
+     "rows": [
+      [
+       "C = a + bY",
+       "a autonomous; bY induced",
+       "disposable income, wealth, r, credit, confidence, distribution (poor: higher mpc)"
+      ],
+      [
+       "S = −a + (1 − b)Y",
+       "−a autonomous (dissaving); induced (1 − b)Y",
+       "mirror of C; paradox of thrift"
+      ],
+      [
+       "I",
+       "autonomous (r, tech, confidence, tax) + induced (accelerator)",
+       "r, expected profit, technology, credit, corporation tax"
+      ],
+      [
+       "G",
+       "autonomous",
+       "policy, cycle, public needs (not transfers)"
+      ],
+      [
+       "X − M",
+       "X autonomous; M induced (mpm)",
+       "foreign income, exchange rate, relative prices, quality"
+      ]
+     ],
+     "widths": [
+      1.2,
+      2,
+      2.6
+     ]
+    },
+    {
+     "type": "definition",
+     "term": "Accelerator",
+     "md": "net investment depends on the **change** in output: $I = v\\Delta Y$. Output growth slows ⇒ investment **falls**. Multiplier × accelerator ⇒ volatile I, business cycle. Weak if spare capacity or demand expected to be temporary."
+    },
+    {
+     "type": "subheading",
+     "ref": "9.1.3",
+     "text": "Full employment v equilibrium income; gaps"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Ye** (AD = Y) need not equal **Yf** (full employment, on LRAS).",
+      "**Deflationary gap**: AD shortfall measured vertically **at Yf**. **Inflationary gap**: AD excess at Yf ⇒ prices rise.",
+      "**Output gap (Yf − Ye) = k × deflationary gap.** mpc 0.8 ⇒ k = 5; income \\$5m short ⇒ gap = \\$1m."
+     ]
+    },
+    {
+     "type": "figure",
+     "id": "defgap",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 09 The macroeconomy - fig-defgap.svg",
+     "caption": "Deflationary gap: vertical distance between ADf and AD1 at Yf; output gap Ye–Yf.",
+     "alt": "Deflationary gap",
+     "width_mm": 56,
+     "objectives": [
+      "9.1.3"
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Real k is small and uncertain: big leakages (tax, imports), time lags, crowding out, confidence; near Yf extra AD raises prices not output."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Using apc instead of mpc; saying \"money circulates\" without explaining withdrawals; confusing deflationary gap with output gap."
+    }
+   ]
+  },
+  {
+   "id": "9-2",
+   "ref": "9.2",
+   "title": "Economic growth and sustainability",
+   "objectives": [
+    "9.2.1",
+    "9.2.2",
+    "9.2.3",
+    "9.2.4",
+    "9.2.5",
+    "9.2.6"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "9.2.1",
+     "text": "Actual v potential growth"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Actual**: ↑ real GDP using spare capacity (inside PPC → towards it; AD ↑).",
+      "**Potential**: ↑ productive capacity (PPC out, LRAS right): investment, technology, education, labour force. Sustained growth needs AD and LRAS to grow together."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "9.2.2",
+     "text": "Output gaps"
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{gap}\\ (\\%) = \\frac{\\mathrm{actual} - \\mathrm{potential}}{\\mathrm{potential}} \\times 100"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Negative**: actual < potential: spare capacity, unemployment, low inflation.",
+      "**Positive**: actual > potential: bottlenecks, inflation; cannot last. Potential is estimated, so gaps are uncertain."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "9.2.3",
+     "text": "Business cycle"
+    },
+    {
+     "type": "figure",
+     "id": "cycle",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 09 The macroeconomy - fig-cycle.svg",
+     "caption": "Actual GDP around trend: + gap (red) in boom, − gap (blue) in recession/slump.",
+     "alt": "Business cycle",
+     "width_mm": 60,
+     "objectives": [
+      "9.2.3"
+     ]
+    },
+    {
+     "type": "table",
+     "header": [
+      "Phase",
+      "GDP",
+      "U",
+      "Inflation"
+     ],
+     "rows": [
+      [
+       "Recovery",
+       "rising",
+       "↓",
+       "low, rising"
+      ],
+      [
+       "Boom",
+       "> trend",
+       "low",
+       "rising"
+      ],
+      [
+       "Recession",
+       "falling (2 quarters < 0)",
+       "↑",
+       "falling"
+      ],
+      [
+       "Slump",
+       "trough",
+       "high",
+       "low/deflation"
+      ]
+     ],
+     "widths": [
+      1.2,
+      2,
+      0.8,
+      1.4
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Causes**: multiplier–accelerator, stock cycle, confidence, credit/asset bubbles, external shocks (oil, COVID-19), technology shocks, policy (political cycle).",
+      "**Automatic stabilisers**: progressive taxes and benefits change automatically ⇒ disposable income fluctuates less ⇒ smaller k; no decision lag, but cannot cure deep recessions."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "9.2.4",
+     "text": "Growth policies"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Demand-side** (fiscal, monetary): actual growth if negative gap; risk inflation, debt, crowding out.",
+      "**Supply-side** (education, infrastructure, R&D, tax incentives, deregulation, competition): potential growth; long lags, costly, uncertain."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "9.2.5",
+     "text": "Inclusive growth"
+    },
+    {
+     "type": "definition",
+     "term": "Inclusive growth",
+     "md": "growth whose benefits and opportunities are shared fairly across society (OECD)."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Growth cuts absolute poverty but may widen relative inequality (capital/skilled/urban gains; Kuznets inverted U).",
+      "Policies: universal education/health, progressive tax and transfers (Bolsa Família), financial inclusion (M-Pesa), minimum wage, regional infrastructure, formalising informal work."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "9.2.6",
+     "text": "Sustainable growth"
+    },
+    {
+     "type": "definition",
+     "term": "Sustainable growth",
+     "md": "meets present needs without compromising future generations' ability to meet theirs (Brundtland 1987)."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Resources: use renewables within regeneration; price/conserve non-renewables; reinvest resource rents (Norway's fund).",
+      "Growth ⇒ emissions, pollution, deforestation (externalities; climate damage cuts future output). EKC: damage may fall at higher incomes.",
+      "Policies: carbon tax (Sweden 1991), cap-and-trade (EU ETS 2005), regulation, green subsidies and investment, Paris Agreement 2015."
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Growth policy depends on the gap: demand-side only with spare capacity; supply-side for the long run. Inclusive/green policies may cost short-run growth (incentives, competitiveness, carbon leakage, free riders) but can be complementary (cheap renewables, human capital)."
+    }
+   ]
+  },
+  {
+   "id": "9-3",
+   "ref": "9.3",
+   "title": "Employment/unemployment",
+   "objectives": [
+    "9.3.1",
+    "9.3.2",
+    "9.3.3",
+    "9.3.4",
+    "9.3.5",
+    "9.3.6",
+    "9.3.7"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "9.3.1",
+     "text": "Full employment"
+    },
+    {
+     "type": "definition",
+     "term": "Full employment",
+     "md": "all willing and able to work at the going real wage have jobs, apart from frictional and structural (natural) unemployment."
+    },
+    {
+     "type": "subheading",
+     "ref": "9.3.2",
+     "text": "Equilibrium v disequilibrium unemployment; hysteresis"
+    },
+    {
+     "type": "figure",
+     "id": "natural",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 09 The macroeconomy - fig-natural.svg",
+     "caption": "Equilibrium (natural) unemployment EF: market clears at We but LF > ASL.",
+     "alt": "Natural unemployment",
+     "width_mm": 56,
+     "objectives": [
+      "9.3.2",
+      "9.3.4"
+     ]
+    },
+    {
+     "type": "table",
+     "header": [
+      "Equilibrium (natural)",
+      "Disequilibrium"
+     ],
+     "rows": [
+      [
+       "ADL = ASL; gap ASL→LF",
+       "ASL > ADL at going wage"
+      ],
+      [
+       "frictional, structural, seasonal",
+       "real-wage (W above We), demand-deficient (ADL ↓, sticky wages), labour-supply growth"
+      ]
+     ],
+     "widths": [
+      1,
+      1.3
+     ]
+    },
+    {
+     "type": "definition",
+     "term": "Hysteresis",
+     "md": "temporary (cyclical) unemployment becomes persistent: skills/motivation lost, stigma ⇒ natural rate rises (Spain after 2013)."
+    },
+    {
+     "type": "subheading",
+     "ref": "9.3.3",
+     "text": "Voluntary v involuntary"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Voluntary**: choose not to accept jobs at going wage (search, benefits near wages).",
+      "**Involuntary**: willing at going wage but no job (demand-deficient). Keynesians: can be large; classicals: temporary."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "9.3.4",
+     "text": "Natural rate"
+    },
+    {
+     "type": "definition",
+     "term": "Natural rate",
+     "md": "unemployment at labour-market equilibrium (frictional + structural); no accelerating inflation (≈ NAIRU)."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Determinants** (supply-side only): job information, benefits, mobility, structural change, unions/minimum wage, labour taxes, skills, hysteresis.",
+      "**Policy**: AD expansion lowers U below it only temporarily (expectations ⇒ higher inflation; LRPC vertical, 10.2.5); lower it with supply-side policy."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "9.3.5",
+     "text": "Patterns and trends"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Lags the cycle; youth 2–3× average; regional and low-skill concentration; discrimination.",
+      "Shift to services; part-time, temporary, gig work; underemployment; informality in LICs; rising female participation; ageing. Compare **rates**, not levels."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "9.3.6",
+     "text": "Mobility of labour"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Geographical (location)",
+      "Occupational (job type)"
+     ],
+     "rows": [
+      [
+       "housing costs, family ties, information, moving costs, immigration rules",
+       "skills/qualifications, retraining cost, age, licensing, discrimination"
+      ]
+     ],
+     "widths": [
+      1,
+      1
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "9.3.7",
+     "text": "Policies to reduce unemployment"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Type",
+      "Policy"
+     ],
+     "rows": [
+      [
+       "Demand-deficient",
+       "expansionary fiscal/monetary"
+      ],
+      [
+       "Frictional",
+       "job information, benefit reform"
+      ],
+      [
+       "Structural",
+       "retraining, relocation, regional policy"
+      ],
+      [
+       "Real-wage",
+       "cut minimum wage/union power, labour taxes"
+      ],
+      [
+       "Hysteresis",
+       "active labour market policies"
+      ]
+     ],
+     "widths": [
+      1,
+      2
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Diagnose the type first: AD policy cannot cure structural unemployment (only causes inflation); time lags, budget cost, Phillips-curve trade-off, deadweight of wage subsidies."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Saying a recession raises the natural rate: it raises cyclical unemployment (only via hysteresis does the natural rate rise)."
+    }
+   ]
+  },
+  {
+   "id": "9-4",
+   "ref": "9.4",
+   "title": "Money and banking",
+   "objectives": [
+    "9.4.1",
+    "9.4.2",
+    "9.4.3",
+    "9.4.4",
+    "9.4.5",
+    "9.4.6",
+    "9.4.7",
+    "9.4.8"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "9.4.1",
+     "text": "Money"
+    },
+    {
+     "type": "definition",
+     "term": "Money",
+     "md": "anything generally acceptable as payment for goods/services and settlement of debts."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Functions**: medium of exchange, unit of account, store of value, standard of deferred payment.",
+      "**Characteristics**: acceptable, durable, portable, divisible, homogeneous, limited supply, hard to counterfeit, stable value."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "9.4.2",
+     "text": "Money supply"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Total stock of money at a point in time. **Narrow**: notes & coins, current-account deposits, banks' central-bank reserves. **Broad**: narrow + savings/time deposits (not shares)."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "9.4.3",
+     "text": "Quantity theory"
+    },
+    {
+     "type": "equation",
+     "latex": "MV = PT \\qquad \\%\\Delta P \\approx \\%\\Delta M + \\%\\Delta V - \\%\\Delta T"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Identity; monetarists assume V stable, T fixed ⇒ P ∝ M. M +8%, T +3% ⇒ inflation ≈ 5%.",
+      "Critique: V unstable (fell with QE), T rises with spare capacity, causation P → M, ignores exchange rate."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "9.4.4",
+     "text": "Commercial banks"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Deposits**: demand (current, on demand, little interest) v savings (interest, notice). **Lending**: overdraft (flexible, up to limit) v loan (fixed sum/term).",
+      "**Assets** (liquid → profitable): cash, central-bank reserves, money at call, bills, bonds, loans. **Liabilities**: deposits, equity.",
+      "**Reserve ratio** = reserves ÷ deposits. **Capital ratio** = capital ÷ risk-weighted assets (Basel III ≥ 8%).",
+      "**Objectives**: liquidity v security v **profitability** conflict (SVB 2023)."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "9.4.5",
+     "text": "Changes in money supply"
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{credit multiplier} = \\frac{1}{\\mathrm{reserve ratio}}",
+     "where": "ratio 10%: \\$1 000 deposit ⇒ \\$10 000 deposits, \\$9 000 loans"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Cause",
+      "MS ↑ when…"
+     ],
+     "rows": [
+      [
+       "Credit creation",
+       "banks lend more (lower reserve ratio, less cash held)"
+      ],
+      [
+       "Central bank",
+       "lower base rate, buys securities (OMO), lower reserve requirement"
+      ],
+      [
+       "Deficit financing",
+       "borrowed from central bank or banks (not non-bank public)"
+      ],
+      [
+       "QE",
+       "central bank creates reserves to buy bonds ⇒ yields ↓"
+      ],
+      [
+       "BoP",
+       "surplus with central bank buying foreign currency"
+      ]
+     ],
+     "widths": [
+      1,
+      2.3
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "9.4.6",
+     "text": "Policies to reduce inflation"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Monetary: ↑ r, ↓ MS, QT (demand-pull). Fiscal: ↑ T, ↓ G. Supply-side (cost-push, long run). Appreciation (import prices). Prices & incomes policies. Credible independent central bank anchors expectations.",
+      "Effectiveness: cause, lags (18–24 months), output/jobs cost, openness (UK CPI 11.1% Oct 2022 ⇒ Bank Rate 5.25%)."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "9.4.7",
+     "text": "Liquidity preference"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Transactions + precautionary** (depend on income) + **speculative** (inverse with r: low r ⇒ high bond prices ⇒ expect capital loss ⇒ hold money). **Liquidity trap**: LP flat at very low r."
+     ]
+    },
+    {
+     "type": "figure",
+     "id": "mm",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 09 The macroeconomy - fig-mm.svg",
+     "caption": "Keynesian: r where MS = LP; MS ↑ lowers r, except in liquidity trap (MS2 → MS3).",
+     "alt": "Money market",
+     "width_mm": 56,
+     "objectives": [
+      "9.4.7",
+      "9.4.8"
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "9.4.8",
+     "text": "Interest rate determination"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Loanable funds",
+      "Keynesian"
+     ],
+     "rows": [
+      [
+       "r = price of loanable funds: S (saving) = D (I + borrowing); real, long run",
+       "r = price of money: MS (vertical) = LP; nominal, short run"
+      ],
+      [
+       "↑ propensity to save ⇒ r ↓; ↑ govt borrowing ⇒ r ↑ (crowding out)",
+       "↑ MS ⇒ r ↓ (unless trap)"
+      ]
+     ],
+     "widths": [
+      1,
+      1
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Textbook credit multiplier overstates control: central banks set r and supply reserves; loans create deposits; demand for credit and capital ratios limit lending. QE may raise asset prices more than lending."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "\"Lower interest rates make people hold less money\": wrong, lower r cuts the opportunity cost, so money demanded **rises**."
+    }
+   ]
+  },
+  {
+   "id": "exam-hacks",
+   "title": "Exam hacks",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "**P3 MCQ**: use marginal propensities; convert disposable-income mpc; gap = output gap ÷ k; central bank **selling** bonds or public holding more cash ⇒ MS ↓.",
+      "**P4 essays**: draw the diagram the question names (no J/W graph ⇒ max Level 2); explain the multiplier round by round with leakages, not \"money circulates\".",
+      "**Chains** for AO2: policy → component of AD → multiplier (+ accelerator) → output → derived demand for labour → employment/prices.",
+      "**AO3 (6 marks)**: size of k/v, time lags, spare capacity, crowding out, cause/type (demand-pull v cost-push; cyclical v structural), expectations, openness → reach a supported judgement (\"most likely when…\").",
+      "**Data response**: quote the extract's evidence (e.g. falling U + rising r ⇒ expansion), calculate % and gaps, keep answers consistent with the data.",
+      "Link out: Phillips curves (10.2.5), policy conflicts (10.3), exchange rates and BoP (11)."
+     ]
+    }
+   ]
+  }
+ ],
+ "coverage": [
+  {
+   "objective": "9.1.1",
+   "summary": "I can define and calculate the multiplier (closed/open, with/without government), the average and marginal propensities and tax rates, determine national income (AD and J = W) and the effect of a change in AD.",
+   "sections": [
+    "9-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.1.2",
+   "summary": "I can explain the determinants of C (autonomous/induced), S, I (autonomous/induced, accelerator), G and X − M.",
+   "sections": [
+    "9-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.1.3",
+   "summary": "I can distinguish full employment and equilibrium income and show and calculate inflationary and deflationary gaps.",
+   "sections": [
+    "9-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.2.1",
+   "summary": "I can distinguish actual growth from potential growth in national output.",
+   "sections": [
+    "9-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.2.2",
+   "summary": "I can explain, measure and draw positive and negative output gaps.",
+   "sections": [
+    "9-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.2.3",
+   "summary": "I can describe the phases and explain the causes of the business (trade) cycle and the role of automatic stabilisers.",
+   "sections": [
+    "9-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.2.4",
+   "summary": "I can explain and evaluate the effectiveness of policies to promote economic growth.",
+   "sections": [
+    "9-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.2.5",
+   "summary": "I can define inclusive growth, analyse the impact of growth on equity and equality, and evaluate policies to promote inclusive growth.",
+   "sections": [
+    "9-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.2.6",
+   "summary": "I can define sustainable growth, discuss using and conserving resources, analyse the impact of growth on the environment and climate change, and evaluate policies to mitigate it.",
+   "sections": [
+    "9-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.3.1",
+   "summary": "I can define full employment.",
+   "sections": [
+    "9-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.3.2",
+   "summary": "I can distinguish equilibrium from disequilibrium unemployment with diagrams and explain hysteresis.",
+   "sections": [
+    "9-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.3.3",
+   "summary": "I can distinguish voluntary from involuntary unemployment.",
+   "sections": [
+    "9-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.3.4",
+   "summary": "I can define the natural rate of unemployment, explain its determinants and its policy implications.",
+   "sections": [
+    "9-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.3.5",
+   "summary": "I can describe and explain patterns and trends in employment and unemployment.",
+   "sections": [
+    "9-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.3.6",
+   "summary": "I can explain geographical and occupational mobility of labour and the factors affecting it.",
+   "sections": [
+    "9-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.3.7",
+   "summary": "I can explain and evaluate the effectiveness of policies to reduce unemployment.",
+   "sections": [
+    "9-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.4.1",
+   "summary": "I can define money and explain its functions and characteristics.",
+   "sections": [
+    "9-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.4.2",
+   "summary": "I can define the money supply and distinguish narrow from broad money.",
+   "sections": [
+    "9-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.4.3",
+   "summary": "I can state, explain and evaluate the quantity theory of money (MV = PT).",
+   "sections": [
+    "9-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.4.4",
+   "summary": "I can explain commercial banks' deposits, lending, assets and liabilities, reserve and capital ratios, and the liquidity–security–profitability conflict.",
+   "sections": [
+    "9-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.4.5",
+   "summary": "I can explain changes in the money supply: credit creation and the credit multiplier, the central bank, deficit financing, QE and the balance of payments.",
+   "sections": [
+    "9-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.4.6",
+   "summary": "I can explain and evaluate the effectiveness of policies to reduce inflation.",
+   "sections": [
+    "9-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.4.7",
+   "summary": "I can explain the demand for money using liquidity preference theory.",
+   "sections": [
+    "9-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "9.4.8",
+   "summary": "I can explain interest rate determination with loanable funds theory and Keynesian theory.",
+   "sections": [
+    "9-4"
+   ],
+   "status": "covered"
+  }
+ ],
+ "sources": [
+  {
+   "id": "syl",
+   "role": "syllabus",
+   "title": "Cambridge International AS & A Level Economics 9708 syllabus for 2026, 2027 and 2028 (Version 2)",
+   "url": "https://www.cambridgeinternational.org/Images/697423-2026-2028-syllabus.pdf",
+   "pages": "29-31",
+   "used_for": "Master list of learning points 9.1.1-9.4.8"
+  },
+  {
+   "id": "er26",
+   "role": "examiner_report",
+   "title": "9708 June 2026 Examiner Report",
+   "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9708%20Economics%20June%202026%20Examiner%20Report.pdf",
+   "pages": "29-30, 35-36, 37-38, 41-42, 46-47",
+   "used_for": "Examiner comments on multiplier, deflationary gap, mpc vs apc, natural rate, narrow/broad money, credit creation, liquidity preference, loanable funds, business cycle evidence, QTM and multiplier-accelerator essays"
+  },
+  {
+   "id": "ms42s25",
+   "role": "mark_scheme",
+   "title": "9708/42 Mark Scheme May/June 2025 (Q4 injections-withdrawals and interest rates)",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_ms_42.pdf",
+   "used_for": "Essay plan 1 indicative content and caps"
+  },
+  {
+   "id": "qp42s25",
+   "role": "question_paper",
+   "title": "9708/42 Question Paper May/June 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_qp_42.pdf",
+   "used_for": "Essay question 4; sustainability data response"
+  },
+  {
+   "id": "ms42s26",
+   "role": "mark_scheme",
+   "title": "9708/42 Mark Scheme May/June 2026 (Q4 quantity theory of money; level descriptors)",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_ms_42.pdf",
+   "used_for": "Essay plan 2, AO1/AO2 and AO3 level descriptors"
+  },
+  {
+   "id": "qp42s26",
+   "role": "question_paper",
+   "title": "9708/42 Question Paper May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_42.pdf",
+   "used_for": "US interest rate policy and QT data response; QTM essay"
+  },
+  {
+   "id": "qp32s26",
+   "role": "question_paper",
+   "title": "9708/32 Question Paper May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_32.pdf",
+   "used_for": "MCQ style: broad/narrow money, MV = PT, multiplier, natural rate, deflationary gap"
+  },
+  {
+   "id": "qp32w25",
+   "role": "question_paper",
+   "title": "9708/32 Question Paper October/November 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_qp_32.pdf",
+   "used_for": "MCQ style: money supply, liquidity preference diagrams, active balances"
+  },
+  {
+   "id": "qp32s25",
+   "role": "question_paper",
+   "title": "9708/32 Question Paper May/June 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_qp_32.pdf",
+   "used_for": "MCQ style: accelerator and multiplier, money creation"
+  },
+  {
+   "id": "brund",
+   "role": "reference",
+   "title": "World Commission on Environment and Development (1987), Our Common Future (Brundtland Report)",
+   "used_for": "Definition of sustainable development"
+  },
+  {
+   "id": "oecd",
+   "role": "reference",
+   "title": "OECD, Inclusive Growth framework",
+   "url": "https://www.oecd.org/en/topics/inclusive-growth.html",
+   "used_for": "Definition of inclusive growth"
+  },
+  {
+   "id": "boe14",
+   "role": "reference",
+   "title": "McLeay, Radia and Thomas (2014), Money creation in the modern economy, Bank of England Quarterly Bulletin Q1",
+   "url": "https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy",
+   "used_for": "Evaluation of the bank credit multiplier (loans create deposits)"
+  },
+  {
+   "id": "boeqe",
+   "role": "reference",
+   "title": "Bank of England, Quantitative easing (explainer and Asset Purchase Facility totals)",
+   "url": "https://www.bankofengland.co.uk/monetary-policy/quantitative-easing",
+   "used_for": "UK QE from March 2009, total £895bn"
+  },
+  {
+   "id": "fedres",
+   "role": "reference",
+   "title": "Federal Reserve Board, Reserve requirements (reduced to zero, 26 March 2020)",
+   "url": "https://www.federalreserve.gov/monetarypolicy/reservereq.htm",
+   "used_for": "Real-world example on reserve ratios"
+  },
+  {
+   "id": "bis",
+   "role": "reference",
+   "title": "Bank for International Settlements, Basel III framework",
+   "url": "https://www.bis.org/bcbs/basel3.htm",
+   "used_for": "Capital ratio minimums"
+  },
+  {
+   "id": "paris",
+   "role": "reference",
+   "title": "UNFCCC, The Paris Agreement (2015)",
+   "url": "https://unfccc.int/process-and-meetings/the-paris-agreement",
+   "used_for": "Climate policy example"
+  }
+ ]
+}

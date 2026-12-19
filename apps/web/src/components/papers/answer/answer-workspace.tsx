@@ -40,9 +40,11 @@ import {
 import { paperAttemptsStore, putPaperAttempt, startPaperAttempt, usePaperAttempts } from "@/lib/papers/store";
 import { routes } from "@/lib/routes";
 import { useHydrated } from "@/lib/tab-store";
+import type { SolvedPaperGap, SolvedQuestionCrop } from "@/lib/yearly-solved-papers/model";
+import type { SolvedPaperSolutionMap } from "@/lib/yearly-solved-papers/to-interactive";
 import { ModalDialog, Skeleton } from "@papacambridge/ui";
 import { Menu, MenuItem, MenuLabel, MenuLinkItem, MenuSeparator } from "@papacambridge/ui/menu";
-import { ArrowLeft, FileText, Flag, History, ListOrdered, MoreHorizontal, RotateCcw } from "lucide-react";
+import { AlertTriangle, ArrowLeft, BookOpen, ChevronDown, FileText, Flag, History, ListOrdered, MoreHorizontal, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -76,6 +78,10 @@ export interface AnswerContext {
   readonly progressHref: string;
   /** Products whose purchase includes AI marking for this paper (owner brief §4, 14 Dec 2026), from the server. */
   readonly aiMarkingProducts?: readonly AiMarkingProductRef[];
+  /** True when rendering an actual supplied paper (`subjects/` JSON) rather than a synthetic sample. */
+  readonly isActualPaper?: boolean;
+  /** Optional link to the read-only Yearly Solved Past Paper view for this exact paper. */
+  readonly solvedPaperHref?: string | null;
 }
 
 const dateText = (ms: number) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -89,11 +95,23 @@ export function PaperAnswerWorkspace({
   ctx,
   attemptParam,
   partParam,
+  solvedSolutions,
+  solvedScheme,
+  gaps = [],
+  referencePages = [],
 }: {
   paper: InteractivePaper;
   ctx: AnswerContext;
   attemptParam: string | null;
   partParam: string | null;
+  /** Actual supplied worked solutions (`subjects/` JSON) revealed on Check. */
+  solvedSolutions?: SolvedPaperSolutionMap;
+  /** Pre-built scheme matching `solvedSolutions`, avoiding a dynamic client import of the maths sample scheme. */
+  solvedScheme?: PaperScheme;
+  /** Source content notes/gaps from the supplied JSON, if any. */
+  gaps?: readonly SolvedPaperGap[];
+  /** Front-matter reference pages (Data & Formulae, Case Studies, Appendices) from PDF. */
+  referencePages?: readonly SolvedQuestionCrop[];
 }) {
   const hydrated = useHydrated();
   const { owner } = useStudyOwner();
@@ -175,7 +193,7 @@ export function PaperAnswerWorkspace({
   );
 
   // The mark scheme loads on the first Check, or at once when a resumed attempt has checked parts.
-  const schemeNeeded = schemeWanted || attempt.checked.length > 0;
+  const schemeNeeded = !solvedScheme && (schemeWanted || attempt.checked.length > 0);
   useEffect(() => {
     if (!schemeNeeded || schemeResult) return;
     let live = true;
@@ -187,7 +205,9 @@ export function PaperAnswerWorkspace({
       live = false;
     };
   }, [schemeNeeded, schemeResult, paper.id]);
-  const scheme: SchemeState = schemeResult ?? { status: schemeNeeded ? "loading" : "idle" };
+  const scheme: SchemeState = solvedScheme
+    ? { status: "ready", scheme: solvedScheme }
+    : (schemeResult ?? { status: schemeNeeded ? "loading" : "idle" });
   const loadScheme = () => {
     setSchemeWanted(true);
     setSchemeResult(null);
@@ -283,7 +303,17 @@ export function PaperAnswerWorkspace({
     check: (partId) => {
       if (scheme.status === "error") setSchemeResult(null);
       setSchemeWanted(true);
-      commit((current) => checkPart(current, partId, Date.now()));
+      const sol = solvedSolutions?.[partId];
+      commit((current) => {
+        const now = Date.now();
+        let next = checkPart(current, partId, now);
+        // Multiple-choice parts from supplied JSON auto-score immediately when checked.
+        if (sol?.correctChoice) {
+          const chosen = next.answers[partId]?.choice ?? null;
+          next = savePartMarks(next, partId, chosen === sol.correctChoice ? sol.marks : 0, now);
+        }
+        return next;
+      });
     },
     award: (partId, ids) => commit((current) => awardPoints(current, partId, ids, Date.now())),
     save: (partId, score) => commit((current) => savePartMarks(current, partId, score, Date.now())),
@@ -396,6 +426,12 @@ export function PaperAnswerWorkspace({
           <span>Open the original PDF</span>
         </MenuLinkItem>
       ) : null}
+      {ctx.solvedPaperHref ? (
+        <MenuLinkItem href={ctx.solvedPaperHref}>
+          <BookOpen width={18} height={18} strokeWidth={2} aria-hidden="true" />
+          <span>View full solved paper</span>
+        </MenuLinkItem>
+      ) : null}
       {attempt.status === "open" && hasWork(attempt) ? (
         <MenuItem onClick={() => setFinishOpen(true)}>
           <Flag width={18} height={18} strokeWidth={2} aria-hidden="true" />
@@ -442,7 +478,7 @@ export function PaperAnswerWorkspace({
           </Link>
           <div className="ws-head__title">
             <h1>{paper.title}</h1>
-            <p>{ctx.subjectLabel} · Synthetic sample</p>
+            <p>{ctx.isActualPaper ? `${ctx.subjectLabel} · ${ctx.paperLabel}` : `${ctx.subjectLabel} · Synthetic sample`}</p>
           </div>
         </header>
         <div className="ws-body pa-body">
@@ -465,7 +501,7 @@ export function PaperAnswerWorkspace({
   }
 
   return (
-    <div className="ws pa" data-wide={wide ? "" : undefined} data-drawing={tool ? "" : undefined}>
+    <div className={ctx.isActualPaper ? "ws pa sp" : "ws pa"} data-wide={wide ? "" : undefined} data-drawing={tool ? "" : undefined}>
       <header className="ws-head pa-head">
         <Link href={ctx.backHref} className="ws-back" aria-label={`Back to ${ctx.backLabel}`}>
           <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
@@ -482,7 +518,8 @@ export function PaperAnswerWorkspace({
             <HeadTag>{attempt.status === "finished" ? "Finished" : "Answer online"}</HeadTag>
           </h1>
           <p>
-            {ctx.subjectLabel} · {ctx.paperLabel} · Synthetic sample
+            {ctx.subjectLabel} · {ctx.paperLabel}
+            {ctx.isActualPaper ? "" : " · Synthetic sample"}
           </p>
         </div>
         <p className="pa-total pc-tabular" aria-label={totalLabel} title={totalLabel}>
@@ -493,6 +530,12 @@ export function PaperAnswerWorkspace({
           </span>
         </p>
         <div className="ws-head__actions">
+          {!phone && ctx.solvedPaperHref ? (
+            <Link className="ws-hbtn pa-pdf" href={ctx.solvedPaperHref}>
+              <BookOpen width={18} height={18} strokeWidth={2} aria-hidden="true" />
+              <span className="pa-pdf__text">Solved paper</span>
+            </Link>
+          ) : null}
           {!phone ? (
             <a className="ws-hbtn pa-pdf" href={ctx.readerHref} target="_blank" rel="noopener">
               <FileText width={18} height={18} strokeWidth={2} aria-hidden="true" />
@@ -574,24 +617,83 @@ export function PaperAnswerWorkspace({
                 {paper.instructions.map((line) => (
                   <li key={line}>{line}</li>
                 ))}
-                <li>
-                  Check a part to see its mark scheme, then tick the points your answer earns. Checking locks that part&rsquo;s answer, so your marks
-                  match what you wrote. Your marks are your own.
-                </li>
-                <li>
-                  {gate.kind === "unavailable"
-                    ? "AI marking isn’t available yet."
-                    : "With a product that includes this paper, AI Mark Answer gives an AI estimate against the same mark scheme: it comes with the purchase, with nothing else to buy or switch on. It never ticks points or changes your own marks, and you can edit your answer and mark it again."}
-                </li>
+                {!ctx.isActualPaper ? (
+                  <>
+                    <li>
+                      Check a part to see its mark scheme, then tick the points your answer earns. Checking locks that part&rsquo;s answer, so your marks
+                      match what you wrote. Your marks are your own.
+                    </li>
+                    <li>
+                      {gate.kind === "unavailable"
+                        ? "AI marking isn’t available yet."
+                        : "With a product that includes this paper, AI Mark Answer gives an AI estimate against the same mark scheme: it comes with the purchase, with nothing else to buy or switch on. It never ticks points or changes your own marks, and you can edit your answer and mark it again."}
+                    </li>
+                  </>
+                ) : null}
               </ul>
-              <p className="pa-cover__note">
-                A synthetic sample paper written by PapaCambridge and retyped for answering online. It has not been proofread yet.
-              </p>
+              {ctx.isActualPaper ? (
+                <p className="pa-cover__note">Syllabus: {paper.syllabusVersion}</p>
+              ) : (
+                <p className="pa-cover__note">
+                  A synthetic sample paper written by PapaCambridge and retyped for answering online. It has not been proofread yet.
+                </p>
+              )}
             </section>
+
+            {referencePages.length > 0 ? (
+              <details className="sp-ref">
+                <summary className="sp-ref__sum">
+                  <span>
+                    Reference material · Data, Formulae &amp; Insert ({referencePages.length}{" "}
+                    {referencePages.length === 1 ? "page" : "pages"})
+                  </span>
+                  <ChevronDown width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                </summary>
+                <div className="sp-ref__body">
+                  {referencePages.map((ref, idx) => (
+                    <div key={ref.src} className="sp-qimg">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={ref.src}
+                        width={ref.width}
+                        height={ref.height}
+                        alt={`Reference material page ${idx + 1}`}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </details>
+            ) : null}
+
+            {gaps.length > 0 ? (
+              <section className="sp-gap" aria-label="Source content notice">
+                <p className="sp-gap__head">
+                  <AlertTriangle width={16} height={16} strokeWidth={2} aria-hidden="true" />
+                  <span>Source content note</span>
+                </p>
+                <ul className="sp-gap__list">
+                  {gaps.map((gap, idx) => (
+                    <li key={idx}>{gap.description}</li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
 
             <div className="pa-paper">
               {paper.questions.map((question) => (
-                <PaperQuestionView key={question.id} question={question} attempt={attempt} scheme={scheme} settings={settings} actions={actions} ai={aiContext} lastPartId={lastPart} />
+                <PaperQuestionView
+                  key={question.id}
+                  question={question}
+                  attempt={attempt}
+                  scheme={scheme}
+                  settings={settings}
+                  actions={actions}
+                  ai={ctx.isActualPaper ? undefined : aiContext}
+                  solvedSolutions={solvedSolutions}
+                  lastPartId={lastPart}
+                />
               ))}
             </div>
 

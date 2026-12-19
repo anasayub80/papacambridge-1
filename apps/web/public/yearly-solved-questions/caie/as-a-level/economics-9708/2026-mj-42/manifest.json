@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "paperId": "caie/as-a-level/economics-9708/2026-mj-42",
+  "pdfMtime": 1797672267000,
+  "referencePages": [],
+  "questionIntros": {
+    "q1": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/economics-9708/2026-mj-42/intro-q1.jpg",
+        "width": 924,
+        "height": 629,
+        "page": 1
+      }
+    ]
+  },
+  "partIntros": {},
+  "partCrops": {
+    "q01a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/economics-9708/2026-mj-42/part-q01a.jpg",
+        "width": 924,
+        "height": 61,
+        "page": 1
+      }
+    ],
+    "q01b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/economics-9708/2026-mj-42/part-q01b.jpg",
+        "width": 924,
+        "height": 54,
+        "page": 2
+      }
+    ],
+    "q01c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/economics-9708/2026-mj-42/part-q01c.jpg",
+        "width": 924,
+        "height": 61,
+        "page": 2
+      }
+    ],
+    "q01d": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/economics-9708/2026-mj-42/part-q01d.jpg",
+        "width": 924,
+        "height": 54,
+        "page": 3
+      }
+    ],
+    "q02": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/economics-9708/2026-mj-42/part-q02.jpg",
+        "width": 924,
+        "height": 61,
+        "page": 3
+      }
+    ],
+    "q03": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/economics-9708/2026-mj-42/part-q03.jpg",
+        "width": 924,
+        "height": 107,
+        "page": 4
+      }
+    ],
+    "q04": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/economics-9708/2026-mj-42/part-q04.jpg",
+        "width": 924,
+        "height": 61,
+        "page": 6
+      }
+    ],
+    "q05": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/economics-9708/2026-mj-42/part-q05.jpg",
+        "width": 924,
+        "height": 61,
+        "page": 7
+      }
+    ]
+  }
+}

@@ -1,0 +1,531 @@
+{
+ "schema_version": "1.0",
+ "status": "ready",
+ "paper": {
+  "board": "Cambridge International Education",
+  "qualification": "Cambridge International AS & A Level",
+  "subject": "Mathematics",
+  "syllabus_code": "9709",
+  "syllabus_version": "2026–2027",
+  "year": 2026,
+  "session": "May/June",
+  "component": "12",
+  "variant_or_tier": "2",
+  "language": "English",
+  "scope": "Full component: all questions 1–10 (Paper 1 Pure Mathematics 1)",
+  "total_marks": 75
+ },
+ "sources": [
+  {
+   "id": "qp",
+   "role": "question_paper",
+   "title": "9709/12 May/June 2026 question paper (Paper 1 Pure Mathematics 1)",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9709_s26_qp_12.pdf",
+   "identity_verified": true,
+   "publisher": "Cambridge International Education"
+  },
+  {
+   "id": "ms",
+   "role": "mark_scheme",
+   "title": "9709/12 May/June 2026 mark scheme (Maximum Mark 75)",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9709_s26_ms_12.pdf",
+   "identity_verified": true,
+   "publisher": "Cambridge International Education"
+  },
+  {
+   "id": "report",
+   "role": "examiner_report",
+   "title": "9709 Mathematics June 2026 Principal Examiner Report for Teachers (Paper 9709/12 section)",
+   "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9709%20Mathematics%20June%202026%20Examiner%20Report.pdf",
+   "identity_verified": true,
+   "publisher": "Cambridge International Education"
+  },
+  {
+   "id": "syllabus",
+   "role": "syllabus",
+   "title": "Cambridge International AS & A Level Mathematics 9709 syllabus for examination in 2026 and 2027",
+   "url": "https://www.cambridgeinternational.org/Images/697427-2026-2027-syllabus.pdf",
+   "identity_verified": true,
+   "publisher": "Cambridge International Education"
+  }
+ ],
+ "questions": [
+  {
+   "id": "q01",
+   "label": "1",
+   "marks": 3,
+   "command": "Solve",
+   "status": "verified",
+   "task_summary": "Solve $3x^2-8-\\frac{16}{x^2}=0$.",
+   "answer_markdown": "Multiply through by $x^2$ to form a quadratic in $x^2$:\n\n$$3x^4-8x^2-16=0$$\n\nLet $u=x^2$:\n\n$$\n\\begin{aligned}\n3u^2-8u-16&=0 \\\\\n(3u+4)(u-4)&=0 \\\\\nu&=4\\quad\\mathrm{or}\\quad u=-\\dfrac{4}{3}\n\\end{aligned}\n$$\n\n$x^2=-\\frac{4}{3}$ has no real solutions, so $x^2=4$:\n\n$$x=\\pm 2$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, Q1"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 9, Q1"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 6, Paper 9709/12, Question 1"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "M1 is for the three-term quadratic in $x^2$. The examiner report notes that some candidates gave only $x=2$: both $x=2$ and $x=-2$ are needed, and $x^2=-\\frac{4}{3}$ must be rejected."
+  },
+  {
+   "id": "q02a",
+   "label": "2(a)",
+   "marks": 5,
+   "command": "Describe",
+   "status": "verified",
+   "task_summary": "Describe fully, in order, a sequence of transformations mapping $y=\\mathrm{f}(x)$ onto $y=\\mathrm{g}(x)$.",
+   "answer_markdown": "Vertices read from the grid: $y=\\mathrm{f}(x)$ passes through $(0,\\,-10)$, $(2,\\,-4)$, $(4,\\,-6)$, $(6,\\,-6)$ and $y=\\mathrm{g}(x)$ passes through $(1,\\,0)$, $(3,\\,3)$, $(5,\\,2)$, $(7,\\,2)$.\n\nEach point moves 1 unit right, and every height satisfies $y_{\\mathrm{g}}=\\frac{1}{2}(y_{\\mathrm{f}}+10)$, e.g. $\\frac{1}{2}(-4+10)=3$.\n\n1. Translation $\\begin{pmatrix}1\\\\10\\end{pmatrix}$, i.e. 1 unit in the positive $x$-direction and 10 units in the positive $y$-direction.\n\n2. Then a stretch, factor $\\frac{1}{2}$, parallel to the $y$-axis.\n\nThe translation (its vertical part) must be applied before the stretch.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, Q2(a) and diagram"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 10, 2(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 6, Paper 9709/12, Question 2(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Name each transformation (translation, stretch), give the vector or both distances and directions, the scale factor and the stretch direction; words such as \"move\", \"right\" or \"up\" are not credited (examiner report). The scheme also accepts: stretch factor $\\frac{1}{2}$ parallel to the $y$-axis first, then translation $\\begin{pmatrix}1\\\\5\\end{pmatrix}$."
+  },
+  {
+   "id": "q02b",
+   "label": "2(b)",
+   "marks": 2,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Write $\\mathrm{g}(x)$ in the form $a\\mathrm{f}(x+b)+c$.",
+   "answer_markdown": "The translation gives $\\mathrm{f}(x-1)+10$; the stretch then halves every $y$-value:\n\n$$\n\\begin{aligned}\n\\mathrm{g}(x)&=\\dfrac{1}{2}\\left(\\mathrm{f}(x-1)+10\\right) \\\\\n&=\\dfrac{1}{2}\\,\\mathrm{f}(x-1)+5\n\\end{aligned}\n$$\n\nSo $a=\\frac{1}{2}$, $b=-1$ and $c=5$.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, Q2(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 11, 2(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 6, Paper 9709/12, Question 2(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "The answer must be written in terms of f (examiner report)."
+  },
+  {
+   "id": "q03",
+   "label": "3",
+   "marks": 6,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Find where the perpendicular bisector of $(4,\\,3)$ and $(-2,\\,6)$ meets $x-4y-4=0$.",
+   "answer_markdown": "Midpoint of $(4,\\,3)$ and $(-2,\\,6)$:\n\n$$M=\\left(\\dfrac{4+(-2)}{2},\\ \\dfrac{3+6}{2}\\right)=\\left(1,\\ \\dfrac{9}{2}\\right)$$\n\nGradient of the line joining the two points:\n\n$$m=\\dfrac{6-3}{-2-4}=-\\dfrac{1}{2}$$\n\nThe perpendicular gradient is $2$, so the perpendicular bisector is\n\n$$\n\\begin{aligned}\ny-\\dfrac{9}{2}&=2(x-1) \\\\\ny&=2x+\\dfrac{5}{2}\n\\end{aligned}\n$$\n\nFrom $x-4y-4=0$, $x=4y+4$. Substitute:\n\n$$\n\\begin{aligned}\ny&=2(4y+4)+\\dfrac{5}{2} \\\\\n-7y&=\\dfrac{21}{2} \\\\\ny&=-\\dfrac{3}{2},\\qquad x=4\\left(-\\dfrac{3}{2}\\right)+4=-2 \\\\\nP&=\\left(-2,\\ -\\dfrac{3}{2}\\right)\n\\end{aligned}\n$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, Q3"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 12, Q3"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 6-7, Paper 9709/12, Question 3"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Common errors in the examiner report: using the gradient of the joining line instead of the perpendicular gradient, using a given point instead of the midpoint, and subtracting coordinates for the midpoint."
+  },
+  {
+   "id": "q04a-i",
+   "label": "4(a)(i)",
+   "marks": 2,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "First three terms of $\\left(3-\\frac{1}{2}x\\right)^4$ in ascending powers of $x$.",
+   "answer_markdown": "$$\n\\begin{aligned}\n\\left(3-\\dfrac{1}{2}x\\right)^4&=3^4+4(3^3)\\left(-\\dfrac{1}{2}x\\right)+6(3^2)\\left(-\\dfrac{1}{2}x\\right)^2+\\ldots \\\\\n&=81-54x+\\dfrac{27}{2}x^2+\\ldots\n\\end{aligned}\n$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, Q4(a)(i)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 13, 4(a)(i)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 7, Paper 9709/12, Question 4(a)(i)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Terms must be simplified and the signs kept: $\\left(-\\frac{1}{2}x\\right)^2$ is positive (examiner report)."
+  },
+  {
+   "id": "q04a-ii",
+   "label": "4(a)(ii)",
+   "marks": 1,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "First three terms of $(2+ax)^3$ in terms of $a$.",
+   "answer_markdown": "$$\n\\begin{aligned}\n(2+ax)^3&=2^3+3(2^2)(ax)+3(2)(ax)^2+\\ldots \\\\\n&=8+12ax+6a^2x^2+\\ldots\n\\end{aligned}\n$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, Q4(a)(ii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 13, 4(a)(ii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 7, Paper 9709/12, Question 4(a)(ii)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Remember to square $a$ as well as $x$ in $(ax)^2$ (examiner report)."
+  },
+  {
+   "id": "q04b",
+   "label": "4(b)",
+   "marks": 4,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Given the coefficient of $x^2$ in the product is $-108$, find $a$.",
+   "answer_markdown": "The $x^2$ term comes from three products of the two expansions:\n\n$$\n\\begin{aligned}\n81\\times 6a^2+(-54)\\times 12a+\\dfrac{27}{2}\\times 8&=-108 \\\\\n486a^2-648a+108&=-108 \\\\\n486a^2-648a+216&=0 \\\\\n9a^2-12a+4&=0 \\\\\n(3a-2)^2&=0 \\\\\na&=\\dfrac{2}{3}\n\\end{aligned}\n$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, Q4(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 13, 4(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 7, Paper 9709/12, Question 4(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "All three products are needed: constant $\\times$ $x^2$ term, $x$ term $\\times$ $x$ term, and $x^2$ term $\\times$ constant."
+  },
+  {
+   "id": "q05",
+   "label": "5",
+   "marks": 7,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Given $\\frac{\\mathrm{d}^2y}{\\mathrm{d}x^2}=6x^2+p$ and minimum points $(2,\\,3)$ and $(-2,\\,3)$, find the other stationary point.",
+   "answer_markdown": "$$\\dfrac{\\mathrm{d}y}{\\mathrm{d}x}=\\int(6x^2+p)\\,\\mathrm{d}x=2x^3+px+q$$\n\nThe minimum points are at $x=2$ and $x=-2$, so $\\frac{\\mathrm{d}y}{\\mathrm{d}x}=0$ there:\n\n$$\n\\begin{aligned}\n2(2)^3+2p+q&=0\\quad\\Rightarrow\\quad 16+2p+q=0 \\\\\n2(-2)^3-2p+q&=0\\quad\\Rightarrow\\quad -16-2p+q=0\n\\end{aligned}\n$$\n\nAdding: $2q=0$, so $q=0$ and then $p=-8$.\n\n$$\\dfrac{\\mathrm{d}y}{\\mathrm{d}x}=2x^3-8x=2x(x-2)(x+2)$$\n\nThe stationary points are at $x=-2,\\ 0,\\ 2$, so the other one has $x=0$.\n\n$$y=\\int(2x^3-8x)\\,\\mathrm{d}x=\\dfrac{1}{2}x^4-4x^2+r$$\n\nThe curve passes through $(2,\\,3)$:\n\n$$3=\\dfrac{1}{2}(2^4)-4(2^2)+r=8-16+r\\quad\\Rightarrow\\quad r=11$$\n\nAt $x=0$, $y=11$. The other stationary point is\n\n$$(0,\\ 11)$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, Q5"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 14, Q5"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 7, Paper 9709/12, Question 5"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Set $\\frac{\\mathrm{d}y}{\\mathrm{d}x}=0$ (not 3) at the minimum points, and include a constant at each integration; $p$ integrates to $px$, not $\\frac{p^2}{2}$ (examiner report)."
+  },
+  {
+   "id": "q06",
+   "label": "6",
+   "marks": 4,
+   "command": "Solve",
+   "status": "verified",
+   "task_summary": "Solve $\\cos^{-1}\\left(\\sin^2x+\\frac{3}{2}\\sin x\\right)=\\frac{2}{3}\\pi$ for $0\\leqslant x\\leqslant 2\\pi$.",
+   "answer_markdown": "Take the cosine of both sides, using $\\cos\\frac{2}{3}\\pi=-\\frac{1}{2}$:\n\n$$\n\\begin{aligned}\n\\sin^2x+\\dfrac{3}{2}\\sin x&=-\\dfrac{1}{2} \\\\\n2\\sin^2x+3\\sin x+1&=0 \\\\\n(2\\sin x+1)(\\sin x+1)&=0 \\\\\n\\sin x&=-\\dfrac{1}{2}\\quad\\mathrm{or}\\quad\\sin x=-1\n\\end{aligned}\n$$\n\n$\\sin x=-\\frac{1}{2}$ in the third and fourth quadrants: $x=\\pi+\\frac{\\pi}{6}$ or $x=2\\pi-\\frac{\\pi}{6}$.\n\n$\\sin x=-1$: $x=\\frac{3}{2}\\pi$.\n\n$$x=\\dfrac{7}{6}\\pi,\\ \\ \\dfrac{3}{2}\\pi,\\ \\ \\dfrac{11}{6}\\pi$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, Q6"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 15, Q6"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 7, Paper 9709/12, Question 6"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Answers must be in radians in the range $0\\leqslant x\\leqslant 2\\pi$; the examiner report notes some candidates solved $\\sin x=+\\frac{1}{2}$ instead of $-\\frac{1}{2}$."
+  },
+  {
+   "id": "q07a",
+   "label": "7(a)",
+   "marks": 4,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "AP with second, fourth and last terms 60, 52 and $-28$: find the sum of all the terms.",
+   "answer_markdown": "$$\n\\begin{aligned}\na+d&=60,\\qquad a+3d=52 \\\\\n2d&=-8\\quad\\Rightarrow\\quad d=-4,\\quad a=64\n\\end{aligned}\n$$\n\nThe last term is $-28$:\n\n$$\n\\begin{aligned}\n64+(n-1)(-4)&=-28 \\\\\nn-1&=23\\quad\\Rightarrow\\quad n=24 \\\\\nS_{24}&=\\dfrac{24}{2}\\left(64+(-28)\\right)=12\\times 36 \\\\\n&=432\n\\end{aligned}\n$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, Q7(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 16, 7(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 7-8, Paper 9709/12, Question 7(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Use $a+(n-1)d$ for the $n$th term; $n$ must be a positive integer (examiner report)."
+  },
+  {
+   "id": "q07b-i",
+   "label": "7(b)(i)",
+   "marks": 3,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "GP with second, third and fourth terms $9$, $k+4$, $k^2$ ($k<0$): find $k$.",
+   "answer_markdown": "Equal common ratios:\n\n$$\n\\begin{aligned}\n\\dfrac{k+4}{9}&=\\dfrac{k^2}{k+4} \\\\\n(k+4)^2&=9k^2 \\\\\n8k^2-8k-16&=0 \\\\\nk^2-k-2&=0 \\\\\n(k-2)(k+1)&=0\n\\end{aligned}\n$$\n\n$k$ is negative, so\n\n$$k=-1$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, Q7(b)(i)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 16, 7(b)(i)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 8, Paper 9709/12, Question 7(b)(i)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "The final answer must exclude $k=2$."
+  },
+  {
+   "id": "q07b-ii",
+   "label": "7(b)(ii)",
+   "marks": 3,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Find the sum to infinity of the GP.",
+   "answer_markdown": "$$r=\\dfrac{k+4}{9}=\\dfrac{-1+4}{9}=\\dfrac{1}{3}$$\n\nThe second term is 9, so the first term is\n\n$$\n\\begin{aligned}\na&=\\dfrac{9}{r}=9\\times 3=27 \\\\\nS_{\\infty}&=\\dfrac{a}{1-r}=\\dfrac{27}{1-\\frac{1}{3}}=27\\times\\dfrac{3}{2} \\\\\n&=\\dfrac{81}{2}\\ \\ (=40.5)\n\\end{aligned}\n$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, Q7(b)(ii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 17, 7(b)(ii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 8, Paper 9709/12, Question 7(b)(ii)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "The first term is 27, not 9 (a common error in the examiner report); $|r|<1$ confirms the sum to infinity exists."
+  },
+  {
+   "id": "q08a",
+   "label": "8(a)",
+   "marks": 4,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Equation of the circle with diameter from $(-2,\\,4)$ to $(8,\\,8)$.",
+   "answer_markdown": "The centre is the midpoint of the diameter:\n\n$$\n\\begin{aligned}\n\\mathrm{centre}&=\\left(\\dfrac{-2+8}{2},\\ \\dfrac{4+8}{2}\\right)=(3,\\ 6) \\\\\nr^2&=(8-3)^2+(8-6)^2=25+4=29 \\\\\n(x-3)^2+(y-6)^2&=29\n\\end{aligned}\n$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, Q8(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 18, 8(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 8, Paper 9709/12, Question 8(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "The distance between the given points is the diameter, not the radius (examiner report)."
+  },
+  {
+   "id": "q08b",
+   "label": "8(b)",
+   "marks": 7,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Line $y=x+6$ meets the circle at $P$ and $Q$: find $PQ$ exactly as $a\\sqrt{b}$.",
+   "answer_markdown": "Substitute $y=x+6$ into the circle equation:\n\n$$\n\\begin{aligned}\n(x-3)^2+(x+6-6)^2&=29 \\\\\nx^2-6x+9+x^2&=29 \\\\\n2x^2-6x-20&=0 \\\\\n(x-5)(x+2)&=0 \\\\\nx&=-2,\\ \\ 5\\qquad y=4,\\ \\ 11\n\\end{aligned}\n$$\n\nSo $P$ and $Q$ are $(-2,\\,4)$ and $(5,\\,11)$.\n\n$$\n\\begin{aligned}\nPQ^2&=\\left(5-(-2)\\right)^2+(11-4)^2=49+49=98 \\\\\nPQ&=\\sqrt{98}=7\\sqrt{2}\n\\end{aligned}\n$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, Q8(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 19, 8(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 8, Paper 9709/12, Question 8(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Give the exact surd form $7\\sqrt{2}$ ($a=7$, $b=2$), not a decimal."
+  },
+  {
+   "id": "q09a",
+   "label": "9(a)",
+   "marks": 4,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Area of the region under $y=3\\sqrt{2x+1}$ from $x=0$ to $x=4$ (shaded).",
+   "answer_markdown": "$$\n\\begin{aligned}\n\\mathrm{Area}&=\\int_0^4 3(2x+1)^{\\frac{1}{2}}\\,\\mathrm{d}x \\\\\n&=\\left[\\dfrac{3(2x+1)^{\\frac{3}{2}}}{\\frac{3}{2}\\times 2}\\right]_0^4=\\left[(2x+1)^{\\frac{3}{2}}\\right]_0^4 \\\\\n&=(2\\times 4+1)^{\\frac{3}{2}}-(2\\times 0+1)^{\\frac{3}{2}} \\\\\n&=27-1 \\\\\n&=26\n\\end{aligned}\n$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 4, Q9(a) and diagram"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 20, 9(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 8, Paper 9709/12, Question 9(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Show both limits substituted: the lower limit gives $1$, not $0$ (examiner report). An answer with no working scores 0."
+  },
+  {
+   "id": "q09b",
+   "label": "9(b)",
+   "marks": 7,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Find exact $a$ so that the triangle bounded by the $y$-axis, the normal at $R$ and $y=a$ has area equal to 9(a).",
+   "answer_markdown": "$$\\dfrac{\\mathrm{d}y}{\\mathrm{d}x}=3\\times\\dfrac{1}{2}(2x+1)^{-\\frac{1}{2}}\\times 2=3(2x+1)^{-\\frac{1}{2}}$$\n\nAt $x=4$ the gradient is $3\\times 9^{-\\frac{1}{2}}=1$, so the normal has gradient $-1$.\n\n$$\n\\begin{aligned}\ny-9&=-1(x-4) \\\\\ny&=-x+13\n\\end{aligned}\n$$\n\nThe normal meets the $y$-axis at $(0,\\,13)$ and the line $y=a$ at $(13-a,\\,a)$. The triangle has vertices $(0,\\,13)$, $(0,\\,a)$ and $(13-a,\\,a)$, so its base and height are both $13-a$:\n\n$$\n\\begin{aligned}\n\\dfrac{1}{2}(13-a)^2&=26 \\\\\n(13-a)^2&=52 \\\\\na^2-26a+117&=0 \\\\\na&=13\\pm\\sqrt{52}\n\\end{aligned}\n$$\n\nThe line $y=a$ lies below $(0,\\,13)$, so $a<13$:\n\n$$a=13-\\sqrt{52}=13-2\\sqrt{13}$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 4, Q9(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 21, 9(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 8-9, Paper 9709/12, Question 9(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Apply the chain rule fully (the factor 2 from $2x+1$), and reject $13+\\sqrt{52}$; giving both values loses the final mark."
+  },
+  {
+   "id": "q10a",
+   "label": "10(a)",
+   "marks": 3,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Exact values of $p$ for which $px^2-2x+p+4=0$ has repeated roots.",
+   "answer_markdown": "Repeated roots when $b^2-4ac=0$:\n\n$$\n\\begin{aligned}\n(-2)^2-4p(p+4)&=0 \\\\\n4-4p^2-16p&=0 \\\\\np^2+4p-1&=0 \\\\\n(p+2)^2&=5 \\\\\np&=-2\\pm\\sqrt{5}\n\\end{aligned}\n$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 4, Q10(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 22, 10(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 9, Paper 9709/12, Question 10(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Give exact values, not decimals or inequalities (examiner report)."
+  },
+  {
+   "id": "q10b-i",
+   "label": "10(b)(i)",
+   "marks": 2,
+   "command": "Show that",
+   "status": "verified",
+   "task_summary": "Show that the least $a$ for which $\\mathrm{g}^{-1}$ exists is $\\frac{1}{p}$.",
+   "answer_markdown": "Complete the square:\n\n$$\\mathrm{g}(x)=p\\left(x-\\dfrac{1}{p}\\right)^2-\\dfrac{1}{p}+p+4$$\n\nSince $p>0$ the parabola opens upwards, with its minimum point at $x=\\frac{1}{p}$.\n\n$\\mathrm{g}^{-1}$ exists only if g is one-one, so the domain $x\\geqslant a$ must not include both sides of the minimum point. Hence the least value of $a$ is\n\n$$a=\\dfrac{1}{p}$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 4, Q10(b)(i)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 22, 10(b)(i)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 9, Paper 9709/12, Question 10(b)(i)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Alternatively, $\\frac{\\mathrm{d}y}{\\mathrm{d}x}=2px-2=0$ gives $x=\\frac{1}{p}$. The answer is given, so the vertex must be clearly established."
+  },
+  {
+   "id": "q10b-ii",
+   "label": "10(b)(ii)",
+   "marks": 4,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "With $p=2$, find $\\mathrm{g}^{-1}(x)$.",
+   "answer_markdown": "$$\n\\begin{aligned}\ny&=2x^2-2x+6 \\\\\n&=2\\left(x-\\dfrac{1}{2}\\right)^2+\\dfrac{11}{2} \\\\\n\\left(x-\\dfrac{1}{2}\\right)^2&=\\dfrac{y-\\frac{11}{2}}{2}=\\dfrac{2y-11}{4}\n\\end{aligned}\n$$\n\nThe domain is $x\\geqslant a\\geqslant\\frac{1}{2}$, so $x-\\frac{1}{2}\\geqslant 0$ and the positive root is taken:\n\n$$\n\\begin{aligned}\nx&=\\dfrac{1}{2}+\\sqrt{\\dfrac{2y-11}{4}} \\\\\n\\mathrm{g}^{-1}(x)&=\\dfrac{1}{2}+\\sqrt{\\dfrac{2x-11}{4}}=\\dfrac{1+\\sqrt{2x-11}}{2}\n\\end{aligned}\n$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 4, Q10(b)(ii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 23, 10(b)(ii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 9, Paper 9709/12, Question 10(b)(ii)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Do not leave $\\pm$ in the final answer, and keep the factor 2 when completing the square rather than dividing the function by 2 (examiner report)."
+  }
+ ],
+ "visuals": [],
+ "gaps": []
+}

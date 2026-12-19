@@ -1,0 +1,431 @@
+{
+ "schema_version": "1.0",
+ "status": "ready",
+ "paper": {
+  "board": "Cambridge International Education",
+  "qualification": "Cambridge International AS & A Level",
+  "subject": "Mathematics",
+  "syllabus_code": "9709",
+  "syllabus_version": "2026–2027",
+  "year": 2026,
+  "session": "May/June",
+  "component": "62",
+  "variant_or_tier": "2",
+  "language": "English",
+  "scope": "Full component: all questions 1–7 (Paper 6 Probability & Statistics 2)",
+  "total_marks": 50
+ },
+ "sources": [
+  {
+   "id": "qp",
+   "role": "question_paper",
+   "title": "9709/62 May/June 2026 question paper (Paper 6 Probability & Statistics 2)",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9709_s26_qp_62.pdf",
+   "identity_verified": true,
+   "publisher": "Cambridge International Education"
+  },
+  {
+   "id": "ms",
+   "role": "mark_scheme",
+   "title": "9709/62 May/June 2026 mark scheme",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9709_s26_ms_62.pdf",
+   "identity_verified": true,
+   "publisher": "Cambridge International Education"
+  },
+  {
+   "id": "report",
+   "role": "examiner_report",
+   "title": "9709 Mathematics June 2026 Principal Examiner Report for Teachers",
+   "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9709%20Mathematics%20June%202026%20Examiner%20Report.pdf",
+   "identity_verified": true,
+   "publisher": "Cambridge International Education"
+  },
+  {
+   "id": "syllabus",
+   "role": "syllabus",
+   "title": "Cambridge International AS & A Level Mathematics 9709 syllabus for examination in 2026 and 2027",
+   "url": "https://www.cambridgeinternational.org/Images/697427-2026-2027-syllabus.pdf",
+   "identity_verified": true,
+   "publisher": "Cambridge International Education"
+  }
+ ],
+ "questions": [
+  {
+   "id": "q01",
+   "label": "1",
+   "marks": 3,
+   "command": "Calculate",
+   "status": "verified",
+   "task_summary": "Find unbiased estimates of the population mean and variance of $X$ from ten given values.",
+   "answer_markdown": "From the data: $n = 10$, $\\sum x = 88.9$, $\\sum x^2 = 794.47$\n\n$$\n\\begin{aligned}\n\\mathrm{Est}(\\mu) = \\bar{x} &= \\dfrac{88.9}{10} = 8.89 \\\\\n\\mathrm{Est}(\\sigma^2) = s^2 &= \\dfrac{1}{n-1}\\left(\\sum x^2 - \\dfrac{\\left(\\sum x\\right)^2}{n}\\right) \\\\\n &= \\dfrac{1}{9}\\left(794.47 - \\dfrac{88.9^2}{10}\\right) \\\\\n &= \\dfrac{1}{9}\\left(794.47 - 790.321\\right) = \\dfrac{4.149}{9} \\\\\n &= 0.461\\quad\\text{(3 s.f.)}\n\\end{aligned}\n$$\n\n**Answer:** Unbiased estimate of mean $= 8.89$; unbiased estimate of variance $= 0.461$\n\n> *Why it earns marks:* Divide by $n - 1 = 9$. Dividing by $10$ gives the biased value $0.415$, which scores no marks.",
+   "marking_note": "B1 mean $8.89$; M1 correct unbiased-variance formula with their values; A1 $0.461$. Biased $0.415$ scores M0A0.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, 1"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 9, 1"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 93, Paper 9709/62, Question 1"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q02",
+   "label": "2",
+   "marks": 5,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Journey times $A$, $B$, $C$ are independent normal variables; find $\\mathrm{P}(C > 2(A + B))$.",
+   "answer_markdown": "Let $Y = C - 2(A + B)$. Then $\\mathrm{P}(C > 2(A + B)) = \\mathrm{P}(Y > 0)$.\n\n$$\n\\begin{aligned}\n\\mathrm{E}(Y) &= 99 - 2(28 + 23) = -3 \\\\\n\\mathrm{Var}(Y) &= \\mathrm{Var}(C) + 2^2\\left(\\mathrm{Var}(A) + \\mathrm{Var}(B)\\right) \\\\\n &= 24 + 4(15 + 8) = 116\n\\end{aligned}\n$$\n\nSo $Y \\sim \\mathrm{N}(-3,\\ 116)$.\n\n$$\n\\begin{aligned}\n\\mathrm{P}(Y > 0) &= \\mathrm{P}\\left(Z > \\dfrac{0 - (-3)}{\\sqrt{116}}\\right) = \\mathrm{P}(Z > 0.2785) \\\\\n &= 1 - \\Phi(0.2785) = 1 - 0.6097 \\\\\n &= 0.390\\quad\\text{(3 s.f.)}\n\\end{aligned}\n$$\n\n**Answer:** $\\mathrm{P}(C > 2(A + B)) = 0.390$\n\n> *Why it earns marks:* The variance of $2(A + B)$ uses the factor $2^2 = 4$, not $2$; variances of $C$ and $2(A + B)$ are added even though they are subtracted.",
+   "marking_note": "MS: B1 mean $-3$; M1 variance $24 + 4(15 + 8) = 116$; M1 standardise; M1 $\\mathrm{P}(Y > 0)$; A1 $0.390$. Due to a series-specific issue, Cambridge awarded all candidates full marks for this question and the MS was not used by examiners; the solution still matches the published MS answer.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 4, 2"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 9, 2"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 93, Paper 9709/62, Question 2"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q03a",
+   "label": "3(a)",
+   "marks": 1,
+   "command": "State",
+   "status": "verified",
+   "task_summary": "State the null and alternative hypotheses for a test of whether the Poisson mean has increased from 2.4.",
+   "answer_markdown": "$\\mathrm{H}_0$: population mean $\\lambda = 2.4$\n\n$\\mathrm{H}_1$: population mean $\\lambda > 2.4$\n\n> *Why it earns marks:* Say ‘population mean’ or use $\\lambda$ (or $\\mu$); writing just ‘mean’ is not accepted. The test is one-tailed because it asks about an increase.",
+   "marking_note": "B1 both hypotheses; not just \"mean\".",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 5, 3(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 9, 3(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 93, Paper 9709/62, Question 3(a)"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q03b",
+   "label": "3(b)",
+   "marks": 4,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Find the smallest value of $X$ that leads to rejection of $\\mathrm{H}_0$ at the 5% level.",
+   "answer_markdown": "Under $\\mathrm{H}_0$, $X \\sim \\mathrm{Po}(2.4)$. Find the smallest $c$ with $\\mathrm{P}(X \\geqslant c) < 0.05$.\n\n$$\n\\begin{aligned}\n\\mathrm{P}(X \\geqslant 5) &= 1 - \\mathrm{e}^{-2.4}\\left(1 + 2.4 + \\dfrac{2.4^2}{2!} + \\dfrac{2.4^3}{3!} + \\dfrac{2.4^4}{4!}\\right) \\\\\n &= 1 - 0.9041 = 0.0959 > 0.05 \\\\\n\\mathrm{P}(X \\geqslant 6) &= 0.0959 - \\mathrm{e}^{-2.4}\\times\\dfrac{2.4^5}{5!} \\\\\n &= 0.0959 - 0.0602 = 0.0357 < 0.05\n\\end{aligned}\n$$\n\n$X = 5$ is not significant but $X = 6$ is significant at the 5% level.\n\n**Answer:** Smallest value of $X$ is $6$\n\n> *Why it earns marks:* Use cumulative tail probabilities $\\mathrm{P}(X \\geqslant 5)$ and $\\mathrm{P}(X \\geqslant 6)$, both shown with full Poisson expressions; comparing single point probabilities earns no marks.",
+   "marking_note": "M1 a Poisson tail $\\mathrm{P}(X \\geqslant a)$; M1 $\\mathrm{P}(X \\geqslant 5)$ or $\\mathrm{P}(X \\geqslant 6)$; A1 $0.0959$ and $0.0357$; B1dep smallest value $6$.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 5, 3(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 10, 3(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 94, Paper 9709/62, Question 3(b)"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q03c",
+   "label": "3(c)",
+   "marks": 1,
+   "command": "State",
+   "status": "verified",
+   "task_summary": "State the probability of a Type I error for this test.",
+   "answer_markdown": "A Type I error happens when $X \\geqslant 6$ although $\\lambda = 2.4$.\n\n$$\n\\begin{aligned}\n\\mathrm{P}(\\mathrm{Type\\ I\\ error}) &= \\mathrm{P}(X \\geqslant 6 \\mid \\lambda = 2.4) = 0.0357\n\\end{aligned}\n$$\n\n**Answer:** $\\mathrm{P}(\\mathrm{Type\\ I\\ error}) = 0.0357$\n\n> *Why it earns marks:* For a discrete distribution this is the actual tail probability from part (b), not the nominal $0.05$.",
+   "marking_note": "B1FT $0.0357$ (accept $0.036$); FT their (b) if less than $0.05$.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 5, 3(c)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 11, 3(c)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 94, Paper 9709/62, Question 3(c)"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q04a",
+   "label": "4(a)",
+   "marks": 3,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "With $D \\sim \\mathrm{Po}(1.7)$ and $E \\sim \\mathrm{Po}(2.1)$ independent, find $\\mathrm{P}(D + E < 4)$.",
+   "answer_markdown": "$D + E \\sim \\mathrm{Po}(1.7 + 2.1) = \\mathrm{Po}(3.8)$\n\n$$\n\\begin{aligned}\n\\mathrm{P}(D + E < 4) &= \\mathrm{e}^{-3.8}\\left(1 + 3.8 + \\dfrac{3.8^2}{2!} + \\dfrac{3.8^3}{3!}\\right) \\\\\n &= 0.02237 + 0.08501 + 0.16152 + 0.20459 \\\\\n &= 0.473\\quad\\text{(3 s.f.)}\n\\end{aligned}\n$$\n\n**Answer:** $\\mathrm{P}(D + E < 4) = 0.473$\n\n> *Why it earns marks:* ‘$< 4$’ means the values $0, 1, 2, 3$ only; including $4$ is a common end error.",
+   "marking_note": "B1 $\\mathrm{Po}(3.8)$; M1 full Poisson expression for $X = 0, 1, 2, 3$; A1 $0.473$ (accept $0.474$).",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 6, 4(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 11, 4(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 94, Paper 9709/62, Question 4(a)"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q04b",
+   "label": "4(b)",
+   "marks": 3,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Given $D + E < 4$, find the conditional probability that $D = 1$.",
+   "answer_markdown": "If $D = 1$ and $D + E < 4$ then $E \\leqslant 2$, so\n\n$$\n\\begin{aligned}\n\\mathrm{P}(D = 1 \\mid D + E < 4) &= \\dfrac{\\mathrm{P}(D = 1)\\times\\mathrm{P}(E \\leqslant 2)}{\\mathrm{P}(D + E < 4)} \\\\\n\\mathrm{P}(D = 1) &= \\mathrm{e}^{-1.7}\\times 1.7 = 0.31056 \\\\\n\\mathrm{P}(E \\leqslant 2) &= \\mathrm{e}^{-2.1}\\left(1 + 2.1 + \\dfrac{2.1^2}{2}\\right) = 0.64963 \\\\\n\\mathrm{P}(D = 1 \\mid D + E < 4) &= \\dfrac{0.31056 \\times 0.64963}{0.47348} = \\dfrac{0.20175}{0.47348} \\\\\n &= 0.426\\quad\\text{(3 s.f.)}\n\\end{aligned}\n$$\n\n**Answer:** $\\mathrm{P}(D = 1 \\mid D + E < 4) = 0.426$\n\n> *Why it earns marks:* The numerator must use $D \\sim \\mathrm{Po}(1.7)$ for $D = 1$ and $E \\sim \\mathrm{Po}(2.1)$ for $E = 0, 1, 2$; the denominator is the answer to part (a). Keep at least 4 s.f. in working.",
+   "marking_note": "M1 numerator $\\mathrm{P}(D = 1)\\times\\mathrm{P}(E = 0, 1, 2)$; M1 divide by their $0.47348$; A1 $0.426$ (accept $0.427$).",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 6, 4(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 12, 4(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 94, Paper 9709/62, Question 4(b)"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q04c",
+   "label": "4(c)",
+   "marks": 4,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "$T$ is the total of 100 values of $D$; use a normal approximation to find $\\mathrm{P}(T > 190)$.",
+   "answer_markdown": "$T \\sim \\mathrm{Po}(100 \\times 1.7) = \\mathrm{Po}(170)$, approximated by $\\mathrm{N}(170,\\ 170)$.\n\n$T > 190$ means $T \\geqslant 191$, so with a continuity correction use $190.5$.\n\n$$\n\\begin{aligned}\n\\mathrm{P}(T > 190) &\\approx \\mathrm{P}\\left(Z > \\dfrac{190.5 - 170}{\\sqrt{170}}\\right) = \\mathrm{P}(Z > 1.572) \\\\\n &= 1 - \\Phi(1.572) = 1 - 0.9420 \\\\\n &= 0.0580\\quad\\text{(3 s.f.)}\n\\end{aligned}\n$$\n\n**Answer:** $\\mathrm{P}(T > 190) = 0.0580$\n\n> *Why it earns marks:* Mean and variance are both $170$, so the standard deviation is $\\sqrt{170}$. Omitting the continuity correction, or using $189.5$, loses the accuracy mark.",
+   "marking_note": "B1 $\\mathrm{N}(170,\\ 170)$; M1 standardise (continuity correction not required for M); M1 correct tail area; A1 $0.0580$ (allow $0.058$, $0.0579$).",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 7, 4(c)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 13, 4(c)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 94, Paper 9709/62, Question 4(c)"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q05a",
+   "label": "5(a)",
+   "marks": 4,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "From 100 throws with $x$ hits, an approximate 95% confidence interval for $p$ has width 0.165 (3 s.f.); find the two possible values of $x$.",
+   "answer_markdown": "Let $\\hat{p} = \\dfrac{x}{100}$. For a 95% interval $z = 1.96$, and the width is twice the margin of error:\n\n$$\n\\begin{aligned}\n2 \\times 1.96\\sqrt{\\dfrac{\\hat{p}(1 - \\hat{p})}{100}} &= 0.165 \\\\\n\\sqrt{\\hat{p}(1 - \\hat{p})} &= \\dfrac{0.165 \\times 10}{3.92} = 0.42092 \\\\\n\\hat{p}(1 - \\hat{p}) &= 0.177172 \\\\\n\\hat{p}^2 - \\hat{p} + 0.177172 &= 0 \\\\\n\\hat{p} &= \\dfrac{1 \\pm \\sqrt{1 - 4 \\times 0.177172}}{2} = \\dfrac{1 \\pm 0.540}{2} \\\\\n\\hat{p} &= 0.77\\ \\ \\mathrm{or}\\ \\ 0.23\n\\end{aligned}\n$$\n\nSince $x = 100\\hat{p}$ must be a whole number:\n\n**Answer:** $x = 77$ or $x = 23$\n\n> *Why it earns marks:* Check: both $\\hat{p} = 0.77$ and $\\hat{p} = 0.23$ give width $3.92\\sqrt{\\dfrac{0.77 \\times 0.23}{100}} = 0.16497$, which is $0.165$ to 3 s.f. The answers must be values of $x$ (integers), not of $p$.",
+   "marking_note": "M1 width equation (condone missing factor 2); B1 $1.96$; M1 three-term quadratic $x^2 - 100x + 1771.72 = 0$ or $p^2 - p + 0.177172 = 0$; A1 $x = 77$ or $23$ ($0.77$ or $0.23$ as final answer scores A0).",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 8, 5(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 14, 5(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 94, Paper 9709/62, Question 5(a)"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q05b",
+   "label": "5(b)",
+   "marks": 3,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Two independent approximate $\\alpha$% confidence intervals ($\\alpha > 90$); the probability that exactly one contains $p$ is 0.1128; find $\\alpha$.",
+   "answer_markdown": "Each interval contains $p$ with probability $y = \\dfrac{\\alpha}{100}$, independently. Exactly one contains $p$:\n\n$$\n\\begin{aligned}\n2y(1 - y) &= 0.1128 \\\\\ny^2 - y + 0.0564 &= 0 \\\\\ny &= \\dfrac{1 \\pm \\sqrt{1 - 4 \\times 0.0564}}{2} = \\dfrac{1 \\pm 0.88}{2} \\\\\ny &= 0.94\\ \\ \\mathrm{or}\\ \\ 0.06\n\\end{aligned}\n$$\n\nSince $\\alpha > 90$, $y = 0.94$.\n\n**Answer:** $\\alpha = 94$\n\n> *Why it earns marks:* The factor $2$ counts the two orders (first contains $p$ and second does not, or vice versa); omitting it is the most common error.",
+   "marking_note": "M1 $2y(1 - y) = 0.1128$ (allow omission of $2$); M1 rearrange to a 3-term quadratic; A1 $\\alpha = 94$.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 9, 5(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 14, 5(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 95, Paper 9709/62, Question 5(b)"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q06a",
+   "label": "6(a)",
+   "marks": 5,
+   "command": "Test",
+   "status": "verified",
+   "task_summary": "Test at the 5% level whether the population mean time has decreased from 12.4, given $\\overline{T} = 11.9$ from 75 customers and variance 9.2.",
+   "answer_markdown": "$\\mathrm{H}_0$: $\\mu = 12.4$\n\n$\\mathrm{H}_1$: $\\mu < 12.4$\n\nUnder $\\mathrm{H}_0$, $\\overline{T} \\sim \\mathrm{N}\\left(12.4,\\ \\dfrac{9.2}{75}\\right)$.\n\n$$\n\\begin{aligned}\nz &= \\dfrac{11.9 - 12.4}{\\sqrt{\\dfrac{9.2}{75}}} = -1.428\n\\end{aligned}\n$$\n\nOne-tailed 5% critical value: $-1.645$. Since $-1.428 > -1.645$, the result is not in the rejection region; do not reject $\\mathrm{H}_0$.\n\n**Answer:** There is insufficient evidence at the 5% level that the mean time customers spend in the shop has decreased.\n\n> *Why it earns marks:* Equivalent: $\\mathrm{P}(Z < -1.428) = 0.0767 > 0.05$. Compare like with like ($z$ with $z$, or probability with $0.05$) and state the conclusion in context without certainty.",
+   "marking_note": "B1 hypotheses (population mean); M1 standardise with $75$; A1 $-1.428$ (or probability $0.0767$); M1 valid comparison with $-1.645$; A1FT conclusion in context, not definite.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 10, 6(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 15, 6(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 95, Paper 9709/62, Question 6(a)"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q06b",
+   "label": "6(b)",
+   "marks": 1,
+   "command": "Explain",
+   "status": "verified",
+   "task_summary": "Explain whether the Central Limit Theorem was needed in part (a).",
+   "answer_markdown": "**Answer:** No. The population of times $T$ is normally distributed, so the sample mean $\\overline{T}$ is normally distributed for any sample size; the Central Limit Theorem is not needed.\n\n> *Why it earns marks:* Both ‘no’ and the reason are needed, and the reason must refer to the population (the distribution of $T$), not to ‘it’ or to $\\overline{T}$.",
+   "marking_note": "B1 \"No\" with reason: population/parent distribution normal.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 10, 6(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 15, 6(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 95, Paper 9709/62, Question 6(b)"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q06c",
+   "label": "6(c)",
+   "marks": 3,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "With $\\overline{T} = 11.8$ from a large sample of size $n$, the test gives evidence that $\\mu < 12.4$; find the range of possible values of $n$.",
+   "answer_markdown": "For the result to be significant at the 5% level:\n\n$$\n\\begin{aligned}\n\\dfrac{11.8 - 12.4}{\\sqrt{\\dfrac{9.2}{n}}} &< -1.645 \\\\\n\\dfrac{0.6\\sqrt{n}}{\\sqrt{9.2}} &> 1.645 \\\\\n\\sqrt{n} &> \\dfrac{1.645\\sqrt{9.2}}{0.6} \\\\\nn &> \\left(\\dfrac{1.645}{0.6}\\right)^2 \\times 9.2 = 69.15\\ldots\n\\end{aligned}\n$$\n\n$n$ is a whole number, so\n\n**Answer:** $n \\geqslant 70$\n\n> *Why it earns marks:* Take care with the inequality when multiplying by negative quantities; the final range must be stated for the integer $n$ ($n > 70$ is wrong because it excludes $70$).",
+   "marking_note": "M1 inequality or equation with a $z$-value; M1 rearrange for $n$ or $\\sqrt{n}$ (using $\\pm 1.645$); A1 $n \\geqslant 70$ CWO.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 11, 6(c)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 16, 6(c)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 95, Paper 9709/62, Question 6(c)"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q07a",
+   "label": "7(a)",
+   "marks": 6,
+   "command": "Show that",
+   "status": "verified",
+   "task_summary": "For the pdf $\\mathrm{f}(x) = a - x$ on $0 \\leqslant x \\leqslant a$, show that $\\mathrm{E}(X) = k\\sqrt{2}$ and find $k$.",
+   "answer_markdown": "The total probability is $1$:\n\n$$\n\\begin{aligned}\n\\int_0^a (a - x)\\,\\mathrm{d}x &= \\left[ax - \\dfrac{x^2}{2}\\right]_0^a = \\dfrac{a^2}{2} \\\\\n\\dfrac{a^2}{2} &= 1 \\quad\\Rightarrow\\quad a = \\sqrt{2}\\ \\ (a > 0)\n\\end{aligned}\n$$\n\n$$\n\\begin{aligned}\n\\mathrm{E}(X) &= \\int_0^{\\sqrt{2}} x\\left(\\sqrt{2} - x\\right)\\mathrm{d}x = \\int_0^{\\sqrt{2}} \\left(\\sqrt{2}\\,x - x^2\\right)\\mathrm{d}x \\\\\n &= \\left[\\dfrac{\\sqrt{2}\\,x^2}{2} - \\dfrac{x^3}{3}\\right]_0^{\\sqrt{2}} \\\\\n &= \\dfrac{2\\sqrt{2}}{2} - \\dfrac{2\\sqrt{2}}{3} = \\sqrt{2} - \\dfrac{2}{3}\\sqrt{2} \\\\\n &= \\dfrac{1}{3}\\sqrt{2}\n\\end{aligned}\n$$\n\n**Answer:** $\\mathrm{E}(X) = \\dfrac{1}{3}\\sqrt{2}$, so $k = \\dfrac{1}{3}$\n\n> *Why it earns marks:* In terms of $a$, $\\mathrm{E}(X) = \\dfrac{a^3}{6}$; the value $a = \\sqrt{2}$ must then be substituted to reach the form $k\\sqrt{2}$.",
+   "marking_note": "M1 area or integral of $\\mathrm{f}(x)$ with limits; M1 equate to $1$ and solve; A1 $a = \\sqrt{2}$; M1 integrate $x\\,\\mathrm{f}(x)$ with limits; A1FT correct integration; A1 $\\frac{1}{3}\\sqrt{2}$ correctly obtained.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 12, 7(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 17, 7(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 95, Paper 9709/62, Question 7(a)"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q07b",
+   "label": "7(b)",
+   "marks": 4,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Find the exact median of $X$.",
+   "answer_markdown": "The median $m$ satisfies $\\int_0^m \\left(\\sqrt{2} - x\\right)\\mathrm{d}x = \\dfrac{1}{2}$:\n\n$$\n\\begin{aligned}\n\\sqrt{2}\\,m - \\dfrac{m^2}{2} &= \\dfrac{1}{2} \\\\\nm^2 - 2\\sqrt{2}\\,m + 1 &= 0 \\\\\nm &= \\dfrac{2\\sqrt{2} \\pm \\sqrt{8 - 4}}{2} = \\sqrt{2} \\pm 1\n\\end{aligned}\n$$\n\n$\\sqrt{2} + 1 > \\sqrt{2}$, so it lies outside the range $0 \\leqslant x \\leqslant \\sqrt{2}$ and is rejected.\n\n**Answer:** Median $= \\sqrt{2} - 1$\n\n> *Why it earns marks:* A valid reason for rejecting $\\sqrt{2} + 1$ (it is greater than $a = \\sqrt{2}$) is needed for the B mark; the answer must be exact.",
+   "marking_note": "M1 area from $0$ to $m$ (or $m$ to $\\sqrt{2}$) equated to $\\frac{1}{2}$; A1ft $m^2 - 2\\sqrt{2}\\,m + 1 = 0$; B1 reject $\\sqrt{2} + 1$ with reason; A1 $m = \\sqrt{2} - 1$ exact.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 13, 7(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 18, 7(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 96, Paper 9709/62, Question 7(b)"
+    }
+   ],
+   "visual_ids": []
+  }
+ ],
+ "visuals": [],
+ "gaps": []
+}

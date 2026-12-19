@@ -20,11 +20,10 @@ import { currentSolvedSection, TOPICAL_SOLVED_ID, YEARLY_SOLVED_ID } from "./sol
  * `type=past-papers` or `type=compiled-yearly` read as Compiled Past Papers, and `type=solved-papers` as
  * Yearly Solved Past Papers (the page forwards them).
  *
- * A main section's `category` is its free-access category (`CategoryId`): the free meter, the read-
- * online pages and the free-access offer. The first one stays `past-papers`, because what it counts
- * is ordinary past papers read online, not the compiled product. Each solved category has its own, with
- * nothing free to count (lib/access/free-limits.ts), as Solved Past Papers had; so has Topical Past
- * Papers, sold only as the product since its free pages were removed (owner, 18 Dec 2026).
+ * A main section's `category` is its resource category (`CategoryId`), linking each subject's
+ * related resources and products (`RelatedResources`). The first one stays `past-papers`, because
+ * Free Past Papers are read online without usage limits alongside Compiled Past Papers; Yearly
+ * Solved Past Papers, Topical Solved Past Papers and Topical Past Papers are sold as products.
  */
 
 export type CategoryId = "past-papers" | typeof YEARLY_SOLVED_ID | typeof TOPICAL_SOLVED_ID | "topical-papers";
@@ -38,7 +37,7 @@ export interface CatalogSection {
   readonly types: readonly ProductType[];
   /** One of the three main categories, or a product listed after them. */
   readonly main: boolean;
-  /** Main sections: the free-access category (free meter, read-online pages, offer). */
+  /** Main sections: the resource category (read-online pages and related products). */
   readonly category?: CategoryId;
   /** The category's own pages to read online, on each subject (`/boards/…/{resource}`). */
   readonly resource?: "past-papers";
@@ -73,7 +72,7 @@ export const CATALOG_SECTIONS: readonly CatalogSection[] = [
 /** The main categories, in the owner's order. */
 export const MAIN_CATEGORIES = CATALOG_SECTIONS.filter((section) => section.main) as readonly (CatalogSection & { category: CategoryId })[];
 
-/** The main section of a free-access category ("past-papers" → Compiled Past Papers). */
+/** The main section of a resource category ("past-papers" → Compiled Past Papers). */
 export function categorySection(category: CategoryId): CatalogSection & { category: CategoryId } {
   return MAIN_CATEGORIES.find((section) => section.category === category)!;
 }

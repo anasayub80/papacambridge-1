@@ -28,6 +28,7 @@
   .mqm-acc::before { position: absolute; top: 0; left: 0; right: 0; line-height: .5; font-size: .75em; font-style: normal; text-align: center; }
   .mqm-acc--vector::before { content: "→" / ""; }
   .mqm-acc--dot::before { content: "˙" / ""; font-size: 1em; }
+  .mqm-acc--hat::before { content: "^" / ""; font-size: .85em; }
   .mqm-acc--bar { padding-top: 0; border-top: 1px solid currentColor; }
   .mqm-stack { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; line-height: 1.15; }
   .mqm sup, .mqc-math sup, .mqo sup { font-size: .7em; line-height: 0; vertical-align: .45em; }

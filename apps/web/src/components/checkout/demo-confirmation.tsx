@@ -25,13 +25,26 @@ const GuardianInvited =
     ? dynamic(() => import("./guardian-invited").then((module) => module.GuardianInvited))
     : null;
 
+export interface SolvedProductLink {
+  readonly title: string;
+  readonly count: number;
+  readonly listHref: string;
+  readonly solveHref: string;
+}
+
+const NO_SOLVED_PRODUCTS: Readonly<Record<string, SolvedProductLink>> = {};
+
 /**
  * The demo order confirmation (Phase 1A.7B). Clearly a demonstration: no payment was taken, no
  * order exists, no email was sent and no access was granted. It shows a synthetic reference, the
  * sample items and next steps per item type. It is never added to My Library or to the order
  * history (Phase 1B.10), which show sample purchases only.
  */
-export function DemoConfirmation() {
+export function DemoConfirmation({
+  solvedProducts = NO_SOLVED_PRODUCTS,
+}: {
+  solvedProducts?: Readonly<Record<string, SolvedProductLink>>;
+} = {}) {
   const order = useDemoOrder();
   const hydrated = useHydrated();
   useArrivalFocus(TITLE_ID, hydrated);
@@ -69,6 +82,17 @@ export function DemoConfirmation() {
   // A demo order placed before Pro passes were retired (D1) can still be in this tab.
   const hasPro = order.items.some((item) => itemKind(item) === "pro");
   const hasPacks = order.items.some((item) => itemKind(item) === "product");
+  const matchedSolved = [
+    ...new Map(
+      order.items
+        .map((item) => {
+          const slug = item.productId ?? item.id.split("~")[0] ?? "";
+          const entry = solvedProducts[slug];
+          return entry ? ([slug, entry] as const) : null;
+        })
+        .filter((pair): pair is readonly [string, SolvedProductLink] => pair !== null),
+    ).values(),
+  ];
 
   return (
     <div className="ocf">
@@ -165,6 +189,27 @@ export function DemoConfirmation() {
                 </div>
               </li>
             ) : null}
+            {matchedSolved.map((entry) => (
+              <li key={entry.listHref}>
+                <CircleCheck width={22} height={22} strokeWidth={1.8} aria-hidden="true" />
+                <div>
+                  <p className="ocf__step-h">{entry.title} Yearly Solved Past Papers</p>
+                  <p>
+                    {entry.count} actual solved {entry.count === 1 ? "paper is" : "papers are"} ready to review online right now, either with worked solutions shown or in Solve Online mode.
+                  </p>
+                  <div className="ocf__links">
+                    <Link className="link-arrow" href={entry.listHref}>
+                      Open solved papers
+                      <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                    </Link>
+                    <Link className="link-arrow" href={entry.solveHref}>
+                      Try Solve online
+                      <ArrowRight width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              </li>
+            ))}
             {hasPacks ? (
               <li>
                 <Receipt width={22} height={22} strokeWidth={1.8} aria-hidden="true" />

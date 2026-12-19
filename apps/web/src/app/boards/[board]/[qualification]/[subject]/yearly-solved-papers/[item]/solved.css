@@ -7,6 +7,58 @@
 @layer theme, base, components, utilities;
 
 @layer components {
+  /* ---------- Workspace layout & typography hierarchy ---------- */
+  .sp .pa-col {
+    max-width: 920px;
+  }
+  .sp .pa-paper {
+    padding: 12px 44px 12px 24px;
+  }
+  .sp .pa-q {
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 12px;
+    padding: 32px 0;
+  }
+  .sp .pa-q__num {
+    font-size: 22px;
+    line-height: 30px;
+  }
+  .sp .pa-q__body {
+    gap: 24px;
+  }
+  .sp .pa-part {
+    gap: 16px;
+  }
+  .sp .pa-part__head {
+    grid-template-columns: minmax(56px, auto) minmax(0, 1fr) auto;
+    column-gap: 10px;
+  }
+  .sp .pa-q[data-single] .pa-part__head {
+    grid-template-columns: 0 minmax(0, 1fr) auto;
+    column-gap: 0;
+  }
+  .sp .pa-part__label {
+    font-size: 18px;
+    line-height: 30px;
+    white-space: nowrap;
+  }
+  .sp .pa-part__stem {
+    font-size: 19px;
+    line-height: 30px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .sp .pa-part__marks {
+    font-size: 16px;
+    line-height: 30px;
+  }
+  .sp .pa-part__body {
+    padding-left: 66px;
+  }
+  .sp .pa-q[data-single] .pa-part__body {
+    padding-left: 0;
+  }
+
   /* ---------- Navigator tiles ---------- */
   .sp-tile {
     gap: 5px;
@@ -32,11 +84,20 @@
   .sp-tile[data-active] .sp-tile__marks { color: inherit; }
 
   /* ---------- Cover & gap notices ---------- */
+  .sp .pa-cover__kicker {
+    font-size: var(--type-note);
+    line-height: 22px;
+  }
+  .sp .pa-cover__facts span {
+    padding: 4px 12px;
+    font-size: var(--type-note);
+    line-height: 20px;
+  }
   .sp-cover__scope {
-    margin-top: 10px;
+    margin-top: 12px;
     color: var(--text-2);
-    font-size: 15px;
-    line-height: 24px;
+    font-size: 16px;
+    line-height: 25px;
   }
   .sp-gap {
     margin-bottom: 16px;
@@ -50,8 +111,8 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: var(--type-note);
-    line-height: 20px;
+    font-size: 15px;
+    line-height: 22px;
     font-weight: 600;
   }
   .sp-gap__list {
@@ -61,8 +122,76 @@
     padding-left: 20px;
     list-style: disc;
     color: var(--text);
-    font-size: var(--type-note);
-    line-height: 22px;
+    font-size: 15px;
+    line-height: 24px;
+  }
+
+  /* ---------- Cropped PDF question blocks & reference pages (Option A) ---------- */
+  .sp-qimgs {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .sp-qimg {
+    display: block;
+    max-width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+  }
+  .sp-qimg img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+  .sp-q-intro {
+    padding-left: 0;
+  }
+  .sp-part-intro {
+    padding-left: 0;
+  }
+  /* Solve Online (`ContentBlocks` `.lc-image`) uses the same theme-matched plate for cropped PDF stems. */
+  .sp .lc-image {
+    padding: 8px 10px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+  }
+  .sp .lc-image img {
+    width: 100%;
+    border-radius: 4px;
+  }
+
+  .sp-ref {
+    margin-bottom: 16px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    overflow: hidden;
+  }
+  .sp-ref__sum {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    color: var(--text);
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sp-ref__sum::-webkit-details-marker { display: none; }
+  .sp-ref[open] .sp-ref__sum svg { transform: rotate(180deg); }
+  .sp-ref__body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 0 20px 20px;
   }
 
   /* ---------- Solution container (replaces Solve Online answer-writing area) ---------- */
@@ -71,14 +200,10 @@
     flex-direction: column;
     gap: 14px;
     min-width: 0;
-    padding: 16px 18px;
+    padding: 20px 22px;
     border: 1px solid var(--line-2);
-    border-left: 3px solid var(--green);
     border-radius: var(--radius-md);
     background: var(--gray-50);
-  }
-  .sp-part[data-status="review"] .sp-sol {
-    border-left-color: var(--amber);
   }
   .sp-sol__head {
     display: flex;
@@ -91,7 +216,7 @@
     align-items: center;
     gap: 6px;
     color: var(--green);
-    font-size: var(--type-meta);
+    font-size: var(--type-note);
     line-height: 20px;
     font-weight: 700;
     letter-spacing: .2px;
@@ -99,7 +224,7 @@
   .sp-part[data-status="review"] .sp-sol__label { color: var(--amber); }
   .sp-sol__cmd {
     color: var(--muted);
-    font-size: var(--type-meta);
+    font-size: var(--type-note);
     line-height: 20px;
     font-weight: 500;
   }
@@ -114,17 +239,20 @@
 
   /* ---------- Rich blocks inside solutions ---------- */
   .sp-blocks {
-    gap: 10px;
-    font-size: 16px;
-    line-height: 26px;
+    gap: 12px;
+    font-size: 17px;
+    line-height: 29px;
   }
   .sp-math {
-    padding: 6px 4px;
+    padding: 8px 4px;
     text-align: center;
-    font-size: 18px;
-    line-height: 30px;
+    font-size: 20px;
+    line-height: 34px;
     overflow-x: auto;
     overflow-y: hidden;
+  }
+  .sp-math .mqm-stack {
+    gap: 6px;
   }
   .sp-table-wrap {
     max-width: 100%;
@@ -137,12 +265,12 @@
     min-width: min(100%, 380px);
     max-width: 100%;
     background: var(--card);
-    font-size: 15px;
-    line-height: 22px;
+    font-size: 16px;
+    line-height: 24px;
   }
   .sp-table th,
   .sp-table td {
-    padding: 7px 12px;
+    padding: 8px 14px;
     text-align: left;
     vertical-align: top;
   }
@@ -164,21 +292,27 @@
     flex-direction: column;
     gap: 8px;
   }
-  /* Paper surface keeps black-ink SVGs and exam-paper PNGs legible in both light and dark modes. */
+  /* Match the active light/dark theme surface seamlessly; in dark mode invert white-backed diagrams & PDF crops while preserving accent hues. */
   .sp-fig__frame {
     display: inline-flex;
     justify-content: center;
     align-self: flex-start;
     max-width: 100%;
     padding: 12px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-2);
     border-radius: var(--radius-sm);
-    background: var(--pdf-paper);
+    background: var(--card);
   }
   .sp-fig__frame img {
     display: block;
     max-width: 100%;
     height: auto;
+  }
+  [data-theme="dark"] .sp-qimg img,
+  [data-theme="dark"] .sp .lc-image img,
+  [data-theme="dark"] .sp-fig__frame img {
+    filter: invert(.91) hue-rotate(180deg);
+    mix-blend-mode: lighten;
   }
   .sp-fig__cap {
     color: var(--muted);
@@ -189,8 +323,8 @@
   /* ---------- Marking note ---------- */
   .sp-note {
     display: grid;
-    gap: 4px;
-    padding-top: 12px;
+    gap: 6px;
+    padding-top: 14px;
     border-top: 1px solid var(--line-2);
   }
   .sp-note__head {
@@ -198,18 +332,18 @@
     align-items: center;
     gap: 6px;
     color: var(--text-2);
-    font-size: var(--type-meta);
+    font-size: var(--type-note);
     line-height: 20px;
     font-weight: 600;
   }
   .sp-note__body {
     color: var(--text-2);
-    font-size: var(--type-note);
-    line-height: 22px;
+    font-size: 15px;
+    line-height: 24px;
   }
   .sp-note__body .mqc-p {
-    font-size: var(--type-note);
-    line-height: 22px;
+    font-size: 15px;
+    line-height: 24px;
   }
 
   /* ---------- Listing, product & catalog entry sections ---------- */
@@ -317,15 +451,123 @@
     font-size: var(--type-note);
   }
 
+  /* ---------- Solve Online: worked solution check panel & self-marking ---------- */
+  .sp-check {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .sp-check__title-in {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--green);
+  }
+  .sp-check__warn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--amber);
+    font-size: var(--type-note);
+    line-height: 20px;
+    font-weight: 600;
+  }
+  .sp-selfmark {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line-2);
+  }
+  .sp-selfmark__group {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .sp-selfmark__legend {
+    margin-bottom: 8px;
+    color: var(--text);
+    font-size: var(--type-note);
+    line-height: 20px;
+    font-weight: 600;
+  }
+  .sp-selfmark__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sp-markpill {
+    min-width: 40px;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--card);
+    color: var(--text);
+    font-size: var(--type-note);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--motion-normal) var(--ease), border-color var(--motion-normal) var(--ease);
+  }
+  .sp-markpill:hover { background: var(--gray-50); }
+  .sp-markpill[aria-pressed="true"] {
+    border-color: var(--accent-line);
+    background: var(--accent-tint);
+    color: var(--accent-deep-text);
+  }
+
+  /* ---------- Row dual actions (View solutions + Solve online) ---------- */
+  .sp-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line-2);
+  }
+  .sp-row:last-child { border-bottom: 1px solid var(--line-2); }
+  .sp-row__main {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+  .sp-row__main .row-link__ic { margin-top: 2px; flex: none; color: var(--accent-text); }
+  .sp-row__acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-inline);
+  }
+
   /* ---------- Responsive adjustments ---------- */
   @media (max-width: 1060px) {
     .sp-cat__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 720px) {
-    .sp-sol { padding: 14px; border-radius: var(--radius-sm); }
-    .sp-blocks { font-size: 15px; line-height: 24px; }
-    .sp-math { font-size: 16px; line-height: 26px; }
-    .sp-table { font-size: var(--type-note); line-height: 20px; }
+    .sp .pa-paper { padding: 0; }
+    .sp .pa-q { display: block; padding: 24px 0; }
+    .sp .pa-q__num { font-size: 20px; line-height: 28px; }
+    .sp .pa-part__head { grid-template-columns: minmax(48px, auto) minmax(0, 1fr) auto; column-gap: 8px; }
+    .sp .pa-part__head:has(.sp-qimgs, .lc-image),
+    .sp .pa-q[data-single] .pa-part__head:has(.sp-qimgs, .lc-image) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: 8px;
+    }
+    .sp .pa-part__head:has(.sp-qimgs, .lc-image) .pa-part__label { grid-column: 1; grid-row: 1; }
+    .sp .pa-part__head:has(.sp-qimgs, .lc-image) .pa-part__marks { grid-column: 2; grid-row: 1; }
+    .sp .pa-part__head:has(.sp-qimgs, .lc-image) .pa-part__stem { grid-column: 1 / -1; grid-row: 2; }
+    .sp-qimg, .sp .lc-image { padding: 4px 6px; }
+    .sp .pa-part__label { font-size: 16px; line-height: 27px; }
+    .sp .pa-part__stem { font-size: 17px; line-height: 27px; }
+    .sp .pa-part__marks { font-size: 15px; line-height: 27px; }
+    .sp .pa-part__body { padding-left: 0; }
+    .sp-sol { padding: 16px; border-radius: var(--radius-sm); }
+    .sp-blocks { font-size: 16px; line-height: 26px; }
+    .sp-math { font-size: 18px; line-height: 28px; }
+    .sp-table { font-size: var(--type-note); line-height: 21px; }
     .sp-table th, .sp-table td { padding: 6px 10px; }
     .sp-fig__frame { padding: 8px; }
     .sp-gap { padding: 14px 16px; border-radius: var(--radius-md); }

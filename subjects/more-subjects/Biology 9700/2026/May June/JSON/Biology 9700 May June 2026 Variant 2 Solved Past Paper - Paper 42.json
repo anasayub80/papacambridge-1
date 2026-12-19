@@ -1,0 +1,992 @@
+{
+ "schema_version": "1.0",
+ "status": "ready",
+ "paper": {
+  "board": "Cambridge International Education",
+  "qualification": "Cambridge International AS & A Level",
+  "subject": "Biology",
+  "syllabus_code": "9700",
+  "syllabus_version": "2025–2027",
+  "year": 2026,
+  "session": "May/June",
+  "component": "42",
+  "variant_or_tier": "2",
+  "language": "English",
+  "scope": "Full component: Paper 4 A Level Structured Questions, all 10 questions (all compulsory)",
+  "total_marks": 100
+ },
+ "sources": [
+  {
+   "id": "qp",
+   "role": "question_paper",
+   "title": "9700/42 May/June 2026 question paper (Paper 4 A Level Structured Questions)",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9700_s26_qp_42.pdf",
+   "publisher": "Cambridge International Education",
+   "identity_verified": true
+  },
+  {
+   "id": "ms",
+   "role": "mark_scheme",
+   "title": "9700/42 May/June 2026 mark scheme",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9700_s26_ms_42.pdf",
+   "publisher": "Cambridge International Education",
+   "identity_verified": true
+  },
+  {
+   "id": "report",
+   "role": "examiner_report",
+   "title": "9700 Biology June 2026 Principal Examiner Report for Teachers (Paper 9700/42 from PDF p. 69)",
+   "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9700%20Biology%20June%202026%20Examiner%20Report.pdf",
+   "publisher": "Cambridge International Education",
+   "identity_verified": true
+  },
+  {
+   "id": "syllabus",
+   "role": "syllabus",
+   "title": "Cambridge International AS & A Level Biology 9700 syllabus for 2025–2027",
+   "url": "https://www.cambridgeinternational.org/Images/664560-2025-2027-syllabus.pdf",
+   "publisher": "Cambridge International Education",
+   "identity_verified": true
+  }
+ ],
+ "questions": [
+  {
+   "id": "q01a",
+   "label": "1(a)",
+   "marks": 4,
+   "command": "Identify",
+   "status": "verified",
+   "task_summary": "Use the letters A–F on Figure 1.1 (a motor neurone) to identify a structure that synapses with an intermediate neurone, part of a neuromuscular junction, an insulating structure, and two structures that allow saltatory conduction.",
+   "answer_markdown": "- a structure that forms a synapse with an intermediate neurone: **F** (a dendrite on the cell body)\n- a structure that forms part of a neuromuscular junction: **A** (an axon terminal)\n- a structure that provides insulation: **B** (the myelin sheath)\n- **two** structures that allow saltatory conduction: **B** and **C** (the myelin sheath and a node of Ranvier)",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, 1(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 8, 1(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 69–70, Paper 9700/42, Question 1"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Follow the direction of the impulse: it enters at the dendrites on the cell body (F), from the intermediate neurone, and leaves at the axon terminals (A), which end on the muscle. Action potentials can only occur at the nodes of Ranvier (C), between lengths of myelin (B)."
+  },
+  {
+   "id": "q01b",
+   "label": "1(b)",
+   "marks": 4,
+   "command": "Outline",
+   "status": "verified",
+   "task_summary": "Outline the events that occur during an action potential.",
+   "answer_markdown": "Voltage-gated **Na⁺ channels open** in the cell surface membrane and **Na⁺ diffuse into** the axon, so the membrane potential becomes less negative.\n\nWhen the **threshold** potential (about −50 mV) is reached, more voltage-gated Na⁺ channels open. Na⁺ floods in and the membrane is **depolarised**, so the inside becomes positive (about +30 mV).\n\nThe Na⁺ channels close and voltage-gated **K⁺ channels open**. **K⁺ diffuse out** of the axon, so the membrane is **repolarised**.\n\nThe K⁺ channels are slow to close, so too many K⁺ leave and the membrane is briefly **hyperpolarised** (more negative than −70 mV). The resting potential is then restored.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, 1(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 8, 1(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 69–70, Paper 9700/42, Question 1"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Give the direction of each ion's movement (into or out of the axon) and link it to the change in membrane potential. Do not describe the resting potential or synaptic transmission."
+  },
+  {
+   "id": "q02a",
+   "label": "2(a)",
+   "marks": 2,
+   "command": "Identify",
+   "status": "verified",
+   "task_summary": "On Figure 2.1 (barley seed), use label lines to identify A, where gibberellin is released, and B, the target cells that synthesise amylase.",
+   "answer_markdown": "Label line **A** goes to the **embryo**: the shape on the left of the seed, between the seed coat and the endosperm.\n\nLabel line **B** goes to the **aleurone layer**: the thin layer of cells between the two close lines around the outside of the endosperm.\n\n![Longitudinal section of a barley seed. Label line A goes from the left to the embryo on the left side of the seed. Label line B goes from the right to the thin aleurone layer around the outside of the endosperm.](visuals/Biology 9700 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-2-1-labels.svg)",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, 2(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 8, 2(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 70–71, Paper 9700/42, Question 2"
+    }
+   ],
+   "visual_ids": [
+    "fig-2-1-labels"
+   ],
+   "marking_note": "B must touch the thin aleurone band itself. A label line ending in the middle of the endosperm is not credited."
+  },
+  {
+   "id": "q02b-i",
+   "label": "2(b)(i)",
+   "marks": 3,
+   "command": "Identify",
+   "status": "verified",
+   "task_summary": "Identify proteins C, D and E in the gibberellin pathway shown in Figure 2.2.",
+   "answer_markdown": "**C**: the gibberellin **receptor** (GID1)\n\n**D**: **DELLA** protein (a repressor protein)\n\n**E**: a **transcription factor** (PIF)",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 4, 2(b)(i)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 9, 2(b)(i)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 70–71, Paper 9700/42, Question 2"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Spell DELLA correctly: DELTA is not credited."
+  },
+  {
+   "id": "q02b-ii",
+   "label": "2(b)(ii)",
+   "marks": 2,
+   "command": "Identify",
+   "status": "verified",
+   "task_summary": "Identify the region of DNA that RNA polymerase binds to, and the gene product.",
+   "answer_markdown": "region of DNA: the **promoter**\n\ngene product: **amylase** (or the mRNA coding for amylase)",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 4, 2(b)(ii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 9, 2(b)(ii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 70–71, Paper 9700/42, Question 2"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "In this context, mRNA on its own, or 'the gene', is not enough. The product is amylase."
+  },
+  {
+   "id": "q02c",
+   "label": "2(c)",
+   "marks": 1,
+   "command": "Suggest",
+   "status": "verified",
+   "task_summary": "Suggest the effect of a homozygous recessive genotype that prevents synthesis of active gibberellin on the height of pea plants.",
+   "answer_markdown": "The plants will be **short (dwarf)**, because without active gibberellin the stem internodes do not elongate.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 5, 2(c)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 9, 2(c)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 70–71, Paper 9700/42, Question 2"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q03a-i",
+   "label": "3(a)(i)",
+   "marks": 3,
+   "command": "Outline",
+   "status": "verified",
+   "task_summary": "Outline genetic techniques that could be used to distinguish between N and S tree-frog DNA.",
+   "answer_markdown": "Use the **PCR** to **amplify** (make many copies of) the DNA from each frog sample.\n\nCut the DNA with restriction enzymes and use **gel electrophoresis** to **separate the DNA fragments** by length. Then compare the band patterns of N and S frogs.\n\n**Sequence** the DNA and use **bioinformatics** (databases) to **compare the base (nucleotide) sequences** of N and S frogs.\n\nA **microarray** could also be used to compare the genomes, showing differences such as single-base polymorphisms.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 6, 3(a)(i)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 9, 3(a)(i)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 71–72, Paper 9700/42, Question 3"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Name each technique and say what it does in the comparison. A list of names alone scores less."
+  },
+  {
+   "id": "q03a-ii",
+   "label": "3(a)(ii)",
+   "marks": 4,
+   "command": "Explain",
+   "status": "verified",
+   "task_summary": "Explain how a period of geographical separation can eventually lead to speciation.",
+   "answer_markdown": "This is **allopatric speciation**. The geographical barrier means the two populations have **no contact**, so they are **reproductively isolated** and there is **no gene flow** between them.\n\n**Different mutations** arise in each population.\n\nThe two areas have **different selection pressures**, so natural selection favours different alleles and the allele frequencies of the two gene pools change in different ways.\n\nOver many generations the populations build up **differences** in morphology, behaviour (for example, mating calls) and ecology (niche).\n\nEventually the two populations are so different that they **can no longer interbreed to produce fertile offspring**, even if they meet again. They are now separate species.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 7, 3(a)(ii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 10, 3(a)(ii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 71–72, Paper 9700/42, Question 3"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Say that the mutations and selection pressures are different in each population. Selection does not cause mutations: mutations arise at random, and selection then changes allele frequencies."
+  },
+  {
+   "id": "q03a-iii",
+   "label": "3(a)(iii)",
+   "marks": 3,
+   "command": "Suggest",
+   "status": "verified",
+   "task_summary": "Suggest, with reasons, what the mating-call and laboratory-cross observations show about speciation between N and S tree-frogs.",
+   "answer_markdown": "The observations show that **speciation has taken place**: N and S frogs are now **different species**.\n\nS females are not attracted to the mating call of N males, so in the wild they do not mate. This is **behavioural isolation**, a prezygotic barrier.\n\nWhen an S female and an N male are mated, the fertilised eggs **do not develop**, so **no offspring are produced**. The zygotes are not viable (a postzygotic barrier), so the two groups cannot produce fertile offspring.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 7, 3(a)(iii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 10, 3(a)(iii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 71–72, Paper 9700/42, Question 3"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Start with a clear conclusion (they are separate species), then use each observation as evidence."
+  },
+  {
+   "id": "q03b",
+   "label": "3(b)",
+   "marks": 3,
+   "command": "Describe",
+   "status": "verified",
+   "task_summary": "Describe the factors that interact to cause variation in body length within each tree-frog population.",
+   "answer_markdown": "Body length is affected by both **genetic and environmental factors**, which interact.\n\n**Genetic:** body length shows continuous variation because it is controlled by **many genes (polygenes)**. Each gene has a small, additive effect, and individuals inherit different combinations of alleles.\n\n**Environmental:** factors such as **diet (food availability)**, competition for food, **temperature** and **disease** affect how much each frog grows. So frogs with similar genotypes can still differ in length.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 8, 3(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 10, 3(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 71–72, Paper 9700/42, Question 3"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Use 'many genes (polygenes)', not 'multiple alleles'. Describe variation within one population now, not evolution between populations."
+  },
+  {
+   "id": "q04a",
+   "label": "4(a)",
+   "marks": 3,
+   "command": "Explain",
+   "status": "verified",
+   "task_summary": "Explain what is meant by the genetic engineering of crops.",
+   "answer_markdown": "Genetic engineering is the **deliberate manipulation (changing) of the DNA (genome)** of a crop plant.\n\nA **gene is added** to the crop, often from another species, or a gene is **deleted or replaced**, for example by **gene editing with CRISPR**.\n\nThis is done to **give the crop a new or improved characteristic**, such as resistance to insect pests or a higher yield.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 10, 4(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 11, 4(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 73, Paper 9700/42, Question 4"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q04b",
+   "label": "4(b)",
+   "marks": 2,
+   "command": "Calculate",
+   "status": "verified",
+   "task_summary": "Calculate the percentage change in the global area of GM crop production between 2000 and 2012 (Figure 4.1).",
+   "answer_markdown": "From Figure 4.1: area in 2000 $= 42.5$ million hectares; area in 2012 $= 170$ million hectares.\n\n$$\\mathrm{percentage\\ change} = \\frac{170 - 42.5}{42.5} \\times 100$$\n\n$$= \\frac{127.5}{42.5} \\times 100$$\n\n$$= 300\\,\\%$$\n\n**percentage change = 300 %**",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 10, 4(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 11, 4(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 73, Paper 9700/42, Question 4"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Divide by the starting (2000) value, not the 2012 value. Read the bars with a ruler. Any answer from 295 to 305 is accepted."
+  },
+  {
+   "id": "q04c",
+   "label": "4(c)",
+   "marks": 5,
+   "command": "Explain",
+   "status": "verified",
+   "task_summary": "With reference to examples, explain how GM crops can improve our food supply.",
+   "answer_markdown": "**Insect (pest) resistance:** for example, Bt maize and Bt cotton make a toxin that kills insect pests. There is **less crop damage**, so less food is lost and the **yield increases**.\n\n**Herbicide tolerance:** for example, glyphosate-tolerant soya. Farmers can spray herbicide to kill the weeds without harming the crop. This **removes competition from weeds** for light, water and mineral ions, so the yield increases.\n\n**Improved quality:** for example, Golden Rice contains β-carotene (a vitamin A precursor), which improves the **nutritional value** of a staple food.\n\n**Tolerance of difficult conditions:** for example, crops that tolerate drought, high salinity, frost or disease can be grown on poorer land or in extreme climates. This increases the **total amount of food** that can be produced.\n\nThese higher and more reliable yields give an **economic advantage**: farmers earn more profit from the same land, and food supply becomes more secure.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 11, 4(c)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 12, 4(c)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 73, Paper 9700/42, Question 4"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Link each GM feature to how it increases food supply. Say 'resistant to insect pests' or 'tolerant of herbicide', not 'resistant to pesticides'."
+  },
+  {
+   "id": "q05a",
+   "label": "5(a)",
+   "marks": 4,
+   "command": "Complete",
+   "status": "verified",
+   "task_summary": "Complete Figure 5.1 to show how a cross between an ash-red male and a blue female pigeon can produce a brown offspring.",
+   "answer_markdown": "The brown offspring must have received $\\mathrm{Z^{Br}}$ from its father, so the ash-red male is heterozygous.\n\nparental genotypes: ash-red male $\\mathrm{Z^{A}Z^{Br}}$; blue female $\\mathrm{Z^{Bl}W}$\n\nparental gametes: male $\\mathrm{Z^{A}}$ and $\\mathrm{Z^{Br}}$; female $\\mathrm{Z^{Bl}}$ and $\\mathrm{W}$\n\n| gametes | $\\mathrm{Z^{Bl}}$ | $\\mathrm{W}$ |\n|---|---|---|\n| $\\mathrm{Z^{A}}$ | $\\mathrm{Z^{A}Z^{Bl}}$, ash-red male | $\\mathrm{Z^{A}W}$, ash-red female |\n| $\\mathrm{Z^{Br}}$ | $\\mathrm{Z^{Bl}Z^{Br}}$, blue male | $\\mathrm{Z^{Br}W}$, **brown female** |\n\n![Completed genetic diagram. Parental genotypes Z^A Z^Br (ash-red male) and Z^Bl W (blue female). Male gametes Z^A and Z^Br; female gametes Z^Bl and W. Offspring: Z^A Z^Bl ash-red male, Z^A W ash-red female, Z^Bl Z^Br blue male, Z^Br W brown female.](visuals/Biology 9700 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-5-1-cross.svg)",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 12, 5(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 13, 5(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 74, Paper 9700/42, Question 5"
+    }
+   ],
+   "visual_ids": [
+    "fig-5-1-cross"
+   ],
+   "marking_note": "Each phenotype must give both colour and sex. The female has only one Z chromosome, so the blue female must be $\\mathrm{Z^{Bl}W}$."
+  },
+  {
+   "id": "q05b",
+   "label": "5(b)",
+   "marks": 2,
+   "command": "State",
+   "status": "verified",
+   "task_summary": "State the type of inheritance shown in this cross.",
+   "answer_markdown": "**Sex linkage**: the gene is on the Z sex chromosome.\n\n**Multiple alleles**: one gene has three alleles, with a dominance hierarchy (ash-red > blue > brown).",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 13, 5(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 13, 5(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 74, Paper 9700/42, Question 5"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "'Monohybrid' is not a type of inheritance. Both sex linkage and multiple alleles are needed for 2 marks."
+  },
+  {
+   "id": "q05c",
+   "label": "5(c)",
+   "marks": 3,
+   "command": "Describe",
+   "status": "verified",
+   "task_summary": "Describe how you would determine the genotype of an ash-red male pigeon.",
+   "answer_markdown": "Carry out a **test cross**. Mate the ash-red male with a **brown female** (chosen by her phenotype, because brown is the most recessive allele), and record the colours of a large number of offspring.\n\nIf **all** the offspring are **ash-red**, the male is $\\mathrm{Z^{A}Z^{A}}$ (homozygous).\n\nIf any offspring are **blue**, the male is $\\mathrm{Z^{A}Z^{Bl}}$.\n\nIf any offspring are **brown**, the male is $\\mathrm{Z^{A}Z^{Br}}$.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 13, 5(c)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 14, 5(c)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 74, Paper 9700/42, Question 5"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Give the male's genotype in full for each result. 'Heterozygous dominant' is not a genotype."
+  },
+  {
+   "id": "q06a",
+   "label": "6(a)",
+   "marks": 1,
+   "command": "State",
+   "status": "verified",
+   "task_summary": "State the process by which glucose passes through transport proteins into brain neurones.",
+   "answer_markdown": "**Facilitated diffusion**",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 14, 6(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 15, 6(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 74–75, Paper 9700/42, Question 6"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q06b",
+   "label": "6(b)",
+   "marks": 2,
+   "command": "Calculate",
+   "status": "verified",
+   "task_summary": "Calculate how many striated muscle cells use the same number of ATP molecules per second as one brain neurone, to the nearest whole number.",
+   "answer_markdown": "$$\\mathrm{number\\ of\\ muscle\\ cells} = \\frac{4.7 \\times 10^{9}}{9.8 \\times 10^{6}}$$\n\n$$= 479.6$$\n\n**number of muscle cells = 480**",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 14, 6(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 15, 6(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 74–75, Paper 9700/42, Question 6"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Round to the nearest whole number as instructed: 479.6 rounds to 480, not 479."
+  },
+  {
+   "id": "q06c",
+   "label": "6(c)",
+   "marks": 4,
+   "command": "Suggest",
+   "status": "verified",
+   "task_summary": "Suggest reasons why neurones such as those in the brain use large numbers of ATP molecules per second.",
+   "answer_markdown": "Brain neurones transmit very **many impulses (action potentials)** and have **many synapses** with other neurones.\n\nAfter every action potential, **sodium–potassium pumps** use ATP to actively transport Na⁺ out and K⁺ in. This **restores the ion gradients** and maintains the **resting potential**.\n\nATP is needed to **synthesise and recycle neurotransmitter** (for example, acetylcholine).\n\nATP is needed to **move vesicles** to the presynaptic membrane for **exocytosis** of neurotransmitter, and for endocytosis.\n\nATP is also needed to make enzymes such as **acetylcholinesterase**.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 14, 6(c)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 15, 6(c)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 74–75, Paper 9700/42, Question 6"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Say 'impulses' or 'action potentials', not 'information' or 'signals'. Propagating an action potential along the axon does not use ATP directly; the pumping that restores the gradients afterwards does."
+  },
+  {
+   "id": "q06d",
+   "label": "6(d)",
+   "marks": 3,
+   "command": "Suggest",
+   "status": "verified",
+   "task_summary": "Suggest and explain the effect on sleep pattern of drinking a lot of caffeine.",
+   "answer_markdown": "The person will **stay awake longer** and find it harder to fall asleep (their sleep is delayed or shortened).\n\nCaffeine has a similar shape to adenosine, so it **binds to the adenosine receptors** on the postsynaptic neurones and **blocks adenosine from binding**.\n\nAs a result, **postsynaptic neurone activity is not inhibited**, so sleep is not promoted and the person stays awake (wakefulness).\n\nBecause the person sleeps less, **less adenosine is recycled to ATP** during sleep.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 15, 6(d)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 16, 6(d)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 74–75, Paper 9700/42, Question 6"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Adenosine binds to a receptor, not to the active site of an enzyme."
+  },
+  {
+   "id": "q07a",
+   "label": "7(a)",
+   "marks": 2,
+   "command": "Complete",
+   "status": "verified",
+   "task_summary": "Complete Table 7.1 to show the classification of the southern damselfly.",
+   "answer_markdown": "| rank | taxon |\n|---|---|\n| domain | Eukarya |\n| kingdom | Animalia |\n| phylum | Arthropoda |\n| **class** | Insecta |\n| order | Odonata |\n| **family** | Coenagrionidae |\n| genus | ***Coenagrion*** |\n| species | ***mercuriale*** (*Coenagrion mercuriale*) |\n\n![Table 7.1 with the missing entries filled in: class (Insecta), family (Coenagrionidae), genus Coenagrion and species mercuriale.](visuals/Biology 9700 May June 2026 Variant 2 Solved Past Paper - Paper 42 - tab-7-1.svg)",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 16, 7(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 17, 7(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 75–76, Paper 9700/42, Question 7"
+    }
+   ],
+   "visual_ids": [
+    "tab-7-1"
+   ],
+   "marking_note": "1 mark for class and family in the correct order; 1 mark for the genus and species, taken from the binomial name."
+  },
+  {
+   "id": "q07b",
+   "label": "7(b)",
+   "marks": 4,
+   "command": "Describe",
+   "status": "verified",
+   "task_summary": "Describe the differences between organisms in the kingdoms Animalia and Plantae.",
+   "answer_markdown": "| feature | Animalia | Plantae |\n|---|---|---|\n| chloroplasts and chlorophyll | absent | present |\n| nutrition | heterotrophic (cannot photosynthesise) | autotrophic (photosynthesise) |\n| cell wall | absent | present (cellulose) |\n| vacuoles | small and temporary | large and permanent |\n| carbohydrate store | glycogen | starch |\n| locomotion | most can move from place to place | cannot move from place to place |\n| nervous system | present | absent |",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 17, 7(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 17, 7(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 75–76, Paper 9700/42, Question 7"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Each difference must state the feature for both kingdoms. A table keeps the pairs matched."
+  },
+  {
+   "id": "q07c-i",
+   "label": "7(c)(i)",
+   "marks": 4,
+   "command": "Suggest",
+   "status": "verified",
+   "task_summary": "Suggest possible reasons why the southern damselfly has become endangered in the UK.",
+   "answer_markdown": "**Habitat loss or destruction**: fewer areas of open vegetation with slow-flowing water, for example after drainage, development or changes in farming, or because the water now flows faster.\n\n**Water pollution** (for example, fertiliser run-off causing eutrophication, or pesticides) kills the larvae during their two years under water.\n\nA **decrease in food**: fewer insect larvae and freshwater shrimps, or **increased competition** for this food.\n\n**Increased predation**, for example by a newly introduced predatory fish.\n\n**Climate change**: drought dries out the streams, flooding makes the water flow fast, or the water temperature changes.\n\nA **new disease** affecting the larvae or adults.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 17, 7(c)(i)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 18, 7(c)(i)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 75–76, Paper 9700/42, Question 7"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Show a change (more predators, less habitat, more competition). Predators and competition are always present, so they only explain a decline if they have increased."
+  },
+  {
+   "id": "q07c-ii",
+   "label": "7(c)(ii)",
+   "marks": 2,
+   "command": "Suggest",
+   "status": "verified",
+   "task_summary": "Suggest why using mark-release-recapture to estimate the population of adult southern damselflies may be inaccurate.",
+   "answer_markdown": "Adults are **flying insects**, so they are **difficult to catch and mark**, and they may **migrate** out of (or into) the area between samples.\n\nAdults live for **only a few weeks**, so marked individuals may **die before the second (recapture) sample**, and new unmarked adults may emerge. Both make the estimate wrong.\n\nThe population is **small**, so very few marked individuals are recaptured and the estimate is unreliable.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 18, 7(c)(ii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 18, 7(c)(ii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 75–76, Paper 9700/42, Question 7"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q08a",
+   "label": "8(a)",
+   "marks": 4,
+   "command": "Complete",
+   "status": "verified",
+   "task_summary": "Complete Table 8.1 using letters P, Q, R and S from Figure 8.1 (proximal convoluted tubule and capillary).",
+   "answer_markdown": "| | letter(s) |\n|---|---|\n| location of Na⁺/K⁺ pumps | **P** |\n| location of cotransport proteins | **S** |\n| structures through which glucose molecules pass | **P** and **S** |\n| prevents leakage of fluid | **R** |\n\n![Table 8.1 completed: Na+/K+ pumps at P; cotransport proteins at S; glucose passes through P and S; leakage of fluid prevented by R.](visuals/Biology 9700 May June 2026 Variant 2 Solved Past Paper - Paper 42 - tab-8-1.svg)",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 20, 8(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 19, 8(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 76–77, Paper 9700/42, Question 8"
+    }
+   ],
+   "visual_ids": [
+    "tab-8-1"
+   ],
+   "marking_note": "Glucose enters the cell across the luminal membrane S, by cotransport with Na⁺. It leaves across the basal membrane P, by facilitated diffusion, so both letters are needed. R is a tight junction."
+  },
+  {
+   "id": "q08b",
+   "label": "8(b)",
+   "marks": 7,
+   "command": "Describe",
+   "status": "verified",
+   "task_summary": "Describe the role of ADH in osmoregulation when blood water potential falls below the set point and is detected by osmoreceptors in the hypothalamus.",
+   "answer_markdown": "The osmoreceptors send impulses to the **posterior pituitary gland**, which **releases more ADH** into the blood.\n\nADH travels in the blood to the kidney. It **binds to receptors** in the **cell surface membrane of the collecting duct cells** (the membrane facing the tissue fluid).\n\nThis causes **cAMP** to be produced inside the cell. cAMP acts as a **second messenger** and activates an **enzyme cascade** (protein kinase), which amplifies the signal.\n\n**Vesicles containing aquaporins** move to the luminal cell surface membrane and **fuse with it**, so **more aquaporins** are present in the membrane.\n\nThe collecting duct wall becomes **more permeable to water**.\n\n**More water** moves out of the filtrate in the collecting duct, into the cells, then into the tissue fluid and blood, by **osmosis**, down the **water potential gradient** created by the concentrated tissue fluid of the medulla.\n\nA **smaller volume of more concentrated urine** is produced, and the blood water potential rises back towards the set point (negative feedback).",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 21, 8(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 19, 8(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 76–77, Paper 9700/42, Question 8"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Use comparatives ('more ADH released', 'more aquaporins', 'more permeable'). Name the membrane ('cell surface membrane'), say that cAMP is 'produced', say that vesicles 'fuse', and say that water moves down a water potential gradient."
+  },
+  {
+   "id": "q09a",
+   "label": "9(a)",
+   "marks": 4,
+   "command": "Suggest",
+   "status": "verified",
+   "task_summary": "Suggest the effect of producing less hexokinase on red blood cells, and a possible symptom of hexokinase deficiency disease.",
+   "answer_markdown": "With less hexokinase, **less glucose is phosphorylated** at the start of glycolysis. Glucose therefore stays at a higher concentration in the cell, and **less glucose diffuses into** the red blood cell.\n\nThere is **less glycolysis**, so less pyruvate is formed and **less ATP is made**. Glycolysis is the only source of ATP in red blood cells.\n\nWithout enough ATP the red blood cells cannot be maintained and are **broken down sooner**. The person has fewer red blood cells (**anaemia**), so **less oxygen is transported**.\n\nA possible symptom is **fatigue (tiredness)**, **shortness of breath** or dizziness.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 22, 9(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 20, 9(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 77–78, Paper 9700/42, Question 9"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "'Less' is correct, not 'no'. Some hexokinase is still made, so glycolysis is reduced rather than stopped. This is not sickle cell anaemia."
+  },
+  {
+   "id": "q09b",
+   "label": "9(b)",
+   "marks": 4,
+   "command": "Outline",
+   "status": "verified",
+   "task_summary": "Outline the main events in the Krebs cycle.",
+   "answer_markdown": "The Krebs cycle takes place in the mitochondrial matrix.\n\nThe **acetyl group from acetyl coenzyme A** (2C) **combines with oxaloacetate** (4C) to form **citrate** (6C).\n\nCitrate is converted back to oxaloacetate in a series of steps that include **decarboxylation**, which releases **carbon dioxide**, and **dehydrogenation (oxidation)**.\n\nThe hydrogen removed **reduces NAD and FAD**, forming **reduced NAD** and **reduced FAD**.\n\nOne **ATP** is made in each turn by **substrate-linked phosphorylation**.\n\n**Oxaloacetate is regenerated**, so it can accept another acetyl group.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 22, 9(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 20, 9(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 77–78, Paper 9700/42, Question 9"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Write 'acetyl coenzyme A' (or the acetyl group) in full; 'acetyl' alone is not credited. Outline only: there is no need to name every intermediate."
+  },
+  {
+   "id": "q09c",
+   "label": "9(c)",
+   "marks": 3,
+   "command": "Describe",
+   "status": "verified",
+   "task_summary": "Describe respiration in anaerobic conditions in muscle cells.",
+   "answer_markdown": "**Glycolysis** continues: glucose is converted to **pyruvate**, giving a **net gain of 2 ATP** per glucose by substrate-linked phosphorylation. Reduced NAD is also formed.\n\n**Pyruvate is reduced by reduced NAD** to form **lactate**. This reaction is catalysed by **lactate dehydrogenase**.\n\nThis **oxidises the reduced NAD, regenerating NAD**, so glycolysis can continue and make ATP without oxygen.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 23, 9(c)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 21, 9(c)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 77–78, Paper 9700/42, Question 9"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "The product is lactate (lactic acid), not lactose. Pyruvate is reduced, not dehydrogenated."
+  },
+  {
+   "id": "q10a",
+   "label": "10(a)",
+   "marks": 4,
+   "command": "Outline",
+   "status": "verified",
+   "task_summary": "With reference to Figure 10.1, outline the relationship between the structure and function of a chloroplast in photosynthesis.",
+   "answer_markdown": "| structure | function in photosynthesis |\n|---|---|\n| **thylakoid membranes** | site of the **light-dependent stage**: contain the **photosystems** with chlorophyll and accessory pigments, the **electron transport chain** and **ATP synthase** |\n| **grana** (stacks of thylakoids) | give a **large surface area** with many photosystems for absorbing light |\n| **thylakoid space** | protons accumulate here, building the **proton gradient** used by ATP synthase (chemiosmosis) |\n| **stroma** | site of the **light-independent stage (Calvin cycle)**: contains its enzymes, for example rubisco |\n| **DNA** (and 70S ribosomes) | **codes for** some chloroplast proteins, which ribosomes in the stroma translate |",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 24, 10(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 22, 10(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 78–79, Paper 9700/42, Question 10"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Link each structure to its function and keep to an outline. Write 'thylakoid membrane' (as labelled), not just 'thylakoid'. Write 'ATP synthase', not 'ATPase'."
+  },
+  {
+   "id": "q10b-i",
+   "label": "10(b)(i)",
+   "marks": 1,
+   "command": "Calculate",
+   "status": "verified",
+   "task_summary": "Using Figure 10.2, calculate the Rf value of pigment B.",
+   "answer_markdown": "Measure both distances from the baseline at 2.0 cm. The solvent front is at 14.0 cm and the centre of spot B is at 7.0 cm.\n\n$$R_{\\mathrm{f}} = \\frac{\\mathrm{distance\\ travelled\\ by\\ pigment\\ B}}{\\mathrm{distance\\ travelled\\ by\\ solvent}}$$\n\n$$R_{\\mathrm{f}} = \\frac{7.0 - 2.0}{14.0 - 2.0} = \\frac{5.0}{12.0}$$\n\n$$R_{\\mathrm{f}} = 0.42$$\n\nCheck with pigment A, which should give the value printed in the question:\n\n$$R_{\\mathrm{f}}(\\mathrm{A}) = \\frac{13.5 - 2.0}{12.0} = 0.96$$\n\n![The chromatography grid from Figure 10.2 with two blue double-headed arrows drawn from the baseline at 2.0 cm. One arrow, labelled 5.0 cm, ends at the centre of spot B at 7.0 cm. The other, labelled 12.0 cm, ends at the solvent front at 14.0 cm.](visuals/Biology 9700 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-10-2-rf.svg)\n\n**Rf value of pigment B = 0.42**",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 25, 10(b)(i)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 22, 10(b)(i)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 78–79, Paper 9700/42, Question 10"
+    }
+   ],
+   "visual_ids": [
+    "fig-10-2-rf"
+   ],
+   "marking_note": "Measure from the baseline, not from 0 cm. Measuring from 0 cm gives 0.50."
+  },
+  {
+   "id": "q10b-ii",
+   "label": "10(b)(ii)",
+   "marks": 1,
+   "command": "Identify",
+   "status": "verified",
+   "task_summary": "Use Table 10.1 to identify pigments A and B.",
+   "answer_markdown": "pigment A: **carotene** (Rf 0.96 is in the range 0.94–0.98)\n\npigment B: **chlorophyll b** (Rf 0.42 is in the range 0.40–0.54)",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 26, 10(b)(ii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 22, 10(b)(ii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 78–79, Paper 9700/42, Question 10"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q10b-iii",
+   "label": "10(b)(iii)",
+   "marks": 2,
+   "command": "Describe",
+   "status": "verified",
+   "task_summary": "Describe the role of pigments A and B in photosynthesis.",
+   "answer_markdown": "Carotene and chlorophyll b are **accessory pigments** in the light-harvesting system of the photosystems.\n\nThey **absorb wavelengths of light that chlorophyll a** (the primary pigment in the reaction centre) **does not absorb**, which **extends the range of wavelengths absorbed**.\n\nThey **pass the energy to chlorophyll a in the reaction centre**.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 26, 10(b)(iii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 23, 10(b)(iii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 78–79, Paper 9700/42, Question 10"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Say which pigment the wavelengths differ from (chlorophyll a). Refer to wavelengths, not frequencies."
+  }
+ ],
+ "visuals": [
+  {
+   "id": "fig-2-1-labels",
+   "question_ids": [
+    "q02a"
+   ],
+   "required": true,
+   "caption": "Figure 2.1 completed: label line A to the embryo and label line B to the aleurone layer.",
+   "alt_text": "Longitudinal section of a barley seed. Label line A goes from the left to the embryo on the left side of the seed. Label line B goes from the right to the thin aleurone layer around the outside of the endosperm.",
+   "render_status": "reviewed",
+   "asset_path": "visuals/Biology 9700 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-2-1-labels.svg",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, Figure 2.1; answer drawn directly on the official figure. Reference visual box 300.00 × 214.00 pt at original print scale (crop x 150–450 pt, y 178–392 pt); same typeface (Arial/Liberation Sans 11 pt), strokes and framing as the original; embedded in the PDF at 1:1, SVG asset exported from the same vector page."
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 8, 2(a)"
+    }
+   ]
+  },
+  {
+   "id": "fig-5-1-cross",
+   "question_ids": [
+    "q05a"
+   ],
+   "required": true,
+   "caption": "Figure 5.1 completed: genetic diagram for the ash-red male × blue female cross.",
+   "alt_text": "Completed genetic diagram. Parental genotypes Z^A Z^Br (ash-red male) and Z^Bl W (blue female). Male gametes Z^A and Z^Br; female gametes Z^Bl and W. Offspring: Z^A Z^Bl ash-red male, Z^A W ash-red female, Z^Bl Z^Br blue male, Z^Br W brown female.",
+   "render_status": "reviewed",
+   "asset_path": "visuals/Biology 9700 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-5-1-cross.svg",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 12, Figure 5.1; completed directly on the official grid. Reference visual box 429.00 × 469.00 pt at original print scale (crop x 93–522 pt, y 255–724 pt); same typeface (Arial/Liberation Sans 11 pt), strokes and framing as the original; embedded in the PDF at 1:1, SVG asset exported from the same vector page."
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 13, 5(a)"
+    }
+   ]
+  },
+  {
+   "id": "tab-7-1",
+   "question_ids": [
+    "q07a"
+   ],
+   "required": true,
+   "caption": "Table 7.1 completed: classification of the southern damselfly.",
+   "alt_text": "Table 7.1 with the missing entries filled in: class (Insecta), family (Coenagrionidae), genus Coenagrion and species mercuriale.",
+   "render_status": "reviewed",
+   "asset_path": "visuals/Biology 9700 May June 2026 Variant 2 Solved Past Paper - Paper 42 - tab-7-1.svg",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 16, Table 7.1; completed directly on the official table. Reference visual box 280.00 × 304.00 pt at original print scale (crop x 90–370 pt, y 424–728 pt); same typeface (Arial/Liberation Sans 11 pt), strokes and framing as the original; embedded in the PDF at 1:1, SVG asset exported from the same vector page."
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 17, 7(a)"
+    }
+   ]
+  },
+  {
+   "id": "tab-8-1",
+   "question_ids": [
+    "q08a"
+   ],
+   "required": true,
+   "caption": "Table 8.1 completed using letters from Figure 8.1.",
+   "alt_text": "Table 8.1 completed: Na+/K+ pumps at P; cotransport proteins at S; glucose passes through P and S; leakage of fluid prevented by R.",
+   "render_status": "reviewed",
+   "asset_path": "visuals/Biology 9700 May June 2026 Variant 2 Solved Past Paper - Paper 42 - tab-8-1.svg",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 20, Table 8.1; completed directly on the official table. Reference visual box 250.00 × 168.00 pt at original print scale (crop x 90–340 pt, y 444–612 pt); same typeface (Arial/Liberation Sans 11 pt), strokes and framing as the original; embedded in the PDF at 1:1, SVG asset exported from the same vector page."
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 19, 8(a)"
+    }
+   ]
+  },
+  {
+   "id": "fig-10-2-rf",
+   "question_ids": [
+    "q10b-i"
+   ],
+   "required": false,
+   "caption": "Figure 10.2 with the distances measured from the baseline: pigment B 5.0 cm and solvent 12.0 cm.",
+   "alt_text": "The chromatography grid from Figure 10.2 with two blue double-headed arrows drawn from the baseline at 2.0 cm. One arrow, labelled 5.0 cm, ends at the centre of spot B at 7.0 cm. The other, labelled 12.0 cm, ends at the solvent front at 14.0 cm.",
+   "render_status": "reviewed",
+   "asset_path": "visuals/Biology 9700 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-10-2-rf.svg",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 25, Figure 10.2; measurement arrows added to the official figure. Reference visual box 280.00 × 290.00 pt at original print scale (crop x 92–372 pt, y 152–442 pt); same typeface (Arial/Liberation Sans 11 pt), strokes and framing as the original; embedded in the PDF at 1:1, SVG asset exported from the same vector page."
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 22, 10(b)(i)"
+    }
+   ]
+  }
+ ],
+ "gaps": []
+}

@@ -17,11 +17,17 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/products": ["../../subjects/**/JSON/**/*"],
     "/products/*": ["../../subjects/**/JSON/**/*"],
-    "/boards/**/*": ["../../subjects/**/JSON/**/*"],
+    "/boards/**/*": ["../../subjects/**/JSON/**/*", "./public/yearly-solved-questions/**/manifest.json"],
+    "/checkout/confirmation": ["../../subjects/**/JSON/**/*"],
     "/yearly-solved-papers/**/*": ["../../subjects/**/JSON/**/*"],
+    "/revision-notes-assets/**/*": ["../../subjects/**/JSON/**/*"],
   },
   outputFileTracingExcludes: {
-    "/*": ["../../subjects/**/*.pdf", "../../subjects/**/*.md"],
+    "/*": [
+      "../../subjects/**/*.pdf",
+      "../../subjects/**/*.md",
+      "./public/yearly-solved-questions/**/*.jpg",
+    ],
   },
   // There are no free topical papers pages (owner, 18 Dec 2026: Topical Past Papers are sold only as the
   // product). Their old addresses open the Topical Past Papers products: a board's or a level's list, or

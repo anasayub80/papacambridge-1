@@ -1,0 +1,2339 @@
+{
+ "schema_version": "1.0",
+ "kind": "regular",
+ "qualification": {
+  "board": "Cambridge International",
+  "level": "AS & A Level",
+  "subject": "Economics",
+  "code": "9708",
+  "syllabus_version": "2026-2028 (Version 2)",
+  "stage": "AS Level",
+  "papers": [
+   "Paper 1",
+   "Paper 2"
+  ]
+ },
+ "topic": {
+  "number": "6",
+  "title": "International economic issues",
+  "refs": [
+   "6.1",
+   "6.2",
+   "6.3",
+   "6.4",
+   "6.5"
+  ],
+  "key_concepts": [
+   "The margin and decision-making",
+   "Progress and development",
+   "Equilibrium and disequilibrium",
+   "Time"
+  ],
+  "overview": "Topic 6 asks **why countries trade** (comparative advantage and the terms of trade), **how and why governments restrict trade** (protectionism), how a country's trading performance is **recorded** (the current account of the balance of payments), how a **floating exchange rate** is determined and affects the economy, and which **policies** can correct current account imbalances. Paper 1 tests it with many calculation and direction-of-change questions; Paper 2 uses it in data responses and essays.",
+  "builds_on": [
+   "1.2 PPC and opportunity cost (comparative advantage)",
+   "2.2 PED (impact of tariffs, terms of trade, exchange rates)",
+   "2.5 consumer and producer surplus (welfare effects of protection)",
+   "4.3-4.5 AD/AS (exchange rate effects)",
+   "5.2-5.4 fiscal, monetary and supply-side policy (6.5)"
+  ]
+ },
+ "status": "ready",
+ "sections": [
+  {
+   "id": "6-1",
+   "ref": "6.1",
+   "title": "The reasons for international trade",
+   "objectives": [
+    "6.1.1",
+    "6.1.2",
+    "6.1.3",
+    "6.1.4"
+   ],
+   "blocks": [
+    {
+     "type": "text",
+     "md": "Countries trade because resources are distributed unevenly and because opportunity costs differ. The theory of **comparative advantage** shows that two countries can both gain from specialising and trading, even if one of them is better at producing everything."
+    },
+    {
+     "type": "subheading",
+     "ref": "6.1.1",
+     "text": "Absolute and comparative advantage"
+    },
+    {
+     "type": "definition",
+     "term": "Absolute advantage",
+     "md": "a country has an absolute advantage in a good when it can produce **more** of that good than another country with the **same quantity of resources** (or the same output with fewer resources)."
+    },
+    {
+     "type": "definition",
+     "term": "Comparative advantage",
+     "md": "a country has a comparative advantage in a good when it can produce that good at a **lower opportunity cost** than another country, i.e. it gives up less of the other good."
+    },
+    {
+     "type": "text",
+     "md": "Absolute advantage compares **output levels**; comparative advantage compares **opportunity costs**. Trade according to comparative advantage raises total output whenever opportunity cost ratios differ, which is why it is the basis of trade theory (David Ricardo, 1817)."
+    },
+    {
+     "type": "table",
+     "header": [
+      "",
+      "Wheat (max, units)",
+      "Cloth (max, units)",
+      "OC of 1 wheat",
+      "OC of 1 cloth"
+     ],
+     "rows": [
+      [
+       "Country A",
+       "60",
+       "30",
+       "30/60 = **0.5 cloth**",
+       "60/30 = **2 wheat**"
+      ],
+      [
+       "Country B",
+       "20",
+       "20",
+       "20/20 = **1 cloth**",
+       "20/20 = **1 wheat**"
+      ]
+     ],
+     "caption": "Maximum output if each country puts all its resources into one good (constant opportunity costs)",
+     "widths": [
+      16,
+      18,
+      18,
+      24,
+      24
+     ]
+    },
+    {
+     "type": "text",
+     "md": "Country A has an **absolute advantage in both goods** (60 > 20 wheat; 30 > 20 cloth). But its opportunity cost of wheat (0.5 cloth) is lower than B's (1 cloth), so **A has the comparative advantage in wheat**. B's opportunity cost of cloth (1 wheat) is lower than A's (2 wheat), so **B has the comparative advantage in cloth**. A country cannot have a comparative advantage in both goods in a two-good model."
+    },
+    {
+     "type": "figure",
+     "id": "ppc-abs-comp",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-ppc-abs-comp.svg",
+     "caption": "Production possibility curves of countries A and B with constant opportunity costs. The slope of each PPC is the opportunity cost of cloth in terms of wheat: A's line is steeper (1 cloth costs 2 wheat) than B's (1 cloth costs 1 wheat). Because the slopes differ, each country has a comparative advantage in one good.",
+     "alt": "Two straight-line PPCs: Country A from 60 wheat to 30 cloth, Country B from 20 wheat to 20 cloth.",
+     "width_mm": 80,
+     "objectives": [
+      "6.1.1"
+     ]
+    },
+    {
+     "type": "text",
+     "md": "**Reading the diagram:** different slopes = different opportunity costs = scope for gains from trade. If the two PPCs were parallel (same opportunity cost ratio), there would be **no comparative advantage** and no gain from specialisation, even if one country had an absolute advantage in both goods."
+    },
+    {
+     "type": "callout",
+     "style": "worked_example",
+     "title": "Finding comparative advantage from 'output per worker' data",
+     "steps": [
+      "Data: one worker in Country X makes 8 bananas or 2 apples; in Country Y one worker makes 3 bananas or 3 apples.",
+      "Opportunity cost of 1 banana: X gives up $\\frac{2}{8} = 0.25$ apples; Y gives up $\\frac{3}{3} = 1$ apple. X has the lower cost, so **X has the comparative advantage in bananas**.",
+      "Opportunity cost of 1 apple: X gives up $\\frac{8}{2} = 4$ bananas; Y gives up 1 banana. **Y has the comparative advantage in apples**.",
+      "X also has the absolute advantage in bananas (8 > 3); Y has the absolute advantage in apples (3 > 2).",
+      "Check: the two opportunity costs for one country are always reciprocals ($0.25$ and $4$)."
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "examiner_says",
+     "md": "In a June 2026 Paper 1 question, many candidates misread which good a country had the comparative advantage in. Country X's ratio was 4 to 1 in bananas against only 2 to 1 for apples, so X had the comparative advantage in bananas; candidates who assumed the other country specialised in bananas chose the wrong output combination. Always calculate both opportunity cost ratios before deciding."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "items": [
+      "Saying a country with an absolute advantage in both goods gains nothing from trade. Gains depend on **different opportunity costs**, not on absolute productivity.",
+      "Dividing the wrong way round. Opportunity cost of good X = units of Y given up ÷ units of X gained."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "6.1.2",
+     "text": "Benefits of specialisation and free trade, and the trading possibility curve"
+    },
+    {
+     "type": "definition",
+     "term": "Specialisation (international)",
+     "md": "a country concentrating its resources on producing the goods and services in which it has a comparative advantage and trading to obtain other goods."
+    },
+    {
+     "type": "definition",
+     "term": "Free trade",
+     "md": "international trade with no government restrictions such as tariffs, quotas or other barriers."
+    },
+    {
+     "type": "definition",
+     "term": "Trade liberalisation",
+     "md": "the process of reducing or removing barriers to trade, e.g. cutting tariffs or joining a trade agreement."
+    },
+    {
+     "type": "definition",
+     "term": "Trading possibility curve (TPC)",
+     "md": "a line showing the combinations of two goods a country can consume when it specialises and trades at given terms of trade. Its slope equals the terms of trade; when it lies outside the PPC, consumption beyond the PPC becomes possible."
+    },
+    {
+     "type": "text",
+     "md": "Using the table above, suppose before trade each country splits its resources equally. Then A specialises partly in wheat (it moves along its PPC to 50 wheat and 5 cloth) and B specialises completely in cloth. They trade at **1 cloth = 1.5 wheat**, a rate between the two opportunity costs (between 1 and 2 wheat per cloth), so both gain."
+    },
+    {
+     "type": "table",
+     "header": [
+      "",
+      "Before trade (production = consumption)",
+      "After specialisation (production)",
+      "After trade at 1 cloth = 1.5 wheat (consumption)",
+      "Gain"
+     ],
+     "rows": [
+      [
+       "Country A",
+       "30 wheat, 15 cloth",
+       "50 wheat, 5 cloth",
+       "35 wheat, 15 cloth (exports 15 wheat, imports 10 cloth)",
+       "+5 wheat"
+      ],
+      [
+       "Country B",
+       "10 wheat, 10 cloth",
+       "0 wheat, 20 cloth",
+       "15 wheat, 10 cloth (exports 10 cloth, imports 15 wheat)",
+       "+5 wheat"
+      ],
+      [
+       "World",
+       "40 wheat, 25 cloth",
+       "50 wheat, 25 cloth",
+       "50 wheat, 25 cloth",
+       "+10 wheat"
+      ]
+     ],
+     "caption": "Gains from specialisation and trade (numbers check: 50 - 15 = 35; 5 + 10 = 15)",
+     "widths": [
+      14,
+      22,
+      20,
+      32,
+      12
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "remember",
+     "md": "Mutually beneficial terms of trade must lie **between** the two countries' opportunity cost ratios. Here 1 cloth must exchange for more than 1 wheat (or B would rather make wheat itself) and less than 2 wheat (or A would rather make cloth itself)."
+    },
+    {
+     "type": "figure",
+     "id": "tpc",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-tpc.svg",
+     "caption": "Country A's PPC and trading possibility curve. Specialising completely in wheat (60 units) and trading at 1 cloth = 1.5 wheat lets A consume along the TPC, which lies outside its PPC. With 15 cloth A could consume only 30 wheat without trade (X) but 37.5 wheat with trade (Y).",
+     "alt": "PPC from 60 wheat to 30 cloth; TPC from 60 wheat to 40 cloth lying outside it; point X at (15, 30) and Y at (15, 37.5).",
+     "width_mm": 80,
+     "objectives": [
+      "6.1.2"
+     ]
+    },
+    {
+     "type": "text",
+     "md": "The TPC starts at the specialised production point and pivots outwards because each unit of cloth now costs A only 1.5 wheat through trade instead of 2 wheat at home. The gap between the TPC and the PPC is the **gain from trade**: the country consumes a bundle it could not produce by itself."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Higher world output and living standards**: resources move to their lowest-opportunity-cost uses, so allocative and productive efficiency improve and consumption can lie beyond the PPC.",
+      "**Lower prices and more choice** for consumers: imports from lower-cost producers; varieties that cannot be produced at home (e.g. tropical fruit in Europe).",
+      "**Economies of scale**: specialised firms serve a world market, so long-run average costs fall.",
+      "**Competition**: domestic firms face foreign rivals, which reduces monopoly power, cuts X-inefficiency and drives innovation.",
+      "**Access to resources and technology**: raw materials, capital goods and know-how (e.g. through foreign direct investment).",
+      "**Lower inflation**: cheaper imports reduce costs of production and the price level.",
+      "**Export-led growth**: exports are an injection; higher (X - M) raises AD and employment."
+     ],
+     "title": "Benefits of specialisation and free trade"
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "Tariffs removed (trade liberalisation)",
+      "import prices fall",
+      "consumers' real incomes rise; firms' input costs fall",
+      "domestic firms face more competition",
+      "costs cut, productive efficiency rises",
+      "lower prices and higher living standards"
+     ],
+     "title": "Analysis chain: trade liberalisation"
+    },
+    {
+     "type": "callout",
+     "style": "real_world",
+     "md": "**China** joined the World Trade Organization in **2001**. Lower trade barriers let it specialise in labour-intensive manufacturing where it had a comparative advantage; exports grew rapidly and hundreds of millions of people moved out of extreme poverty over the following two decades. The **African Continental Free Trade Area** (trading began in 2021) aims to cut tariffs between African economies for the same reasons."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "items": [
+      "Gains from trade are **not shared equally**: the terms of trade decide how the gain is split, and within a country workers in import-competing industries can lose (structural unemployment).",
+      "A move to free trade is **unlikely to make income distribution more equal** (a June 2026 Paper 1 question tested exactly this).",
+      "Specialisation increases **dependence** on world markets: a fall in demand or price for the main export hits the whole economy.",
+      "Benefits depend on **factor mobility**: resources must move from contracting to expanding industries, which takes time and retraining."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "6.1.3",
+     "text": "Exports, imports and the terms of trade"
+    },
+    {
+     "type": "definition",
+     "term": "Exports",
+     "md": "goods and services produced in one country and sold to residents of other countries; they bring money **into** the country (an injection into the circular flow)."
+    },
+    {
+     "type": "definition",
+     "term": "Imports",
+     "md": "goods and services produced abroad and bought by domestic residents; money flows **out** (a withdrawal/leakage)."
+    },
+    {
+     "type": "definition",
+     "term": "Terms of trade",
+     "md": "the rate at which a country's exports exchange for its imports, measured as an index of average export prices divided by an index of average import prices, multiplied by 100."
+    },
+    {
+     "type": "subheading",
+     "text": "Measurement of the terms of trade"
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{Terms of trade} = \\frac{\\mathrm{Index of average export prices}}{\\mathrm{Index of average import prices}} \\times 100",
+     "label": "Terms of trade index",
+     "where": "Both price indices use the same base year (= 100), so the terms of trade equal 100 in the base year."
+    },
+    {
+     "type": "text",
+     "md": "A **rise** in the index is an **improvement** (favourable movement): each unit of exports buys more imports. A **fall** is a **deterioration** (unfavourable movement)."
+    },
+    {
+     "type": "callout",
+     "style": "worked_example",
+     "title": "Calculating and interpreting a change in the terms of trade",
+     "steps": [
+      "Base year: export price index = 100, import price index = 100, so terms of trade = 100.",
+      "Next year the export price index is 110 and the import price index is 125.",
+      "$$\\mathrm{ToT} = \\frac{110}{125} \\times 100 = 88.0$$",
+      "The index has fallen from 100 to 88.0: the terms of trade have **deteriorated by 12%**. The same quantity of exports now buys 12% fewer imports.",
+      "If instead export prices rose to 105 and import prices fell to 98: $\\frac{105}{98} \\times 100 = 107.1$, an improvement of 7.1%."
+     ]
+    },
+    {
+     "type": "subheading",
+     "text": "Causes of changes in the terms of trade"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Cause",
+      "Effect on export/import prices",
+      "Terms of trade"
+     ],
+     "rows": [
+      [
+       "Domestic inflation higher than in trading partners",
+       "Export prices rise faster than import prices",
+       "Improve"
+      ],
+      [
+       "Appreciation of the exchange rate",
+       "Export prices in foreign currency rise; import prices in domestic currency fall",
+       "Improve"
+      ],
+      [
+       "Depreciation of the exchange rate",
+       "Export prices in foreign currency fall; import prices in domestic currency rise",
+       "Deteriorate"
+      ],
+      [
+       "Rise in world demand for the country's main export (e.g. a commodity boom)",
+       "Export prices rise",
+       "Improve"
+      ],
+      [
+       "Rise in the world price of an essential import (e.g. oil for an oil importer)",
+       "Import prices rise",
+       "Deteriorate"
+      ],
+      [
+       "Productivity gains in the export industry passed on as lower prices",
+       "Export prices fall",
+       "Deteriorate (but competitiveness improves)"
+      ],
+      [
+       "Long-run fall in primary product prices relative to manufactures",
+       "Export prices of primary producers fall relatively",
+       "Deteriorate for many developing economies"
+      ]
+     ],
+     "caption": "Causes of changes in the terms of trade",
+     "widths": [
+      38,
+      40,
+      22
+     ]
+    },
+    {
+     "type": "subheading",
+     "text": "Impact of changes in the terms of trade"
+    },
+    {
+     "type": "text",
+     "md": "Whether a change is 'good' depends on **why** it happened and on the **price elasticity of demand (PED)** for exports and imports."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Improvement** (higher export prices relative to import prices): more imports for the same exports, so living standards rise; cheaper imports reduce inflation. **But** if it is caused by domestic inflation or an appreciation, exports become less price competitive; if demand for exports is **price elastic**, export revenue falls, the current account worsens and jobs are lost in export industries.",
+      "**Deterioration**: imports cost more in terms of exports, so real incomes fall and imported inflation rises. **But** if caused by a depreciation or falling costs, exports become more competitive; if demand is price elastic, export revenue rises and the current account and employment improve."
+     ]
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "Export prices rise (ToT improve)",
+      "PED for exports > 1",
+      "quantity of exports falls proportionately more",
+      "export revenue falls",
+      "(X - M) falls, current account worsens, AD and employment fall"
+     ],
+     "title": "Why an 'improvement' can be harmful"
+    },
+    {
+     "type": "callout",
+     "style": "real_world",
+     "md": "In **2022** world energy prices rose sharply after Russia's invasion of Ukraine. Energy importers such as **Japan** and **Germany** suffered a deterioration in their terms of trade, while energy exporters such as **Norway** and **Saudi Arabia** saw strong improvements and large current account surpluses."
+    },
+    {
+     "type": "callout",
+     "style": "examiner_says",
+     "md": "June 2026 Paper 1: many candidates did not recognise that **improving the terms of trade** is a recognised argument for protection (a large importing country can use a tariff to push down the world price of its imports). In Paper 2, the stronger answers explained that a **depreciation worsens the terms of trade** by raising import prices relative to export prices, then judged whether that matters using elasticity and import dependence."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "items": [
+      "Thinking an 'improvement' in the terms of trade means the current account improves. It means export prices rose relative to import prices; the effect on revenue depends on PED.",
+      "Confusing the terms of trade (a price ratio) with the balance of trade (a value difference)."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "6.1.4",
+     "text": "Limitations of the theories of absolute and comparative advantage"
+    },
+    {
+     "type": "text",
+     "md": "The theory is a simplified model. Its conclusions weaken when its assumptions do not hold:"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Assumption of the model",
+      "Reality",
+      "Consequence"
+     ],
+     "rows": [
+      [
+       "Constant opportunity costs (straight-line PPC)",
+       "Opportunity costs usually rise as a country specialises (concave PPC); diminishing returns",
+       "Complete specialisation is unlikely; gains are smaller"
+      ],
+      [
+       "No transport costs",
+       "Freight, insurance and time costs exist",
+       "Can cancel the cost advantage, especially for bulky goods"
+      ],
+      [
+       "No trade barriers",
+       "Tariffs, quotas and red tape",
+       "Trade may not follow comparative advantage"
+      ],
+      [
+       "Perfect factor mobility within each country",
+       "Workers and capital are occupationally and geographically immobile",
+       "Structural unemployment when industries shrink"
+      ],
+      [
+       "Two countries, two goods, fixed technology",
+       "Many countries and products; comparative advantage changes over time (e.g. South Korea moved from textiles to electronics)",
+       "Static model may lock a country into low-value activities"
+      ],
+      [
+       "Full employment and the terms of trade between the cost ratios",
+       "Exchange rates, market power and politics set the actual terms of trade",
+       "One country may capture most (or all) of the gain"
+      ],
+      [
+       "No externalities",
+       "Production for export can cause pollution and resource depletion",
+       "Social costs may outweigh private gains"
+      ]
+     ],
+     "caption": "Assumptions versus reality",
+     "widths": [
+      30,
+      38,
+      32
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Over-specialisation risk**: dependence on a few exports exposes an economy to price and demand shocks (e.g. Zambia and copper, Ghana and Côte d'Ivoire and cocoa).",
+      "**Strategic and security concerns**: food, energy, defence and advanced semiconductors may be kept at home even without comparative advantage.",
+      "**Economies of scale** are ignored: comparative advantage can be *created* by large-scale production, not only inherited from resources.",
+      "**Distribution**: the theory shows total world output rises but says nothing about who gains."
+     ],
+     "title": "Further limitations"
+    },
+    {
+     "type": "callout",
+     "style": "examiner_says",
+     "md": "In June 2026 Paper 2 (comparative advantage and nickel), stronger answers applied comparative advantage to the country in the data and then weighed other factors such as employment, strategic value, the terms of trade and environmental effects. Weaker answers described comparative advantage without applying it, or repeated definitions (including absolute advantage) instead of assessing."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Despite its limits, comparative advantage remains the best general explanation of **why** trade raises world output. The question in an essay is usually **how far** it should guide policy: it is a strong starting point, but governments also weigh time (dynamic change), risk, distribution and externalities."
+    },
+    {
+     "type": "callout",
+     "style": "link",
+     "items": [
+      "PPC and opportunity cost (1.2)",
+      "Economies of scale (A Level 7.4)",
+      "Protectionism arguments (6.2.3)",
+      "Globalisation and trade blocs (A Level 11.6)"
+     ]
+    },
+    {
+     "type": "qa",
+     "title": "Quick check",
+     "items": [
+      {
+       "q": "Country P can make 10 cars or 40 tonnes of rice; Country Q can make 4 cars or 8 tonnes of rice. Which country has the comparative advantage in cars?",
+       "a": "Opportunity cost of 1 car: P = 40/10 = 4 tonnes of rice; Q = 8/4 = 2 tonnes. Q has the lower opportunity cost, so **Q** has the comparative advantage in cars (even though P has the absolute advantage in both).",
+       "marks": "2"
+      },
+      {
+       "q": "Define the terms of trade.",
+       "a": "The rate at which exports exchange for imports: (index of average export prices ÷ index of average import prices) × 100.",
+       "marks": "1"
+      },
+      {
+       "q": "Export prices rise by 4% and import prices by 10% (base 100). Calculate the terms of trade and state the direction of change.",
+       "a": "$\\frac{104}{110} \\times 100 = 94.5$: the terms of trade deteriorate by about 5.5%.",
+       "marks": "2"
+      },
+      {
+       "q": "Why must the terms of trade lie between the two countries' opportunity cost ratios?",
+       "a": "Outside that range one country would gain more by producing the good itself, so it would refuse to trade.",
+       "marks": "2"
+      },
+      {
+       "q": "Explain why an improvement in the terms of trade may worsen the current account.",
+       "a": "If it comes from higher export prices and demand for exports is price elastic, the quantity of exports falls more than proportionately, so export revenue falls and the trade balance worsens.",
+       "marks": "3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "6-2",
+   "ref": "6.2",
+   "title": "Protectionism",
+   "objectives": [
+    "6.2.1",
+    "6.2.2",
+    "6.2.3"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "6.2.1",
+     "text": "Meaning of protectionism"
+    },
+    {
+     "type": "definition",
+     "term": "Protectionism",
+     "md": "government measures that restrict international trade in order to protect domestic producers from foreign competition, for example by raising the price or limiting the quantity of imports, or by giving domestic exporters an artificial advantage."
+    },
+    {
+     "type": "text",
+     "md": "Protection can be **tariff** (a tax) or **non-tariff** (quotas, embargoes, export subsidies, administrative barriers, foreign exchange controls). All of them move trade away from the free-trade pattern based on comparative advantage."
+    },
+    {
+     "type": "callout",
+     "style": "examiner_says",
+     "md": "June 2026 Paper 1: candidates were asked which measure would **reduce** protectionism. Raising product safety standards and subsidising domestic firms both make it harder for foreign firms to compete, so both are protectionist; only raising the level of the import quota (allowing more imports) reduces protection."
+    },
+    {
+     "type": "subheading",
+     "ref": "6.2.2",
+     "text": "Tools of protection and their impact"
+    },
+    {
+     "type": "text",
+     "md": "The diagrams use a **small importing country**: it is a price taker on the world market, so world supply (Sw) is perfectly elastic at the world price Pw. With free trade the domestic price equals Pw, domestic firms supply Q1, consumers buy Q2 and **imports = Q1Q2**."
+    },
+    {
+     "type": "subheading",
+     "text": "Tariffs"
+    },
+    {
+     "type": "definition",
+     "term": "Tariff",
+     "md": "a tax on imported goods. A **specific** tariff is a fixed amount per unit; an **ad valorem** tariff is a percentage of the import's value. It is also called an import duty."
+    },
+    {
+     "type": "figure",
+     "id": "tariff",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-tariff.svg",
+     "caption": "A tariff of t per unit on a small importing country. World supply shifts up from Sw to Sw + tariff, the domestic price rises from Pw to Pw + t, domestic output rises from Q1 to Q3, consumption falls from Q2 to Q4 and imports fall from Q1Q2 to Q3Q4. Area A = gain in producer surplus; C = government tariff revenue; B and D = deadweight (welfare) loss; A + B + C + D = loss of consumer surplus.",
+     "alt": "Domestic D and S with horizontal Sw at Pw and Sw + tariff at Pw + t; areas A, B, C, D shaded between the two price lines.",
+     "width_mm": 80,
+     "objectives": [
+      "6.2.2"
+     ]
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "Tariff imposed",
+      "import price rises to Pw + t",
+      "domestic price rises",
+      "consumers buy less (Q2 to Q4); domestic firms supply more (Q1 to Q3)",
+      "imports fall from Q1Q2 to Q3Q4"
+     ],
+     "title": "Tariff chain"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Consumers** lose: higher price, less choice (area A + B + C + D).",
+      "**Domestic producers** gain: higher price and output; more jobs in the protected industry (area A).",
+      "**Government** gains revenue (area C = t × imports after the tariff).",
+      "**Society** suffers a deadweight loss: B (inefficient high-cost domestic production replaces cheaper imports) and D (consumption lost that was worth more than its world cost).",
+      "**Foreign producers** sell less; they may lobby their government to retaliate."
+     ],
+     "title": "Impact of a tariff"
+    },
+    {
+     "type": "callout",
+     "style": "worked_example",
+     "title": "Welfare effects of a tariff (values from the diagram, quantities in millions of units)",
+     "steps": [
+      "Pw = \\$2.00, tariff = \\$1.50, so the domestic price becomes \\$3.50. Q1 = 2, Q2 = 8, Q3 = 3.5, Q4 = 6.5.",
+      "Imports fall from $8 - 2 = 6$ m to $6.5 - 3.5 = 3$ m units.",
+      "Tariff revenue (C) $= 1.50 \\times 3 = $ \\$4.5 m.",
+      "Gain in producer surplus (A) $= \\frac{(2 + 3.5)}{2} \\times 1.50 = $ \\$4.125 m.",
+      "Deadweight loss (B + D) $= 2 \\times \\frac{1}{2} \\times 1.5 \\times 1.5 = $ \\$2.25 m.",
+      "Loss of consumer surplus $= \\frac{(8 + 6.5)}{2} \\times 1.50 = $ \\$10.875 m $= A + B + C + D$ (check: 4.125 + 1.125 + 4.5 + 1.125)."
+     ]
+    },
+    {
+     "type": "text",
+     "md": "**Effectiveness** depends on the **PED for imports**: if demand is price inelastic (e.g. oil, medicines), imports fall little and the tariff mainly raises prices and revenue. A tariff on a **value** basis can even raise spending on imports when demand is inelastic."
+    },
+    {
+     "type": "callout",
+     "style": "examiner_says",
+     "md": "In the June 2026 data response on Argentina, most candidates saw that a tariff raises the price of imports; the weaker ones did not then explain the effect on the **value** of imports and wrote about the current account instead. Answer the exact question: price × quantity of imports."
+    },
+    {
+     "type": "subheading",
+     "text": "Import quotas"
+    },
+    {
+     "type": "definition",
+     "term": "Import quota",
+     "md": "a physical limit on the quantity (or value) of a good that may be imported in a given period."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Effects on price, domestic output and consumption are similar to a tariff of the same size (here Pq = Pw + t).",
+      "**Difference**: no tariff revenue; the gain R goes to whoever holds the import licences, often foreign firms. The government can recover it by auctioning licences.",
+      "**Certainty**: the volume of imports is fixed, so a quota is more predictable than a tariff when PED is unknown.",
+      "**Rigidity**: if domestic demand rises, the extra demand cannot be met by imports, so the price rises further.",
+      "Encourages **corruption** in allocating licences and invites retaliation."
+     ],
+     "title": "Impact of an import quota"
+    },
+    {
+     "type": "figure",
+     "id": "quota",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-quota.svg",
+     "caption": "An import quota. Total supply is domestic supply plus the fixed quota (S + quota), so the price rises from Pw to Pq, where S + quota meets D. Imports are limited to Q3Q4. Area R is the quota rent: the gap between Pq and Pw on the permitted imports, which goes to foreign exporters or import-licence holders, not to the government.",
+     "alt": "Domestic D and S; supply kinked: domestic S to Pw, horizontal for the quota, then parallel to S; price rises to Pq; quota rent rectangle R.",
+     "width_mm": 80,
+     "objectives": [
+      "6.2.2"
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "examiner_says",
+     "md": "June 2026 Paper 1 showed confusion between tariffs and quotas: a **decrease in a tariff** makes imports cheaper (less protection), whereas a **decrease in a quota** means fewer imports are allowed (more protection)."
+    },
+    {
+     "type": "subheading",
+     "text": "Export subsidies"
+    },
+    {
+     "type": "definition",
+     "term": "Export subsidy",
+     "md": "a payment by the government to domestic firms per unit exported (or a tax rebate or cheap credit) that lets them sell abroad at a lower price than their costs would otherwise allow."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Domestic producers** gain: higher revenue, output and employment; easier entry to foreign markets.",
+      "**Domestic consumers** may lose if the domestic price rises; **taxpayers** pay the subsidy (opportunity cost: schools, hospitals).",
+      "**Foreign producers** lose market share; large subsidised exports can push down world prices (dumping), hurting farmers in developing countries.",
+      "Protects domestic firms **in export markets** rather than at home; often triggers **retaliation** and is largely prohibited under WTO rules."
+     ],
+     "title": "Impact of an export subsidy"
+    },
+    {
+     "type": "callout",
+     "style": "real_world",
+     "md": "The European Union's Common Agricultural Policy long used **export refunds** to sell surplus farm produce abroad. WTO members agreed at Nairobi in **2015** to eliminate agricultural export subsidies, recognising their damage to producers in developing countries."
+    },
+    {
+     "type": "figure",
+     "id": "export-subsidy",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-export-subsidy.svg",
+     "caption": "An export subsidy of s per unit in an exporting country (world price Pw above the no-trade price Pe). Producers can now earn Pw + s on each unit exported, so they will not sell at home for less: the domestic price rises to Pw + s. Output rises from Q2 to Q4, domestic consumption falls from Q1 to Q3, and exports grow from Q1Q2 to Q3Q4. The shaded rectangle (s × exports) is the cost to taxpayers.",
+     "alt": "Domestic D and S with world price Pw above equilibrium; subsidy line Pw + s; exports widen from Q1Q2 to Q3Q4; shaded subsidy cost.",
+     "width_mm": 80,
+     "objectives": [
+      "6.2.2"
+     ]
+    },
+    {
+     "type": "subheading",
+     "text": "Embargoes"
+    },
+    {
+     "type": "definition",
+     "term": "Embargo",
+     "md": "a complete ban on trade (imports and/or exports) in a good or with a particular country, usually for political, security, health or moral reasons."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "The most extreme protection: imports become zero (an infinitely high tariff, or a quota of zero).",
+      "Large price rise and loss of choice for consumers; maximum protection for domestic producers.",
+      "No government revenue; encourages **smuggling** and black markets.",
+      "Often a tool of **foreign policy (sanctions)** rather than economic protection, e.g. the **US embargo on Cuba** (since 1962) and the **EU ban on imports of Russian seaborne crude oil** (from December 2022)."
+     ],
+     "title": "Impact of an embargo"
+    },
+    {
+     "type": "figure",
+     "id": "embargo",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-embargo.svg",
+     "caption": "An import embargo. With free trade the price is Pw and imports are Q1Q2. A ban removes all imports, so the market returns to the domestic equilibrium: price rises to Pe and quantity becomes Qe. The shaded area is the consumer surplus lost.",
+     "alt": "Domestic D and S with world price Pw below equilibrium; embargo moves market to Pe, Qe; shaded lost consumer surplus.",
+     "width_mm": 80,
+     "objectives": [
+      "6.2.2"
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "exam_tip",
+     "title": "Embargo vs export subsidy (a Paper 2 favourite)",
+     "md": "An embargo protects domestic producers **in the home market** by stopping imports completely; an export subsidy helps domestic producers **in foreign markets** by lowering their export prices. An embargo is certain in effect but invites retaliation and black markets; an export subsidy costs the government money and its success depends on foreign PED. Finish with a judgement about which is **more effective for the stated aim**."
+    },
+    {
+     "type": "subheading",
+     "text": "Excessive administrative burdens ('red tape')"
+    },
+    {
+     "type": "definition",
+     "term": "Administrative barriers (red tape)",
+     "md": "deliberately complex or slow rules and procedures that raise the cost of importing, such as long customs checks, excessive paperwork, import licences, and product or safety standards designed so that foreign goods struggle to meet them."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Raise importers' costs and delay deliveries, so they act like a **hidden tariff** but raise no revenue.",
+      "Hard to prove they are protectionist, so they are hard to challenge at the WTO; they can be presented as health, safety or environmental rules.",
+      "Increase prices and reduce choice for consumers; add costs for domestic firms that use imported components.",
+      "Example: after the UK left the EU single market in **2021**, new customs declarations and checks raised the cost of UK-EU trade for small firms, showing how paperwork alone can reduce trade."
+     ],
+     "title": "Impact of red tape"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Tool",
+      "Price at home",
+      "Volume of imports",
+      "Government",
+      "Main drawback"
+     ],
+     "rows": [
+      [
+       "Tariff",
+       "Rises",
+       "Falls (depends on PED)",
+       "Gains revenue",
+       "Deadweight loss; retaliation"
+      ],
+      [
+       "Import quota",
+       "Rises",
+       "Fixed limit",
+       "No revenue (unless licences auctioned)",
+       "Quota rent to foreign firms; rigid"
+      ],
+      [
+       "Export subsidy",
+       "May rise",
+       "n/a (exports rise)",
+       "Pays the subsidy",
+       "Fiscal cost; WTO rules; dumping"
+      ],
+      [
+       "Embargo",
+       "Rises most",
+       "Zero",
+       "No revenue",
+       "Smuggling; no gains from trade"
+      ],
+      [
+       "Red tape",
+       "Rises",
+       "Falls",
+       "Admin cost",
+       "Hidden, hard to measure; uncertainty"
+      ]
+     ],
+     "caption": "Comparing the tools of protection",
+     "widths": [
+      16,
+      16,
+      20,
+      22,
+      26
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "items": [
+      "Drawing a tariff as a leftward shift of the **domestic** supply curve. A tariff shifts **world supply** up by the tariff (Sw to Sw + tariff); domestic S does not move.",
+      "Forgetting that a quota raises no government revenue."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "6.2.3",
+     "text": "Arguments for and against protectionism"
+    },
+    {
+     "type": "definition",
+     "term": "Dumping",
+     "md": "selling exports in a foreign market at a price below the cost of production (or below the price charged in the home market), often supported by subsidies, to gain market share."
+    },
+    {
+     "type": "definition",
+     "term": "Infant industry",
+     "md": "a new domestic industry that cannot yet compete with established foreign firms because it has not reached the economies of scale and experience they enjoy."
+    },
+    {
+     "type": "table",
+     "header": [
+      "Arguments for protection",
+      "Arguments against protection"
+     ],
+     "rows": [
+      [
+       "**Infant industries**: temporary protection until they reach minimum efficient scale",
+       "**Loss of the gains from trade**: resources move away from comparative advantage; world output falls"
+      ],
+      [
+       "**Protect jobs** in declining (sunset) industries and give time for structural change",
+       "**Higher prices and less choice** for consumers; regressive effect on low-income households"
+      ],
+      [
+       "**Prevent dumping** and other unfair competition",
+       "**Retaliation** and trade wars: exporters lose markets"
+      ],
+      [
+       "**Strategic / national security**: food, energy, defence, technology",
+       "**Inefficiency**: protected firms become complacent (X-inefficiency); infants may never grow up"
+      ],
+      [
+       "**Improve the current account** by cutting imports",
+       "**Higher costs for firms** that use imported inputs (cost-push inflation, less competitive exports)"
+      ],
+      [
+       "**Improve the terms of trade**: a large importer's tariff can push down the world price it pays",
+       "**Government failure**: lobbying, poor information about which industries to protect, corruption"
+      ],
+      [
+       "**Raise government revenue** (important where income tax is hard to collect)",
+       "**Jobs saved in one industry are lost in others** (downstream users, exporters hit by retaliation)"
+      ],
+      [
+       "**Diversify** the economy and reduce over-specialisation; protect standards (environment, labour)",
+       "**Breaks WTO rules** and damages trading relationships"
+      ]
+     ],
+     "caption": "The case for and against protectionism",
+     "widths": [
+      50,
+      50
+     ]
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "Tariff on imported steel",
+      "domestic steel price rises",
+      "car and construction firms' costs rise",
+      "their prices rise / exports less competitive",
+      "output and jobs fall in steel-using industries"
+     ],
+     "title": "Why protection may not save jobs overall"
+    },
+    {
+     "type": "callout",
+     "style": "real_world",
+     "md": "In **2018** the United States put tariffs of 25% on steel and 10% on aluminium imports. The EU, China, Canada and others retaliated with tariffs on US goods (e.g. agricultural products), and US firms that use steel faced higher costs. In **2025** the US announced much wider tariffs on most trading partners, again prompting retaliation and negotiation."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "items": [
+      "**Time**: temporary, targeted protection (infant industry, anti-dumping) is easier to justify than permanent protection.",
+      "**Retaliation risk**: small economies that depend on exports have more to lose.",
+      "**Genuine market failure?** Strategic and dumping arguments are stronger when the problem is real and provable; job-saving arguments are often weaker once costs to consumers and other industries are counted.",
+      "**Which tool?** Tariffs raise revenue and keep a price signal; quotas and embargoes are more certain but more distorting.",
+      "**Alternatives**: supply-side policies (training, infrastructure) can raise competitiveness without the costs of protection."
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "examiner_says",
+     "md": "In June 2026 Paper 2, good answers analysed arguments **for** protection (preventing dumping, infant industries) and **against** (free trade allocates resources more efficiently), then reached a **conclusion** about which set of arguments was stronger. Weaker answers were one-sided or ended without a judgement, which limits the AO3 marks."
+    },
+    {
+     "type": "callout",
+     "style": "link",
+     "items": [
+      "Consumer and producer surplus, deadweight loss (2.5)",
+      "Price elasticity of demand (2.2)",
+      "Government failure (3.4)",
+      "Current account policies (6.5)",
+      "Trade agreements and the WTO (A Level 11.6)"
+     ]
+    },
+    {
+     "type": "qa",
+     "title": "Quick check",
+     "items": [
+      {
+       "q": "Which is **not** protectionist? (A) a higher import quota (B) a subsidy to domestic firms competing with imports (C) stricter product safety standards (D) a higher import duty",
+       "a": "**A**: a higher quota allows more imports, so it reduces protection. B, C and D all make it harder for foreign firms to compete.",
+       "marks": "1"
+      },
+      {
+       "q": "Using a tariff diagram, identify the area that shows government revenue.",
+       "a": "The rectangle between Pw and Pw + t over the new level of imports Q3Q4 (area C): tariff per unit × imports.",
+       "marks": "2"
+      },
+      {
+       "q": "A tariff of \\$3 per unit cuts imports from 500 to 300 units. Calculate the tariff revenue.",
+       "a": "$3 \\times 300 = $ \\$900.",
+       "marks": "1"
+      },
+      {
+       "q": "State one way a quota differs from a tariff in its effect.",
+       "a": "A quota raises no tariff revenue: the gain (quota rent) goes to licence holders, often foreign firms; it also fixes the volume of imports.",
+       "marks": "1"
+      },
+      {
+       "q": "Explain the infant industry argument and one reason it may fail.",
+       "a": "A new industry lacks economies of scale, so temporary protection lets it grow to minimum efficient scale and then compete. It may fail because protected firms become complacent and lobby for protection to continue, so they never become efficient.",
+       "marks": "3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "6-3",
+   "ref": "6.3",
+   "title": "Current account of the balance of payments",
+   "objectives": [
+    "6.3.1",
+    "6.3.2",
+    "6.3.3",
+    "6.3.4"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "6.3.1",
+     "text": "Components of the current account"
+    },
+    {
+     "type": "definition",
+     "term": "Balance of payments",
+     "md": "a record of all financial transactions between the residents of a country and the rest of the world over a period of time (usually a year)."
+    },
+    {
+     "type": "definition",
+     "term": "Current account",
+     "md": "the part of the balance of payments that records trade in goods, trade in services, primary income and secondary income."
+    },
+    {
+     "type": "table",
+     "header": [
+      "Component",
+      "What it records",
+      "Credit (money in) examples",
+      "Debit (money out) examples"
+     ],
+     "rows": [
+      [
+       "**Trade in goods** (visible trade)",
+       "Exports and imports of physical products",
+       "Exports of cars, oil, rice",
+       "Imports of machinery, fuel"
+      ],
+      [
+       "**Trade in services** (invisible trade)",
+       "Exports and imports of services",
+       "Foreign tourists spending here; selling insurance, banking, shipping, education abroad",
+       "Residents' holidays abroad; buying foreign consultancy"
+      ],
+      [
+       "**Primary income**",
+       "Income from factors of production: wages (compensation of employees), interest, profits and dividends from investment",
+       "Profits and dividends from residents' overseas investments; wages of residents working abroad short term",
+       "Profits sent home by foreign-owned firms; interest paid on foreign loans"
+      ],
+      [
+       "**Secondary income**",
+       "Current transfers: payments for which nothing is received in return",
+       "Workers' remittances from residents working abroad; foreign aid received",
+       "Aid given; contributions to international organisations; remittances sent abroad by migrant workers"
+      ]
+     ],
+     "caption": "The four components of the current account",
+     "widths": [
+      18,
+      26,
+      28,
+      28
+     ]
+    },
+    {
+     "type": "definition",
+     "term": "Current account balance",
+     "md": "the sum of the balances on trade in goods, trade in services, primary income and secondary income."
+    },
+    {
+     "type": "definition",
+     "term": "Current account deficit",
+     "md": "when total debits exceed total credits on the current account: more money flows out than in for goods, services, income and transfers."
+    },
+    {
+     "type": "definition",
+     "term": "Current account surplus",
+     "md": "when total credits exceed total debits on the current account."
+    },
+    {
+     "type": "text",
+     "md": "**Balance** in the strict sense means credits equal debits (a zero balance); an **imbalance** is a deficit or a surplus. The *whole* balance of payments always balances because a current account deficit must be financed by a net inflow on the financial/capital accounts (borrowing from abroad, selling assets, or using reserves). The other accounts are studied at A Level (11.1)."
+    },
+    {
+     "type": "callout",
+     "style": "exam_tip",
+     "md": "When asked to 'explain three components', **name** each component and give a brief explanation and example (Oct/Nov 2025 Paper 2 mark scheme). Remittances belong to **secondary** income; profits, interest and dividends belong to **primary** income."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "items": [
+      "Putting tourism in trade in goods: spending by foreign tourists is an **export of services**.",
+      "Putting remittances in primary income: they are **transfers** (secondary income)."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "6.3.2",
+     "text": "Calculations"
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{Balance of trade in goods} = \\mathrm{exports of goods} - \\mathrm{imports of goods}",
+     "label": "Balance of trade in goods (visible balance)"
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{Balance of trade in services} = \\mathrm{exports of services} - \\mathrm{imports of services}",
+     "label": "Balance of trade in services (invisible balance)"
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{Balance of trade in goods and services} = \\mathrm{goods balance} + \\mathrm{services balance}",
+     "label": "Balance of trade in goods and services"
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{CAB} = \\mathrm{goods} + \\mathrm{services} + \\mathrm{primary income} + \\mathrm{secondary income}",
+     "label": "Current account balance (CAB)",
+     "where": "Each term is a **balance** (credits minus debits). A negative CAB is a deficit; a positive CAB is a surplus."
+    },
+    {
+     "type": "callout",
+     "style": "worked_example",
+     "title": "Calculating every balance (\\$ billion)",
+     "steps": [
+      "Data: goods exports 420, goods imports 510; services exports 260, services imports 180; primary income credits 40, debits 75; secondary income credits 30, debits 12. GDP = 900.",
+      "Balance of trade in goods $= 420 - 510 = -90$ (deficit).",
+      "Balance of trade in services $= 260 - 180 = +80$ (surplus).",
+      "Balance of trade in goods and services $= -90 + 80 = -10$.",
+      "Primary income balance $= 40 - 75 = -35$; secondary income balance $= 30 - 12 = +18$.",
+      "$$\\mathrm{CAB} = -90 + 80 - 35 + 18 = -27$$ a current account **deficit of \\$27 bn**.",
+      "As a share of GDP: $\\frac{-27}{900} \\times 100 = -3.0\\%$ of GDP."
+     ]
+    },
+    {
+     "type": "figure",
+     "id": "cab-waterfall",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-cab-waterfall.svg",
+     "caption": "The worked example as a 'waterfall': the goods deficit (-90) is mostly offset by the services surplus (+80), but net primary income outflows (-35) outweigh secondary income inflows (+18), giving a current account deficit of \\$27 bn.",
+     "alt": "Waterfall bar chart: goods -90, services +80, primary income -35, secondary income +18, current account -27.",
+     "width_mm": 84,
+     "objectives": [
+      "6.3.2"
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "exam_tip",
+     "items": [
+      "Always show the **sign** and say **deficit** or **surplus**; state units (\\$ bn, % of GDP).",
+      "Do not confuse the **trade balance** (goods and services only) with the **current account balance** (all four components).",
+      "Compare deficits across countries or years as a **percentage of GDP**, not in absolute values."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "6.3.3",
+     "text": "Causes of imbalances in the current account"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Cause",
+      "How it creates a **deficit**",
+      "Opposite case: **surplus**"
+     ],
+     "rows": [
+      [
+       "Domestic income and AD",
+       "Rapid growth or a consumer boom raises imports (high income elasticity / marginal propensity to import)",
+       "Slow domestic growth or high saving holds imports down"
+      ],
+      [
+       "Relative inflation",
+       "Inflation above trading partners makes exports dearer and imports relatively cheaper (loss of price competitiveness)",
+       "Lower inflation than partners"
+      ],
+      [
+       "Exchange rate",
+       "An overvalued or appreciating currency raises export prices abroad and cuts import prices",
+       "An undervalued or depreciating currency"
+      ],
+      [
+       "Productivity and costs",
+       "Low productivity, high unit labour costs",
+       "High productivity, low unit costs"
+      ],
+      [
+       "Non-price factors",
+       "Poor quality, design, reliability, after-sales service, marketing",
+       "Strong brands and quality (e.g. German engineering)"
+      ],
+      [
+       "Structure of the economy",
+       "Dependence on imported oil, food or capital goods; narrow export base",
+       "Exporting in-demand commodities or high-tech goods"
+      ],
+      [
+       "Trading partners' incomes",
+       "Recession abroad cuts demand for exports",
+       "Booming trading partners"
+      ],
+      [
+       "Income and transfer flows",
+       "Profits repatriated by foreign-owned firms; interest on foreign debt; falling remittances",
+       "Large overseas investments; big remittance inflows"
+      ]
+     ],
+     "caption": "Causes of current account deficits and surpluses",
+     "widths": [
+      20,
+      44,
+      36
+     ]
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "Domestic consumer boom (e.g. tax cuts, low interest rates)",
+      "real incomes rise",
+      "spending on imports rises",
+      "import expenditure grows faster than export revenue",
+      "current account deficit widens"
+     ],
+     "title": "Cyclical (demand) cause"
+    },
+    {
+     "type": "text",
+     "md": "It helps to classify the cause. A **cyclical** imbalance comes from the economic cycle (high AD in a boom) and may correct itself in a downturn. A **structural** imbalance comes from long-term weaknesses in competitiveness (low productivity, poor quality, narrow export base) and persists unless supply-side conditions change."
+    },
+    {
+     "type": "callout",
+     "style": "examiner_says",
+     "md": "June 2026 Paper 1: for an oil-importing country a fall in the oil price will reduce inflation and may improve the current account through cheaper imports, but a global slowdown can also cut **remittances** from workers abroad (secondary income), so the overall effect on the current account is uncertain. Look at **all four components**, not just trade."
+    },
+    {
+     "type": "subheading",
+     "ref": "6.3.4",
+     "text": "Consequences of imbalances for the domestic and external economy"
+    },
+    {
+     "type": "subheading",
+     "text": "Consequences of a current account deficit"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Lower AD, output and employment** (domestic): net exports (X - M) are a component of AD, so a widening deficit reduces AD and can cause demand-deficient unemployment.",
+      "**Benefits now** (domestic): consumers enjoy more goods and services than the country produces; cheaper imports raise living standards and keep inflation down; firms can import capital goods and technology that raise future capacity.",
+      "**Financing and debt** (domestic): the deficit must be financed by borrowing abroad, selling assets to foreigners or running down foreign currency reserves. Future interest and profit payments then flow out (a worse primary income balance).",
+      "**Exchange rate pressure**: more of the currency is supplied to buy imports, so a floating currency tends to **depreciate**, raising import prices and inflation.",
+      "**Confidence and policy**: a large persistent deficit can trigger a loss of investor confidence, capital flight and a currency crisis; governments may then have to deflate the economy.",
+      "**External economy**: one country's deficit is other countries' surplus, so trading partners gain AD and jobs; large global imbalances raise pressure for protectionism and trade disputes."
+     ]
+    },
+    {
+     "type": "subheading",
+     "text": "Consequences of a current account surplus"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Higher AD, output and employment**; export industries grow; reserves and overseas assets build up (future primary income).",
+      "**Inflationary pressure** if the economy is near full capacity (demand-pull).",
+      "**Opportunity cost**: output is consumed abroad rather than at home; domestic consumption may be held down.",
+      "**Exchange rate**: demand for the currency rises, so it tends to **appreciate**, reducing competitiveness over time.",
+      "**External economy**: deficits for trading partners; accusations of unfair practices or an undervalued currency, risk of retaliation."
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "title": "Does an imbalance matter?",
+     "items": [
+      "**Size**: a deficit of 1% of GDP is very different from one of 8%.",
+      "**Duration**: short-term (cyclical) deficits matter less than persistent (structural) ones.",
+      "**Cause and use**: importing capital goods that raise future productive capacity is healthier than a consumption boom.",
+      "**Financing**: long-term FDI is more stable than short-term 'hot money' or foreign borrowing; countries whose currency is widely held as a reserve (the US dollar) can finance deficits more easily.",
+      "**State of the economy**: a surplus is more of a problem if it is inflationary or comes from weak domestic demand."
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "real_world",
+     "md": "**Sri Lanka** ran persistent current account deficits financed by foreign borrowing. When tourism collapsed during the pandemic and reserves ran out, the country faced shortages of fuel and medicines and in **2022** defaulted on its external debt, later turning to the IMF. In contrast, **Germany** has run large surpluses for many years, and the **United States** runs persistent deficits financed by strong global demand for dollar assets."
+    },
+    {
+     "type": "callout",
+     "style": "examiner_says",
+     "md": "June 2026 Paper 2: stronger answers on the consequences of a deficit linked effects to **consumers and firms** (cheaper imports and more choice versus lower domestic output and higher foreign borrowing) and judged when deficits are or are not harmful, e.g. sustainability of financing and what is imported. Weaker answers simply asserted that deficits are bad."
+    },
+    {
+     "type": "callout",
+     "style": "link",
+     "items": [
+      "AD = C + I + G + (X - M) (4.3)",
+      "Exchange rate changes (6.4)",
+      "Policies to correct imbalances (6.5)",
+      "Financial account and the J-curve (A Level 11.1, 11.2)"
+     ]
+    },
+    {
+     "type": "qa",
+     "title": "Quick check",
+     "items": [
+      {
+       "q": "In which component is money sent home by migrant workers recorded?",
+       "a": "**Secondary income** (current transfers), as a credit for the receiving country.",
+       "marks": "1"
+      },
+      {
+       "q": "Goods exports \\$50 bn, goods imports \\$65 bn, services balance +\\$9 bn, primary income -\\$2 bn, secondary income +\\$4 bn. Calculate the balance of trade in goods and services and the CAB.",
+       "a": "Goods balance $= 50 - 65 = -15$; goods and services $= -15 + 9 = -6$ (\\$ bn). CAB $= -6 - 2 + 4 = -4$: a deficit of \\$4 bn.",
+       "marks": "2"
+      },
+      {
+       "q": "State two causes of a current account deficit.",
+       "a": "Any two: high domestic AD/income; inflation above trading partners; an overvalued currency; low productivity; recession in trading partners; profit outflows by foreign firms.",
+       "marks": "2"
+      },
+      {
+       "q": "Why must a current account deficit be financed?",
+       "a": "Payments abroad exceed receipts, so the extra foreign currency must come from borrowing, selling assets to foreigners or using reserves (inflows on the financial account).",
+       "marks": "2"
+      },
+      {
+       "q": "Explain one reason a current account deficit may not be a problem.",
+       "a": "If it is small and temporary, or caused by importing capital goods that raise future productivity and exports, it can be financed easily and may correct itself.",
+       "marks": "2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "6-4",
+   "ref": "6.4",
+   "title": "Exchange rates",
+   "objectives": [
+    "6.4.1",
+    "6.4.2",
+    "6.4.3",
+    "6.4.4",
+    "6.4.5"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "6.4.1",
+     "text": "Definition of exchange rate"
+    },
+    {
+     "type": "definition",
+     "term": "Exchange rate",
+     "md": "the price of one currency expressed in terms of another currency, e.g. £1 = \\$1.30."
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{Price in foreign currency} = \\mathrm{price in domestic currency} \\times \\mathrm{exchange rate}",
+     "label": "Converting prices",
+     "where": "Exchange rate expressed as units of foreign currency per unit of domestic currency."
+    },
+    {
+     "type": "callout",
+     "style": "worked_example",
+     "title": "Converting prices",
+     "steps": [
+      "£1 = \\$1.30. A UK-made jacket costs £80: its US price $= 80 \\times 1.30 = $ \\$104.",
+      "A US laptop costs \\$650: its UK price $= \\frac{650}{1.30} = $ £500.",
+      "Equivalent quotation: \\$1 = £$\\frac{1}{1.30}$ = £0.769."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "6.4.2",
+     "text": "Determination of a floating exchange rate"
+    },
+    {
+     "type": "definition",
+     "term": "Floating exchange rate",
+     "md": "an exchange rate determined only by the market forces of demand for and supply of the currency on the foreign exchange market, with no government or central bank intervention."
+    },
+    {
+     "type": "figure",
+     "id": "fx-equilibrium",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-fx-equilibrium.svg",
+     "caption": "A floating exchange rate. The equilibrium price of the pound (\\$1.30) is where the demand for pounds (from foreigners buying UK exports and assets) equals the supply of pounds (from UK residents buying imports and foreign assets). At any higher rate there is excess supply of £ and the rate falls; at a lower rate excess demand pushes it up.",
+     "alt": "Demand and supply of pounds with price of £ in dollars on the vertical axis; equilibrium at \\$1.30 and Qe.",
+     "width_mm": 80,
+     "objectives": [
+      "6.4.2"
+     ]
+    },
+    {
+     "type": "text",
+     "md": "**Demand for £** (D£) comes from foreigners who need pounds: to buy UK exports of goods and services (including tourism in the UK), to invest in the UK (FDI and portfolio investment), to save in UK banks (hot money attracted by interest rates), to send money to the UK (remittances), and speculators expecting the pound to rise. D£ slopes down: a lower price of £ makes UK goods cheaper abroad, so more pounds are demanded."
+    },
+    {
+     "type": "text",
+     "md": "**Supply of £** (S£) comes from UK residents who swap pounds for foreign currency: to buy imports, to holiday abroad, to invest overseas, and speculators selling pounds. S£ slopes up: a higher price of £ makes imports cheaper in pounds, so UK residents buy more and supply more pounds."
+    },
+    {
+     "type": "callout",
+     "style": "examiner_says",
+     "md": "June 2026 Paper 1: with a floating exchange rate the central bank does not need to intervene, so it is wrong to assume that foreign exchange **reserves** will necessarily increase; reserves change only when a central bank buys or sells currency (managed or fixed systems, A Level 11.2)."
+    },
+    {
+     "type": "subheading",
+     "ref": "6.4.3",
+     "text": "Depreciation and appreciation of a floating exchange rate"
+    },
+    {
+     "type": "definition",
+     "term": "Depreciation",
+     "md": "a fall in the value of a floating currency against another currency caused by market forces, e.g. £1 = \\$1.30 falls to £1 = \\$1.17."
+    },
+    {
+     "type": "definition",
+     "term": "Appreciation",
+     "md": "a rise in the value of a floating currency against another currency caused by market forces, e.g. £1 = \\$1.30 rises to £1 = \\$1.43."
+    },
+    {
+     "type": "callout",
+     "style": "worked_example",
+     "title": "What a 10% depreciation of the pound does to prices",
+     "steps": [
+      "Exchange rate falls from \\$1.30 to \\$1.17: $\\frac{1.17 - 1.30}{1.30} \\times 100 = -10\\%$.",
+      "UK export priced at £80: US price falls from \\$104 to $80 \\times 1.17 = $ \\$93.60 (more competitive).",
+      "US import priced at \\$650: UK price rises from £500 to $\\frac{650}{1.17} = $ £555.56 (imports dearer).",
+      "Rule: **depreciation → exports cheaper abroad, imports dearer at home**; appreciation does the reverse (remember **SPICED**: Strong Pound, Imports Cheap, Exports Dear)."
+     ]
+    },
+    {
+     "type": "text",
+     "md": "Depreciation and appreciation refer to **floating** rates. A deliberate cut or rise in a **fixed** rate is a **devaluation** or **revaluation** (A Level 11.2)."
+    },
+    {
+     "type": "subheading",
+     "ref": "6.4.4",
+     "text": "Causes of changes in a floating exchange rate"
+    },
+    {
+     "type": "text",
+     "md": "Any change in a floating exchange rate is caused by a **shift** in the demand for or the supply of the currency."
+    },
+    {
+     "type": "figure",
+     "id": "fx-appreciation",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-fx-appreciation.svg",
+     "caption": "Appreciation from an increase in demand for the pound, e.g. UK interest rates rise relative to other countries so hot money flows in. D1 shifts to D2 and the exchange rate rises from ER1 to ER2.",
+     "alt": "Demand for pounds shifts right from D1 to D2 along fixed S; exchange rate rises from ER1 to ER2.",
+     "width_mm": 80,
+     "objectives": [
+      "6.4.4"
+     ]
+    },
+    {
+     "type": "figure",
+     "id": "fx-depreciation",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-fx-depreciation.svg",
+     "caption": "Depreciation from an increase in the supply of pounds, e.g. UK residents buy more imports during a consumer boom. S1 shifts to S2 and the exchange rate falls from ER1 to ER2.",
+     "alt": "Supply of pounds shifts right from S1 to S2 along fixed D; exchange rate falls from ER1 to ER2.",
+     "width_mm": 80,
+     "objectives": [
+      "6.4.4"
+     ]
+    },
+    {
+     "type": "table",
+     "header": [
+      "Change (UK example)",
+      "Effect on D£ / S£",
+      "Pound"
+     ],
+     "rows": [
+      [
+       "UK interest rates rise relative to abroad",
+       "D£ right (hot money in); S£ left (UK savers keep money at home)",
+       "Appreciates"
+      ],
+      [
+       "UK inflation higher than trading partners",
+       "D£ left (UK exports dearer); S£ right (imports relatively cheaper)",
+       "Depreciates"
+      ],
+      [
+       "Rise in incomes abroad / foreign boom",
+       "D£ right (more UK exports demanded)",
+       "Appreciates"
+      ],
+      [
+       "UK consumer boom, more imports",
+       "S£ right",
+       "Depreciates"
+      ],
+      [
+       "Fall in the value of UK exports (e.g. lower demand for a main export)",
+       "D£ left",
+       "Depreciates"
+      ],
+      [
+       "Inward FDI into the UK rises",
+       "D£ right",
+       "Appreciates"
+      ],
+      [
+       "Speculators expect the pound to rise",
+       "D£ right, S£ left (self-fulfilling)",
+       "Appreciates"
+      ],
+      [
+       "Political uncertainty or loss of confidence",
+       "D£ left, S£ right (capital flight)",
+       "Depreciates"
+      ]
+     ],
+     "caption": "Causes of changes in a floating exchange rate",
+     "widths": [
+      36,
+      44,
+      20
+     ]
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "UK interest rate rises relative to the US",
+      "higher return on UK deposits",
+      "foreign savers buy pounds (D£ shifts right)",
+      "pound appreciates"
+     ],
+     "title": "Hot money chain"
+    },
+    {
+     "type": "callout",
+     "style": "examiner_says",
+     "items": [
+      "June 2026 Paper 1: many candidates **reversed** the effect of a depreciation. A depreciation makes imports dearer (UK residents supply fewer pounds) and exports cheaper (more pounds demanded).",
+      "A fall in the value of exports **reduces demand** for the currency, and a rise in the value of imports **increases supply** of it: both cause a depreciation.",
+      "May/June 2025 Paper 2 mark scheme: the effect of relative interest rates depends on **stability/confidence** in the country and on other factors affecting the exchange rate."
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "items": [
+      "Labelling the vertical axis 'Price' instead of **price of the currency in another currency** (e.g. price of £ in \\$), and the horizontal axis 'Quantity' instead of **quantity of £**.",
+      "Shifting the demand for the domestic currency when residents buy imports: imports change the **supply** of the domestic currency."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "6.4.5",
+     "text": "AD/AS analysis of exchange rate changes"
+    },
+    {
+     "type": "text",
+     "md": "Exchange rate changes affect the domestic economy mainly through **net exports (X - M)**, a component of AD, and through the **cost of imported inputs**, which shifts SRAS."
+    },
+    {
+     "type": "figure",
+     "id": "adas-depreciation",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-adas-depreciation.svg",
+     "caption": "A depreciation. Exports become cheaper and imports dearer, so if demand is price elastic enough net exports rise and AD shifts from AD1 to AD2. Real output (national income) rises from Y1 to Y2, the price level rises from P1 to P2, and employment rises because output is below full employment (Yf). Higher import costs would also shift SRAS left, adding cost-push inflation.",
+     "alt": "AD shifts right from AD1 to AD2 along upward-sloping SRAS below LRAS at Yf; output Y1 to Y2, price level P1 to P2.",
+     "width_mm": 80,
+     "objectives": [
+      "6.4.5"
+     ]
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "Depreciation",
+      "exports cheaper abroad, imports dearer at home",
+      "volume of exports rises, imports fall (if PED high enough)",
+      "(X - M) rises, AD shifts right",
+      "real output, national income and employment rise; price level rises"
+     ],
+     "title": "Depreciation chain"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Demand-pull**: higher AD raises the price level, more so as the economy nears full capacity.",
+      "**Cost-push**: dearer imported raw materials and components raise firms' costs, shifting SRAS left: higher price level, offsetting some of the output gain.",
+      "**Employment** rises with real output if there is spare capacity; at full employment (LRAS) the main effect is inflation."
+     ],
+     "title": "Effects of a depreciation on the domestic economy"
+    },
+    {
+     "type": "figure",
+     "id": "adas-appreciation",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-adas-appreciation.svg",
+     "caption": "An appreciation. Exports become dearer and imports cheaper, so net exports fall and AD shifts left from AD1 to AD2: real output falls from Y1 to Y2, the price level falls from P1 to P2 and employment falls. Cheaper imported inputs also shift SRAS right, further reducing the price level.",
+     "alt": "AD shifts left from AD1 to AD2 along SRAS; output Y1 to Y2 falls; price level P1 to P2 falls.",
+     "width_mm": 80,
+     "objectives": [
+      "6.4.5"
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "items": [
+      "**PED for exports and imports**: if demand is price inelastic, a depreciation may raise import spending more than export revenue, so (X - M) and AD may *fall* (Marshall-Lerner condition and the J-curve are developed at A Level 11.2).",
+      "**Time lags**: contracts are fixed and buyers take time to switch, so the effect on AD builds over months.",
+      "**Spare capacity**: near full employment, a depreciation mainly causes inflation; with high unemployment it mainly raises output.",
+      "**Import content of exports**: if exporters rely on imported inputs, their costs rise and competitiveness gains shrink.",
+      "**Non-price competitiveness and world demand**: a cheaper currency does not help much if quality is poor or trading partners are in recession.",
+      "**Other influences on AD** (interest rates, confidence, fiscal policy) may change at the same time."
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "real_world",
+     "md": "After the UK's Brexit referendum in **June 2016** the pound depreciated sharply against the dollar and euro. Import prices rose and UK inflation climbed to about 3% by late 2017, squeezing real wages, while the gain in export volumes was modest. In **2022** the Japanese yen depreciated strongly as Japan kept interest rates very low while the US raised them, raising the cost of imported energy for Japanese households and firms."
+    },
+    {
+     "type": "callout",
+     "style": "examiner_says",
+     "md": "June 2026 Paper 1: an **appreciation** makes imports cheaper and exports dearer, which **worsens** the current account and **lowers** the domestic price level. In the Argentina data response, good answers explained depreciation as a fall in the currency's value **against other currencies**, then traced the effect on exporters."
+    },
+    {
+     "type": "callout",
+     "style": "link",
+     "items": [
+      "AD/AS and the multiplier idea (4.3-4.5)",
+      "Inflation: cost-push and demand-pull (4.6)",
+      "PED (2.2)",
+      "Marshall-Lerner and J-curve (A Level 11.2)"
+     ]
+    },
+    {
+     "type": "qa",
+     "title": "Quick check",
+     "items": [
+      {
+       "q": "£1 = \\$1.25 changes to £1 = \\$1.40. Has the pound appreciated or depreciated, and by what percentage?",
+       "a": "Appreciated: $\\frac{1.40 - 1.25}{1.25} \\times 100 = 12\\%$.",
+       "marks": "2"
+      },
+      {
+       "q": "Which will shift the demand curve for a country's currency to the left? (A) rise in its interest rates (B) fall in demand for its exports (C) rise in its imports (D) inflow of FDI",
+       "a": "**B**. C shifts the **supply** of the currency right; A and D shift demand right.",
+       "marks": "1"
+      },
+      {
+       "q": "State the effect of an appreciation on the domestic price level and explain why.",
+       "a": "It tends to fall: imports (including raw materials) become cheaper, lowering costs, and lower net exports reduce AD.",
+       "marks": "2"
+      },
+      {
+       "q": "Explain why a depreciation may not raise real output.",
+       "a": "If demand for exports and imports is price inelastic, net exports may not rise; higher import costs shift SRAS left; or the economy may already be at full employment so only prices rise.",
+       "marks": "3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "6-5",
+   "ref": "6.5",
+   "title": "Policies to correct imbalances in the current account of the balance of payments",
+   "objectives": [
+    "6.5.1",
+    "6.5.2"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "6.5.1",
+     "text": "Government policy objective: stability of the current account"
+    },
+    {
+     "type": "definition",
+     "term": "Stability of the current account",
+     "md": "a macroeconomic objective of keeping the current account close to balance, or at a deficit or surplus that is small (as a percentage of GDP) and sustainable, over the medium term, rather than large and persistent imbalances."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "A large, persistent **deficit** must be financed by borrowing or asset sales, adds to foreign debt and interest payments, risks a loss of confidence, a currency crisis and imported inflation, and reduces AD and jobs.",
+      "A large, persistent **surplus** can be inflationary, means output consumed abroad rather than at home, and causes friction and retaliation from trading partners.",
+      "Stability supports the other macroeconomic objectives (growth, low unemployment, low and stable inflation) and helps keep the exchange rate stable for traders and investors."
+     ],
+     "title": "Why governments aim for stability"
+    },
+    {
+     "type": "text",
+     "md": "Stability does **not** mean a zero balance every year: a modest deficit while importing capital goods, or a modest surplus while building reserves, can be consistent with the objective."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "The current account objective can **conflict** with others. Faster growth raises imports, so a deficit may be the price of growth; cutting AD to reduce a deficit raises unemployment. Governments usually give it lower priority unless the deficit becomes hard to finance."
+    },
+    {
+     "type": "subheading",
+     "ref": "6.5.2",
+     "text": "Effect of fiscal, monetary, supply-side and protectionist policies on the current account"
+    },
+    {
+     "type": "text",
+     "md": "Policies work by changing either the **level of spending** (*expenditure-reducing*: lower AD so fewer imports are bought) or the **pattern of spending** (*expenditure-switching*: make domestic goods relatively more attractive than imports). This terminology is formalised at A Level (11.1.3) but helps structure AS answers."
+    },
+    {
+     "type": "subheading",
+     "text": "Fiscal policy"
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "Contractionary fiscal policy: higher income tax, lower government spending",
+      "disposable income and AD fall",
+      "spending on imports falls (and lower inflation improves price competitiveness)",
+      "current account deficit narrows"
+     ],
+     "title": "Fiscal policy chain"
+    },
+    {
+     "type": "figure",
+     "id": "fiscal-con",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-adas-appreciation.svg",
+     "caption": "Contractionary fiscal or monetary policy to reduce a deficit: AD shifts left from AD1 to AD2, lowering real output (Y1 to Y2) and the price level (P1 to P2). Fewer imports are bought and lower inflation improves competitiveness, but the cost is lower output and higher unemployment.",
+     "alt": "AD shifts left from AD1 to AD2 along SRAS; real output and price level fall.",
+     "width_mm": 80,
+     "objectives": [
+      "6.5.2"
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Strengths**: acts directly on spending; tax rises raise revenue.",
+      "**Weaknesses**: lower growth and higher unemployment; only a share of lower spending falls on imports (it depends on the marginal propensity to import); time lags; politically unpopular. Does not cure structural problems.",
+      "Targeted fiscal measures (e.g. tax incentives for exporters, higher taxes on imported luxury goods) act more like switching policies."
+     ],
+     "title": "Evaluation of fiscal policy"
+    },
+    {
+     "type": "subheading",
+     "text": "Monetary policy"
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "Higher interest rate",
+      "borrowing dearer, saving more attractive",
+      "consumption and investment fall, AD falls",
+      "imports fall, current account improves"
+     ],
+     "title": "Monetary policy chain (expenditure-reducing)"
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "Higher interest rate",
+      "hot money inflows, demand for currency rises",
+      "currency appreciates",
+      "exports dearer, imports cheaper",
+      "current account worsens"
+     ],
+     "title": "Offsetting exchange rate effect"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Higher interest rates have **conflicting effects** on the current account: lower AD reduces imports, but appreciation makes exports less competitive.",
+      "**Lower interest rates** could cause a depreciation that helps competitiveness, but also raise AD and so imports.",
+      "Also hits investment, which is needed for long-run competitiveness; time lags of 1-2 years."
+     ],
+     "title": "Evaluation of monetary policy"
+    },
+    {
+     "type": "subheading",
+     "text": "Supply-side policies"
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "Spending on training, education, infrastructure, R&D; deregulation",
+      "productivity rises, unit costs fall, quality improves",
+      "exports more price and non-price competitive; domestic goods replace imports",
+      "LRAS shifts right; current account improves without lower output"
+     ],
+     "title": "Supply-side chain"
+    },
+    {
+     "type": "figure",
+     "id": "supply-side",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-supply-side.svg",
+     "caption": "Supply-side policy to improve competitiveness: LRAS and SRAS shift right (LRAS1 to LRAS2, SRAS1 to SRAS2). Real output rises (Y1 to Y2) while the price level falls (P1 to P2), so exports become more price competitive and the current account can improve together with growth and jobs.",
+     "alt": "LRAS and SRAS shift right; AD fixed; output rises Y1 to Y2 and price level falls P1 to P2.",
+     "width_mm": 80,
+     "objectives": [
+      "6.5.2"
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Strengths**: tackles **structural** causes; no conflict with growth or employment; avoids retaliation.",
+      "**Weaknesses**: long time lags (years for education and infrastructure); costly, with an opportunity cost for the budget; results uncertain; higher incomes from growth may themselves raise imports."
+     ],
+     "title": "Evaluation of supply-side policy"
+    },
+    {
+     "type": "subheading",
+     "text": "Protectionist policies"
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "Tariffs, quotas or foreign exchange controls",
+      "imports dearer or limited",
+      "spending switches to domestic goods",
+      "import spending falls, current account improves (in the short run)"
+     ],
+     "title": "Protection chain"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Strengths**: quick and targeted; tariffs raise revenue.",
+      "**Weaknesses**: retaliation reduces exports; WTO rules and trade agreements limit their use; higher prices and cost-push inflation; protected firms become less efficient; if import demand is price inelastic, import spending may barely fall. Treats the symptom, not the cause."
+     ],
+     "title": "Evaluation of protectionist policies"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Policy",
+      "Main channel",
+      "Speed",
+      "Side-effects",
+      "Best for"
+     ],
+     "rows": [
+      [
+       "Contractionary fiscal",
+       "Lower AD (expenditure-reducing)",
+       "Medium",
+       "Unemployment, lower growth",
+       "Cyclical deficit from a boom"
+      ],
+      [
+       "Contractionary monetary",
+       "Lower AD; but appreciation",
+       "Medium (lags)",
+       "Lower investment; stronger currency",
+       "Boom with inflation"
+      ],
+      [
+       "Supply-side",
+       "Lower costs, higher quality (LRAS right)",
+       "Slow",
+       "Fiscal cost; uncertain",
+       "Structural deficit"
+      ],
+      [
+       "Protection",
+       "Switch spending away from imports",
+       "Fast",
+       "Retaliation, inefficiency, inflation",
+       "Short-term emergency"
+      ]
+     ],
+     "widths": [
+      18,
+      26,
+      12,
+      24,
+      20
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "real_world",
+     "md": "During its **2022** crisis **Sri Lanka** combined policies: it restricted many imports (vehicles had already been banned since 2020), raised its policy interest rate by 7 percentage points in April 2022, and raised taxes under an IMF programme. Imports fell sharply, but output also contracted and inflation was very high for a time, showing the cost of correcting a deficit quickly."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "title": "Choosing the policy",
+     "items": [
+      "**Diagnose the cause first**: a cyclical deficit (boom) suits demand-side policy; a structural deficit (low productivity) needs supply-side policy.",
+      "**Time scale**: protection and demand policies act faster; supply-side policy is the long-run solution.",
+      "**Conflicts**: demand-reducing policies sacrifice growth and jobs; protection invites retaliation.",
+      "**Combination**: in practice governments mix policies, e.g. short-run demand restraint with long-run supply-side reform."
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "examiner_says",
+     "md": "Oct/Nov 2025 Paper 2 mark scheme (supply-side policy and a current account deficit): answers must analyse policies **in terms of reducing the deficit**; those that do not cannot go beyond mid-Level 2. A one-sided answer earns no evaluation marks, so compare supply-side policy with fiscal, monetary and protectionist alternatives. June 2026 Paper 1 also tested **foreign exchange restrictions**: limiting access to foreign currency restricts imports and so can reduce a deficit."
+    },
+    {
+     "type": "callout",
+     "style": "link",
+     "items": [
+      "Fiscal policy (5.2)",
+      "Monetary policy (5.3)",
+      "Supply-side policy (5.4)",
+      "Protectionism (6.2)",
+      "Expenditure-switching and expenditure-reducing policies (A Level 11.1)"
+     ]
+    },
+    {
+     "type": "qa",
+     "title": "Quick check",
+     "items": [
+      {
+       "q": "State what is meant by stability of the current account as a policy objective.",
+       "a": "Keeping the current account balance close to zero or at a small, sustainable deficit or surplus (as % of GDP) over time, avoiding large persistent imbalances.",
+       "marks": "1"
+      },
+      {
+       "q": "Why might a rise in interest rates fail to reduce a current account deficit?",
+       "a": "It cuts AD and imports, but also attracts hot money, appreciating the currency, which makes exports dearer and imports cheaper, offsetting the improvement.",
+       "marks": "2"
+      },
+      {
+       "q": "Give one advantage and one disadvantage of supply-side policy as a way to reduce a deficit.",
+       "a": "Advantage: tackles the structural cause (low competitiveness) without reducing output. Disadvantage: long time lag and fiscal cost.",
+       "marks": "2"
+      },
+      {
+       "q": "Explain why a tariff may only improve the current account in the short run.",
+       "a": "Trading partners may retaliate, reducing exports; protected firms lose the incentive to become competitive; dearer imported inputs raise exporters' costs.",
+       "marks": "3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "exam-practice",
+   "title": "Exam practice and essay plans",
+   "blocks": [
+    {
+     "type": "text",
+     "md": "Paper 2 Section B/C essays at AS are in two parts: **(a)** 8 marks (AO1 3, AO2 3, AO3 2: explain, then 'consider the extent') and **(b)** 12 marks (AO1 + AO2 8 using levels, AO3 4). A one-sided (b) answer earns **no** AO3 marks. Diagrams must be accurate and fully labelled and must be **explained** in the text."
+    },
+    {
+     "type": "callout",
+     "style": "essay_plan",
+     "title": "(a) Explain three components of the current account and consider the extent to which a depreciation in the exchange rate will always lead to a surplus on the current account. [8]",
+     "items": [
+      "**AO1 (3)**: name and explain three components with examples: trade in goods (cars, oil), trade in services (tourism, insurance), primary income (dividends, interest), secondary income (remittances, aid).",
+      "**AO2 (3)**: depreciation → exports cheaper abroad, imports dearer → export revenue up, import spending down → trade balance improves; **but** other components (primary income outflows, remittances) also determine the CAB.",
+      "**AO3 (2)**: 'always' is too strong: depends on PED of exports and imports, time lags, import content of exports, the starting size of the deficit; judgement: a depreciation may reduce a deficit but will not necessarily create a surplus."
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "essay_plan",
+     "title": "(b) Assess the extent to which the use of supply-side policy would be the best way to reduce a deficit on the current account. [12]",
+     "items": [
+      "**Analysis of supply-side policy**: training, education, infrastructure, R&D, deregulation → productivity up, unit costs down, quality up → exports more competitive, imports replaced; draw LRAS shifting right with lower price level. Avoids retaliation; consistent with growth and jobs.",
+      "**Limits**: slow and costly; uncertain; growth may raise imports.",
+      "**Alternatives**: contractionary fiscal/monetary policy (AD left; quicker but causes unemployment, interest rate rise may appreciate the currency); protection (quick but retaliation, inefficiency).",
+      "**Judgement**: supply-side is the best **long-run** cure for a **structural** deficit; for a cyclical deficit or an urgent financing problem, demand-side or protection may be needed first. The best approach is often a combination; the answer depends on the cause and time scale."
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "essay_plan",
+     "title": "(a) With the help of a diagram, explain two ways in which a fall in the balance of trade in goods may affect the value of a floating exchange rate, and consider whether a change in relative interest rates may have a greater impact. [8]",
+     "items": [
+      "**AO1 (3)**: fully labelled diagram of the currency market (price of currency in \\$ / quantity of currency); higher imports → supply of currency shifts right; lower exports → demand shifts left; both → depreciation.",
+      "**AO2 (3)**: higher relative interest rate → hot money inflows → demand for the currency up → appreciation; extent depends on confidence/stability and on other factors.",
+      "**AO3 (2)**: weigh size and speed: financial flows are far larger and faster than trade flows, so interest rate changes often dominate in the short run; trade flows matter more over the long run. Conclude."
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "essay_plan",
+     "title": "(a) Explain the difference between an embargo and an export subsidy as tools of protection and consider which is more effective. (b) Assess whether the arguments against protectionism are stronger than the arguments for it. [8 + 12]",
+     "items": [
+      "**(a) AO1/AO2**: embargo = total ban (imports to zero, price rises to domestic equilibrium, diagram); export subsidy = payment per unit exported (exports rise, domestic price may rise, fiscal cost, diagram). **AO3**: embargo more certain at home but black markets and retaliation; subsidy depends on foreign PED and is limited by WTO rules; conclude for the stated aim.",
+      "**(b) For**: infant industry, dumping, strategic industries, employment, current account, terms of trade (large country), revenue. **Against**: loss of comparative-advantage gains, higher prices, retaliation, inefficiency, government failure, jobs lost elsewhere (draw a tariff diagram with deadweight loss).",
+      "**Judgement**: arguments against are usually stronger for **permanent, broad** protection; some arguments for are valid for **temporary, targeted** protection against a provable problem (dumping, genuine infant industry, security). Depends on country size, retaliation risk and the tool used."
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "worked_example",
+     "title": "Data response: current account and terms of trade (Section A style)",
+     "steps": [
+      "Data for Country Z (\\$ bn): goods exports 120, goods imports 138; services balance +11; primary income -7; secondary income +6. Export price index 108, import price index 120 (base year 100). GDP = 400.",
+      "(a) Calculate the balance of trade in goods and services. [2]: goods $= 120 - 138 = -18$; goods and services $= -18 + 11 = -7$ (\\$ bn), a deficit.",
+      "(b) Calculate the current account balance as a % of GDP. [2]: CAB $= -7 - 7 + 6 = -8$; $\\frac{-8}{400} \\times 100 = -2\\%$ of GDP.",
+      "(c) Calculate the terms of trade and comment. [2]: $\\frac{108}{120} \\times 100 = 90$: a 10% deterioration; each unit of exports buys fewer imports.",
+      "(d) Consider whether the deterioration will worsen the current account. [4]: if the deterioration comes from dearer imports with price inelastic demand (e.g. fuel), import spending rises and the deficit worsens; if it comes from a depreciation, exports are cheaper abroad and, with price elastic demand, export revenue rises and the current account may improve. The overall effect depends on the cause and on PED."
+     ]
+    },
+    {
+     "type": "keywords",
+     "title": "Key terms: Topic 6",
+     "items": [
+      {
+       "term": "Absolute advantage",
+       "md": "Ability to produce more of a good than another country with the same resources."
+      },
+      {
+       "term": "Comparative advantage",
+       "md": "Ability to produce a good at a lower opportunity cost than another country."
+      },
+      {
+       "term": "Specialisation",
+       "md": "Concentrating resources on producing goods in which a country has a comparative advantage and trading for others."
+      },
+      {
+       "term": "Free trade",
+       "md": "Trade between countries without government restrictions."
+      },
+      {
+       "term": "Trade liberalisation",
+       "md": "Reducing or removing barriers to trade."
+      },
+      {
+       "term": "Trading possibility curve",
+       "md": "Consumption possibilities with specialisation and trade; slope = terms of trade."
+      },
+      {
+       "term": "Exports / imports",
+       "md": "Domestically produced goods/services sold abroad (injection) / foreign-produced goods/services bought at home (withdrawal)."
+      },
+      {
+       "term": "Terms of trade",
+       "md": "(Index of average export prices ÷ index of average import prices) × 100."
+      },
+      {
+       "term": "Protectionism",
+       "md": "Measures to restrict trade to protect domestic producers from foreign competition."
+      },
+      {
+       "term": "Tariff",
+       "md": "Tax on imports: specific (per unit) or ad valorem (percentage)."
+      },
+      {
+       "term": "Import quota",
+       "md": "Physical limit on the quantity or value of imports."
+      },
+      {
+       "term": "Quota rent",
+       "md": "Extra revenue from the higher price on permitted imports, gained by licence holders."
+      },
+      {
+       "term": "Export subsidy",
+       "md": "Government payment to firms per unit exported."
+      },
+      {
+       "term": "Embargo",
+       "md": "Complete ban on trade in a good or with a country."
+      },
+      {
+       "term": "Red tape",
+       "md": "Excessive administrative procedures that raise the cost of importing."
+      },
+      {
+       "term": "Dumping",
+       "md": "Selling exports below cost or below the home-market price."
+      },
+      {
+       "term": "Infant industry",
+       "md": "New industry not yet able to compete because it lacks economies of scale."
+      },
+      {
+       "term": "Balance of payments",
+       "md": "Record of all financial transactions between residents of a country and the rest of the world."
+      },
+      {
+       "term": "Current account",
+       "md": "Trade in goods, trade in services, primary income and secondary income."
+      },
+      {
+       "term": "Primary income",
+       "md": "Wages, interest, profits and dividends flowing between countries."
+      },
+      {
+       "term": "Secondary income",
+       "md": "Current transfers, e.g. remittances and foreign aid."
+      },
+      {
+       "term": "Current account deficit / surplus",
+       "md": "Debits exceed credits / credits exceed debits on the current account."
+      },
+      {
+       "term": "Exchange rate",
+       "md": "The price of one currency in terms of another."
+      },
+      {
+       "term": "Floating exchange rate",
+       "md": "Exchange rate set by demand and supply of the currency without intervention."
+      },
+      {
+       "term": "Depreciation / appreciation",
+       "md": "Fall / rise in the value of a floating currency due to market forces."
+      },
+      {
+       "term": "Hot money",
+       "md": "Short-term financial flows moving between countries in search of the highest return."
+      },
+      {
+       "term": "Stability of the current account",
+       "md": "Policy objective of a small, sustainable current account balance over time."
+      },
+      {
+       "term": "Expenditure-reducing / switching",
+       "md": "Policies that cut total spending (and so imports) / that shift spending from imports to domestic output."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "coverage": [
+  {
+   "objective": "6.1.1",
+   "summary": "I can distinguish absolute advantage from comparative advantage and identify each from output data using opportunity cost ratios.",
+   "sections": [
+    "6-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.1.2",
+   "summary": "I can explain the benefits of specialisation and free trade (trade liberalisation), including drawing and explaining the trading possibility curve.",
+   "sections": [
+    "6-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.1.3",
+   "summary": "I can define exports, imports and the terms of trade; measure the terms of trade; explain the causes and impact of changes in the terms of trade.",
+   "sections": [
+    "6-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.1.4",
+   "summary": "I can explain the limitations of the theories of absolute and comparative advantage.",
+   "sections": [
+    "6-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.2.1",
+   "summary": "I can explain the meaning of protectionism in the context of international trade.",
+   "sections": [
+    "6-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.2.2",
+   "summary": "I can explain, with diagrams, the impact of tariffs, import quotas, export subsidies, embargoes and excessive administrative burdens (red tape).",
+   "sections": [
+    "6-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.2.3",
+   "summary": "I can analyse and evaluate the arguments for and against protectionism.",
+   "sections": [
+    "6-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.3.1",
+   "summary": "I can identify the components of the current account (trade in goods, trade in services, primary income, secondary income) and define balance, deficit and surplus.",
+   "sections": [
+    "6-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.3.2",
+   "summary": "I can calculate the balance of trade in goods, in services, in goods and services, and the current account balance.",
+   "sections": [
+    "6-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.3.3",
+   "summary": "I can explain the causes of current account deficits and surpluses.",
+   "sections": [
+    "6-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.3.4",
+   "summary": "I can analyse the consequences of current account imbalances for the domestic and the external economy.",
+   "sections": [
+    "6-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.4.1",
+   "summary": "I can define an exchange rate and use it to convert prices between currencies.",
+   "sections": [
+    "6-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.4.2",
+   "summary": "I can explain, with a diagram, how a floating exchange rate is determined by the demand for and supply of a currency.",
+   "sections": [
+    "6-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.4.3",
+   "summary": "I can distinguish between a depreciation and an appreciation of a floating exchange rate.",
+   "sections": [
+    "6-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.4.4",
+   "summary": "I can explain the causes of changes in a floating exchange rate through shifts in the demand for and supply of the currency.",
+   "sections": [
+    "6-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.4.5",
+   "summary": "I can use AD/AS analysis to explain the impact of exchange rate changes on equilibrium national income, real output, the price level and employment.",
+   "sections": [
+    "6-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.5.1",
+   "summary": "I can explain why stability of the current account is a government policy objective.",
+   "sections": [
+    "6-5"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.5.2",
+   "summary": "I can analyse and evaluate the effect of fiscal, monetary, supply-side and protectionist policies on the current account.",
+   "sections": [
+    "6-5"
+   ],
+   "status": "covered"
+  }
+ ],
+ "sources": [
+  {
+   "id": "syl",
+   "role": "syllabus",
+   "title": "Cambridge International AS & A Level Economics 9708 syllabus for 2026, 2027 and 2028 (Version 2)",
+   "url": "https://www.cambridgeinternational.org/Images/697423-2026-2028-syllabus.pdf",
+   "pages": "pp. 22-23 (topic 6)",
+   "used_for": "master list of learning points 6.1.1-6.5.2 and key concepts"
+  },
+  {
+   "id": "er26",
+   "role": "examiner_report",
+   "title": "9708 June 2026 Examiner Report",
+   "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9708%20Economics%20June%202026%20Examiner%20Report.pdf",
+   "used_for": "examiner comments on comparative advantage, exchange rates, tariffs vs quotas, terms of trade, protection tools and current account consequences"
+  },
+  {
+   "id": "s25qp22",
+   "role": "question_paper",
+   "title": "9708/22 May/June 2025 Question Paper",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_qp_22.pdf",
+   "used_for": "essay question 5 (exchange rate, terms of trade vs current account surplus)"
+  },
+  {
+   "id": "s25ms22",
+   "role": "mark_scheme",
+   "title": "9708/22 May/June 2025 Mark Scheme",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_ms_22.pdf",
+   "used_for": "AO1/AO2/AO3 allocation and indicative content for Q5(a), 5(b)"
+  },
+  {
+   "id": "w25qp22",
+   "role": "question_paper",
+   "title": "9708/22 October/November 2025 Question Paper",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_qp_22.pdf",
+   "used_for": "essay question 4 (current account components, supply-side policy and the current account)"
+  },
+  {
+   "id": "w25ms22",
+   "role": "mark_scheme",
+   "title": "9708/22 October/November 2025 Mark Scheme",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_ms_22.pdf",
+   "used_for": "indicative content for Q4(a), 4(b)"
+  },
+  {
+   "id": "s26qp22",
+   "role": "question_paper",
+   "title": "9708/22 May/June 2026 Question Paper",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_22.pdf",
+   "used_for": "data response 1(e) on comparative advantage (nickel)"
+  },
+  {
+   "id": "s26ms22",
+   "role": "mark_scheme",
+   "title": "9708/22 May/June 2026 Mark Scheme",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_ms_22.pdf",
+   "used_for": "indicative content for 1(e): limits of comparative advantage"
+  },
+  {
+   "id": "s26qp12",
+   "role": "question_paper",
+   "title": "9708/12 May/June 2026 Question Paper",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_12.pdf",
+   "used_for": "multiple-choice traps Q26-Q30 (exchange rates, free trade, protectionism)"
+  },
+  {
+   "id": "s26ms12",
+   "role": "mark_scheme",
+   "title": "9708/12 May/June 2026 Mark Scheme",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_ms_12.pdf",
+   "used_for": "answers to Q26-Q30"
+  },
+  {
+   "id": "ref-wto",
+   "role": "reference",
+   "title": "WTO Nairobi Ministerial Decision on Export Competition (2015): elimination of agricultural export subsidies",
+   "url": "https://www.wto.org/english/thewto_e/minist_e/mc10_e/mc10_e.htm",
+   "used_for": "export subsidy real-world example"
+  },
+  {
+   "id": "ref-imf-lk",
+   "role": "reference",
+   "title": "IMF: Sri Lanka Extended Fund Facility (2023) and 2022 balance of payments crisis background",
+   "url": "https://www.imf.org/en/Countries/LKA",
+   "used_for": "current account crisis and policy response example"
+  }
+ ]
+}

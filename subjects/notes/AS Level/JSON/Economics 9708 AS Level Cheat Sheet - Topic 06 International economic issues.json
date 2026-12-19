@@ -1,0 +1,843 @@
+{
+ "schema_version": "1.0",
+ "kind": "cheat_sheet",
+ "qualification": {
+  "board": "Cambridge International",
+  "level": "AS & A Level",
+  "subject": "Economics",
+  "code": "9708",
+  "syllabus_version": "2026-2028 (Version 2)",
+  "stage": "AS Level",
+  "papers": [
+   "Paper 1",
+   "Paper 2"
+  ]
+ },
+ "topic": {
+  "number": "6",
+  "title": "International economic issues",
+  "refs": [
+   "6.1",
+   "6.2",
+   "6.3",
+   "6.4",
+   "6.5"
+  ],
+  "key_concepts": [
+   "The margin and decision-making",
+   "Progress and development",
+   "Equilibrium and disequilibrium",
+   "Time"
+  ]
+ },
+ "status": "ready",
+ "sections": [
+  {
+   "id": "6-1",
+   "ref": "6.1",
+   "title": "Reasons for international trade",
+   "objectives": [
+    "6.1.1",
+    "6.1.2",
+    "6.1.3",
+    "6.1.4"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "6.1.1",
+     "text": "Absolute vs comparative advantage"
+    },
+    {
+     "type": "table",
+     "header": [
+      "",
+      "Absolute advantage",
+      "Comparative advantage"
+     ],
+     "rows": [
+      [
+       "Meaning",
+       "More output from the **same resources**",
+       "Lower **opportunity cost**"
+      ],
+      [
+       "Compare",
+       "Output levels",
+       "OC ratios"
+      ],
+      [
+       "Gains from trade?",
+       "Not needed",
+       "Yes, whenever OC ratios differ"
+      ]
+     ],
+     "widths": [
+      22,
+      39,
+      39
+     ]
+    },
+    {
+     "type": "text",
+     "md": "**OC of X = Y given up ÷ X gained.** A: 60W or 30C → 1C = 2W; B: 20W or 20C → 1C = 1W. A: comp. adv. in **wheat**; B in **cloth** (though A has absolute adv. in both). Different PPC slopes = gains possible."
+    },
+    {
+     "type": "subheading",
+     "ref": "6.1.2",
+     "text": "Specialisation, free trade, TPC"
+    },
+    {
+     "type": "text",
+     "md": "**Free trade**: no barriers. **Trade liberalisation**: removing barriers. Terms of trade must lie **between** OC ratios (1 < 1C < 2W)."
+    },
+    {
+     "type": "figure",
+     "id": "tpc",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-tpc.svg",
+     "caption": "TPC: A specialises (60W), trades at 1C = 1.5W; consumes Y (15C, 37.5W) outside its PPC (X = 30W). Slope of TPC = terms of trade.",
+     "alt": "PPC and TPC for country A",
+     "width_mm": 58,
+     "objectives": [
+      "6.1.2"
+     ]
+    },
+    {
+     "type": "text",
+     "md": "**Benefits**: higher world output; lower prices, more choice; economies of scale; competition → efficiency; access to resources/technology; lower inflation; export-led growth."
+    },
+    {
+     "type": "subheading",
+     "ref": "6.1.3",
+     "text": "Exports, imports, terms of trade"
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{ToT} = \\frac{\\mathrm{index of export prices}}{\\mathrm{index of import prices}} \\times 100"
+    },
+    {
+     "type": "text",
+     "md": "110/125 × 100 = **88** → **deteriorated 12%**. Rise = improvement. **Causes**: relative inflation, exchange rate (appreciation improves, depreciation worsens), commodity prices, productivity. **Impact** depends on **cause + PED**: improvement + elastic export demand → export revenue ↓, CA worse."
+    },
+    {
+     "type": "subheading",
+     "ref": "6.1.4",
+     "text": "Limitations"
+    },
+    {
+     "type": "text",
+     "md": "Assumes constant OC, no transport costs or barriers, perfect factor mobility, 2×2 world, static advantage. Ignores over-specialisation risk, strategic goods, externalities, distribution, economies of scale."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Gains are real but unevenly shared (ToT decide the split; losers in import-competing industries); free trade is **unlikely to equalise income**. Comparative advantage is not the only factor: strategy, jobs, environment, risk."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Absolute advantage in both ≠ no gains. Check **both** OC ratios (June 2026 P1)."
+    }
+   ]
+  },
+  {
+   "id": "6-2",
+   "ref": "6.2",
+   "title": "Protectionism",
+   "objectives": [
+    "6.2.1",
+    "6.2.2",
+    "6.2.3"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "6.2.1",
+     "text": "Meaning"
+    },
+    {
+     "type": "definition",
+     "term": "Protectionism",
+     "md": "measures restricting trade to protect domestic producers from foreign competition."
+    },
+    {
+     "type": "subheading",
+     "ref": "6.2.2",
+     "text": "Tools and impact"
+    },
+    {
+     "type": "figure",
+     "id": "tariff",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-tariff.svg",
+     "caption": "Tariff: Sw up to Sw + tariff; P to Pw + t; output Q1→Q3, consumption Q2→Q4, imports Q1Q2→Q3Q4. A = producer gain, C = revenue, B + D = deadweight loss.",
+     "alt": "Tariff diagram",
+     "width_mm": 58,
+     "objectives": [
+      "6.2.2"
+     ]
+    },
+    {
+     "type": "table",
+     "header": [
+      "Tool",
+      "Effect",
+      "Note"
+     ],
+     "rows": [
+      [
+       "**Tariff** (specific/ad valorem tax)",
+       "P↑, imports↓ (by PED)",
+       "Revenue; DWL"
+      ],
+      [
+       "**Quota** (quantity limit)",
+       "P↑ to Pq, imports fixed",
+       "No revenue: **quota rent** to licence holders; rigid"
+      ],
+      [
+       "**Export subsidy** (payment per unit exported)",
+       "Exports↑; home P may ↑",
+       "Taxpayer cost; dumping; WTO"
+      ],
+      [
+       "**Embargo** (total ban)",
+       "Imports = 0; P → domestic eq.",
+       "Sanctions; smuggling"
+      ],
+      [
+       "**Red tape** (admin burdens)",
+       "Import costs↑",
+       "Hidden tariff, no revenue"
+      ]
+     ],
+     "widths": [
+      34,
+      33,
+      33
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "6.2.3",
+     "text": "For and against"
+    },
+    {
+     "type": "table",
+     "header": [
+      "For",
+      "Against"
+     ],
+     "rows": [
+      [
+       "Infant industry",
+       "Lose comparative-advantage gains"
+      ],
+      [
+       "Anti-dumping",
+       "Higher prices, less choice"
+      ],
+      [
+       "Strategic/security",
+       "Retaliation, trade wars"
+      ],
+      [
+       "Jobs (sunset industries)",
+       "Inefficiency, complacency"
+      ],
+      [
+       "Current account; revenue",
+       "Dearer inputs for firms"
+      ],
+      [
+       "Terms of trade (large country)",
+       "Government failure, WTO"
+      ]
+     ],
+     "widths": [
+      50,
+      50
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Temporary, targeted protection against a provable problem (dumping, genuine infant) is stronger than permanent, broad protection. Depends on retaliation risk, size of country, tool used, PED."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "A **lower quota** = more protection; a **lower tariff** = less protection. A tariff shifts **world** supply, not domestic S."
+    }
+   ]
+  },
+  {
+   "id": "6-3",
+   "ref": "6.3",
+   "title": "Current account of the balance of payments",
+   "objectives": [
+    "6.3.1",
+    "6.3.2",
+    "6.3.3",
+    "6.3.4"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "6.3.1",
+     "text": "Components"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Component",
+      "Examples"
+     ],
+     "rows": [
+      [
+       "Trade in goods",
+       "Cars, oil, food"
+      ],
+      [
+       "Trade in services",
+       "Tourism, banking, insurance, shipping"
+      ],
+      [
+       "Primary income",
+       "Wages, interest, profits, dividends"
+      ],
+      [
+       "Secondary income",
+       "Remittances, foreign aid (transfers)"
+      ]
+     ],
+     "widths": [
+      35,
+      65
+     ]
+    },
+    {
+     "type": "text",
+     "md": "**Deficit**: debits > credits. **Surplus**: credits > debits. **Balance**: equal. A deficit is financed by financial-account inflows."
+    },
+    {
+     "type": "subheading",
+     "ref": "6.3.2",
+     "text": "Calculations"
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{CAB} = \\mathrm{goods} + \\mathrm{services} + \\mathrm{primary} + \\mathrm{secondary}"
+    },
+    {
+     "type": "text",
+     "md": "Goods 420 − 510 = **−90**; services +80 → G&S **−10**; primary −35; secondary +18 → **CAB = −27** (−3% of GDP 900). Trade balance ≠ CAB."
+    },
+    {
+     "type": "subheading",
+     "ref": "6.3.3",
+     "text": "Causes"
+    },
+    {
+     "type": "text",
+     "md": "**Deficit**: domestic boom (high MPM), relative inflation, strong currency, low productivity, poor quality, recession abroad, profit/interest outflows, falling remittances. **Cyclical** vs **structural**."
+    },
+    {
+     "type": "subheading",
+     "ref": "6.3.4",
+     "text": "Consequences"
+    },
+    {
+     "type": "table",
+     "header": [
+      "",
+      "Deficit",
+      "Surplus"
+     ],
+     "rows": [
+      [
+       "Domestic",
+       "AD↓, jobs↓; cheap imports; debt/interest; depreciation → imported inflation",
+       "AD↑, jobs↑; inflation risk; consumption forgone; appreciation"
+      ],
+      [
+       "External",
+       "Partners' surpluses",
+       "Partners' deficits; retaliation"
+      ]
+     ],
+     "widths": [
+      18,
+      42,
+      40
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Matters only if **large** (% GDP), **persistent**, **consumption-led** and **hard to finance** (hot money vs FDI)."
+    }
+   ]
+  },
+  {
+   "id": "6-4",
+   "ref": "6.4",
+   "title": "Exchange rates",
+   "objectives": [
+    "6.4.1",
+    "6.4.2",
+    "6.4.3",
+    "6.4.4",
+    "6.4.5"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "6.4.1",
+     "text": "Definition"
+    },
+    {
+     "type": "text",
+     "md": "Price of one currency in terms of another: £1 = \\$1.30. £80 good → \\$104; \\$650 good → £500."
+    },
+    {
+     "type": "subheading",
+     "ref": "6.4.2",
+     "text": "Floating rate"
+    },
+    {
+     "type": "text",
+     "md": "Set by **D£** (exports, inward investment, hot money, tourists in) = **S£** (imports, outward investment, holidays abroad). No intervention, so reserves need not change. Axes: **price of £ in \\$** / **quantity of £**."
+    },
+    {
+     "type": "subheading",
+     "ref": "6.4.3",
+     "text": "Depreciation vs appreciation"
+    },
+    {
+     "type": "text",
+     "md": "**Depreciation**: market fall in value (\\$1.30 → \\$1.17 = −10%). **Appreciation**: market rise. (Devaluation/revaluation = fixed rates, A Level.) **SPICED**: Strong Pound Imports Cheap Exports Dear."
+    },
+    {
+     "type": "subheading",
+     "ref": "6.4.4",
+     "text": "Causes"
+    },
+    {
+     "type": "figure",
+     "id": "fx-appreciation",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-fx-appreciation.svg",
+     "caption": "Higher relative interest rates → hot money in → D£ right → appreciation ER1→ER2.",
+     "alt": "Currency demand shift",
+     "width_mm": 58,
+     "objectives": [
+      "6.4.4"
+     ]
+    },
+    {
+     "type": "table",
+     "header": [
+      "Change",
+      "Shift",
+      "£"
+     ],
+     "rows": [
+      [
+       "Interest rate ↑ (relative)",
+       "D right, S left",
+       "↑"
+      ],
+      [
+       "Inflation ↑ (relative)",
+       "D left, S right",
+       "↓"
+      ],
+      [
+       "Imports ↑",
+       "S right",
+       "↓"
+      ],
+      [
+       "Exports ↓",
+       "D left",
+       "↓"
+      ],
+      [
+       "FDI in / speculation ↑",
+       "D right",
+       "↑"
+      ]
+     ],
+     "widths": [
+      45,
+      37,
+      18
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "6.4.5",
+     "text": "AD/AS"
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "Depreciation",
+      "X cheaper, M dearer",
+      "(X − M)↑",
+      "AD right",
+      "Y, jobs ↑; P ↑ (+ cost-push from dearer imports)"
+     ]
+    },
+    {
+     "type": "figure",
+     "id": "adas-depreciation",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 06 International economic issues - fig-adas-depreciation.svg",
+     "caption": "Depreciation: AD1→AD2; real output Y1→Y2, price level P1→P2. Appreciation: reverse.",
+     "alt": "AD shift right",
+     "width_mm": 58,
+     "objectives": [
+      "6.4.5"
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Depends on **PED** of X and M, **time lags**, **spare capacity** (near Yf → mostly inflation), import content of exports, non-price factors."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Reversing depreciation effects; buying imports shifts **supply** of the home currency, not demand."
+    }
+   ]
+  },
+  {
+   "id": "6-5",
+   "ref": "6.5",
+   "title": "Policies to correct current account imbalances",
+   "objectives": [
+    "6.5.1",
+    "6.5.2"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "6.5.1",
+     "text": "Objective: stability"
+    },
+    {
+     "type": "text",
+     "md": "Keep the CAB small and sustainable (% of GDP) over time, not necessarily zero; avoids debt, currency crises, imported inflation; may **conflict** with growth."
+    },
+    {
+     "type": "subheading",
+     "ref": "6.5.2",
+     "text": "Policy effects"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Policy",
+      "How it helps",
+      "Problem"
+     ],
+     "rows": [
+      [
+       "Fiscal (tax↑, G↓)",
+       "AD↓ → M↓ (expenditure-reducing)",
+       "Unemployment, slower growth"
+      ],
+      [
+       "Monetary (r↑)",
+       "C, I ↓ → M↓",
+       "Hot money → appreciation → X dearer"
+      ],
+      [
+       "Supply-side",
+       "Productivity↑, costs↓ → competitive (LRAS right)",
+       "Slow, costly, uncertain"
+      ],
+      [
+       "Protection",
+       "M dearer/limited (switching)",
+       "Retaliation, WTO, inefficiency"
+      ]
+     ],
+     "widths": [
+      24,
+      42,
+      34
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Match policy to **cause**: cyclical → demand-side; structural → supply-side. Fast vs lasting; usually a **mix**."
+    }
+   ]
+  },
+  {
+   "id": "exam-hacks",
+   "title": "Exam hacks",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "**Comparative advantage MCQ**: compute OC both ways; a country can't have comparative advantage in both goods.",
+      "**ToT**: export ÷ import index × 100; always state 'improved/deteriorated by x%'.",
+      "**CA calcs**: sign + 'deficit/surplus' + units; check all four components (remittances!).",
+      "**Currency diagram**: label 'price of £ in \\$' and 'quantity of £'; trade flows: exports → D, imports → S.",
+      "**Tariff diagram**: shade A, B, C, D and name them; tariff revenue = t × new imports.",
+      "**8-mark (a)**: AO1 3 + AO2 3 + AO3 2: always 'consider the extent' with a conclusion.",
+      "**12-mark (b)**: two sides, then a judgement on **cause, time, PED, size**; one-sided = 0 AO3.",
+      "Answer the stem: '**value** of imports' (P × Q) ≠ current account; 'consumers **and firms**' means both."
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Tariffs**: US steel 25% / aluminium 10% (2018) → EU, China retaliation.",
+      "**Embargo**: US on Cuba (1962); EU on Russian seaborne crude (Dec 2022).",
+      "**ToT**: 2022 energy shock: Japan, Germany worse; Norway, Saudi Arabia better.",
+      "**CA crisis**: Sri Lanka 2022: reserves ran out, debt default, import curbs, rates +7 pp.",
+      "**Depreciation**: £ after June 2016 referendum → UK inflation about 3% by late 2017."
+     ],
+     "title": "Real-world hooks (application marks)"
+    }
+   ]
+  }
+ ],
+ "coverage": [
+  {
+   "objective": "6.1.1",
+   "summary": "I can distinguish absolute advantage from comparative advantage and identify each from output data using opportunity cost ratios.",
+   "sections": [
+    "6-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.1.2",
+   "summary": "I can explain the benefits of specialisation and free trade (trade liberalisation), including drawing and explaining the trading possibility curve.",
+   "sections": [
+    "6-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.1.3",
+   "summary": "I can define exports, imports and the terms of trade; measure the terms of trade; explain the causes and impact of changes in the terms of trade.",
+   "sections": [
+    "6-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.1.4",
+   "summary": "I can explain the limitations of the theories of absolute and comparative advantage.",
+   "sections": [
+    "6-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.2.1",
+   "summary": "I can explain the meaning of protectionism in the context of international trade.",
+   "sections": [
+    "6-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.2.2",
+   "summary": "I can explain, with diagrams, the impact of tariffs, import quotas, export subsidies, embargoes and excessive administrative burdens (red tape).",
+   "sections": [
+    "6-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.2.3",
+   "summary": "I can analyse and evaluate the arguments for and against protectionism.",
+   "sections": [
+    "6-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.3.1",
+   "summary": "I can identify the components of the current account (trade in goods, trade in services, primary income, secondary income) and define balance, deficit and surplus.",
+   "sections": [
+    "6-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.3.2",
+   "summary": "I can calculate the balance of trade in goods, in services, in goods and services, and the current account balance.",
+   "sections": [
+    "6-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.3.3",
+   "summary": "I can explain the causes of current account deficits and surpluses.",
+   "sections": [
+    "6-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.3.4",
+   "summary": "I can analyse the consequences of current account imbalances for the domestic and the external economy.",
+   "sections": [
+    "6-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.4.1",
+   "summary": "I can define an exchange rate and use it to convert prices between currencies.",
+   "sections": [
+    "6-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.4.2",
+   "summary": "I can explain, with a diagram, how a floating exchange rate is determined by the demand for and supply of a currency.",
+   "sections": [
+    "6-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.4.3",
+   "summary": "I can distinguish between a depreciation and an appreciation of a floating exchange rate.",
+   "sections": [
+    "6-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.4.4",
+   "summary": "I can explain the causes of changes in a floating exchange rate through shifts in the demand for and supply of the currency.",
+   "sections": [
+    "6-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.4.5",
+   "summary": "I can use AD/AS analysis to explain the impact of exchange rate changes on equilibrium national income, real output, the price level and employment.",
+   "sections": [
+    "6-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.5.1",
+   "summary": "I can explain why stability of the current account is a government policy objective.",
+   "sections": [
+    "6-5"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "6.5.2",
+   "summary": "I can analyse and evaluate the effect of fiscal, monetary, supply-side and protectionist policies on the current account.",
+   "sections": [
+    "6-5"
+   ],
+   "status": "covered"
+  }
+ ],
+ "sources": [
+  {
+   "id": "syl",
+   "role": "syllabus",
+   "title": "Cambridge International AS & A Level Economics 9708 syllabus for 2026, 2027 and 2028 (Version 2)",
+   "url": "https://www.cambridgeinternational.org/Images/697423-2026-2028-syllabus.pdf",
+   "pages": "pp. 22-23 (topic 6)",
+   "used_for": "master list of learning points 6.1.1-6.5.2 and key concepts"
+  },
+  {
+   "id": "er26",
+   "role": "examiner_report",
+   "title": "9708 June 2026 Examiner Report",
+   "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9708%20Economics%20June%202026%20Examiner%20Report.pdf",
+   "used_for": "examiner comments on comparative advantage, exchange rates, tariffs vs quotas, terms of trade, protection tools and current account consequences"
+  },
+  {
+   "id": "s25qp22",
+   "role": "question_paper",
+   "title": "9708/22 May/June 2025 Question Paper",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_qp_22.pdf",
+   "used_for": "essay question 5 (exchange rate, terms of trade vs current account surplus)"
+  },
+  {
+   "id": "s25ms22",
+   "role": "mark_scheme",
+   "title": "9708/22 May/June 2025 Mark Scheme",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_ms_22.pdf",
+   "used_for": "AO1/AO2/AO3 allocation and indicative content for Q5(a), 5(b)"
+  },
+  {
+   "id": "w25qp22",
+   "role": "question_paper",
+   "title": "9708/22 October/November 2025 Question Paper",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_qp_22.pdf",
+   "used_for": "essay question 4 (current account components, supply-side policy and the current account)"
+  },
+  {
+   "id": "w25ms22",
+   "role": "mark_scheme",
+   "title": "9708/22 October/November 2025 Mark Scheme",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_ms_22.pdf",
+   "used_for": "indicative content for Q4(a), 4(b)"
+  },
+  {
+   "id": "s26qp22",
+   "role": "question_paper",
+   "title": "9708/22 May/June 2026 Question Paper",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_22.pdf",
+   "used_for": "data response 1(e) on comparative advantage (nickel)"
+  },
+  {
+   "id": "s26ms22",
+   "role": "mark_scheme",
+   "title": "9708/22 May/June 2026 Mark Scheme",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_ms_22.pdf",
+   "used_for": "indicative content for 1(e): limits of comparative advantage"
+  },
+  {
+   "id": "s26qp12",
+   "role": "question_paper",
+   "title": "9708/12 May/June 2026 Question Paper",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_12.pdf",
+   "used_for": "multiple-choice traps Q26-Q30 (exchange rates, free trade, protectionism)"
+  },
+  {
+   "id": "s26ms12",
+   "role": "mark_scheme",
+   "title": "9708/12 May/June 2026 Mark Scheme",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_ms_12.pdf",
+   "used_for": "answers to Q26-Q30"
+  },
+  {
+   "id": "ref-wto",
+   "role": "reference",
+   "title": "WTO Nairobi Ministerial Decision on Export Competition (2015): elimination of agricultural export subsidies",
+   "url": "https://www.wto.org/english/thewto_e/minist_e/mc10_e/mc10_e.htm",
+   "used_for": "export subsidy real-world example"
+  },
+  {
+   "id": "ref-imf-lk",
+   "role": "reference",
+   "title": "IMF: Sri Lanka Extended Fund Facility (2023) and 2022 balance of payments crisis background",
+   "url": "https://www.imf.org/en/Countries/LKA",
+   "used_for": "current account crisis and policy response example"
+  }
+ ]
+}

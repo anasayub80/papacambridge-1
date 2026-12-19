@@ -58,6 +58,13 @@ export interface SolvedPaperGap {
   readonly affected_question_ids: readonly string[];
 }
 
+export interface SolvedQuestionCrop {
+  readonly src: string;
+  readonly width: number;
+  readonly height: number;
+  readonly page: number;
+}
+
 export interface SolvedPaperPart {
   readonly id: string;
   readonly label: string;
@@ -73,6 +80,10 @@ export interface SolvedPaperPart {
   readonly marking_note?: string;
   readonly evidence?: readonly SolvedPaperEvidence[];
   readonly visual_ids: readonly string[];
+  /** Shared sub-part intro crops from PDF (e.g. `1(b)` stem + Figure 1.1/1.2 before `1(b)(i)`). */
+  readonly introCrops?: readonly SolvedQuestionCrop[];
+  /** Exact cropped question block(s) from the paper PDF (Option A). */
+  readonly questionCrops?: readonly SolvedQuestionCrop[];
 }
 
 /** One numbered question on the paper, grouping its sub-parts in original JSON order. */
@@ -81,6 +92,8 @@ export interface SolvedPaperQuestionGroup {
   readonly number: number;
   /** True when the question has a single unlettered part (e.g. MCQ "1", "2", ...). */
   readonly single: boolean;
+  /** Shared question-level intro crops from PDF (e.g. case study or shared data before `1(a)`). */
+  readonly introCrops?: readonly SolvedQuestionCrop[];
   readonly parts: readonly SolvedPaperPart[];
 }
 
@@ -137,6 +150,8 @@ export interface SolvedPaperDocument {
   readonly questions: readonly SolvedPaperQuestionGroup[];
   readonly visuals: Readonly<Record<string, SolvedPaperVisual>>;
   readonly gaps: readonly SolvedPaperGap[];
+  /** Front-matter reference pages cropped from PDF (Data & Formulae, Case Studies, Appendices). */
+  readonly referencePages?: readonly SolvedQuestionCrop[];
 }
 
 /** Convert an exam session name from JSON ("May/June", "October/November", etc.) to a route slug. */
@@ -152,6 +167,19 @@ export function sessionToSlug(session: string): string {
 /** Clean display label for a session ("May/June" -> "May/June 2026"). */
 export function solvedSeriesLabel(session: string, year: number): string {
   return `${session.trim()} ${year}`;
+}
+
+/**
+ * Normalize a JSON `variant_or_tier` string for display without duplicating the "Variant" prefix:
+ *   "2"         -> "Variant 2"
+ *   "Variant 2" -> "Variant 2"
+ *   "Extended"  -> "Extended"
+ */
+export function formatVariantLabel(variant: string | null | undefined): string | null {
+  const trimmed = variant?.trim();
+  if (!trimmed) return null;
+  if (/^\d+[a-z]?$/i.test(trimmed)) return `Variant ${trimmed}`;
+  return trimmed;
 }
 
 /**

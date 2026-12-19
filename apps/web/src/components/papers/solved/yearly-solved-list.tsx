@@ -1,5 +1,6 @@
-import { solvedSeriesLabel, type SolvedPaperSubjectGroup, type SolvedPaperSummary } from "@/lib/yearly-solved-papers/model";
-import { BookOpen, ChevronRight } from "lucide-react";
+import { routes } from "@/lib/routes";
+import { formatVariantLabel, solvedSeriesLabel, type SolvedPaperSubjectGroup, type SolvedPaperSummary } from "@/lib/yearly-solved-papers/model";
+import { BookOpen, ChevronRight, PencilLine } from "lucide-react";
 import Link from "next/link";
 
 /*
@@ -10,12 +11,18 @@ import Link from "next/link";
 
 function paperMetaLine(paper: SolvedPaperSummary): string {
   const parts = [
-    paper.variant ? `Variant ${paper.variant}` : null,
+    formatVariantLabel(paper.variant),
     `${paper.totalMarks} marks`,
     `${paper.partCount} ${paper.partCount === 1 ? "part" : "parts"}`,
     paper.visualCount > 0 ? `${paper.visualCount} ${paper.visualCount === 1 ? "diagram" : "diagrams"}` : null,
   ].filter(Boolean);
   return parts.join(" · ");
+}
+
+function solveHrefFor(paper: SolvedPaperSummary, fromPath?: string): string {
+  return routes.paperAnswer(paper.boardSlug, paper.qualificationSlug, paper.subjectSlug, paper.paperSlug, {
+    from: fromPath ?? null,
+  });
 }
 
 /** Grouped-by-series list of available Yearly Solved Past Papers for a single subject. */
@@ -43,23 +50,33 @@ export function SolvedPapersSeriesList({
           </h2>
           <ul className="rows">
             {group.items.map((paper) => {
-              const href = fromPath ? `${paper.href}?from=${encodeURIComponent(fromPath)}` : paper.href;
+              const solvedHref = fromPath ? `${paper.href}?from=${encodeURIComponent(fromPath)}` : paper.href;
+              const answerHref = solveHrefFor(paper, fromPath);
               return (
-                <li key={paper.id}>
-                  <Link href={href} className="row-link">
+                <li key={paper.id} className="sp-row">
+                  <div className="sp-row__main">
                     <BookOpen className="row-link__ic" width={20} height={20} strokeWidth={2} aria-hidden="true" />
-                    <span className="row-link__txt">
-                      <span className="row-link__title">
+                    <div className="row-link__txt">
+                      <p className="row-link__title">
                         {paper.title}
                         {paper.syllabusCode ? ` (${paper.syllabusCode}/${paper.component})` : ""}
                         {paper.status === "review_needed" ? (
                           <span className="tag tag--amber sp-inline-tag">Source note</span>
                         ) : null}
-                      </span>
-                      <span className="row-link__sub">{paperMetaLine(paper)}</span>
-                    </span>
-                    <ChevronRight className="runs__go" width={20} height={20} strokeWidth={2} aria-hidden="true" />
-                  </Link>
+                      </p>
+                      <p className="row-link__sub">{paperMetaLine(paper)}</p>
+                    </div>
+                  </div>
+                  <div className="sp-row__acts">
+                    <Link href={solvedHref} className="btn btn--primary btn--sm">
+                      <BookOpen width={15} height={15} strokeWidth={2} aria-hidden="true" />
+                      <span>View solutions</span>
+                    </Link>
+                    <Link href={answerHref} className="btn btn--outline btn--sm">
+                      <PencilLine width={15} height={15} strokeWidth={2} aria-hidden="true" />
+                      <span>Solve online</span>
+                    </Link>
+                  </div>
                 </li>
               );
             })}
@@ -91,7 +108,7 @@ export function ProductSolvedPapersSection({
             Available solved papers
           </h2>
           <p className="sp-pdp__lede">
-            Open any {subjectName} solved past paper below to view the questions with their provided solutions underneath.
+            Open any {subjectName} paper below to read the provided worked solutions or answer the questions online.
           </p>
         </div>
         <Link href={listHref} className="link-arrow">
@@ -101,20 +118,29 @@ export function ProductSolvedPapersSection({
       </div>
       <ul className="rows">
         {papers.map((paper) => (
-          <li key={paper.id}>
-            <Link href={`${paper.href}?from=${encodeURIComponent(productHref)}`} className="row-link">
+          <li key={paper.id} className="sp-row">
+            <div className="sp-row__main">
               <BookOpen className="row-link__ic" width={20} height={20} strokeWidth={2} aria-hidden="true" />
-              <span className="row-link__txt">
-                <span className="row-link__title">
+              <div className="row-link__txt">
+                <p className="row-link__title">
                   {solvedSeriesLabel(paper.session, paper.year)} · {paper.title} ({paper.syllabusCode}/{paper.component})
                   {paper.status === "review_needed" ? (
                     <span className="tag tag--amber sp-inline-tag">Source note</span>
                   ) : null}
-                </span>
-                <span className="row-link__sub">{paperMetaLine(paper)}</span>
-              </span>
-              <ChevronRight className="runs__go" width={20} height={20} strokeWidth={2} aria-hidden="true" />
-            </Link>
+                </p>
+                <p className="row-link__sub">{paperMetaLine(paper)}</p>
+              </div>
+            </div>
+            <div className="sp-row__acts">
+              <Link href={`${paper.href}?from=${encodeURIComponent(productHref)}`} className="btn btn--primary btn--sm">
+                <BookOpen width={15} height={15} strokeWidth={2} aria-hidden="true" />
+                <span>View solutions</span>
+              </Link>
+              <Link href={solveHrefFor(paper, productHref)} className="btn btn--outline btn--sm">
+                <PencilLine width={15} height={15} strokeWidth={2} aria-hidden="true" />
+                <span>Solve online</span>
+              </Link>
+            </div>
           </li>
         ))}
       </ul>
@@ -144,7 +170,7 @@ export function CatalogSolvedPapersSection({
           </h2>
           <p className="sp-cat__lede">
             {totalPapers} solved {totalPapers === 1 ? "paper" : "papers"} across {subjects.length}{" "}
-            {subjects.length === 1 ? "subject" : "subjects"} ready to open online.
+            {subjects.length === 1 ? "subject" : "subjects"} ready to view or solve online.
           </p>
         </div>
       </div>
@@ -177,7 +203,7 @@ export function CatalogSolvedPapersSection({
               ))}
             </ul>
             <Link href={group.listHref} className="link-arrow sp-cat__all">
-              <span>Open {group.subjectName} solved papers</span>
+              <span>View solutions &amp; solve online</span>
               <ChevronRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
             </Link>
           </li>

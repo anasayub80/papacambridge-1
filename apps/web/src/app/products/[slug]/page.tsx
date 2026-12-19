@@ -1,5 +1,6 @@
 import { PackFacts } from "@/components/content-review/pack-facts";
 import { Breadcrumbs, PrototypeNote } from "@/components/discovery/page-intro";
+import { ProductRevisionNotesSection } from "@/components/notes/revision-notes-list";
 import { ProductSolvedPapersSection } from "@/components/papers/solved/yearly-solved-list";
 import { BuyBox } from "@/components/store/buy-box";
 import { ProductGallery, type GalleryParts } from "@/components/store/product-gallery";
@@ -12,11 +13,13 @@ import { PLANS_COMPARE_HREF } from "@/data/pricing";
 import { getProduct, getProducts, getProductType, productAiMarking, toConfiguredProduct } from "@/data/products";
 import { sectionOf } from "@/data/resource-catalog";
 import { currentProductAddress } from "@/data/compiled-past-papers";
+import { REVISION_NOTES_ID } from "@/data/revision-notes-product";
 import { currentSolvedProductAddress, YEARLY_SOLVED_ID } from "@/data/solved-past-papers";
 import { priceSummary } from "@/lib/commerce/configuration";
 import { recommendationPool } from "@/lib/commerce/recommend";
 import { choiceGroups } from "@/lib/commerce/selection";
 import { subjectLabelOf } from "@/lib/commerce/store-product";
+import { getRevisionNotesForProduct } from "@/lib/revision-notes/store";
 import { routes } from "@/lib/routes";
 import { getSolvedPapersForProduct } from "@/lib/yearly-solved-papers/store";
 import { Check, ChevronDown, ChevronRight } from "lucide-react";
@@ -25,6 +28,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";
 import "../../boards/[board]/[qualification]/[subject]/yearly-solved-papers/[item]/solved.css";
+import "@/components/notes/supplied-notes.css";
 import "../store.css";
 import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
 
@@ -76,6 +80,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const choices = config ? choiceGroups(config) : [];
   const fixture = config?.source.kind === "fixture";
   const solvedPapers = found.type === YEARLY_SOLVED_ID ? getSolvedPapersForProduct(found.slug) : [];
+  const suppliedNotes = found.type === REVISION_NOTES_ID ? getRevisionNotesForProduct(found.slug) : null;
 
   return (
     <div className="wrap pg spdp-pg">
@@ -107,6 +112,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
             productHref={routes.product(found.slug)}
           />
         ) : null}
+
+        {suppliedNotes ? <ProductRevisionNotesSection group={suppliedNotes} /> : null}
 
         <PairingSection pool={pool} />
 

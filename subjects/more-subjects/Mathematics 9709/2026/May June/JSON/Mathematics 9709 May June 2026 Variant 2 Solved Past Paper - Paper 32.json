@@ -1,0 +1,583 @@
+{
+ "schema_version": "1.0",
+ "status": "ready",
+ "paper": {
+  "board": "Cambridge International Education",
+  "qualification": "Cambridge International AS & A Level",
+  "subject": "Mathematics",
+  "syllabus_code": "9709",
+  "syllabus_version": "2026–2027, Version 5",
+  "year": 2026,
+  "session": "May/June",
+  "component": "32",
+  "variant_or_tier": "2",
+  "language": "English",
+  "scope": "Full component: all questions 1–10 (Paper 3 Pure Mathematics 3, 20 parts)",
+  "total_marks": 75
+ },
+ "sources": [
+  {
+   "id": "qp",
+   "role": "question_paper",
+   "title": "9709/32 May/June 2026 question paper (Paper 3 Pure Mathematics 3)",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9709_s26_qp_32.pdf",
+   "publisher": "Cambridge International Education",
+   "identity_verified": true
+  },
+  {
+   "id": "ms",
+   "role": "mark_scheme",
+   "title": "9709/32 May/June 2026 mark scheme (Maximum Mark 75)",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9709_s26_ms_32.pdf",
+   "publisher": "Cambridge International Education",
+   "identity_verified": true
+  },
+  {
+   "id": "report",
+   "role": "examiner_report",
+   "title": "9709 Mathematics June 2026 Principal Examiner Report for Teachers (Paper 9709/32 section)",
+   "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9709%20Mathematics%20June%202026%20Examiner%20Report.pdf",
+   "publisher": "Cambridge International Education",
+   "identity_verified": true
+  },
+  {
+   "id": "syllabus",
+   "role": "syllabus",
+   "title": "Cambridge International AS & A Level Mathematics 9709 syllabus for 2026 and 2027 (Version 5)",
+   "url": "https://www.cambridgeinternational.org/Images/697427-2026-2027-syllabus.pdf",
+   "publisher": "Cambridge International Education",
+   "identity_verified": true
+  }
+ ],
+ "questions": [
+  {
+   "id": "q01",
+   "label": "1",
+   "marks": 3,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Divide $4x^3-4x^2+7x+2$ by $2x-1$ and state the quotient and the remainder.",
+   "answer_markdown": "Algebraic long division by $2x-1$:\n\n$$\\begin{aligned}\n4x^3 \\div 2x = 2x^2: & \\quad 2x^2(2x-1) = 4x^3-2x^2 \\\\\n & \\quad (4x^3-4x^2+7x+2)-(4x^3-2x^2) = -2x^2+7x+2 \\\\\n-2x^2 \\div 2x = -x: & \\quad -x(2x-1) = -2x^2+x \\\\\n & \\quad (-2x^2+7x+2)-(-2x^2+x) = 6x+2 \\\\\n6x \\div 2x = 3: & \\quad 3(2x-1) = 6x-3 \\\\\n & \\quad (6x+2)-(6x-3) = 5\n\\end{aligned}$$\n\nCheck:\n\n$$4x^3-4x^2+7x+2 = (2x-1)(2x^2-x+3)+5$$\n\n**Quotient** $2x^2-x+3$,   **remainder** $5$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, Q1"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 9, Q1"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 36, Paper 9709/32, Question 1"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "M1 for reaching a partial quotient $2x^2+kx$; A1 for the quotient; A1 for the remainder. The examiner report notes slips at the last subtraction, such as $2-(-3)=6$: take care with signs."
+  },
+  {
+   "id": "q02",
+   "label": "2",
+   "marks": 4,
+   "command": "Solve",
+   "status": "verified",
+   "task_summary": "Solve $2^{5-2x}=\\frac{4^{x+1}}{3}$, giving $x$ in the form $\\frac{\\ln a}{\\ln b}$ with $a$, $b$ integers.",
+   "answer_markdown": "Write every power with base 2:\n\n$$\\begin{aligned}\n3\\times 2^{5-2x} &= 4^{x+1} = 2^{2x+2} \\\\\n3 &= \\dfrac{2^{2x+2}}{2^{5-2x}} = 2^{4x-3}\n\\end{aligned}$$\n\nTake natural logarithms:\n\n$$\\begin{aligned}\n\\ln 3 &= (4x-3)\\ln 2 \\\\\n4x\\ln 2 &= \\ln 3 + 3\\ln 2 = \\ln 3+\\ln 8 = \\ln 24 \\\\\nx &= \\dfrac{\\ln 24}{4\\ln 2} = \\dfrac{\\ln 24}{\\ln 16}\n\\end{aligned}$$\n\n**Answer:**  $x = \\dfrac{\\ln 24}{\\ln 16}$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, Q2"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 10, Q2"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 36, Paper 9709/32, Question 2"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "B1 for a single base, B1 for an equation with a single index term ($3=2^{4x-3}$), M1 for taking logs to get a linear equation, A1 for $\\frac{\\ln 24}{\\ln 16}$. Leaving $\\frac{\\ln 24}{4\\ln 2}$ is not in the required form, so combine the logs fully."
+  },
+  {
+   "id": "q03a",
+   "label": "3(a)",
+   "marks": 2,
+   "command": "Express",
+   "status": "verified",
+   "task_summary": "Write $st$ in the form $r\\mathrm{e}^{\\mathrm{i}\\theta}$ with $-\\pi<\\theta\\leqslant\\pi$, $r>0$.",
+   "answer_markdown": "$s = 3\\mathrm{e}^{2\\mathrm{i}}$ (modulus 3, argument 2) and $t = 2\\mathrm{e}^{-\\mathrm{i}}$ (modulus 2, argument $-1$).\n\nMultiply the moduli and add the arguments:\n\n$$\\begin{aligned}\nst &= (3\\times 2)\\,\\mathrm{e}^{\\mathrm{i}(2-1)} \\\\\n &= 6\\mathrm{e}^{\\mathrm{i}}\n\\end{aligned}$$\n\nSo $r = 6$ and $\\theta = 1$ (which lies in $-\\pi<\\theta\\leqslant\\pi$).",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, Q3(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 11, 3(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 37, Paper 9709/32, Question 3(a)"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q03b",
+   "label": "3(b)",
+   "marks": 2,
+   "command": "State",
+   "status": "verified",
+   "task_summary": "State the two geometric effects on $OA$ of multiplying $s$ by $t$.",
+   "answer_markdown": "$|st| = 6 = 2|s|$ and $\\arg(st) = 1 = \\arg s - 1$, so $OB$ is obtained from $OA$ by:\n\n• an **enlargement** (centre $O$) with **scale factor 2** (the length $OA=3$ is doubled to $OB=6$);\n\n• a **clockwise rotation** about $O$ through **1 radian** (equivalently a rotation of $-1$ radian).",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, Q3(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 11, 3(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 37, Paper 9709/32, Question 3(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Each B1 needs both the type and the size: 'enlargement, scale factor 2' and 'rotation, clockwise, 1 radian'. Terms like 'stretch along the $y$-axis' or a rotation without a direction do not score."
+  },
+  {
+   "id": "q04",
+   "label": "4",
+   "marks": 5,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Form a quartic equation and find the square roots of $3-6\\sqrt{2}\\,\\mathrm{i}$ in exact Cartesian form.",
+   "answer_markdown": "Let $(x+\\mathrm{i}y)^2 = 3-6\\sqrt{2}\\,\\mathrm{i}$. Then $x^2-y^2+2xy\\,\\mathrm{i} = 3-6\\sqrt{2}\\,\\mathrm{i}$, so\n\n$$\\begin{aligned}\nx^2-y^2 &= 3 \\\\\n2xy &= -6\\sqrt{2} \\quad\\Rightarrow\\quad y = -\\dfrac{3\\sqrt{2}}{x}\n\\end{aligned}$$\n\nSubstitute for $y$:\n\n$$\\begin{aligned}\nx^2-\\dfrac{18}{x^2} &= 3 \\\\\nx^4-3x^2-18 &= 0 \\\\\n(x^2-6)(x^2+3) &= 0\n\\end{aligned}$$\n\n$x$ is real, so $x^2 = 6$, giving $x = \\pm\\sqrt{6}$ and $y = -\\dfrac{3\\sqrt{2}}{\\pm\\sqrt{6}} = \\mp\\sqrt{3}$.\n\n**Square roots:**  $\\sqrt{6}-\\sqrt{3}\\,\\mathrm{i}$  and  $-\\sqrt{6}+\\sqrt{3}\\,\\mathrm{i}$,  i.e.  $\\pm\\left(\\sqrt{6}-\\sqrt{3}\\,\\mathrm{i}\\right)$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, Q4"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 12, Q4"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 37, Paper 9709/32, Question 4"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Both roots are needed, written as $x+\\mathrm{i}y$. The factor $x^2+3$ gives no real $x$, so it is rejected."
+  },
+  {
+   "id": "q05a",
+   "label": "5(a)",
+   "marks": 6,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "For $x=2\\theta-\\tan 2\\theta$, $y=6\\theta+2\\ln(\\cos 2\\theta)$, find $\\frac{\\mathrm{d}y}{\\mathrm{d}x}$ in terms of $\\tan 2\\theta$.",
+   "answer_markdown": "$$\\begin{aligned}\n\\dfrac{\\mathrm{d}x}{\\mathrm{d}\\theta} &= 2-2\\sec^2 2\\theta \\\\\n\\dfrac{\\mathrm{d}y}{\\mathrm{d}\\theta} &= 6+2\\times\\dfrac{-2\\sin 2\\theta}{\\cos 2\\theta} = 6-\\dfrac{4\\sin 2\\theta}{\\cos 2\\theta}\n\\end{aligned}$$\n\nUse $\\sec^2 2\\theta = 1+\\tan^2 2\\theta$ and $\\dfrac{\\sin 2\\theta}{\\cos 2\\theta} = \\tan 2\\theta$:\n\n$$\\begin{aligned}\n\\dfrac{\\mathrm{d}x}{\\mathrm{d}\\theta} &= 2-2(1+\\tan^2 2\\theta) = -2\\tan^2 2\\theta \\\\\n\\dfrac{\\mathrm{d}y}{\\mathrm{d}\\theta} &= 6-4\\tan 2\\theta\n\\end{aligned}$$\n\n$$\\begin{aligned}\n\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} &= \\dfrac{\\mathrm{d}y}{\\mathrm{d}\\theta}\\div\\dfrac{\\mathrm{d}x}{\\mathrm{d}\\theta} = \\dfrac{6-4\\tan 2\\theta}{-2\\tan^2 2\\theta} \\\\\n &= \\dfrac{2\\tan 2\\theta-3}{\\tan^2 2\\theta}\n\\end{aligned}$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, Q5(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "pp. 13–14, 5(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 37, Paper 9709/32, Question 5(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "B1 for $\\frac{\\mathrm{d}x}{\\mathrm{d}\\theta}$; M1 A1 for the chain rule on $\\ln(\\cos 2\\theta)$; M1 for $\\frac{\\mathrm{d}y}{\\mathrm{d}\\theta}\\div\\frac{\\mathrm{d}x}{\\mathrm{d}\\theta}$; M1 for using $\\sec^2 2\\theta=1+\\tan^2 2\\theta$; A1 for the answer in terms of $\\tan 2\\theta$. A common error was losing the factors of 2 from $2\\theta$."
+  },
+  {
+   "id": "q05b",
+   "label": "5(b)",
+   "marks": 4,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Find the exact coordinates of the point where the gradient of the tangent is $-1$.",
+   "answer_markdown": "Let $T = \\tan 2\\theta$. Set $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = -1$:\n\n$$\\begin{aligned}\n\\dfrac{2T-3}{T^2} &= -1 \\\\\nT^2+2T-3 &= 0 \\\\\n(T-1)(T+3) &= 0\n\\end{aligned}$$\n\nFor $0\\leqslant\\theta\\leqslant\\frac{1}{4}\\pi$, $0\\leqslant 2\\theta\\leqslant\\frac{1}{2}\\pi$, so $\\tan 2\\theta\\geqslant 0$ and $T=-3$ is rejected.\n\n$\\tan 2\\theta = 1 \\Rightarrow 2\\theta = \\frac{1}{4}\\pi \\Rightarrow \\theta = \\frac{1}{8}\\pi$.\n\n$$\\begin{aligned}\nx &= \\dfrac{1}{4}\\pi-\\tan\\dfrac{1}{4}\\pi = \\dfrac{1}{4}\\pi-1 \\\\\ny &= \\dfrac{3}{4}\\pi+2\\ln\\left(\\cos\\dfrac{1}{4}\\pi\\right) = \\dfrac{3}{4}\\pi+2\\ln\\dfrac{\\sqrt{2}}{2} = \\dfrac{3}{4}\\pi-\\ln 2\n\\end{aligned}$$\n\n**Coordinates:**  $\\left(\\dfrac{1}{4}\\pi-1,\\ \\dfrac{3}{4}\\pi-\\ln 2\\right)$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, Q5(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 14, 5(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 38, Paper 9709/32, Question 5(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "The trigonometric values must be evaluated exactly; an answer left with $\\tan^{-1}1$ or $45^\\circ$ scores A0."
+  },
+  {
+   "id": "q06a",
+   "label": "6(a)",
+   "marks": 4,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Find the exact gradient of $y=x\\tan^{-1}3x$ at $x=\\frac{1}{3}$.",
+   "answer_markdown": "$\\dfrac{\\mathrm{d}}{\\mathrm{d}x}\\left(\\tan^{-1}3x\\right) = \\dfrac{3}{1+(3x)^2} = \\dfrac{3}{1+9x^2}$. Product rule:\n\n$$\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = x\\times\\dfrac{3}{1+9x^2}+\\tan^{-1}3x = \\dfrac{3x}{1+9x^2}+\\tan^{-1}3x$$\n\nAt $x = \\frac{1}{3}$:\n\n$$\\begin{aligned}\n\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} &= \\dfrac{1}{1+1}+\\tan^{-1}1 \\\\\n &= \\dfrac{1}{4}\\pi+\\dfrac{1}{2}\n\\end{aligned}$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, Q6(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 15, 6(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 38, Paper 9709/32, Question 6(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Use radians: $\\tan^{-1}1=\\frac{1}{4}\\pi$, not $45^\\circ$. The examiner report notes $\\frac{3}{1+3x^2}$ and $\\frac{1}{1+9x^2}$ as common wrong derivatives."
+  },
+  {
+   "id": "q06b",
+   "label": "6(b)",
+   "marks": 6,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Find the exact value of $\\int_0^{1/3} x\\tan^{-1}3x\\,\\mathrm{d}x$.",
+   "answer_markdown": "Integrate by parts with $u = \\tan^{-1}3x$, $\\dfrac{\\mathrm{d}v}{\\mathrm{d}x} = x$:\n\n$$\\int x\\tan^{-1}3x\\,\\mathrm{d}x = \\dfrac{1}{2}x^2\\tan^{-1}3x-\\int\\dfrac{1}{2}x^2\\times\\dfrac{3}{1+9x^2}\\,\\mathrm{d}x$$\n\nRewrite the remaining integrand:\n\n$$\\dfrac{3x^2}{2(1+9x^2)} = \\dfrac{1}{6}\\times\\dfrac{9x^2}{1+9x^2} = \\dfrac{1}{6}-\\dfrac{1}{6(1+9x^2)}$$\n\nSo\n\n$$\\int x\\tan^{-1}3x\\,\\mathrm{d}x = \\dfrac{1}{2}x^2\\tan^{-1}3x-\\dfrac{1}{6}x+\\dfrac{1}{18}\\tan^{-1}3x$$\n\nApply the limits:\n\n$$\\begin{aligned}\n\\int_0^{\\frac{1}{3}} y\\,\\mathrm{d}x &= \\left[\\dfrac{1}{2}x^2\\tan^{-1}3x-\\dfrac{1}{6}x+\\dfrac{1}{18}\\tan^{-1}3x\\right]_0^{\\frac{1}{3}} \\\\\n &= \\dfrac{1}{18}\\times\\dfrac{\\pi}{4}-\\dfrac{1}{18}+\\dfrac{1}{18}\\times\\dfrac{\\pi}{4}-0 \\\\\n &= \\dfrac{1}{36}\\pi-\\dfrac{1}{18}\n\\end{aligned}$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, Q6(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 16, 6(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 38, Paper 9709/32, Question 6(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Note $\\int\\frac{1}{1+9x^2}\\,\\mathrm{d}x=\\frac{1}{3}\\tan^{-1}3x$. The examiner report flags $\\int\\frac{x^2}{1+9x^2}\\,\\mathrm{d}x=k\\ln(1+9x^2)$ as a common error; divide first."
+  },
+  {
+   "id": "q07a",
+   "label": "7(a)",
+   "marks": 4,
+   "command": "Show that",
+   "status": "verified",
+   "task_summary": "Show that $a$ satisfies $\\sin^2 3a+6\\sin 3a-3=0$, where the gradient of $y=\\frac{3+\\sin 3x}{2-\\cos 3x}$ is $-\\frac{3}{2}$ at $x=a$.",
+   "answer_markdown": "Quotient rule:\n\n$$\\begin{aligned}\n\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} &= \\dfrac{(2-\\cos 3x)(3\\cos 3x)-(3+\\sin 3x)(3\\sin 3x)}{(2-\\cos 3x)^2} \\\\\n &= \\dfrac{6\\cos 3x-9\\sin 3x-3(\\cos^2 3x+\\sin^2 3x)}{(2-\\cos 3x)^2} = \\dfrac{6\\cos 3x-9\\sin 3x-3}{(2-\\cos 3x)^2}\n\\end{aligned}$$\n\nSet the gradient equal to $-\\frac{3}{2}$ at $x=a$:\n\n$$\\begin{aligned}\n2(6\\cos 3a-9\\sin 3a-3) &= -3(2-\\cos 3a)^2 \\\\\n12\\cos 3a-18\\sin 3a-6 &= -12+12\\cos 3a-3\\cos^2 3a \\\\\n3\\cos^2 3a-18\\sin 3a+6 &= 0 \\\\\n3(1-\\sin^2 3a)-18\\sin 3a+6 &= 0 \\\\\n-3\\sin^2 3a-18\\sin 3a+9 &= 0 \\\\\n\\sin^2 3a+6\\sin 3a-3 &= 0\n\\end{aligned}$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, Q7(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 17, 7(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 38, Paper 9709/32, Question 7(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "This is a 'show that' (answer given), so every line must be shown with brackets used correctly, and the final line written in terms of $a$."
+  },
+  {
+   "id": "q07b",
+   "label": "7(b)",
+   "marks": 3,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Hence find the values of $a$ for $0\\leqslant a\\leqslant\\pi$.",
+   "answer_markdown": "$$\\begin{aligned}\n\\sin 3a &= \\dfrac{-6\\pm\\sqrt{36+12}}{2} = -3\\pm 2\\sqrt{3}\n\\end{aligned}$$\n\n$-3-2\\sqrt{3}<-1$ is impossible, so $\\sin 3a = -3+2\\sqrt{3} = 0.46410\\ldots$\n\nFor $0\\leqslant a\\leqslant\\pi$, $0\\leqslant 3a\\leqslant 3\\pi$:\n\n$$\\begin{aligned}\n3a &= 0.48276,\\ \\ \\pi-0.48276,\\ \\ 2\\pi+0.48276,\\ \\ 3\\pi-0.48276 \\\\\n3a &= 0.48276,\\ \\ 2.65883,\\ \\ 6.76595,\\ \\ 8.94202\n\\end{aligned}$$\n\n**Answer:**  $a = 0.161,\\ 0.886,\\ 2.26,\\ 2.98$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, Q7(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 17, 7(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 39, Paper 9709/32, Question 7(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Work in radians and find all four solutions in $0\\leqslant 3a\\leqslant 3\\pi$ before dividing by 3. Keep full accuracy until the end to avoid rounding errors."
+  },
+  {
+   "id": "q08a",
+   "label": "8(a)",
+   "marks": 2,
+   "command": "Show (by sketching)",
+   "status": "verified",
+   "task_summary": "By sketching suitable graphs, show that $\\mathrm{cosec}\\,\\frac{1}{2}x=\\frac{1}{2}(x+3)$ has exactly one root in $0\\leqslant x\\leqslant\\pi$.",
+   "answer_markdown": "Sketch $y = \\mathrm{cosec}\\,\\frac{1}{2}x$ and $y = \\frac{1}{2}(x+3)$ for $0\\leqslant x\\leqslant\\pi$:\n\n![Figure 8(a): sketch of $y=\\mathrm{cosec}\\,\\tfrac{1}{2}x$ and $y=\\tfrac{1}{2}(x+3)$ for $0\\leqslant x\\leqslant\\pi$](visuals/Mathematics%209709%20May%20June%202026%20Variant%202%20Solved%20Past%20Paper%20-%20Paper%2032%20-%20fig-8a-sketch.svg)\n\n$y=\\mathrm{cosec}\\,\\frac{1}{2}x$ decreases from $+\\infty$ (asymptote $x=0$) to its minimum value 1 at $x=\\pi$, while the line $y=\\frac{1}{2}(x+3)$ increases from $\\frac{3}{2}$ to $\\frac{1}{2}(\\pi+3)$. The graphs cross **exactly once**, so the equation has exactly one root in the interval.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, Q8(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 18, 8(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 39, Paper 9709/32, Question 8(a)"
+    }
+   ],
+   "visual_ids": [
+    "fig-8a-sketch"
+   ],
+   "marking_note": "M1 for the cosec curve (asymptote at the $y$-axis, minimum at $(\\pi, 1)$ above the $x$-axis); A1 for the line through $(0, \\frac{3}{2})$ on a consistent scale and a clear statement of the single intersection."
+  },
+  {
+   "id": "q08b",
+   "label": "8(b)",
+   "marks": 2,
+   "command": "Show by calculation",
+   "status": "verified",
+   "task_summary": "Show by calculation that the root lies between 1 and 1.2.",
+   "answer_markdown": "Let $\\mathrm{f}(x) = \\mathrm{cosec}\\,\\frac{1}{2}x-\\frac{1}{2}(x+3)$ (radians):\n\n$$\\begin{aligned}\n\\mathrm{f}(1) &= 2.0858\\ldots-2 = 0.0858\\ldots>0 \\\\\n\\mathrm{f}(1.2) &= 1.7710\\ldots-2.1 = -0.3290\\ldots<0\n\\end{aligned}$$\n\nf is continuous on $[1, 1.2]$ and changes sign, so the root lies between 1 and 1.2.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, Q8(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 19, 8(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 39, Paper 9709/32, Question 8(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Both values must be calculated and the sign change stated as the reason. Working in degrees scores M0."
+  },
+  {
+   "id": "q08c",
+   "label": "8(c)",
+   "marks": 2,
+   "command": "Show that",
+   "status": "verified",
+   "task_summary": "Show that a convergent sequence from $x_{n+1}=2\\sin^{-1}\\left(\\frac{2}{x_n+3}\\right)$ converges to the root of the equation in 8(a).",
+   "answer_markdown": "If the sequence converges to $x$, then $x_{n+1}\\to x$ and $x_n\\to x$, so $x$ satisfies\n\n$$\\begin{aligned}\nx &= 2\\sin^{-1}\\left(\\dfrac{2}{x+3}\\right) \\\\\n\\sin\\tfrac{1}{2}x &= \\dfrac{2}{x+3} \\\\\n\\dfrac{1}{\\sin\\frac{1}{2}x} &= \\dfrac{x+3}{2} \\\\\n\\mathrm{cosec}\\,\\tfrac{1}{2}x &= \\tfrac{1}{2}(x+3)\n\\end{aligned}$$\n\nwhich is the equation in 8(a).",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, Q8(c)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 20, 8(c)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 39, Paper 9709/32, Question 8(c)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Start by replacing $x_{n+1}$ and $x_n$ by $x$, then rearrange fully to the given equation (answer given)."
+  },
+  {
+   "id": "q08d",
+   "label": "8(d)",
+   "marks": 3,
+   "command": "Calculate",
+   "status": "verified",
+   "task_summary": "Use the iteration to find the root to 3 d.p., giving each iterate to 5 d.p.",
+   "answer_markdown": "Take $x_1 = 1$ (radians):\n\n$$\\begin{aligned}\nx_1 &= 1 \\\\\nx_2 &= 2\\sin^{-1}\\left(\\dfrac{2}{4}\\right) = 1.04720 \\\\\nx_3 &= 1.03376 \\\\\nx_4 &= 1.03755 \\\\\nx_5 &= 1.03648 \\\\\nx_6 &= 1.03678 \\\\\nx_7 &= 1.03669\n\\end{aligned}$$\n\n$x_6$ and $x_7$ both round to 1.037 (and the iterates oscillate about the root), so\n\n**Root** $= 1.037$ (3 d.p.)",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, Q8(d)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 21, 8(d)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 39, Paper 9709/32, Question 8(d)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Iterate until two consecutive values agree to 3 d.p. The examiner report notes that 1.036 was a common wrong conclusion from correct iterates."
+  },
+  {
+   "id": "q09a",
+   "label": "9(a)",
+   "marks": 2,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Find a vector equation for the line $m$ through $A$ and $B$.",
+   "answer_markdown": "$$\\overrightarrow{AB} = \\begin{pmatrix}4\\\\3\\\\1\\end{pmatrix}-\\begin{pmatrix}3\\\\4\\\\1\\end{pmatrix}=\\begin{pmatrix}1\\\\-1\\\\0\\end{pmatrix}$$\n\n$$m:\\quad \\mathbf{r} = \\begin{pmatrix}3\\\\4\\\\1\\end{pmatrix}+\\lambda\\begin{pmatrix}1\\\\-1\\\\0\\end{pmatrix}$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, Q9(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 22, 9(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 40, Paper 9709/32, Question 9(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "M1 for using a point and the direction vector $\\overrightarrow{AB}$; A1 for a complete equation beginning $\\mathbf{r} = \\ldots$ (starting with $m = \\ldots$ or $\\overrightarrow{AB} = \\ldots$ scores A0)."
+  },
+  {
+   "id": "q09b",
+   "label": "9(b)",
+   "marks": 4,
+   "command": "Determine",
+   "status": "verified",
+   "task_summary": "Determine whether $l$ and $m$ are parallel, intersect or are skew.",
+   "answer_markdown": "General points: on $l$, $(6+\\mu,\\ -1-\\mu,\\ -3-2\\mu)$; on $m$, $(3+\\lambda,\\ 4-\\lambda,\\ 1)$.\n\nEquate components:\n\n$$\\begin{aligned}\n\\mathbf{k}: & \\quad -3-2\\mu = 1 \\quad\\Rightarrow\\quad \\mu = -2 \\\\\n\\mathbf{i}: & \\quad 6+\\mu = 3+\\lambda \\quad\\Rightarrow\\quad 4 = 3+\\lambda \\quad\\Rightarrow\\quad \\lambda = 1 \\\\\n\\mathbf{j}: & \\quad -1-\\mu = -1-(-2) = 1, \\qquad 4-\\lambda = 4-1 = 3, \\qquad 1\\neq 3\n\\end{aligned}$$\n\nThe three equations are not all satisfied, so the lines do **not** intersect.\n\nDirection vectors:\n\n$$l:\\ \\begin{pmatrix}1\\\\-1\\\\-2\\end{pmatrix}\\qquad m:\\ \\begin{pmatrix}1\\\\-1\\\\0\\end{pmatrix}\\qquad \\begin{pmatrix}1\\\\-1\\\\-2\\end{pmatrix}\\neq k\\begin{pmatrix}1\\\\-1\\\\0\\end{pmatrix}$$\n\nso the lines are **not parallel**.\n\nNot parallel and not intersecting: the lines are **skew**.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, Q9(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "pp. 23–24, 9(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 40, Paper 9709/32, Question 9(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Show the contradiction explicitly and name which vectors are the direction vectors before concluding 'skew'."
+  },
+  {
+   "id": "q09c",
+   "label": "9(c)",
+   "marks": 6,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "$P$ lies on $l$ with angle $PAB=60^\\circ$. Find the position vector of $P$.",
+   "answer_markdown": "$$\\overrightarrow{AP} = \\begin{pmatrix}6+\\mu\\\\-1-\\mu\\\\-3-2\\mu\\end{pmatrix}-\\begin{pmatrix}3\\\\4\\\\1\\end{pmatrix}=\\begin{pmatrix}3+\\mu\\\\-5-\\mu\\\\-4-2\\mu\\end{pmatrix},\\qquad \\overrightarrow{AB} = \\begin{pmatrix}1\\\\-1\\\\0\\end{pmatrix}$$\n\n$$\\begin{aligned}\n\\overrightarrow{AP}\\cdot\\overrightarrow{AB} &= (3+\\mu)+(5+\\mu)+0 = 8+2\\mu \\\\\n|\\overrightarrow{AB}| &= \\sqrt{2} \\\\\n|\\overrightarrow{AP}|^2 &= (3+\\mu)^2+(5+\\mu)^2+(4+2\\mu)^2 = 6\\mu^2+32\\mu+50\n\\end{aligned}$$\n\nAngle $PAB = 60^\\circ$:\n\n$$\\begin{aligned}\n\\dfrac{8+2\\mu}{\\sqrt{2}\\sqrt{6\\mu^2+32\\mu+50}} &= \\cos 60^\\circ = \\dfrac{1}{2} \\\\\n4(8+2\\mu)^2 &= 2(6\\mu^2+32\\mu+50) \\\\\n128+64\\mu+8\\mu^2 &= 6\\mu^2+32\\mu+50 \\\\\n\\mu^2+16\\mu+39 &= 0 \\\\\n(\\mu+3)(\\mu+13) &= 0\n\\end{aligned}$$\n\n$\\mu=-13$ gives $8+2\\mu=-18<0$, i.e. $\\cos PAB=-\\frac{1}{2}$ (angle $120^\\circ$), so reject it. Hence $\\mu=-3$:\n\n$$\\overrightarrow{OP} = \\begin{pmatrix}6\\\\-1\\\\-3\\end{pmatrix}-3\\begin{pmatrix}1\\\\-1\\\\-2\\end{pmatrix}=\\begin{pmatrix}3\\\\2\\\\3\\end{pmatrix}$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, Q9(c)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 24, 9(c)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 40, Paper 9709/32, Question 9(c)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Squaring introduces the extra root $\\mu=-13$, which gives an angle of $120^\\circ$; it must be rejected. Give $\\overrightarrow{OP}$, not $\\overrightarrow{AP}$."
+  },
+  {
+   "id": "q10a",
+   "label": "10(a)",
+   "marks": 4,
+   "command": "Express",
+   "status": "verified",
+   "task_summary": "Express $\\frac{x+3}{(x-1)(2x-6)}$ in partial fractions.",
+   "answer_markdown": "$$\\dfrac{x+3}{(x-1)(2x-6)} = \\dfrac{A}{x-1}+\\dfrac{B}{2x-6} \\quad\\Rightarrow\\quad x+3 = A(2x-6)+B(x-1)$$\n\n$$\\begin{aligned}\nx = 1:\\quad 4 &= -4A \\quad\\Rightarrow\\quad A = -1 \\\\\nx = 3:\\quad 6 &= 2B \\quad\\Rightarrow\\quad B = 3\n\\end{aligned}$$\n\n$$\\dfrac{x+3}{(x-1)(2x-6)} = -\\dfrac{1}{x-1}+\\dfrac{3}{2x-6}$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 4, Q10(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 25, 10(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 40, Paper 9709/32, Question 10(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "The examiner report notes that $2B=6$ was sometimes solved as $B=6$; check by substituting another value of $x$."
+  },
+  {
+   "id": "q10b",
+   "label": "10(b)",
+   "marks": 7,
+   "command": "Solve",
+   "status": "verified",
+   "task_summary": "Solve $(x-1)(2x-6)\\frac{\\mathrm{d}y}{\\mathrm{d}x}=\\frac{x+3}{\\ln(2y)}$ given $y=1$ when $x=4$.",
+   "answer_markdown": "Separate the variables:\n\n$$\\int\\ln(2y)\\,\\mathrm{d}y = \\int\\left(-\\dfrac{1}{x-1}+\\dfrac{3}{2x-6}\\right)\\mathrm{d}x$$\n\nLeft side by parts ($u=\\ln 2y$, $\\dfrac{\\mathrm{d}v}{\\mathrm{d}y}=1$):\n\n$$\\int\\ln(2y)\\,\\mathrm{d}y = y\\ln(2y)-\\int y\\times\\dfrac{1}{y}\\,\\mathrm{d}y = y\\ln(2y)-y$$\n\nSo\n\n$$y\\ln(2y)-y = -\\ln(x-1)+\\dfrac{3}{2}\\ln(2x-6)+C$$\n\nUse $x=4$, $y=1$:\n\n$$\\begin{aligned}\n\\ln 2-1 &= -\\ln 3+\\dfrac{3}{2}\\ln 2+C \\\\\nC &= \\ln 3-\\dfrac{1}{2}\\ln 2-1\n\\end{aligned}$$\n\n**Answer:**\n\n$$y\\ln(2y)-y = -\\ln(x-1)+\\dfrac{3}{2}\\ln(2x-6)+\\ln 3-\\dfrac{1}{2}\\ln 2-1$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 4, Q10(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 26, 10(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 40–41, Paper 9709/32, Question 10(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "B1 separation, B1 B1 for the two log terms, M1 A1 for integration by parts giving $y\\ln 2y-y$, M1 A1 for the constant. $\\int\\ln 2y\\,\\mathrm{d}y$ is not $\\frac{1}{2y}$."
+  }
+ ],
+ "visuals": [
+  {
+   "id": "fig-8a-sketch",
+   "question_ids": [
+    "q08a"
+   ],
+   "required": true,
+   "caption": "Figure 8(a): sketch of y = cosec ½x and y = ½(x + 3) for 0 ≤ x ≤ π, showing exactly one intersection.",
+   "alt_text": "Axes with origin O. The curve y = cosec(x/2) falls steeply from near the y-axis (a vertical asymptote at x = 0) to its minimum value 1 at x = π. The straight line y = (x + 3)/2 rises from 3/2 on the y-axis to (π + 3)/2 at x = π. The two graphs cross once, at x = α, marked with a dot and a dotted line down to the x-axis; dashed lines mark x = π and y = 1.",
+   "render_status": "reviewed",
+   "asset_path": "visuals/Mathematics 9709 May June 2026 Variant 2 Solved Past Paper - Paper 32 - fig-8a-sketch.svg",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "9709/32 has no printed graph, so the style reference is the closest same-syllabus paper: 9709/22 May/June 2026 question paper, PDF p. 8, Question 6 diagram (curve sketch on plain axes), visual box about 160 × 131 pt including labels; Times New Roman italic 11.5 pt axis labels x, y, O; 1.0 pt axes with filled arrowheads; 1.0 pt curve; no ticks. Generated figure: 230 × 150 pt (widened to fit the two curve labels), same typeface, 1.0 pt axes and curves, 0.6 pt dashed guide lines; embedded at 100 % scale in the PDF beside answer 8(a) on output page 5."
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 18, 8(a): curve with asymptote near the y-axis, minimum at (π, 1), line through (0, 3/2), one intersection"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 39, Paper 9709/32, Question 8(a)"
+    }
+   ]
+  }
+ ],
+ "gaps": []
+}

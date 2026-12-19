@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "paperId": "caie/as-a-level/accounting-9706/2026-mj-32",
+  "pdfMtime": 1797670060000,
+  "referencePages": [],
+  "questionIntros": {
+    "q1": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/intro-q1-p1.jpg",
+        "width": 924,
+        "height": 672,
+        "page": 1
+      },
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/intro-q1-p2.jpg",
+        "width": 924,
+        "height": 27,
+        "page": 2
+      }
+    ],
+    "q2": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/intro-q2-p1.jpg",
+        "width": 924,
+        "height": 312,
+        "page": 5
+      },
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/intro-q2-p2.jpg",
+        "width": 924,
+        "height": 27,
+        "page": 6
+      }
+    ],
+    "q3": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/intro-q3-p1.jpg",
+        "width": 924,
+        "height": 357,
+        "page": 8
+      },
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/intro-q3-p2.jpg",
+        "width": 924,
+        "height": 27,
+        "page": 9
+      }
+    ]
+  },
+  "partIntros": {},
+  "partCrops": {
+    "q01a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/part-q01a.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 2
+      }
+    ],
+    "q01b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/part-q01b.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 2
+      }
+    ],
+    "q01c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/part-q01c.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 2
+      }
+    ],
+    "q01d": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/part-q01d.jpg",
+        "width": 924,
+        "height": 50,
+        "page": 3
+      }
+    ],
+    "q01e": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/part-q01e.jpg",
+        "width": 924,
+        "height": 53,
+        "page": 4
+      }
+    ],
+    "q02a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/part-q02a.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 6
+      }
+    ],
+    "q02b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/part-q02b.jpg",
+        "width": 924,
+        "height": 59,
+        "page": 6
+      }
+    ],
+    "q02c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/part-q02c.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 7
+      }
+    ],
+    "q03a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/part-q03a.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 9
+      }
+    ],
+    "q03b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/part-q03b-i.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 9
+      }
+    ],
+    "q03b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/part-q03b-ii.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 9
+      }
+    ],
+    "q03b-iii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/part-q03b-iii.jpg",
+        "width": 924,
+        "height": 55,
+        "page": 10
+      }
+    ],
+    "q03c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/part-q03c.jpg",
+        "width": 924,
+        "height": 59,
+        "page": 10
+      }
+    ],
+    "q03d": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/accounting-9706/2026-mj-32/part-q03d.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 11
+      }
+    ]
+  }
+}

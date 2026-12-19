@@ -1,0 +1,1154 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "paper": {
+    "board": "Cambridge International Education",
+    "qualification": "Cambridge International AS & A Level",
+    "subject": "Chemistry",
+    "syllabus_code": "9701",
+    "syllabus_version": "2025–2027",
+    "year": 2026,
+    "session": "May/June",
+    "component": "22",
+    "variant_or_tier": "2",
+    "language": "English",
+    "scope": "Paper 22 (Paper 2 AS Level Structured Questions), all 6 questions, 60 marks",
+    "total_marks": 60
+  },
+  "sources": [
+    {
+      "id": "qp",
+      "role": "question_paper",
+      "title": "9701/22 Question Paper May/June 2026",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9701_s26_qp_22.pdf",
+      "identity_verified": true
+    },
+    {
+      "id": "ms",
+      "role": "mark_scheme",
+      "title": "9701/22 Mark Scheme May/June 2026",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9701_s26_ms_22.pdf",
+      "identity_verified": true
+    },
+    {
+      "id": "er",
+      "role": "examiner_report",
+      "title": "9701 Chemistry June 2026 Principal Examiner Report",
+      "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9701%20Chemistry%20June%202026%20Examiner%20Report.pdf",
+      "identity_verified": true
+    },
+    {
+      "id": "syl",
+      "role": "syllabus",
+      "title": "Cambridge International AS & A Level Chemistry 9701 syllabus 2025–2027",
+      "url": "https://www.cambridgeinternational.org/Images/664563-2025-2027-syllabus.pdf",
+      "identity_verified": true
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01a-i",
+      "label": "1(a)(i)",
+      "marks": 1,
+      "command": "State",
+      "status": "verified",
+      "answer_markdown": "**4** electrons occupy the 2p sub-shell (oxygen is $\\mathrm{1s^2\\,2s^2\\,2p^4}$).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, 1(a)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 7, 1(a)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 20, 1(a)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Number of electrons in the 2p sub-shell of an O atom."
+    },
+    {
+      "id": "q01a-ii",
+      "label": "1(a)(ii)",
+      "marks": 1,
+      "command": "Name / Draw",
+      "status": "verified",
+      "answer_markdown": "name: **2p** orbital\n\nshape: dumbbell-shaped (two lobes on opposite sides of the nucleus, with a node at the nucleus)\n\n![Shape of a 2p orbital](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 22 - fig-q01a-ii-2p-orbital.svg>){width=42mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, 1(a)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 7, 1(a)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 20, 1(a)(ii)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q01a-ii-2p-orbital"
+      ],
+      "task_summary": "Name and draw the orbital holding the highest-energy electron in O.",
+      "marking_note": "The name must include the shell number: 2p, not just p. A spherical (s-type) shape scores nothing."
+    },
+    {
+      "id": "q01b",
+      "label": "1(b)",
+      "marks": 2,
+      "command": "Draw",
+      "status": "verified",
+      "answer_markdown": "The high melting point shows that $\\mathrm{Li_2O}$ is **ionic**: two $\\mathrm{Li^+}$ ions and one $\\mathrm{O^{2-}}$ ion.\n\n![Dot-and-cross diagram of lithium oxide](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 22 - fig-q01b-li2o.svg>){width=106mm}\n\nEach $\\mathrm{Li^+}$ keeps only its inner shell of 2 electrons (×). The $\\mathrm{O^{2-}}$ ion has 2 inner electrons and a full outer shell of 8: six of its own (●) plus one gained from each Li atom (×).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, 1(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 7, 1(b)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 21, 1(b)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q01b-li2o"
+      ],
+      "task_summary": "Dot-and-cross diagram showing all electrons in lithium oxide.",
+      "marking_note": "Both marks need ions, not shared pairs: correct charges ($+$ on each Li, $2-$ on O) earn the first mark; correct 2 : 1 ratio and every electron, including the inner shells, earn the second."
+    },
+    {
+      "id": "q01c-i",
+      "label": "1(c)(i)",
+      "marks": 1,
+      "command": "State",
+      "status": "verified",
+      "answer_markdown": "**Sodium oxide**",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, 1(c)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 8, 1(c)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 21, 1(c)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Period 3 oxide that also gives an alkaline solution (pH above 10)."
+    },
+    {
+      "id": "q01c-ii",
+      "label": "1(c)(ii)",
+      "marks": 1,
+      "command": "Construct",
+      "status": "verified",
+      "answer_markdown": "$\\mathrm{Li_2O(s) + H_2O(l) \\rightarrow 2LiOH(aq)}$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, 1(c)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 8, 1(c)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 21, 1(c)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Equation for lithium oxide with water.",
+      "marking_note": "An oxide dissolving in water gives the hydroxide only; no hydrogen gas is formed (that is the metal's reaction)."
+    },
+    {
+      "id": "q01c-iii",
+      "label": "1(c)(iii)",
+      "marks": 2,
+      "command": "Identify",
+      "status": "verified",
+      "answer_markdown": "**Phosphorus(V) chloride**, $\\mathrm{PCl_5}$\n\n**Aluminium chloride**, $\\mathrm{AlCl_3}$ (or $\\mathrm{Al_2Cl_6}$)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, 1(c)(iii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 8, 1(c)(iii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 21, 1(c)(iii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Period 3 chlorides that are solids at room temperature and hydrolyse to acidic solutions.",
+      "marking_note": "$\\mathrm{SiCl_4}$ and $\\mathrm{PCl_3}$ are liquids, and NaCl and $\\mathrm{MgCl_2}$ do not give an acidic solution in the required way; listing extra wrong chlorides loses credit. Name phosphorus chloride with its oxidation state (V)."
+    },
+    {
+      "id": "q01d",
+      "label": "1(d)",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "answer_markdown": "**Nitrogen dioxide**, $\\mathrm{NO_2}$\n\n$\\mathrm{4LiNO_3(s) \\rightarrow 2Li_2O(s) + 4NO_2(g) + O_2(g)}$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, 1(d)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 8, 1(d)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 21, 1(d)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Brown gas from thermal decomposition of lithium nitrate."
+    },
+    {
+      "id": "q01e-i",
+      "label": "1(e)(i)",
+      "marks": 2,
+      "command": "State",
+      "status": "verified",
+      "answer_markdown": "1  high pressure of about **200 atm** (20 000 kPa)\n\n2  an **iron (Fe) catalyst**",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, 1(e)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 9, 1(e)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 21, 1(e)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Two Haber process conditions besides temperature.",
+      "marking_note": "Give the pressure with a unit; a vanadium oxide or platinum catalyst belongs to other processes and is rejected."
+    },
+    {
+      "id": "q01e-ii",
+      "label": "1(e)(ii)",
+      "marks": 3,
+      "command": "Describe / Explain",
+      "status": "verified",
+      "answer_markdown": "change in initial rate: the initial rate **increases**.\n\nexplanation: at the higher temperature the molecules have more kinetic energy, so a **greater proportion of molecules have energy greater than or equal to the activation energy**, $E_\\mathrm{a}$. This gives a **greater frequency of successful (effective) collisions**, so the rate of the forward reaction increases.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, 1(e)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 10, 1(e)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 22, 1(e)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Effect of a temperature above 450 °C on the initial forward rate, with explanation.",
+      "marking_note": "This asks about rate, not yield, so Le Chatelier arguments score nothing. Say 'frequency' (collisions per unit time), not just 'more collisions', and say it is the molecules that have energy at least $E_\\mathrm{a}$."
+    },
+    {
+      "id": "q02a-i",
+      "label": "2(a)(i)",
+      "marks": 1,
+      "command": "Name",
+      "status": "verified",
+      "answer_markdown": "curve x = **electron**\n\ncurve y = **proton**",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, 2(a)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 10, 2(a)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 22, 2(a)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Identify the particles giving deflections x and y.",
+      "marking_note": "Curve x bends towards the positive plate, so it carries a negative charge (electron); curve y bends towards the negative plate (proton). Neutrons are not deflected."
+    },
+    {
+      "id": "q02a-ii",
+      "label": "2(a)(ii)",
+      "marks": 1,
+      "command": "Suggest",
+      "status": "verified",
+      "answer_markdown": "Protons have a much **greater mass** than electrons (about 1840 times), so although the size of the charge is the same, the protons are deflected less (smaller charge-to-mass ratio).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, 2(a)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 11, 2(a)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 22, 2(a)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Why the particles in curve y are deflected less."
+    },
+    {
+      "id": "q02b-i",
+      "label": "2(b)(i)",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "answer_markdown": "**A and B** (carbon, $Z = 6$, radius $0.077\\,\\mathrm{nm}$; chlorine, $Z = 17$, radius $0.099\\,\\mathrm{nm}$). A and C is also correct.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, 2(b)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 11, 2(b)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 22, 2(b)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "A pair of atoms supporting 'higher nuclear charge means larger atom'.",
+      "marking_note": "A pair is needed: one letter alone cannot support or disprove a comparison."
+    },
+    {
+      "id": "q02b-ii",
+      "label": "2(b)(ii)",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "answer_markdown": "**B and C**: B has the higher nuclear charge ($Z = 17$) but the smaller radius ($0.099\\,\\mathrm{nm}$) than C ($Z = 14$, $0.117\\,\\mathrm{nm}$).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, 2(b)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 11, 2(b)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 22, 2(b)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "A pair of atoms showing the hypothesis is false."
+    },
+    {
+      "id": "q02b-iii",
+      "label": "2(b)(iii)",
+      "marks": 2,
+      "command": "Explain",
+      "status": "verified",
+      "answer_markdown": "Atom A (carbon) has its outer electrons in the second shell, while atom C (silicon) has them in the third shell, so **A has one fewer electron shell** (and less shielding).\n\nSo in A the outer (valence) electrons are closer to the nucleus and there is a **stronger attraction between the nucleus and the outer electrons**. In C the effect of its larger nuclear charge is outweighed by the extra shell and extra shielding.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, 2(b)(iii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 12, 2(b)(iii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 22, 2(b)(iii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Why atom A is smaller than atom C.",
+      "marking_note": "Say 'fewer shells', not 'fewer outer shells', and link it to nuclear attraction for the outer electrons, not to nuclear charge."
+    },
+    {
+      "id": "q03a-i",
+      "label": "3(a)(i)",
+      "marks": 1,
+      "command": "Write",
+      "status": "verified",
+      "answer_markdown": "$\\mathrm{NaCl(s) + H_2SO_4(l) \\rightarrow NaHSO_4(s) + HCl(g)}$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, 3(a)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 12, 3(a)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 22, 3(a)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Equation for NaCl with concentrated sulfuric acid."
+    },
+    {
+      "id": "q03a-ii",
+      "label": "3(a)(ii)",
+      "marks": 2,
+      "command": "Explain",
+      "status": "verified",
+      "answer_markdown": "$\\mathrm{H_2SO_4}$ is the **acid** and the chloride ion, $\\mathrm{Cl^-}$, is the **base**.\n\n$\\mathrm{H_2SO_4}$ **donates a proton** ($\\mathrm{H^+}$) and $\\mathrm{Cl^-}$ **accepts the proton**, forming HCl:\n\n$\\mathrm{H_2SO_4 + Cl^- \\rightarrow HSO_4^- + HCl}$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, 3(a)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 3(a)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 23, 3(a)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Why reaction 1 is a Brønsted–Lowry acid–base reaction.",
+      "marking_note": "Name the actual species: the base is $\\mathrm{Cl^-}$, not NaCl, and HCl is a product, not the base."
+    },
+    {
+      "id": "q03b",
+      "label": "3(b)",
+      "marks": 3,
+      "command": "Identify",
+      "status": "verified",
+      "answer_markdown": "steamy fumes: $\\mathrm{HBr}$\n\nbrown vapour: $\\mathrm{Br_2}$\n\npungent smelling gas: $\\mathrm{SO_2}$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, 3(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 3(b)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 23, 3(b)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Formulae of the species causing each observation in reaction 2.",
+      "marking_note": "Formulae are asked for. The steamy fumes here are HBr, not HCl or steam, and the brown vapour is bromine, not $\\mathrm{NO_2}$."
+    },
+    {
+      "id": "q03c",
+      "label": "3(c)",
+      "marks": 1,
+      "command": "Explain",
+      "status": "verified",
+      "answer_markdown": "Bromide ions (HBr) are strong enough reducing agents to be **oxidised by the concentrated $\\mathrm{H_2SO_4}$** to bromine (brown), while the sulfur is reduced from +6 to +4:\n\n$\\mathrm{2HBr + H_2SO_4 \\rightarrow Br_2 + SO_2 + 2H_2O}$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, 3(c)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 3(c)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 23, 3(c)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Why reaction 2 gives a brown vapour.",
+      "marking_note": "Saying only that the brown vapour is bromine does not score; you must say that bromide is oxidised by the sulfuric acid."
+    },
+    {
+      "id": "q03d",
+      "label": "3(d)",
+      "marks": 1,
+      "command": "Explain",
+      "status": "verified",
+      "answer_markdown": "$\\mathrm{Cl^-}$ is **not a strong enough reducing agent to reduce $\\mathrm{H_2SO_4}$** (equivalently, $\\mathrm{H_2SO_4}$ is not a strong enough oxidising agent to oxidise $\\mathrm{Cl^-}$), so no $\\mathrm{SO_2}$ forms in reaction 1. $\\mathrm{Br^-}$ is a stronger reducing agent (reducing power of halides increases down the group), so it reduces $\\mathrm{H_2SO_4}$ to $\\mathrm{SO_2}$ in reaction 2.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, 3(d)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 14, 3(d)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 23, 3(d)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Why $\\mathrm{SO_2}$ forms with NaBr but not with NaCl.",
+      "marking_note": "Give a redox argument about the halide ions as reducing agents; bond energy or electronegativity arguments are ignored."
+    },
+    {
+      "id": "q04a-i",
+      "label": "4(a)(i)",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "answer_markdown": "$\\mathrm{PCl_5}$ (phosphorus(V) chloride). $\\mathrm{SOCl_2}$ or concentrated HCl also work.\n\n$\\mathrm{(CH_3)_3COH + PCl_5 \\rightarrow (CH_3)_3CCl + POCl_3 + HCl}$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, 4(a)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 15, 4(a)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 23, 4(a)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Single reagent converting 2-methylpropan-2-ol (D) into 2-chloro-2-methylpropane (E)."
+    },
+    {
+      "id": "q04a-ii",
+      "label": "4(a)(ii)",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "answer_markdown": "$\\mathrm{Al_2O_3}$ acts as a **catalyst** for the dehydration (elimination of water) of D.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, 4(a)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 15, 4(a)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 23, 4(a)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Role of aluminium oxide in forming F.",
+      "marking_note": "'Dehydrating agent' is also accepted; 'dehydrogenating', oxidising or reducing agent is wrong."
+    },
+    {
+      "id": "q04a-iii",
+      "label": "4(a)(iii)",
+      "marks": 1,
+      "command": "Draw",
+      "status": "verified",
+      "answer_markdown": "F is methylpropene:\n\n$$\\mathrm{CH_2{=}C(CH_3)_2}$$\n\n![Skeletal formula of methylpropene](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 22 - fig-q04a-iii-methylpropene.svg>){width=28mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, 4(a)(iii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 15, 4(a)(iii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 24, 4(a)(iii)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q04a-iii-methylpropene"
+      ],
+      "task_summary": "Structure of the alkene F.",
+      "marking_note": "Any unambiguous structure scores; check that no carbon has five bonds."
+    },
+    {
+      "id": "q04b-i",
+      "label": "4(b)(i)",
+      "marks": 1,
+      "command": "Describe",
+      "status": "verified",
+      "answer_markdown": "colour at start: **orange**\n\ncolour after the reaction: **green**",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, 4(b)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 15, 4(b)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 24, 4(b)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Colour change of acidified dichromate(VI)."
+    },
+    {
+      "id": "q04b-ii",
+      "label": "4(b)(ii)",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "answer_markdown": "$$n = cV$$\n\n$$n = 0.500 \\times \\dfrac{10.0}{1000}$$\n\n$$n = 5.00 \\times 10^{-3}\\,\\mathrm{mol}$$\n\namount $= 5.00 \\times 10^{-3}\\,\\mathrm{mol}$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, 4(b)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 15, 4(b)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 24, 4(b)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Moles of $\\mathrm{K_2Cr_2O_7}$ used."
+    },
+    {
+      "id": "q04b-iii",
+      "label": "4(b)(iii)",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "answer_markdown": "$$M_\\mathrm{r}(\\mathrm{C_5H_{12}O_4}) = (5 \\times 12.0) + (12 \\times 1.0) + (4 \\times 16.0) = 136.0$$\n\n$$n = \\dfrac{m}{M_\\mathrm{r}}$$\n\n$$n = \\dfrac{0.255}{136.0}$$\n\n$$n = 1.875 \\times 10^{-3}\\,\\mathrm{mol}$$\n\namount $= 1.875 \\times 10^{-3}\\,\\mathrm{mol}$ ($1.88 \\times 10^{-3}\\,\\mathrm{mol}$ to 3 s.f.)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, 4(b)(iii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 16, 4(b)(iii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 24, 4(b)(iii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Moles of X in 0.255 g.",
+      "marking_note": "Avoid rounding errors: $1.87 \\times 10^{-3}$ is rejected."
+    },
+    {
+      "id": "q04c-i",
+      "label": "4(c)(i)",
+      "marks": 2,
+      "command": "Complete",
+      "status": "verified",
+      "answer_markdown": "Mole ratio of W to dichromate:\n\n$$\\dfrac{n(\\mathrm{W})}{n(\\mathrm{Cr_2O_7^{2-}})} = \\dfrac{0.0012}{0.0020} = \\dfrac{3}{5}$$\n\nSo 3 W react with 5 $\\mathrm{Cr_2O_7^{2-}}$, giving 10 $\\mathrm{Cr^{3+}}$; balancing O and H then gives:\n\n$$\\mathrm{3C_5H_{12}O_4 + 5Cr_2O_7^{2-} + 40H^+ \\rightarrow 3C_5H_6O_6 + 10Cr^{3+} + 29H_2O}$$\n\nCheck: charge on each side is $+30$; O is 47 on each side; H is 76 on each side.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, 4(c)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 16, 4(c)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 24, 4(c)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Balance the oxidation of W by dichromate(VI).",
+      "marking_note": "The first mark is for the 5 in front of dichromate, which comes from the 3 : 5 mole ratio in the data; balancing by atoms alone without using the ratio usually goes wrong."
+    },
+    {
+      "id": "q04c-ii",
+      "label": "4(c)(ii)",
+      "marks": 2,
+      "command": "Suggest",
+      "status": "verified",
+      "answer_markdown": "![Structure of W](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 22 - fig-q04c-ii-w.svg>){width=71mm}\n\nW is $\\mathrm{HOCH_2CH(OH)C(OH)(CH_3)CH_2OH}$ ($\\mathrm{C_5H_{12}O_4}$), with two primary, one secondary and one tertiary OH group.\n\nReasoning: Z gives an orange precipitate with 2,4-DNPH (C=O present) but no reaction with Fehling's reagent (no aldehyde), so Z has a **ketone** from a **secondary** OH. The two primary OH groups are oxidised to COOH. The fourth OH must be **tertiary**, since it is not oxidised. This fits $\\mathrm{C_5H_6O_6}$ for Z, $\\mathrm{HOOCCOC(OH)(CH_3)COOH}$.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, 4(c)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 16, 4(c)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 24, 4(c)(ii)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q04c-ii-w"
+      ],
+      "task_summary": "Structure of W from the oxidation data and tests on Z.",
+      "marking_note": "$\\mathrm{(HOCH_2)_2C(OH)CH(OH)CH_3}$ is equally valid. Draw W, not its oxidation product Z, and include both a secondary and a tertiary OH."
+    },
+    {
+      "id": "q05a",
+      "label": "5(a)",
+      "marks": 2,
+      "command": "Complete",
+      "status": "verified",
+      "answer_markdown": "| structure of product | systematic name of product |\n|---|---|\n| $\\mathrm{CH_3(CH_2)_5Cl}$ | **1-chlorohexane** |\n| $\\mathrm{CH_3(CH_2)_3CHClCH_3}$ | **2-chlorohexane** |",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, 5(a) Table 5.1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 17, 5(a)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 24, 5(a)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Name the two monochlorohexanes in Table 5.1.",
+      "marking_note": "Use the six-carbon stem 'hexane' and the lowest locant (1- and 2-, not 6- and 5-)."
+    },
+    {
+      "id": "q05b-i",
+      "label": "5(b)(i)",
+      "marks": 1,
+      "command": "Describe",
+      "status": "verified",
+      "answer_markdown": "A free radical is a **species with one or more unpaired electrons**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, 5(b)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 17, 5(b)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 25, 5(b)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Meaning of free radical.",
+      "marking_note": "It is a species that has an unpaired electron, not the unpaired electron itself."
+    },
+    {
+      "id": "q05b-ii",
+      "label": "5(b)(ii)",
+      "marks": 1,
+      "command": "Name",
+      "status": "verified",
+      "answer_markdown": "**Homolytic fission** (each Cl atom takes one electron from the bond).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, 5(b)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 17, 5(b)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 25, 5(b)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Type of bond breaking that forms Cl radicals.",
+      "marking_note": "'Homologous' or just 'covalent' does not score."
+    },
+    {
+      "id": "q05b-iii",
+      "label": "5(b)(iii)",
+      "marks": 2,
+      "command": "Suggest",
+      "status": "verified",
+      "answer_markdown": "propagation reaction 1 (the H is removed from carbon 2):\n\n$$\\mathrm{CH_3(CH_2)_4CH_3 + Cl{\\bullet} \\rightarrow CH_3(CH_2)_3C{\\bullet}HCH_3 + HCl}$$\n\npropagation reaction 2:\n\n$$\\mathrm{CH_3(CH_2)_3C{\\bullet}HCH_3 + Cl_2 \\rightarrow CH_3(CH_2)_3CHClCH_3 + Cl{\\bullet}}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, 5(b)(iii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 18, 5(b)(iii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 25, 5(b)(iii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Two propagation steps forming 2-chlorohexane.",
+      "marking_note": "The radical must be the secondary one on carbon 2, so that Cl ends up on carbon 2 of the product."
+    },
+    {
+      "id": "q05b-iv",
+      "label": "5(b)(iv)",
+      "marks": 2,
+      "command": "Suggest",
+      "status": "verified",
+      "answer_markdown": "propagation reaction (H removed from an end carbon, giving a primary radical):\n\n$$\\mathrm{CH_3(CH_2)_4CH_3 + Cl{\\bullet} \\rightarrow CH_3(CH_2)_4CH_2{\\bullet} + HCl}$$\n\ntermination reaction (two hexyl radicals join):\n\n$$\\mathrm{CH_3(CH_2)_4CH_2{\\bullet} + {\\bullet}CH_2(CH_2)_4CH_3 \\rightarrow CH_3(CH_2)_{10}CH_3}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, 5(b)(iv)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 18, 5(b)(iv)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 25, 5(b)(iv)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Propagation then termination forming dodecane.",
+      "marking_note": "Dodecane is unbranched, so it needs the primary radical, not the secondary radical from (iii)."
+    },
+    {
+      "id": "q05c",
+      "label": "5(c)",
+      "marks": 1,
+      "command": "Suggest",
+      "status": "verified",
+      "answer_markdown": "The **number of alkyl (methyl) groups** bonded to the carbon atom carrying the unpaired electron: 1 (primary), 2 (secondary), 3 (tertiary). More electron-donating alkyl groups stabilise the radical more.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, 5(c) Table 5.2"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 19, 5(c)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 25, 5(c)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Factor that increases radical stability from primary to tertiary.",
+      "marking_note": "'Number of hydrogens' or a statement about carbocations alone does not score; the factor is the number of alkyl groups on the radical carbon."
+    },
+    {
+      "id": "q06a-i",
+      "label": "6(a)(i)",
+      "marks": 1,
+      "command": "Draw",
+      "status": "verified",
+      "answer_markdown": "P is the trans (E) isomer of butenedioic acid, so its stereoisomer is the **cis (Z)** isomer:\n\n![cis-butenedioic acid](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 22 - fig-q06a-i-cis-isomer.svg>){width=39mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, 6(a)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 19, 6(a)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 25, 6(a)(i)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q06a-i-cis-isomer"
+      ],
+      "task_summary": "Structure of the stereoisomer of P.",
+      "marking_note": "Change the arrangement around the C=C (both COOH groups on the same side); rotating the C=O groups alone does not make a stereoisomer."
+    },
+    {
+      "id": "q06a-ii",
+      "label": "6(a)(ii)",
+      "marks": 2,
+      "command": "Explain",
+      "status": "verified",
+      "answer_markdown": "There is **restricted (no) rotation about the C=C double bond** (because of the π bond).\n\n**Each carbon atom of the C=C has two different groups** attached (H and COOH), so the groups can be arranged in two different ways in space (cis and trans).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, 6(a)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 20, 6(a)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 26, 6(a)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Why P shows geometrical isomerism.",
+      "marking_note": "Say C=C, not just 'double bond', because P also contains C=O bonds; P has no chiral carbon."
+    },
+    {
+      "id": "q06b-i",
+      "label": "6(b)(i)",
+      "marks": 2,
+      "command": "Identify",
+      "status": "verified",
+      "answer_markdown": "reagent: **steam**, $\\mathrm{H_2O(g)}$\n\nconditions: **phosphoric acid catalyst**, $\\mathrm{H_3PO_4}$ (high temperature, about $300\\,\\mathrm{^{\\circ}C}$, and pressure)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, 6(b)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 20, 6(b)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 26, 6(b)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Reagent and conditions for adding water across the C=C of P."
+    },
+    {
+      "id": "q06b-ii",
+      "label": "6(b)(ii)",
+      "marks": 2,
+      "command": "Complete",
+      "status": "verified",
+      "answer_markdown": "![The two optical isomers of Q](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 22 - fig-q06b-ii-enantiomers.svg>){width=116mm}\n\nThe chiral carbon carries four different groups, H, OH, COOH and $\\mathrm{CH_2COOH}$; isomer 2 is the mirror image of isomer 1 and cannot be superimposed on it.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, 6(b)(ii) Figure 6.3"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 21, 6(b)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 26, 6(b)(ii)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q06b-ii-enantiomers"
+      ],
+      "task_summary": "3D drawings of the two enantiomers of Q."
+    },
+    {
+      "id": "q06c-i",
+      "label": "6(c)(i)",
+      "marks": 2,
+      "command": "Identify / Explain",
+      "status": "verified",
+      "answer_markdown": "The peak at **m/e = 116**, the molecular ion ($\\mathrm{M^+}$) peak furthest to the right.\n\nP, $\\mathrm{C_4H_4O_4}$, has $M_\\mathrm{r} = (4 \\times 12.0) + (4 \\times 1.0) + (4 \\times 16.0) = 116$, the **same as the molecular ion**. R ($M_\\mathrm{r} = 118$) and S ($M_\\mathrm{r} = 88$) would give different molecular ion peaks.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 13, 6(c)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 22, 6(c)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 26, 6(c)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Peak that proves the sample is P, with reasoning."
+    },
+    {
+      "id": "q06c-ii",
+      "label": "6(c)(ii)",
+      "marks": 2,
+      "command": "Suggest",
+      "status": "verified",
+      "answer_markdown": "m/e = 45: $\\mathrm{COOH^+}$\n\nm/e = 99 (loss of OH from P):\n\n$$\\mathrm{HOOCCH{=}CHCO^+}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 13, 6(c)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 22, 6(c)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 26, 6(c)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Fragment ions at m/e 45 and 99.",
+      "marking_note": "Fragments in a mass spectrum are cations: show the + charge, otherwise only one mark is possible."
+    },
+    {
+      "id": "q06c-iii",
+      "label": "6(c)(iii)",
+      "marks": 2,
+      "command": "Suggest",
+      "status": "verified",
+      "answer_markdown": "Reagent: **bromine water**, $\\mathrm{Br_2(aq)}$.\n\nObservation: with S (the alkene) the orange colour **decolourises** (orange to colourless); with R (no C=C) it stays orange.\n\n(Alternative: sodium carbonate, $\\mathrm{Na_2CO_3}$: **effervescence** with R, the carboxylic acid; no effervescence with S.)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 13, 6(c)(iii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 23, 6(c)(iii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 26, 6(c)(iii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Chemical test to tell R and S apart."
+    }
+  ],
+  "visuals": [
+    {
+      "id": "fig-q01a-ii-2p-orbital",
+      "question_ids": [
+        "q01a-ii"
+      ],
+      "required": true,
+      "caption": "Shape of a 2p orbital",
+      "alt_text": "Dumbbell shape of a 2p orbital: two lobes on either side of the nucleus along an axis, with a node at the nucleus.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 22 - fig-q01a-ii-2p-orbital.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, 1(a)(ii) answer space; style matched to p. 8, Figure 4.1 (1.0 pt black strokes, 10 pt Arial labels); drawn 42 mm wide"
+        }
+      ]
+    },
+    {
+      "id": "fig-q01b-li2o",
+      "question_ids": [
+        "q01b"
+      ],
+      "required": true,
+      "caption": "Dot-and-cross diagram of lithium oxide",
+      "alt_text": "Two lithium ions in square brackets with + charge, each with two crosses in one shell; one oxide ion in square brackets with 2− charge, inner shell of two dots and outer shell of six dots and two crosses.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 22 - fig-q01b-li2o.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, 1(b) answer space 95–545 pt wide; style matched to p. 8, Figure 4.1 (1.0 pt strokes, 10 pt labels); drawn 106 mm wide"
+        }
+      ]
+    },
+    {
+      "id": "fig-q04a-iii-methylpropene",
+      "question_ids": [
+        "q04a-iii"
+      ],
+      "required": true,
+      "caption": "Skeletal formula of methylpropene (F)",
+      "alt_text": "Skeletal formula: a C=C double bond with two methyl groups on one carbon.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 22 - fig-q04a-iii-methylpropene.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, Figure 4.1 compound D: bond length 19 pt (6.7 mm), 1.0 pt strokes; drawn 28 mm wide, bond 18 pt"
+        }
+      ]
+    },
+    {
+      "id": "fig-q04c-ii-w",
+      "question_ids": [
+        "q04c-ii"
+      ],
+      "required": true,
+      "caption": "Structure of W",
+      "alt_text": "Structural formula HOCH2–CH(OH)–C(OH)(CH3)–CH2OH drawn with vertical bonds to H, OH, OH and CH3.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 22 - fig-q04c-ii-w.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, Figure 4.2 structure of X (labels 10 pt, 1.0 pt strokes, about 25 mm wide); drawn 71 mm wide"
+        }
+      ]
+    },
+    {
+      "id": "fig-q06a-i-cis-isomer",
+      "question_ids": [
+        "q06a-i"
+      ],
+      "required": true,
+      "caption": "cis-butenedioic acid, the stereoisomer of P",
+      "alt_text": "Skeletal formula of cis-butenedioic acid with both COOH groups on the same side of the C=C double bond.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 22 - fig-q06a-i-cis-isomer.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, Figure 6.1 structure P: about 33 mm wide, 18 pt bonds, 1.0 pt strokes; drawn 39 mm wide"
+        }
+      ]
+    },
+    {
+      "id": "fig-q06b-ii-enantiomers",
+      "question_ids": [
+        "q06b-ii"
+      ],
+      "required": true,
+      "caption": "The two optical isomers of Q",
+      "alt_text": "Two 3D drawings of 2-hydroxybutanedioic acid as mirror images either side of a dashed mirror line: COOH up, OH in the plane, H on a solid wedge and CH2COOH on a hashed wedge.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 22 - fig-q06b-ii-enantiomers.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, Figure 6.3 template (wedge/hash convention, 1.0 pt strokes, 10 pt labels); drawn 116 mm wide"
+        }
+      ]
+    }
+  ],
+  "gaps": []
+}

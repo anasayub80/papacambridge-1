@@ -1,0 +1,1749 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "paper": {
+    "board": "Cambridge International Education",
+    "qualification": "Cambridge International AS & A Level",
+    "subject": "Chemistry",
+    "syllabus_code": "9701",
+    "syllabus_version": "2025–2027",
+    "year": 2026,
+    "session": "May/June",
+    "component": "42",
+    "variant_or_tier": "2",
+    "language": "English",
+    "scope": "Complete Paper 42 (A Level Structured Questions), Questions 1–9, all parts",
+    "total_marks": 100
+  },
+  "sources": [
+    {
+      "id": "qp",
+      "role": "question_paper",
+      "title": "9701/42 Question Paper, May/June 2026",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9701_s26_qp_42.pdf",
+      "filename": "9701_s26_qp_42.pdf",
+      "publisher": "Cambridge University Press & Assessment",
+      "identity_verified": true
+    },
+    {
+      "id": "ms",
+      "role": "mark_scheme",
+      "title": "9701/42 Mark Scheme, May/June 2026",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9701_s26_ms_42.pdf",
+      "filename": "9701_s26_ms_42.pdf",
+      "publisher": "Cambridge University Press & Assessment",
+      "identity_verified": true
+    },
+    {
+      "id": "er",
+      "role": "examiner_report",
+      "title": "9701 Chemistry June 2026 Principal Examiner Report for Teachers",
+      "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9701%20Chemistry%20June%202026%20Examiner%20Report.pdf",
+      "filename": "er.pdf",
+      "publisher": "Cambridge University Press & Assessment",
+      "identity_verified": true
+    },
+    {
+      "id": "syllabus",
+      "role": "syllabus",
+      "title": "Cambridge International AS & A Level Chemistry 9701 syllabus 2025–2027",
+      "url": "https://www.cambridgeinternational.org/Images/664563-2025-2027-syllabus.pdf",
+      "publisher": "Cambridge University Press & Assessment",
+      "identity_verified": true
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01a-i",
+      "label": "1(a)(i)",
+      "marks": 1,
+      "command": "State",
+      "status": "verified",
+      "task_summary": "Two other typical chemical properties of transition elements.",
+      "answer_markdown": "1. They (and their compounds) act as **catalysts**.\n2. They form **coloured** compounds / coloured ions in solution.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, 1(a)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 7, 1(a)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 88, Q1(a)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Both properties are needed for the single mark; physical properties such as high density or high melting point are not chemical properties and score nothing."
+    },
+    {
+      "id": "q01a-ii",
+      "label": "1(a)(ii)",
+      "marks": 1,
+      "command": "Explain",
+      "status": "verified",
+      "task_summary": "Why transition elements have variable oxidation states.",
+      "answer_markdown": "The $3d$ and $4s$ sub-shells (orbitals) are **close in energy**, so different numbers of $3d$ and $4s$ electrons can be lost (or used in bonding) for a similar energy cost, giving several stable oxidation states.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, 1(a)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 7, 1(a)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 88, Q1(a)(ii)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q01b-i",
+      "label": "1(b)(i)",
+      "marks": 1,
+      "command": "Complete",
+      "status": "verified",
+      "task_summary": "Electrons-in-boxes diagram for Cr3+.",
+      "answer_markdown": "$\\mathrm{Cr}$ is $[\\mathrm{Ar}]\\,3d^{5}4s^{1}$; $\\mathrm{Cr^{3+}}$ loses the $4s$ electron and two $3d$ electrons, so it is $[\\mathrm{Ar}]\\,3d^{3}$: three unpaired electrons in separate $3d$ orbitals with parallel spins and an empty $4s$ box.\n\n![Completed Figure 1.1 for Cr3+](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q01b-i.svg>){width=141mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, 1(b)(i), Figure 1.1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 7, 1(b)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 88, Q1(b)(i)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q01b-i"
+      ],
+      "marking_note": "The $4s$ box must be left empty; the $4s$ electrons are lost before the $3d$ electrons."
+    },
+    {
+      "id": "q01b-ii",
+      "label": "1(b)(ii)",
+      "marks": 1,
+      "command": "State",
+      "status": "verified",
+      "task_summary": "Bonding between H2O and Cr3+.",
+      "answer_markdown": "**Dative covalent (coordinate) bonding** — a lone pair on the oxygen of each $\\mathrm{H_2O}$ is donated to $\\mathrm{Cr^{3+}}$.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, 1(b)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 7, 1(b)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 89, Q1(b)(ii)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q01c",
+      "label": "1(c)",
+      "marks": 1,
+      "command": "Explain",
+      "status": "verified",
+      "task_summary": "Why transition elements form complex ions.",
+      "answer_markdown": "Transition element ions have **vacant $d$ orbitals that are energetically accessible**, so they can accept lone pairs from ligands and form dative bonds.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, 1(c)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 7, 1(c)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 89, Q1(c)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The orbitals must be described as vacant (empty); \\\"partially filled\\\" $d$ orbitals is not credited."
+    },
+    {
+      "id": "q01d-i",
+      "label": "1(d)(i)",
+      "marks": 1,
+      "command": "Suggest",
+      "status": "verified",
+      "task_summary": "Reagent and reaction type for [Cr(H2O)6]3+ to [Cr(H2O)3(OH)3].",
+      "answer_markdown": "Reagent: aqueous sodium hydroxide, $\\mathrm{NaOH(aq)}$ (or $\\mathrm{OH^{-}}$; aqueous ammonia also works).\n\nType of reaction: **deprotonation** (acid–base) / precipitation.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, 1(d)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 7, 1(d)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 89, Q1(d)(i)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q01d-ii",
+      "label": "1(d)(ii)",
+      "marks": 2,
+      "command": "Complete",
+      "status": "verified",
+      "task_summary": "Equation and reaction type for [Cr(H2O)3(OH)3] with excess NH3.",
+      "answer_markdown": "$\\mathrm{[Cr(H_2O)_3(OH)_3] + 6NH_3 \\rightarrow [Cr(NH_3)_6]^{3+} + 3H_2O + 3OH^{-}}$\n\nType of reaction: **ligand exchange** (ligand substitution).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, 1(d)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 7, 1(d)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 89, Q1(d)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Three water and three hydroxide ligands leave, so the products are $\\mathrm{3H_2O}$ and $\\mathrm{3OH^{-}}$ (not $\\mathrm{6H_2O}$); this keeps the charges balanced."
+    },
+    {
+      "id": "q01e",
+      "label": "1(e)",
+      "marks": 2,
+      "command": "Draw",
+      "status": "verified",
+      "task_summary": "Two 3D stereoisomers of [Cr(H2O)3(OH)3].",
+      "answer_markdown": "The complex is octahedral, so the three $\\mathrm{H_2O}$ and three $\\mathrm{OH^{-}}$ ligands can be arranged in two ways:\n\n- **isomer 1 (mer):** two $\\mathrm{H_2O}$ ligands are at $180^{\\circ}$ (opposite each other), and two $\\mathrm{OH}$ ligands are at $180^{\\circ}$;\n- **isomer 2 (fac):** all three $\\mathrm{H_2O}$ ligands are at $90^{\\circ}$ to each other, and so are all three $\\mathrm{OH}$ ligands (each on one face).\n\n![Three-dimensional diagrams of the two stereoisomers of the Cr(H2O)3(OH)3 complex](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q01e.svg>){width=134mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, 1(e), Figure 1.2"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 8, 1(e)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 89, Q1(e)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q01e"
+      ],
+      "marking_note": "The two drawings must be genuinely different (not the same isomer rotated), and each ligand is bonded through O, written $\\mathrm{OH}$ or $\\mathrm{H_2O}$, never $\\mathrm{O_2H}$."
+    },
+    {
+      "id": "q01f-i",
+      "label": "1(f)(i)",
+      "marks": 2,
+      "command": "Suggest",
+      "status": "verified",
+      "task_summary": "Why Fe3+(aq) is acidic, with an equation.",
+      "answer_markdown": "The small, highly charged $\\mathrm{Fe^{3+}}$ ion **polarises (weakens) the O–H bonds** in its water ligands, so a water ligand loses a proton ($\\mathrm{H^{+}}$) — the complex is deprotonated (hydrolysed):\n\n$\\mathrm{[Fe(H_2O)_6]^{3+} \\rightleftharpoons [Fe(H_2O)_5(OH)]^{2+} + H^{+}}$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, 1(f)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 8, 1(f)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 89, Q1(f)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The acidity comes from a water ligand losing $\\mathrm{H^{+}}$, not from the complex reacting with $\\mathrm{OH^{-}}$."
+    },
+    {
+      "id": "q01f-ii",
+      "label": "1(f)(ii)",
+      "marks": 1,
+      "command": "Predict",
+      "status": "verified",
+      "task_summary": "pH of 1.00 mol dm-3 Fe2+(aq) compared with Fe3+(aq), with reason.",
+      "answer_markdown": "$\\mathrm{Fe^{2+}(aq)}$ has a **higher pH** (is less acidic) than $\\mathrm{Fe^{3+}(aq)}$, because $\\mathrm{Fe^{2+}}$ has a **lower charge (lower charge density)**, so it polarises the O–H bonds in its water ligands less and releases $\\mathrm{H^{+}}$ less readily.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, 1(f)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 8, 1(f)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 89, Q1(f)(ii)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q01g",
+      "label": "1(g)",
+      "marks": 2,
+      "command": "Suggest",
+      "status": "verified",
+      "task_summary": "Why silver(I) salts are colourless.",
+      "answer_markdown": "- $\\mathrm{Ag^{+}}$ is $[\\mathrm{Kr}]\\,4d^{10}$: its **$d$ sub-shell is full**.\n- So no electron can be **promoted from a lower to a higher $d$ orbital** (no $d$–$d$ transition), and no light in the **visible** region is absorbed — the solution is colourless.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, 1(g)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 8, 1(g)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 90, Q1(g)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The reason is the full $d$ sub-shell, not that the $d$ orbitals stay degenerate."
+    },
+    {
+      "id": "q01h",
+      "label": "1(h)",
+      "marks": 5,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Percentage by mass of Na2C2O4 in the mixture.",
+      "answer_markdown": "**Titration 1** ($\\mathrm{MnO_4^{-}}$ oxidises all the ethanedioate, from both $\\mathrm{Na_2C_2O_4}$ and $\\mathrm{H_2C_2O_4}$):\n\n$$n(\\mathrm{MnO_4^{-}}) = 0.0250 \\times \\dfrac{21.80}{1000} = 5.45 \\times 10^{-4}\\,\\mathrm{mol}$$\n\n$$n(\\mathrm{C_2O_4^{2-}})_{\\mathrm{total}} = \\dfrac{5}{2} \\times 5.45 \\times 10^{-4} = 1.3625 \\times 10^{-3}\\,\\mathrm{mol}$$\n\n**Titration 2** ($\\mathrm{OH^{-}}$ reacts only with the acid):\n\n$$n(\\mathrm{OH^{-}}) = 0.150 \\times \\dfrac{13.60}{1000} = 2.04 \\times 10^{-3}\\,\\mathrm{mol}$$\n\n$$n(\\mathrm{H_2C_2O_4}) = \\dfrac{2.04 \\times 10^{-3}}{2} = 1.02 \\times 10^{-3}\\,\\mathrm{mol}$$\n\n**Sodium ethanedioate** in $25.0\\,\\mathrm{cm^3}$ of A:\n\n$$n(\\mathrm{Na_2C_2O_4}) = 1.3625 \\times 10^{-3} - 1.02 \\times 10^{-3} = 3.425 \\times 10^{-4}\\,\\mathrm{mol}$$\n\n$$n(\\mathrm{Na_2C_2O_4})_{500\\,\\mathrm{cm^3}} = 3.425 \\times 10^{-4} \\times 20 = 6.85 \\times 10^{-3}\\,\\mathrm{mol}$$\n\n$$m(\\mathrm{Na_2C_2O_4}) = 6.85 \\times 10^{-3} \\times 134.0 = 0.918\\,\\mathrm{g}$$\n\n$$\\mathrm{percentage\\ by\\ mass\\ of\\ Na_2C_2O_4} = \\dfrac{0.918}{5.00} \\times 100 = 18.4\\,\\%$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, 1(h)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 9, 1(h)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 90, Q1(h)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The key step is subtracting the acid (from the $\\mathrm{OH^{-}}$ titration) from the total ethanedioate (from the $\\mathrm{MnO_4^{-}}$ titration), then scaling by 20 and using $M_r = 134.0$, not 90."
+    },
+    {
+      "id": "q02a",
+      "label": "2(a)",
+      "marks": 1,
+      "command": "Draw",
+      "status": "verified",
+      "task_summary": "Two curly arrows for decomposition of the carbonate ion.",
+      "answer_markdown": "One curly arrow goes from a lone pair on one $\\mathrm{O^{-}}$ to the C–O bond (making a new C=O), and the second goes from the other C–O bond onto the other O atom, which leaves as $\\mathrm{O^{2-}}$.\n\n![Figure 2.1 with the two curly arrows added](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q02a.svg>){width=106mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, 2(a), Figure 2.1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 10, 2(a)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 90, Q2(a)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q02a"
+      ],
+      "marking_note": "Arrow 1 must start on the $\\mathrm{O^{-}}$ (its lone pair) and end on the C–O bond; arrow 2 must start on the C–O bond and end on the other O. The C=O bond does not break."
+    },
+    {
+      "id": "q02b",
+      "label": "2(b)",
+      "marks": 2,
+      "command": "Predict / Explain",
+      "status": "verified",
+      "task_summary": "Trend in thermal stability of PbCO3, CaCO3, CuCO3.",
+      "answer_markdown": "$\\mathrm{PbCO_3}$ (most stable) $>$ $\\mathrm{CaCO_3}$ $>$ $\\mathrm{CuCO_3}$ (least stable)\n\nExplanation:\n\n- Thermal stability increases as the **cation radius increases** ($\\mathrm{Pb^{2+}}$ is largest, $\\mathrm{Cu^{2+}}$ smallest), i.e. as the charge density of the $\\mathrm{M^{2+}}$ ion decreases.\n- A larger cation **polarises (distorts) the carbonate ion less**, so the C–O bonds in $\\mathrm{CO_3^{2-}}$ are weakened less and more heat is needed to decompose the carbonate.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, 2(b), Table 2.1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 10, 2(b)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 90, Q2(b)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The argument must be about polarisation of the carbonate anion (weakening its C–O bonds), not the strength of the ionic bond."
+    },
+    {
+      "id": "q02c",
+      "label": "2(c)",
+      "marks": 3,
+      "command": "Suggest",
+      "status": "verified",
+      "task_summary": "Why solubility of Group 2 sulfates decreases down the group.",
+      "answer_markdown": "- Down the group the cation radius increases, so **both** $\\Delta H_{\\mathrm{latt}}$ **and** $\\Delta H_{\\mathrm{hyd}}$ of the cation **become less exothermic** (less negative).\n- $\\Delta H_{\\mathrm{hyd}}$ becomes less exothermic **by a larger amount** than $\\Delta H_{\\mathrm{latt}}$ (the large sulfate ion keeps the lattice energy change small).\n- So $\\Delta H_{\\mathrm{sol}} = \\Delta H_{\\mathrm{hyd}} - \\Delta H_{\\mathrm{latt}}$ **becomes less exothermic (more endothermic)**, and the sulfates become less soluble.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, 2(c)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 10, 2(c)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 90, Q2(c)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Say \\\"less exothermic\\\" or \\\"more endothermic\\\", not \\\"decreases\\\", which is ambiguous."
+    },
+    {
+      "id": "q02d-i",
+      "label": "2(d)(i)",
+      "marks": 2,
+      "command": "Write / State",
+      "status": "verified",
+      "task_summary": "Ksp expression and units for Mg(OH)2.",
+      "answer_markdown": "$K_{\\mathrm{sp}} = [\\mathrm{Mg^{2+}}][\\mathrm{OH^{-}}]^{2}$\n\nunits: $\\mathrm{mol^{3}\\,dm^{-9}}$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, 2(d)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 10, 2(d)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 90, Q2(d)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The solid $\\mathrm{Mg(OH)_2}$ does not appear in the expression."
+    },
+    {
+      "id": "q02d-ii",
+      "label": "2(d)(ii)",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "[OH-] in saturated Mg(OH)2 solution of pH 10.35.",
+      "answer_markdown": "$$[\\mathrm{H^{+}}] = 10^{-10.35} = 4.47 \\times 10^{-11}\\,\\mathrm{mol\\,dm^{-3}}$$\n\n$$[\\mathrm{OH^{-}}] = \\dfrac{K_w}{[\\mathrm{H^{+}}]} = \\dfrac{1.00 \\times 10^{-14}}{4.47 \\times 10^{-11}}$$\n\n$$[\\mathrm{OH^{-}}] = 2.24 \\times 10^{-4}\\,\\mathrm{mol\\,dm^{-3}}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, 2(d)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 10, 2(d)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 91, Q2(d)(ii)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02d-iii",
+      "label": "2(d)(iii)",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Ksp for Mg(OH)2.",
+      "answer_markdown": "$$[\\mathrm{Mg^{2+}}] = \\dfrac{[\\mathrm{OH^{-}}]}{2} = \\dfrac{2.24 \\times 10^{-4}}{2} = 1.12 \\times 10^{-4}\\,\\mathrm{mol\\,dm^{-3}}$$\n\n$$K_{\\mathrm{sp}} = (1.12 \\times 10^{-4}) \\times (2.24 \\times 10^{-4})^{2}$$\n\n$$K_{\\mathrm{sp}} = 5.61 \\times 10^{-12}\\,\\mathrm{mol^{3}\\,dm^{-9}}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, 2(d)(iii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 11, 2(d)(iii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 91, Q2(d)(iii)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "$[\\mathrm{Mg^{2+}}]$ is half of $[\\mathrm{OH^{-}}]$ (divide by 2, do not multiply). Using the unrounded $[\\mathrm{OH^{-}}]$ gives $5.61 \\times 10^{-12}$; the rounded value gives $5.62 \\times 10^{-12}$, and both are credited."
+    },
+    {
+      "id": "q03a-i",
+      "label": "3(a)(i)",
+      "marks": 4,
+      "command": "Deduce / Explain",
+      "status": "verified",
+      "task_summary": "Rate equation for reaction 1 from Table 3.1.",
+      "answer_markdown": "- **Experiments 1 and 2:** $[\\mathrm{CH_3CHO}]$ and $[\\mathrm{H^{+}}]$ are constant; $[\\mathrm{CH_3OH}]$ increases $\\times 1.5$ and the rate increases $\\times 1.5$, so the reaction is **first order with respect to $\\mathrm{CH_3OH}$**.\n- **Experiments 3 and 4:** $[\\mathrm{CH_3CHO}]$ and $[\\mathrm{CH_3OH}]$ are constant; $[\\mathrm{H^{+}}]$ increases $\\times 1.33$ and the rate increases $\\times 1.33$, so the reaction is **first order with respect to $\\mathrm{H^{+}}$**.\n- **Experiments 2 and 3:** $[\\mathrm{CH_3OH}]$ $\\times 2$ and $[\\mathrm{H^{+}}]$ $\\times 3$ would increase the rate $\\times 6$, but $[\\mathrm{CH_3CHO}]$ $\\times 0.5$ and the rate only increases $\\times 3$. Halving $[\\mathrm{CH_3CHO}]$ halves the rate, so the reaction is **first order with respect to $\\mathrm{CH_3CHO}$**.\n\nrate $= k[\\mathrm{CH_3CHO}][\\mathrm{CH_3OH}][\\mathrm{H^{+}}]$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, 3(a)(i), Table 3.1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 12, 3(a)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 91, Q3(a)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Each order must be linked to the named pair of experiments; the order for $\\mathrm{CH_3CHO}$ needs the orders of the other two species to be allowed for, and it is not zero."
+    },
+    {
+      "id": "q03a-ii",
+      "label": "3(a)(ii)",
+      "marks": 1,
+      "command": "State",
+      "status": "verified",
+      "task_summary": "Units of k.",
+      "answer_markdown": "$\\mathrm{mol^{-2}\\,dm^{6}\\,s^{-1}}$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, 3(a)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 12, 3(a)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 91, Q3(a)(ii)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q03a-iii",
+      "label": "3(a)(iii)",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Initial rate of experiment 5.",
+      "answer_markdown": "From experiment 1:\n\n$$k = \\dfrac{2.500 \\times 10^{-3}}{0.500 \\times 0.040 \\times 0.100} = 1.25\\,\\mathrm{mol^{-2}\\,dm^{6}\\,s^{-1}}$$\n\n$$\\mathrm{rate} = 1.25 \\times 0.250 \\times 0.250 \\times 0.250$$\n\n$$\\mathrm{initial\\ rate} = 0.0195\\,\\mathrm{mol\\,dm^{-3}\\,s^{-1}}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, 3(a)(iii), Table 3.2"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 12, 3(a)(iii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 91, Q3(a)(iii)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Multiplying only the three concentrations (giving $0.0156$) forgets the rate constant."
+    },
+    {
+      "id": "q03b",
+      "label": "3(b)",
+      "marks": 2,
+      "command": "Complete",
+      "status": "verified",
+      "task_summary": "Steps 1 and 3 of the acid-catalysed bromination of propanone.",
+      "answer_markdown": "- **Step 1 (fast):** propanone is protonated on the carbonyl oxygen: $\\mathrm{CH_3COCH_3 + H^{+} \\rightarrow CH_3C(OH^{+})CH_3}$.\n- **Step 3 (fast):** the enol from step 2 reacts with bromine: $\\mathrm{CH_3C(OH)}$=$\\mathrm{CH_2}$ + $\\mathrm{Br_2 \\rightarrow CH_3COCH_2Br + HBr}$.\n\n![Completed steps 1 and 3 of Table 3.3](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q03b.svg>){width=148mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, 3(b), Table 3.3"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 12, 3(b)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 91, Q3(b)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q03b"
+      ],
+      "marking_note": "Step 1 involves both $\\mathrm{CH_3COCH_3}$ and $\\mathrm{H^{+}}$, matching the first-order dependence on each; step 3 has no extra $\\mathrm{H^{+}}$ as a reactant."
+    },
+    {
+      "id": "q03c",
+      "label": "3(c)",
+      "marks": 2,
+      "command": "Describe",
+      "status": "verified",
+      "task_summary": "Mode of action of a heterogeneous catalyst.",
+      "answer_markdown": "- Reactant molecules are **adsorbed** onto the surface of the catalyst (at active sites).\n- This **weakens bonds within the reactant molecules**, so the reaction occurs more easily on the surface.\n- The **products are desorbed** from the surface, freeing the active sites.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, 3(c)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 3(c)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 91, Q3(c)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "It is bonds within the reactants that are weakened, and it is the products (not the reactants) that are desorbed; write \\\"adsorbed\\\", not \\\"absorbed\\\"."
+    },
+    {
+      "id": "q04a",
+      "label": "4(a)",
+      "marks": 1,
+      "command": "State",
+      "status": "verified",
+      "task_summary": "Meaning of partition coefficient.",
+      "answer_markdown": "The **ratio of the concentrations of a solute in two immiscible solvents at equilibrium**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, 4(a)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 14, 4(a)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 92, Q4(a)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q04b",
+      "label": "4(b)",
+      "marks": 3,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Kpc for ethanedioic acid between ethoxyethane and water.",
+      "answer_markdown": "$$n(\\mathrm{NaOH}) = 0.200 \\times \\dfrac{16.5}{1000} = 3.30 \\times 10^{-3}\\,\\mathrm{mol}$$\n\n$$n(\\mathrm{H_2C_2O_4})_{\\mathrm{ether}} = \\dfrac{3.30 \\times 10^{-3}}{2} = 1.65 \\times 10^{-3}\\,\\mathrm{mol}$$\n\n$$n(\\mathrm{H_2C_2O_4})_{\\mathrm{initial}} = \\dfrac{2.70}{90.0} = 0.0300\\,\\mathrm{mol}$$\n\n$$n(\\mathrm{H_2C_2O_4})_{\\mathrm{water}} = 0.0300 - 0.00165 = 0.02835\\,\\mathrm{mol}$$\n\nBoth layers are $50\\,\\mathrm{cm^3}$, so the ratio of amounts equals the ratio of concentrations:\n\n$$K_{\\mathrm{pc}} = \\dfrac{[\\mathrm{H_2C_2O_4}]_{\\mathrm{ether}}}{[\\mathrm{H_2C_2O_4}]_{\\mathrm{water}}} = \\dfrac{0.00165}{0.02835}$$\n\n$$K_{\\mathrm{pc}} = 0.058$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, 4(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 14, 4(b)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 92, Q4(b)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The amount in the water layer must be found by subtraction from the initial $0.0300\\,\\mathrm{mol}$; the ratio is ethoxyethane over water, as asked."
+    },
+    {
+      "id": "q04c",
+      "label": "4(c)",
+      "marks": 2,
+      "command": "Suggest / Explain",
+      "status": "verified",
+      "task_summary": "Kpc of butanedioic acid compared with ethanedioic acid.",
+      "answer_markdown": "- $K_{\\mathrm{pc}}$ for butanedioic acid is **higher (larger)**.\n- Butanedioic acid has a longer hydrocarbon ($\\mathrm{CH_2CH_2}$) chain, so it is **less polar** than ethanedioic acid, so it is **less soluble in water / more soluble in ethoxyethane**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, 4(c)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 15, 4(c)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 92, Q4(c)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The comparison (\\\"less polar\\\", \\\"more soluble in ethoxyethane\\\") is needed; saying only that butanedioic acid is non-polar is not enough."
+    },
+    {
+      "id": "q05a",
+      "label": "5(a)",
+      "marks": 2,
+      "command": "Define",
+      "status": "verified",
+      "task_summary": "Standard electrode potential, including standard conditions.",
+      "answer_markdown": "- The **e.m.f. (potential difference)** of a half-cell (electrode) **measured relative to a standard hydrogen electrode**,\n- under standard conditions: $298\\,\\mathrm{K}$, $101\\,\\mathrm{kPa}$ ($1\\,\\mathrm{atm}$) for gases and $1.00\\,\\mathrm{mol\\,dm^{-3}}$ for all solutions.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, 5(a)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 16, 5(a)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 92, Q5(a)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "It is the potential of a half-cell (electrode), not of a cell, compared with the standard hydrogen electrode; all three conditions are needed."
+    },
+    {
+      "id": "q05b-i",
+      "label": "5(b)(i)",
+      "marks": 3,
+      "command": "Write / Explain",
+      "status": "verified",
+      "task_summary": "Two feasible reactions from Table 5.1 and why they are feasible.",
+      "answer_markdown": "equation 1: $\\mathrm{Zn + 2Fe^{3+} \\rightarrow Zn^{2+} + 2Fe^{2+}}$\n\nequation 2: $\\mathrm{4Zn + NO_3^{-} + 10H^{+} \\rightarrow 4Zn^{2+} + NH_4^{+} + 3H_2O}$\n\n(also feasible: $\\mathrm{8Fe^{2+} + NO_3^{-} + 10H^{+} \\rightarrow 8Fe^{3+} + NH_4^{+} + 3H_2O}$)\n\nexplanation: each reaction is feasible because $E^{\\ominus}_{\\mathrm{cell}}$ is positive ($E^{\\ominus}$ of the system being reduced is more positive than $E^{\\ominus}$ of the system being oxidised):\n\n$$\\mathrm{equation\\ 1:}\\ E^{\\ominus}_{\\mathrm{cell}} = 0.77 - (-0.76) = +1.53\\,\\mathrm{V}$$\n\n$$\\mathrm{equation\\ 2:}\\ E^{\\ominus}_{\\mathrm{cell}} = 0.87 - (-0.76) = +1.63\\,\\mathrm{V}$$\n\n$$\\mathrm{Fe^{2+}\\ reaction:}\\ E^{\\ominus}_{\\mathrm{cell}} = 0.87 - 0.77 = +0.10\\,\\mathrm{V}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, 5(b)(i), Table 5.1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 16, 5(b)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 92, Q5(b)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Full balanced overall equations are needed, not the half-equations copied from Table 5.1; the explanation is that $E^{\\ominus}_{\\mathrm{cell}}$ is positive."
+    },
+    {
+      "id": "q05b-ii",
+      "label": "5(b)(ii)",
+      "marks": 1,
+      "command": "Suggest",
+      "status": "verified",
+      "task_summary": "Why feasible reactions may not occur.",
+      "answer_markdown": "The reaction may have a **high activation energy**, so it is too slow to be observed (kinetically unfavourable) even though it is energetically feasible.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, 5(b)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 16, 5(b)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 92, Q5(b)(ii)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q05b-iii",
+      "label": "5(b)(iii)",
+      "marks": 3,
+      "command": "Complete",
+      "status": "verified",
+      "task_summary": "Labelled diagram of the cell to measure E for redox system 2.",
+      "answer_markdown": "A standard hydrogen electrode connected to a $\\mathrm{NO_3^{-}/NH_4^{+}}$ half-cell:\n\n- left: $\\mathrm{H_2(g)}$ bubbled through a delivery tube over a platinum ($\\mathrm{Pt}$) electrode dipping in $\\mathrm{H^{+}(aq)}$ (e.g. $\\mathrm{HCl(aq)}$);\n- right: a platinum ($\\mathrm{Pt}$) electrode dipping in a solution containing $\\mathrm{NO_3^{-}(aq)}$, $\\mathrm{NH_4^{+}(aq)}$ and $\\mathrm{H^{+}(aq)}$ (e.g. $\\mathrm{HNO_3}$ and $\\mathrm{NH_4NO_3}$);\n- a salt bridge dipping into both solutions, and a high-resistance voltmeter connected by wires to the two electrodes.\n\n![Completed Figure 5.1: cell to measure the standard electrode potential of redox system 2](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q05b-iii.svg>){width=141mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 13, 5(b)(iii), Figure 5.1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 17, 5(b)(iii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 92, Q5(b)(iii)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q05b-iii"
+      ],
+      "marking_note": "Both half-cells need inert platinum electrodes; the redox-system-2 solution must contain all three species, $\\mathrm{NO_3^{-}}$, $\\mathrm{NH_4^{+}}$ and $\\mathrm{H^{+}}$."
+    },
+    {
+      "id": "q05c",
+      "label": "5(c)",
+      "marks": 2,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "E cell from ΔG for Cr + 3Mn3+.",
+      "answer_markdown": "$\\Delta G^{\\ominus} = -nE^{\\ominus}_{\\mathrm{cell}}F$, with $n = 3$ electrons transferred:\n\n$$E^{\\ominus}_{\\mathrm{cell}} = -\\dfrac{\\Delta G^{\\ominus}}{nF} = -\\dfrac{-645.6 \\times 1000}{3 \\times 9.65 \\times 10^{4}}$$\n\n$$E^{\\ominus}_{\\mathrm{cell}} = +2.23\\,\\mathrm{V}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 13, 5(c)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 17, 5(c)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 93, Q5(c)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "$\\Delta G^{\\ominus}$ must be converted to $\\mathrm{J\\,mol^{-1}}$ (×1000), and the sign kept: a negative $\\Delta G^{\\ominus}$ gives a positive $E^{\\ominus}_{\\mathrm{cell}}$."
+    },
+    {
+      "id": "q06a-i",
+      "label": "6(a)(i)",
+      "marks": 1,
+      "command": "State",
+      "status": "verified",
+      "task_summary": "Observations when Br2(aq) is added to phenol.",
+      "answer_markdown": "The orange (brown/yellow) bromine water is **decolourised**, and a **white precipitate** forms.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 14, 6(a)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 18, 6(a)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 93, Q6(a)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Both observations are needed; there are no fumes or effervescence."
+    },
+    {
+      "id": "q06a-ii",
+      "label": "6(a)(ii)",
+      "marks": 1,
+      "command": "Draw",
+      "status": "verified",
+      "task_summary": "Product of phenol with excess Br2(aq).",
+      "answer_markdown": "2,4,6-tribromophenol:\n\n![Structure of 2,4,6-tribromophenol](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q06a-ii.svg>){width=47mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 14, 6(a)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 18, 6(a)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 93, Q6(a)(ii)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q06a-ii"
+      ],
+      "marking_note": "The OH group stays on the ring; bromine substitutes at the 2-, 4- and 6-positions."
+    },
+    {
+      "id": "q06b",
+      "label": "6(b)",
+      "marks": 2,
+      "command": "Explain",
+      "status": "verified",
+      "task_summary": "Relative acidities of phenol and water.",
+      "answer_markdown": "- **Phenol is more acidic than water.**\n- A lone pair (p orbital) on the oxygen of phenol **overlaps with / is delocalised into the benzene ring's $\\pi$ system**.\n- This **weakens the O–H bond** and **stabilises the phenoxide ion** (its negative charge is spread over the ring), so phenol releases $\\mathrm{H^{+}}$ more readily than water, whose $\\mathrm{OH^{-}}$ has its charge localised on O.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 14, 6(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 18, 6(b)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 93, Q6(b)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q06c-i",
+      "label": "6(c)(i)",
+      "marks": 1,
+      "command": "Draw",
+      "status": "verified",
+      "task_summary": "One repeat unit of the addition polymer of C.",
+      "answer_markdown": "The C=C bond in the side chain opens up; the benzene ring (with its 2-$\\mathrm{OH}$) and the $\\mathrm{COOH}$ group become side groups:\n\n![Repeat unit of the addition polymer formed from C](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q06c-i.svg>){width=49mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 15, 6(c)(i), Figure 6.1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 18, 6(c)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 93, Q6(c)(i)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q06c-i"
+      ],
+      "marking_note": "Exactly one repeat unit with continuation bonds; the $\\mathrm{OH}$ must stay next to (1,2 to) the chain on the ring."
+    },
+    {
+      "id": "q06c-ii",
+      "label": "6(c)(ii)",
+      "marks": 2,
+      "command": "Draw",
+      "status": "verified",
+      "task_summary": "Two repeat units of the condensation polymer of C, ester link displayed.",
+      "answer_markdown": "The phenol $\\mathrm{OH}$ of one molecule condenses with the $\\mathrm{COOH}$ of the next (losing $\\mathrm{H_2O}$), giving a **polyester**. Two repeat units, with the ester linkage –C(=O)–O– shown:\n\n![Two repeat units of the polyester formed from C](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q06c-ii.svg>){width=112mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 15, 6(c)(ii), Figure 6.1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 19, 6(c)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 93, Q6(c)(ii)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q06c-ii"
+      ],
+      "marking_note": "Draw two units only, not three. In a skeletal drawing the end bonds must be dashed or cut by brackets, so they cannot be read as methyl groups."
+    },
+    {
+      "id": "q06d",
+      "label": "6(d)",
+      "marks": 2,
+      "command": "Draw",
+      "status": "verified",
+      "task_summary": "Products of C with LiAlH4 and with excess H2/Ni.",
+      "answer_markdown": "- $\\mathrm{LiAlH_4}$ reduces only the $\\mathrm{COOH}$ group to $\\mathrm{CH_2OH}$; the C=C bond and the ring are unchanged.\n- Excess $\\mathrm{H_2}$ with a $\\mathrm{Ni}$ catalyst on heating adds to the C=C bond **and** to the benzene ring (giving a cyclohexane ring); the $\\mathrm{COOH}$ group is not reduced.\n\n![Products of C with LiAlH4 (left) and with excess H2 and Ni catalyst (right)](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q06d.svg>){width=145mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 16, 6(d), Figure 6.2"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 19, 6(d)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 93, Q6(d)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q06d"
+      ],
+      "marking_note": "With excess $\\mathrm{H_2}$/$\\mathrm{Ni}$ and heat the benzene ring is also hydrogenated."
+    },
+    {
+      "id": "q06e-i",
+      "label": "6(e)(i)",
+      "marks": 2,
+      "command": "Draw",
+      "status": "verified",
+      "task_summary": "Structures of D and E in the synthesis of F from phenol.",
+      "answer_markdown": "Phenol is first methylated at the 2-position, the methyl group is then oxidised to $\\mathrm{COOH}$, and finally the phenol $\\mathrm{OH}$ is acylated to give F:\n\n![D, 2-methylphenol, and E, 2-hydroxybenzoic acid](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q06e-i.svg>){width=101mm}\n\n(The other route is accepted too: D = phenyl ethanoate, then E = 2-methylphenyl ethanoate.)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 17, 6(e)(i), Figure 6.3"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 20, 6(e)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 94, Q6(e)(i)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q06e-i"
+      ]
+    },
+    {
+      "id": "q06e-ii",
+      "label": "6(e)(ii)",
+      "marks": 3,
+      "command": "Suggest",
+      "status": "verified",
+      "task_summary": "Reagents and conditions for steps 1–3.",
+      "answer_markdown": "step 1: $\\mathrm{CH_3Cl}$ with $\\mathrm{AlCl_3}$ (Friedel–Crafts alkylation)\n\nstep 2: $\\mathrm{KMnO_4}$ (alkaline or acidified), **heat under reflux**\n\nstep 3: $\\mathrm{CH_3COCl}$ (ethanoyl chloride), at room temperature",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 17, 6(e)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 20, 6(e)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 94, Q6(e)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Heat is essential for the side-chain oxidation; step 3 is acylation of the phenol $\\mathrm{OH}$ to an ester, so no $\\mathrm{AlCl_3}$ is used."
+    },
+    {
+      "id": "q07a-i",
+      "label": "7(a)(i)",
+      "marks": 1,
+      "command": "Describe",
+      "status": "verified",
+      "task_summary": "Optically active.",
+      "answer_markdown": "A substance that **rotates the plane of plane-polarised light**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 18, 7(a)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 21, 7(a)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 94, Q7(a)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "It is the plane of polarised light that is rotated, not the molecule."
+    },
+    {
+      "id": "q07a-ii",
+      "label": "7(a)(ii)",
+      "marks": 1,
+      "command": "Describe",
+      "status": "verified",
+      "task_summary": "Racemic mixture.",
+      "answer_markdown": "A mixture containing **equal amounts (concentrations) of the two optical isomers (enantiomers)**, so it has no overall effect on plane-polarised light.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 18, 7(a)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 21, 7(a)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 94, Q7(a)(ii)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q07b-i",
+      "label": "7(b)(i)",
+      "marks": 1,
+      "command": "Explain",
+      "status": "verified",
+      "task_summary": "Isoelectric point.",
+      "answer_markdown": "The **pH** at which the amino acid has **no overall charge** (it exists as the zwitterion).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 18, 7(b)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 21, 7(b)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 94, Q7(b)(i)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q07b-ii",
+      "label": "7(b)(ii)",
+      "marks": 1,
+      "command": "Draw",
+      "status": "verified",
+      "task_summary": "Alanine at pH 10.",
+      "answer_markdown": "At pH 10 (above the isoelectric point) the $\\mathrm{COOH}$ group is deprotonated and the $\\mathrm{NH_2}$ group is not protonated: $\\mathrm{CH_3CH(NH_2)COO^{-}}$\n\n![Alanine at pH 10](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q07b-ii.svg>){width=41mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 18, 7(b)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 21, 7(b)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 94, Q7(b)(ii)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q07b-ii"
+      ]
+    },
+    {
+      "id": "q07c",
+      "label": "7(c)",
+      "marks": 2,
+      "command": "Draw",
+      "status": "verified",
+      "task_summary": "Tripeptide Ala–Ala–Ala with peptide links displayed.",
+      "answer_markdown": "Two **peptide (amide) linkages**, –C(=O)–N(H)–, join the three alanine residues; there is a free $\\mathrm{NH_2}$ at one end and a free $\\mathrm{COOH}$ at the other:\n\n![Structure of the tripeptide Ala–Ala–Ala](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q07c.svg>){width=98mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 18, 7(c)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 21, 7(c)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 94, Q7(c)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q07c"
+      ],
+      "marking_note": "A tripeptide has exactly two peptide links; do not draw it as a longer polypeptide."
+    },
+    {
+      "id": "q07d-i",
+      "label": "7(d)(i)",
+      "marks": 2,
+      "command": "Draw",
+      "status": "verified",
+      "task_summary": "Structures of G and H.",
+      "answer_markdown": "G ($\\mathrm{C_5H_9NO_3}$): the $\\mathrm{NH_2}$ group of alanine is acylated, giving an amide. H ($\\mathrm{C_5H_8NO_2Cl}$): the $\\mathrm{COOH}$ of G becomes an acyl chloride.\n\n![Structures of G and H](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q07d-i.svg>){width=121mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 19, 7(d)(i), Figure 7.1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 22, 7(d)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 94, Q7(d)(i)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q07d-i"
+      ]
+    },
+    {
+      "id": "q07d-ii",
+      "label": "7(d)(ii)",
+      "marks": 3,
+      "command": "Suggest",
+      "status": "verified",
+      "task_summary": "Reagents and conditions for steps 1–3.",
+      "answer_markdown": "step 1: $\\mathrm{CH_3COCl}$ (ethanoyl chloride), room temperature\n\nstep 2: $\\mathrm{SOCl_2}$ (or $\\mathrm{PCl_5}$, or $\\mathrm{PCl_3}$ and heat)\n\nstep 3: benzene, $\\mathrm{C_6H_6}$, with $\\mathrm{AlCl_3}$ (Friedel–Crafts acylation)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 19, 7(d)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 22, 7(d)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 95, Q7(d)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Not $\\mathrm{HCl}$ in step 2 (it cannot convert $\\mathrm{COOH}$ into $\\mathrm{COCl}$), and the aromatic reagent in step 3 is benzene, not phenol. Aqueous conditions would hydrolyse the acyl chloride."
+    },
+    {
+      "id": "q08a",
+      "label": "8(a)",
+      "marks": 1,
+      "command": "Give",
+      "status": "verified",
+      "task_summary": "Full name of NMR standard.",
+      "answer_markdown": "**Tetramethylsilane**",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 20, 8(a)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 23, 8(a)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 95, Q8(a)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The full name is required; the abbreviation TMS or $\\mathrm{Si(CH_3)_4}$ alone is not credited."
+    },
+    {
+      "id": "q08b-i",
+      "label": "8(b)(i)",
+      "marks": 1,
+      "command": "Predict",
+      "status": "verified",
+      "task_summary": "Number of peaks in carbon-13 NMR of K.",
+      "answer_markdown": "**5** (the two $\\mathrm{CH_3}$ carbons are equivalent; the CH, C=O and the two $\\mathrm{CH_2}$ carbons are all different)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 20, 8(b)(i), Figure 8.1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 23, 8(b)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 95, Q8(b)(i)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q08b-ii",
+      "label": "8(b)(ii)",
+      "marks": 2,
+      "command": "Complete",
+      "status": "verified",
+      "task_summary": "Splitting patterns for w, x, y, z.",
+      "answer_markdown": "| proton environment | name of splitting pattern |\n|:---:|:---:|\n| w | **doublet** |\n| x | **multiplet** (septet) |\n| y | **triplet** |\n| z | **triplet** |\n\nReasons ($n + 1$ rule; the N–H proton is exchanged in $\\mathrm{D_2O}$, so it does not split any peak):\n\n- w: one H on the neighbouring CH, so a doublet;\n- x: six H on the two neighbouring $\\mathrm{CH_3}$ groups, so a multiplet (septet);\n- y: two H on the neighbouring $\\mathrm{CH_2}$ (z), so a triplet;\n- z: two H on the neighbouring $\\mathrm{CH_2}$ (y), so a triplet.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 20, 8(b)(ii), Figure 8.2, Table 8.1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 23, 8(b)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 95, Q8(b)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "x is a multiplet (septet), not a quartet: it is split by six equivalent neighbouring protons."
+    },
+    {
+      "id": "q08b-iii",
+      "label": "8(b)(iii)",
+      "marks": 2,
+      "command": "Explain / Suggest",
+      "status": "verified",
+      "task_summary": "Extra peak in CDCl3 and its shift range.",
+      "answer_markdown": "In $\\mathrm{D_2O}$ the N–H proton **exchanges with deuterium**, so its peak disappears. In $\\mathrm{CDCl_3}$ there is no exchange, so the **N–H (amide) proton** gives an extra peak.\n\nchemical shift range $\\delta$ = **5.0–12.0 ppm** (amide, $\\mathrm{RCONHR}$)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 21, 8(b)(iii), Table 8.2"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 23, 8(b)(iii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 95, Q8(b)(iii)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The proton is an amide N–H, so the range is the amide one (5.0–12.0), not the alkyl amine range (1.0–5.0); it is the proton that is replaced by deuterium."
+    },
+    {
+      "id": "q08c",
+      "label": "8(c)",
+      "marks": 2,
+      "command": "Draw",
+      "status": "verified",
+      "task_summary": "Organic products of complete alkaline hydrolysis of K, isolated at pH 10.",
+      "answer_markdown": "Hot $\\mathrm{NaOH(aq)}$ hydrolyses the amide bond **and** substitutes the C–Cl by OH. At pH 10 the acid is present as its sodium salt and the amine is not protonated:\n\n![Products of the complete alkaline hydrolysis of K](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q08c.svg>){width=101mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 22, 8(c), Figure 8.3"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 23, 8(c)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 95, Q8(c)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q08c"
+      ],
+      "marking_note": "The carboxylic acid must be shown as the carboxylate (ionic $\\mathrm{O^{-}\\,Na^{+}}$, not a covalent O–Na bond), and the chloro group is also hydrolysed, giving 2-aminoethanol."
+    },
+    {
+      "id": "q09a",
+      "label": "9(a)",
+      "marks": 4,
+      "command": "State / Explain",
+      "status": "verified",
+      "task_summary": "Relative basicities of P, Q and ammonia.",
+      "answer_markdown": "**Q** (most basic) $>$ **ammonia** $>$ **P** (least basic)\n\nexplanation:\n\n- Basicity depends on how available the **lone pair on the nitrogen** is to **accept a proton** ($\\mathrm{H^{+}}$).\n- In **Q** the N is attached to an **alkyl ($\\mathrm{CH_2}$) group, which is electron-donating**; it increases the electron density on N, so the lone pair is more available than in ammonia.\n- In **P** the lone pair on N **overlaps with (is delocalised into) the benzene ring's $\\pi$ system**, so it is less available to accept a proton than in ammonia.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 24, 9(a), Figure 9.1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 24, 9(a)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 95, Q9(a)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The lone pair must be on the nitrogen, and the link to accepting a proton must be stated, not that the lone pair \\\"attracts\\\" a proton."
+    },
+    {
+      "id": "q09b-i",
+      "label": "9(b)(i)",
+      "marks": 2,
+      "command": "Suggest",
+      "status": "verified",
+      "task_summary": "Reagents and conditions for steps 1 and 2.",
+      "answer_markdown": "step 1: concentrated $\\mathrm{HNO_3}$ and concentrated $\\mathrm{H_2SO_4}$ (nitration), below about $55\\,^{\\circ}\\mathrm{C}$\n\nstep 2: $\\mathrm{Sn}$ and concentrated $\\mathrm{HCl}$, heat (reduction); then $\\mathrm{NaOH(aq)}$ to release the free amine",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 25, 9(b)(i), Figure 9.2"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 24, 9(b)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 96, Q9(b)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Both acids in step 1 must be concentrated; tin is a reducing agent, not a catalyst."
+    },
+    {
+      "id": "q09b-ii",
+      "label": "9(b)(ii)",
+      "marks": 1,
+      "command": "Complete",
+      "status": "verified",
+      "task_summary": "Equation for reduction step 2.",
+      "answer_markdown": "$\\mathrm{CH_3C_6H_4NO_2 + 6[H] \\rightarrow CH_3C_6H_4NH_2 + 2H_2O}$\n\n(the blanks in Figure 9.3 are **6[H]** and **$\\mathrm{2H_2O}$**)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 25, 9(b)(ii), Figure 9.3"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 24, 9(b)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 96, Q9(b)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The reducing agent is written as $\\mathrm{[H]}$, not $\\mathrm{H^{+}}$."
+    },
+    {
+      "id": "q09c-i",
+      "label": "9(c)(i)",
+      "marks": 1,
+      "command": "Draw",
+      "status": "verified",
+      "task_summary": "Structure of diazonium salt M.",
+      "answer_markdown": "M is the diazonium salt, with the positive charge on the nitrogen bonded to the ring:\n\n![Structure of M, 4-methylbenzenediazonium chloride](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q09c-i.svg>){width=65mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 26, 9(c)(i), Figure 9.4"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 25, 9(c)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 96, Q9(c)(i)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q09c-i"
+      ],
+      "marking_note": "The $+$ charge goes on the N bonded to the ring, and chloride is shown as a separate ion, not covalently bonded to N."
+    },
+    {
+      "id": "q09c-ii",
+      "label": "9(c)(ii)",
+      "marks": 2,
+      "command": "Give",
+      "status": "verified",
+      "task_summary": "Reagents and conditions for steps 1 and 2 of the azo dye synthesis.",
+      "answer_markdown": "step 1: $\\mathrm{NaNO_2}$ and $\\mathrm{HCl}$ (forming $\\mathrm{HNO_2}$), at or below $10\\,^{\\circ}\\mathrm{C}$\n\nstep 2: sodium 3-hydroxybenzenesulfonate (structure below) in **alkaline solution** ($\\mathrm{NaOH(aq)}$), kept cold\n\n![Coupling agent for step 2: sodium 3-hydroxybenzenesulfonate](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q09c-ii.svg>){width=69mm}",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 26, 9(c)(ii), Figure 9.4"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 25, 9(c)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 96, Q9(c)(ii)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q09c-ii"
+      ],
+      "marking_note": "Step 1 uses nitrous acid ($\\mathrm{HNO_2}$), not nitric acid. Step 2 needs both the phenol coupling partner (drawn, so its substitution pattern is clear) and alkaline conditions."
+    }
+  ],
+  "visuals": [
+    {
+      "id": "fig-q01b-i",
+      "question_ids": [
+        "q01b-i"
+      ],
+      "required": true,
+      "caption": "Completed Figure 1.1: Cr3+ is [Ar] 3d3",
+      "alt_text": "[Ar], five 3d boxes with one up-arrow in each of the first three boxes and the last two empty, and an empty 4s box.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q01b-i.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, Figure 1.1 (box row 397 x 74 pt, 1.0 pt strokes); redrawn at the same width"
+        }
+      ]
+    },
+    {
+      "id": "fig-q01e",
+      "question_ids": [
+        "q01e"
+      ],
+      "required": true,
+      "caption": "Three-dimensional diagrams of the mer and fac isomers of [Cr(H2O)3(OH)3]",
+      "alt_text": "Two octahedral Cr complexes drawn with wedge and hashed bonds. Isomer 1 (mer): H2O top and bottom, H2O and OH at the back, HO and OH at the front, so two H2O are trans and two OH are trans. Isomer 2 (fac): H2O top, OH bottom, H2O and OH at the back, H2O and OH at the front, so the three H2O are mutually cis.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q01e.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, Figure 1.2 (two boxes, 400 x 176 pt overall)"
+        }
+      ]
+    },
+    {
+      "id": "fig-q02a",
+      "question_ids": [
+        "q02a"
+      ],
+      "required": true,
+      "caption": "Figure 2.1 with curly arrows",
+      "alt_text": "Carbonate ion with a C=O at the top and two C–O− bonds. A curly arrow goes from the left O− to the left C–O bond, and a second goes from the right C–O bond to the right O. Arrow to O=C=O + O2−.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q02a.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, Figure 2.1 (273 x 40 pt, 1.0 pt lines)"
+        }
+      ]
+    },
+    {
+      "id": "fig-q03b",
+      "question_ids": [
+        "q03b"
+      ],
+      "required": true,
+      "caption": "Completed steps 1 and 3 of Table 3.3",
+      "alt_text": "Step 1: H3C–C(=O)–CH3 + H+ goes to H3C–C(=O+H)–CH3. Step 3: H3C–C(OH)=CH2 + Br2 goes to H3C–C(=O)–CH2Br + HBr.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q03b.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, Table 3.3 (step 2 row structures, ~10 pt labels, 1.0 pt bonds)"
+        }
+      ]
+    },
+    {
+      "id": "fig-q05b-iii",
+      "question_ids": [
+        "q05b-iii"
+      ],
+      "required": true,
+      "caption": "Cell to measure E for the NO3−/NH4+ system against the standard hydrogen electrode",
+      "alt_text": "Left: H2(g) at 1 atm delivered over a Pt electrode in H+(aq), 1 mol dm−3. Right: Pt electrode in a solution of NO3−, NH4+ and H+, each 1 mol dm−3. A salt bridge joins the solutions, and a voltmeter is wired to both electrodes.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q05b-iii.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 13, Figure 5.1 answer box (437 x 260 pt)"
+        }
+      ]
+    },
+    {
+      "id": "fig-q06a-ii",
+      "question_ids": [
+        "q06a-ii"
+      ],
+      "required": true,
+      "caption": "2,4,6-tribromophenol",
+      "alt_text": "Benzene ring with OH at C1 and Br at C2, C4 and C6.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q06a-ii.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 15, Figure 6.1 (skeletal structure 136 x 73 pt, ring bonds 26.2 pt, 1.0 pt strokes, ~10 pt labels); drawn at the same bond length and label size"
+        }
+      ]
+    },
+    {
+      "id": "fig-q06c-i",
+      "question_ids": [
+        "q06c-i"
+      ],
+      "required": true,
+      "caption": "Repeat unit of the addition polymer from C",
+      "alt_text": "Two-carbon backbone in brackets with dashed continuation bonds; the first carbon has H and a 2-hydroxyphenyl ring, the second has H and COOH.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q06c-i.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 15, Figure 6.1 (skeletal structure 136 x 73 pt, ring bonds 26.2 pt, 1.0 pt strokes, ~10 pt labels); drawn at the same bond length and label size"
+        }
+      ]
+    },
+    {
+      "id": "fig-q06c-ii",
+      "question_ids": [
+        "q06c-ii"
+      ],
+      "required": true,
+      "caption": "Two repeat units of the polyester from C",
+      "alt_text": "Skeletal structure in brackets: O–(1,2-phenylene)–CH=CH–C(=O)–O–(1,2-phenylene)–CH=CH–C(=O)–, with dashed continuation bonds at each end.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q06c-ii.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 15, Figure 6.1 (skeletal structure 136 x 73 pt, ring bonds 26.2 pt, 1.0 pt strokes, ~10 pt labels); drawn at the same bond length and label size"
+        }
+      ]
+    },
+    {
+      "id": "fig-q06d",
+      "question_ids": [
+        "q06d"
+      ],
+      "required": true,
+      "caption": "Products of C with LiAlH4 and with H2/Ni",
+      "alt_text": "Left: 2-(3-hydroxyprop-1-enyl)phenol, which still has its C=C and benzene ring. Right: 3-(2-hydroxycyclohexyl)propanoic acid.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q06d.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 16, Figure 6.2 (structure C at the same bond length as Figure 6.1)"
+        }
+      ]
+    },
+    {
+      "id": "fig-q06e-i",
+      "question_ids": [
+        "q06e-i"
+      ],
+      "required": true,
+      "caption": "D and E",
+      "alt_text": "D: 2-methylphenol. E: 2-hydroxybenzoic acid.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q06e-i.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 17, Figure 6.3 (phenol and F skeletal, ring bonds ~26 pt)"
+        }
+      ]
+    },
+    {
+      "id": "fig-q07b-ii",
+      "question_ids": [
+        "q07b-ii"
+      ],
+      "required": true,
+      "caption": "Alanine at pH 10",
+      "alt_text": "Skeletal CH3CH(NH2)COO−, with the amine neutral and the carboxylate ionised.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q07b-ii.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 15, Figure 6.1 (skeletal structure 136 x 73 pt, ring bonds 26.2 pt, 1.0 pt strokes, ~10 pt labels); drawn at the same bond length and label size"
+        }
+      ]
+    },
+    {
+      "id": "fig-q07c",
+      "question_ids": [
+        "q07c"
+      ],
+      "required": true,
+      "caption": "Tripeptide Ala-Ala-Ala",
+      "alt_text": "Zig-zag chain: H2N–CH(CH3)–C(=O)–NH–CH(CH3)–C(=O)–NH–CH(CH3)–COOH, with both amide C=O and N–H bonds displayed.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q07c.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 19, Figure 7.1 (alanine and J skeletal, bonds ~26 pt)"
+        }
+      ]
+    },
+    {
+      "id": "fig-q07d-i",
+      "question_ids": [
+        "q07d-i"
+      ],
+      "required": true,
+      "caption": "G and H",
+      "alt_text": "G: CH3C(=O)NH–CH(CH3)–COOH. H: CH3C(=O)NH–CH(CH3)–COCl.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q07d-i.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 19, Figure 7.1 (boxes for G and H; J skeletal at ~26 pt bonds)"
+        }
+      ]
+    },
+    {
+      "id": "fig-q08c",
+      "question_ids": [
+        "q08c"
+      ],
+      "required": true,
+      "caption": "Hydrolysis products of K",
+      "alt_text": "Sodium 2-methylpropanoate, (CH3)2CHCOO− Na+, and 2-aminoethanol, H2NCH2CH2OH.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q08c.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 22, Figure 8.3 (K skeletal, ~26 pt bonds)"
+        }
+      ]
+    },
+    {
+      "id": "fig-q09c-i",
+      "question_ids": [
+        "q09c-i"
+      ],
+      "required": true,
+      "caption": "M, 4-methylbenzenediazonium chloride",
+      "alt_text": "Benzene ring with CH3 and, para to it, an N+≡N group, shown beside a separate Cl− ion.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q09c-i.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 26, Figure 9.4 (P and N, ring bonds ~26 pt)"
+        }
+      ]
+    },
+    {
+      "id": "fig-q09c-ii",
+      "question_ids": [
+        "q09c-ii"
+      ],
+      "required": true,
+      "caption": "Sodium 3-hydroxybenzenesulfonate",
+      "alt_text": "Benzene ring with OH and, meta to it, an SO3− Na+ group.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 42 - fig-q09c-ii.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 26, Figure 9.4 (N drawn with SO3− Na+ and OH on the second ring)"
+        }
+      ]
+    }
+  ],
+  "gaps": []
+}

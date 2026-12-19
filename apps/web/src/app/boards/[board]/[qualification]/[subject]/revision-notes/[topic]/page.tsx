@@ -2,11 +2,13 @@ import { planTag } from "@/data/learner-access";
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
 import { NoteArticle, NoteProvenance, noteMinutes, sectionAnchor, SUMMARY_ID } from "@/components/learning/notes/note-article";
 import { TopicPager } from "@/components/library/topic-list";
+import { SuppliedNoteReader } from "@/components/notes/supplied-note-view";
 import { deckFor } from "@/data/learning/registry";
 import { hasMcqContent } from "@/data/mcq/registry";
 import { hasPastPapers } from "@/data/past-papers";
 import { notedTopicSlugs, topicNote } from "@/data/topic-notes";
 import { getTopic, getTopics } from "@/data/topics";
+import { getRevisionNoteTopic } from "@/lib/revision-notes/store";
 import { routes } from "@/lib/routes";
 import { resolveSubject, subjectCrumbs, subjectEyebrow, subjectLabel } from "@/lib/subject-page";
 import { ArrowLeft, ChevronRight, FileText, Layers, ListChecks, ListTree } from "lucide-react";
@@ -14,28 +16,47 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import "../../../../../../content.css";
+import "@/components/notes/supplied-notes.css";
+import "../../yearly-solved-papers/[item]/solved.css";
 import { NOT_FOUND_METADATA } from "@/lib/not-found-metadata";
+
+export const dynamic = "force-dynamic";
 
 type Props = PageProps<"/boards/[board]/[qualification]/[subject]/revision-notes/[topic]">;
 
+const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+
 /**
- * A topic's written sample note (Phase 1B.4), found by the shared syllabus topic id. There is no
- * standalone Revision Notes section (owner brief, 14 Dec 2026): a topic without a written note has no
- * page here (the ordinary 404), and there is no list of notes to go back to.
+ * Resolves either a supplied Revision Note topic from `subjects/notes/` or an existing Phase 1B.4
+ * written sample note. There is no standalone Revision Notes section (owner brief, 14 Dec 2026).
  */
 function resolve(b: string, q: string, s: string, t: string) {
   const found = resolveSubject(b, q, s);
   if (!found) return null;
+
+  const supplied = getRevisionNoteTopic(found.board.slug, found.qualification.slug, found.subject.slug, t);
+  if (supplied) {
+    return { kind: "supplied" as const, ...found, supplied };
+  }
+
   const topic = getTopic(found.subject, t);
   const written = topic ? topicNote(found.subject, topic.slug) : null;
   if (!topic || !written) return null;
-  return { ...found, topic, ...written };
+  return { kind: "sample" as const, ...found, topic, ...written };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { board, qualification, subject, topic } = await params;
   const found = resolve(board, qualification, subject, topic);
   if (!found) return NOT_FOUND_METADATA;
+  if (found.kind === "supplied") {
+    const { summary } = found.supplied;
+    return {
+      title: `Topic ${summary.topicNumber}: ${summary.title} · ${subjectLabel(found.subject)} Revision Notes`,
+      description: `${summary.stage} revision notes and cheat sheet for ${found.board.code} ${found.qualification.name} ${subjectLabel(found.subject)} Topic ${summary.topicNumber}: ${summary.title}.`,
+      robots: { index: false },
+    };
+  }
   return {
     title: `${found.topic.name} notes · ${subjectLabel(found.subject)} ${found.board.code} ${found.qualification.name}`,
     description: `Sample note for ${found.topic.name}, ${found.board.code} ${found.qualification.name} ${subjectLabel(found.subject)}: original synthetic content for the prototype.`,
@@ -44,13 +65,52 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * A written sample note (Phase 1B.4: two Physics 0625 and two Biology 0610 topics) through the
- * shared note article, labelled as original synthetic content, with an "On this page" list.
+ * Renders either an actual supplied Revision Notes / Cheat Sheet topic from `subjects/notes/` or
+ * a written sample note (Phase 1B.4: Physics 0625 / Biology 0610).
  */
-export default async function RevisionNotePage({ params }: Props) {
+export default async function RevisionNotePage({ params, searchParams }: Props) {
   const { board: b, qualification: q, subject: s, topic: t } = await params;
+  const query = await searchParams;
   const found = resolve(b, q, s, t);
   if (!found) notFound();
+
+  if (found.kind === "supplied") {
+    const { board, qualification, subject, supplied } = found;
+    const { summary, siblings } = supplied;
+    const idx = siblings.findIndex((item) => item.topicSlug === summary.topicSlug);
+    const prev = idx > 0 ? siblings[idx - 1] : undefined;
+    const next = idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : undefined;
+    const productHref = routes.product(summary.productSlug);
+    const initialMode = first(query.mode) === "cheat-sheet" ? "cheat_sheet" : "regular";
+
+    return (
+      <PageContainer>
+        <PageIntro
+          crumbs={[
+            { label: "Home", href: "/" },
+            { label: "Revision Notes", href: routes.products({ type: "notes-and-books", board: board.slug }) },
+            { label: `${subjectLabel(subject)} Revision Notes`, href: productHref },
+            { label: `Topic ${summary.topicNumber}` },
+          ]}
+          eyebrow={`${subjectEyebrow(found)} · ${summary.stage} · Topic ${summary.topicNumber}`}
+          title={summary.title}
+        />
+
+        <SuppliedNoteReader bundle={supplied} initialMode={initialMode} />
+
+        <TopicPager
+          previous={prev ? { slug: prev.topicSlug, name: `Topic ${prev.topicNumber}: ${prev.title}`, subtopics: prev.refs } : undefined}
+          next={next ? { slug: next.topicSlug, name: `Topic ${next.topicNumber}: ${next.title}`, subtopics: next.refs } : undefined}
+          href={(other) => routes.note(board.slug, qualification.slug, subject.slug, other.slug)}
+        />
+
+        <Link href={productHref} className="pg__back">
+          <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
+          <span>All {subjectLabel(subject)} revision notes ({siblings.length} topics)</span>
+        </Link>
+      </PageContainer>
+    );
+  }
 
   const { board, qualification, subject, topic, note, topicId, key } = found;
   const subjectHref = routes.subject(board.slug, qualification.slug, subject.slug);

@@ -1,0 +1,932 @@
+{
+ "schema_version": "1.0",
+ "kind": "cheat_sheet",
+ "status": "ready",
+ "qualification": {
+  "board": "Cambridge International",
+  "level": "AS & A Level",
+  "subject": "Economics",
+  "code": "9708",
+  "syllabus_version": "2026-2028 (Version 2)",
+  "stage": "A Level",
+  "papers": [
+   "Paper 3",
+   "Paper 4"
+  ]
+ },
+ "topic": {
+  "number": "8",
+  "title": "Government microeconomic intervention",
+  "refs": [
+   "8.1",
+   "8.2",
+   "8.3"
+  ],
+  "key_concepts": [
+   "the margin and decision-making",
+   "equilibrium and disequilibrium",
+   "efficiency and inefficiency",
+   "time",
+   "the role of government",
+   "equality and equity"
+  ]
+ },
+ "sections": [
+  {
+   "id": "8-1",
+   "ref": "8.1",
+   "title": "Correcting market failure; government failure",
+   "objectives": [
+    "8.1.1",
+    "8.1.2"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "text": "Policy toolkit",
+     "ref": "8.1.1"
+    },
+    {
+     "type": "text",
+     "md": "Goal: move output to **allocative efficiency, MSB = MSC**. Always: name the failure → show the policy on a diagram → judge how close to $Q^*$ it gets and at what cost."
+    },
+    {
+     "type": "table",
+     "header": [
+      "Measure",
+      "How it works",
+      "+",
+      "−"
+     ],
+     "rows": [
+      [
+       "**Specific tax**",
+       "Fixed \\$/unit; S shifts up **parallel**",
+       "Internalises MEC",
+       "MEC hard to value; weak if PED low; regressive"
+      ],
+      [
+       "**Ad valorem tax**",
+       "% of price; S **pivots** up (gap widens)",
+       "Rises with price/inflation",
+       "Poor match to per-unit harm"
+      ],
+      [
+       "**Subsidy**",
+       "MPC shifts **down** by subsidy = MEB at Q*",
+       "Raises merit-good use",
+       "Opportunity cost; little extra use if PED low"
+      ],
+      [
+       "**Max price**",
+       "Ceiling below Pe",
+       "Affordability",
+       "Shortage, black market, quality falls"
+      ],
+      [
+       "**Min price**",
+       "Floor above Pe (e.g. alcohol MUP)",
+       "Cuts heavy cheap use; no tax",
+       "Surplus; windfall to sellers"
+      ],
+      [
+       "**Quota**",
+       "Legal limit on quantity: S vertical",
+       "Certain quantity (fish stocks)",
+       "Uncertain price; cheating; allocation"
+      ],
+      [
+       "**Ban / licence**",
+       "Q = 0 / permission to supply",
+       "Clear for severe harm; revenue",
+       "Black markets; licence = entry barrier"
+      ],
+      [
+       "**Regulation**",
+       "Rules, standards, price caps (RPI − X)",
+       "Certainty, simple",
+       "No incentive beyond standard; capture; red tape"
+      ],
+      [
+       "**Deregulation**",
+       "Remove rules → contestability",
+       "Lower P, innovation",
+       "Safety, private monopoly"
+      ],
+      [
+       "**Direct provision**",
+       "State supplies, tax-funded",
+       "Public goods; equity",
+       "X-inefficiency; excess demand at P = 0"
+      ],
+      [
+       "**Pollution permits**",
+       "Cap + trade; permit price",
+       "Certain cap; least-cost cuts",
+       "Setting cap; monitoring; leakage"
+      ],
+      [
+       "**Property rights**",
+       "Owners sue/bargain (Coase)",
+       "No state spending; compensation",
+       "Transaction costs with many parties"
+      ],
+      [
+       "**Nationalisation**",
+       "Private → state ownership",
+       "Can set P = MC; strategic",
+       "X-inefficiency; politics"
+      ],
+      [
+       "**Privatisation**",
+       "State → private ownership",
+       "Profit motive; competition",
+       "Private monopoly; needs regulation"
+      ],
+      [
+       "**Information**",
+       "Campaigns, labels → fix perceived MPB",
+       "Cheap; root cause",
+       "Slow; ignored"
+      ],
+      [
+       "**Nudge**",
+       "Choice architecture: defaults, norms, framing; **persuasion, no ban**",
+       "Cheap; keeps choice",
+       "Small or fading effects; ethics"
+      ]
+     ],
+     "widths": [
+      19,
+      31,
+      24,
+      26
+     ]
+    },
+    {
+     "type": "figure",
+     "id": "tax-externality",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 08 Government microeconomic intervention - fig-tax-externality.svg",
+     "caption": "Pigouvian tax = MEC at Q*: MPC → MSC, Q1 → Q*, welfare loss W removed.",
+     "alt": "Negative externality with tax",
+     "width_mm": 58
+    },
+    {
+     "type": "figure",
+     "id": "subsidy-externality",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 08 Government microeconomic intervention - fig-subsidy-externality.svg",
+     "caption": "Subsidy = MEB at Q* (vertical gap at the **optimum**): consumers pay Pc, output Q1 → Q*.",
+     "alt": "Positive externality with subsidy",
+     "width_mm": 58
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "Tax = MEC",
+      "MPC ↑ to MSC",
+      "P ↑, Q ↓",
+      "Q* where MSB = MSC",
+      "W removed"
+     ]
+    },
+    {
+     "type": "figure",
+     "id": "natural-monopoly",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 08 Government microeconomic intervention - fig-natural-monopoly.svg",
+     "caption": "Natural monopoly: MR = MC → Q1, P1; fair return P = AC → Q2; P = MC → Q3 (efficient, loss needs subsidy).",
+     "alt": "Natural monopoly regulation",
+     "width_mm": 58
+    },
+    {
+     "type": "figure",
+     "id": "permits",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 08 Government microeconomic intervention - fig-permits.svg",
+     "caption": "Permits: cut cap S1 → S2, permit price P1 → P2.",
+     "alt": "Permit market",
+     "width_mm": 52
+    },
+    {
+     "type": "subheading",
+     "text": "Government failure",
+     "ref": "8.1.2"
+    },
+    {
+     "type": "definition",
+     "term": "Government failure",
+     "md": "intervention that **reduces net welfare** / creates new inefficiency (cost of intervention > benefit)."
+    },
+    {
+     "type": "text",
+     "md": "**Causes**: imperfect information (MEC unknown); unintended consequences (black markets, litter after smoking ban); admin and enforcement costs; political short-termism / public choice; regulatory capture, rent-seeking; conflicting objectives; time lags, inflexibility."
+    },
+    {
+     "type": "text",
+     "md": "**Consequences**: new deadweight loss (tax too high → Q2 < Q*), misallocation to lobbying/evasion, higher prices, opportunity cost, lost trust."
+    },
+    {
+     "type": "figure",
+     "id": "gov-failure",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 08 Government microeconomic intervention - fig-gov-failure.svg",
+     "caption": "Tax set too high: Q2 < Q*, new welfare loss L.",
+     "alt": "Government failure diagram",
+     "width_mm": 56
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "items": [
+      "Compare **size** of market failure v government failure, not 'intervene or not'.",
+      "Depends on information, PED/PES, cost, enforcement, equity, time (SR v LR).",
+      "Combine tools: tax + information + alternatives."
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Optimal subsidy/tax = gap between curves **at Q***, not at the market output (June 2026 P3). A nudge never bans or significantly changes prices."
+    }
+   ]
+  },
+  {
+   "id": "8-2",
+   "ref": "8.2",
+   "title": "Equity and redistribution",
+   "objectives": [
+    "8.2.1",
+    "8.2.2",
+    "8.2.3",
+    "8.2.4",
+    "8.2.5"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "text": "Equity v equality",
+     "ref": "8.2.1"
+    },
+    {
+     "type": "text",
+     "md": "**Equality** = equal shares (positive). **Equity** = fairness (normative). **Horizontal** equity: equals treated equally. **Vertical** equity: different circumstances treated fairly differently (progressive tax). Outcome v opportunity."
+    },
+    {
+     "type": "subheading",
+     "text": "Equity v efficiency",
+     "ref": "8.2.2"
+    },
+    {
+     "type": "text",
+     "md": "Efficiency = size of the cake (allocative P = MC, productive min AC; Pareto). Equity = how it is shared. **Trade-off** (Okun's leaky bucket): high MTRs and benefits → weaker work incentives → less output. But education/health spending can raise **both**; extreme inequality harms efficiency."
+    },
+    {
+     "type": "subheading",
+     "text": "Absolute v relative poverty",
+     "ref": "8.2.3"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Absolute",
+      "Relative"
+     ],
+     "rows": [
+      [
+       "Can't afford basic necessities; fixed line (World Bank \\$3.00/day, 2021 PPP)",
+       "Well below average: < 60% of median household income"
+      ],
+      [
+       "Falls with growth",
+       "Can rise with growth if median outpaces the poor"
+      ]
+     ]
+    },
+    {
+     "type": "subheading",
+     "text": "Poverty trap",
+     "ref": "8.2.4"
+    },
+    {
+     "type": "text",
+     "md": "Low earner gains little from earning more: **income tax + withdrawal of means-tested benefits** → very high EMTR (combination, per June 2026 ER)."
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{EMTR} = \\dfrac{\\Delta \\mathrm{tax} + \\Delta \\mathrm{benefit lost}}{\\Delta \\mathrm{gross pay}}"
+    },
+    {
+     "type": "text",
+     "md": "E.g. +\\$100: tax 20% (\\$20), benefit withdrawn 55% of \\$80 (\\$44) → keeps \\$36, EMTR 64%."
+    },
+    {
+     "type": "subheading",
+     "text": "Policies",
+     "ref": "8.2.5"
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{NIT: net} = M + (1 - t)Y \\qquad Y_b = \\dfrac{M}{t}"
+    },
+    {
+     "type": "figure",
+     "id": "nit",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 08 Government microeconomic intervention - fig-nit.svg",
+     "caption": "NIT: paid to households below Yb, tax paid above; one modest EMTR = t.",
+     "alt": "Negative income tax",
+     "width_mm": 52
+    },
+    {
+     "type": "table",
+     "header": [
+      "Scheme",
+      "+",
+      "−"
+     ],
+     "rows": [
+      [
+       "Means-tested",
+       "Targeted, cheap",
+       "Poverty trap, low take-up, stigma"
+      ],
+      [
+       "Universal",
+       "Full take-up, simple, no trap",
+       "Costly, poorly targeted"
+      ],
+      [
+       "NIT (Friedman)",
+       "No trap; one system; targets poor",
+       "Costly if M high; t may be high"
+      ],
+      [
+       "UBI (Finland 2017–18)",
+       "Unconditional, no stigma, security",
+       "Very costly; may cut labour supply"
+      ]
+     ],
+     "widths": [
+      26,
+      37,
+      37
+     ]
+    },
+    {
+     "type": "text",
+     "md": "Others: progressive income, inheritance and wealth taxes; minimum wage; state education/health (benefits in kind)."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Targeting v incentives: the more precisely a benefit is targeted, the steeper its withdrawal and the deeper the poverty trap. Disincentives depend on elasticity of labour supply (low for most). Always conclude on **which** policy is more effective and why."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Treating equity as equality, or claiming growth always cuts relative poverty."
+    }
+   ]
+  },
+  {
+   "id": "8-3",
+   "ref": "8.3",
+   "title": "Labour markets and government intervention",
+   "objectives": [
+    "8.3.1",
+    "8.3.2",
+    "8.3.3",
+    "8.3.4",
+    "8.3.5",
+    "8.3.6",
+    "8.3.7",
+    "8.3.8",
+    "8.3.9",
+    "8.3.10"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "text": "Demand for labour",
+     "ref": "8.3.1–8.3.3"
+    },
+    {
+     "type": "text",
+     "md": "**8.3.1 Derived demand**: labour is wanted for the output it makes (air travel ↑ → demand for pilots ↑)."
+    },
+    {
+     "type": "text",
+     "md": "**8.3.2 Factors**: product demand/price; productivity (MPP); price of capital (substitute or complement); non-wage costs; number of firms. **DL more elastic** if product PED high, labour a large share of costs, easy substitution, long run."
+    },
+    {
+     "type": "table",
+     "header": [
+      "",
+      "Movement along",
+      "Shift"
+     ],
+     "rows": [
+      [
+       "DL (8.3.3)",
+       "Wage change",
+       "Product demand/price, MPP, capital price, non-wage costs"
+      ],
+      [
+       "SL (8.3.6)",
+       "Wage change",
+       "Non-wage factors, wages elsewhere, training, migration, participation"
+      ]
+     ],
+     "widths": [
+      18,
+      26,
+      56
+     ]
+    },
+    {
+     "type": "subheading",
+     "text": "MRP theory",
+     "ref": "8.3.4"
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{MRP} = \\mathrm{MPP} \\times \\mathrm{MR}\\ (= \\mathrm{MPP} \\times P)"
+    },
+    {
+     "type": "text",
+     "md": "Hire until **MRP = MCL** (= W for a wage taker). E.g. $P = \\$5$, MPP of 4th and 5th workers 10, 8 → MRP \\$50, \\$40; at W = \\$45 hire 4. **Falling MRP below ARP = firm's DL.**"
+    },
+    {
+     "type": "figure",
+     "id": "mrp",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 08 Government microeconomic intervention - fig-mrp.svg",
+     "caption": "MRP (below ARP) is the firm's demand for labour: W1 → L1, W2 → L2.",
+     "alt": "MRP and ARP",
+     "width_mm": 56
+    },
+    {
+     "type": "subheading",
+     "text": "Supply of labour",
+     "ref": "8.3.5–8.3.6"
+    },
+    {
+     "type": "text",
+     "md": "**Wage factors**: wage, overtime, wages elsewhere, tax. **Non-wage**: conditions, security, promotion, training, fringe benefits, location, status, qualifications/barriers, population, migration, participation. Individual SL may **bend backwards** (income effect > substitution effect). Productivity is **not** a supply factor."
+    },
+    {
+     "type": "subheading",
+     "text": "Wages: perfect markets",
+     "ref": "8.3.7"
+    },
+    {
+     "type": "text",
+     "md": "Industry DL = SL sets $W_e$; each firm is a wage taker: $\\mathrm{S_L} = \\mathrm{ACL} = \\mathrm{MCL} = W_e$, hires where MRP = $W_e$. Productivity ↑ → MRP ↑ → DL right → W, L ↑."
+    },
+    {
+     "type": "subheading",
+     "text": "Wages: imperfect markets",
+     "ref": "8.3.8"
+    },
+    {
+     "type": "text",
+     "md": "**Unions**: bargain W above We (wage floor); restrict SL (closed shop, licensing); raise DL (productivity deals). **NMW**: legal wage floor. **Monopsony**: single employer; MCL > ACL (must raise pay for all); hires MCL = MRP, pays W from SL."
+    },
+    {
+     "type": "figure",
+     "id": "min-wage-competitive",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 08 Government microeconomic intervention - fig-min-wage-competitive.svg",
+     "caption": "Competitive market: Wmin > We → L falls to Ld; unemployment Ls − Ld.",
+     "alt": "Minimum wage in competitive labour market",
+     "width_mm": 54
+    },
+    {
+     "type": "figure",
+     "id": "monopsony-min-wage",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 08 Government microeconomic intervention - fig-monopsony-min-wage.svg",
+     "caption": "Monopsony: Wm, Lm < competitive. Wmin = Wc makes MCL flat → W and L both rise to W1, L1.",
+     "alt": "Minimum wage in monopsony",
+     "width_mm": 58
+    },
+    {
+     "type": "table",
+     "header": [
+      "Wage floor (NMW or union)",
+      "Competitive",
+      "Monopsony"
+     ],
+     "rows": [
+      [
+       "Wage",
+       "Rises",
+       "Rises"
+      ],
+      [
+       "Employment",
+       "Falls (Ld < Le)",
+       "Rises (max at Lc) if Wm < Wmin < MRP at Lm"
+      ],
+      [
+       "Unemployment",
+       "Rises",
+       "Falls"
+      ]
+     ],
+     "widths": [
+      34,
+      28,
+      38
+     ]
+    },
+    {
+     "type": "subheading",
+     "text": "Wage differentials",
+     "ref": "8.3.9"
+    },
+    {
+     "type": "text",
+     "md": "High wage = high DL (high MRP: skills, valuable product) + low, **inelastic** SL (training, talent). Low wage = low MRP + large elastic SL. **Imperfections**: unions, monopsony, NMW, discrimination, immobility, pay scales, CEO pay set by peers. Compensating differentials (danger, unsociable hours)."
+    },
+    {
+     "type": "subheading",
+     "text": "Transfer earnings and economic rent",
+     "ref": "8.3.10"
+    },
+    {
+     "type": "definition",
+     "term": "Transfer earnings",
+     "md": "minimum pay to keep a worker in this job (next best alternative): area **under SL**."
+    },
+    {
+     "type": "definition",
+     "term": "Economic rent",
+     "md": "pay **above** transfer earnings: area above SL, below W."
+    },
+    {
+     "type": "figure",
+     "id": "rent-a",
+     "file": "visuals/Economics 9708 A Level Notes - Topic 08 Government microeconomic intervention - fig-rent-a.svg",
+     "caption": "TE = area under SL up to Le; ER = area above SL below We. Perfectly elastic SL → all TE; perfectly inelastic SL → all ER.",
+     "alt": "Transfer earnings and economic rent",
+     "width_mm": 54
+    },
+    {
+     "type": "text",
+     "md": "**ER large when**: SL inelastic (rare talent, long training, barriers, licensing), poor alternatives, short run (new entrants compete rent away in LR), rising demand."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "items": [
+      "Job losses from a wage floor depend on **elasticity of DL** and how far above We it is.",
+      "**Monopsony** (incl. government as employer): floor can raise W and L.",
+      "Efficiency wages / productivity deals shift MRP right.",
+      "MPP hard to measure (services, CEOs); perfect-market assumptions unrealistic."
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Drawing the competitive diagram only. In June 2026 P4 the top answers also drew **monopsony**. Economic rent ≠ housing rent: it is pay above transfer earnings."
+    }
+   ]
+  },
+  {
+   "id": "exam-hacks",
+   "title": "Exam hacks",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "**P4 essays: 14 AO1/AO2 + 6 AO3.** No diagram when asked → max Level 2 for AO1/AO2. Finish with a **justified judgement** on the exact question.",
+      "**Label everything**: axes (Wage rate / Quantity of labour; Costs, benefits / Quantity), every curve (MPC, MSC, MPB = MSB, SL = ACL, MCL, MRP = DL), equilibria (We, Le, Wm, Lm), shaded areas named in text.",
+      "**Policy questions**: failure → mechanism (chain) → diagram → 2–3 'it depends' (information, elasticity, cost, unintended effects, equity, time) → compare with an alternative policy → verdict.",
+      "**Labour questions**: define MPP/MRP, derive DL, show competitive outcome, then the **imperfect** case (monopsony with MCL) — the contrast is where the top marks are.",
+      "**'Always' / 'only' in a question** = invite to disagree: give the counter-case (monopsony, inelastic DL, productivity gains).",
+      "**MCQ traps**: subsidy size = gap at Q*; poverty trap = tax **and** benefit withdrawal; productivity affects demand, not supply; NMW in monopsony cuts unemployment; nudge = persuasion; ER = pay above minimum needed.",
+      "**Calculations**: MRP = ΔTR/ΔL; MCL = ΔTC/ΔL; EMTR = (Δtax + Δbenefit)/Δpay; NIT break-even $Y_b = M/t$; show units and \\$."
+     ]
+    },
+    {
+     "type": "table",
+     "header": [
+      "Must-draw diagram",
+      "Use it for"
+     ],
+     "rows": [
+      [
+       "MPC/MSC/MPB(=MSB) + tax",
+       "Taxes, permits, regulation on negative externalities; government failure (tax too high)"
+      ],
+      [
+       "MPB/MSB/MPC + subsidy",
+       "Merit goods, positive externalities, public transport"
+      ],
+      [
+       "Max / min price, quota",
+       "Price controls, MUP, fishing limits"
+      ],
+      [
+       "Natural monopoly (LRAC, LRMC, AR, MR)",
+       "Regulation, nationalisation, P = MC v P = AC"
+      ],
+      [
+       "Permit market (vertical S)",
+       "Cap and trade"
+      ],
+      [
+       "Poverty trap / NIT (net v gross income)",
+       "EMTR, NIT, UBI"
+      ],
+      [
+       "MRP and ARP",
+       "Derivation of the firm's DL"
+      ],
+      [
+       "Industry + firm labour market",
+       "Perfect competition, productivity"
+      ],
+      [
+       "Wage floor (competitive)",
+       "NMW, union wage, unemployment"
+      ],
+      [
+       "Monopsony (ACL, MCL, MRP) + floor",
+       "Exploitation; NMW/union raising W and L"
+      ],
+      [
+       "Two occupations; TE/ER",
+       "Wage differentials, CEO pay, footballers"
+      ]
+     ],
+     "widths": [
+      45,
+      55
+     ]
+    }
+   ]
+  }
+ ],
+ "coverage": [
+  {
+   "objective": "8.1.1",
+   "summary": "I can explain how each measure (specific and ad valorem taxes, subsidies, price controls, production quotas, prohibitions and licences, regulation and deregulation, direct provision, pollution permits, property rights, nationalisation and privatisation, provision of information, nudges) tackles a named market failure, and evaluate how effective it is.",
+   "sections": [
+    "8-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "8.1.2",
+   "summary": "I can define government failure, explain its causes and analyse its consequences for economic efficiency, with a diagram.",
+   "sections": [
+    "8-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "8.2.1",
+   "summary": "I can distinguish equity (fairness) from equality (sameness), including horizontal and vertical equity.",
+   "sections": [
+    "8-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "8.2.2",
+   "summary": "I can explain the difference, and the possible trade-off, between equity and efficiency.",
+   "sections": [
+    "8-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "8.2.3",
+   "summary": "I can distinguish absolute poverty from relative poverty and explain how each is measured.",
+   "sections": [
+    "8-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "8.2.4",
+   "summary": "I can explain the poverty trap using the effective marginal tax rate created by income tax and means-tested benefit withdrawal.",
+   "sections": [
+    "8-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "8.2.5",
+   "summary": "I can analyse and evaluate policies towards equity and equality, including negative income tax, universal and means-tested benefits and universal basic income.",
+   "sections": [
+    "8-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "8.3.1",
+   "summary": "I can explain why the demand for labour is a derived demand.",
+   "sections": [
+    "8-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "8.3.2",
+   "summary": "I can explain the factors affecting the demand for labour in a firm or occupation, and what makes it elastic or inelastic.",
+   "sections": [
+    "8-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "8.3.3",
+   "summary": "I can distinguish a movement along the demand curve for labour (wage change) from a shift (other factors).",
+   "sections": [
+    "8-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "8.3.4",
+   "summary": "I can define and calculate marginal revenue product and use MRP theory to derive a firm's demand curve for labour.",
+   "sections": [
+    "8-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "8.3.5",
+   "summary": "I can explain the wage and non-wage factors affecting the supply of labour to a firm or an occupation.",
+   "sections": [
+    "8-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "8.3.6",
+   "summary": "I can distinguish a movement along the supply curve of labour from a shift, and give causes of each.",
+   "sections": [
+    "8-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "8.3.7",
+   "summary": "I can show the equilibrium wage rate and employment in a perfectly competitive labour market for the industry and the firm.",
+   "sections": [
+    "8-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "8.3.8",
+   "summary": "I can analyse how trade unions, a national minimum wage and monopsony employers affect wages and employment, with diagrams.",
+   "sections": [
+    "8-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "8.3.9",
+   "summary": "I can explain how labour market forces (demand, supply and their elasticities) and imperfections determine wage differentials.",
+   "sections": [
+    "8-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "8.3.10",
+   "summary": "I can define transfer earnings and economic rent, show them on a diagram and explain what determines their size in an occupation.",
+   "sections": [
+    "8-3"
+   ],
+   "status": "covered"
+  }
+ ],
+ "sources": [
+  {
+   "id": "syl",
+   "role": "syllabus",
+   "title": "Cambridge International AS & A Level Economics 9708 syllabus for 2026, 2027 and 2028 (Version 2)",
+   "url": "https://www.cambridgeinternational.org/Images/697423-2026-2028-syllabus.pdf",
+   "pages": "27-28",
+   "used_for": "Master list of learning points 8.1.1-8.3.10 and key concepts"
+  },
+  {
+   "id": "er26",
+   "role": "examiner_report",
+   "title": "9708 June 2026 Examiner Report",
+   "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9708%20Economics%20June%202026%20Examiner%20Report.pdf",
+   "pages": "Papers 31-34 and 41-42 (labour markets, poverty trap, subsidy diagram, minimum wage)",
+   "used_for": "Examiners say and common mistake callouts"
+  },
+  {
+   "id": "ms42s26",
+   "role": "mark_scheme",
+   "title": "9708/42 Mark Scheme May/June 2026 (Q3 trade unions and government in wage negotiations)",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_ms_42.pdf",
+   "used_for": "Indicative content and level descriptors for essay plans"
+  },
+  {
+   "id": "qp42s26",
+   "role": "question_paper",
+   "title": "9708/42 Question Paper May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_42.pdf"
+  },
+  {
+   "id": "ms42s25",
+   "role": "mark_scheme",
+   "title": "9708/42 Mark Scheme May/June 2025 (Q3 labour productivity, perfect v imperfect labour markets)",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_ms_42.pdf",
+   "used_for": "Essay plan and evaluation points"
+  },
+  {
+   "id": "qp42s25",
+   "role": "question_paper",
+   "title": "9708/42 Question Paper May/June 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_qp_42.pdf"
+  },
+  {
+   "id": "ms42w25",
+   "role": "mark_scheme",
+   "title": "9708/42 Mark Scheme Oct/Nov 2025 (Q2 traffic congestion policies; Q3 chief executive pay)",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_ms_42.pdf",
+   "used_for": "Essay plans"
+  },
+  {
+   "id": "qp42w25",
+   "role": "question_paper",
+   "title": "9708/42 Question Paper Oct/Nov 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_qp_42.pdf"
+  },
+  {
+   "id": "qp32",
+   "role": "question_paper",
+   "title": "9708/32 Multiple Choice Question Papers May/June 2025, Oct/Nov 2025, May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_32.pdf",
+   "used_for": "Multiple-choice traps in quick checks (poverty trap, monopsony minimum wage, economic rent, nudge, trade union bargaining)"
+  },
+  {
+   "id": "ms32",
+   "role": "mark_scheme",
+   "title": "9708/32 Mark Schemes May/June 2025, Oct/Nov 2025, May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_ms_32.pdf",
+   "used_for": "MCQ answers"
+  },
+  {
+   "id": "uk-sdil",
+   "role": "reference",
+   "title": "HM Revenue & Customs: Soft Drinks Industry Levy (in force April 2018)",
+   "used_for": "Real-world example of a tax on a demerit good"
+  },
+  {
+   "id": "scot-mup",
+   "role": "reference",
+   "title": "Scottish Government: minimum unit pricing of alcohol (50p from 2018, 65p from September 2024)",
+   "url": "https://www.gov.scot/policies/alcohol-and-drugs/minimum-unit-pricing/",
+   "used_for": "Real-world minimum price"
+  },
+  {
+   "id": "eu-ets",
+   "role": "reference",
+   "title": "European Commission: EU Emissions Trading System (since 2005)",
+   "url": "https://climate.ec.europa.eu/eu-action/eu-emissions-trading-system-eu-ets_en",
+   "used_for": "Pollution permits example"
+  },
+  {
+   "id": "uk-nlw",
+   "role": "reference",
+   "title": "GOV.UK: National Minimum Wage and National Living Wage rates (April 2025: £12.21 for 21 and over)",
+   "url": "https://www.gov.uk/national-minimum-wage-rates",
+   "used_for": "Minimum wage example"
+  },
+  {
+   "id": "wb-pov",
+   "role": "reference",
+   "title": "World Bank: international poverty line updated to \\$3.00 a day (2021 PPP), June 2025",
+   "url": "https://www.worldbank.org/en/topic/poverty",
+   "used_for": "Absolute poverty measurement"
+  },
+  {
+   "id": "kela-ubi",
+   "role": "reference",
+   "title": "Kela (Finland): basic income experiment 2017-2018",
+   "used_for": "Universal basic income example"
+  },
+  {
+   "id": "uk-rail",
+   "role": "reference",
+   "title": "Passenger Railway Services (Public Ownership) Act 2024 (UK)",
+   "used_for": "Nationalisation example"
+  },
+  {
+   "id": "uk-uc",
+   "role": "reference",
+   "title": "GOV.UK: Universal Credit taper rate reduced to 55% (November 2021)",
+   "used_for": "Poverty trap worked example"
+  },
+  {
+   "id": "card-krueger",
+   "role": "reference",
+   "title": "Card, D. and Krueger, A. (1994) Minimum Wages and Employment: A Case Study of the Fast-Food Industry in New Jersey and Pennsylvania, American Economic Review 84(4)",
+   "used_for": "Minimum wage evidence"
+  }
+ ]
+}

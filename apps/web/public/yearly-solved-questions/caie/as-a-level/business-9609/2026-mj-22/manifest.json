@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "paperId": "caie/as-a-level/business-9609/2026-mj-22",
+  "pdfMtime": 1797675665000,
+  "referencePages": [],
+  "questionIntros": {
+    "q1": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/business-9609/2026-mj-22/intro-q1.jpg",
+        "width": 924,
+        "height": 718,
+        "page": 1
+      }
+    ],
+    "q2": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/business-9609/2026-mj-22/intro-q2.jpg",
+        "width": 924,
+        "height": 781,
+        "page": 6
+      }
+    ]
+  },
+  "partIntros": {},
+  "partCrops": {
+    "q01a-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/business-9609/2026-mj-22/part-q01a-i.jpg",
+        "width": 924,
+        "height": 35,
+        "page": 1
+      }
+    ],
+    "q01a-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/business-9609/2026-mj-22/part-q01a-ii-p1.jpg",
+        "width": 924,
+        "height": 198,
+        "page": 1
+      },
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/business-9609/2026-mj-22/part-q01a-ii-p2.jpg",
+        "width": 924,
+        "height": 90,
+        "page": 2
+      }
+    ],
+    "q01b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/business-9609/2026-mj-22/part-q01b-i.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 2
+      }
+    ],
+    "q01b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/business-9609/2026-mj-22/part-q01b-ii.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 3
+      }
+    ],
+    "q01c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/business-9609/2026-mj-22/part-q01c.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 3
+      }
+    ],
+    "q01d": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/business-9609/2026-mj-22/part-q01d.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 4
+      }
+    ],
+    "q02a-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/business-9609/2026-mj-22/part-q02a-i.jpg",
+        "width": 924,
+        "height": 35,
+        "page": 6
+      }
+    ],
+    "q02a-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/business-9609/2026-mj-22/part-q02a-ii-p1.jpg",
+        "width": 924,
+        "height": 198,
+        "page": 6
+      },
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/business-9609/2026-mj-22/part-q02a-ii-p2.jpg",
+        "width": 924,
+        "height": 90,
+        "page": 7
+      }
+    ],
+    "q02b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/business-9609/2026-mj-22/part-q02b-i.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 7
+      }
+    ],
+    "q02b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/business-9609/2026-mj-22/part-q02b-ii.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 7
+      }
+    ],
+    "q02c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/business-9609/2026-mj-22/part-q02c.jpg",
+        "width": 924,
+        "height": 61,
+        "page": 8
+      }
+    ],
+    "q02d": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/business-9609/2026-mj-22/part-q02d.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 8
+      }
+    ]
+  }
+}

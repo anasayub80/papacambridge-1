@@ -15,7 +15,8 @@
     "check:content-bundle": "node scripts/check-content-bundle.mjs",
     "content:inventory": "node scripts/content/inventory.mjs",
     "content:import": "node scripts/content/import.mjs",
-    "dev:review": "PC_CONTENT_REVIEW=1 next dev --port 3002"
+    "dev:review": "PC_CONTENT_REVIEW=1 next dev --port 3002",
+    "solved:extract-questions": "node scripts/solved-papers/extract-questions.mjs"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "5.3.1",

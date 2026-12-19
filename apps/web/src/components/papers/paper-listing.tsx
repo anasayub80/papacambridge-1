@@ -481,10 +481,11 @@ function PaperRow({
     /multiple choice/i.test(paper.title ?? "") && isSupportedPaper(key, { paper: paper.paper, year: paper.year, variant: paper.variant ?? null })
       ? routes.mcqPaper(subject.boardSlug, subject.qualificationSlug, subject.slug, paper.slug, { from: solveFrom ?? null })
       : null;
-  // Retyped written papers can be answered online (option B prototype).
-  const answerHref = hasInteractivePaper(key, paper.slug)
-    ? routes.paperAnswer(subject.boardSlug, subject.qualificationSlug, subject.slug, paper.slug, { from: solveFrom ?? null })
-    : null;
+  // Retyped written papers or integrated `subjects/` papers can be answered online (Solve Online).
+  const answerHref =
+    hasInteractivePaper(key, paper.slug) || Boolean(solvedHref)
+      ? routes.paperAnswer(subject.boardSlug, subject.qualificationSlug, subject.slug, paper.slug, { from: solveFrom ?? null })
+      : null;
 
   return (
     <li className="pp-row">

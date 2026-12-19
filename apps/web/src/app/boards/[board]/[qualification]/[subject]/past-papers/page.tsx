@@ -1,17 +1,15 @@
-import { FreeUseNote } from "@/components/access/free-access";
 import { PageContainer, PageIntro, PrototypeNote } from "@/components/discovery/page-intro";
 import { RelatedResources } from "@/components/discovery/related-resources";
 import { OwnedStrip } from "@/components/my-library/owned-strip";
 import { PaperListing } from "@/components/papers/paper-listing";
 import { getBoardBySlug, isBoardSlug } from "@/data/boards";
 import { getBoardTerms, getQualification, getSubject } from "@/data/curriculum";
-import { freeAccessOffer } from "@/data/free-access-offers";
 import { subjectKey } from "@/data/learner";
 import { getPastPapers, pluralDocLabel } from "@/data/past-papers";
 import { papersWithVideos } from "@/data/video/catalog";
 import { routes } from "@/lib/routes";
 import { getSolvedPapersForSubject } from "@/lib/yearly-solved-papers/store";
-import { freeSubjectOf, resourceDescription } from "@/lib/subject-page";
+import { resourceDescription } from "@/lib/subject-page";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -80,7 +78,6 @@ export default async function PastPapersPage({ params, searchParams }: Props) {
       />
 
       <OwnedStrip board={board.slug} subjectKey={subjectKey(board.slug, qualification.slug, subject.slug)} />
-      <FreeUseNote meter="past-papers" subject={freeSubjectOf(found)} offer={freeAccessOffer(board.slug, qualification.slug, subject.slug, "past-papers")} />
 
       <PaperListing
         board={board.slug}

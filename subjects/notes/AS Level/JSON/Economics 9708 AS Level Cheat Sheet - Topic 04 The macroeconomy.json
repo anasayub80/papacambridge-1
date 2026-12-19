@@ -1,0 +1,1215 @@
+{
+ "schema_version": "1.0",
+ "kind": "cheat_sheet",
+ "status": "ready",
+ "qualification": {
+  "board": "Cambridge International",
+  "level": "AS & A Level",
+  "subject": "Economics",
+  "code": "9708",
+  "syllabus_version": "2026-2028 (Version 2)",
+  "stage": "AS Level",
+  "papers": [
+   "Paper 1",
+   "Paper 2"
+  ]
+ },
+ "topic": {
+  "number": "4",
+  "title": "The macroeconomy",
+  "refs": [
+   "4.1",
+   "4.2",
+   "4.3",
+   "4.4",
+   "4.5",
+   "4.6"
+  ],
+  "key_concepts": [
+   "Equilibrium and disequilibrium",
+   "Time",
+   "Progress and development"
+  ]
+ },
+ "sections": [
+  {
+   "id": "4-1",
+   "ref": "4.1",
+   "title": "National income statistics",
+   "objectives": [
+    "4.1.1",
+    "4.1.2",
+    "4.1.3",
+    "4.1.4"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "4.1.1",
+     "text": "National income"
+    },
+    {
+     "type": "definition",
+     "term": "National income",
+     "md": "Total value of goods and services produced in an economy in a period (a year). Output $\\equiv$ income $\\equiv$ expenditure. Used for growth, living standards (per head), policy, planning."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.1.2",
+     "text": "GDP, GNI, NNI"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Measure",
+      "Definition / formula"
+     ],
+     "rows": [
+      [
+       "**GDP**",
+       "Value of output produced **within the borders**, whoever owns the factors"
+      ],
+      [
+       "**GNI**",
+       "GDP + **net primary income from abroad** (income of residents)"
+      ],
+      [
+       "**NNI**",
+       "GNI − **depreciation**"
+      ]
+     ],
+     "widths": [
+      16,
+      84
+     ]
+    },
+    {
+     "type": "text",
+     "md": "**3 methods:** output (sum of **value added**: avoid double counting); income (wages, rent, interest, profit; **exclude transfer payments**); expenditure $C + I + G + (X - M)$ (exclude second-hand goods, shares)."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.1.3",
+     "text": "Market prices to basic prices"
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{Basic} = \\mathrm{market} - \\mathrm{indirect taxes} + \\mathrm{subsidies}"
+    },
+    {
+     "type": "subheading",
+     "ref": "4.1.4",
+     "text": "Gross to net"
+    },
+    {
+     "type": "text",
+     "md": "**Net = gross − depreciation** (capital consumption: wear and tear, obsolescence). Net = output available without running down capital; depreciation is only estimated."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Reversing the price adjustment (popular wrong MCQ answer, June 2026). Market prices **include** indirect taxes: to get basic prices **deduct taxes, add subsidies**. And GNI per head $\\neq$ GNI."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "GDP omits the informal economy, housework, quality, distribution, leisure and pollution: an output measure, not welfare. Use **real GDP/GNI per head** for living standards; Ireland's GDP is inflated by multinationals' profits (GNI* used)."
+    }
+   ]
+  },
+  {
+   "id": "4-2",
+   "ref": "4.2",
+   "title": "Circular flow of income",
+   "objectives": [
+    "4.2.1",
+    "4.2.2",
+    "4.2.3"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "4.2.1",
+     "text": "Closed and open economy"
+    },
+    {
+     "type": "text",
+     "md": "Households sell factor services to firms for **factor incomes**; spend them on firms' output (**C**). Closed = no trade; open = trade. Sectors: households, firms, financial sector, government, foreign sector."
+    },
+    {
+     "type": "figure",
+     "id": "cf",
+     "file": "visuals/Economics 9708 AS Level Cheat Sheet - Topic 04 The macroeconomy - fig-cf.svg",
+     "caption": "Circular flow with leakages (W) and injections (J).",
+     "alt": "Circular flow households firms with leakages and injections",
+     "width_mm": 82,
+     "objectives": [
+      "4.2.1",
+      "4.2.2",
+      "4.2.3"
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "4.2.2",
+     "text": "Injections and leakages"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Leakage W",
+      "Injection J"
+     ],
+     "rows": [
+      [
+       "Savings S",
+       "Investment I"
+      ],
+      [
+       "Taxes T",
+       "Govt spending G"
+      ],
+      [
+       "Imports M",
+       "Exports X"
+      ]
+     ],
+     "widths": [
+      50,
+      50
+     ]
+    },
+    {
+     "type": "text",
+     "md": "Decided by **different groups for different reasons**, so need not be equal."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.2.3",
+     "text": "Equilibrium and disequilibrium"
+    },
+    {
+     "type": "text",
+     "md": "Equilibrium: $I + G + X = S + T + M$. $J > W$: income **rises**; $J < W$: income **falls** (until W adjusts to equal J). Equilibrium $\\neq$ full employment."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "A **fall in an injection** (e.g. less R&D spending) is not a leakage (June 2026 report). Transfer payments are not part of G."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Open $\\to$ closed removes X **and** M: income falls if X > M was the case, rises if M > X; also depends on switching import spending to home goods."
+    }
+   ]
+  },
+  {
+   "id": "4-3",
+   "ref": "4.3",
+   "title": "AD and AS analysis",
+   "objectives": [
+    "4.3.1",
+    "4.3.2",
+    "4.3.3",
+    "4.3.4",
+    "4.3.5",
+    "4.3.6",
+    "4.3.7",
+    "4.3.8",
+    "4.3.9",
+    "4.3.10",
+    "4.3.11",
+    "4.3.12"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "4.3.1",
+     "text": "AD"
+    },
+    {
+     "type": "definition",
+     "term": "AD",
+     "md": "Total **planned spending** on an economy's goods and services at each **price level** in a period."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.3.2",
+     "text": "Components"
+    },
+    {
+     "type": "text",
+     "md": "$AD = C + I + G + (X - M)$. **C** household spending; **I** firms' spending on capital goods and stocks (not shares); **G** govt spending on goods/services (not transfers); **X − M** net exports."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.3.3",
+     "text": "Determinants of AD"
+    },
+    {
+     "type": "table",
+     "header": [
+      "",
+      "Main determinants"
+     ],
+     "rows": [
+      [
+       "C",
+       "disposable income, interest rates, confidence, wealth, credit"
+      ],
+      [
+       "I",
+       "interest rates, expected demand/profit, technology, corporate tax"
+      ],
+      [
+       "G",
+       "government priorities, cycle, politics, debt"
+      ],
+      [
+       "X−M",
+       "exchange rate, relative inflation, incomes at home/abroad, protectionism"
+      ]
+     ],
+     "widths": [
+      10,
+      90
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "4.3.4",
+     "text": "AD slopes down"
+    },
+    {
+     "type": "text",
+     "md": "Lower price level $\\to$ (1) **wealth effect** (real value of money/assets up); (2) **interest rate effect** (less money needed, r falls); (3) **trade effect** (X more competitive). Not micro substitution."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.3.5",
+     "text": "Shifts in AD"
+    },
+    {
+     "type": "text",
+     "md": "Any non-price change in C, I, G, X−M: r cut, tax cut, higher G, confidence, depreciation, growth abroad $\\to$ AD right."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.3.6",
+     "text": "AS"
+    },
+    {
+     "type": "definition",
+     "term": "AS",
+     "md": "Total output firms are **willing and able** to supply at each **price level** in a period. SRAS: factor prices fixed. LRAS: productive capacity."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.3.7",
+     "text": "Determinants of AS"
+    },
+    {
+     "type": "text",
+     "md": "**SRAS** = costs: wages, raw materials/energy, import prices (exchange rate), indirect taxes/subsidies. **LRAS** = quantity and quality of resources: labour force, skills, capital, technology, institutions."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.3.8",
+     "text": "Shapes"
+    },
+    {
+     "type": "text",
+     "md": "**SRAS** upward (line or sweeping curve): fixed money wages + rising marginal costs. **LRAS** vertical at Yf (classical) **or** three sections: highly elastic (spare capacity) $\\to$ upward (bottlenecks) $\\to$ vertical (full capacity)."
+    },
+    {
+     "type": "figure",
+     "id": "as-shapes",
+     "file": "visuals/Economics 9708 AS Level Cheat Sheet - Topic 04 The macroeconomy - fig-as-shapes.svg",
+     "caption": "Left: equilibrium AD = SRAS at Ye below Yf. Right: three-section LRAS.",
+     "alt": "AD SRAS LRAS equilibrium and three-section LRAS",
+     "width_mm": 82,
+     "objectives": [
+      "4.3.8",
+      "4.3.11"
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "4.3.9",
+     "text": "Shifts in SRAS and LRAS"
+    },
+    {
+     "type": "text",
+     "md": "SRAS left: higher wages, oil, indirect tax, depreciation. LRAS right (and SRAS): education/training, migration, investment, technology. Disaster/war: both left."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.3.10",
+     "text": "Movement vs shift"
+    },
+    {
+     "type": "table",
+     "header": [
+      "",
+      "Movement along",
+      "Shift"
+     ],
+     "rows": [
+      [
+       "AD",
+       "price level changes",
+       "non-price determinant"
+      ],
+      [
+       "AS",
+       "price level changes (AD shifted)",
+       "SRAS: costs; LRAS: capacity"
+      ]
+     ],
+     "widths": [
+      10,
+      45,
+      45
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "4.3.11",
+     "text": "Equilibrium"
+    },
+    {
+     "type": "text",
+     "md": "AD = AS sets **real output, price level** and (derived demand) **employment**. Above Pe: unsold stocks, cut P and Y; below Pe: shortages, raise P and Y. Ye can be below Yf (spare capacity, unemployment)."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.3.12",
+     "text": "Effects of shifts"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Shift",
+      "Y",
+      "PL",
+      "Jobs"
+     ],
+     "rows": [
+      [
+       "AD$\\uparrow$, spare capacity",
+       "$\\uparrow\\uparrow$",
+       "same",
+       "$\\uparrow$"
+      ],
+      [
+       "AD$\\uparrow$, near/at Yf",
+       "same / $\\uparrow$",
+       "$\\uparrow\\uparrow$",
+       "same"
+      ],
+      [
+       "AD$\\downarrow$",
+       "$\\downarrow$",
+       "$\\downarrow$",
+       "$\\downarrow$"
+      ],
+      [
+       "SRAS$\\downarrow$ (stagflation)",
+       "$\\downarrow$",
+       "$\\uparrow$",
+       "$\\downarrow$"
+      ],
+      [
+       "SRAS/LRAS$\\uparrow$",
+       "$\\uparrow$",
+       "$\\downarrow$",
+       "$\\uparrow$"
+      ]
+     ],
+     "widths": [
+      46,
+      18,
+      18,
+      18
+     ]
+    },
+    {
+     "type": "figure",
+     "id": "shifts",
+     "file": "visuals/Economics 9708 AS Level Cheat Sheet - Topic 04 The macroeconomy - fig-shifts.svg",
+     "caption": "(a) AD1 to AD2 near capacity: PL rises a lot, Y a little. (b) SRAS left: PL up, Y down.",
+     "alt": "AD increase on three-section AS and SRAS decrease",
+     "width_mm": 82,
+     "objectives": [
+      "4.3.12",
+      "4.6.4"
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "'Higher prices shift AD left': no, that is a movement **along** AD. 'Higher AD always causes inflation': no, depends on spare capacity."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Effect depends on **spare capacity** (slope of AS), size of shift, time lags, short vs long run (classical: only PL changes in the LR), and supply-side effects of G or I (shift LRAS too)."
+    }
+   ]
+  },
+  {
+   "id": "4-4",
+   "ref": "4.4",
+   "title": "Economic growth",
+   "objectives": [
+    "4.4.1",
+    "4.4.2",
+    "4.4.3",
+    "4.4.4",
+    "4.4.5"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "4.4.1",
+     "text": "Meaning"
+    },
+    {
+     "type": "text",
+     "md": "**Economic growth** = increase in **real GDP** over time. **Actual**: real GDP rises (move to PPC). **Potential**: capacity rises (PPC out, LRAS right). Recession: 2 quarters of negative growth."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.4.2",
+     "text": "Measurement"
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{Growth \\%} = \\frac{\\mathrm{real GDP}_{t} - \\mathrm{real GDP}_{t-1}}{\\mathrm{real GDP}_{t-1}} \\times 100"
+    },
+    {
+     "type": "text",
+     "md": "Living standards: **real GDP per head** = real GDP $\\div$ population (adjust for **both** inflation and population)."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.4.3",
+     "text": "Nominal vs real GDP"
+    },
+    {
+     "type": "text",
+     "md": "Nominal = current prices; real = constant prices. $\\mathrm{Real} = \\mathrm{nominal} \\times \\frac{100}{\\mathrm{deflator}}$. Real growth $\\approx$ nominal growth − inflation (5% nominal, 10% inflation: real **falls** about 5%)."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.4.4",
+     "text": "Causes"
+    },
+    {
+     "type": "text",
+     "md": "**Demand side** (short run, if spare capacity): C, I, G, X−M up. **Supply side** (long run): more **quantity** (labour, capital, land) or better **quality** (education, technology, productivity) of resources $\\to$ LRAS right."
+    },
+    {
+     "type": "figure",
+     "id": "growth",
+     "file": "visuals/Economics 9708 AS Level Cheat Sheet - Topic 04 The macroeconomy - fig-growth.svg",
+     "caption": "LRAS and AD both shift right: real GDP Y1 to Y2, price level stable.",
+     "alt": "LRAS and AD shift right together",
+     "width_mm": 55,
+     "objectives": [
+      "4.4.4"
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "4.4.5",
+     "text": "Consequences"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Benefits",
+      "Costs"
+     ],
+     "rows": [
+      [
+       "higher living standards; fewer unemployed",
+       "opportunity cost (consumption forgone for investment)"
+      ],
+      [
+       "more tax revenue (public services, transfers)",
+       "inflation if AD > capacity; current account deficit"
+      ],
+      [
+       "profits, confidence, prestige",
+       "pollution, resource depletion, inequality"
+      ]
+     ],
+     "widths": [
+      50,
+      50
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Inverting the GDP deflator (June 2026): **divide** nominal GDP by the deflator, $\\times$ 100. A lower growth rate is still growth."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Benefits outweigh costs more for **low-income** economies (poverty); depends on the **source** (productivity vs debt boom), **rate**, **distribution** and **sustainability**. Growth needs **quality** of resources, not only quantity."
+    }
+   ]
+  },
+  {
+   "id": "4-5",
+   "ref": "4.5",
+   "title": "Unemployment",
+   "objectives": [
+    "4.5.1",
+    "4.5.2",
+    "4.5.3",
+    "4.5.4"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "4.5.1",
+     "text": "Meaning"
+    },
+    {
+     "type": "text",
+     "md": "**Unemployed**: of working age, willing and able to work, seeking work, without a job. Labour force = employed + unemployed. $\\mathrm{Rate} = \\frac{\\mathrm{unemployed}}{\\mathrm{labour force}} \\times 100$. Level (number) can rise while rate falls."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.5.2",
+     "text": "Measures and difficulties"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Claimant count",
+      "Labour Force Survey (ILO)"
+     ],
+     "rows": [
+      [
+       "people claiming benefits: cheap, quick, regional",
+       "sample survey: no job, sought work in last 4 weeks, can start in 2 weeks"
+      ],
+      [
+       "misses non-claimants; changes with benefit rules (manipulation)",
+       "internationally comparable; costly, slower, sampling error; usually **higher**"
+      ]
+     ],
+     "widths": [
+      50,
+      50
+     ]
+    },
+    {
+     "type": "text",
+     "md": "Difficulties: hidden unemployment (discouraged workers), underemployment, informal economy, people on schemes, data accuracy."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.5.3",
+     "text": "Types and causes"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Type",
+      "Cause",
+      "Cure"
+     ],
+     "rows": [
+      [
+       "**Frictional**",
+       "between jobs; imperfect information",
+       "job centres, information"
+      ],
+      [
+       "**Structural**",
+       "long-term change in industries; skills/location mismatch",
+       "retraining, mobility"
+      ],
+      [
+       "**Cyclical**",
+       "fall in AD (recession)",
+       "raise AD"
+      ],
+      [
+       "**Seasonal**",
+       "regular seasonal demand changes",
+       "diversify"
+      ],
+      [
+       "**Technological**",
+       "labour replaced by machines/AI",
+       "retraining"
+      ]
+     ],
+     "widths": [
+      22,
+      50,
+      28
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "4.5.4",
+     "text": "Consequences"
+    },
+    {
+     "type": "text",
+     "md": "**Individuals**: lost income, skills, health. **Firms**: lower demand but bigger labour pool, less wage pressure. **Govt**: less tax, more benefits: bigger deficit, opportunity cost. **Economy**: lost output (inside PPC), inequality, social problems."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Confusing frictional (jobs exist, takes time to find: short term) with structural (no matching jobs: long term) (June 2026 report)."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Damage depends on **duration** (long-term scars), **type** (structural worse than frictional), rate, benefits and retraining; cyclical can turn structural if it lasts."
+    }
+   ]
+  },
+  {
+   "id": "4-6",
+   "ref": "4.6",
+   "title": "Price stability",
+   "objectives": [
+    "4.6.1",
+    "4.6.2",
+    "4.6.3",
+    "4.6.4",
+    "4.6.5"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "4.6.1",
+     "text": "Inflation, deflation, disinflation"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Term",
+      "Meaning",
+      "Example"
+     ],
+     "rows": [
+      [
+       "**Inflation**",
+       "sustained rise in the general price level",
+       "+3%"
+      ],
+      [
+       "**Deflation**",
+       "sustained fall in the general price level",
+       "−1%"
+      ],
+      [
+       "**Disinflation**",
+       "fall in the **rate** of inflation (prices still rising)",
+       "6% $\\to$ 3%"
+      ]
+     ],
+     "widths": [
+      22,
+      60,
+      18
+     ]
+    },
+    {
+     "type": "text",
+     "md": "Deflation: 'bad' if from AD falling (Y and jobs fall); 'good' if from AS rising (Y rises)."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.6.2",
+     "text": "CPI and its difficulties"
+    },
+    {
+     "type": "text",
+     "md": "Base year = 100; household expenditure survey gives **weights**; basket of items; price collection; weighted average. $\\mathrm{CPI} = \\frac{\\sum(w \\times \\mathrm{index})}{\\sum w}$; inflation = % change in CPI (index **points** $\\neq$ %)."
+    },
+    {
+     "type": "text",
+     "md": "Limits: 'average' household only; **quality changes**; new products; substitution; out-of-date weights; discounts/online/informal prices."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.6.3",
+     "text": "Nominal vs real"
+    },
+    {
+     "type": "text",
+     "md": "Nominal = current prices; real = inflation-adjusted. $\\mathrm{Real} = \\mathrm{nominal} \\times \\frac{\\mathrm{base index}}{\\mathrm{current index}}$. Real wage rises only if money wage growth **>** inflation. Real interest $\\approx$ nominal − inflation."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.6.4",
+     "text": "Causes"
+    },
+    {
+     "type": "text",
+     "md": "**Demand-pull**: AD grows faster than AS (near capacity; consumer/export boom, fiscal stimulus, low r). **Cost-push**: costs rise (wages > productivity, oil, depreciation, indirect tax) $\\to$ SRAS left; can trigger a **wage-price spiral**. See the diagram in 4.3.12."
+    },
+    {
+     "type": "subheading",
+     "ref": "4.6.5",
+     "text": "Consequences"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Who",
+      "Costs (high, unanticipated)",
+      "Gains"
+     ],
+     "rows": [
+      [
+       "Households",
+       "lower purchasing power (fixed incomes), savers lose, fiscal drag, shoe-leather costs",
+       "borrowers"
+      ],
+      [
+       "Firms",
+       "menu costs, uncertainty, less investment, lost competitiveness, inflationary noise",
+       "demand-led profits"
+      ],
+      [
+       "Govt/economy",
+       "current account worsens, spirals, hyperinflation risk",
+       "real debt falls"
+      ]
+     ],
+     "widths": [
+      16,
+      62,
+      22
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Saying prices fall when inflation falls: that is **disinflation**. A **rising** exchange rate makes cost-push **less** likely (cheaper imports)."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Damage depends on the **rate** (2% is fine), whether **anticipated**/index-linked, relative to trading partners, the cause (demand-pull with growth vs cost-push with stagflation) and **who** (debtors gain, fixed-income earners lose)."
+    }
+   ]
+  },
+  {
+   "id": "exam-hacks",
+   "title": "Exam hacks",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "**Axes**: price level and real output/real GDP. Never 'price' and 'quantity' on AD/AS.",
+      "**Label everything**: AD1, AD2, SRAS, LRAS, P1, P2, Y1, Y2, Yf, arrows for shifts. Show **both** output and price level changes.",
+      "**AD shift questions**: name the component, give a 2-3 link chain, draw it, then 'it depends on spare capacity'.",
+      "**Calculations**: show the formula, use real (not nominal) data, give % to 1 d.p., state the unit and interpret the sign.",
+      "**8-mark (a)**: 3 AO1 (definitions + diagram), 3 AO2 (chains), 2 AO3 (assessment + **justified conclusion**).",
+      "**12-mark (b)**: two sides or an alternative (e.g. compare with another type/policy); no AO3 if one-sided; end with 'it depends most on...'.",
+      "**MCQ traps**: basic vs market prices; injection vs leakage; disinflation vs deflation; inverted deflator; per head vs total; points vs %."
+     ]
+    }
+   ]
+  }
+ ],
+ "coverage": [
+  {
+   "objective": "4.1.1",
+   "summary": "I can explain what national income measures and why output, income and expenditure give the same total.",
+   "sections": [
+    "4-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.1.2",
+   "summary": "I can define GDP, GNI and NNI, describe the output, income and expenditure methods, and calculate one measure from another.",
+   "sections": [
+    "4-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.1.3",
+   "summary": "I can convert a measure from market prices to basic prices (subtract indirect taxes, add subsidies) and back.",
+   "sections": [
+    "4-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.1.4",
+   "summary": "I can convert gross values to net values by subtracting depreciation (capital consumption).",
+   "sections": [
+    "4-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.2.1",
+   "summary": "I can draw and explain the circular flow of income in a closed and an open economy with government.",
+   "sections": [
+    "4-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.2.2",
+   "summary": "I can identify injections (I, G, X) and leakages (S, T, M) and explain how they change the flow of income.",
+   "sections": [
+    "4-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.2.3",
+   "summary": "I can explain why national income is in equilibrium when injections equal leakages and how it changes when they differ.",
+   "sections": [
+    "4-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.3.1",
+   "summary": "I can define aggregate demand precisely.",
+   "sections": [
+    "4-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.3.2",
+   "summary": "I can state and explain each component of AD.",
+   "sections": [
+    "4-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.3.3",
+   "summary": "I can explain the main factors that change C, I, G and (X – M).",
+   "sections": [
+    "4-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.3.4",
+   "summary": "I can explain why the AD curve slopes downwards (wealth, interest rate and international trade effects).",
+   "sections": [
+    "4-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.3.5",
+   "summary": "I can explain what shifts AD and show the shift on a diagram.",
+   "sections": [
+    "4-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.3.6",
+   "summary": "I can define aggregate supply precisely.",
+   "sections": [
+    "4-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.3.7",
+   "summary": "I can explain what determines SRAS (costs) and LRAS (quantity and quality of resources).",
+   "sections": [
+    "4-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.3.8",
+   "summary": "I can draw and justify the SRAS curve and both versions of the LRAS curve.",
+   "sections": [
+    "4-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.3.9",
+   "summary": "I can explain and draw the causes of shifts in SRAS and LRAS.",
+   "sections": [
+    "4-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.3.10",
+   "summary": "I can distinguish a movement along AD or AS from a shift of the curve.",
+   "sections": [
+    "4-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.3.11",
+   "summary": "I can explain how AD/AS equilibrium is reached and how it determines real output, the price level and employment.",
+   "sections": [
+    "4-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.3.12",
+   "summary": "I can analyse, with diagrams, how shifts in AD, SRAS and LRAS change real output, the price level and employment.",
+   "sections": [
+    "4-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.4.1",
+   "summary": "I can define economic growth and distinguish actual from potential growth.",
+   "sections": [
+    "4-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.4.2",
+   "summary": "I can calculate the rate of economic growth from real GDP data (and real GDP per head).",
+   "sections": [
+    "4-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.4.3",
+   "summary": "I can distinguish nominal from real GDP growth and convert using a price index or deflator.",
+   "sections": [
+    "4-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.4.4",
+   "summary": "I can explain the demand-side and supply-side causes of economic growth.",
+   "sections": [
+    "4-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.4.5",
+   "summary": "I can evaluate the benefits and costs of economic growth.",
+   "sections": [
+    "4-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.5.1",
+   "summary": "I can define unemployment, the labour force and the unemployment rate.",
+   "sections": [
+    "4-5"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.5.2",
+   "summary": "I can compare the claimant count and the Labour Force Survey and explain the difficulties of measuring unemployment.",
+   "sections": [
+    "4-5"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.5.3",
+   "summary": "I can explain the causes of frictional, structural, cyclical, seasonal and technological unemployment.",
+   "sections": [
+    "4-5"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.5.4",
+   "summary": "I can evaluate the consequences of unemployment for individuals, firms, the government and the economy.",
+   "sections": [
+    "4-5"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.6.1",
+   "summary": "I can define and distinguish inflation, deflation and disinflation.",
+   "sections": [
+    "4-6"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.6.2",
+   "summary": "I can explain how a weighted CPI is built, calculate inflation from it and explain its limitations.",
+   "sections": [
+    "4-6"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.6.3",
+   "summary": "I can distinguish nominal from real values and convert between them.",
+   "sections": [
+    "4-6"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.6.4",
+   "summary": "I can explain and draw cost-push and demand-pull inflation.",
+   "sections": [
+    "4-6"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "4.6.5",
+   "summary": "I can evaluate the consequences of inflation (and deflation) for households, firms, the government and the economy.",
+   "sections": [
+    "4-6"
+   ],
+   "status": "covered"
+  }
+ ],
+ "sources": [
+  {
+   "id": "syl",
+   "role": "syllabus",
+   "title": "Cambridge International AS & A Level Economics 9708 syllabus for 2026, 2027 and 2028 (Version 2)",
+   "url": "https://www.cambridgeinternational.org/Images/697423-2026-2028-syllabus.pdf",
+   "pages": "pp.19-21",
+   "used_for": "learning points 4.1.1-4.6.5 and key concepts"
+  },
+  {
+   "id": "er26",
+   "role": "examiner_report",
+   "title": "9708 June 2026 Examiner Report",
+   "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9708%20Economics%20June%202026%20Examiner%20Report.pdf",
+   "pages": "Papers 11-13 MCQ comments; Papers 21-23 Section C",
+   "used_for": "examiner comments and common mistakes"
+  },
+  {
+   "id": "ms_s26_22",
+   "role": "mark_scheme",
+   "title": "9708/22 Mark Scheme May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_ms_22.pdf",
+   "pages": "Q4, Q5",
+   "used_for": "growth, real vs nominal GDP, circular flow essay content and AO split"
+  },
+  {
+   "id": "qp_s26_22",
+   "role": "question_paper",
+   "title": "9708/22 Question Paper May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_22.pdf",
+   "used_for": "essay questions"
+  },
+  {
+   "id": "ms_w25_22",
+   "role": "mark_scheme",
+   "title": "9708/22 Mark Scheme October/November 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_ms_22.pdf",
+   "pages": "Q5",
+   "used_for": "AD/inflation and consequences of inflation essays"
+  },
+  {
+   "id": "qp_w25_22",
+   "role": "question_paper",
+   "title": "9708/22 Question Paper October/November 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_qp_22.pdf",
+   "used_for": "essay questions"
+  },
+  {
+   "id": "ms_s25_22",
+   "role": "mark_scheme",
+   "title": "9708/22 Mark Scheme May/June 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_ms_22.pdf",
+   "pages": "Q4",
+   "used_for": "deflation diagrams and inflation policy essay"
+  },
+  {
+   "id": "qp_s25_22",
+   "role": "question_paper",
+   "title": "9708/22 Question Paper May/June 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_qp_22.pdf",
+   "used_for": "South Africa unemployment data question; essay questions"
+  },
+  {
+   "id": "qp_s26_12",
+   "role": "question_paper",
+   "title": "9708/12 Question Paper May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_12.pdf",
+   "used_for": "multiple-choice traps (GDP adjustments, injections, employment)"
+  },
+  {
+   "id": "qp_s25_12",
+   "role": "question_paper",
+   "title": "9708/12 Question Paper May/June 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_qp_12.pdf",
+   "used_for": "multiple-choice traps (frictional unemployment, AD slope, national income)"
+  },
+  {
+   "id": "ons",
+   "role": "reference",
+   "title": "UK Office for National Statistics: CPI inflation, unemployment (Labour Force Survey) and claimant count",
+   "url": "https://www.ons.gov.uk/economy/inflationandpriceindices",
+   "used_for": "UK CPI peak 11.1% (October 2022) and fall to 2.0% (May 2024); UK measures of unemployment"
+  },
+  {
+   "id": "bls",
+   "role": "reference",
+   "title": "US Bureau of Labor Statistics: CPI and unemployment",
+   "url": "https://www.bls.gov/cpi/",
+   "used_for": "US CPI inflation 9.1% (June 2022); US unemployment 10% (October 2009)"
+  },
+  {
+   "id": "cso",
+   "role": "reference",
+   "title": "Central Statistics Office Ireland: modified GNI (GNI*)",
+   "url": "https://www.cso.ie/",
+   "used_for": "Ireland 2015 GDP distortion and GNI*"
+  },
+  {
+   "id": "turkstat",
+   "role": "reference",
+   "title": "Turkish Statistical Institute: consumer price index",
+   "url": "https://www.tuik.gov.tr/",
+   "used_for": "Turkey CPI inflation about 85% (October 2022)"
+  },
+  {
+   "id": "ilo",
+   "role": "reference",
+   "title": "International Labour Organization: definition of unemployment and informal employment",
+   "url": "https://www.ilo.org/",
+   "used_for": "ILO unemployment definition; size of informal employment"
+  },
+  {
+   "id": "statssa",
+   "role": "reference",
+   "title": "Statistics South Africa: Quarterly Labour Force Survey",
+   "url": "https://www.statssa.gov.za/",
+   "used_for": "South African unemployment rate above 30%"
+  }
+ ]
+}

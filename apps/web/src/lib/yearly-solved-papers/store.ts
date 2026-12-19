@@ -17,6 +17,7 @@ import {
   type SolvedPaperSubjectGroup,
   type SolvedPaperSummary,
   type SolvedPaperVisual,
+  type SolvedQuestionCrop,
 } from "./model";
 
 /*
@@ -76,6 +77,33 @@ const IMAGE_MIME: Readonly<Record<string, string>> = {
   ".webp": "image/webp",
 };
 
+interface QuestionCropManifest {
+  readonly referencePages?: readonly SolvedQuestionCrop[];
+  readonly questionIntros?: Readonly<Record<string, readonly SolvedQuestionCrop[]>>;
+  readonly partIntros?: Readonly<Record<string, readonly SolvedQuestionCrop[]>>;
+  readonly partCrops?: Readonly<Record<string, readonly SolvedQuestionCrop[]>>;
+}
+
+function publicQuestionsRoot(): string {
+  const fromApp = resolve(/*turbopackIgnore: true*/ join(process.cwd(), "public", "yearly-solved-questions"));
+  if (existsSync(fromApp)) return fromApp;
+  return resolve(/*turbopackIgnore: true*/ join(process.cwd(), "apps", "web", "public", "yearly-solved-questions"));
+}
+
+function loadCropManifest(
+  board: BoardSlug,
+  qualificationSlug: string,
+  subjectSlug: string,
+  paperSlug: string,
+): QuestionCropManifest | null {
+  const manifestPath = join(publicQuestionsRoot(), board, qualificationSlug, subjectSlug, paperSlug, "manifest.json");
+  if (!existsSync(manifestPath)) return null;
+  try {
+    return JSON.parse(readFileSync(manifestPath, "utf8")) as QuestionCropManifest;
+  } catch {
+    return null;
+  }
+}
 /** Resolve the `subjects/` directory (env override, repo root when cwd is `apps/web`, or cwd). */
 export function subjectsDir(): string {
   const override = process.env.PC_SUBJECTS_DIR;
@@ -148,7 +176,7 @@ function resolveCurriculumSubject(meta: SolvedPaperMeta): Subject | null {
 function walkJsonFiles(dir: string, out: string[] = []): string[] {
   if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name.startsWith(".") || entry.name === "PDFs" || entry.name === "visuals") continue;
+    if (entry.name.startsWith(".") || entry.name === "PDFs" || entry.name === "visuals" || entry.name === "notes") continue;
     const full = join(dir, entry.name);
     if (entry.isDirectory()) {
       walkJsonFiles(full, out);
@@ -229,11 +257,15 @@ function parseRawPaper(
     };
   }
 
+  const cropManifest = loadCropManifest(subject.boardSlug, subject.qualificationSlug, subject.slug, paperSlug);
+
   const parts: SolvedPaperPart[] = [];
   for (let idx = 0; idx < data.questions.length; idx++) {
     const q = data.questions[idx];
     if (!q || typeof q.id !== "string" || typeof q.label !== "string" || typeof q.answer_markdown !== "string") continue;
     const { questionNumber, partLabel } = parseQuestionLabel(q.label, idx + 1);
+    const introCrops = cropManifest?.partIntros?.[q.id];
+    const questionCrops = cropManifest?.partCrops?.[q.id];
     parts.push({
       id: q.id,
       label: q.label,
@@ -247,12 +279,17 @@ function parseRawPaper(
       ...(typeof q.marking_note === "string" && q.marking_note.trim() ? { marking_note: q.marking_note } : {}),
       ...(Array.isArray(q.evidence) ? { evidence: q.evidence } : {}),
       visual_ids: Array.isArray(q.visual_ids) ? q.visual_ids.filter((id: unknown): id is string => typeof id === "string") : [],
+      ...(introCrops?.length ? { introCrops } : {}),
+      ...(questionCrops?.length ? { questionCrops } : {}),
     });
   }
 
   if (parts.length === 0) return null;
 
-  const questions = groupSolvedParts(parts);
+  const questions = groupSolvedParts(parts).map((group) => {
+    const introCrops = cropManifest?.questionIntros?.[group.id];
+    return introCrops?.length ? { ...group, introCrops } : group;
+  });
   const gaps: SolvedPaperGap[] = (data.gaps ?? [])
     .filter((g): g is { description: string; affected_question_ids?: unknown[] } => Boolean(g && typeof g.description === "string"))
     .map((g) => ({
@@ -314,6 +351,7 @@ function parseRawPaper(
     questions,
     visuals: visualsMap,
     gaps,
+    ...(cropManifest?.referencePages?.length ? { referencePages: cropManifest.referencePages } : {}),
   };
 
   return { indexed: { jsonPath, jsonDir, summary, visualFiles }, doc };

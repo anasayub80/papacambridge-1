@@ -1,9 +1,6 @@
-import { FreeAccessGate } from "@/components/access/free-access";
-import { PageIntro } from "@/components/discovery/page-intro";
 import { PaperWorkspace } from "@/components/workspace/paper-workspace";
 import { getBoardBySlug, isBoardSlug } from "@/data/boards";
-import { getBoardTerms, getQualification, getSubject } from "@/data/curriculum";
-import { freeAccessOffer } from "@/data/free-access-offers";
+import { getQualification, getSubject } from "@/data/curriculum";
 import {
   findPastPaperItem,
   getPastPapers,
@@ -21,7 +18,8 @@ import { videosForPaper } from "@/data/video/catalog";
 import type { MappedQuestion } from "@/lib/assistant/samples/respond";
 import { topicSlugOf } from "@/lib/video/links";
 import { routes } from "@/lib/routes";
-import { freeSubjectOf, resourceDescription, subjectCrumbs, subjectEyebrow, subjectLabel } from "@/lib/subject-page";
+import { getSolvedPaper } from "@/lib/yearly-solved-papers/store";
+import { resourceDescription } from "@/lib/subject-page";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import "@/app/video.css";
@@ -111,7 +109,10 @@ export default async function PaperReaderPage({ params, searchParams }: Props) {
     }
   }
 
-  const workspace = (
+  const hasSolvedPaper =
+    found.item.type === "paper" && Boolean(getSolvedPaper(found.board.slug, found.qualification.slug, found.subject.slug, i));
+
+  return (
     <PaperWorkspace
       board={found.board.slug}
       qualificationSlug={found.qualification.slug}
@@ -125,31 +126,7 @@ export default async function PaperReaderPage({ params, searchParams }: Props) {
       initialWatch={first(query.watch) ?? null}
       videoTopics={videoTopics}
       mappedQuestions={mapped}
+      hasSolvedPaper={hasSolvedPaper}
     />
-  );
-  // Series documents (grade thresholds, examiner reports…) are never counted; a question paper is,
-  // once, with its mark scheme, while a free limit applies (owner brief, 14 Dec 2026).
-  if (found.item.type !== "paper") return workspace;
-  const subject = { ...found, terms: getBoardTerms(found.board.slug) };
-  const heading = found.item.paper.identifier ?? paperHeading(found.collection, found.item.paper);
-  const listing = routes.pastPapers(found.board.slug, found.qualification.slug, found.subject.slug);
-  return (
-    <FreeAccessGate
-      meter="past-papers"
-      subject={freeSubjectOf(found)}
-      item={i}
-      offer={freeAccessOffer(found.board.slug, found.qualification.slug, found.subject.slug, "past-papers")}
-      intro={
-        <PageIntro
-          crumbs={subjectCrumbs(subject, [{ label: "Past papers", href: listing }, { label: heading }])}
-          eyebrow={subjectEyebrow(subject)}
-          title={heading}
-          description={seriesLabel(found.item.group)}
-        />
-      }
-      back={{ label: `All ${subjectLabel(found.subject)} past papers`, href: listing }}
-    >
-      {workspace}
-    </FreeAccessGate>
   );
 }

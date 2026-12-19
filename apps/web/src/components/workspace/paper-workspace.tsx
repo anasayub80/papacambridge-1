@@ -104,6 +104,8 @@ export interface PaperWorkspaceProps {
   videoTopics?: Readonly<Record<string, { readonly name: string; readonly href: string }>>;
   /** The paper's questions mapped to topics, for the study assistant (prepared MCQ papers only, 1B.7). */
   mappedQuestions?: readonly MappedQuestion[];
+  /** True when an actual supplied paper exists in `subjects/` so Solve Online is offered in the header. */
+  hasSolvedPaper?: boolean;
 }
 
 const THEME_OPTIONS: ReadonlyArray<{ value: ThemePreference; label: string }> = [
@@ -209,6 +211,7 @@ function Workspace({
   initialWatch = null,
   videoTopics = NO_TOPICS,
   mappedQuestions = NO_MAPPED,
+  hasSolvedPaper = false,
   collection,
   item,
 }: PaperWorkspaceProps & { collection: PastPaperCollection; item: PastPaperItem }) {
@@ -466,9 +469,9 @@ function Workspace({
     isSupportedPaper(`${board}/${qualificationSlug}/${subjectSlug}`, { paper: item.paper.paper, year: item.paper.year, variant: item.paper.variant ?? null })
       ? routes.mcqPaper(board, qualificationSlug, subjectSlug, item.paper.slug)
       : null;
-  // A retyped written paper can be answered online, part by part (option B prototype).
+  // A retyped written paper or supplied `subjects/` paper can be answered online, part by part.
   const answerHref =
-    item.type === "paper" && hasInteractivePaper(`${board}/${qualificationSlug}/${subjectSlug}`, item.paper.slug)
+    item.type === "paper" && (hasInteractivePaper(`${board}/${qualificationSlug}/${subjectSlug}`, item.paper.slug) || hasSolvedPaper)
       ? routes.paperAnswer(board, qualificationSlug, subjectSlug, item.paper.slug)
       : null;
 

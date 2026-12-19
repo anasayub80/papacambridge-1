@@ -48,11 +48,6 @@ export function subjectEyebrow({ board, qualification, subject, terms }: Resolve
   return [`${board.code} ${qualification.name}`, code].filter(Boolean).join(" · ");
 }
 
-/** The subject as the free-limit components name it (components/access/free-access.tsx). */
-export function freeSubjectOf({ board, qualification, subject }: Pick<ResolvedSubject, "board" | "qualification" | "subject">) {
-  return { board: board.slug, qualification: qualification.slug, key: `${board.slug}/${qualification.slug}/${subject.slug}`, label: subjectLabel(subject) };
-}
-
 /** A search description for a subject's resource page: what it is, then the board, level and code. */
 export function resourceDescription(what: string, { board, qualification, subject }: Pick<ResolvedSubject, "board" | "qualification" | "subject">, extra = ""): string {
   return `${what} for ${board.code} ${qualification.name} ${subjectLabel(subject)}.${extra ? ` ${extra}` : ""}`;

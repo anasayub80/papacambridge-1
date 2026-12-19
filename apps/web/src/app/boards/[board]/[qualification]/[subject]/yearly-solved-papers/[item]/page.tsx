@@ -74,6 +74,9 @@ export default async function YearlySolvedPaperPage({ params, searchParams }: Pr
   const nextPaper = currentIdx >= 0 && currentIdx < siblings.length - 1 ? (siblings[currentIdx + 1] ?? null) : null;
 
   const code = subject.code ? ` ${subject.code}` : "";
+  const solveOnlineHref = routes.paperAnswer(board.slug, qualification.slug, subject.slug, i, {
+    from: routes.yearlySolvedPaper(board.slug, qualification.slug, subject.slug, i),
+  });
 
   return (
     <SolvedPaperWorkspace
@@ -85,6 +88,7 @@ export default async function YearlySolvedPaperPage({ params, searchParams }: Pr
         listHref,
         productHref,
         readerHref,
+        solveOnlineHref,
         prevPaper,
         nextPaper,
       }}

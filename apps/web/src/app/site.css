@@ -814,20 +814,6 @@ a.runs__row:hover .runs__go { transform: translateX(3px); color: var(--accent-te
 .proute__opt { display: grid; gap: 10px; align-content: start; justify-items: start; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text-2); font-size: 15px; line-height: 23px; }
 .proute__k { color: var(--text); font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 @media (max-width: 720px) { .proute__opts { grid-template-columns: minmax(0, 1fr); } }
-/* Free access limits (owner brief, 14 Dec 2026, "Unified catalogue"): the limit-reached panel reuses the
-   two options above; the note says where the free part stands. No new colours: the card, line and text tokens. */
-.flimit { margin: 24px 0 8px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
-.flimit__title { font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -.2px; color: var(--text); }
-.flimit__lede { margin-top: var(--space-head-lede); max-width: 720px; font-size: 15px; line-height: 23px; color: var(--text-2); }
-.flimit__lede .tag, .flimit-note .tag { white-space: normal; max-width: 100%; vertical-align: 1px; }
-.flimit .proute__opts { margin-top: 20px; }
-.flimit .proute__opt { background: var(--gray-50); border-color: var(--line-2); }
-/* A product title can be long ("See Mathematics 0580 Compiled Past Papers"): the button wraps inside its option. */
-.flimit .proute__opt .btn { max-width: 100%; white-space: normal; text-align: center; }
-.flimit__foot { margin-top: 16px; font-size: 15px; line-height: 23px; color: var(--text-2); }
-.flimit__foot a, .flimit .proute__opt p a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
-.flimit-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 23px; margin: 0 0 16px; font-size: 14px; line-height: 22px; color: var(--muted); }
-@media (max-width: 720px) { .flimit { padding: 20px 16px; } }
 /* "Your purchases" (owner brief, 14 Dec 2026): what a student owns, at the top of the regular page
    it belongs to. A plain bordered list like the site's rows; no tiles or icon containers. */
 .owned { margin: 24px 0 32px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }

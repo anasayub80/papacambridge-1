@@ -1,33 +1,27 @@
 import SubjectPage, { generateMetadata as subjectMetadata } from "@/app/boards/[board]/[qualification]/[subject]/page";
-import { generateMetadata as listingMetadata } from "@/app/boards/[board]/[qualification]/[subject]/past-papers/page";
-import { generateMetadata as readerMetadata } from "@/app/boards/[board]/[qualification]/[subject]/past-papers/[item]/page";
+import PastPapersPage, { generateMetadata as listingMetadata } from "@/app/boards/[board]/[qualification]/[subject]/past-papers/page";
+import PaperReaderPage, { generateMetadata as readerMetadata } from "@/app/boards/[board]/[qualification]/[subject]/past-papers/[item]/page";
 import { metadata as rootMetadata } from "@/app/layout";
 import { generateMetadata as productMetadata } from "@/app/products/[slug]/page";
 import { generateMetadata as productsMetadata } from "@/app/products/page";
-import { FreeAccessGate, FreeUseNote, type FreeSubject } from "@/components/access/free-access";
 import { AppProviders } from "@/components/providers";
 import { PRODUCTS_PER_PAGE, StoreCatalog } from "@/components/store/catalog";
 import { getSubject } from "@/data/curriculum";
-import { freeAccessOffer } from "@/data/free-access-offers";
 import { getPastPapers } from "@/data/past-papers";
 import { getProduct, getProducts, PRODUCT_TYPES } from "@/data/products";
 import { CATALOG_SECTIONS, MAIN_CATEGORIES, readSection, sectionOf } from "@/data/resource-catalog";
-import { FREE_LIMIT_FIXTURE_MARKER, SAMPLE_FREE_LIMITS } from "@/lib/access/free-limits-fixtures";
-import { FREE_LIMITS, freeLimit } from "@/lib/access/free-limits";
-import { FREE_USE_KEY, resetFreeUse } from "@/lib/access/free-use";
-import { freeAccess, type ResourceRef, type Viewer } from "@/lib/access/resource-access";
 import { routes } from "@/lib/routes";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { Metadata } from "next";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /*
- * The unified catalogue (owner brief, 14 Dec 2026): three main categories, no free or paid
- * grouping, free access decided by central limits, purchases and plans (never by the category
- * alone), and one canonical, described page per resource.
+ * The unified catalogue (owner brief, 14 Dec 2026) and unlimited Free Past Papers (owner, 19 Dec
+ * 2026): four main product categories, no free or paid grouping, unlimited Free Past Papers without
+ * sign-in or usage limits, and one canonical, described page per resource.
  */
 
 const nav = vi.hoisted(() => ({ search: new URLSearchParams(), pathname: "/" }));
@@ -52,14 +46,10 @@ vi.mock("@/components/workspace/pdf-engine", () => ({
 }));
 
 const MATHS = { board: "caie", qualification: "igcse", subject: "mathematics-0580" } as const;
-const MATHS_SUBJECT: FreeSubject = { board: "caie", qualification: "igcse", key: "caie/igcse/mathematics-0580", label: "Mathematics 0580" };
 const PACKS = /\bpacks?\b/i;
 const FREE_OR_PAID_GROUP = /^(free|paid)\b|with a student plan|·\s*free\b/i;
 
 const noSearch = Promise.resolve({});
-const guest: Viewer = { signedIn: false, owned: [], plan: null };
-// Past papers: the one category with a free part since Topical Past Papers became a product only (owner, 18 Dec 2026).
-const mathsPapers: ResourceRef = { id: "caie-igcse-mathematics-0580-compiled-past-papers", board: "caie", qualification: "igcse", inPlan: false, meter: "past-papers" };
 
 function renderWithProviders(ui: ReactNode) {
   return render(<AppProviders>{ui}</AppProviders>);
@@ -68,7 +58,6 @@ function renderWithProviders(ui: ReactNode) {
 beforeEach(() => {
   window.sessionStorage.clear();
   window.localStorage.clear();
-  resetFreeUse();
 });
 
 afterEach(() => {
@@ -172,102 +161,136 @@ describe("the products catalogue", () => {
   });
 });
 
-describe("free access limits", () => {
-  it("sets no limit in an ordinary build, so nothing is limited, counted or stored", async () => {
-    vi.stubEnv("PC_FIXTURES", "0");
-    expect(FREE_LIMITS).toEqual({ "past-papers": null, "yearly-solved-papers": null, "topical-solved-papers": null, "topical-papers": null });
-    for (const meter of ["past-papers", "yearly-solved-papers", "topical-solved-papers", "topical-papers"] as const) expect(freeLimit(meter)).toBeNull();
-    expect(freeAccess(guest, mathsPapers, { used: ["a", "b", "c", "d"], item: "e" })).toEqual({ status: "free", limit: null, used: 4, count: false });
-    const offer = freeAccessOffer("caie", "igcse", "mathematics-0580", "past-papers");
-    renderWithProviders(
-      <>
-        <FreeUseNote meter="past-papers" subject={MATHS_SUBJECT} offer={offer} />
-        <FreeAccessGate meter="past-papers" subject={MATHS_SUBJECT} item="2025-mj-42" offer={offer}>
-          <p>The paper</p>
-        </FreeAccessGate>
-      </>,
+describe("unlimited Free Past Papers (no usage limits or paywall)", () => {
+  const SRC = resolve(import.meta.dirname, "..");
+
+  it("opens unlimited past papers in the same subject without sign-in, even when legacy pc_free_use_v1 data is present", async () => {
+    const collection = getPastPapers(getSubject("caie", "igcse", "mathematics-0580")!)!;
+    const papers = collection.groups.flatMap((group) => group.papers).slice(0, 5);
+    expect(papers.length).toBeGreaterThanOrEqual(5);
+
+    // Simulate a user who had already reached the retired 3-paper limit in this tab.
+    window.sessionStorage.setItem(
+      "pc_free_use_v1",
+      JSON.stringify({ "past-papers|caie/igcse/mathematics-0580": papers.slice(0, 3).map((paper) => paper.slug) }),
     );
-    expect(await screen.findByText("The paper")).toBeInTheDocument();
+
+    // Listing shows no usage-limit note, sample-limit tag, paywall or purchase prompt.
+    renderWithProviders(await PastPapersPage({ params: Promise.resolve(MATHS), searchParams: noSearch } as never));
+    expect(screen.getByRole("heading", { level: 1, name: "Mathematics past papers" })).toBeInTheDocument();
     expect(document.querySelector(".flimit-note, .flimit")).toBeNull();
-    expect(window.sessionStorage.getItem(FREE_USE_KEY)).toBeNull();
-  });
+    expect(screen.queryByText(/Free access:/i)).toBeNull();
+    expect(screen.queryByText(/Reset sample free use/i)).toBeNull();
+    cleanup();
 
-  it("loads the sample limits and the reset control behind the literal guard, and checks the build drops them", () => {
-    const read = (path: string) => readFileSync(resolve(import.meta.dirname, "..", path), "utf8");
-    expect(read("lib/access/free-limits.ts")).toMatch(/if \(process\.env\.PC_FIXTURES === "1"\) return SAMPLE_FREE_LIMITS\[meter\];/);
-    const panel = read("components/access/free-access.tsx");
-    const reset = panel.indexOf("Reset sample free use");
-    expect(panel.slice(reset - 300, reset)).toContain('process.env.PC_FIXTURES === "1"');
-    const bundleCheck = readFileSync(resolve(import.meta.dirname, "../../scripts/check-fixtures-bundle.mjs"), "utf8");
-    for (const marker of [FREE_LIMIT_FIXTURE_MARKER, "Reset sample free use"]) expect(bundleCheck).toContain(marker);
-  });
+    // Opening 5 distinct papers (past the former 3-paper cap) as a guest renders the reader every time.
+    for (const paper of papers) {
+      renderWithProviders(
+        await PaperReaderPage({
+          params: Promise.resolve({ ...MATHS, item: paper.slug }),
+          searchParams: noSearch,
+        } as never),
+      );
+      expect(screen.queryByText(/You’ve used the free past papers/i)).toBeNull();
+      expect(screen.queryByText(/Option A · with a Student Plan/i)).toBeNull();
+      expect(screen.queryByText(/Option B · buy it on its own/i)).toBeNull();
+      expect(screen.queryByText(/Reset sample free use/i)).toBeNull();
+      expect(document.querySelector(".flimit, .flimit-note")).toBeNull();
+      expect(screen.getAllByRole("button", { name: "Study Assistant" }).length).toBeGreaterThan(0);
+      cleanup();
+    }
 
-  it("uses labelled sample limits in the fixture environment, and none for the product-only categories", () => {
-    expect(freeLimit("past-papers")).toBe(SAMPLE_FREE_LIMITS["past-papers"]);
-    expect(freeLimit("past-papers")).toMatchObject({ items: 3, per: "subject", resets: null, sample: FREE_LIMIT_FIXTURE_MARKER });
-    // No free topical papers (owner, 18 Dec 2026): nothing of Topical Past Papers to count.
-    expect(freeLimit("topical-papers")).toBeNull();
-    expect(freeLimit("yearly-solved-papers")).toBeNull();
-    expect(freeLimit("topical-solved-papers")).toBeNull();
-  });
-
-  it("opens new items within the limit, counts each once, keeps opened ones open and locks the next", () => {
-    expect(freeAccess(guest, mathsPapers, { used: [], item: "a" })).toMatchObject({ status: "free", used: 1, count: true });
-    expect(freeAccess(guest, mathsPapers, { used: ["a"], item: "a" })).toMatchObject({ status: "free", used: 1, count: false });
-    expect(freeAccess(guest, mathsPapers, { used: ["a"], item: "b" })).toMatchObject({ status: "free", used: 2, count: true });
-    expect(freeAccess(guest, mathsPapers, { used: ["a", "b", "c"], item: "c" })).toMatchObject({ status: "free", count: false });
-    expect(freeAccess(guest, mathsPapers, { used: ["a", "b", "c"], item: "d" })).toMatchObject({ status: "limit-reached", used: 3 });
-  });
-
-  it("never limits a product the student owns, and limits by access, never by the category alone", () => {
-    const owner: Viewer = { signedIn: true, owned: [mathsPapers.id], plan: null };
-    expect(freeAccess(owner, mathsPapers, { used: ["a", "b", "c"], item: "d" })).toEqual({ status: "open", via: "owned" });
-    // Owning another subject's product of the same category lifts nothing here.
-    const otherOwner: Viewer = { signedIn: true, owned: ["caie-igcse-physics-0625-compiled-past-papers"], plan: null };
-    expect(freeAccess(otherOwner, mathsPapers, { used: ["a", "b", "c"], item: "d" }).status).toBe("limit-reached");
-    // A plan opens it only once the plan is confirmed to include it, for this board and level.
-    const plan: Viewer = { signedIn: true, owned: [], plan: { state: "active", board: "caie", qualification: "igcse" } };
-    const reached = freeAccess(plan, mathsPapers, { used: ["a", "b", "c"], item: "d" });
-    expect(reached).toMatchObject({ status: "limit-reached", access: { planNote: "not-included" } });
-    expect(freeAccess(plan, { ...mathsPapers, inPlan: true }, { used: ["a", "b", "c"], item: "d" })).toEqual({ status: "open", via: "plan" });
-    const otherBoard: Viewer = { signedIn: true, owned: [], plan: { state: "active", board: "edexcel", qualification: "igcse" } };
-    expect(freeAccess(otherBoard, { ...mathsPapers, inPlan: true }, { used: ["a", "b", "c"], item: "d" })).toMatchObject({ access: { planNote: "other-board" } });
-    // A resource no limit covers isn't limited, whatever its category.
-    expect(freeAccess(guest, { ...mathsPapers, meter: undefined }, { used: ["a", "b", "c"], item: "d" })).toMatchObject({ status: "free", limit: null });
-  });
-
-  it("keeps board, level and subject in both ways to get more", () => {
-    const offer = freeAccessOffer("caie", "igcse", "mathematics-0580", "topical-papers");
-    expect(offer.category).toEqual({ id: "topical-papers", title: "Topical Past Papers", href: "/products?type=topical-papers&board=caie&qualification=igcse" });
-    expect(offer.product).toMatchObject({ slug: "caie-igcse-mathematics-0580-topical-papers", href: "/products/caie-igcse-mathematics-0580-topical-papers", buyable: true });
-    expect(offer.plan).toEqual({ href: "/pricing?board=caie&level=igcse#plans", names: [], level: "CAIE IGCSE" });
-    // Past papers' product for a subject is its Compiled Past Papers, in that category.
-    const papers = freeAccessOffer("caie", "igcse", "mathematics-0580", "past-papers");
-    expect(papers.product?.slug).toBe(getProduct("caie-igcse-mathematics-0580-compiled-past-papers")?.slug ?? undefined);
-    expect(papers.category).toEqual({ id: "past-papers", title: "Compiled Past Papers", href: "/products?type=compiled-past-papers&board=caie&qualification=igcse" });
-  });
-});
-
-describe("free access on resource pages (fixture environment)", () => {
-  it("replaces a locked paper in the reader with the panel, keeping its page title and a way back", async () => {
-    const offer = freeAccessOffer("caie", "igcse", "mathematics-0580", "past-papers");
-    window.sessionStorage.setItem(FREE_USE_KEY, JSON.stringify({ "past-papers|caie/igcse/mathematics-0580": ["a", "b", "c"] }));
+    // No new free-paper quota tracking is written when opening papers from a clean tab.
+    window.sessionStorage.clear();
     renderWithProviders(
-      <FreeAccessGate
-        meter="past-papers"
-        subject={MATHS_SUBJECT}
-        item="2025-mj-42"
-        offer={offer}
-        intro={<h1>Paper 42 · May June 2025</h1>}
-        back={{ label: "All Mathematics 0580 past papers", href: routes.pastPapers("caie", "igcse", "mathematics-0580") }}
-      >
-        <p>The reader</p>
-      </FreeAccessGate>,
+      await PaperReaderPage({
+        params: Promise.resolve({ ...MATHS, item: papers[4]!.slug }),
+        searchParams: noSearch,
+      } as never),
     );
-    expect(await screen.findByRole("heading", { level: 2, name: "You’ve used the free past papers for Mathematics 0580" })).toBeInTheDocument();
-    expect(screen.queryByText("The reader")).toBeNull();
-    expect(screen.getByRole("heading", { level: 1, name: "Paper 42 · May June 2025" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "All Mathematics 0580 past papers" })).toHaveAttribute("href", "/boards/caie/igcse/mathematics-0580/past-papers");
+    expect(window.sessionStorage.getItem("pc_free_use_v1")).toBeNull();
+  });
+
+  it("opens past papers across multiple boards and qualifications without limits in both fixture and ordinary builds", async () => {
+    const targets = [
+      { board: "caie", qualification: "as-a-level", subject: "accounting-9706" },
+      { board: "edexcel", qualification: "gcse", subject: "mathematics-1ma1" },
+      { board: "ib", qualification: "dp", subject: "mathematics-aa" },
+    ] as const;
+
+    for (const fixtureEnv of ["1", "0"] as const) {
+      vi.stubEnv("PC_FIXTURES", fixtureEnv);
+      for (const target of targets) {
+        const subject = getSubject(target.board, target.qualification, target.subject);
+        if (!subject) continue;
+        const collection = getPastPapers(subject);
+        const firstPaper = collection?.groups[0]?.papers[0];
+        expect(firstPaper, `${target.board}/${target.qualification}/${target.subject}`).toBeDefined();
+        renderWithProviders(
+          await PaperReaderPage({
+            params: Promise.resolve({ ...target, item: firstPaper!.slug }),
+            searchParams: noSearch,
+          } as never),
+        );
+        expect(document.querySelector(".flimit, .flimit-note")).toBeNull();
+        expect(screen.queryByText(/You’ve used the free/i)).toBeNull();
+        cleanup();
+      }
+    }
+  });
+
+  it("keeps individual premium features in the viewer (such as Study Assistant) governed by their existing plan rules", async () => {
+    const collection = getPastPapers(getSubject("caie", "igcse", "mathematics-0580")!)!;
+    const paper = collection.groups[0]!.papers[0]!;
+    renderWithProviders(
+      await PaperReaderPage({
+        params: Promise.resolve({ ...MATHS, item: paper.slug }),
+        searchParams: noSearch,
+      } as never),
+    );
+    fireEvent.click(screen.getAllByRole("button", { name: "Study Assistant" })[0]!);
+    const panel = await screen.findByRole("complementary", { name: "Study assistant" });
+    expect(await within(panel).findByRole("link", { name: /Sign in/i })).toBeInTheDocument();
+  });
+
+  it("removes the retired free-paper quota modules, paywall UI, storage key and reset button from source", () => {
+    for (const removed of [
+      "components/access/free-access.tsx",
+      "lib/access/free-limits.ts",
+      "lib/access/free-limits-fixtures.ts",
+      "lib/access/free-use.ts",
+      "data/free-access-offers.ts",
+    ]) {
+      expect(existsSync(resolve(SRC, removed)), removed).toBe(false);
+    }
+
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) {
+          if (name !== "test") walk(path);
+        } else if (/\.(tsx?|css)$/.test(name)) files.push(path);
+      }
+    };
+    walk(SRC);
+    const retired = [
+      /Reset sample free use/,
+      /Sample limit for review, not approved/,
+      /You’ve used the free/,
+      /\bpc_free_use_v1\b/,
+      /\b(FreeAccessGate|FreeUseNote|FreeLimitReached|freeLimit|SAMPLE_FREE_LIMITS)\b/,
+      /\.flimit\b/,
+    ];
+    const offenders = files.flatMap((file) => {
+      const text = readFileSync(file, "utf8");
+      return retired.filter((pattern) => pattern.test(text)).map((pattern) => `${relative(SRC, file)} ${pattern}`);
+    });
+    expect(offenders).toEqual([]);
+
+    const bundleCheck = readFileSync(resolve(SRC, "../scripts/check-fixtures-bundle.mjs"), "utf8");
+    expect(bundleCheck).toContain("Sample limit for review, not approved");
+    expect(bundleCheck).toContain("Reset sample free use");
   });
 });
 

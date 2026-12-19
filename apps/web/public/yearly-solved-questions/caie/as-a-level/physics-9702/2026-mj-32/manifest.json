@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "paperId": "caie/as-a-level/physics-9702/2026-mj-32",
+  "pdfMtime": 1797674836000,
+  "referencePages": [],
+  "questionIntros": {
+    "q1": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-32/intro-q1.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 1
+      }
+    ]
+  },
+  "partIntros": {},
+  "partCrops": {
+    "q01a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-32/part-q01a-p1.jpg",
+        "width": 924,
+        "height": 952,
+        "page": 1
+      },
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-32/part-q01a-p2.jpg",
+        "width": 924,
+        "height": 357,
+        "page": 2
+      }
+    ],
+    "q01b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-32/part-q01b.jpg",
+        "width": 924,
+        "height": 723,
+        "page": 3
+      }
+    ],
+    "q01c-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-32/part-q01c-i.jpg",
+        "width": 924,
+        "height": 35,
+        "page": 4
+      }
+    ],
+    "q01c-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-32/part-q01c-ii.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 12
+      }
+    ],
+    "q01c-iii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-32/part-q01c-iii.jpg",
+        "width": 924,
+        "height": 476,
+        "page": 12
+      }
+    ],
+    "q01d": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-32/part-q01d.jpg",
+        "width": 924,
+        "height": 85,
+        "page": 13
+      }
+    ],
+    "q02c-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-32/part-q02c-ii.jpg",
+        "width": 924,
+        "height": 176,
+        "page": 14
+      }
+    ],
+    "q02f-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-32/part-q02f-ii.jpg",
+        "width": 924,
+        "height": 494,
+        "page": 16
+      }
+    ]
+  }
+}

@@ -1,0 +1,356 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "paper": {
+    "board": "Cambridge International Education",
+    "qualification": "Cambridge International AS & A Level",
+    "subject": "Mathematics",
+    "syllabus_code": "9709",
+    "syllabus_version": "2026–2027",
+    "year": 2026,
+    "session": "May/June",
+    "component": "22",
+    "variant_or_tier": "2",
+    "language": "English",
+    "scope": "Full component: all questions 1–8 (Paper 2 Pure Mathematics 2, 12 parts)",
+    "total_marks": 50
+  },
+  "sources": [
+    {
+      "id": "qp",
+      "role": "question_paper",
+      "title": "9709/22 May/June 2026 question paper (Paper 2 Pure Mathematics 2)",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9709_s26_qp_22.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "ms",
+      "role": "mark_scheme",
+      "title": "9709/22 May/June 2026 mark scheme (Maximum Mark 50)",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9709_s26_ms_22.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "report",
+      "role": "examiner_report",
+      "title": "9709 Mathematics June 2026 Principal Examiner Report for Teachers (Paper 9709/22 section)",
+      "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9709%20Mathematics%20June%202026%20Examiner%20Report.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "syllabus",
+      "role": "syllabus",
+      "title": "Cambridge International AS & A Level Mathematics 9709 syllabus for examination in 2026 and 2027",
+      "url": "https://www.cambridgeinternational.org/Images/697427-2026-2027-syllabus.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01",
+      "label": "1",
+      "marks": 4,
+      "command": "Find",
+      "status": "verified",
+      "task_summary": "Find $\\int_{a}^{2a}(1+\\mathrm{e}^{-x})^{2}\\,\\mathrm{d}x$ in terms of the positive constant $a$.",
+      "answer_markdown": "Expand the bracket before integrating:\n\n$$\n\\begin{aligned}\n(1+\\mathrm{e}^{-x})^{2} &= 1+2\\mathrm{e}^{-x}+\\mathrm{e}^{-2x}\n\\end{aligned}\n$$\n\nIntegrate term by term and apply the limits:\n\n$$\n\\begin{aligned}\n\\int_{a}^{2a}(1+\\mathrm{e}^{-x})^{2}\\,\\mathrm{d}x &= \\left[x-2\\mathrm{e}^{-x}-\\frac{1}{2}\\mathrm{e}^{-2x}\\right]_{a}^{2a} \\\\\n &= \\left(2a-2\\mathrm{e}^{-2a}-\\frac{1}{2}\\mathrm{e}^{-4a}\\right)-\\left(a-2\\mathrm{e}^{-a}-\\frac{1}{2}\\mathrm{e}^{-2a}\\right) \\\\\n &= a+2\\mathrm{e}^{-a}-\\frac{3}{2}\\mathrm{e}^{-2a}-\\frac{1}{2}\\mathrm{e}^{-4a}\n\\end{aligned}\n$$\n\n**Answer:** $a+2\\mathrm{e}^{-a}-\\frac{3}{2}\\mathrm{e}^{-2a}-\\frac{1}{2}\\mathrm{e}^{-4a}$",
+      "marking_note": "The integrand must be expanded first: $(1+\\mathrm{e}^{-x})^{2}$ cannot be integrated directly as a power of a bracket. Collect the two $\\mathrm{e}^{-2a}$ terms ($-2\\mathrm{e}^{-2a}+\\frac{1}{2}\\mathrm{e}^{-2a}=-\\frac{3}{2}\\mathrm{e}^{-2a}$) in the final answer.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, Question 1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 9, Question 1"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 24, Paper 9709/22, Question 1"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02",
+      "label": "2",
+      "marks": 4,
+      "command": "Solve",
+      "status": "verified",
+      "task_summary": "Solve $3\\,\\mathrm{cosec}^{2}\\theta = 7+\\cot^{2}\\theta$ for $-180^{\\circ}<\\theta<180^{\\circ}$.",
+      "answer_markdown": "Use the identity $\\mathrm{cosec}^{2}\\theta = 1+\\cot^{2}\\theta$:\n\n$$\n\\begin{aligned}\n3(1+\\cot^{2}\\theta) &= 7+\\cot^{2}\\theta \\\\\n2\\cot^{2}\\theta &= 4 \\\\\n\\cot^{2}\\theta &= 2 \\\\\n\\tan^{2}\\theta &= \\frac{1}{2} \\\\\n\\tan\\theta &= \\pm\\frac{1}{\\sqrt{2}}\n\\end{aligned}\n$$\n\nBasic angle: $\\tan^{-1}\\left(\\frac{1}{\\sqrt{2}}\\right) = 35.26^{\\circ}$. $\\tan\\theta>0$ gives $\\theta = 35.3^{\\circ}$ or $35.26^{\\circ}-180^{\\circ}$; $\\tan\\theta<0$ gives $\\theta = 180^{\\circ}-35.26^{\\circ}$ or $-35.3^{\\circ}$.\n\n$$\\theta = -144.7^{\\circ},\\ -35.3^{\\circ},\\ 35.3^{\\circ},\\ 144.7^{\\circ}$$\n\n**Answer:** $\\theta = \\pm 35.3^{\\circ},\\ \\pm 144.7^{\\circ}$",
+      "marking_note": "Writing everything in terms of $\\cot\\theta$ with $\\mathrm{cosec}^{2}\\theta = 1+\\cot^{2}\\theta$ is the most reliable route; candidates who converted to $\\sin$ and $\\cos$ made more errors. Both signs of $\\tan\\theta$ are needed for all four angles.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, Question 2"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 9, Question 2"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 24, Paper 9709/22, Question 2"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q03",
+      "label": "3",
+      "marks": 5,
+      "command": "Find",
+      "status": "verified",
+      "task_summary": "$y = ka^{x+2}$; the graph of $\\ln y$ against $x$ is a straight line through $(1.5,\\ 3.22)$ and $(4.0,\\ 4.69)$. Find $k$ and $a$ to 2 significant figures.",
+      "answer_markdown": "Take natural logarithms of $y = ka^{x+2}$:\n\n$$\\ln y = \\ln k+(x+2)\\ln a$$\n\nThis is linear in $x$ with gradient $\\ln a$:\n\n$$\n\\begin{aligned}\n\\ln a &= \\frac{4.69-3.22}{4.0-1.5} = \\frac{1.47}{2.5} = 0.588 \\\\\na &= \\mathrm{e}^{0.588} = 1.800\\ldots\n\\end{aligned}\n$$\n\nSubstitute the point $(1.5,\\ 3.22)$:\n\n$$\n\\begin{aligned}\n3.22 &= \\ln k+(1.5+2)(0.588) \\\\\n\\ln k &= 3.22-2.058 = 1.162 \\\\\nk &= \\mathrm{e}^{1.162} = 3.196\\ldots\n\\end{aligned}\n$$\n\n**Answer:** $k = 3.2,\\quad a = 1.8$",
+      "marking_note": "The intercept of the line on the $\\ln y$ axis is $\\ln k+2\\ln a$, not $\\ln k$, so $\\ln k$ must be found by substituting a point into $\\ln y = \\ln k+(x+2)\\ln a$. Few candidates wrote this equation correctly.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, Question 3"
+        },
+        {
+          "source_id": "ms",
+          "locator": "pp. 10–11, Question 3"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF pp. 24–25, Paper 9709/22, Question 3"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q04",
+      "label": "4",
+      "marks": 6,
+      "command": "Find",
+      "status": "verified",
+      "task_summary": "For $y = \\frac{\\mathrm{e}^{2x}}{\\mathrm{e}^{x}+2}$, find the equation of the normal at the $y$-intercept $P$ in the form $ax+by+c=0$ with integers $a$, $b$, $c$.",
+      "answer_markdown": "Quotient rule with $u = \\mathrm{e}^{2x}$ and $v = \\mathrm{e}^{x}+2$:\n\n$$\n\\begin{aligned}\n\\frac{\\mathrm{d}y}{\\mathrm{d}x} &= \\frac{2\\mathrm{e}^{2x}(\\mathrm{e}^{x}+2)-\\mathrm{e}^{2x}\\times\\mathrm{e}^{x}}{(\\mathrm{e}^{x}+2)^{2}} \\\\\n &= \\frac{\\mathrm{e}^{3x}+4\\mathrm{e}^{2x}}{(\\mathrm{e}^{x}+2)^{2}}\n\\end{aligned}\n$$\n\nAt $P$, $x = 0$, so $y = \\frac{\\mathrm{e}^{0}}{\\mathrm{e}^{0}+2} = \\frac{1}{3}$ and\n\n$$\n\\begin{aligned}\n\\frac{\\mathrm{d}y}{\\mathrm{d}x} &= \\frac{1+4}{(1+2)^{2}} = \\frac{5}{9}\n\\end{aligned}\n$$\n\nGradient of the normal $= -\\frac{9}{5}$ (negative reciprocal). Normal through $\\left(0,\\ \\frac{1}{3}\\right)$:\n\n$$\n\\begin{aligned}\ny-\\frac{1}{3} &= -\\frac{9}{5}x \\\\\n15y-5 &= -27x\n\\end{aligned}\n$$\n\n**Answer:** $27x+15y-5 = 0$",
+      "marking_note": "The question asks for the normal, not the tangent, and the final equation must have integer coefficients and be equated to zero.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, Question 4"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 11, Question 4"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 25, Paper 9709/22, Question 4"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q05a",
+      "label": "5(a)",
+      "marks": 4,
+      "command": "Solve",
+      "status": "verified",
+      "task_summary": "Solve $\\left|4x-7\\right|\\leqslant\\left|2x+3\\right|$.",
+      "answer_markdown": "Find the critical values:\n\n$$4x-7 = 2x+3\\ \\ \\Rightarrow\\ \\ 2x = 10\\ \\ \\Rightarrow\\ \\ x = 5$$\n\n$$4x-7 = -(2x+3)\\ \\ \\Rightarrow\\ \\ 6x = 4\\ \\ \\Rightarrow\\ \\ x = \\frac{2}{3}$$\n\n(Or square both sides: $(4x-7)^{2}\\leqslant(2x+3)^{2}$ gives $12x^{2}-68x+40\\leqslant 0$, i.e. $4(3x-2)(x-5)\\leqslant 0$, with the same critical values.)\n\nTest a value between them, e.g. $x = 1$: $\\left|{-3}\\right| = 3\\leqslant 5 = \\left|5\\right|$, so the inequality holds between the critical values.\n\n**Answer:** $\\frac{2}{3}\\leqslant x\\leqslant 5$",
+      "marking_note": "Both critical values are needed (B1 for $x=5$, M1 A1 for $x=\\frac{2}{3}$), and the final A1 needs the non-strict signs $\\leqslant$ in the combined inequality.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, Question 5(a)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 12, Question 5(a)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 25, Paper 9709/22, Question 5(a)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q05b",
+      "label": "5(b)",
+      "marks": 3,
+      "command": "Hence, find",
+      "status": "verified",
+      "task_summary": "Hence find the smallest and largest integers $N$ satisfying $\\left|4\\ln\\left(\\frac{1}{2}N\\right)-7\\right|\\leqslant\\left|2\\ln\\left(\\frac{1}{2}N\\right)+3\\right|$.",
+      "answer_markdown": "This is part (a) with $x$ replaced by $\\ln\\left(\\frac{1}{2}N\\right)$, so\n\n$$\n\\begin{aligned}\n\\frac{2}{3} &\\leqslant \\ln\\left(\\frac{1}{2}N\\right)\\leqslant 5 \\\\\n\\mathrm{e}^{\\frac{2}{3}} &\\leqslant \\frac{1}{2}N\\leqslant \\mathrm{e}^{5} \\\\\n2\\mathrm{e}^{\\frac{2}{3}} &\\leqslant N\\leqslant 2\\mathrm{e}^{5} \\\\\n3.895\\ldots &\\leqslant N\\leqslant 296.8\\ldots\n\\end{aligned}\n$$\n\n**Answer:** Smallest integer $N = 4$; largest integer $N = 296$",
+      "marking_note": "\"Hence\" means use the critical values from (a); do not start again. The answers must be integers: $3.895$ rounds up to $4$ and $296.8$ rounds down to $296$ (many candidates stopped at the decimals).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, Question 5(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 12, Question 5(b)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 25, Paper 9709/22, Question 5(b)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q06a",
+      "label": "6(a)",
+      "marks": 2,
+      "command": "Find",
+      "status": "verified",
+      "task_summary": "$\\mathrm{f}(x) = ax^{4}+4x^{3}-3ax^{2}-21x-18$ and $(x+2)$ is a factor of $\\mathrm{f}(x)$. Find $a$.",
+      "answer_markdown": "By the factor theorem, $\\mathrm{f}(-2) = 0$:\n\n$$\n\\begin{aligned}\na(-2)^{4}+4(-2)^{3}-3a(-2)^{2}-21(-2)-18 &= 0 \\\\\n16a-32-12a+42-18 &= 0 \\\\\n4a-8 &= 0\n\\end{aligned}\n$$\n\n**Answer:** $a = 2$",
+      "marking_note": "Use $\\mathrm{f}(-2)$, not $\\mathrm{f}(2)$: the factor $(x+2)$ corresponds to the root $x=-2$.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, Question 6(a)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, Question 6(a)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 25, Paper 9709/22, Question 6(a)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q06b",
+      "label": "6(b)",
+      "marks": 3,
+      "command": "Show that",
+      "status": "verified",
+      "task_summary": "Show that the positive root of $\\mathrm{f}(x) = 0$ satisfies $x = \\sqrt[3]{3x+4.5}$.",
+      "answer_markdown": "With $a = 2$, $\\mathrm{f}(x) = 2x^{4}+4x^{3}-6x^{2}-21x-18$. Divide by $(x+2)$:\n\n$$\n\\begin{aligned}\n2x^{4}+4x^{3}-6x^{2}-21x-18 &= 2x^{3}(x+2)-6x^{2}-21x-18 \\\\\n &= 2x^{3}(x+2)-6x(x+2)-9x-18 \\\\\n &= 2x^{3}(x+2)-6x(x+2)-9(x+2) \\\\\n\\mathrm{f}(x) &= (x+2)(2x^{3}-6x-9)\n\\end{aligned}\n$$\n\nThe factor $(x+2)$ gives the negative root $x = -2$, so the positive root satisfies\n\n$$\n\\begin{aligned}\n2x^{3}-6x-9 &= 0 \\\\\nx^{3} &= 3x+4.5 \\\\\nx &= \\sqrt[3]{3x+4.5}\n\\end{aligned}\n$$",
+      "marking_note": "This is a given answer, so the quotient $2x^{3}-6x-9$ must be shown in full and the rearrangement written out step by step.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, Question 6(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, Question 6(b)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 25, Paper 9709/22, Question 6(b)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q06c",
+      "label": "6(c)",
+      "marks": 3,
+      "command": "Use (iterative formula)",
+      "status": "verified",
+      "task_summary": "Use $x_{n+1} = \\sqrt[3]{3x_{n}+4.5}$ to find the positive root to 4 significant figures, giving each iterate to 6 significant figures.",
+      "answer_markdown": "Iterative formula $x_{n+1} = \\sqrt[3]{3x_{n}+4.5}$ with $x_{1} = 2$ (the graph shows the root just above 2):\n\n$$\n\\begin{aligned}\nx_{1} &= 2 \\\\\nx_{2} &= \\sqrt[3]{3(2)+4.5} = 2.18976 \\\\\nx_{3} &= 2.22864 \\\\\nx_{4} &= 2.23644 \\\\\nx_{5} &= 2.23800 \\\\\nx_{6} &= 2.23831 \\\\\nx_{7} &= 2.23837 \\\\\nx_{8} &= 2.23838\n\\end{aligned}\n$$\n\nThe iterates agree to 4 significant figures from $x_{5}$ onwards. (Check: $x^{3}-3x-4.5$ is $-0.0107$ at $x = 2.2375$ and $+0.0014$ at $x = 2.2385$, a change of sign.)\n\n**Answer:** $x = 2.238$",
+      "marking_note": "Each iterate must be written to 6 significant figures and the final answer to exactly 4 significant figures; enough iterations must be shown for the values to settle.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, Question 6(c)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, Question 6(c)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 26, Paper 9709/22, Question 6(c)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q07",
+      "label": "7",
+      "marks": 7,
+      "command": "Find (exact)",
+      "status": "verified",
+      "task_summary": "Find the exact area of the region bounded by $y = 8\\cos 2x-\\frac{1}{\\cos^{2}2x}$ and the $x$-axis.",
+      "answer_markdown": "The curve meets the $x$-axis where\n\n$$\n\\begin{aligned}\n8\\cos 2x-\\frac{1}{\\cos^{2}2x} &= 0 \\\\\n\\cos^{3}2x &= \\frac{1}{8} \\\\\n\\cos 2x &= \\frac{1}{2} \\\\\n2x &= \\pm\\frac{1}{3}\\pi\\ \\ \\Rightarrow\\ \\ x = \\pm\\frac{1}{6}\\pi\n\\end{aligned}\n$$\n\nSince $\\frac{1}{\\cos^{2}2x} = \\sec^{2}2x$ and $\\frac{\\mathrm{d}}{\\mathrm{d}x}(\\tan 2x) = 2\\sec^{2}2x$, and writing $\\alpha = \\frac{1}{6}\\pi$ (so $\\sin 2\\alpha = \\frac{\\sqrt{3}}{2}$ and $\\tan 2\\alpha = \\sqrt{3}$):\n\n$$\n\\begin{aligned}\n\\mathrm{Area} &= \\int_{-\\alpha}^{\\alpha}\\left(8\\cos 2x-\\sec^{2}2x\\right)\\mathrm{d}x \\\\\n &= \\left[4\\sin 2x-\\frac{1}{2}\\tan 2x\\right]_{-\\alpha}^{\\alpha} \\\\\n &= \\left(4\\sin 2\\alpha-\\frac{1}{2}\\tan 2\\alpha\\right)-\\left(-4\\sin 2\\alpha+\\frac{1}{2}\\tan 2\\alpha\\right) \\\\\n &= 8\\sin 2\\alpha-\\tan 2\\alpha \\\\\n &= 8\\times\\frac{\\sqrt{3}}{2}-\\sqrt{3} \\\\\n &= 3\\sqrt{3}\n\\end{aligned}\n$$\n\n**Answer:** Exact area $= 3\\sqrt{3}$",
+      "marking_note": "The key step is recognising $\\frac{1}{\\cos^{2}2x}$ as $\\sec^{2}2x$, whose integral is $\\frac{1}{2}\\tan 2x$. Using symmetry (integrating from $0$ to $\\frac{1}{6}\\pi$ and doubling) is also accepted. A decimal ($5.196$) does not earn the final mark: the answer must be exact.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, Question 7"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 14, Question 7"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 26, Paper 9709/22, Question 7"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q08a",
+      "label": "8(a)",
+      "marks": 4,
+      "command": "Find",
+      "status": "verified",
+      "task_summary": "For $x = 6t-\\sin 2t$, $y = 3\\cos 2t+5\\sin t$, find the gradient of the curve at $t = 0$.",
+      "answer_markdown": "$$\n\\begin{aligned}\n\\frac{\\mathrm{d}x}{\\mathrm{d}t} &= 6-2\\cos 2t \\\\\n\\frac{\\mathrm{d}y}{\\mathrm{d}t} &= -6\\sin 2t+5\\cos t \\\\\n\\frac{\\mathrm{d}y}{\\mathrm{d}x} &= \\frac{-6\\sin 2t+5\\cos t}{6-2\\cos 2t}\n\\end{aligned}\n$$\n\nAt $t = 0$:\n\n$$\n\\begin{aligned}\n\\frac{\\mathrm{d}y}{\\mathrm{d}x} &= \\frac{0+5}{6-2} = \\frac{5}{4}\n\\end{aligned}\n$$\n\n**Answer:** Gradient $= \\frac{5}{4}$",
+      "marking_note": "Watch the chain-rule factors: $\\frac{\\mathrm{d}}{\\mathrm{d}t}(\\sin 2t) = 2\\cos 2t$ and $\\frac{\\mathrm{d}}{\\mathrm{d}t}(3\\cos 2t) = -6\\sin 2t$.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, Question 8(a)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 15, Question 8(a)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 26, Paper 9709/22, Question 8(a)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q08b",
+      "label": "8(b)",
+      "marks": 5,
+      "command": "Find (exact)",
+      "status": "verified",
+      "task_summary": "Find the exact $y$-coordinate of the maximum point $M$, for $0\\leqslant t<\\frac{1}{2}\\pi$.",
+      "answer_markdown": "At $M$, $\\frac{\\mathrm{d}y}{\\mathrm{d}x} = 0$, so $\\frac{\\mathrm{d}y}{\\mathrm{d}t} = 0$. Use $\\sin 2t = 2\\sin t\\,\\cos t$:\n\n$$\n\\begin{aligned}\n-6\\sin 2t+5\\cos t &= 0 \\\\\n-12\\sin t\\,\\cos t+5\\cos t &= 0 \\\\\n\\cos t\\,(5-12\\sin t) &= 0\n\\end{aligned}\n$$\n\nFor $0\\leqslant t<\\frac{1}{2}\\pi$, $\\cos t\\neq 0$, so $\\sin t = \\frac{5}{12}$.\n\nWrite $y$ in terms of $\\sin t$ using $\\cos 2t = 1-2\\sin^{2}t$:\n\n$$\n\\begin{aligned}\ny &= 3(1-2\\sin^{2}t)+5\\sin t \\\\\n &= 3-6\\sin^{2}t+5\\sin t \\\\\n &= 3-6\\left(\\frac{5}{12}\\right)^{2}+5\\left(\\frac{5}{12}\\right) \\\\\n &= 3-\\frac{25}{24}+\\frac{50}{24} \\\\\n &= \\frac{97}{24}\n\\end{aligned}\n$$\n\n**Answer:** $y$-coordinate of $M = \\frac{97}{24}$",
+      "marking_note": "An exact answer is required, so keep $\\sin t = \\frac{5}{12}$ as a fraction and do not use a calculator value of $t$; show each exact step to $\\frac{97}{24}$.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 13, Question 8(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 15, Question 8(b)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 26, Paper 9709/22, Question 8(b)"
+        }
+      ],
+      "visual_ids": []
+    }
+  ],
+  "visuals": [],
+  "gaps": []
+}

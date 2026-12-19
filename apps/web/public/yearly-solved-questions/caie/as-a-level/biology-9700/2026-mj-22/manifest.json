@@ -1,0 +1,360 @@
+{
+  "version": 1,
+  "paperId": "caie/as-a-level/biology-9700/2026-mj-22",
+  "pdfMtime": 1797676215000,
+  "referencePages": [],
+  "questionIntros": {
+    "q1": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/intro-q1.jpg",
+        "width": 924,
+        "height": 38,
+        "page": 1
+      }
+    ],
+    "q2": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/intro-q2.jpg",
+        "width": 924,
+        "height": 130,
+        "page": 4
+      }
+    ],
+    "q4": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/intro-q4.jpg",
+        "width": 924,
+        "height": 38,
+        "page": 9
+      }
+    ],
+    "q5": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/intro-q5.jpg",
+        "width": 924,
+        "height": 61,
+        "page": 11
+      }
+    ],
+    "q6": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/intro-q6-p1.jpg",
+        "width": 924,
+        "height": 1056,
+        "page": 14
+      },
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/intro-q6-p2.jpg",
+        "width": 924,
+        "height": 523,
+        "page": 15
+      }
+    ]
+  },
+  "partIntros": {
+    "q01b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/pintro-q01b-i.jpg",
+        "width": 924,
+        "height": 652,
+        "page": 1
+      }
+    ],
+    "q01d-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/pintro-q01d-i.jpg",
+        "width": 924,
+        "height": 127,
+        "page": 3
+      }
+    ],
+    "q02a-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/pintro-q02a-i.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 4
+      }
+    ],
+    "q02e-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/pintro-q02e-i.jpg",
+        "width": 924,
+        "height": 452,
+        "page": 5
+      }
+    ],
+    "q02f-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/pintro-q02f-i.jpg",
+        "width": 924,
+        "height": 406,
+        "page": 6
+      }
+    ],
+    "q04c-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/pintro-q04c-i.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 10
+      }
+    ],
+    "q04d-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/pintro-q04d-i.jpg",
+        "width": 924,
+        "height": 289,
+        "page": 10
+      }
+    ],
+    "q05b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/pintro-q05b-i.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 13
+      }
+    ]
+  },
+  "partCrops": {
+    "q01a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q01a.jpg",
+        "width": 924,
+        "height": 107,
+        "page": 1
+      }
+    ],
+    "q01b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q01b-i.jpg",
+        "width": 924,
+        "height": 140,
+        "page": 1
+      }
+    ],
+    "q01b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q01b-ii.jpg",
+        "width": 924,
+        "height": 130,
+        "page": 2
+      }
+    ],
+    "q01c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q01c.jpg",
+        "width": 924,
+        "height": 58,
+        "page": 2
+      }
+    ],
+    "q01d-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q01d-i.jpg",
+        "width": 924,
+        "height": 107,
+        "page": 3
+      }
+    ],
+    "q01d-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q01d-ii.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 3
+      }
+    ],
+    "q02a-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q02a-i.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 4
+      }
+    ],
+    "q02a-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q02a-ii.jpg",
+        "width": 924,
+        "height": 58,
+        "page": 4
+      }
+    ],
+    "q02b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q02b.jpg",
+        "width": 924,
+        "height": 107,
+        "page": 4
+      }
+    ],
+    "q02c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q02c.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 5
+      }
+    ],
+    "q02d": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q02d.jpg",
+        "width": 924,
+        "height": 84,
+        "page": 5
+      }
+    ],
+    "q02e-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q02e-i.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 5
+      }
+    ],
+    "q02e-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q02e-ii.jpg",
+        "width": 924,
+        "height": 153,
+        "page": 6
+      }
+    ],
+    "q02f-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q02f-i.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 6
+      }
+    ],
+    "q02f-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q02f-ii.jpg",
+        "width": 924,
+        "height": 370,
+        "page": 7
+      }
+    ],
+    "q03": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q03.jpg",
+        "width": 924,
+        "height": 998,
+        "page": 8
+      }
+    ],
+    "q04a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q04a.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 9
+      }
+    ],
+    "q04b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q04b.jpg",
+        "width": 924,
+        "height": 381,
+        "page": 9
+      }
+    ],
+    "q04c-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q04c-i.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 10
+      }
+    ],
+    "q04c-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q04c-ii.jpg",
+        "width": 924,
+        "height": 130,
+        "page": 10
+      }
+    ],
+    "q04d-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q04d-i.jpg",
+        "width": 924,
+        "height": 81,
+        "page": 10
+      }
+    ],
+    "q04d-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q04d-ii.jpg",
+        "width": 924,
+        "height": 61,
+        "page": 11
+      }
+    ],
+    "q04d-iii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q04d-iii.jpg",
+        "width": 924,
+        "height": 61,
+        "page": 11
+      }
+    ],
+    "q05a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q05a-p1.jpg",
+        "width": 924,
+        "height": 58,
+        "page": 11
+      },
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q05a-p2.jpg",
+        "width": 924,
+        "height": 1128,
+        "page": 12
+      }
+    ],
+    "q05b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q05b-i.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 13
+      }
+    ],
+    "q05b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q05b-ii.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 13
+      }
+    ],
+    "q06a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q06a.jpg",
+        "width": 924,
+        "height": 164,
+        "page": 15
+      }
+    ],
+    "q06b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q06b.jpg",
+        "width": 924,
+        "height": 57,
+        "page": 15
+      }
+    ],
+    "q06c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/biology-9700/2026-mj-22/part-q06c.jpg",
+        "width": 924,
+        "height": 61,
+        "page": 16
+      }
+    ]
+  }
+}

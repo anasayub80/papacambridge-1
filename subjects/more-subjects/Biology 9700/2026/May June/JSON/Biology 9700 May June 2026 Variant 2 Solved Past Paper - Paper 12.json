@@ -1,0 +1,906 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "paper": {
+    "board": "Cambridge International Education",
+    "qualification": "Cambridge International AS & A Level",
+    "subject": "Biology",
+    "syllabus_code": "9700",
+    "syllabus_version": "2025–2027",
+    "year": 2026,
+    "session": "May/June",
+    "component": "12",
+    "variant_or_tier": "2",
+    "language": "English",
+    "scope": "Full component: all 40 multiple-choice questions",
+    "total_marks": 40
+  },
+  "sources": [
+    {
+      "id": "qp",
+      "role": "question_paper",
+      "title": "9700/12 May/June 2026 question paper",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9700_s26_qp_12.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "ms",
+      "role": "mark_scheme",
+      "title": "9700/12 May/June 2026 mark scheme",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9700_s26_ms_12.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "report",
+      "role": "examiner_report",
+      "title": "9700 Biology June 2026 Principal Examiner Report for Teachers",
+      "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9700%20Biology%20June%202026%20Examiner%20Report.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "syllabus",
+      "role": "syllabus",
+      "title": "Cambridge International AS & A Level Biology 9700 syllabus for 2025–2027",
+      "url": "https://www.cambridgeinternational.org/Images/664560-2025-2027-syllabus.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01",
+      "label": "1",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Use the $2\\,\\mathrm{nm}$ scale bar to find the width of the membrane in metres.",
+      "answer_markdown": "**C.** The membrane, measured from the outer edge of the phosphate heads on one side to the outer edge of the heads on the other, is about $3.75$ times the length of the $2\\,\\mathrm{nm}$ scale bar.\n\n$$\\mathrm{width} = 3.75 \\times 2\\,\\mathrm{nm} = 7.5\\,\\mathrm{nm}$$\n\nSince $1\\,\\mathrm{nm} = 10^{-9}\\,\\mathrm{m}$:\n\n$$7.5\\,\\mathrm{nm} = 7.5 \\times 10^{-9}\\,\\mathrm{m}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, Question 1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 1 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02",
+      "label": "2",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Name the term for the level of detail in an image and decide whether structures $75\\,\\mathrm{\\mu m}$ apart can be distinguished.",
+      "answer_markdown": "**D.** **Resolution** is the ability to distinguish two points that are close together as separate, so it defines the level of detail. Magnification only makes the image larger.\n\n$$0.05\\,\\mathrm{mm} = 0.05 \\times 1000\\,\\mathrm{\\mu m} = 50\\,\\mathrm{\\mu m}$$\n\nThe microscope already separates structures $50\\,\\mathrm{\\mu m}$ apart, so structures $75\\,\\mathrm{\\mu m}$ apart (further apart) can **also** be distinguished: **yes**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, Question 2"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 2 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q03",
+      "label": "3",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Name organelle Q in a macrophage, which contains solid material from pathogens.",
+      "answer_markdown": "**B.** Q is a **lysosome**. Lysosomes contain hydrolytic enzymes and fuse with the phagocytic vesicle that holds engulfed pathogens. The dark material is the pathogen remains being digested. Golgi apparatus, ribosomes and mitochondria do not digest engulfed material.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, Question 3"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 3 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q04",
+      "label": "4",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Decide which labelled structures first concentrate radioactively labelled nucleotides.",
+      "answer_markdown": "**C.** Nucleotides are used to make nucleic acids. Structure **2 is the nucleus** and structure **3 is a mitochondrion**; both contain DNA that is replicated (and transcribed) using free nucleotides, so the label is concentrated there first.\n\nStructure 1 (rough endoplasmic reticulum) and structure 4 (Golgi body) do not synthesise nucleic acids, so options A, B and D are wrong.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, Question 4"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 4 (key C)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 4, Paper 9700/12, Question 4"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Options A and B were common wrong answers: the key idea is which organelles contain DNA."
+    },
+    {
+      "id": "q05",
+      "label": "5",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Choose the table that correctly shows which structures are present in typical animal and plant cells.",
+      "answer_markdown": "**B.** Table **B** is correct. Centrioles are present in animal cells but not in typical plant cells. Chloroplasts and plasmodesmata are found only in plant cells. Golgi bodies are present in both.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, Question 5"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 5 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q06",
+      "label": "6",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Identify the feature found in both eukaryotic and prokaryotic cells.",
+      "answer_markdown": "**B.** **Circular DNA**. Prokaryotes have a circular chromosome (and plasmids), and eukaryotic cells have circular DNA inside their mitochondria (and chloroplasts). Centrioles, lysosomes and nucleoli are found only in eukaryotic cells.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, Question 6"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 6 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q07",
+      "label": "7",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Give the Benedict's test results, before and after acid hydrolysis, for the disaccharide made of two $\\alpha$-glucose molecules.",
+      "answer_markdown": "**A.** The disaccharide is **maltose**, a reducing sugar, so heating it directly with Benedict's solution gives a **red precipitate**.\n\nAcid hydrolysis breaks maltose into two $\\alpha$-glucose molecules, which are also reducing sugars, so after neutralising and heating with Benedict's solution a **red precipitate** forms again.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, Question 7"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 7 (key A)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 4, Paper 9700/12, Question 7"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Option C is the pattern for a non-reducing sugar such as sucrose; maltose is reducing, so the first test is already positive."
+    },
+    {
+      "id": "q08",
+      "label": "8",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Give the general formula for starch.",
+      "answer_markdown": "**D.** Starch is a polymer of $\\alpha$-glucose, $\\mathrm{C_{6}H_{12}O_{6}}$. One water molecule is removed for each glycosidic bond formed by condensation, so each repeating unit has two fewer H atoms and one fewer O atom:\n\n$$\\mathrm{C_{6}H_{12}O_{6}} - \\mathrm{H_{2}O} = \\mathrm{C_{6}H_{10}O_{5}}$$\n\nThe general formula is $(\\mathrm{C_{6}H_{10}O_{5}})_{n}$.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, Question 8"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 8 (key D)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 4, Paper 9700/12, Question 8"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Option C, the hexose formula, ignores the water lost in each condensation reaction."
+    },
+    {
+      "id": "q09",
+      "label": "9",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "State the advantage of covalent bonds for joining monomers into polymers.",
+      "answer_markdown": "**A.** Covalent bonds (for example glycosidic, peptide and phosphodiester bonds) are **strong and stable**, so polymers do not break apart easily and keep their structure. Cohesion involves hydrogen bonds, oppositely charged ions describe ionic bonding, and covalent bonds are **not** broken easily (hydrolysis normally needs an enzyme).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, Question 9"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 9 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q10",
+      "label": "10",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Find the number of water molecules needed to hydrolyse amylose X (700 glucose) to glucose and amylose Y (300 glucose) to maltose.",
+      "answer_markdown": "**B.** One water molecule is used for each glycosidic bond hydrolysed. A chain of $n$ glucose monomers has $n - 1$ glycosidic bonds.\n\nX is hydrolysed completely to glucose:\n\n$$700 - 1 = 699$$\n\nY has $299$ bonds, but the $150$ maltose molecules each keep one bond:\n\n$$(300 - 1) - \\dfrac{300}{2} = 299 - 150 = 149$$\n\nTotal:\n\n$$699 + 149 = 848$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, Question 10"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 10 (key B)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 4, Paper 9700/12, Question 10"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Options A and C come from forgetting that a chain of $n$ monomers has only $n - 1$ bonds."
+    },
+    {
+      "id": "q11",
+      "label": "11",
+      "marks": 1,
+      "command": "Compare",
+      "status": "verified",
+      "task_summary": "Choose the correct comparison of triglyceride and phospholipid structure.",
+      "answer_markdown": "**D.** A triglyceride is glycerol joined to **three** fatty acids, so it has three ester bonds. In a phospholipid one fatty acid is replaced by a phosphate group, so there are only **two** ester bonds to fatty acids.\n\nBoth are made using glycerol (A is wrong); a triglyceride is entirely hydrophobic (B is wrong); phospholipid fatty acids can be unsaturated (C is wrong).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, Question 11"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 11 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q12",
+      "label": "12",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Choose the statement that describes only part of the tertiary structure of FSH.",
+      "answer_markdown": "**A.** Disulfide bonds form between the R-groups of cysteines in the same folded polypeptide, so they hold the **tertiary structure** of the $\\alpha$-subunit.\n\nAn $\\alpha$-helix is secondary structure (B); two subunits is quaternary structure (C); attached carbohydrate (D) describes a glycoprotein, not the tertiary level.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, Question 12"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 12 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q13",
+      "label": "13",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Decide which statements about the structure of haemoglobin are correct.",
+      "answer_markdown": "**C.** Statement 1 is wrong: haemoglobin is a soluble globular protein, so its hydrophilic R-groups are on the **outside** and hydrophobic R-groups point inwards.\n\nStatement 2 is correct: hydrogen bonds between –NH and –C=O groups form the secondary structure ($\\alpha$-helices), which helps stabilise the tertiary structure.\n\nStatement 3 is correct: oxygen binding causes a change in shape (conformation) of the molecule. So **2 and 3**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, Question 13"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 13 (key C)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 4, Paper 9700/12, Question 13"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Option D was common: statement 2 is correct because secondary structure contributes to stabilising the tertiary structure."
+    },
+    {
+      "id": "q14",
+      "label": "14",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Choose a reaction that uses water as a reactant and the benefit of water's high specific heat capacity.",
+      "answer_markdown": "**C.** Amylase catalyses the **hydrolysis** of glycosidic bonds in starch, so water is a reactant. DNA polymerase catalyses condensation reactions, which release water.\n\nHigh specific heat capacity means a **lot of heat energy is needed to raise the temperature** of water, so body and habitat temperatures stay stable. Removing heat by evaporation is due to latent heat of vaporisation, not specific heat capacity.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, Question 14"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 14 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q15",
+      "label": "15",
+      "marks": 1,
+      "command": "Explain",
+      "status": "verified",
+      "task_summary": "Decide which statements could explain why a mutated enzyme catalyses its reaction more slowly.",
+      "answer_markdown": "**A.** All three could. A mutation changes the primary structure and so the 3-D shape of the enzyme.\n\n1: the new shape may bind an inhibitor more readily, so more enzyme–inhibitor complexes form and fewer active sites are free. 2: the active site is less complementary to the substrate, so fewer enzyme–substrate complexes form. 3: the mutated enzyme lowers the activation energy less, so the reaction is slower.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, Question 15"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 15 (key A)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 5, Paper 9700/12, Question 15"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Option D was common: statement 1 also applies, because a change in shape can raise the enzyme's affinity for an inhibitor."
+    },
+    {
+      "id": "q16",
+      "label": "16",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Identify the essential feature of anti-AIDS drugs that target the HIV protease.",
+      "answer_markdown": "**D.** The drug must have a **specific structure that inhibits only the viral protease**, so the virus cannot cut its long polypeptide into functional proteins while the host's own proteases and other enzymes keep working. A drug that inhibits many enzymes (A, B) or protease enzymes in general (C) would also damage the patient's cells.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, Question 16"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 16 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q17",
+      "label": "17",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Place molecules correctly in the cell surface membrane.",
+      "answer_markdown": "**C.** Glycolipids and glycoproteins carry their carbohydrate chains on the outer **surface** of the membrane (the glycocalyx). Phospholipids make up the bilayer, so they **extend into** the membrane. Cholesterol sits **between the fatty acid tails**, regulating fluidity.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, Question 17"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 17 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q18",
+      "label": "18",
+      "marks": 1,
+      "command": "Describe",
+      "status": "verified",
+      "task_summary": "Describe the change in the cells and in their water potential as sucrose concentration increases.",
+      "answer_markdown": "**A.** As the sucrose concentration rises from $0.1$ to $0.8\\,\\mathrm{mol\\,dm^{-3}}$, the ratio of lengths increases:\n\n$$\\dfrac{\\mathrm{initial\\ length}}{\\mathrm{final\\ length}}\\ \\mathrm{rises\\ from}\\ 0.4\\ \\mathrm{to}\\ 1.4$$\n\nSo the strips end up relatively shorter. The external water potential becomes lower, so the cells gain less water or lose more water by osmosis and become **less turgid**.\n\nAs water leaves, the solutes in the cells become more concentrated, so the water potential of the cells becomes **more negative**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, Question 18"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 18 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q19",
+      "label": "19",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Name the process by which molecules too large for membrane proteins enter a cell.",
+      "answer_markdown": "**B.** **Endocytosis**: the cell surface membrane folds inwards around the material and pinches off as a vesicle (bulk transport). Active transport and facilitated diffusion use carrier or channel proteins, and exocytosis moves material **out** of the cell.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, Question 19"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 19 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q20",
+      "label": "20",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Identify the agar block that takes the longest time to become colourless.",
+      "answer_markdown": "**B.** The time depends on how far the acid must diffuse to reach the centre of the block (half the smallest dimension) and on the surface area to volume ratio. For block B:\n\n$$\\dfrac{\\mathrm{surface\\ area}}{\\mathrm{volume}} = \\dfrac{6 \\times 20^{2}\\,\\mathrm{mm^{2}}}{20^{3}\\,\\mathrm{mm^{3}}} = \\dfrac{2400\\,\\mathrm{mm^{2}}}{8000\\,\\mathrm{mm^{3}}} = 0.30\\,\\mathrm{mm^{-1}}$$\n\nThe ratios for A, C and D are $0.60$, $0.35$ and $0.50\\,\\mathrm{mm^{-1}}$. Block B has the **smallest** ratio and the **longest** distance to its centre ($10\\,\\mathrm{mm}$, compared with $5$, $5$ and $2.5\\,\\mathrm{mm}$), so it becomes colourless last.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, Question 20"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 20 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q21",
+      "label": "21",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Decide which events in the brain decrease as the number of stem cells falls with age.",
+      "answer_markdown": "**C.** Stem cells divide by **mitosis** to produce new cells that **replace** dead cells and **repair tissues**. Fewer stem cells means less of all three. Repair of damage inside an individual cell does not need mitosis or stem cells, so it is not reduced by this change (A and D are wrong).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, Question 21"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 21 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q22",
+      "label": "22",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Identify the first phase of mitosis affected by chemicals that prevent spindle formation.",
+      "answer_markdown": "**C.** The spindle starts to form in **prophase**, when the centrosomes (centrioles) move to opposite poles and microtubules assemble. This is the first phase affected.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, Question 22"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 22 (key C)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 5, Paper 9700/12, Question 22"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Option B was common: metaphase cannot occur without a spindle, but spindle formation begins earlier, in prophase."
+    },
+    {
+      "id": "q23",
+      "label": "23",
+      "marks": 1,
+      "command": "Sequence",
+      "status": "verified",
+      "task_summary": "Put the labelled plant cells into the order of one mitotic cell cycle.",
+      "answer_markdown": "**B.** 1 is in **interphase** (nucleus with nucleoli, no visible chromosomes). 3 is in **prophase** (chromosomes condensing inside the nucleus). 5 has fully condensed chromosomes (late prophase). 4 shows chromosomes on the **spindle** (metaphase). 2 has chromatids in two groups at opposite poles (**anaphase–telophase**).\n\nOrder: $1 \\rightarrow 3 \\rightarrow 5 \\rightarrow 4 \\rightarrow 2$.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, Question 23"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 23 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q24",
+      "label": "24",
+      "marks": 1,
+      "command": "Explain",
+      "status": "verified",
+      "task_summary": "Explain how nucleotide-like drugs acyclovir and ganciclovir reduce nucleic acid synthesis.",
+      "answer_markdown": "**D.** Both drugs have a two-ring (purine, guanine-like) base, but in place of a complete pentose they have an open chain. They are used **in place of purine nucleotides**, and once added the chain cannot be extended normally, so incomplete nucleic acids are made.\n\nThey do not act on peptide bonds (A); being shaped like nucleotides, they are not non-competitive inhibitors (B); and they are purines, not molecules that bind to pyrimidines (C).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 13, Question 24"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 24 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q25",
+      "label": "25",
+      "marks": 1,
+      "command": "Explain",
+      "status": "verified",
+      "task_summary": "Explain how inhibiting DNA ligase prevents successful DNA replication.",
+      "answer_markdown": "**D.** On the **lagging strand** DNA is made as short Okazaki fragments. DNA ligase joins these by catalysing **condensation reactions** that form phosphodiester bonds between the end nucleotides of neighbouring fragments. With ligase inhibited, these nucleotides are not linked and the lagging strand stays fragmented.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 13, Question 25"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 25 (key D)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 5, Paper 9700/12, Question 25"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Option A was common, but joining free nucleotides to the growing strand is the job of DNA polymerase; ligase only joins fragments."
+    },
+    {
+      "id": "q26",
+      "label": "26",
+      "marks": 1,
+      "command": "Describe",
+      "status": "verified",
+      "task_summary": "Describe post-transcriptional modification of RNA.",
+      "answer_markdown": "**C.** Transcription produces the **primary transcript** (pre-mRNA). This is modified by removing the non-coding **introns** and joining (splicing) the **exons** together to form the mature **mRNA**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 14, Question 26"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 26 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q27",
+      "label": "27",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Decide which mutation types always change the primary structure of a polypeptide.",
+      "answer_markdown": "**B.** A **deletion** or **insertion** always changes the amino acid sequence: it causes a frameshift or, for whole codons, removes or adds at least one amino acid. A **substitution** may not, because the genetic code is degenerate and the new triplet may code for the same amino acid (a silent mutation).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 14, Question 27"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 27 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q28",
+      "label": "28",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Choose the plan diagram of a transverse section of a dicotyledonous stem.",
+      "answer_markdown": "**B.** In a dicotyledonous stem the vascular bundles are arranged in a **ring** near the outside, with phloem towards the epidermis and xylem towards the centre: diagram **B**. A is a root (central star-shaped xylem with phloem between its arms); C and D are longitudinal sections.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 15, Question 28"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Question 28 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q29",
+      "label": "29",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "State a function of structure M in the electron micrograph of a leaf.",
+      "answer_markdown": "**A.** M is a **xylem vessel element**: a wide, empty lumen with thickened, lignified walls (ring-like thickening). Xylem transports water and **mineral ions**. Transfer of assimilates is a function of phloem.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 15, Question 29"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 29 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q30",
+      "label": "30",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Identify the terms describing how water moves in xylem vessel elements.",
+      "answer_markdown": "**A.** Water moves up xylem by **mass flow**, pulled by transpiration and held together by cohesion between water molecules: the **cohesion–tension** mechanism. Osmosis needs a partially permeable membrane, and the lumen of xylem vessels has no membranes.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 16, Question 30"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 30 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q31",
+      "label": "31",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Choose the correct statement about the pulmonary artery.",
+      "answer_markdown": "**D.** The pulmonary artery receives blood directly from the contracting right ventricle, so its blood is at a **higher pressure** than in the pulmonary vein, whose blood has passed through the lung capillaries. It carries deoxygenated blood away from the heart and has no series of valves (only the semilunar valve at its base).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 16, Question 31"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 31 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q32",
+      "label": "32",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Identify the axis showing partial pressure of oxygen and the point of greatest saturation.",
+      "answer_markdown": "**B.** Partial pressure of oxygen ($0$ to $12\\,\\mathrm{kPa}$) is the independent variable on the **x-axis**; percentage saturation is on the y-axis. Haemoglobin is most saturated at the top of the curve, high partial pressure, **point 2**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 16, Question 32"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 32 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q33",
+      "label": "33",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Identify boxes 1 to 4 in the pathway of carbon dioxide transport in red blood cells.",
+      "answer_markdown": "**A.** **Carbonic anhydrase** (1) catalyses the reaction of carbon dioxide with water to form **carbonic acid** (2), which dissociates into **hydrogen ions** (3) and **hydrogencarbonate ions** (4):\n\n$$\\mathrm{CO_{2}} + \\mathrm{H_{2}O} \\longrightarrow \\mathrm{H_{2}CO_{3}} \\longrightarrow \\mathrm{H^{+}} + \\mathrm{HCO_{3}^{-}}$$\n\nHaemoglobin takes up the hydrogen ions to form haemoglobinic acid, and the hydrogencarbonate ions diffuse into the plasma.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 17, Question 33"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 33 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q34",
+      "label": "34",
+      "marks": 1,
+      "command": "Sequence",
+      "status": "verified",
+      "task_summary": "Give the order of contraction of heart chambers W, X, Y and Z identified from muscle thickness.",
+      "answer_markdown": "**A.** W (thickest wall) is the **left ventricle**, X is the **right ventricle**, and Y and Z (thin, equal walls) are the **atria**. The two ventricles contract together (ventricular systole), then the two atria contract together (atrial systole), and the cycle repeats.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 17, Question 34"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 34 (key A)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 5, Paper 9700/12, Question 34"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Option D was common, but the left and right ventricles contract at the same time, not one after the other."
+    },
+    {
+      "id": "q35",
+      "label": "35",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "task_summary": "Count the phospholipid bilayers crossed by oxygen from alveolar air to haemoglobin.",
+      "answer_markdown": "**B.** Oxygen passes into and out of a squamous epithelial cell of the alveolus wall (2), into and out of an endothelial cell of the capillary wall (2), and into the red blood cell (1):\n\n$$2 + 2 + 1 = 5$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 17, Question 35"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 35 (key B)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 5, Paper 9700/12, Question 35"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Option A was common: each cell the oxygen crosses has two membranes to pass, in and out."
+    },
+    {
+      "id": "q36",
+      "label": "36",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "State a function of squamous epithelial cells in the gas exchange system.",
+      "answer_markdown": "**C.** Squamous epithelial cells of the alveoli are very thin and flat, forming a **thin barrier between air and blood** so the diffusion distance for gases is short. Mucus is made by goblet cells, and cilia remove trapped dust and pathogens.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 18, Question 36"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 36 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q37",
+      "label": "37",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Decide which statements about tuberculosis are correct.",
+      "answer_markdown": "**B.** 1 is correct: the BCG vaccine contains TB antigens, so it stimulates B-lymphocytes (and memory cells) specific to TB. 2 is correct: malnutrition weakens the immune system. 3 is wrong: TB is caused by a **bacterium**, *Mycobacterium tuberculosis* (or *M. bovis*), and mainly infects the **lungs**. So **1 and 2 only**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 18, Question 37"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 37 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q38",
+      "label": "38",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Choose a correct cause, consequence and step to reduce antibiotic resistance.",
+      "answer_markdown": "**A.** Routine use of the same antibiotic selects for resistant bacteria (cause). Resistant infections need more expensive drugs and longer treatment (consequence). Testing which antibiotic the pathogen is sensitive to before prescribing means only an effective antibiotic is used (step).\n\nIncreasing antibiotic use (B) makes resistance worse, vaccination (C) reduces resistance rather than causing it, and antibiotics do not reduce phagocyte activity (D).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 18, Question 38"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 38 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q39",
+      "label": "39",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Identify the type of blood cell that produces memory cells.",
+      "answer_markdown": "**D.** **Lymphocytes**. During an immune response, clonal expansion of B- and T-lymphocytes produces memory cells. Neutrophils and macrophages are phagocytes, which do not form memory cells.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 18, Question 39"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 39 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q40",
+      "label": "40",
+      "marks": 1,
+      "command": "Identify",
+      "status": "verified",
+      "task_summary": "Identify an example of natural passive immunity.",
+      "answer_markdown": "**B.** Natural passive immunity is gaining ready-made antibodies from the mother, across the placenta or in **breast milk**. An injection of antibodies is artificial passive immunity (A); a vaccine gives artificial active immunity (C); infection gives natural active immunity (D).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 19, Question 40"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Question 40 (key B)"
+        }
+      ],
+      "visual_ids": []
+    }
+  ],
+  "visuals": [],
+  "gaps": []
+}

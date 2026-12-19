@@ -48,7 +48,7 @@ const MUST_NOT_SHIP = [
   "Prepared answers (prototype)",
   "Slow marking (processing state)",
   "Sample purchases (AI marking, this page)",
-  // Sample free access limits and their reviewer reset (lib/access/free-limits-fixtures.ts, components/access/free-access.tsx).
+  // Retired free-paper sample limit and reset button (removed 19 Dec 2026): must never return to a build.
   "Sample limit for review, not approved",
   "Reset sample free use",
   // Sample order history and receipts (data/sample-orders.ts, QA-07): references and receipt numbers.

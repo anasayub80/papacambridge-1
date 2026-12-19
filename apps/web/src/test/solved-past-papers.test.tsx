@@ -20,7 +20,6 @@ import {
   type SolvedProductId,
 } from "@/data/solved-past-papers";
 import { PLAN_PRODUCT_CATEGORIES, productsFromParam } from "@/data/student-plans";
-import { FREE_LIMITS, FREE_METERS } from "@/lib/access/free-limits";
 import { parseCart } from "@/lib/cart-model";
 import { matchesSearch } from "@/lib/commerce/catalog";
 import { configuredCartItem, productSavedItem } from "@/lib/commerce/store-product";
@@ -44,8 +43,8 @@ vi.mock("next/navigation", () => ({
 /*
  * Two products, no parent (owner brief "Remove Solved Past Papers as a parent product category", 18 Dec
  * 2026): Yearly Solved Past Papers and Topical Solved Past Papers are independent product types and
- * catalogue categories, each with its own product pages (no Type option), cover colour, menu entry and
- * free-access meter. Old addresses move to them for good (308); saved carts, wishlists, owned items and
+ * catalogue categories, each with its own product pages (no Type option), cover colour and menu entry.
+ * Old addresses move to them for good (308); saved carts, wishlists, owned items and
  * plan links still find them; prices and options are what each type offered before.
  */
 
@@ -152,11 +151,8 @@ describe("Yearly and Topical Solved Past Papers: two products", () => {
     }
   });
 
-  it("each have their own free-access meter, with no free part, and are each a plan category", () => {
-    expect(Object.keys(FREE_METERS)).not.toContain(FORMER_SOLVED_ID);
+  it("are each a plan category, with no Solved Past Papers parent", () => {
     for (const { id } of SOLVED) {
-      expect(FREE_METERS[id], id).toBeDefined();
-      expect(FREE_LIMITS[id], id).toBeNull();
       expect(PLAN_PRODUCT_CATEGORIES).toContain(id);
     }
     expect(PLAN_PRODUCT_CATEGORIES).not.toContain(FORMER_SOLVED_ID);

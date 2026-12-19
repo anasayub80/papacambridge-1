@@ -1,0 +1,537 @@
+{
+  "version": 1,
+  "paperId": "caie/as-a-level/physics-9702/2026-mj-42",
+  "pdfMtime": 1797674838000,
+  "referencePages": [
+    {
+      "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/ref-p1.jpg",
+      "width": 924,
+      "height": 1172,
+      "page": 1
+    },
+    {
+      "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/ref-p2.jpg",
+      "width": 924,
+      "height": 1059,
+      "page": 2
+    }
+  ],
+  "questionIntros": {
+    "q5": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/intro-q5.jpg",
+        "width": 924,
+        "height": 450,
+        "page": 11
+      }
+    ],
+    "q7": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/intro-q7.jpg",
+        "width": 924,
+        "height": 818,
+        "page": 16
+      }
+    ],
+    "q8": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/intro-q8.jpg",
+        "width": 924,
+        "height": 687,
+        "page": 18
+      }
+    ]
+  },
+  "partIntros": {
+    "q01b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/pintro-q01b-i-p1.jpg",
+        "width": 924,
+        "height": 905,
+        "page": 3
+      }
+    ],
+    "q02b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/pintro-q02b-i.jpg",
+        "width": 924,
+        "height": 41,
+        "page": 6
+      }
+    ],
+    "q03b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/pintro-q03b-i.jpg",
+        "width": 924,
+        "height": 151,
+        "page": 7
+      }
+    ],
+    "q04b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/pintro-q04b-i.jpg",
+        "width": 924,
+        "height": 521,
+        "page": 9
+      }
+    ],
+    "q06b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/pintro-q06b-i.jpg",
+        "width": 924,
+        "height": 369,
+        "page": 13
+      }
+    ],
+    "q06c-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/pintro-q06c-i-p1.jpg",
+        "width": 924,
+        "height": 107,
+        "page": 14
+      }
+    ],
+    "q09c-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/pintro-q09c-i.jpg",
+        "width": 924,
+        "height": 83,
+        "page": 20
+      }
+    ],
+    "q10b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/pintro-q10b-i.jpg",
+        "width": 924,
+        "height": 246,
+        "page": 21
+      }
+    ],
+    "q10c-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/pintro-q10c-i-p1.jpg",
+        "width": 924,
+        "height": 63,
+        "page": 21
+      }
+    ]
+  },
+  "partCrops": {
+    "q01a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q01a.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 3
+      }
+    ],
+    "q01b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q01b-i.jpg",
+        "width": 924,
+        "height": 61,
+        "page": 4
+      }
+    ],
+    "q01b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q01b-ii.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 4
+      }
+    ],
+    "q01b-iii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q01b-iii.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 4
+      }
+    ],
+    "q01b-iv": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q01b-iv.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 5
+      }
+    ],
+    "q02a-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q02a-i.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 5
+      }
+    ],
+    "q02a-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q02a-ii.jpg",
+        "width": 924,
+        "height": 440,
+        "page": 5
+      }
+    ],
+    "q02b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q02b-i.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 6
+      }
+    ],
+    "q02b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q02b-ii.jpg",
+        "width": 924,
+        "height": 61,
+        "page": 6
+      }
+    ],
+    "q02b-iii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q02b-iii.jpg",
+        "width": 924,
+        "height": 109,
+        "page": 6
+      }
+    ],
+    "q03a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q03a.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 7
+      }
+    ],
+    "q03b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q03b-i.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 7
+      }
+    ],
+    "q03b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q03b-ii.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 7
+      }
+    ],
+    "q03b-iii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q03b-iii.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 7
+      }
+    ],
+    "q03b-iv": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q03b-iv-p1.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 7
+      }
+    ],
+    "q03b-v": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q03b-v.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 8
+      }
+    ],
+    "q03c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q03c.jpg",
+        "width": 924,
+        "height": 107,
+        "page": 8
+      }
+    ],
+    "q04a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q04a.jpg",
+        "width": 924,
+        "height": 61,
+        "page": 8
+      }
+    ],
+    "q04b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q04b-i.jpg",
+        "width": 924,
+        "height": 58,
+        "page": 9
+      }
+    ],
+    "q04b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q04b-ii.jpg",
+        "width": 924,
+        "height": 58,
+        "page": 9
+      }
+    ],
+    "q04b-iii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q04b-iii-p1.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 9
+      }
+    ],
+    "q04b-iv": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q04b-iv.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 10
+      }
+    ],
+    "q04c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q04c.jpg",
+        "width": 924,
+        "height": 198,
+        "page": 10
+      }
+    ],
+    "q05a-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q05a-i.jpg",
+        "width": 924,
+        "height": 41,
+        "page": 11
+      }
+    ],
+    "q05a-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q05a-ii.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 11
+      }
+    ],
+    "q05a-iii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q05a-iii.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 11
+      }
+    ],
+    "q05b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q05b.jpg",
+        "width": 924,
+        "height": 574,
+        "page": 12
+      }
+    ],
+    "q06a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q06a.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 13
+      }
+    ],
+    "q06b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q06b-i.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 13
+      }
+    ],
+    "q06b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q06b-ii.jpg",
+        "width": 924,
+        "height": 383,
+        "page": 14
+      }
+    ],
+    "q06c-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q06c-i.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 15
+      }
+    ],
+    "q06c-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q06c-ii.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 15
+      }
+    ],
+    "q06c-iii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q06c-iii.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 15
+      }
+    ],
+    "q06c-iv": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q06c-iv.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 15
+      }
+    ],
+    "q07a-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q07a-i.jpg",
+        "width": 924,
+        "height": 62,
+        "page": 16
+      }
+    ],
+    "q07a-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q07a-ii.jpg",
+        "width": 924,
+        "height": 130,
+        "page": 17
+      }
+    ],
+    "q07b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q07b-i.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 17
+      }
+    ],
+    "q07b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q07b-ii.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 17
+      }
+    ],
+    "q08a-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q08a-i.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 18
+      }
+    ],
+    "q08a-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q08a-ii.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 18
+      }
+    ],
+    "q08b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q08b-i.jpg",
+        "width": 924,
+        "height": 42,
+        "page": 18
+      }
+    ],
+    "q08b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q08b-ii-p1.jpg",
+        "width": 924,
+        "height": 42,
+        "page": 18
+      }
+    ],
+    "q08c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q08c.jpg",
+        "width": 924,
+        "height": 84,
+        "page": 19
+      }
+    ],
+    "q09a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q09a.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 19
+      }
+    ],
+    "q09b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q09b.jpg",
+        "width": 924,
+        "height": 436,
+        "page": 20
+      }
+    ],
+    "q09c-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q09c-i.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 20
+      }
+    ],
+    "q09c-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q09c-ii.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 21
+      }
+    ],
+    "q10a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q10a.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 21
+      }
+    ],
+    "q10b-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q10b-i.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 21
+      }
+    ],
+    "q10b-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q10b-ii.jpg",
+        "width": 924,
+        "height": 43,
+        "page": 21
+      }
+    ],
+    "q10c-i": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q10c-i.jpg",
+        "width": 924,
+        "height": 39,
+        "page": 22
+      }
+    ],
+    "q10c-ii": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/physics-9702/2026-mj-42/part-q10c-ii.jpg",
+        "width": 924,
+        "height": 107,
+        "page": 22
+      }
+    ]
+  }
+}

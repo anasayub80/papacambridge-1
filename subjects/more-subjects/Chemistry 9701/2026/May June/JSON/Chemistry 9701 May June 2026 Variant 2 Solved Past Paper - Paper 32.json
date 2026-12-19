@@ -1,0 +1,566 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "paper": {
+    "board": "Cambridge International Education",
+    "qualification": "Cambridge International AS & A Level",
+    "subject": "Chemistry",
+    "syllabus_code": "9701",
+    "syllabus_version": "2025–2027",
+    "year": 2026,
+    "session": "May/June",
+    "component": "32",
+    "variant_or_tier": "2",
+    "language": "English",
+    "scope": "Paper 3 Advanced Practical Skills 2 (9701/32), all questions; practical readings are an illustrative model data set",
+    "total_marks": 40
+  },
+  "sources": [
+    {
+      "id": "qp",
+      "role": "question_paper",
+      "title": "9701/32 Question Paper May/June 2026",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9701_s26_qp_32.pdf",
+      "filename": "9701_s26_qp_32.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "ms",
+      "role": "mark_scheme",
+      "title": "9701/32 Mark Scheme May/June 2026",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9701_s26_ms_32.pdf",
+      "filename": "9701_s26_ms_32.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "ci",
+      "role": "other",
+      "title": "9701/32 Confidential Instructions May/June 2026",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9701_s26_ci_32.pdf",
+      "filename": "9701_s26_ci_32.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "er",
+      "role": "examiner_report",
+      "title": "9701 Chemistry June 2026 Principal Examiner Report for Teachers",
+      "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9701%20Chemistry%20June%202026%20Examiner%20Report.pdf",
+      "filename": "er.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    },
+    {
+      "id": "syl",
+      "role": "syllabus",
+      "title": "Cambridge International AS & A Level Chemistry 9701 syllabus 2025–2027",
+      "url": "https://www.cambridgeinternational.org/Images/664563-2025-2027-syllabus.pdf",
+      "filename": "syllabus_9701.pdf",
+      "publisher": "Cambridge International Education",
+      "identity_verified": true
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01a",
+      "label": "1(a)",
+      "marks": 3,
+      "command": "Record",
+      "status": "verified",
+      "answer_markdown": "*The readings below are a **model data set**, not real measurements: they are illustrative values consistent with the confidential instructions (25.0 $\\mathrm{cm^3}$ of 0.95 $\\mathrm{mol\\,dm^{-3}}$ $\\mathrm{CuSO_4}$ with about 3.3 g of zinc powder) and the expected size of the temperature rise. All later answers are worked from this data set.*\n\n**Table 1.1** (completed)\n\n|time, $t$ / minutes|0|0.5|1.0|1.5|2.0|2.5|3.0|\n|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|\n|temperature / $^{\\circ}\\mathrm{C}$|21.0|21.0|21.0|21.0|—|55.0|59.5|\n\n|time, $t$ / minutes|3.5|4.0|4.5|5.0|5.5|6.0|6.5|\n|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|\n|temperature / $^{\\circ}\\mathrm{C}$|58.5|57.0|56.0|55.0|54.0|53.0|52.0|\n\n|time, $t$ / minutes|7.0|7.5|8.0|8.5|9.0|9.5|10.0|\n|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|\n|temperature / $^{\\circ}\\mathrm{C}$|51.0|50.0|49.0|48.0|47.5|46.5|46.0|\n\nEvery reading is recorded to the nearest 0.5 $^{\\circ}\\mathrm{C}$ (ending in .0 or .5), which matches the precision of a thermometer graduated in 1 $^{\\circ}\\mathrm{C}$ intervals. No reading is taken at $t = 2.0$ minutes, when $\\mathrm{FB\\,2}$ is added.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, 1(a) Table 1.1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 8, 1(a)"
+        },
+        {
+          "source_id": "ci",
+          "locator": "p. 4, FB 1 and FB 2"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 44, Question 1(a)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Record temperatures every 30 s before and after adding metal M to copper(II) sulfate.",
+      "marking_note": "One mark is for recording every temperature to .0 or .5 (not mixing in integers or .1/.2 values); the other two marks are for the size of the temperature rise compared with the supervisor's result, which depends on careful stirring and reading."
+    },
+    {
+      "id": "q01b-i",
+      "label": "1(b)(i)",
+      "marks": 4,
+      "command": "Plot",
+      "status": "verified",
+      "answer_markdown": "![Completed graph of temperature against time, with both lines of best fit extrapolated to t = 2.0 minutes](<visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 32 - fig-q1b-graph.svg>){width=145mm}\n\n- Axes: temperature / $^{\\circ}\\mathrm{C}$ on the $y$-axis, time, $t$ / minutes on the $x$-axis.\n- Scales: 5 $^{\\circ}\\mathrm{C}$ per large ($2\\,\\mathrm{cm}$) square on the $y$-axis (20 to 70 $^{\\circ}\\mathrm{C}$, which includes 69.5 $^{\\circ}\\mathrm{C}$, 10.0 $^{\\circ}\\mathrm{C}$ above the highest reading of 59.5 $^{\\circ}\\mathrm{C}$); 2 minutes per large square on the $x$-axis. The plotted points cover more than half of each axis.\n- All 20 readings are plotted to within half a small square; no point is anomalous.\n- Line before addition: straight and horizontal through the four readings at 21.0 $^{\\circ}\\mathrm{C}$, extended to $t = 2.0$ minutes.\n- Line after the maximum: a smooth cooling curve through the points from $t = 3.0$ to 10.0 minutes, extrapolated back to $t = 2.0$ minutes. The 2.5 minute point is not used because the reaction was still releasing heat then.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, 1(b)(i) grid"
+        },
+        {
+          "source_id": "ms",
+          "locator": "pp. 9–10, 1(b)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 45, Question 1(b)(i)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q1b-graph"
+      ],
+      "task_summary": "Plot temperature against time and draw two extrapolated lines of best fit.",
+      "marking_note": "The right-hand line must be a smooth curve, not a ruler line: the Examiner Report notes that very few candidates drew the cooling line as a curve."
+    },
+    {
+      "id": "q01b-ii",
+      "label": "1(b)(ii)",
+      "marks": 1,
+      "command": "Determine",
+      "status": "verified",
+      "answer_markdown": "On the graph in 1(b)(i), a vertical line is drawn at $t = 2.0$ minutes joining the two lines of best fit. The upper line meets it at 62.0 $^{\\circ}\\mathrm{C}$ and the lower line at 21.0 $^{\\circ}\\mathrm{C}$.\n\n$$\\Delta T = 62.0 - 21.0$$\n\n$$\\Delta T = 41.0\\,^{\\circ}\\mathrm{C}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, 1(b)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 10, 1(b)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 45, Question 1(b)(ii)"
+        }
+      ],
+      "visual_ids": [
+        "fig-q1b-graph"
+      ],
+      "task_summary": "Read the maximum temperature rise from the graph at t = 2.0 min.",
+      "marking_note": "The value must come from the extrapolated lines at 2.0 minutes (not from the table), the initial temperature must be subtracted, and the answer must be given to 1 decimal place to match the readings."
+    },
+    {
+      "id": "q01c-i",
+      "label": "1(c)(i)",
+      "marks": 1,
+      "command": "Record",
+      "status": "verified",
+      "answer_markdown": "appearance of filtrate: **colourless** solution\n\nappearance of residue: **pink-brown** solid (copper, mixed with grey unreacted zinc powder)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, 1(c)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 10, 1(c)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 45, Question 1(c)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Filter the reaction mixture and describe the filtrate and residue.",
+      "marking_note": "Use the colour word ‘colourless’; ‘clear’ or ‘transparent’ describe clarity, not colour, and do not earn the mark."
+    },
+    {
+      "id": "q01c-ii",
+      "label": "1(c)(ii)",
+      "marks": 3,
+      "command": "Record",
+      "status": "verified",
+      "answer_markdown": "|test|observations|\n|:--|:--|\n|add $\\mathrm{NaOH(aq)}$ dropwise|white precipitate|\n|excess $\\mathrm{NaOH(aq)}$|dissolves to a colourless solution|\n|add $\\mathrm{NH_3(aq)}$ dropwise|white precipitate|\n|excess $\\mathrm{NH_3(aq)}$|dissolves to a colourless solution|\n\nconclusion: the cation in the filtrate is $\\mathrm{Zn^{2+}}$, so **metal M is zinc, Zn**.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, 1(c)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 11, 1(c)(ii)"
+        },
+        {
+          "source_id": "ci",
+          "locator": "p. 4, FB 2"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 45, Question 1(c)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Test the diluted filtrate to identify metal M.",
+      "marking_note": "Both reagents are needed: a white precipitate soluble in excess of both $\\mathrm{NaOH(aq)}$ and $\\mathrm{NH_3(aq)}$ is the only pattern in the notes that fits zinc. Saying the white precipitate is insoluble in excess was a common error."
+    },
+    {
+      "id": "q01d-i",
+      "label": "1(d)(i)",
+      "marks": 1,
+      "command": "Write",
+      "status": "verified",
+      "answer_markdown": "$$\\mathrm{Zn(s) + Cu^{2+}(aq) \\rightarrow Zn^{2+}(aq) + Cu(s)}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, 1(d)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 11, 1(d)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 45, Question 1(d)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Ionic equation for the reaction of FB 1 with FB 2.",
+      "marking_note": "Sulfate is a spectator ion and must be left out; state symbols are required."
+    },
+    {
+      "id": "q01d-ii",
+      "label": "1(d)(ii)",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "answer_markdown": "The 25.0 $\\mathrm{cm^3}$ of solution is taken as 25.0 g of water, with $c = 4.18\\,\\mathrm{J\\,g^{-1}\\,K^{-1}}$ and $\\Delta T = 41.0\\,^{\\circ}\\mathrm{C}$ (a change of 41.0 K).\n\n$$q = mc\\Delta T$$\n\n$$q = 25.0 \\times 4.18 \\times 41.0$$\n\n$$q = 4284.5\\,\\mathrm{J}$$\n\nenergy change = **4280 J** (3 significant figures)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, 1(d)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 11, 1(d)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 46, Question 1(d)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Energy change from the temperature rise of the solution.",
+      "marking_note": "Use 4.18 (not 4.2) and the mass of the solution only (25 g, not including the metal); do not add 273 to a temperature change. Give the answer to 2–4 significant figures."
+    },
+    {
+      "id": "q01d-iii",
+      "label": "1(d)(iii)",
+      "marks": 2,
+      "command": "Calculate",
+      "status": "verified",
+      "answer_markdown": "Amount of $\\mathrm{Cu^{2+}}$ (the limiting reagent, as metal M is in excess):\n\n$$n(\\mathrm{CuSO_4}) = \\dfrac{0.95 \\times 25.0}{1000}$$\n\n$$n(\\mathrm{CuSO_4}) = 0.02375\\,\\mathrm{mol}$$\n\nEnthalpy change (negative, because the temperature rose, so the reaction is exothermic):\n\n$$\\Delta H_{\\mathrm{r}} = -\\dfrac{4284.5}{1000 \\times 0.02375}$$\n\n$$\\Delta H_{\\mathrm{r}} = -180.4\\,\\mathrm{kJ\\,mol^{-1}}$$\n\n$\\Delta H_{\\mathrm{r}} = -180\\,\\mathrm{kJ\\,mol^{-1}}$ (sign: −, value: 180, to 3 significant figures)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, 1(d)(iii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 11, 1(d)(iii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 46, Question 1(d)(iii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Enthalpy change per mole of copper(II) sulfate.",
+      "marking_note": "Divide by the amount in moles (0.02375), not by the concentration 0.95, and divide by 1000 to convert $\\mathrm{J\\,mol^{-1}}$ to $\\mathrm{kJ\\,mol^{-1}}$. The negative sign is needed for the second mark."
+    },
+    {
+      "id": "q02a",
+      "label": "2(a)",
+      "marks": 4,
+      "command": "Record",
+      "status": "verified",
+      "answer_markdown": "*Model data set (illustrative balance readings consistent with about 2.5 g of $\\mathrm{CuSO_4{\\cdot}5H_2O}$ in the confidential instructions), not real measurements.*\n\n||mass / g|\n|:--|:-:|\n|crucible and lid|24.36|\n|crucible, lid and $\\mathrm{FB\\,3}$ (hydrated salt)|26.87|\n|crucible, lid and residue after first heating|25.99|\n|crucible, lid and residue after second heating|25.97|\n|mass of $\\mathrm{FB\\,3}$ used|2.51|\n|mass of residue (anhydrous $\\mathrm{CuSO_4}$)|1.61|\n|mass lost (water)|0.90|\n\n- All seven values are in one table, each with a clear heading and the unit g.\n- All balance readings are given to 2 decimal places, the precision of the balance.\n- The second heating changed the mass by only $-0.02$ g, so the residue has reached constant mass.\n- Subtractions: $26.87 - 24.36 = 2.51$ g; $25.97 - 24.36 = 1.61$ g; $2.51 - 1.61 = 0.90$ g.\n\nMass ratio, hydrated salt to residue, as expected for $\\mathrm{CuSO_4{\\cdot}5H_2O}$:\n\n$$\\dfrac{\\mathrm{mass\\ of\\ FB\\,3}}{\\mathrm{mass\\ of\\ residue}} = \\dfrac{2.51}{1.61} = 1.56$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, 2(a) Results"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 12, 2(a)"
+        },
+        {
+          "source_id": "ci",
+          "locator": "p. 4, FB 3"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 46, Question 2(a)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Record all masses for heating hydrated copper(II) sulfate to constant mass.",
+      "marking_note": "Headings after heating must say residue or contents, not $\\mathrm{FB\\,3}$, and the lid must be included in every reading or in none."
+    },
+    {
+      "id": "q02b-i",
+      "label": "2(b)(i)",
+      "marks": 1,
+      "command": "Calculate",
+      "status": "verified",
+      "answer_markdown": "$M_{\\mathrm{r}}(\\mathrm{CuSO_4}) = 63.5 + 32.1 + (4 \\times 16.0) = 159.6$\n\n$$n(\\mathrm{CuSO_4}) = \\dfrac{1.61}{159.6}$$\n\n$$n(\\mathrm{CuSO_4}) = 0.0101\\,\\mathrm{mol}$$\n\namount of $\\mathrm{CuSO_4}$ = **0.0101 mol** (0.01009 mol unrounded)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, 2(b)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 2(b)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 46, Question 2(b)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Amount of anhydrous copper(II) sulfate from the residue mass.",
+      "marking_note": "Use the mass of residue, not the mass of $\\mathrm{FB\\,3}$."
+    },
+    {
+      "id": "q02b-ii",
+      "label": "2(b)(ii)",
+      "marks": 2,
+      "command": "Calculate",
+      "status": "verified",
+      "answer_markdown": "$$n(\\mathrm{H_2O}) = \\dfrac{0.90}{18.0}$$\n\n$$n(\\mathrm{H_2O}) = 0.0500\\,\\mathrm{mol}$$\n\namount of $\\mathrm{H_2O}$ lost = **0.0500 mol**\n\n$$x = \\dfrac{n(\\mathrm{H_2O})}{n(\\mathrm{CuSO_4})}$$\n\n$$x = \\dfrac{0.0500}{0.01009}$$\n\n$$x = 4.96$$\n\n$x$ = **5** (nearest integer)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, 2(b)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 2(b)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 47, Question 2(b)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Moles of water lost and the integer x.",
+      "marking_note": "The mass of water is the total mass lost (mass of $\\mathrm{FB\\,3}$ minus mass of residue), not the small difference between the two heatings; $x$ must be given as an integer."
+    },
+    {
+      "id": "q02c",
+      "label": "2(c)",
+      "marks": 2,
+      "command": "Record",
+      "status": "verified",
+      "answer_markdown": "- The residue is a white (slightly grey) solid before the water is added.\n- As the water is added, the solid turns blue.\n- The crucible becomes warm and a hissing sound is heard, with some steam.\n- With more water, a blue solution forms.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, 2(c)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 2(c)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 47, Question 2(c)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Observations when water is added to anhydrous copper(II) sulfate.",
+      "marking_note": "Separate the colour change of the solid (white to blue) from the blue solution that forms later, and record that the crucible warms up."
+    },
+    {
+      "id": "q02d-i",
+      "label": "2(d)(i)",
+      "marks": 1,
+      "command": "Suggest",
+      "status": "verified",
+      "answer_markdown": "The stronger heating makes the anhydrous copper(II) sulfate decompose further, forming black copper(II) oxide, $\\mathrm{CuO}$.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, 2(d)(i)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 2(d)(i)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 47, Question 2(d)(i)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Reason for black residue with a hotter flame.",
+      "marking_note": "The black solid comes from thermal decomposition, not from burning or reaction with oxygen."
+    },
+    {
+      "id": "q02d-ii",
+      "label": "2(d)(ii)",
+      "marks": 1,
+      "command": "State / Explain",
+      "status": "verified",
+      "answer_markdown": "The value of $x$ would **increase**. Decomposition of the $\\mathrm{CuSO_4}$ makes the total mass loss larger (and the residue smaller), so the calculated amount of water is too large and the amount of $\\mathrm{CuSO_4}$ too small.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, 2(d)(ii)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 14, 2(d)(ii)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 47, Question 2(d)(ii)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Effect of a hotter flame on the calculated x.",
+      "marking_note": "Link the change in $x$ to a larger mass loss or a smaller residue mass; ‘more water is lost’ is not accepted."
+    },
+    {
+      "id": "q03a",
+      "label": "3(a)",
+      "marks": 3,
+      "command": "Record",
+      "status": "verified",
+      "answer_markdown": "- Before heating, $\\mathrm{FB\\,4}$ is a mixture of green powder and pale green crystals.\n- On gentle heating, colourless droplets of condensation form on the cooler part of the tube.\n- The solid turns black.\n- On stronger heating, the black solid jumps around (spits) in the tube.\n- White fumes are given off, and the gas turns damp blue litmus paper red.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, 3(a)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 14, 3(a)"
+        },
+        {
+          "source_id": "ci",
+          "locator": "p. 4, FB 4"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 47, Question 3(a)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Observations on heating mixture FB 4.",
+      "marking_note": "Describe the solid before and after heating, and call the liquid ‘condensation’ rather than vague ‘vapour’ or ‘fumes’."
+    },
+    {
+      "id": "q03b",
+      "label": "3(b)",
+      "marks": 3,
+      "command": "Record",
+      "status": "verified",
+      "answer_markdown": "appearance of filtrate $\\mathrm{FB\\,6}$: pale green solution\n\nobservations on adding hydrochloric acid to $\\mathrm{FB\\,5}$:\n\n- rapid effervescence (fizzing);\n- the gas gives a white precipitate with limewater (carbon dioxide);\n- the solid dissolves to give a blue-green solution.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, 3(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 15, 3(b)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 47, Question 3(b)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Appearance of FB 6 and reaction of FB 5 with acid.",
+      "marking_note": "Say the limewater gives a white precipitate, not that it goes ‘cloudy’ or ‘milky’, and describe the filtrate as a solution, not as cloudy."
+    },
+    {
+      "id": "q03c",
+      "label": "3(c)",
+      "marks": 5,
+      "command": "Record",
+      "status": "verified",
+      "answer_markdown": "**Table 3.1** (completed)\n\n|test|observations|\n|:--|:--|\n|**Test 1** excess $\\mathrm{NaOH(aq)}$|green precipitate|\n||insoluble in excess|\n||turns red-brown at the surface on standing|\n|then warm|damp red litmus paper stays red|\n|then add aluminium foil|effervescence|\n||gas pops with a lighted splint ($\\mathrm{H_2}$)|\n|**Test 2** $\\mathrm{NH_3(aq)}$|green precipitate|\n||insoluble in excess|\n||turns red-brown at the surface on standing|\n|**Test 3** $\\mathrm{Ba(NO_3)_2(aq)}$|white precipitate|\n|**Test 4** dilute $\\mathrm{HCl(aq)}$|white precipitate remains|\n|added to the mixture from Test 3|(insoluble in excess acid)|",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, 3(c) Table 3.1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 16, 3(c)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 48, Question 3(c)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Tests on filtrate FB 6.",
+      "marking_note": "Test 4 should be adding a dilute strong acid to the barium precipitate, which separates sulfate (insoluble) from sulfite (soluble). Acidified $\\mathrm{KMnO_4}$ is not suitable because $\\mathrm{Fe^{2+}}$ would also decolourise it."
+    },
+    {
+      "id": "q03d",
+      "label": "3(d)",
+      "marks": 2,
+      "command": "Identify",
+      "status": "verified",
+      "answer_markdown": "**Table 3.2** (completed)\n\n||cation|anion|\n|:--|:-:|:-:|\n|$\\mathrm{FB\\,5}$|$\\mathrm{Cu^{2+}}$ | $\\mathrm{CO_3^{2-}}$|\n|$\\mathrm{FB\\,6}$|$\\mathrm{Fe^{2+}}$ | $\\mathrm{SO_4^{2-}}$|",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, 3(d) Table 3.2"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 17, 3(d)"
+        },
+        {
+          "source_id": "ci",
+          "locator": "p. 4, FB 4"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 48, Question 3(d)"
+        }
+      ],
+      "visual_ids": [],
+      "task_summary": "Identify the ions in FB 5 and FB 6.",
+      "marking_note": "Formulae with charges are required, not names; the precipitate insoluble in acid shows sulfate, not sulfite."
+    }
+  ],
+  "visuals": [
+    {
+      "id": "fig-q1b-graph",
+      "question_ids": [
+        "q01b-i",
+        "q01b-ii"
+      ],
+      "required": true,
+      "caption": "Completed graph of temperature against time for 1(b), with extrapolation to t = 2.0 minutes",
+      "alt_text": "Grid of 7 by 10 large squares. Temperature from 20 to 70 degrees Celsius against time from 0 to 14 minutes. Four crosses at 21.0 degrees from 0 to 1.5 minutes on a horizontal line extended to 2.0 minutes. A point at 2.5 minutes at 55.0 degrees. A smooth falling curve through points from 59.5 degrees at 3.0 minutes to 46.0 degrees at 10.0 minutes, extrapolated back to 62.0 degrees at 2.0 minutes. A vertical double-headed arrow at 2.0 minutes from 21.0 to 62.0 degrees labelled delta T = 41.0 degrees Celsius.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Chemistry 9701 May June 2026 Variant 2 Solved Past Paper - Paper 32 - fig-q1b-graph.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, 1(b)(i) grid: 70 x 100 small squares, 396.9 x 567 pt (140 x 200 mm), lines 0.25/0.45/0.7 pt; figure drawn at 145 mm wide with the same 7 x 10 large-square grid"
+        },
+        {
+          "source_id": "ms",
+          "locator": "pp. 9–10, 1(b)(i)"
+        }
+      ]
+    }
+  ],
+  "gaps": []
+}

@@ -13,9 +13,11 @@ import { fieldKey, partName, workingKey, type PaperField, type PaperPart, type P
 import type { PartAnswer, QuestionAttempt } from "@/lib/learning/records";
 import { canEdit, paperInkKey, partState, type PaperAttempt, type PartState } from "@/lib/papers/attempt";
 import { answerKey, hasAnswerText, partAnswerText, type PreparedAnswerView } from "@/lib/papers/ai-marking";
+import type { SolvedPaperSolutionMap } from "@/lib/yearly-solved-papers/to-interactive";
 import { CircleCheck, CircleDashed, ClipboardCheck, PencilLine } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { AiMarkButton, AiMarkingPanel, aiAnnouncement, aiView, type AiEntry, type AiGate } from "./ai-marking";
+import { SolvedCheckPanel } from "./solved-check-panel";
 
 /*
  * One question of an interactive past paper (option B prototype): the shared material, then each
@@ -233,6 +235,7 @@ function PartView({
   scheme,
   actions,
   ai,
+  solvedSolutions,
   hasNext,
 }: {
   question: PaperQuestion;
@@ -241,6 +244,7 @@ function PartView({
   scheme: SchemeState;
   actions: PaperActions;
   ai?: AiContext;
+  solvedSolutions?: SolvedPaperSolutionMap;
   hasNext: boolean;
 }) {
   const ref = attempt.parts.find((entry) => entry.id === part.id);
@@ -249,18 +253,19 @@ function PartView({
   const mark = attempt.marks[part.id] ?? null;
   const name = partName(question, part);
   const checked = attempt.checked.includes(part.id);
+  const partSolution = solvedSolutions?.[part.id] ?? null;
   const partScheme = scheme.status === "ready" ? (scheme.scheme.parts.find((entry) => entry.partId === part.id) ?? null) : null;
   const schemeRef = useRef<HTMLDivElement>(null);
   const focusScheme = useRef(false);
   const wasMarked = useRef(state === "marked");
 
-  // After Check, move focus to the mark scheme once it is on the page.
+  // After Check, move focus to the mark scheme / solution once it is on the page.
   useEffect(() => {
-    if (focusScheme.current && partScheme && checked) {
+    if (focusScheme.current && (partScheme || partSolution) && checked) {
       schemeRef.current?.focus();
       focusScheme.current = false;
     }
-  }, [partScheme, checked]);
+  }, [partScheme, partSolution, checked]);
   // After saving marks the Save button goes away: keep focus in the panel, not on the page body.
   useEffect(() => {
     if (state === "marked" && !wasMarked.current) schemeRef.current?.focus();
@@ -336,7 +341,7 @@ function PartView({
             {ai ? <AiMarkButton id={aiButtonId(part.id)} gate={ai.gate} view={aiNow} name={name.toLowerCase()} panelId={aiPanelId} onPress={() => actions.aiPress(part)} /> : null}
             {!checked ? (
               <button type="button" className={`btn btn--sm ${state === "answered" ? "btn--primary" : "btn--neutral"}`} onClick={selfMark}>
-                {state === "answered" ? "Check answer" : "Show the mark scheme"}
+                {state === "answered" ? "Check answer" : partSolution ? "Show the solution" : "Show the mark scheme"}
                 <span className="sr-only"> for {name.toLowerCase()}</span>
               </button>
             ) : null}
@@ -370,8 +375,18 @@ function PartView({
         ) : null}
 
         {checked ? (
-          <div ref={schemeRef} className="pa-scheme" tabIndex={-1} aria-label={`Mark scheme for ${name.toLowerCase()}`}>
-            {markScheme ? (
+          <div ref={schemeRef} className="pa-scheme" tabIndex={-1} aria-label={`${partSolution ? "Worked solution" : "Mark scheme"} for ${name.toLowerCase()}`}>
+            {partSolution ? (
+              <SolvedCheckPanel
+                solution={partSolution}
+                chosenOption={attempt.answers[part.id]?.choice ?? null}
+                savedScore={mark?.score ?? null}
+                hasNext={hasNext}
+                onSave={(score) => actions.save(part.id, score)}
+                onReopen={() => actions.reopen(part.id)}
+                onNext={() => actions.next(part.id)}
+              />
+            ) : markScheme ? (
               <MarkPanel
                 question={{ id: `${attempt.paper.id}#${part.id}`, marking: "self", parts: [{ id: part.id, label: part.label, marks: part.marks, stem: [], response: "text" }] }}
                 scheme={markScheme}
@@ -412,6 +427,7 @@ export function PaperQuestionView({
   settings,
   actions,
   ai,
+  solvedSolutions,
   lastPartId,
 }: {
   question: PaperQuestion;
@@ -421,6 +437,8 @@ export function PaperQuestionView({
   actions: PaperActions;
   /** AI Mark Answer for every part; left out where no AI marking is offered (the Write Papers Online page's demo), which hides it. */
   ai?: AiContext;
+  /** Actual supplied worked solutions (`subjects/` JSON) for Solve Online reveal + self-marking. */
+  solvedSolutions?: SolvedPaperSolutionMap;
   /** The paper's last part (it has no "Next part"). */
   lastPartId: string;
 }) {
@@ -446,7 +464,7 @@ export function PaperQuestionView({
           </div>
         ) : null}
         {question.parts.map((part) => (
-          <PartView key={part.id} question={question} part={part} attempt={attempt} scheme={scheme} actions={actions} ai={ai} hasNext={part.id !== lastPartId} />
+          <PartView key={part.id} question={question} part={part} attempt={attempt} scheme={scheme} actions={actions} ai={ai} solvedSolutions={solvedSolutions} hasNext={part.id !== lastPartId} />
         ))}
       </div>
     </article>

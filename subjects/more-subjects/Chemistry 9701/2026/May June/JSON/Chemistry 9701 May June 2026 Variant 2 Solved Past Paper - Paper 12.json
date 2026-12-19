@@ -1,0 +1,908 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "paper": {
+    "board": "Cambridge International Education",
+    "qualification": "Cambridge International AS & A Level",
+    "subject": "Chemistry",
+    "syllabus_code": "9701",
+    "syllabus_version": "2025–2027",
+    "year": 2026,
+    "session": "May/June",
+    "component": "12",
+    "variant_or_tier": "2",
+    "language": "English",
+    "scope": "Paper 1 Multiple Choice (9701/12), all 40 questions",
+    "total_marks": 40
+  },
+  "sources": [
+    {
+      "id": "qp",
+      "role": "question_paper",
+      "title": "9701/12 Question Paper May/June 2026",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9701_s26_qp_12.pdf",
+      "publisher": "Cambridge University Press & Assessment",
+      "identity_verified": true
+    },
+    {
+      "id": "ms",
+      "role": "mark_scheme",
+      "title": "9701/12 Mark Scheme May/June 2026",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9701_s26_ms_12.pdf",
+      "publisher": "Cambridge University Press & Assessment",
+      "identity_verified": true
+    },
+    {
+      "id": "er",
+      "role": "examiner_report",
+      "title": "9701 Chemistry June 2026 Principal Examiner Report for Teachers",
+      "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9701%20Chemistry%20June%202026%20Examiner%20Report.pdf",
+      "publisher": "Cambridge University Press & Assessment",
+      "identity_verified": true
+    },
+    {
+      "id": "syllabus",
+      "role": "syllabus",
+      "title": "Cambridge International AS & A Level Chemistry 9701 syllabus 2025–2027",
+      "url": "https://www.cambridgeinternational.org/Images/664563-2025-2027-syllabus.pdf",
+      "publisher": "Cambridge University Press & Assessment",
+      "identity_verified": true
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01",
+      "label": "1",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Mass of aluminium for a given amount of $\\mathrm{Al_2Cl_6}$",
+      "answer_markdown": "**C** — 5.4 g\n\nEach $\\mathrm{Al_2Cl_6}$ contains two Al atoms, so 0.20 mol of Al is needed.\n\n$$n(\\mathrm{Al}) = 2 \\times 0.10 = 0.20\\,\\mathrm{mol}$$\n\n$$m = n \\times M = 0.20 \\times 27.0 = 5.4\\,\\mathrm{g}$$\n\nA (0.54 g) is a factor of ten too small; B (2.7 g) forgets the factor of 2; D (10.8 g) doubles twice.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, Q1"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q1 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q02",
+      "label": "2",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Empirical formula from combustion data",
+      "answer_markdown": "**C** — $\\mathrm{C_2H_4O}$\n\n$$n(\\mathrm{C}) = n(\\mathrm{CO_2}) = \\dfrac{4.00}{44.0} = 0.0909\\,\\mathrm{mol}$$\n\n$$m(\\mathrm{C}) = 0.0909 \\times 12.0 = 1.091\\,\\mathrm{g}$$\n\n$$n(\\mathrm{H}) = 2 \\times \\dfrac{1.63}{18.0} = 0.181\\,\\mathrm{mol}$$\n\n$$m(\\mathrm{H}) = 0.181 \\times 1.0 = 0.181\\,\\mathrm{g}$$\n\n$$m(\\mathrm{O}) = 2.00 - 1.091 - 0.181 = 0.728\\,\\mathrm{g}$$\n\n$$n(\\mathrm{O}) = \\dfrac{0.728}{16.0} = 0.0455\\,\\mathrm{mol}$$\n\nDividing by the smallest amount (0.0455) gives C : H : O = 2.00 : 3.98 : 1.00 = 2 : 4 : 1, so the empirical formula is $\\mathrm{C_2H_4O}$.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, Q2"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q2 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q03",
+      "label": "3",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Neutrons and electrons in $\\mathrm{^{35}_{16}S^{2-}}$",
+      "answer_markdown": "**D** — 19 neutrons, 18 electrons\n\nNeutrons = nucleon number − proton number = $35 - 16 = 19$.\n\nElectrons: the neutral atom has 16; the 2− charge means two extra electrons, so $16 + 2 = 18$.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, Q3"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q3 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q04",
+      "label": "4",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Factors affecting first ionisation energy",
+      "answer_markdown": "**D** — X = oxygen, Y = sulfur\n\nO has the higher first ionisation energy because its outer electron is closer to the nucleus (smaller radius, less shielding), so student 2 is correct; O has fewer protons (8) than S (16), so student 1 is wrong.\n\n- A (C/B): carbon has more protons **and** a smaller radius than boron, so both students are correct.\n- B (Mg/Al): Mg has fewer protons and a larger radius than Al, so neither statement is true.\n- C (O/N): O has more protons and a smaller radius than N, so both statements are true facts — but O actually has the *lower* first ionisation energy (spin-pair repulsion in 2p), so the data do not fit.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, Q4"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q4 (key D)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 5, 9701/12 Question 4"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q05",
+      "label": "5",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Liquids with only instantaneous dipole–induced dipole forces",
+      "answer_markdown": "**B** — helium\n\nHelium atoms are non-polar, so the only intermolecular forces are instantaneous dipole–induced dipole (London) forces.\n\nEthyl ethanoate and hydrogen chloride are polar, so they also have permanent dipole–dipole forces; water also forms hydrogen bonds.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, Q5"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q5 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q06",
+      "label": "6",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Orbital overlap in HCN",
+      "answer_markdown": "**B** — 1 and 2 only\n\nIn $\\mathrm{H{-}C{\\equiv}N}$ the carbon is sp hybridised.\n\n- The C≡N triple bond has one σ bond from overlap of two sp hybrid orbitals (description 2) and two π bonds, each from overlap of two p orbitals (description 1).\n- The H–C σ bond is an overlap of the H 1s orbital with a C sp orbital — not two s orbitals, so description 3 is absent.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, Q6"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q6 (key B)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 5, 9701/12 Question 6"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q07",
+      "label": "7",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Identification key for giant lattice structures",
+      "answer_markdown": "**B** — 1 ionic, 2 covalent, 3 metallic\n\n- More than one element and the melt conducts → ions free to move → **ionic** (structure 1).\n- More than one element, melt does not conduct (e.g. $\\mathrm{SiO_2}$) → giant **covalent** (structure 2).\n- One element with no ions (e.g. diamond, graphite) → giant **covalent** (structure 2).\n- One element containing ions (positive ions in a sea of delocalised electrons) → **metallic** (structure 3).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, Q7"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q7 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q08",
+      "label": "8",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Ideal gas equation",
+      "answer_markdown": "**B** — 7.95 $\\mathrm{dm^3}$\n\n$$n = \\dfrac{m}{M} = \\dfrac{15.0}{28.0} = 0.5357\\,\\mathrm{mol}$$\n\n$T = 70.0 + 273 = 343\\,\\mathrm{K}$; $p = 192\\,000\\,\\mathrm{Pa}$\n\n$$V = \\dfrac{nRT}{p} = \\dfrac{0.5357 \\times 8.31 \\times 343}{192\\,000}$$\n\n$$V = 7.95 \\times 10^{-3}\\,\\mathrm{m^3} = 7.95\\,\\mathrm{dm^3}$$\n\nA (1.62) comes from using 70.0 instead of 343 K; C (15.9) from using $M = 14.0$ for nitrogen.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, Q8"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q8 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q09",
+      "label": "9",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Hess's law energy cycle",
+      "answer_markdown": "**D** — $\\Delta H_3 - \\Delta H_1$\n\n$\\Delta H_2$ is the enthalpy change of formation of NO (the extra $0.5\\,\\mathrm{O_2}$ is unchanged on both sides).\n\nBy Hess's law the two routes from $\\mathrm{0.5N_2(g) + O_2(g)}$ to $\\mathrm{NO_2(g)}$ are equal:\n\n$$\\Delta H_2 + \\Delta H_1 = \\Delta H_3$$\n\n$$\\Delta H_2 = \\Delta H_3 - \\Delta H_1$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, Q9"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q9 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q10",
+      "label": "10",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Enthalpy change of neutralisation from experiment",
+      "answer_markdown": "**C**\n\nTotal volume of solution = $100\\,\\mathrm{cm^3}$, so mass ≈ 100 g:\n\n$$q = mc\\Delta T = 100 \\times 4.2 \\times 17\\,\\mathrm{J}$$\n\nAmount of water formed = amount of HCl (both reactants are equal):\n\n$$n = 0.050\\,\\mathrm{dm^3} \\times 2.5\\,\\mathrm{mol\\,dm^{-3}} = 0.125\\,\\mathrm{mol}$$\n\n$$\\Delta H = -\\dfrac{100 \\times 4.2 \\times 17}{0.050 \\times 2.5}\\,\\mathrm{J\\,mol^{-1}}$$\n\nA and B use only 50 g of solution; B and D use the wrong amount of acid.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, Q10"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q10 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q11",
+      "label": "11",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Oxidation number of titanium",
+      "answer_markdown": "**D** — no change\n\nLet the oxidation number of Ti be $x$ (Fe is +2 in iron(II), O is −2).\n\nIn $\\mathrm{FeTiO_3}$: $2 + x - 6 = 0$, so $x = +4$.\n\nIn $\\mathrm{TiO_2}$: $x - 4 = 0$, so $x = +4$.\n\nThe oxidation number of titanium stays +4.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, Q11"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q11 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q12",
+      "label": "12",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Redox roles in the copper(II) sulfate / iodide reaction",
+      "answer_markdown": "**C** — all copper ions act as oxidising agents\n\nEvery copper changes from +2 in $\\mathrm{CuSO_4}$ to +1 in CuI, so all copper ions are reduced, i.e. they act as oxidising agents (D is wrong).\n\nOf the four iodide ions, only two are oxidised to $\\mathrm{I_2}$ (reducing agents); the other two stay as $\\mathrm{I^-}$ in CuI. So neither A nor B is true for *all* iodide ions.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, Q12"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q12 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q13",
+      "label": "13",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Equilibrium amounts",
+      "answer_markdown": "**A** — 0.35 mol\n\nAmount of $\\mathrm{NO_2}$ reacted $= 3.0 - 2.3 = 0.70\\,\\mathrm{mol}$.\n\nFrom $\\mathrm{2NO_2 \\rightleftharpoons N_2O_4}$, 2 mol $\\mathrm{NO_2}$ form 1 mol $\\mathrm{N_2O_4}$:\n\n$$n(\\mathrm{N_2O_4}) = \\dfrac{0.70}{2} = 0.35\\,\\mathrm{mol}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, Q13"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q13 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q14",
+      "label": "14",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Shifting the ethanoic acid equilibrium",
+      "answer_markdown": "**C** — decreasing the temperature\n\nThe forward reaction is exothermic ($\\Delta H = -2\\,\\mathrm{kJ\\,mol^{-1}}$), so lowering the temperature shifts the equilibrium to the right, producing more $\\mathrm{H_3O^+}$; $[\\mathrm{H_3O^+}]$ rises and the pH decreases.\n\n- A: a catalyst does not change the position of equilibrium.\n- B: $\\mathrm{OH^-}$ removes $\\mathrm{H_3O^+}$, so the pH rises.\n- D: extra $\\mathrm{CH_3COO^-}$ shifts the equilibrium to the left, so the pH rises.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, Q14"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q14 (key C)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 5, 9701/12 Question 14"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q15",
+      "label": "15",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Effect of a catalyst on the Boltzmann distribution",
+      "answer_markdown": "**D**\n\nA catalyst provides an alternative pathway with a lower activation energy, so the activation energy line moves to the left. The temperature is unchanged, so the distribution of molecular energies — and the height of peak P — stays the same.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, Q15"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q15 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q16",
+      "label": "16",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Period 3 elements and compounds",
+      "answer_markdown": "**D**\n\nOnly $\\mathrm{Na_2O}$ reacts with water to give a strongly alkaline solution (NaOH, pH about 13–14); MgO gives only about pH 9 and the other oxides give neutral or acidic results.\n\n- A: NaCl dissolves without hydrolysis.\n- B: across the period the outer electrons get *closer* to the nucleus.\n- C: Na, Mg and Al are giant metallic and Si is giant covalent.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, Q16"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q16 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q17",
+      "label": "17",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Identifying Period 3 elements from physical data",
+      "answer_markdown": "**D** — X sodium, Y magnesium, Z sulfur\n\n- X: low melting point (98 °C) but conducts → sodium (weak metallic bonding, one delocalised electron per atom).\n- Y: higher melting point (650 °C) and conducts → magnesium (two delocalised electrons per atom).\n- Z: 113 °C and a non-conductor → sulfur (simple molecular $\\mathrm{S_8}$).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, Q17"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q17 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q18",
+      "label": "18",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Catalytic role of nitrogen oxides in forming $\\mathrm{SO_3}$",
+      "answer_markdown": "**A** — both 1 and 2\n\nSulfur burns to $\\mathrm{SO_2}$. $\\mathrm{NO_2}$ oxidises $\\mathrm{SO_2}$:\n\n$$\\mathrm{SO_2 + NO_2 \\rightarrow SO_3 + NO}$$\n\nIn procedure 1 the excess oxygen first converts the added NO into $\\mathrm{NO_2}$:\n\n$$\\mathrm{2NO + O_2 \\rightarrow 2NO_2}$$\n\nso $\\mathrm{SO_3}$ forms in both procedures.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, Q18"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q18 (key A)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 5, 9701/12 Question 18"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q19",
+      "label": "19",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Chloride and oxide of the same element neutralising",
+      "answer_markdown": "**A** — Al\n\n$\\mathrm{AlCl_3}$ (or $\\mathrm{Al_2Cl_6}$) is hydrolysed by water, giving an acidic solution containing HCl (pH about 3). $\\mathrm{Al_2O_3}$ is amphoteric, so it reacts with (neutralises) this acid.\n\n- Mg: $\\mathrm{MgCl_2}$ just dissolves to give a nearly neutral solution, so there is no acid for MgO to neutralise.\n- P and S: both the chloride and the oxide are acidic, so no neutralisation occurs.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, Q19"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q19 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q20",
+      "label": "20",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Volume of oxygen from thermal decomposition of calcium nitrate",
+      "answer_markdown": "**A** — 6.0 $\\mathrm{dm^3}$\n\n$$\\mathrm{2Ca(NO_3)_2(s) \\rightarrow 2CaO(s) + 4NO_2(g) + O_2(g)}$$\n\n$$n(\\mathrm{O_2}) = \\dfrac{0.50}{2} = 0.25\\,\\mathrm{mol}$$\n\n$$V = 0.25 \\times 24.0 = 6.0\\,\\mathrm{dm^3}$$\n\nB (12.0 $\\mathrm{dm^3}$) assumes 1 mol $\\mathrm{O_2}$ per mol of nitrate; D (30.0 $\\mathrm{dm^3}$) is the total volume of $\\mathrm{NO_2}$ and $\\mathrm{O_2}$.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, Q20"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q20 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q21",
+      "label": "21",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Solubility of Group 2 hydroxides and sulfates",
+      "answer_markdown": "**C** — magnesium sulfate and barium hydroxide\n\n$\\mathrm{MgSO_4}$ is soluble and $\\mathrm{Ba(OH)_2}$ is soluble enough to dissolve 0.20 g in $10\\,\\mathrm{cm^3}$, so both give clear solutions. On mixing, insoluble $\\mathrm{BaSO_4}$ (and $\\mathrm{Mg(OH)_2}$) precipitate, so the mixture turns cloudy:\n\n$$\\mathrm{Ba^{2+}(aq) + SO_4^{2-}(aq) \\rightarrow BaSO_4(s)}$$\n\n$\\mathrm{BaSO_4}$ and $\\mathrm{Mg(OH)_2}$ are both sparingly soluble, so A, B and D do not give two clear solutions.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, Q21"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q21 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q22",
+      "label": "22",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Volatility of the halogens",
+      "answer_markdown": "**D** — increasing strength of London dispersion forces\n\nDown Group 17 the molecules have more electrons, so the instantaneous dipole–induced dipole (London) forces between molecules get stronger; more energy is needed to separate the molecules, so volatility decreases. Boiling involves breaking intermolecular forces, not the covalent X–X bonds, so A and B are irrelevant.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, Q22"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q22 (key D)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q23",
+      "label": "23",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Strongest oxidising agent among halogens/halides",
+      "answer_markdown": "**A** — $\\mathrm{Cl_2}$\n\nOxidising power of the halogens decreases down the group: chlorine is the most electronegative and gains electrons most readily, so $\\mathrm{Cl_2}$ is stronger than $\\mathrm{I_2}$. Halide ions ($\\mathrm{Cl^-}$, $\\mathrm{I^-}$) can only lose electrons, so they act as reducing agents, not oxidising agents.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, Q23"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q23 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q24",
+      "label": "24",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Making ammonia from ammonium chloride",
+      "answer_markdown": "**A** — both 1 and 2\n\nStatement 1: warming an ammonium salt with aqueous alkali releases ammonia:\n\n$$\\mathrm{NH_4Cl + KOH \\rightarrow KCl + NH_3 + H_2O}$$\n\nStatement 2: $\\mathrm{NH_4^+}$ is tetrahedral (four bond pairs) with an H–N–H angle of 109.5°; $\\mathrm{NH_3}$ has three bond pairs and one lone pair, giving 107°. The angle decreases.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, Q24"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q24 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q25",
+      "label": "25",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Smallest chiral acyclic alkane",
+      "answer_markdown": "**A** — 7\n\nA chiral carbon needs four different groups. The smallest choice is H, $\\mathrm{CH_3}$, $\\mathrm{C_2H_5}$ and $\\mathrm{C_3H_7}$ on one carbon: $\\mathrm{CH_3CH_2CH(CH_3)CH_2CH_2CH_3}$, 3-methylhexane, which has $1 + 1 + 2 + 3 = 7$ carbon atoms.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, Q25"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q25 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q26",
+      "label": "26",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "First propagation steps in chlorination of pentane",
+      "answer_markdown": "**B** — 3\n\n$\\mathrm{CH_3CH_2CH_2CH_2CH_3}$ has three different hydrogen environments (on C1/C5, C2/C4 and C3), so three different radicals can form:\n\n$$\\mathrm{C_5H_{12} + Cl\\bullet \\rightarrow CH_3CH_2CH_2CH_2CH_2\\bullet + HCl}$$\n\n$$\\mathrm{C_5H_{12} + Cl\\bullet \\rightarrow CH_3CH\\bullet CH_2CH_2CH_3 + HCl}$$\n\n$$\\mathrm{C_5H_{12} + Cl\\bullet \\rightarrow CH_3CH_2CH\\bullet CH_2CH_3 + HCl}$$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, Q26"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q26 (key B)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 5, 9701/12 Question 26"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q27",
+      "label": "27",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Carbonyl isomers of $\\mathrm{C_5H_{10}O}$",
+      "answer_markdown": "**B** — eight isomers; five give a silver mirror\n\nCarbonyl compounds $\\mathrm{C_5H_{10}O}$:\n\n- aldehydes: pentanal, 3-methylbutanal, 2,2-dimethylpropanal and 2-methylbutanal (chiral, so 2 optical isomers) — 5 in total;\n- ketones: pentan-2-one, pentan-3-one, 3-methylbutan-2-one — 3 in total.\n\nThat is 8 isomers. Only the 5 aldehydes reduce Tollens' reagent to a silver mirror. Ketones do not react with Fehling's (A is wrong).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, Q27"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q27 (key B)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 6, 9701/12 Question 27"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q28",
+      "label": "28",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Electrophilic addition of ICl to propene",
+      "answer_markdown": "**C** — $\\mathrm{CH_3CHClCH_2I}$\n\nCl is more electronegative than I, so in $\\mathrm{I^{\\delta+}{-}Cl^{\\delta-}}$ iodine is the electrophile. It bonds to the end carbon ($\\mathrm{CH_2}$), giving the more stable secondary carbocation $\\mathrm{CH_3C^+HCH_2I}$; $\\mathrm{Cl^-}$ then bonds to the middle carbon.\n\nD would require $\\mathrm{Cl}$ to add first (the less stable route), and A/B are not products of adding ICl.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, Q28"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 2, Q28 (key C)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 6, 9701/12 Question 28"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q29",
+      "label": "29",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Hydrolysis of tertiary halogenoalkanes",
+      "answer_markdown": "**A**\n\nThe C–I bond is weaker (lower bond enthalpy) than the C–Cl bond, so it breaks more easily in the rate-determining step and the iodo compound is hydrolysed faster.\n\n- B: tertiary halogenoalkanes react by $\\mathrm{S_N1}$.\n- C: after $\\mathrm{H_2O}$ attacks the carbocation, a proton is lost *to* a water molecule, not gained from one.\n- D: the planar intermediate is a carbocation (no unpaired electron) and it is attacked *by* water.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, Q29"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Q29 (key A)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q30",
+      "label": "30",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Yield calculation for nitrile formation",
+      "answer_markdown": "**A** — 16.2 g of butanenitrile\n\n$\\mathrm{CN^-}$ adds a carbon: $\\mathrm{C_3H_7Br + CN^- \\rightarrow C_3H_7CN + Br^-}$, and $\\mathrm{C_3H_7CN}$ is butanenitrile.\n\n$$n(\\mathrm{C_3H_7Br}) = \\dfrac{36.9}{122.9} = 0.300\\,\\mathrm{mol}$$\n\n$$n(\\mathrm{product}) = 0.300 \\times 0.780 = 0.234\\,\\mathrm{mol}$$\n\n$$m = 0.234 \\times 69.0 = 16.2\\,\\mathrm{g}$$\n\n28.8 g is just $36.9 \\times 0.780$, ignoring the change in molar mass.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, Q30"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Q30 (key A)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 6, 9701/12 Question 30"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q31",
+      "label": "31",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Reactions forming ethanol",
+      "answer_markdown": "**C** — $\\mathrm{CH_3CHO}$ heated with $\\mathrm{NaBH_4}$\n\n$\\mathrm{NaBH_4}$ reduces ethanal to ethanol: $\\mathrm{CH_3CHO + 2[H] \\rightarrow CH_3CH_2OH}$.\n\n- A gives ethane-1,2-diol.\n- B (ethanolic NaOH, heat) gives elimination to ethene.\n- D: hydrolysis of methyl propanoate gives propanoic acid and methanol.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, Q31"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Q31 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q32",
+      "label": "32",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Hydration of methylpropene then oxidation",
+      "answer_markdown": "**B** — methylpropan-2-ol\n\nHydration follows the more stable tertiary carbocation, so the major product is $\\mathrm{(CH_3)_3COH}$, methylpropan-2-ol. This is a tertiary alcohol, so it is not oxidised by acidified $\\mathrm{KMnO_4}$; it is collected unchanged on distillation.\n\nC (methylpropanal) would come from the primary alcohol, the minor product.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, Q32"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Q32 (key B)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 6, 9701/12 Question 32"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q33",
+      "label": "33",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Using alkaline iodine to distinguish compounds",
+      "answer_markdown": "**A** — ethanal and propanal\n\nAlkaline $\\mathrm{I_2(aq)}$ gives a yellow precipitate of $\\mathrm{CHI_3}$ with $\\mathrm{CH_3CO{-}}$ or $\\mathrm{CH_3CH(OH){-}}$ groups.\n\n- Ethanal ($\\mathrm{CH_3CHO}$) is positive; propanal ($\\mathrm{CH_3CH_2CHO}$) is negative — distinguished.\n- B: ethanol and propan-2-ol are both positive.\n- C: methanol and propan-1-ol are both negative.\n- D: propanone and butanone are both positive.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 12, Q33"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Q33 (key A)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 6, 9701/12 Question 33"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q34",
+      "label": "34",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Recognising redox reactions",
+      "answer_markdown": "**D** — neither reaction is redox\n\nReaction 1 is esterification (a condensation): $\\mathrm{CH_3COOH + CH_3OH \\rightleftharpoons CH_3COOCH_3 + H_2O}$.\n\nReaction 2 is acid–carbonate (acid–base): $\\mathrm{2CH_3COOH + Na_2CO_3 \\rightarrow 2CH_3COONa + CO_2 + H_2O}$.\n\nNo element changes oxidation number in either reaction.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 13, Q34"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Q34 (key D)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 6, 9701/12 Question 34"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q35",
+      "label": "35",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Alkaline hydrolysis of an ester-acid",
+      "answer_markdown": "**B** — $\\mathrm{CH_3CO_2^-Na^+}$ and $\\mathrm{HOCH_2CH_2CO_2^-Na^+}$\n\nThe ester link is hydrolysed by NaOH, giving sodium ethanoate and the alcohol group $\\mathrm{HOCH_2{-}}$. The carboxylic acid group of Z is neutralised by the excess NaOH, so it is present as its sodium salt. The alcohol OH is not acidic enough to react with NaOH, so C is wrong; D splits Z in the wrong place.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 13, Q35"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Q35 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q36",
+      "label": "36",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Bond angles in ethanenitrile and its hydrolysis product",
+      "answer_markdown": "**D** — 180°, 120°\n\nIn $\\mathrm{CH_3C{\\equiv}N}$ the nitrile carbon is sp hybridised (two σ-bonding regions), so C–C–N is linear, 180°.\n\nHeating with excess NaOH gives sodium ethanoate, $\\mathrm{CH_3COO^-Na^+}$ (compound X). Its carboxylate carbon is $\\mathrm{sp^2}$ (trigonal planar), so C–C–O is 120°.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 13, Q36"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Q36 (key D)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 6, 9701/12 Question 36"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q37",
+      "label": "37",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Monomer for an addition polymer",
+      "answer_markdown": "**C** — methylpropene\n\nThe repeat unit $\\mathrm{{-}CH_2C(CH_3)_2{-}}$ comes from opening the C=C of $\\mathrm{CH_2{=}C(CH_3)_2}$, methylpropene. But-1-ene would give $\\mathrm{{-}CH_2CH(C_2H_5){-}}$ and but-2-ene $\\mathrm{{-}CH(CH_3)CH(CH_3){-}}$.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 14, Q37"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Q37 (key C)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q38",
+      "label": "38",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Oxidation and Fehling's test",
+      "answer_markdown": "**B** — only X gives a red precipitate\n\nX contains an aldehyde (–CHO) group, so it reduces Fehling's reagent to red $\\mathrm{Cu_2O}$.\n\nRefluxing with excess acidified $\\mathrm{K_2Cr_2O_7}$ oxidises the –CHO to –COOH and the secondary alcohol to a ketone, so Y is $\\mathrm{CH_3COCH(COOH)CH_3}$. Y has no aldehyde group, so it gives no red precipitate.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 14, Q38"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Q38 (key B)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q39",
+      "label": "39",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Counting $\\mathrm{C_4}$ alkene isomers",
+      "answer_markdown": "**C** — 4\n\nTwo $\\mathrm{sp^2}$ and two $\\mathrm{sp^3}$ carbons in a non-cyclic $\\mathrm{C_4}$ hydrocarbon means exactly one C=C: the alkenes $\\mathrm{C_4H_8}$.\n\n- but-1-ene\n- *cis*-but-2-ene\n- *trans*-but-2-ene\n- methylpropene\n\nMissing the *cis/trans* pair gives the common wrong answer B (3).",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 14, Q39"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Q39 (key C)"
+        },
+        {
+          "source_id": "er",
+          "locator": "p. 6, 9701/12 Question 39"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q40",
+      "label": "40",
+      "marks": 1,
+      "command": "Choose",
+      "status": "verified",
+      "task_summary": "Relative atomic mass of copper from a mass spectrum",
+      "answer_markdown": "**C**\n\nOnly the peaks at $m/e$ = 63 and 65 are copper isotopes; the peak at 197 is gold and must be left out of both the top and the bottom:\n\n$$A_{\\mathrm{r}}(\\mathrm{Cu}) = \\dfrac{(56.36 \\times 63) + (25.14 \\times 65)}{56.36 + 25.14}$$\n\n$$A_{\\mathrm{r}}(\\mathrm{Cu}) = 63.6$$\n\nA divides by the total abundance including gold, B includes gold, and D divides by the masses instead of the abundances.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 15, Q40"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 3, Q40 (key C)"
+        }
+      ],
+      "visual_ids": []
+    }
+  ],
+  "visuals": [],
+  "gaps": []
+}

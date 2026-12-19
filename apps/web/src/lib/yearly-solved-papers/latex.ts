@@ -60,8 +60,10 @@ const SYMBOLS: Readonly<Record<string, string>> = {
   ne: "≠",
   leq: "≤",
   le: "≤",
+  leqslant: "≤",
   geq: "≥",
   ge: "≥",
+  geqslant: "≥",
   equiv: "≡",
   sim: "∼",
   simeq: "≃",
@@ -69,10 +71,17 @@ const SYMBOLS: Readonly<Record<string, string>> = {
   infty: "∞",
   circ: "°",
   degree: "°",
+  ominus: "⊖",
+  oplus: "⊕",
+  bullet: "•",
   rightarrow: "→",
+  longrightarrow: "⟶",
   to: "→",
   leftarrow: "←",
+  longleftarrow: "⟵",
   leftrightarrow: "↔",
+  longleftrightarrow: "⟷",
+  rightleftharpoons: "⇌",
   Rightarrow: "⇒",
   Leftarrow: "⇐",
   Leftrightarrow: "⇔",
@@ -120,9 +129,38 @@ const OPERATORS: Readonly<Record<string, string>> = {
   lim: "lim",
   max: "max",
   min: "min",
+  arg: "arg",
+  det: "det",
+  deg: "deg",
 };
 
-const BINARY_SPACING = new Set(["=", "+", "−", "×", "÷", "±", "∓", "≈", "≠", "≤", "≥", "≡", "∝", "→", "←", "↔", "⇒", "⇐", "⇔", "<", ">"]);
+const BINARY_SPACING = new Set([
+  "=",
+  "+",
+  "−",
+  "×",
+  "÷",
+  "±",
+  "∓",
+  "≈",
+  "≠",
+  "≤",
+  "≥",
+  "≡",
+  "∝",
+  "→",
+  "⟶",
+  "←",
+  "⟵",
+  "↔",
+  "⟷",
+  "⇌",
+  "⇒",
+  "⇐",
+  "⇔",
+  "<",
+  ">",
+]);
 
 class LatexParser {
   private readonly src: string;
@@ -276,11 +314,24 @@ class LatexParser {
       return this.parseArg(true);
     }
 
+    if (name === "begin") {
+      const envName = this.parseEnvName();
+      return this.parseEnvironment(envName);
+    }
+    if (name === "end") {
+      // Stray \end{...}: consume the environment name cleanly without leaking literal text
+      this.parseEnvName();
+      return [];
+    }
+
     if (name === "vec" || name === "overrightarrow") {
       return [{ over: this.parseArg(false), accent: "vector" }];
     }
     if (name === "bar" || name === "overline") {
       return [{ over: this.parseArg(false), accent: "bar" }];
+    }
+    if (name === "hat" || name === "widehat") {
+      return [{ over: this.parseArg(false), accent: "hat" }];
     }
     if (name === "dot") {
       return [{ over: this.parseArg(false), accent: "dot" }];
@@ -296,6 +347,115 @@ class LatexParser {
     // Fallback: preserve readable name without crashing
     return [name];
   }
+
+  private parseEnvName(): string {
+    this.skipSpaces();
+    if (this.peek() !== "{") return "";
+    this.pos++;
+    let env = "";
+    while (!this.eof() && this.peek() !== "}") env += this.src[this.pos++];
+    if (this.peek() === "}") this.pos++;
+    return env.trim();
+  }
+
+  private parseEnvironment(envName: string): MathNode[] {
+    const endMarker = `\\end{${envName}}`;
+    const bodyStart = this.pos;
+    // Scan to matching \end{envName}, respecting nested \begin{envName} if any
+    let depth = 1;
+    let bodyEnd = this.src.length;
+    while (this.pos < this.src.length) {
+      if (this.src.startsWith(`\\begin{${envName}}`, this.pos)) {
+        depth++;
+        this.pos += `\\begin{${envName}}`.length;
+      } else if (this.src.startsWith(endMarker, this.pos)) {
+        depth--;
+        if (depth === 0) {
+          bodyEnd = this.pos;
+          this.pos += endMarker.length;
+          break;
+        }
+        this.pos += endMarker.length;
+      } else {
+        this.pos++;
+      }
+    }
+
+    const rawBody = this.src.slice(bodyStart, bodyEnd);
+    const rawRows = splitTopLevel(rawBody, "\\\\");
+    const isMatrix = /^(?:[pbBvV]?matrix|smallmatrix|array|cases)$/.test(envName);
+
+    const rows: MathNode[][] = [];
+    for (const rawRow of rawRows) {
+      const trimmedRow = rawRow.trim();
+      if (!trimmedRow) continue;
+      if (isMatrix) {
+        const cols = splitTopLevel(trimmedRow, "&");
+        const rowNodes: MathNode[] = [];
+        cols.forEach((col, colIdx) => {
+          if (colIdx > 0) pushText(rowNodes, "\u2001");
+          for (const n of new LatexParser(col.trim()).parse(false)) pushNode(rowNodes, n);
+        });
+        rows.push(compact(rowNodes));
+      } else {
+        // Alignment environments (aligned, align, align*, gathered, split, eqnarray):
+        // remove unescaped alignment `&` tabs while keeping escaped `\&`.
+        const cleaned = trimmedRow.replace(/(?<!\\)&/g, " ");
+        rows.push(new LatexParser(cleaned).parse(false));
+      }
+    }
+
+    if (rows.length === 0) return [];
+    const stackNode: MathNode = { stack: rows };
+    if (envName === "pmatrix") return ["(", stackNode, ")"];
+    if (envName === "bmatrix") return ["[", stackNode, "]"];
+    if (envName === "Bmatrix") return ["{", stackNode, "}"];
+    if (envName === "vmatrix") return ["|", stackNode, "|"];
+    if (envName === "Vmatrix") return ["‖", stackNode, "‖"];
+    if (envName === "cases") return ["{", stackNode];
+    return [stackNode];
+  }
+}
+
+/** Split LaTeX source on a delimiter token only at brace/environment depth 0. */
+function splitTopLevel(src: string, delim: string): string[] {
+  const parts: string[] = [];
+  let braceDepth = 0;
+  let envDepth = 0;
+  let start = 0;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i]!;
+    if (ch === "\\" && src[i + 1] && delim !== "\\\\") {
+      // Skip escaped character like \& when splitting on &
+      if (src.startsWith("\\begin{", i)) envDepth++;
+      else if (src.startsWith("\\end{", i)) envDepth = Math.max(0, envDepth - 1);
+      else i++;
+      continue;
+    }
+    if (src.startsWith("\\begin{", i)) {
+      envDepth++;
+      continue;
+    }
+    if (src.startsWith("\\end{", i)) {
+      envDepth = Math.max(0, envDepth - 1);
+      continue;
+    }
+    if (ch === "{") {
+      braceDepth++;
+      continue;
+    }
+    if (ch === "}") {
+      braceDepth = Math.max(0, braceDepth - 1);
+      continue;
+    }
+    if (braceDepth === 0 && envDepth === 0 && src.startsWith(delim, i)) {
+      parts.push(src.slice(start, i));
+      i += delim.length - 1;
+      start = i + 1;
+    }
+  }
+  parts.push(src.slice(start));
+  return parts;
 }
 
 function pushText(out: MathNode[], text: string): void {

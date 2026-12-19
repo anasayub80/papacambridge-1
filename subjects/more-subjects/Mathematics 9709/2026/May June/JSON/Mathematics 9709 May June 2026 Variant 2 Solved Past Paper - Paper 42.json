@@ -1,0 +1,406 @@
+{
+ "schema_version": "1.0",
+ "status": "ready",
+ "paper": {
+  "board": "Cambridge International Education",
+  "qualification": "Cambridge International AS & A Level",
+  "subject": "Mathematics",
+  "syllabus_code": "9709",
+  "syllabus_version": "2026–2027",
+  "year": 2026,
+  "session": "May/June",
+  "component": "42",
+  "variant_or_tier": "2",
+  "language": "English",
+  "scope": "Full component: all questions 1–7 (Paper 4 Mechanics)",
+  "total_marks": 50
+ },
+ "sources": [
+  {
+   "id": "qp",
+   "role": "question_paper",
+   "title": "9709/42 May/June 2026 question paper (Paper 4 Mechanics)",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9709_s26_qp_42.pdf",
+   "publisher": "Cambridge International Education",
+   "identity_verified": true
+  },
+  {
+   "id": "ms",
+   "role": "mark_scheme",
+   "title": "9709/42 May/June 2026 mark scheme (maximum mark 50)",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9709_s26_ms_42.pdf",
+   "publisher": "Cambridge International Education",
+   "identity_verified": true
+  },
+  {
+   "id": "report",
+   "role": "examiner_report",
+   "title": "9709 Mathematics June 2026 Principal Examiner Report for Teachers (Paper 9709/42 section)",
+   "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9709%20Mathematics%20June%202026%20Examiner%20Report.pdf",
+   "publisher": "Cambridge International Education",
+   "identity_verified": true
+  },
+  {
+   "id": "syllabus",
+   "role": "syllabus",
+   "title": "Cambridge International AS & A Level Mathematics 9709 syllabus for examination in 2026 and 2027",
+   "url": "https://www.cambridgeinternational.org/Images/697427-2026-2027-syllabus.pdf",
+   "publisher": "Cambridge International Education",
+   "identity_verified": true
+  }
+ ],
+ "questions": [
+  {
+   "id": "q01a",
+   "label": "1(a)",
+   "marks": 2,
+   "command": "Calculate",
+   "status": "verified",
+   "task_summary": "Find the power developed by the engine when the car moves at a constant speed of $25\\,\\mathrm{m\\,s^{-1}}$ against a resistance of $620\\,\\mathrm{N}$.",
+   "answer_markdown": "At constant speed the acceleration is zero, so the driving force $\\dfrac{P}{25}$ balances the resistance.\n\n$$\\dfrac{P}{25} - 620 = 0$$\n\n$$P = 620 \\times 25$$\n\n$$P = 15\\,500\\,\\mathrm{W} \\;\\; (= 15.5\\,\\mathrm{kW})$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, 1(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 9, 1(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 55, Paper 9709/42, Question 1(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Only the resistance is involved: the weight acts vertically and does no work on a horizontal road, so it must not appear in the force equation."
+  },
+  {
+   "id": "q01b",
+   "label": "1(b)",
+   "marks": 2,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "The power is suddenly increased by $12\\,\\mathrm{kW}$; find the instantaneous acceleration of the car.",
+   "answer_markdown": "New power $= 15\\,500 + 12\\,000 = 27\\,500\\,\\mathrm{W}$, and at that instant the speed is still $25\\,\\mathrm{m\\,s^{-1}}$.\n\nNewton's second law along the road:\n\n$$\\dfrac{27\\,500}{25} - 620 = 960a$$\n\n$$1100 - 620 = 960a$$\n\n$$a = \\dfrac{480}{960}$$\n\n$$a = 0.5\\,\\mathrm{m\\,s^{-2}}$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, 1(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 9, 1(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 55, Paper 9709/42, Question 1(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "The speed does not change instantly, so use $v = 25$ in $F = \\dfrac{P}{v}$. Equivalently, the extra driving force $\\dfrac{12\\,000}{25} = 480\\,\\mathrm{N}$ alone produces the acceleration."
+  },
+  {
+   "id": "q02a",
+   "label": "2(a)",
+   "marks": 2,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "A ($2.5\\,\\mathrm{kg}$, $3\\,\\mathrm{m\\,s^{-1}}$) coalesces with B ($3.5\\,\\mathrm{kg}$, at rest) to form C; the wall reduces C's speed by 25%. Find C's speed after it rebounds.",
+   "answer_markdown": "Conservation of momentum for the collision of A and B:\n\n$$2.5 \\times 3 = (2.5 + 3.5)\\,v$$\n\n$$v = \\dfrac{7.5}{6} = 1.25\\,\\mathrm{m\\,s^{-1}}$$\n\nThe wall reduces this speed by 25%, so C keeps 75% of it:\n\n$$0.75 \\times 1.25 = 0.9375$$\n\n$$\\mathrm{speed\\ of\\ C} = 0.9375\\,\\mathrm{m\\,s^{-1}} \\;\\; \\left(= \\dfrac{15}{16}\\,\\mathrm{m\\,s^{-1}}\\right)$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, 2(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 10, 2(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 56, Paper 9709/42, Question 2(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Reducing the speed by 25% means multiplying by $0.75$, not by $0.25$ and not subtracting $0.25$; the examiner report notes both slips."
+  },
+  {
+   "id": "q02b",
+   "label": "2(b)",
+   "marks": 2,
+   "command": "Hence find",
+   "status": "verified",
+   "task_summary": "Find the time from the A–B collision until C is again $9\\,\\mathrm{m}$ from the wall.",
+   "answer_markdown": "The track is smooth, so C moves at constant speed on each leg.\n\nTime from the collision to the wall ($9\\,\\mathrm{m}$ at $1.25\\,\\mathrm{m\\,s^{-1}}$):\n\n$$t_1 = \\dfrac{9}{1.25} = 7.2\\,\\mathrm{s}$$\n\nTime back out to $9\\,\\mathrm{m}$ from the wall (at $0.9375\\,\\mathrm{m\\,s^{-1}}$):\n\n$$t_2 = \\dfrac{9}{0.9375} = 9.6\\,\\mathrm{s}$$\n\n$$t = 7.2 + 9.6 = 16.8\\,\\mathrm{s}$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, 2(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 10, 2(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 56, Paper 9709/42, Question 2(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "There is no acceleration on either leg, so use distance $\\div$ speed for each leg and add the two times; using a constant-acceleration formula across the impact scores no marks."
+  },
+  {
+   "id": "q03a",
+   "label": "3(a)",
+   "marks": 4,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "B ($0.8\\,\\mathrm{kg}$) on a smooth $55^{\\circ}$ incline is connected over a pulley to A ($0.5\\,\\mathrm{kg}$) on a rough horizontal plane; B moves $0.3\\,\\mathrm{m}$ from rest in $0.4\\,\\mathrm{s}$. Find the tension.",
+   "answer_markdown": "Acceleration from $s = ut + \\frac{1}{2}at^{2}$ with $u = 0$, $s = 0.3$, $t = 0.4$:\n\n$$0.3 = 0 + \\dfrac{1}{2}a\\,(0.4)^{2}$$\n\n$$a = \\dfrac{0.3}{0.08} = 3.75\\,\\mathrm{m\\,s^{-2}}$$\n\nNewton's second law for B down the smooth plane:\n\n$$0.8g\\,\\sin 55^{\\circ} - T = 0.8 \\times 3.75$$\n\n$$T = 8\\sin 55^{\\circ} - 3 = 6.5532\\ldots - 3$$\n\n$$T = 3.55\\,\\mathrm{N}$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 4, 3(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 11–12, 3(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 56, Paper 9709/42, Question 3(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Find $a$ from the given motion first; the equation $T = 0.5a$ for A is wrong because A's plane is rough, so friction also acts on A."
+  },
+  {
+   "id": "q03b",
+   "label": "3(b)",
+   "marks": 3,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Find the coefficient of friction between A and the horizontal plane.",
+   "answer_markdown": "For A on the horizontal plane, $R = 0.5g = 5\\,\\mathrm{N}$ and $F = \\mu R = 5\\mu$.\n\nNewton's second law for A:\n\n$$T - F = 0.5 \\times 3.75$$\n\n$$3.5532\\ldots - 5\\mu = 1.875$$\n\n$$\\mu = \\dfrac{1.6782\\ldots}{5}$$\n\n$$\\mu = 0.336$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 5, 3(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 12, 3(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 56, Paper 9709/42, Question 3(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "A is on a horizontal plane, so $R = 0.5g$ (not $0.5g\\,\\sin 55^{\\circ}$ or $0.5g\\,\\cos 55^{\\circ}$), and A is accelerating, so the right-hand side is $0.5 \\times 3.75$, not 0."
+  },
+  {
+   "id": "q03c",
+   "label": "3(c)",
+   "marks": 3,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "The string breaks after $0.4\\,\\mathrm{s}$ and A comes to rest; find the work done by friction in bringing A to rest.",
+   "answer_markdown": "Speed of A when the string breaks ($t = 0.4\\,\\mathrm{s}$):\n\n$$v = u + at = 0 + 3.75 \\times 0.4 = 1.5\\,\\mathrm{m\\,s^{-1}}$$\n\nAfter the string breaks, friction is the only horizontal force on A, so the work it does equals the kinetic energy lost:\n\n$$\\mathrm{WD} = \\dfrac{1}{2} \\times 0.5 \\times 1.5^{2} - 0$$\n\n$$\\mathrm{WD} = 0.5625\\,\\mathrm{J} \\;\\; \\left(= \\dfrac{9}{16}\\,\\mathrm{J}\\right)$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 5, 3(c)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 13–14, 3(c)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF pp. 56–57, Paper 9709/42, Question 3(c)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Only the motion after the string breaks counts. Working via forces instead: deceleration $= 0.3356\\ldots g$, distance $= 0.335\\ldots\\,\\mathrm{m}$, and $0.3356\\ldots \\times 5 \\times 0.335\\ldots = 0.5625\\,\\mathrm{J}$; using $0.3\\,\\mathrm{m}$ or the earlier acceleration is wrong."
+  },
+  {
+   "id": "q04a",
+   "label": "4(a)",
+   "marks": 4,
+   "command": "Show that",
+   "status": "verified",
+   "task_summary": "P is projected at $4\\,\\mathrm{m\\,s^{-1}}$ up a rough plane with $\\tan\\theta = \\frac{4}{3}$, $\\mu = \\frac{1}{3}$; use an energy method to show that $AB = 0.8\\,\\mathrm{m}$.",
+   "answer_markdown": "Since $\\tan\\theta = \\dfrac{4}{3}$: $\\sin\\theta = \\dfrac{4}{5}$ and $\\cos\\theta = \\dfrac{3}{5}$. Let the mass be $m\\,\\mathrm{kg}$ and $AB = d\\,\\mathrm{m}$.\n\n$$R = mg\\,\\cos\\theta = 10m \\times \\dfrac{3}{5} = 6m$$\n\n$$F = \\mu R = \\dfrac{1}{3} \\times 6m = 2m$$\n\nWork–energy from A to B (KE lost = PE gained + work done against friction):\n\n$$0 - \\dfrac{1}{2}m \\times 4^{2} = -mg \\times \\dfrac{4}{5}d - \\dfrac{1}{3}mg \\times \\dfrac{3}{5}d$$\n\n$$-8m = -8md - 2md$$\n\n$$d = \\dfrac{8m}{10m} = 0.8\\,\\mathrm{m}$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 6, 4(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 15–16, 4(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 57, Paper 9709/42, Question 4(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "The height gained is $d\\sin\\theta$, not $d$, and the friction term needs the distance $d$; using the exact $\\sin\\theta$ and $\\cos\\theta$ (not a rounded angle) gives exactly $0.8$, as the answer is given."
+  },
+  {
+   "id": "q04b",
+   "label": "4(b)",
+   "marks": 5,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "After coming to rest at B, P slides back down; find the total time from projection at A until P returns to A.",
+   "answer_markdown": "Time from A to B (uniform deceleration from $4\\,\\mathrm{m\\,s^{-1}}$ to rest over $0.8\\,\\mathrm{m}$):\n\n$$0.8 = \\dfrac{1}{2}(4 + 0)\\,t_1 \\;\\Rightarrow\\; t_1 = 0.4\\,\\mathrm{s}$$\n\nDown the plane friction now acts up the slope. Newton's second law down the plane:\n\n$$ma = mg \\times \\dfrac{4}{5} - \\dfrac{1}{3}mg \\times \\dfrac{3}{5}$$\n\n$$a = 8 - 2 = 6\\,\\mathrm{m\\,s^{-2}}$$\n\nFrom B to A, with $u = 0$, $s = 0.8$:\n\n$$0.8 = 0 + \\dfrac{1}{2} \\times 6 \\times t_2^{2}$$\n\n$$t_2 = \\sqrt{\\dfrac{0.8}{3}} = 0.5163\\ldots\\,\\mathrm{s} \\;\\; \\left(= \\dfrac{2\\sqrt{15}}{15}\\right)$$\n\n$$t = 0.4 + 0.5163\\ldots$$\n\n$$t = 0.916\\,\\mathrm{s}$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 7, 4(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 17–18, 4(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 57, Paper 9709/42, Question 4(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "The time down is not the same as the time up, because friction reverses direction and the acceleration down the plane is $6$, not $10$, $\\mathrm{m\\,s^{-2}}$."
+  },
+  {
+   "id": "q05",
+   "label": "5",
+   "marks": 6,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "P is released from rest at height $h\\,\\mathrm{m}$; one second later Q is projected vertically downwards at $18\\,\\mathrm{m\\,s^{-1}}$ from the same height. They land together; find $h$.",
+   "answer_markdown": "Let Q take $t\\,\\mathrm{s}$ to reach the ground, so P takes $(t + 1)\\,\\mathrm{s}$. Take downwards as positive.\n\nFor P (from rest):\n\n$$h = \\dfrac{1}{2}g\\,(t + 1)^{2}$$\n\nFor Q ($u = 18$):\n\n$$h = 18t + \\dfrac{1}{2}g\\,t^{2}$$\n\nEquating the two expressions for $h$:\n\n$$5(t^{2} + 2t + 1) = 18t + 5t^{2}$$\n\n$$10t + 5 = 18t$$\n\n$$8t = 5 \\;\\Rightarrow\\; t = 0.625 \\;\\; \\left(= \\dfrac{5}{8}\\right)$$\n\n$$h = 18 \\times 0.625 + 5 \\times 0.625^{2} = 11.25 + 1.953125$$\n\n$$h = 13.2$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 8, 5"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 19–21, 5"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 57, Paper 9709/42, Question 5"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Q's initial velocity and $g$ are both downwards, so both terms in Q's equation are positive, and P's time is one second longer than Q's. Check: P falls for $1.625\\,\\mathrm{s}$ and $5 \\times 1.625^{2} = 13.2$."
+  },
+  {
+   "id": "q06a",
+   "label": "6(a)",
+   "marks": 5,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "A crate of weight $W\\,\\mathrm{N}$ is pulled with acceleration $1.5\\,\\mathrm{m\\,s^{-2}}$ by a rope with tension $26\\,\\mathrm{N}$ at $\\theta = \\sin^{-1}\\frac{5}{13}$; $\\mu = 0.25$. Find $W$.",
+   "answer_markdown": "Since $\\sin\\theta = \\dfrac{5}{13}$: $\\cos\\theta = \\dfrac{12}{13}$. The mass of the crate is $\\dfrac{W}{g}$.\n\nResolving vertically:\n\n$$R + 26 \\times \\dfrac{5}{13} = W \\;\\Rightarrow\\; R = W - 10$$\n\nNewton's second law horizontally, with $F = 0.25R$:\n\n$$26 \\times \\dfrac{12}{13} - F = \\dfrac{W}{g} \\times 1.5$$\n\n$$24 - 0.25\\,(W - 10) = 0.15W$$\n\n$$24 - 0.25W + 2.5 = 0.15W$$\n\n$$26.5 = 0.4W$$\n\n$$W = 66.25 \\;\\; \\left(= \\dfrac{265}{4}\\right)$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 10, 6(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 22, 6(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 58, Paper 9709/42, Question 6(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "The rope pulls partly upwards, so $R = W - 10$, not $W$; and the crate accelerates, so the horizontal equation has $\\dfrac{W}{g} \\times 1.5$ on the right, not 0."
+  },
+  {
+   "id": "q06b",
+   "label": "6(b)",
+   "marks": 3,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "The rope is removed at A where the speed is $8\\,\\mathrm{m\\,s^{-1}}$; the crate stops at B. Find $AB$.",
+   "answer_markdown": "With the rope removed, $R = W$, so friction $= 0.25W$. Newton's second law:\n\n$$\\dfrac{W}{g}\\,a = -0.25W \\;\\Rightarrow\\; a = -0.25g = -2.5\\,\\mathrm{m\\,s^{-2}}$$\n\nUsing $v^{2} = u^{2} + 2as$ with $u = 8$, $v = 0$:\n\n$$0 = 8^{2} + 2 \\times (-2.5) \\times AB$$\n\n$$AB = \\dfrac{64}{5}$$\n\n$$AB = 12.8\\,\\mathrm{m}$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 11, 6(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 23, 6(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 58, Paper 9709/42, Question 6(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "The normal reaction changes once the rope is removed: use $R = W$ here, not the value $W - 10$ from part (a)."
+  },
+  {
+   "id": "q07a",
+   "label": "7(a)",
+   "marks": 4,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Given $v = k_1(4t + 11)^{\\frac{1}{2}} - \\frac{1}{4}(2t + 1)^{2} + k_2$ and a deceleration of $0.5\\,\\mathrm{m\\,s^{-2}}$ at $t = 1.25$, find $k_1$.",
+   "answer_markdown": "Differentiate (chain rule) to get the acceleration:\n\n$$a = \\dfrac{\\mathrm{d}v}{\\mathrm{d}t} = \\dfrac{1}{2}k_1(4t + 11)^{-\\frac{1}{2}} \\times 4 - 2 \\times \\dfrac{1}{4}(2t + 1) \\times 2$$\n\n$$a = 2k_1(4t + 11)^{-\\frac{1}{2}} - (2t + 1)$$\n\nA deceleration of $0.5$ means $a = -0.5$ when $t = 1.25$:\n\n$$2k_1(4 \\times 1.25 + 11)^{-\\frac{1}{2}} - (2 \\times 1.25 + 1) = -0.5$$\n\n$$\\dfrac{2k_1}{4} - 3.5 = -0.5$$\n\n$$k_1 = 6$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 12, 7(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 24, 7(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 58, Paper 9709/42, Question 7(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Deceleration $0.5$ means $a = -0.5$; using $a = +0.5$ gives the wrong value $k_1 = 8$. The constant $k_2$ differentiates to 0."
+  },
+  {
+   "id": "q07b",
+   "label": "7(b)",
+   "marks": 5,
+   "command": "Find",
+   "status": "verified",
+   "task_summary": "Given that P is at instantaneous rest only when $t = 3.5$, find the distance travelled for $0 \\leqslant t \\leqslant 1$.",
+   "answer_markdown": "Use $v = 0$ when $t = 3.5$ to find $k_2$:\n\n$$6(4 \\times 3.5 + 11)^{\\frac{1}{2}} - \\dfrac{1}{4}(2 \\times 3.5 + 1)^{2} + k_2 = 0$$\n\n$$30 - 16 + k_2 = 0 \\;\\Rightarrow\\; k_2 = -14$$\n\nP is at rest only at $t = 3.5$, so $v$ does not change sign for $0 \\leqslant t \\leqslant 1$ and the distance is $\\int_{0}^{1} v\\,\\mathrm{d}t$.\n\n$$s = \\int_{0}^{1} \\left(6(4t + 11)^{\\frac{1}{2}} - \\dfrac{1}{4}(2t + 1)^{2} - 14\\right)\\mathrm{d}t$$\n\n$$s = \\left[(4t + 11)^{\\frac{3}{2}} - \\dfrac{(2t + 1)^{3}}{24} - 14t\\right]_{0}^{1}$$\n\n$$s = \\left(15^{\\frac{3}{2}} - \\dfrac{3^{3}}{24} - 14\\right) - \\left(11^{\\frac{3}{2}} - \\dfrac{1}{24}\\right)$$\n\n$$s = 42.9697\\ldots - 36.4412\\ldots$$\n\n$$s = 6.53\\,\\mathrm{m}$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 13, 7(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 25–27, 7(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 58, Paper 9709/42, Question 7(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "The lower limit does not give zero: $t = 0$ contributes $11^{\\frac{3}{2}} - \\dfrac{1}{24}$, which must be subtracted. Show the substituted limits, not just the final value."
+  }
+ ],
+ "visuals": [],
+ "gaps": []
+}

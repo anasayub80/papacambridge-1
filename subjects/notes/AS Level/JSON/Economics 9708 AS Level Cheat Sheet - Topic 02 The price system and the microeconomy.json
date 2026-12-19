@@ -1,0 +1,893 @@
+{
+ "schema_version": "1.0",
+ "kind": "cheat_sheet",
+ "qualification": {
+  "board": "Cambridge International",
+  "level": "AS & A Level",
+  "subject": "Economics",
+  "code": "9708",
+  "syllabus_version": "2026-2028 (Version 2)",
+  "stage": "AS Level",
+  "papers": [
+   "Paper 1",
+   "Paper 2"
+  ]
+ },
+ "topic": {
+  "number": "2",
+  "title": "The price system and the microeconomy",
+  "refs": [
+   "2.1",
+   "2.2",
+   "2.3",
+   "2.4",
+   "2.5"
+  ],
+  "key_concepts": [
+   "Scarcity and choice",
+   "Equilibrium and disequilibrium",
+   "Time",
+   "Efficiency and inefficiency"
+  ]
+ },
+ "status": "ready",
+ "sections": [
+  {
+   "id": "2-1",
+   "ref": "2.1",
+   "title": "Demand and supply curves",
+   "objectives": [
+    "2.1.1",
+    "2.1.2",
+    "2.1.3",
+    "2.1.4",
+    "2.1.5",
+    "2.1.6",
+    "2.1.7"
+   ],
+   "blocks": [
+    {
+     "type": "definition",
+     "term": "Effective demand (2.1.1)",
+     "md": "Want **backed by ability and willingness to pay**. Demand = quantity consumers are willing and able to buy at each price, per period, *ceteris paribus*."
+    },
+    {
+     "type": "text",
+     "md": "**2.1.2** Individual = one buyer/firm. **Market** D or S = **horizontal sum** of quantities at each price (flatter, further right; kinks where a buyer enters)."
+    },
+    {
+     "type": "table",
+     "header": [
+      "Shifts D right (2.1.3, 2.1.5)",
+      "Shifts S right (2.1.4, 2.1.6)"
+     ],
+     "rows": [
+      [
+       "Income ↑ (normal) / ↓ (inferior)",
+       "Costs ↓ (wages, materials, energy)"
+      ],
+      [
+       "P of substitute ↑; P of complement ↓",
+       "Technology, productivity ↑"
+      ],
+      [
+       "Tastes, advertising, population ↑",
+       "More firms; subsidy; deregulation"
+      ],
+      [
+       "Expect future P ↑; interest rates ↓",
+       "Good weather/harvest; P of alternative output ↓"
+      ],
+      [
+       "Government rules (bans → left)",
+       "Indirect tax → S **up/left by the tax**"
+      ]
+     ],
+     "widths": [
+      1,
+      1
+     ]
+    },
+    {
+     "type": "table",
+     "header": [
+      "",
+      "Movement (2.1.7)",
+      "Shift"
+     ],
+     "rows": [
+      [
+       "Cause",
+       "**Own price** only",
+       "Any **other** determinant"
+      ],
+      [
+       "Words",
+       "**Extension / contraction**",
+       "**Increase / decrease**"
+      ],
+      [
+       "Diagram",
+       "Along same curve",
+       "New curve D1/S1 + arrow"
+      ]
+     ],
+     "widths": [
+      0.6,
+      1,
+      1
+     ]
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "Incomes ↑",
+      "D (normal good) → right",
+      "excess demand at old P",
+      "P ↑, Q ↑ (S extends)"
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "*Ceteris paribus* rarely holds; size of shift depends on elasticities; Veblen/speculative goods seem to break the law of demand."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "A price change never shifts its own curve: \"D ↑ → P ↑ → D ↓\" is wrong; demand **contracts along D1**."
+    }
+   ]
+  },
+  {
+   "id": "2-2",
+   "ref": "2.2",
+   "title": "PED, YED and XED",
+   "objectives": [
+    "2.2.1",
+    "2.2.2",
+    "2.2.3",
+    "2.2.4",
+    "2.2.5",
+    "2.2.6",
+    "2.2.7",
+    "2.2.8"
+   ],
+   "blocks": [
+    {
+     "type": "text",
+     "md": "**2.2.1** Elasticity = **responsiveness** of quantity demanded to a change in: own price (PED), income (YED), price of another good (XED), *ceteris paribus*. Quote the formula with the definition."
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{PED} = \\frac{\\%\\Delta Q_d}{\\%\\Delta P}\\qquad \\mathrm{YED} = \\frac{\\%\\Delta Q_d}{\\%\\Delta Y}\\qquad \\mathrm{XED} = \\frac{\\%\\Delta Q_{dA}}{\\%\\Delta P_B}",
+     "where": "**2.2.2** $\\%\\Delta = \\frac{\\mathrm{new} - \\mathrm{old}}{\\mathrm{old}} \\times 100$. Quantity always on **top**."
+    },
+    {
+     "type": "table",
+     "header": [
+      "2.2.3",
+      "Sign",
+      "Size"
+     ],
+     "rows": [
+      [
+       "PED",
+       "− (law of demand)",
+       "$|\\mathrm{PED}| > 1$ elastic, $< 1$ inelastic"
+      ],
+      [
+       "YED",
+       "+ normal; − **inferior**",
+       "0–1 necessity; > 1 luxury"
+      ],
+      [
+       "XED",
+       "+ **substitutes**; − **complements**; 0 unrelated",
+       "bigger = closer relationship"
+      ]
+     ],
+     "widths": [
+      0.5,
+      1.5,
+      1.4
+     ]
+    },
+    {
+     "type": "table",
+     "header": [
+      "2.2.4",
+      "PED",
+      "Curve"
+     ],
+     "rows": [
+      [
+       "Perfectly inelastic",
+       "0",
+       "vertical"
+      ],
+      [
+       "Inelastic",
+       "0 to −1",
+       "steep"
+      ],
+      [
+       "Unitary",
+       "−1",
+       "rectangular hyperbola (TR constant)"
+      ],
+      [
+       "Elastic",
+       "−1 to −∞",
+       "shallow"
+      ],
+      [
+       "Perfectly elastic",
+       "−∞",
+       "horizontal"
+      ]
+     ],
+     "widths": [
+      1.1,
+      0.7,
+      1.6
+     ]
+    },
+    {
+     "type": "figure",
+     "id": "ped-linear-c",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 02 The price system and the microeconomy - fig-ped-linear-c.svg",
+     "caption": "Straight-line D (2.2.5): PED falls from ∞ (P axis) to 0 (Q axis); = 1 at midpoint, where TR is max.",
+     "alt": "Straight demand line with elastic upper half, unitary midpoint and inelastic lower half.",
+     "width_mm": 56,
+     "objectives": [
+      "2.2.5"
+     ]
+    },
+    {
+     "type": "text",
+     "md": "**2.2.6 PED factors (SPLAT):** Substitutes (most important), Proportion of income, Luxury vs necessity, Addiction/habit, Time; also breadth of market definition, who pays. **YED:** nature of good, income level (luxury in poor country → necessity/inferior when rich), time. **XED:** closeness of substitutes/complements, brand loyalty, time."
+    },
+    {
+     "type": "table",
+     "header": [
+      "2.2.7 TR = P × Q",
+      "P ↑",
+      "P ↓"
+     ],
+     "rows": [
+      [
+       "Elastic",
+       "TR ↓",
+       "TR ↑"
+      ],
+      [
+       "Unitary",
+       "same",
+       "same"
+      ],
+      [
+       "Inelastic",
+       "TR ↑",
+       "TR ↓"
+      ]
+     ],
+     "widths": [
+      1,
+      0.7,
+      0.7
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**2.2.8 Firms:** PED → pricing/revenue; YED → product mix over the cycle (budget lines in recession); XED → react to rivals' prices, price complements (consoles/games).",
+      "**Government:** tax inelastic goods for revenue (PED = 0 → max revenue, little fall in consumption); depreciation works only if trade demand elastic; YED forecasts growth sectors."
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Estimates use **past data**, PED varies along the curve and over time, rivals react, revenue ≠ profit; apply to the question's context (e.g. falling incomes), not generic \"data may be wrong\"."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Confusing XED signs (substitute +, complement −); treating slope as elasticity."
+    }
+   ]
+  },
+  {
+   "id": "2-3",
+   "ref": "2.3",
+   "title": "Price elasticity of supply",
+   "objectives": [
+    "2.3.1",
+    "2.3.2",
+    "2.3.3",
+    "2.3.4",
+    "2.3.5"
+   ],
+   "blocks": [
+    {
+     "type": "definition",
+     "term": "PES (2.3.1, 2.3.2)",
+     "md": "Responsiveness of quantity supplied to a change in own price: $\\mathrm{PES} = \\frac{\\%\\Delta Q_s}{\\%\\Delta P}$. E.g. P +20%, Qs +10% → 0.5 (inelastic)."
+    },
+    {
+     "type": "text",
+     "md": "**2.3.3** Always **positive**. 0 = vertical; ∞ = horizontal; **any straight line through the origin = 1**; line cutting P axis > 1; cutting Q axis < 1."
+    },
+    {
+     "type": "text",
+     "md": "**2.3.4 More elastic when:** long time period, spare capacity, stocks, mobile factors, short production process, storable (not perishable), easy entry, inputs available."
+    },
+    {
+     "type": "figure",
+     "id": "pes-time",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 02 The price system and the microeconomy - fig-pes-time.svg",
+     "caption": "D → D1: momentary Sm (PES 0) P0→P1; short run Ssr → P2, Q2; long run Slr (most elastic) → P3, Q3.",
+     "alt": "Demand shift against momentary, short-run and long-run supply curves.",
+     "width_mm": 60,
+     "objectives": [
+      "2.3.4",
+      "2.3.5"
+     ]
+    },
+    {
+     "type": "text",
+     "md": "**2.3.5** Elastic S → firms grab extra sales quickly, small price rise. Inelastic S (farming, housing, minerals) → big price swings, windfall PS, shortages. Firms raise PES with stocks, spare capacity, flexible labour (at a cost)."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "PES is not fixed: rises over time; falls as spare capacity runs out; firms may choose not to expand if the rise seems temporary; regulation (planning) can make S inelastic."
+    }
+   ]
+  },
+  {
+   "id": "2-4",
+   "ref": "2.4",
+   "title": "Interaction of demand and supply",
+   "objectives": [
+    "2.4.1",
+    "2.4.2",
+    "2.4.3",
+    "2.4.4"
+   ],
+   "blocks": [
+    {
+     "type": "definition",
+     "term": "Equilibrium (2.4.1)",
+     "md": "Price where **Qd = Qs**; market clears; **no tendency to change**. Disequilibrium: excess demand (Qd > Qs, P ↑) or excess supply (Qs > Qd, P ↓)."
+    },
+    {
+     "type": "figure",
+     "id": "equilibrium",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 02 The price system and the microeconomy - fig-equilibrium.svg",
+     "caption": "Above Pe: excess supply → P falls; below Pe: excess demand → P rises.",
+     "alt": "Equilibrium with excess supply and excess demand.",
+     "width_mm": 56,
+     "objectives": [
+      "2.4.1"
+     ]
+    },
+    {
+     "type": "table",
+     "header": [
+      "2.4.2",
+      "P",
+      "Q"
+     ],
+     "rows": [
+      [
+       "D ↑",
+       "↑",
+       "↑"
+      ],
+      [
+       "D ↓",
+       "↓",
+       "↓"
+      ],
+      [
+       "S ↑",
+       "↓",
+       "↑"
+      ],
+      [
+       "S ↓",
+       "↑",
+       "↓"
+      ],
+      [
+       "D ↑ and S ↑",
+       "?",
+       "↑"
+      ],
+      [
+       "D ↑, S ↓",
+       "↑",
+       "?"
+      ]
+     ],
+     "widths": [
+      1.2,
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "type": "text",
+     "md": "Inelastic S → demand shift mostly changes **price**; inelastic D → supply shift mostly changes **price**."
+    },
+    {
+     "type": "table",
+     "header": [
+      "2.4.3",
+      "Chain (two diagrams!)"
+     ],
+     "rows": [
+      [
+       "**Joint demand** (complements)",
+       "S consoles ↓ → P ↑ → D games ↓"
+      ],
+      [
+       "**Alternative demand** (substitutes)",
+       "S tea ↓ → P tea ↑ → D coffee ↑"
+      ],
+      [
+       "**Derived demand**",
+       "D houses ↑ → D bricks, builders ↑"
+      ],
+      [
+       "**Joint supply**",
+       "D beef ↑ → S leather ↑ → P leather ↓"
+      ]
+     ],
+     "widths": [
+      1.2,
+      1.8
+     ]
+    },
+    {
+     "type": "text",
+     "md": "**2.4.4 Functions of price:** **signalling** (information about preferences/scarcity), **incentivising** (profit attracts resources; S extends), **rationing** (higher P limits Qd to those willing and able to pay). Example: European gas 2022."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Price mechanism limits: inequitable rationing, information failure and externalities, slow response when S inelastic, market power, no public goods."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Drawing equilibrium without explaining Qd = Qs and \"no tendency to change\"; listing functions of price without linking to resource allocation."
+    }
+   ]
+  },
+  {
+   "id": "2-5",
+   "ref": "2.5",
+   "title": "Consumer and producer surplus",
+   "objectives": [
+    "2.5.1",
+    "2.5.2",
+    "2.5.3",
+    "2.5.4"
+   ],
+   "blocks": [
+    {
+     "type": "definition",
+     "term": "Consumer surplus (2.5.1)",
+     "md": "Max willingness to pay − price paid: area **below D, above P**."
+    },
+    {
+     "type": "definition",
+     "term": "Producer surplus (2.5.2)",
+     "md": "Price received − minimum price accepted: area **above S, below P**."
+    },
+    {
+     "type": "figure",
+     "id": "cs-ps",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 02 The price system and the microeconomy - fig-cs-ps.svg",
+     "caption": "CS and PS at equilibrium; total surplus is maximised at the competitive equilibrium.",
+     "alt": "Consumer and producer surplus triangles.",
+     "width_mm": 56,
+     "objectives": [
+      "2.5.1",
+      "2.5.2"
+     ]
+    },
+    {
+     "type": "text",
+     "md": "**Significance:** measures welfare of buyers/sellers; used to judge taxes, subsidies, price controls, monopoly; firms try to capture CS (dynamic pricing). Triangle area $= \\frac{1}{2} \\times Q \\times \\Delta P$."
+    },
+    {
+     "type": "table",
+     "header": [
+      "2.5.3 Event",
+      "CS",
+      "PS"
+     ],
+     "rows": [
+      [
+       "D ↑",
+       "usually ↑",
+       "**↑** (A + B)"
+      ],
+      [
+       "S ↑ (costs ↓, subsidy)",
+       "**↑**",
+       "usually ↑"
+      ],
+      [
+       "S ↓ (costs ↑, tax, weather)",
+       "**↓** (A + B)",
+       "depends on PED"
+      ],
+      [
+       "Max price",
+       "mixed",
+       "**↓**"
+      ],
+      [
+       "Min price",
+       "**↓**",
+       "mixed"
+      ]
+     ],
+     "widths": [
+      1.4,
+      0.8,
+      0.9
+     ]
+    },
+    {
+     "type": "text",
+     "md": "**2.5.4** S ↓ with **inelastic D** → large P rise, big CS loss; elastic D → small P rise, PS loses sales. D ↑ with **inelastic S** → big PS gain. **Horizontal D → CS = 0; horizontal S → PS = 0** (D ↑ raises CS only)."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Money measure ignores equity and ability to pay; curves are estimates; PS ignores cost changes; effects differ short vs long run as PES rises."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Counting area below S as PS or above D as CS; forgetting the extra units (triangle B) when quantity changes."
+    }
+   ]
+  },
+  {
+   "id": "exam-hacks",
+   "title": "Exam hacks",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "**Paper 1:** sketch the diagram for every D/S question; check **which curve moves** and whether the change is the good's **own price** (movement) or not (shift).",
+      "**Calculations:** write the formula, show both % changes, use the **original** value as base, give the sign and **interpret** (elastic/inelastic, normal/inferior, substitutes/complements). PED sign optional in Paper 2.",
+      "**\"Unusual\" PED:** link the value to the **nature of the good** (an essential raw material should be inelastic).",
+      "**8-mark (a):** 3 AO1 (labelled diagram + definition) + 3 AO2 (chains) + 2 AO3 (one mark = justified conclusion).",
+      "**12-mark (b):** both sides, applied to the **condition in the question** (e.g. \"when incomes are falling\", \"react quickly\") or capped at mid Level 2; end with a judgement saying *what it depends on* (PED, PES, YED, time, type of good).",
+      "**Diagrams:** Price/Quantity axes, D, S, D1/S1 with arrows, P, P1, Q, Q1 on axes, letter shaded areas and **refer to them** in the text.",
+      "**Evaluation hooks:** elasticity size, time period (short vs long run), size of shift, simultaneous shifts, data accuracy, rival reaction."
+     ]
+    }
+   ]
+  }
+ ],
+ "coverage": [
+  {
+   "objective": "2.1.1",
+   "summary": "I can define effective demand (want backed by ability and willingness to pay) and distinguish it from mere desire or need.",
+   "sections": [
+    "2-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.1.2",
+   "summary": "I can distinguish individual from market demand and supply and derive market curves by horizontal summation.",
+   "sections": [
+    "2-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.1.3",
+   "summary": "I can explain the determinants of demand: price, income, prices of related goods, tastes, population, expectations, advertising, credit and government policy.",
+   "sections": [
+    "2-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.1.4",
+   "summary": "I can explain the determinants of supply: price, costs of production, technology, productivity, number of firms, indirect taxes and subsidies, regulation, weather, prices of related goods, expectations.",
+   "sections": [
+    "2-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.1.5",
+   "summary": "I can explain and draw what causes the demand curve to shift right or left.",
+   "sections": [
+    "2-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.1.6",
+   "summary": "I can explain and draw what causes the supply curve to shift right or left.",
+   "sections": [
+    "2-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.1.7",
+   "summary": "I can distinguish a movement along a curve (caused only by the product's own price) from a shift of the curve (caused by any other determinant), using correct terms.",
+   "sections": [
+    "2-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.2.1",
+   "summary": "I can define PED, YED and XED precisely.",
+   "sections": [
+    "2-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.2.2",
+   "summary": "I can state the formulae and calculate PED, YED and XED (including percentage changes) correctly.",
+   "sections": [
+    "2-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.2.3",
+   "summary": "I can interpret the relative percentage changes and the size and sign of PED, YED and XED (normal/inferior, necessity/luxury, substitutes/complements/unrelated).",
+   "sections": [
+    "2-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.2.4",
+   "summary": "I can describe and draw perfectly elastic, elastic, unitary, inelastic and perfectly inelastic demand.",
+   "sections": [
+    "2-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.2.5",
+   "summary": "I can explain why PED falls from infinity to zero along a straight-line demand curve and is 1 at the midpoint.",
+   "sections": [
+    "2-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.2.6",
+   "summary": "I can explain the factors affecting PED, YED and XED.",
+   "sections": [
+    "2-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.2.7",
+   "summary": "I can explain and show with a diagram how total expenditure (revenue) changes after a price change depending on PED.",
+   "sections": [
+    "2-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.2.8",
+   "summary": "I can evaluate how firms and governments use PED, YED and XED in decisions (pricing, taxation, production planning, competition) and the limits of these measures.",
+   "sections": [
+    "2-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.3.1",
+   "summary": "I can define PES precisely.",
+   "sections": [
+    "2-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.3.2",
+   "summary": "I can state the PES formula and calculate it.",
+   "sections": [
+    "2-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.3.3",
+   "summary": "I can interpret relative percentage changes and the size and (positive) sign of PES, including PES = 0, 1 and infinity on diagrams.",
+   "sections": [
+    "2-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.3.4",
+   "summary": "I can explain the factors affecting PES: time, spare capacity, stocks, factor mobility, production lags, perishability and ease of entry.",
+   "sections": [
+    "2-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.3.5",
+   "summary": "I can analyse how PES determines how quickly and easily firms can respond to changes in market conditions.",
+   "sections": [
+    "2-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.4.1",
+   "summary": "I can define market equilibrium and disequilibrium (excess demand, excess supply) and explain how the market clears.",
+   "sections": [
+    "2-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.4.2",
+   "summary": "I can analyse with diagrams the effect of shifts in demand and/or supply on equilibrium price and quantity, including simultaneous shifts.",
+   "sections": [
+    "2-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.4.3",
+   "summary": "I can analyse joint demand, alternative demand, derived demand and joint supply with linked two-market diagrams.",
+   "sections": [
+    "2-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.4.4",
+   "summary": "I can explain the rationing, signalling and incentivising functions of price in allocating resources and evaluate their limits.",
+   "sections": [
+    "2-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.5.1",
+   "summary": "I can explain the meaning and significance of consumer surplus and show it on a diagram.",
+   "sections": [
+    "2-5"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.5.2",
+   "summary": "I can explain the meaning and significance of producer surplus and show it on a diagram.",
+   "sections": [
+    "2-5"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.5.3",
+   "summary": "I can analyse what causes consumer and producer surplus to change and identify the areas gained and lost.",
+   "sections": [
+    "2-5"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "2.5.4",
+   "summary": "I can explain how PED and PES determine the size of changes in consumer and producer surplus.",
+   "sections": [
+    "2-5"
+   ],
+   "status": "covered"
+  }
+ ],
+ "sources": [
+  {
+   "id": "syl",
+   "role": "syllabus",
+   "title": "Cambridge International AS & A Level Economics 9708 syllabus for 2026, 2027 and 2028 (Version 2)",
+   "url": "https://www.cambridgeinternational.org/Images/697423-2026-2028-syllabus.pdf",
+   "pages": "pp. 5, 17-18",
+   "used_for": "learning points 2.1.1-2.5.4 (copied exactly), key concepts"
+  },
+  {
+   "id": "er26",
+   "role": "examiner_report",
+   "title": "9708 June 2026 Examiner Report",
+   "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9708%20Economics%20June%202026%20Examiner%20Report.pdf",
+   "pages": "Papers 11-14 (MCQ comments), 22-24 (data response and essays)",
+   "used_for": "Examiners say and Common mistake callouts"
+  },
+  {
+   "id": "ms26-22",
+   "role": "mark_scheme",
+   "title": "9708/22 Mark Scheme May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_ms_22.pdf",
+   "used_for": "PED calculation marking (Q1a, b), subsidy diagram (Q1c), market equilibrium 8-mark scheme (Q3a), price controls (Q3b)"
+  },
+  {
+   "id": "qp26-22",
+   "role": "question_paper",
+   "title": "9708/22 Question Paper May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_22.pdf",
+   "used_for": "essay plan 1, data-response style"
+  },
+  {
+   "id": "ms25w-22",
+   "role": "mark_scheme",
+   "title": "9708/22 Mark Scheme October/November 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_ms_22.pdf",
+   "used_for": "consumer/producer surplus 8-mark scheme (Q2a), YED vs XED 12-mark scheme (Q2b)"
+  },
+  {
+   "id": "qp25w-22",
+   "role": "question_paper",
+   "title": "9708/22 Question Paper October/November 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_qp_22.pdf",
+   "used_for": "essay plans 2 and 4"
+  },
+  {
+   "id": "ms25-22",
+   "role": "mark_scheme",
+   "title": "9708/22 Mark Scheme May/June 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_ms_22.pdf",
+   "used_for": "supply shifts 8-mark scheme (Q3a), PES usefulness 12-mark scheme (Q3b)"
+  },
+  {
+   "id": "qp25-22",
+   "role": "question_paper",
+   "title": "9708/22 Question Paper May/June 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_qp_22.pdf",
+   "used_for": "essay plan 3"
+  },
+  {
+   "id": "ms26-12",
+   "role": "mark_scheme",
+   "title": "9708/12 Mark Scheme May/June 2026 (multiple choice)",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_ms_12.pdf",
+   "used_for": "calibrating multiple-choice traps"
+  },
+  {
+   "id": "ref-ec-ev",
+   "role": "reference",
+   "title": "European Commission: definitive countervailing duties on imports of battery electric vehicles from China (October 2024)",
+   "used_for": "XED real-world example"
+  },
+  {
+   "id": "ref-cma-tickets",
+   "role": "reference",
+   "title": "UK Competition and Markets Authority: investigation into Ticketmaster and the sale of Oasis tickets (September 2024)",
+   "used_for": "consumer surplus real-world example"
+  },
+  {
+   "id": "ref-icco",
+   "role": "reference",
+   "title": "International Cocoa Organization: cocoa market reports 2024",
+   "url": "https://www.icco.org/",
+   "used_for": "cocoa supply shock example (record prices in 2024 after poor West African harvests)"
+  }
+ ]
+}

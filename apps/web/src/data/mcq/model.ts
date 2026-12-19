@@ -33,7 +33,7 @@ export type MathNode =
   | { readonly over: readonly MathNode[]; readonly accent: MathAccent }
   | { readonly stack: readonly (readonly MathNode[])[] };
 
-export type MathAccent = "vector" | "dot" | "bar";
+export type MathAccent = "vector" | "dot" | "bar" | "hat";
 
 /* ---------- Inline content and blocks ---------- */
 

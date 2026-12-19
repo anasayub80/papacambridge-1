@@ -1,0 +1,813 @@
+{
+ "schema_version": "1.0",
+ "kind": "cheat_sheet",
+ "qualification": {
+  "board": "Cambridge International",
+  "level": "AS & A Level",
+  "subject": "Economics",
+  "code": "9708",
+  "syllabus_version": "2026-2028 (Version 2)",
+  "stage": "AS Level",
+  "papers": [
+   "Paper 1",
+   "Paper 2"
+  ]
+ },
+ "topic": {
+  "number": "5",
+  "title": "Government macroeconomic intervention",
+  "refs": [
+   "5.1",
+   "5.2",
+   "5.3",
+   "5.4"
+  ],
+  "key_concepts": [
+   "The margin and decision-making",
+   "Time",
+   "Equilibrium and disequilibrium",
+   "Progress and development"
+  ]
+ },
+ "status": "ready",
+ "sections": [
+  {
+   "id": "5-1",
+   "ref": "5.1",
+   "title": "Macroeconomic policy objectives",
+   "objectives": [
+    "5.1.1 use of government policy to achieve macroeconomic objectives: price stability, low unemployment, economic growth (policy conflicts and trade-offs are not required)"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "5.1.1",
+     "text": "Objectives and the policies used"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Objective",
+      "Meaning",
+      "Main policy"
+     ],
+     "rows": [
+      [
+       "Price stability",
+       "Low, stable inflation (e.g. 2% CPI target), not zero",
+       "Contractionary monetary/fiscal (demand-pull); supply-side (cost-push)"
+      ],
+      [
+       "Low unemployment",
+       "Labour force close to full employment",
+       "Expansionary fiscal/monetary (cyclical); supply-side (structural)"
+      ],
+      [
+       "Economic growth",
+       "Sustained rise in real GDP",
+       "Demand-side short run; supply-side long run"
+      ]
+     ],
+     "widths": [
+      22,
+      38,
+      40
+     ]
+    },
+    {
+     "type": "text",
+     "md": "**Fiscal** (G, T: government) and **monetary** (interest rates, money supply, credit: central bank) shift **AD**; **supply-side** shifts **LRAS**. Conflicts/trade-offs not required at AS, but side effects = evaluation."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Right policy depends on the **cause** (demand vs supply), the **spare capacity** and the **time frame**."
+    }
+   ]
+  },
+  {
+   "id": "5-2",
+   "ref": "5.2",
+   "title": "Fiscal policy",
+   "objectives": [
+    "5.2.1 meaning of government budget",
+    "5.2.2 distinction between a government budget deficit and a government budget surplus",
+    "5.2.3 meaning and significance of the national debt",
+    "5.2.4 taxation: types of taxes: direct/indirect, progressive/regressive/proportional; rates of tax: marginal and average rates of taxation (mrt, art); reasons for taxation",
+    "5.2.5 government spending: types of spending: capital (investment) and current; reasons for government spending",
+    "5.2.6 distinction between expansionary and contractionary fiscal policy",
+    "5.2.7 AD/AS analysis of the impact of expansionary and contractionary fiscal policy on the equilibrium level of national income and the level of real output, the price level and employment"
+   ],
+   "blocks": [
+    {
+     "type": "definition",
+     "term": "Fiscal policy",
+     "md": "Use of **government spending and taxation** to influence AD and achieve macro objectives."
+    },
+    {
+     "type": "subheading",
+     "ref": "5.2.1",
+     "text": "Budget"
+    },
+    {
+     "type": "text",
+     "md": "**Government budget** = plan of revenue (taxes) and spending for a year. Balance $= T - G$."
+    },
+    {
+     "type": "subheading",
+     "ref": "5.2.2",
+     "text": "Deficit vs surplus"
+    },
+    {
+     "type": "text",
+     "md": "**Deficit** $G > T$ (borrow, debt rises). **Surplus** $T > G$ (repay debt). Compare as % of GDP. A **smaller deficit = contractionary**. *E.g.* GDP \\$500bn, surplus 2%, $T$ = \\$80bn → $G$ = \\$70bn."
+    },
+    {
+     "type": "subheading",
+     "ref": "5.2.3",
+     "text": "National debt"
+    },
+    {
+     "type": "text",
+     "md": "**Stock** of all past borrowing still owed (deficit = annual **flow**). Ratio $= \\frac{\\mathrm{debt}}{\\mathrm{GDP}} \\times 100$. Matters: debt interest (opportunity cost), future taxes, confidence/crisis risk, crowding out, less room for future policy, interest paid abroad if foreign-held. Ratio falls if nominal GDP grows faster than debt."
+    },
+    {
+     "type": "subheading",
+     "ref": "5.2.4",
+     "text": "Taxation"
+    },
+    {
+     "type": "table",
+     "header": [
+      "",
+      "Direct",
+      "Indirect"
+     ],
+     "rows": [
+      [
+       "On",
+       "Income, wealth",
+       "Spending (VAT, excise, tariffs)"
+      ],
+      [
+       "Burden",
+       "Cannot be shifted",
+       "Shared with consumers (PED/PES)"
+      ],
+      [
+       "Usually",
+       "Progressive",
+       "Regressive vs income"
+      ]
+     ],
+     "widths": [
+      16,
+      40,
+      44
+     ]
+    },
+    {
+     "type": "table",
+     "header": [
+      "Type",
+      "art as income rises",
+      "mrt vs art"
+     ],
+     "rows": [
+      [
+       "Progressive",
+       "Rises",
+       "mrt > art"
+      ],
+      [
+       "Proportional",
+       "Constant",
+       "mrt = art"
+      ],
+      [
+       "Regressive",
+       "Falls",
+       "mrt < art"
+      ]
+     ],
+     "widths": [
+      30,
+      38,
+      32
+     ]
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{art} = \\frac{\\mathrm{total tax}}{\\mathrm{total income}} \\times 100"
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{mrt} = \\frac{\\Delta \\mathrm{tax}}{\\Delta \\mathrm{income}} \\times 100"
+    },
+    {
+     "type": "figure",
+     "id": "tax-types",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 05 Government macroeconomic intervention - fig-tax-types.svg",
+     "caption": "Classify by the **average** rate.",
+     "alt": "Average tax rate against income for progressive, proportional and regressive taxes.",
+     "width_mm": 52
+    },
+    {
+     "type": "text",
+     "md": "**Reasons:** revenue; redistribution; correct market failure (demerit goods, externalities); manage AD; protect industries (tariffs); incentives (investment, R&D)."
+    },
+    {
+     "type": "subheading",
+     "ref": "5.2.5",
+     "text": "Government spending"
+    },
+    {
+     "type": "text",
+     "md": "**Current**: day-to-day, used up in the year (wages, medicines). **Capital**: lasting assets (roads, schools): AD now **and** LRAS later. **Transfer payments** (pensions, benefits) are **not** in G. **Reasons:** public goods, merit goods, redistribution, infrastructure, manage AD, support industries, law and order."
+    },
+    {
+     "type": "subheading",
+     "ref": "5.2.6",
+     "text": "Expansionary vs contractionary"
+    },
+    {
+     "type": "table",
+     "header": [
+      "",
+      "Expansionary",
+      "Contractionary"
+     ],
+     "rows": [
+      [
+       "Measures",
+       "G↑ and/or T↓",
+       "G↓ and/or T↑"
+      ],
+      [
+       "Budget",
+       "Deficit ↑",
+       "Deficit ↓ / surplus ↑"
+      ],
+      [
+       "Use when",
+       "Recession, cyclical unemployment",
+       "Demand-pull inflation, overheating"
+      ]
+     ],
+     "widths": [
+      18,
+      41,
+      41
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "5.2.7",
+     "text": "AD/AS analysis"
+    },
+    {
+     "type": "figure",
+     "id": "fiscal-exp",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 05 Government macroeconomic intervention - fig-fiscal-exp.svg",
+     "caption": "Expansionary: AD → AD1; Y → Y1, P → P1, employment ↑. Contractionary is the reverse.",
+     "alt": "AD shifts right along SRAS below LRAS.",
+     "width_mm": 58
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "G↑ / T↓",
+      "C, G ↑",
+      "AD right",
+      "real output ↑, price level ↑, employment ↑"
+     ]
+    },
+    {
+     "type": "figure",
+     "id": "keynes-ranges",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 05 Government macroeconomic intervention - fig-keynes-ranges.svg",
+     "caption": "Effect depends on spare capacity: range 1 output only; range 2 both; range 3 prices only.",
+     "alt": "Keynesian AS with AD shifts in three ranges.",
+     "width_mm": 62
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "items": [
+      "Spare capacity (shape of AS)",
+      "Time lags; political pressure",
+      "Tax cuts saved / spent on imports",
+      "Deficit, debt, crowding out",
+      "Fails against cost-push inflation"
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Allowance + single rate (e.g. \\$10 000 free, then 25%) is **progressive**, not proportional: art rises."
+    }
+   ]
+  },
+  {
+   "id": "5-3",
+   "ref": "5.3",
+   "title": "Monetary policy",
+   "objectives": [
+    "5.3.1 definition of monetary policy",
+    "5.3.2 tools of monetary policy: interest rates, money supply and credit regulations",
+    "5.3.3 distinction between expansionary and contractionary monetary policy",
+    "5.3.4 AD/AS analysis of the impact of expansionary and contractionary monetary policy on the equilibrium national income and the level of real output, the price level and employment"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "5.3.1",
+     "text": "Definition"
+    },
+    {
+     "type": "definition",
+     "term": "Monetary policy",
+     "md": "Use of **interest rates, money supply and credit regulations**, usually by the **central bank**, to influence AD (mainly for price stability)."
+    },
+    {
+     "type": "subheading",
+     "ref": "5.3.2",
+     "text": "Tools"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Tool",
+      "Expansionary",
+      "Contractionary"
+     ],
+     "rows": [
+      [
+       "Interest rate",
+       "Cut",
+       "Raise"
+      ],
+      [
+       "Money supply",
+       "Buy bonds, QE, lower reserve ratio",
+       "Sell bonds, QT, raise reserve ratio"
+      ],
+      [
+       "Credit regulations",
+       "Relax lending limits/deposits",
+       "Tighten"
+      ]
+     ],
+     "widths": [
+      26,
+      37,
+      37
+     ]
+    },
+    {
+     "type": "text",
+     "md": "More money supply → interest rate **falls** → AD right. (Exchange rate also accepted as a tool.)"
+    },
+    {
+     "type": "subheading",
+     "ref": "5.3.3",
+     "text": "Expansionary vs contractionary"
+    },
+    {
+     "type": "text",
+     "md": "**Expansionary** (loosening): lower r, more money, easier credit → AD↑ (recession, inflation below target). **Contractionary** (tightening): the reverse → AD↓ (demand-pull inflation)."
+    },
+    {
+     "type": "subheading",
+     "ref": "5.3.4",
+     "text": "AD/AS analysis"
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "r ↓",
+      "borrowing cheaper, saving less attractive, mortgage costs ↓, asset prices ↑, currency ↓",
+      "C, I, (X − M) ↑",
+      "AD right: real output, price level, employment ↑"
+     ]
+    },
+    {
+     "type": "figure",
+     "id": "monetary-con",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 05 Government macroeconomic intervention - fig-monetary-con.svg",
+     "caption": "Contractionary: r ↑ → AD → AD1; price level P → P1 (inflation slows), output Y → Y1, employment ↓.",
+     "alt": "AD shifts left on steep part of SRAS.",
+     "width_mm": 55
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "items": [
+      "Long lags (up to 18-24 months)",
+      "Low confidence: no borrowing even at low r",
+      "Near-zero lower bound (QE)",
+      "Cannot cure cost-push; higher r raises costs",
+      "Fast to change; independent bank = credibility"
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Giving fiscal tools for monetary policy, or QE to **reduce** inflation (QE is expansionary; QT contractionary)."
+    }
+   ]
+  },
+  {
+   "id": "5-4",
+   "ref": "5.4",
+   "title": "Supply-side policy",
+   "objectives": [
+    "5.4.1 meaning of supply-side policy, in terms of its effect on LRAS curves",
+    "5.4.2 objectives of supply-side policy: increasing productivity and productive capacity",
+    "5.4.3 tools of supply-side policy, for example training, infrastructure development, support for technological improvement",
+    "5.4.4 AD/AS analysis of the impact of supply-side policy on the equilibrium national income and the level of real output, the price level and employment"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "5.4.1",
+     "text": "Meaning"
+    },
+    {
+     "type": "definition",
+     "term": "Supply-side policy",
+     "md": "Measures that raise the economy's **productive capacity** by improving quantity/quality of factors and market efficiency: **LRAS shifts right**."
+    },
+    {
+     "type": "subheading",
+     "ref": "5.4.2",
+     "text": "Objectives"
+    },
+    {
+     "type": "text",
+     "md": "Raise **productivity** (output per worker/hour $= \\frac{\\mathrm{output}}{\\mathrm{workers}}$) and **productive capacity** (potential output). Main aim = **increase potential output**."
+    },
+    {
+     "type": "subheading",
+     "ref": "5.4.3",
+     "text": "Tools"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Tool",
+      "Chain to LRAS"
+     ],
+     "rows": [
+      [
+       "Training / education",
+       "Skills → productivity ↑, structural unemployment ↓"
+      ],
+      [
+       "Infrastructure",
+       "Lower costs, mobility, FDI"
+      ],
+      [
+       "Technology support",
+       "R&D grants/tax credits → new methods"
+      ],
+      [
+       "Tax incentives",
+       "Work, invest, start firms"
+      ],
+      [
+       "Labour/market reforms",
+       "Mobility, deregulation, privatisation, competition"
+      ]
+     ],
+     "widths": [
+      34,
+      66
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "5.4.4",
+     "text": "AD/AS analysis"
+    },
+    {
+     "type": "figure",
+     "id": "ssp-classical",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 05 Government macroeconomic intervention - fig-ssp-classical.svg",
+     "caption": "LRAS → LRAS1: Y → Y1, P → P1; employment ↑ in long run.",
+     "alt": "Vertical LRAS shifts right; output up, price level down.",
+     "width_mm": 52
+    },
+    {
+     "type": "text",
+     "md": "Keynesian LRAS: big effect near full capacity, little in range 1 (lack of AD). AD and LRAS growing together = **non-inflationary growth**."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "items": [
+      "Long time lags; costly (short-run deficit)",
+      "Uncertain take-up; government failure",
+      "Equity (tax cuts, union reform)",
+      "Only policy that raises output **and** lowers prices"
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Supply-side policy is **not** a quick cure for a recession or cyclical unemployment. Infrastructure is also G (AD first)."
+    }
+   ]
+  },
+  {
+   "id": "exam-hacks",
+   "title": "Exam hacks",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "**Chain every point**: tool → component of AD (C, I, G, X − M) or LRAS → curve shift → **real output, price level, employment** → objective.",
+      "**Diagrams**: axes *Price level* / *Real output*; label AD, AD1, SRAS, LRAS, P, P1, Y, Y1; add an arrow for the shift; explain it in words.",
+      "**12-mark (b)**: one-sided = 0 for AO3. Compare with **at least one alternative policy** (fiscal vs monetary vs supply-side) and finish with a judgement that says **it depends on ...** (cause, spare capacity, time frame).",
+      "**Match the data**: inflation above target → contractionary; recession → expansionary. Read 'apart from interest rates' and similar exclusions.",
+      "**MCQ traps**: smaller deficit = contractionary; transfer payments not in G; allowance + single rate = progressive; more money supply → lower r; supply-side aims at potential output.",
+      "**Calculations**: balance = T − G; % of GDP; art vs mrt; productivity change. Show working and units (\\$bn, %)."
+     ]
+    }
+   ]
+  }
+ ],
+ "coverage": [
+  {
+   "objective": "5.1.1",
+   "summary": "I can state the three AS macroeconomic objectives (price stability, low unemployment, economic growth) and explain how fiscal, monetary and supply-side policy are used to achieve them.",
+   "sections": [
+    "5-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "5.2.1",
+   "summary": "I can define the government budget and list the main sources of revenue and items of spending.",
+   "sections": [
+    "5-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "5.2.2",
+   "summary": "I can distinguish a budget deficit (G > T), a budget surplus (T > G) and a balanced budget, and calculate the balance and express it as a % of GDP.",
+   "sections": [
+    "5-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "5.2.3",
+   "summary": "I can define the national debt, distinguish it from the deficit, calculate the debt-to-GDP ratio and evaluate why the debt matters.",
+   "sections": [
+    "5-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "5.2.4",
+   "summary": "I can classify taxes as direct/indirect and progressive/proportional/regressive, calculate mrt and art, and explain the reasons for taxation.",
+   "sections": [
+    "5-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "5.2.5",
+   "summary": "I can distinguish capital and current government spending (and transfer payments) and explain the reasons for government spending.",
+   "sections": [
+    "5-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "5.2.6",
+   "summary": "I can distinguish expansionary from contractionary fiscal policy and say when each is appropriate.",
+   "sections": [
+    "5-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "5.2.7",
+   "summary": "I can use AD/AS diagrams to analyse how expansionary and contractionary fiscal policy change real output, the price level and employment, and evaluate the result.",
+   "sections": [
+    "5-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "5.3.1",
+   "summary": "I can define monetary policy and identify who conducts it.",
+   "sections": [
+    "5-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "5.3.2",
+   "summary": "I can explain how interest rates, the money supply and credit regulations work as tools of monetary policy.",
+   "sections": [
+    "5-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "5.3.3",
+   "summary": "I can distinguish expansionary from contractionary monetary policy and say when each is appropriate.",
+   "sections": [
+    "5-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "5.3.4",
+   "summary": "I can use AD/AS diagrams and the transmission mechanism to analyse the effects of monetary policy on real output, the price level and employment, and evaluate them.",
+   "sections": [
+    "5-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "5.4.1",
+   "summary": "I can define supply-side policy as policy that shifts the LRAS curve to the right by raising productive capacity.",
+   "sections": [
+    "5-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "5.4.2",
+   "summary": "I can explain the objectives of supply-side policy: higher productivity and higher productive capacity, and calculate labour productivity.",
+   "sections": [
+    "5-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "5.4.3",
+   "summary": "I can explain tools of supply-side policy, especially training, infrastructure and support for technological improvement, with examples and drawbacks.",
+   "sections": [
+    "5-4"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "5.4.4",
+   "summary": "I can use classical and Keynesian AD/AS diagrams to analyse the effect of supply-side policy on real output, the price level and employment, and evaluate it.",
+   "sections": [
+    "5-4"
+   ],
+   "status": "covered"
+  }
+ ],
+ "sources": [
+  {
+   "id": "syl",
+   "role": "syllabus",
+   "title": "Cambridge International AS & A Level Economics 9708 syllabus for 2026, 2027 and 2028 (Version 2)",
+   "url": "https://www.cambridgeinternational.org/Images/697423-2026-2028-syllabus.pdf",
+   "pages": "21-22 (Topic 5); 20 (4.3 AD/AS shapes)",
+   "used_for": "Learning points 5.1.1-5.4.4 copied exactly; key concepts"
+  },
+  {
+   "id": "er26",
+   "role": "examiner_report",
+   "title": "9708 June 2026 Examiner Report",
+   "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9708%20Economics%20June%202026%20Examiner%20Report.pdf",
+   "used_for": "Examiners-say and common-mistake callouts (9708/11 Q23, 9708/12 Q21, 9708/13 Q23-24, 9708/14 Q22, 9708/21 Q1(b), 3(b), 4(b), 9708/22 Q5(b), 9708/23 Q1(e), 9708/24 Q4(b), 9708/41 Q1(b) and Q5)"
+  },
+  {
+   "id": "ms-s25-22",
+   "role": "mark_scheme",
+   "title": "9708/22 Mark Scheme May/June 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_ms_22.pdf",
+   "used_for": "Level descriptors (AO1/AO2 8, AO3 4); indicative content for 4(b) fiscal policy to reduce inflation"
+  },
+  {
+   "id": "ms-s26-22",
+   "role": "mark_scheme",
+   "title": "9708/22 Mark Scheme May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_ms_22.pdf",
+   "used_for": "Indicative content 5(b) fiscal policy, injections/leakages and objectives; 1(d) effects of a large increase in government spending"
+  },
+  {
+   "id": "ms-w25-22",
+   "role": "mark_scheme",
+   "title": "9708/22 Mark Scheme October/November 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_ms_22.pdf",
+   "used_for": "Indicative content 4(b) supply-side policy (tools, time lags, alternatives)"
+  },
+  {
+   "id": "qp-s25-22",
+   "role": "question_paper",
+   "title": "9708/22 Question Paper May/June 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_qp_22.pdf",
+   "used_for": "Essay-plan question 4(b)"
+  },
+  {
+   "id": "qp-s26-22",
+   "role": "question_paper",
+   "title": "9708/22 Question Paper May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_22.pdf",
+   "used_for": "Essay-plan question 5(b); data-response style 1(d)"
+  },
+  {
+   "id": "qp-w25-22",
+   "role": "question_paper",
+   "title": "9708/22 Question Paper October/November 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_qp_22.pdf",
+   "used_for": "Supply-side essay question style"
+  },
+  {
+   "id": "qp-s25-12",
+   "role": "question_paper",
+   "title": "9708/12 Question Paper May/June 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_qp_12.pdf",
+   "used_for": "MCQ traps: tax-free allowance tax type, expansionary monetary policy, supply-side for entrepreneurs"
+  },
+  {
+   "id": "ms-s25-12",
+   "role": "mark_scheme",
+   "title": "9708/12 Mark Scheme May/June 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_ms_12.pdf",
+   "used_for": "MCQ answer key"
+  },
+  {
+   "id": "qp-s26-12",
+   "role": "question_paper",
+   "title": "9708/12 Question Paper May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_12.pdf",
+   "used_for": "MCQ traps: budget surplus calculation, transfer payments not in G, main objective of supply-side policy"
+  },
+  {
+   "id": "qp-w25-12",
+   "role": "question_paper",
+   "title": "9708/12 Question Paper October/November 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_qp_12.pdf",
+   "used_for": "MCQ traps: money supply and interest rates, reasons for progressive tax"
+  },
+  {
+   "id": "boe",
+   "role": "reference",
+   "title": "Bank of England: Bank Rate history and monetary policy framework",
+   "url": "https://www.bankofengland.co.uk/monetary-policy/the-interest-rate-bank-rate",
+   "used_for": "2% CPI target; Bank Rate 0.1% (Dec 2021) to 5.25% (Aug 2023)"
+  },
+  {
+   "id": "fed",
+   "role": "reference",
+   "title": "Federal Reserve: monetary policy",
+   "url": "https://www.federalreserve.gov/monetarypolicy.htm",
+   "used_for": "2% inflation goal; federal funds target range 5.25-5.50% (July 2023)"
+  },
+  {
+   "id": "rbi",
+   "role": "reference",
+   "title": "Reserve Bank of India: monetary policy framework",
+   "url": "https://www.rbi.org.in",
+   "used_for": "4% CPI target with a band of plus or minus 2 percentage points (2016)"
+  },
+  {
+   "id": "boj",
+   "role": "reference",
+   "title": "Bank of Japan: March 2024 policy statement",
+   "url": "https://www.boj.or.jp/en/",
+   "used_for": "End of negative interest rate policy, March 2024"
+  },
+  {
+   "id": "imf-weo",
+   "role": "reference",
+   "title": "IMF World Economic Outlook database",
+   "url": "https://www.imf.org/en/Publications/WEO",
+   "used_for": "Japan general government gross debt above 200% of GDP"
+  },
+  {
+   "id": "cares",
+   "role": "reference",
+   "title": "US Treasury: The CARES Act",
+   "url": "https://home.treasury.gov/policy-issues/coronavirus/about-the-cares-act",
+   "used_for": "About \\$2.2 trillion fiscal stimulus, March 2020"
+  },
+  {
+   "id": "skillsfuture",
+   "role": "reference",
+   "title": "SkillsFuture Singapore",
+   "url": "https://www.skillsfuture.gov.sg",
+   "used_for": "National training credit scheme launched 2015"
+  },
+  {
+   "id": "chips",
+   "role": "reference",
+   "title": "NIST: CHIPS for America",
+   "url": "https://www.nist.gov/chips",
+   "used_for": "CHIPS and Science Act 2022 support for semiconductor technology"
+  }
+ ]
+}

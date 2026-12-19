@@ -1,0 +1,506 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "paper": {
+    "board": "Cambridge International Education",
+    "qualification": "Cambridge International AS & A Level",
+    "subject": "Mathematics",
+    "syllabus_code": "9709",
+    "syllabus_version": "2026–2027, Version 5",
+    "year": 2026,
+    "session": "May/June",
+    "component": "52",
+    "variant_or_tier": "2",
+    "language": "English",
+    "scope": "Full component: all questions 1–7 (Paper 5 Probability & Statistics 1)",
+    "total_marks": 50
+  },
+  "sources": [
+    {
+      "id": "qp",
+      "role": "question_paper",
+      "title": "9709/52 May/June 2026 question paper",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9709_s26_qp_52.pdf",
+      "identity_verified": true,
+      "publisher": "Cambridge International Education"
+    },
+    {
+      "id": "ms",
+      "role": "mark_scheme",
+      "title": "9709/52 May/June 2026 mark scheme",
+      "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9709_s26_ms_52.pdf",
+      "identity_verified": true,
+      "publisher": "Cambridge International Education"
+    },
+    {
+      "id": "report",
+      "role": "examiner_report",
+      "title": "9709 Mathematics June 2026 Principal Examiner Report for Teachers",
+      "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9709%20Mathematics%20June%202026%20Examiner%20Report.pdf",
+      "identity_verified": true,
+      "publisher": "Cambridge International Education"
+    },
+    {
+      "id": "syllabus",
+      "role": "syllabus",
+      "title": "Cambridge International AS & A Level Mathematics 9709 syllabus for 2026 and 2027 (Version 5)",
+      "url": "https://www.cambridgeinternational.org/Images/697427-2026-2027-syllabus.pdf",
+      "identity_verified": true,
+      "publisher": "Cambridge International Education"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01a",
+      "label": "1(a)",
+      "marks": 4,
+      "command": "Find",
+      "status": "verified",
+      "task_summary": "Team of 5 chosen at random from 6 men and 9 women: probability that the team has more men than women.",
+      "answer_markdown": "More men than women means 5 men and 0 women, 4 men and 1 woman, or 3 men and 2 women.\n\n$$\n\\begin{aligned}\n5\\mathrm{M}\\;0\\mathrm{W}{:} & \\quad {}^{6}\\mathrm{C}_{5} = 6 \\\\\n4\\mathrm{M}\\;1\\mathrm{W}{:} & \\quad {}^{6}\\mathrm{C}_{4}\\times {}^{9}\\mathrm{C}_{1} = 15\\times 9 = 135 \\\\\n3\\mathrm{M}\\;2\\mathrm{W}{:} & \\quad {}^{6}\\mathrm{C}_{3}\\times {}^{9}\\mathrm{C}_{2} = 20\\times 36 = 720 \\\\\n\\mathrm{Total}{:} & \\quad 6+135+720 = 861\n\\end{aligned}\n$$\n\nTotal number of possible teams $= {}^{15}\\mathrm{C}_{5} = 3003$\n\n$$\n\\begin{aligned}\n\\mathrm{P}(\\mathrm{more\\ men}) & = \\dfrac{861}{3003} = \\dfrac{41}{143} \\\\\n & = 0.287\\ (3\\ \\mathrm{s.f.})\n\\end{aligned}\n$$\n\n**Answer:** $\\dfrac{41}{143}$ or $0.287$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, 1(a)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "pp. 9–10, 1(a)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 72, Paper 9709/52, Question 1(a)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Each of the three cases must be identified and added, and the denominator ${}^{15}\\mathrm{C}_{5}$ must be shown. The examiner report notes that the 5 men, 0 women case was often left out."
+    },
+    {
+      "id": "q01b",
+      "label": "1(b)",
+      "marks": 2,
+      "command": "How many ways",
+      "status": "verified",
+      "task_summary": "Number of ways to divide 13 people into groups of 6, 4 and 3.",
+      "answer_markdown": "Choose the group of 6, then the group of 4 from the 7 left; the remaining 3 form the last group. The groups are of different sizes, so no division is needed.\n\n$$\n\\begin{aligned}\n{}^{13}\\mathrm{C}_{6}\\times {}^{7}\\mathrm{C}_{4}\\times {}^{3}\\mathrm{C}_{3} & = 1716\\times 35\\times 1 \\\\\n & = 60\\,060\n\\end{aligned}\n$$\n\n(Equivalently $\\dfrac{13!}{6!\\,4!\\,3!} = 60\\,060$.)\n\n**Answer:** $60\\,060$ ways",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 2, 1(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 11, 1(b)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 72, Paper 9709/52, Question 1(b)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Multiply the choices, do not add them, and each later group is chosen only from the members still left (not ${}^{13}\\mathrm{C}_{6}\\times{}^{13}\\mathrm{C}_{4}\\times{}^{13}\\mathrm{C}_{3}$)."
+    },
+    {
+      "id": "q02a",
+      "label": "2(a)",
+      "marks": 3,
+      "command": "Draw up",
+      "status": "verified",
+      "task_summary": "Probability distribution of $X$, the number of heads when three coins each with $\\mathrm{P}(\\mathrm{head}) = \\frac{1}{3}$ are thrown.",
+      "answer_markdown": "$X \\sim \\mathrm{B}\\left(3, \\dfrac{1}{3}\\right)$, so $\\mathrm{P}(X=x) = {}^{3}\\mathrm{C}_{x}\\left(\\dfrac{1}{3}\\right)^{x}\\left(\\dfrac{2}{3}\\right)^{3-x}$.\n\n$$\n\\begin{aligned}\n\\mathrm{P}(X=0) & = \\left(\\dfrac{2}{3}\\right)^{3} = \\dfrac{8}{27} \\\\\n\\mathrm{P}(X=1) & = 3\\times\\dfrac{1}{3}\\times\\left(\\dfrac{2}{3}\\right)^{2} = \\dfrac{12}{27} = \\dfrac{4}{9} \\\\\n\\mathrm{P}(X=2) & = 3\\times\\left(\\dfrac{1}{3}\\right)^{2}\\times\\dfrac{2}{3} = \\dfrac{6}{27} = \\dfrac{2}{9} \\\\\n\\mathrm{P}(X=3) & = \\left(\\dfrac{1}{3}\\right)^{3} = \\dfrac{1}{27}\n\\end{aligned}\n$$\n\n| $x$ | 0 | 1 | 2 | 3 |\n|:---:|:---:|:---:|:---:|:---:|\n| $\\mathrm{P}(X=x)$ | $\\dfrac{8}{27}$ | $\\dfrac{4}{9}$ | $\\dfrac{2}{9}$ | $\\dfrac{1}{27}$ |\n\nCheck: $\\dfrac{8}{27}+\\dfrac{12}{27}+\\dfrac{6}{27}+\\dfrac{1}{27} = 1$.",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, 2(a)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 12, 2(a)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 73, Paper 9709/52, Question 2(a)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Include $x = 0$ and link every probability to its value of $x$ in a ruled table; keep exact fractions (decimals need at least 3 s.f.)."
+    },
+    {
+      "id": "q02b",
+      "label": "2(b)",
+      "marks": 2,
+      "command": "Find",
+      "status": "verified",
+      "task_summary": "Probability that at least two heads are obtained for the first time on the 7th throw.",
+      "answer_markdown": "$$\n\\begin{aligned}\np = \\mathrm{P}(X\\geqslant 2) & = \\dfrac{6}{27}+\\dfrac{1}{27} = \\dfrac{7}{27}\n\\end{aligned}\n$$\n\nThe first success is on the 7th throw, so the first 6 throws are failures:\n\n$$\n\\begin{aligned}\n\\mathrm{P} & = \\left(\\dfrac{20}{27}\\right)^{6}\\times\\dfrac{7}{27} \\\\\n & = 0.0428\\ (3\\ \\mathrm{s.f.})\n\\end{aligned}\n$$\n\n**Answer:** $0.0428$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, 2(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 2(b)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 73, Paper 9709/52, Question 2(b)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Success means $X = 2$ or $X = 3$ combined, $p = \\frac{7}{27}$; finding the two cases separately and adding them does not give the same result."
+    },
+    {
+      "id": "q02c",
+      "label": "2(c)",
+      "marks": 3,
+      "command": "Find",
+      "status": "verified",
+      "task_summary": "Probability that at least two heads are obtained for the second time on the 6th or the 7th throw.",
+      "answer_markdown": "Second success on throw 6: exactly one success in the first 5 throws, then a success.\n\n$$\n\\begin{aligned}\n\\mathrm{P}(6\\mathrm{th}) & = 5\\times\\dfrac{7}{27}\\left(\\dfrac{20}{27}\\right)^{4}\\times\\dfrac{7}{27} = 5\\left(\\dfrac{20}{27}\\right)^{4}\\left(\\dfrac{7}{27}\\right)^{2}\n\\end{aligned}\n$$\n\nSecond success on throw 7: exactly one success in the first 6 throws, then a success.\n\n$$\n\\begin{aligned}\n\\mathrm{P}(7\\mathrm{th}) & = 6\\times\\dfrac{7}{27}\\left(\\dfrac{20}{27}\\right)^{5}\\times\\dfrac{7}{27} = 6\\left(\\dfrac{20}{27}\\right)^{5}\\left(\\dfrac{7}{27}\\right)^{2}\n\\end{aligned}\n$$\n\n$$\n\\begin{aligned}\n\\mathrm{P} & = 5\\left(\\dfrac{20}{27}\\right)^{4}\\left(\\dfrac{7}{27}\\right)^{2} + 6\\left(\\dfrac{20}{27}\\right)^{5}\\left(\\dfrac{7}{27}\\right)^{2} \\\\\n & = 0.10118\\ldots + 0.08994\\ldots \\\\\n & = 0.191\\ (3\\ \\mathrm{s.f.})\n\\end{aligned}\n$$\n\n**Answer:** $0.191$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 3, 2(c)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 2(c)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 73, Paper 9709/52, Question 2(c)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The first success can be on any of the earlier throws, which gives the factors 5 and 6; the throw on which the second success happens is fixed, so it is not counted in the coefficient."
+    },
+    {
+      "id": "q03a",
+      "label": "3(a)",
+      "marks": 1,
+      "command": "Find",
+      "status": "verified",
+      "task_summary": "Number of 3-digit numbers greater than 200 from digits 1–7, repetition allowed, divisible by 5.",
+      "answer_markdown": "Divisible by 5 means the last digit is 5. Greater than 200 means the first digit is 2, 3, 4, 5, 6 or 7 (6 choices); the middle digit can be any of the 7 digits.\n\n$$\n\\begin{aligned}\n6\\times 7\\times 1 & = 42\n\\end{aligned}\n$$\n\n**Answer:** $42$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, 3(a)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 13, 3(a)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 73, Paper 9709/52, Question 3(a)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q03b",
+      "label": "3(b)",
+      "marks": 3,
+      "command": "Find",
+      "status": "verified",
+      "task_summary": "Number of 3-digit numbers greater than 200 from digits 1–7, no repetition, even.",
+      "answer_markdown": "Consider the last digit, which must be 2, 4 or 6.\n\nFor each even last digit, the first digit is chosen from $\\{2, 3, 4, 5, 6, 7\\}$ without the last digit: 5 choices. The middle digit is any of the 5 digits not yet used: 5 choices.\n\n$$\n\\begin{aligned}\n\\mathrm{Last\\ digit\\ 2}{:} & \\quad 5\\times 5 = 25 \\\\\n\\mathrm{Last\\ digit\\ 4}{:} & \\quad 5\\times 5 = 25 \\\\\n\\mathrm{Last\\ digit\\ 6}{:} & \\quad 5\\times 5 = 25 \\\\\n\\mathrm{Total}{:} & \\quad 25+25+25 = 75\n\\end{aligned}\n$$\n\n**Answer:** $75$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 4, 3(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "pp. 14–15, 3(b)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 73, Paper 9709/52, Question 3(b)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Label each case clearly. A common error was to fix a first digit and then use ${}^{6}\\mathrm{P}_{2}$ for the other two digits, which ignores the condition that the number is even."
+    },
+    {
+      "id": "q04a",
+      "label": "4(a)",
+      "marks": 3,
+      "command": "Find",
+      "status": "verified",
+      "task_summary": "$\\mathrm{P}(\\text{at least 7 successes in 9 days})$ when $\\mathrm{P}(\\text{success}) = 0.6$.",
+      "answer_markdown": "Let $X$ be the number of days she succeeds: $X\\sim\\mathrm{B}(9,\\,0.6)$.\n\n$$\n\\begin{aligned}\n\\mathrm{P}(X\\geqslant 7) & = \\mathrm{P}(7)+\\mathrm{P}(8)+\\mathrm{P}(9) \\\\\n & = {}^{9}\\mathrm{C}_{7}(0.6)^{7}(0.4)^{2} + {}^{9}\\mathrm{C}_{8}(0.6)^{8}(0.4) + (0.6)^{9} \\\\\n & = 0.161243 + 0.060466 + 0.010078 \\\\\n & = 0.232\\ (3\\ \\mathrm{s.f.})\n\\end{aligned}\n$$\n\n**Answer:** $0.232$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, 4(a)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "pp. 16–17, 4(a)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 74, Paper 9709/52, Question 4(a)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "At least 7 includes 7, 8 and 9 (not just 8 and 9), and each term needs its binomial coefficient."
+    },
+    {
+      "id": "q04b",
+      "label": "4(b)",
+      "marks": 5,
+      "command": "Use an approximation to find",
+      "status": "verified",
+      "task_summary": "Normal approximation to $\\mathrm{B}(120,\\,0.6)$: probability of fewer than 66 successes in 120 days.",
+      "answer_markdown": "$X\\sim\\mathrm{B}(120,\\,0.6)$. Since $np = 72$ and $nq = 48$ are both greater than 5, use a normal approximation.\n\n$$\n\\begin{aligned}\n\\mathrm{Mean} & = 120\\times 0.6 = 72 \\\\\n\\mathrm{Variance} & = 120\\times 0.6\\times 0.4 = 28.8\n\\end{aligned}\n$$\n\nSo $X\\approx Y\\sim\\mathrm{N}(72,\\,28.8)$. Fewer than 66 means $X\\leqslant 65$, so with a continuity correction use $65.5$:\n\n$$\n\\begin{aligned}\n\\mathrm{P}(X<66) & = \\mathrm{P}(Y<65.5) \\\\\n & = \\mathrm{P}\\left(Z<\\dfrac{65.5-72}{\\sqrt{28.8}}\\right) \\\\\n & = \\mathrm{P}(Z<-1.211) \\\\\n & = 1-\\Phi(1.211) \\\\\n & = 1-0.8871 \\\\\n & = 0.113\\ (3\\ \\mathrm{s.f.})\n\\end{aligned}\n$$\n\n**Answer:** $0.113$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 5, 4(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 18, 4(b)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 74, Paper 9709/52, Question 4(b)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Marks go for the mean and variance (28.8 is the variance, not the standard deviation), the standardisation with the square root, the continuity correction 65.5, and the correct tail area."
+    },
+    {
+      "id": "q05a",
+      "label": "5(a)",
+      "marks": 1,
+      "command": "Find",
+      "status": "verified",
+      "task_summary": "Probability that Lui and Mira both have a blue pen.",
+      "answer_markdown": "Lui takes a blue pen (5 out of 10). A green pen is added, so 10 pens remain, of which 4 are blue.\n\n$$\n\\begin{aligned}\n\\mathrm{P}(B,\\,B) & = \\dfrac{5}{10}\\times\\dfrac{4}{10} = \\dfrac{1}{5}\n\\end{aligned}\n$$\n\n**Answer:** $\\dfrac{1}{5}$ (or $0.2$)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, 5(a)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 19, 5(a)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 75, Paper 9709/52, Question 5(a)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q05b",
+      "label": "5(b)",
+      "marks": 3,
+      "command": "Find",
+      "status": "verified",
+      "task_summary": "Probability that Mira's pen is red.",
+      "answer_markdown": "After Lui’s pen is removed and a green pen is added, there are always 10 pens for Mira.\n\n$$\n\\begin{aligned}\n\\mathrm{P}(\\mathrm{Mira\\ red}) & = \\mathrm{P}(R,R)+\\mathrm{P}(B,R)+\\mathrm{P}(G,R) \\\\\n & = \\dfrac{3}{10}\\times\\dfrac{2}{10}+\\dfrac{5}{10}\\times\\dfrac{3}{10}+\\dfrac{2}{10}\\times\\dfrac{3}{10} \\\\\n & = \\dfrac{6}{100}+\\dfrac{15}{100}+\\dfrac{6}{100} \\\\\n & = \\dfrac{27}{100}\n\\end{aligned}\n$$\n\n**Answer:** $\\dfrac{27}{100}$ (or $0.27$)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 6, 5(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "pp. 19–20, 5(b)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 75, Paper 9709/52, Question 5(b)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Include P(red, red) and remember that the extra green pen keeps the total at 10 for Mira."
+    },
+    {
+      "id": "q05c",
+      "label": "5(c)",
+      "marks": 3,
+      "command": "Find",
+      "status": "verified",
+      "task_summary": "Probability that Lui's pen is red given that Mira's pen is blue or green.",
+      "answer_markdown": "Mira’s pen is blue or green exactly when it is not red.\n\n$$\n\\begin{aligned}\n\\mathrm{P}(R_{1}\\mid B_{2}\\ \\mathrm{or}\\ G_{2}) & = \\dfrac{\\mathrm{P}(R_{1}\\ \\mathrm{and}\\ (B_{2}\\ \\mathrm{or}\\ G_{2}))}{\\mathrm{P}(B_{2}\\ \\mathrm{or}\\ G_{2})} \\\\\n & = \\dfrac{\\dfrac{3}{10}\\times\\dfrac{8}{10}}{1-\\dfrac{27}{100}} \\\\\n & = \\dfrac{0.24}{0.73} = \\dfrac{24}{73} \\\\\n & = 0.329\\ (3\\ \\mathrm{s.f.})\n\\end{aligned}\n$$\n\n**Answer:** $\\dfrac{24}{73}$ (or $0.329$)",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 7, 5(c)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 20, 5(c)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 75, Paper 9709/52, Question 5(c)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "After Lui takes a red pen and a green pen is added, 8 of the 10 pens are blue or green. The denominator is $1-\\frac{27}{100}$, not $\\mathrm{P}(\\mathrm{red}) = \\frac{3}{10}$."
+    },
+    {
+      "id": "q06a",
+      "label": "6(a)",
+      "marks": 4,
+      "command": "Draw",
+      "status": "verified",
+      "task_summary": "Back-to-back stem-and-leaf diagram of the heights, Hippos on the left.",
+      "answer_markdown": "![Back-to-back stem-and-leaf diagram of the heights of the Hippos and the Zebras](visuals/Mathematics%209709%20May%20June%202026%20Variant%202%20Solved%20Past%20Paper%20-%20Paper%2052%20-%20fig-6a-stem-leaf.svg)\n\nKey: 2 | 17 | 9 represents 172 cm for Hippos and 179 cm for Zebras",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, 6(a)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 21, 6(a)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 75, Paper 9709/52, Question 6(a)"
+        }
+      ],
+      "visual_ids": [
+        "fig-6a-stem-leaf"
+      ],
+      "marking_note": "Stems 16 to 19 (not a split stem), Hippos leaves increase from right to left, leaves lined up vertically with no commas, and one key that names both teams and gives the units (cm)."
+    },
+    {
+      "id": "q06b",
+      "label": "6(b)",
+      "marks": 2,
+      "command": "Find",
+      "status": "verified",
+      "task_summary": "Interquartile range of the Hippos heights.",
+      "answer_markdown": "There are 15 Hippos heights in order. The median is the 8th value, 184. The lower quartile is the median of the lower 7 values (the 4th value) and the upper quartile is the median of the upper 7 values (the 12th value).\n\n$$\n\\begin{aligned}\n\\mathrm{LQ} & = 172, \\quad \\mathrm{UQ} = 190 \\\\\n\\mathrm{IQR} & = 190-172 = 18\\ \\mathrm{cm}\n\\end{aligned}\n$$\n\n**Answer:** $18\\ \\mathrm{cm}$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, 6(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 22, 6(b)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF pp. 75–76, Paper 9709/52, Question 6(b)"
+        }
+      ],
+      "visual_ids": []
+    },
+    {
+      "id": "q06c",
+      "label": "6(c)",
+      "marks": 2,
+      "command": "Find",
+      "status": "verified",
+      "task_summary": "Height of the replacement player when the mean rises by $0.5\\ \\mathrm{cm}$.",
+      "answer_markdown": "The mean of 15 players goes up by $0.5\\ \\mathrm{cm}$, so the total height goes up by:\n\n$$\n\\begin{aligned}\n15\\times 0.5 & = 7.5\\ \\mathrm{cm} \\\\\n\\mathrm{New\\ player} & = 184 + 7.5 = 191.5\\ \\mathrm{cm}\n\\end{aligned}\n$$\n\n(Check: $\\dfrac{2725}{15} = 181.67$ and $\\dfrac{2725-184+191.5}{15} = 182.17$, an increase of $0.5$.)\n\n**Answer:** $191.5\\ \\mathrm{cm}$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 9, 6(c)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 22, 6(c)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 76, Paper 9709/52, Question 6(c)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The new player must be $15\\times 0.5 = 7.5\\ \\mathrm{cm}$ taller than the injured player; adding just 0.5 cm is a common error."
+    },
+    {
+      "id": "q07a",
+      "label": "7(a)",
+      "marks": 5,
+      "command": "Find",
+      "status": "verified",
+      "task_summary": "Find $\\mu$ and $\\sigma$ given $\\mathrm{P}(X<3.60) = 0.2$ and $\\mathrm{P}(X>5.40) = 0.7$.",
+      "answer_markdown": "$\\mathrm{P}(X<3.60) = 0.2$ gives $z = -0.842$. $\\mathrm{P}(X>5.40) = 0.7$ means $\\mathrm{P}(X<5.40) = 0.3$, which gives $z = -0.524$.\n\n$$\n\\begin{aligned}\n\\dfrac{3.60-\\mu}{\\sigma} & = -0.842 \\quad\\Rightarrow\\quad 3.60-\\mu = -0.842\\sigma \\\\\n\\dfrac{5.40-\\mu}{\\sigma} & = -0.524 \\quad\\Rightarrow\\quad 5.40-\\mu = -0.524\\sigma\n\\end{aligned}\n$$\n\nSubtract the first equation from the second:\n\n$$\n\\begin{aligned}\n1.80 & = 0.318\\sigma \\\\\n\\sigma & = \\dfrac{1.80}{0.318} = 5.660\\ldots \\\\\n\\mu & = 3.60 + 0.842\\times 5.660 = 8.366\\ldots\n\\end{aligned}\n$$\n\n**Answer:** $\\mu = 8.37$, $\\sigma = 5.66$",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 10, 7(a)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 23, 7(a)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 76, Paper 9709/52, Question 7(a)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "Both $z$-values are negative because 3.60 and 5.40 are both below the mean. Use $z$-values ($0.842$, $0.524$) in the equations, not probabilities such as $0.7881$."
+    },
+    {
+      "id": "q07b",
+      "label": "7(b)",
+      "marks": 4,
+      "command": "How many",
+      "status": "verified",
+      "task_summary": "Expected number of 600 leaves, $X\\sim\\mathrm{N}(4.63,\\,0.55^{2})$, within $0.6\\ \\mathrm{cm}$ of the mean.",
+      "answer_markdown": "$$\n\\begin{aligned}\n\\mathrm{P}(4.03<X<5.23) & = \\mathrm{P}\\left(\\dfrac{-0.6}{0.55}<Z<\\dfrac{0.6}{0.55}\\right) \\\\\n & = \\mathrm{P}(-1.091<Z<1.091) \\\\\n & = 2\\Phi(1.091)-1 \\\\\n & = 2\\times 0.8623-1 \\\\\n & = 0.7246\n\\end{aligned}\n$$\n\n$$\n\\begin{aligned}\n\\mathrm{Expected\\ number} & = 600\\times 0.7246 = 434.76\n\\end{aligned}\n$$\n\n**Answer:** $434$ leaves",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 11, 7(b)"
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 24, 7(b)"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF pp. 76–77, Paper 9709/52, Question 7(b)"
+        }
+      ],
+      "visual_ids": [],
+      "marking_note": "The question asks for a number of leaves, so multiply the probability by 600 and give a whole number."
+    }
+  ],
+  "visuals": [
+    {
+      "id": "fig-6a-stem-leaf",
+      "question_ids": [
+        "q06a"
+      ],
+      "required": true,
+      "caption": "Answer to 6(a): back-to-back stem-and-leaf diagram of the heights (cm) of the Hippos (left) and the Zebras (right).",
+      "alt_text": "Stems 16, 17, 18, 19 between two vertical rules. Hippos leaves on the left, increasing away from the stem: 16: 8 5; 17: 8 6 2 2; 18: 8 8 5 4 1; 19: 5 2 1 0. Zebras leaves on the right: 16: 7; 17: 1 2 5 7 9; 18: 2 3 4 6 6 9; 19: 1 2 4. Key: 2 | 17 | 9 represents 172 cm for Hippos and 179 cm for Zebras.",
+      "render_status": "reviewed",
+      "asset_path": "visuals/Mathematics 9709 May June 2026 Variant 2 Solved Past Paper - Paper 52 - fig-6a-stem-leaf.svg",
+      "evidence": [
+        {
+          "source_id": "qp",
+          "locator": "p. 8, Question 6 data table used as the style reference (no stem-and-leaf figure is printed in this paper): table box about 469 × 41 pt from x = 72 to 541 pt, Times-style 11.5 pt text, bold row headings, 0.5 pt rules, leaf column pitch set to 14 pt. Answer figure drawn at 340 × 128 pt in the 6(a) answer column (left edge x = 95 pt), same typeface and size, 0.75 pt stem rules."
+        },
+        {
+          "source_id": "ms",
+          "locator": "p. 21, 6(a), credited layout and key"
+        },
+        {
+          "source_id": "report",
+          "locator": "PDF p. 75, Paper 9709/52, Question 6(a)"
+        }
+      ]
+    }
+  ],
+  "gaps": []
+}

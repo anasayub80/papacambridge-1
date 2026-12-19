@@ -1,0 +1,818 @@
+{
+ "schema_version": "1.0",
+ "kind": "cheat_sheet",
+ "qualification": {
+  "board": "Cambridge International",
+  "level": "AS & A Level",
+  "subject": "Economics",
+  "code": "9708",
+  "syllabus_version": "2026-2028 (Version 2)",
+  "stage": "AS Level",
+  "papers": [
+   "Paper 1",
+   "Paper 2"
+  ]
+ },
+ "topic": {
+  "number": "3",
+  "title": "Government microeconomic intervention",
+  "refs": [
+   "3.1",
+   "3.2",
+   "3.3"
+  ],
+  "key_concepts": [
+   "The margin and decision-making",
+   "Efficiency and inefficiency",
+   "The role of government",
+   "Equality and equity"
+  ]
+ },
+ "status": "ready",
+ "sections": [
+  {
+   "id": "3-1",
+   "ref": "3.1",
+   "title": "Reasons for government intervention",
+   "objectives": [
+    "3.1.1",
+    "3.1.2",
+    "3.1.3"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "3.1.1",
+     "text": "Public goods: non-provision"
+    },
+    {
+     "type": "definition",
+     "term": "Public good",
+     "md": "**Non-excludable** (can't stop non-payers benefiting) + **non-rival** (extra user costs nothing; doesn't reduce others' use). E.g. defence, street lights, flood defences, lighthouses."
+    },
+    {
+     "type": "chain",
+     "steps": [
+      "Non-excludable",
+      "**free riders**",
+      "no revenue",
+      "**missing market**",
+      "state provides, tax-financed"
+     ]
+    },
+    {
+     "type": "table",
+     "header": [
+      "",
+      "Private",
+      "Public",
+      "Quasi-public"
+     ],
+     "rows": [
+      [
+       "Excludable",
+       "Yes",
+       "No",
+       "Partly (tolls)"
+      ],
+      [
+       "Rival",
+       "Yes",
+       "No",
+       "Until congested"
+      ],
+      [
+       "Market supply",
+       "Yes",
+       "None",
+       "Under-provided"
+      ],
+      [
+       "Example",
+       "Food",
+       "Defence",
+       "Roads, parks"
+      ]
+     ],
+     "widths": [
+      1.1,
+      0.9,
+      0.9,
+      1.2
+     ]
+    },
+    {
+     "type": "text",
+     "md": "Government: provides directly or contracts out; quantity set by **political choice / cost-benefit** (no price signal). Eval: tech can make goods excludable (encrypted TV); charities; valuation problem; opportunity cost."
+    },
+    {
+     "type": "subheading",
+     "ref": "3.1.2",
+     "text": "Merit and demerit goods"
+    },
+    {
+     "type": "definition",
+     "term": "Merit good",
+     "md": "More beneficial than consumers realise: **under-consumed** due to **imperfect information** (education, health care, vaccines)."
+    },
+    {
+     "type": "definition",
+     "term": "Demerit good",
+     "md": "More harmful than consumers realise: **over-consumed** due to imperfect information (cigarettes, alcohol, sugary drinks)."
+    },
+    {
+     "type": "text",
+     "md": "Diagram: D (imperfect info) vs D* (full info), same S. Merit: D left of D*, Q1 < Q*. Demerit: D right of D*, Q1 > Q*."
+    },
+    {
+     "type": "table",
+     "header": [
+      "Merit (raise Q)",
+      "Demerit (cut Q)"
+     ],
+     "rows": [
+      [
+       "Subsidy; direct provision",
+       "Specific indirect tax"
+      ],
+      [
+       "Information campaigns",
+       "Information; health warnings"
+      ],
+      [
+       "Max price; compulsion (school)",
+       "Min price; age limits; bans"
+      ]
+     ],
+     "widths": [
+      1,
+      1
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "3.1.3",
+     "text": "Controlling prices"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Affordability** of essentials (equity): **maximum price** (rent, staple food).",
+      "**Producer incomes**: **minimum price**, buffer stock (farmers).",
+      "**Demerit goods**: minimum price (alcohol MUP, Scotland 2018).",
+      "**Volatility** (inelastic D and S + supply shocks): **buffer stock**.",
+      "**Low pay**: minimum wage = min price for labour."
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Intervention aims at efficiency or **equity** but can cause **government failure** (A Level 8.1.2): wrong information, costs, unintended effects. Judging merit/demerit is a **value judgement** (paternalism vs consumer sovereignty); lack of info may not be the real barrier (income, access)."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Public good ≠ 'provided by government'. Define by **non-rival + non-excludable**; roads are **not** accepted as public goods. The difference public vs merit = rivalry/excludability, not information failure."
+    }
+   ]
+  },
+  {
+   "id": "3-2",
+   "ref": "3.2",
+   "title": "Methods and effects of intervention",
+   "objectives": [
+    "3.2.1",
+    "3.2.2",
+    "3.2.3",
+    "3.2.4",
+    "3.2.5",
+    "3.2.6"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "3.2.1",
+     "text": "Specific indirect tax: impact and incidence"
+    },
+    {
+     "type": "definition",
+     "term": "Specific tax",
+     "md": "Fixed amount t **per unit**: S shifts **vertically up by t** (parallel)."
+    },
+    {
+     "type": "definition",
+     "term": "Impact / incidence",
+     "md": "**Impact** = who legally pays (producer). **Incidence** = how the **burden** is shared (consumers via higher P, producers via lower net P)."
+    },
+    {
+     "type": "figure",
+     "id": "tax",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 03 Government microeconomic intervention - fig-tax.svg",
+     "caption": "A = consumer burden (P2 − P1) × Q2; B = producer burden; A + B = revenue t × Q2; C = lost surplus.",
+     "alt": "Specific tax diagram",
+     "width_mm": 60
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{Revenue} = t \\times Q_2 \\qquad \\mathrm{Consumer share} \\approx \\frac{\\mathrm{PES}}{\\mathrm{PES} + |\\mathrm{PED}|}"
+    },
+    {
+     "type": "text",
+     "md": "**Less elastic side pays more.** Inelastic D: consumers bear most, Q falls little, revenue high (bad for cutting demerit consumption). Elastic D: producers bear most, Q falls a lot."
+    },
+    {
+     "type": "text",
+     "md": "E.g. D: $P = 12 - 1.5Q$, S: $P = 2 + Q$, t = \\$2.50: P \\$6 → \\$7.50, Q 4 → 3; revenue \\$7500; consumers 60%, producers 40%."
+    },
+    {
+     "type": "subheading",
+     "ref": "3.2.2",
+     "text": "Subsidy: impact and incidence"
+    },
+    {
+     "type": "definition",
+     "term": "Subsidy",
+     "md": "Government payment lowering cost per unit: S shifts **vertically down by s**. Consumers pay P2 (lower), producers get P2 + s."
+    },
+    {
+     "type": "figure",
+     "id": "subsidy",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 03 Government microeconomic intervention - fig-subsidy.svg",
+     "caption": "X = consumer gain (P1 − P2) × Q2; Y = producer gain; cost = s × Q2 = X + Y, measured to the **new** Q2.",
+     "alt": "Subsidy diagram",
+     "width_mm": 60
+    },
+    {
+     "type": "text",
+     "md": "Uses: merit goods, essentials, exports/strategic industries (Australia nickel 2024). Eval: **opportunity cost**; firms may **pocket it**; dependency; inelastic D or PES → little extra Q; trade disputes."
+    },
+    {
+     "type": "subheading",
+     "ref": "3.2.3",
+     "text": "Direct provision"
+    },
+    {
+     "type": "text",
+     "md": "State supplies good, **free at point of use**, tax-funded (defence, schools, NHS). Zero price → Qd rises; if capacity < Qd → **excess demand** → waiting lists. + guarantees public goods, equity, more merit-good use. − opportunity cost, inefficiency (no profit motive), less choice, hard to set quantity."
+    },
+    {
+     "type": "subheading",
+     "ref": "3.2.4",
+     "text": "Maximum and minimum prices"
+    },
+    {
+     "type": "figure",
+     "id": "max-price",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 03 Government microeconomic intervention - fig-max-price.svg",
+     "caption": "Max price below Pe: shortage Qd − Qs; only Qs traded; black market up to Pb.",
+     "alt": "Maximum price diagram",
+     "width_mm": 56
+    },
+    {
+     "type": "figure",
+     "id": "min-price",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 03 Government microeconomic intervention - fig-min-price.svg",
+     "caption": "Min price above Pe: surplus Qs − Qd; government buying costs Pmin × (Qs − Qd) (area G).",
+     "alt": "Minimum price diagram",
+     "width_mm": 56
+    },
+    {
+     "type": "table",
+     "header": [
+      "",
+      "Max price",
+      "Min price"
+     ],
+     "rows": [
+      [
+       "Set",
+       "Below Pe",
+       "Above Pe"
+      ],
+      [
+       "Result",
+       "Shortage",
+       "Surplus"
+      ],
+      [
+       "Q traded",
+       "Falls to Qs",
+       "Falls to Qd"
+      ],
+      [
+       "Side-effects",
+       "Queues, black market, low quality",
+       "Storage, waste, govt cost"
+      ],
+      [
+       "Gainers",
+       "Consumers who get it",
+       "Producers who sell"
+      ]
+     ],
+     "widths": [
+      0.9,
+      1.3,
+      1.3
+     ]
+    },
+    {
+     "type": "text",
+     "md": "Must be **binding** (max below / min above Pe) or no effect. Size of shortage/surplus ↑ with distance from Pe and with **elastic** D and S; larger in **long run**."
+    },
+    {
+     "type": "subheading",
+     "ref": "3.2.5",
+     "text": "Buffer stock schemes"
+    },
+    {
+     "type": "definition",
+     "term": "Buffer stock",
+     "md": "Agency sets **floor and ceiling**; **buys** and stores when P would fall below floor (good harvest), **sells** from stock when P would rise above ceiling (bad harvest)."
+    },
+    {
+     "type": "figure",
+     "id": "buffer-stock",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 03 Government microeconomic intervention - fig-buffer-stock.svg",
+     "caption": "Vertical harvest supply: good harvest → buy at Min; bad harvest → sell at Max.",
+     "alt": "Buffer stock diagram",
+     "width_mm": 58
+    },
+    {
+     "type": "text",
+     "md": "Needs: **storable** good, funds and stock, band at long-run average, good/bad years balance. Fails: perishability, storage cost, floor set too high (stocks pile up), funds run out (Tin Council 1985). Stabilises **price**, not **income** (income = P × Q still varies)."
+    },
+    {
+     "type": "subheading",
+     "ref": "3.2.6",
+     "text": "Provision of information"
+    },
+    {
+     "type": "text",
+     "md": "Campaigns, labels, warnings, education: corrects **information failure** at its cause; D shifts towards D* (right for merit, left for demerit). + no price distortion, not regressive, cheap. − **time lags**, ignored (addiction), cost, competes with advertising, useless if barrier is **price/access**."
+    },
+    {
+     "type": "table",
+     "header": [
+      "Method",
+      "P",
+      "Q",
+      "Govt cost"
+     ],
+     "rows": [
+      [
+       "Tax",
+       "↑ (< t)",
+       "↓",
+       "Revenue +"
+      ],
+      [
+       "Subsidy",
+       "↓ (< s)",
+       "↑",
+       "s × Q2"
+      ],
+      [
+       "Direct provision",
+       "0",
+       "↑",
+       "High"
+      ],
+      [
+       "Max / min price",
+       "↓ / ↑",
+       "↓ / ↓",
+       "Enforce / buy"
+      ],
+      [
+       "Buffer stock",
+       "in band",
+       "smoothed",
+       "Buy + store"
+      ],
+      [
+       "Information",
+       "with D",
+       "→ Q*",
+       "Campaign"
+      ]
+     ],
+     "widths": [
+      1.4,
+      0.8,
+      0.9,
+      1.1
+     ]
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Effectiveness depends on **PED/PES** (size of Q change, incidence), **time** (long run more elastic), **cost and opportunity cost**, **information** to set the right t, s or price, **enforcement** (black markets, smuggling) and **equity** (taxes regressive). Policies often work best **combined** (tax now + information long run)."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Shifting S **right** for a tax or shifting D; price rising by the full tax; subsidy cost using the **old** Q or the price change instead of s × Q2; describing only Qd **or** only Qs for price controls (capped mid-L2)."
+    }
+   ]
+  },
+  {
+   "id": "3-3",
+   "ref": "3.3",
+   "title": "Income and wealth inequality",
+   "objectives": [
+    "3.3.1",
+    "3.3.2",
+    "3.3.3",
+    "3.3.4"
+   ],
+   "blocks": [
+    {
+     "type": "subheading",
+     "ref": "3.3.1",
+     "text": "Income (flow) vs wealth (stock)"
+    },
+    {
+     "type": "table",
+     "header": [
+      "Income = flow",
+      "Wealth = stock"
+     ],
+     "rows": [
+      [
+       "Per period of time",
+       "At a point in time"
+      ],
+      [
+       "Wages, rent, interest, profit, transfers",
+       "Houses, land, shares, savings, pensions"
+      ],
+      [
+       "Saved income → wealth",
+       "Wealth → unearned income"
+      ]
+     ],
+     "widths": [
+      1,
+      1
+     ]
+    },
+    {
+     "type": "text",
+     "md": "Wealth usually **more unequal** than income; inequality compounds. Asset-rich, income-poor pensioners exist."
+    },
+    {
+     "type": "subheading",
+     "ref": "3.3.2",
+     "text": "Gini coefficient and Lorenz curve"
+    },
+    {
+     "type": "figure",
+     "id": "lorenz",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 03 Government microeconomic intervention - fig-lorenz.svg",
+     "caption": "Gini = A / (A + B): 0 = perfect equality, 1 = perfect inequality.",
+     "alt": "Lorenz curve",
+     "width_mm": 52
+    },
+    {
+     "type": "text",
+     "md": "Gini ↑ = more unequal (Lorenz further from 45°). **No calculation required.** Limits: one number (crossing Lorenz curves), not poverty, data gaps (informal, top incomes), before/after tax, household vs individual."
+    },
+    {
+     "type": "subheading",
+     "ref": "3.3.3",
+     "text": "Reasons for inequality"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Human capital** (education, skills) → productivity → wages.",
+      "Labour **D and S** by occupation; **unemployment**/inactivity.",
+      "**Wealth and inheritance** → rent, interest, profit.",
+      "**Bargaining power** (unions); **discrimination**.",
+      "Market power/entrepreneurship; regressive **tax** system.",
+      "Age, health, household size; **regional**; technology and globalisation."
+     ]
+    },
+    {
+     "type": "subheading",
+     "ref": "3.3.4",
+     "text": "Redistribution policies"
+    },
+    {
+     "type": "figure",
+     "id": "min-wage",
+     "file": "visuals/Economics 9708 AS Level Notes - Topic 03 Government microeconomic intervention - fig-min-wage.svg",
+     "caption": "Minimum wage above We: pay ↑ for those employed; excess supply L2 − L1.",
+     "alt": "Minimum wage diagram",
+     "width_mm": 56
+    },
+    {
+     "type": "table",
+     "header": [
+      "Policy",
+      "How",
+      "Main drawback"
+     ],
+     "rows": [
+      [
+       "**Minimum wage**",
+       "Legal floor raises low pay; no govt cost",
+       "Job losses if elastic D for labour; misses unemployed; informal sector"
+      ],
+      [
+       "**Transfer payments**",
+       "One-way, no output in return, not repaid (benefits, pensions, cash transfers)",
+       "Cost; work disincentive; take-up, fraud"
+      ],
+      [
+       "**Progressive income tax**",
+       "Average rate ↑ with income",
+       "Disincentives, avoidance, brain drain"
+      ],
+      [
+       "**Inheritance and capital taxes**",
+       "Tax estates, capital gains, net wealth",
+       "Avoidance (gifts, trusts), valuation, capital flight"
+      ],
+      [
+       "**State provision**",
+       "Free health, education, housing: transfer in kind; raises human capital",
+       "Opportunity cost; quality; slow"
+      ]
+     ],
+     "widths": [
+      1.1,
+      1.6,
+      1.6
+     ]
+    },
+    {
+     "type": "equation",
+     "latex": "\\mathrm{ATR} = \\frac{\\mathrm{Tax paid}}{\\mathrm{Income}} \\times 100 \\qquad \\mathrm{MTR} = \\frac{\\Delta \\mathrm{Tax}}{\\Delta \\mathrm{Income}} \\times 100"
+    },
+    {
+     "type": "text",
+     "md": "Progressive = ATR ↑ with income; proportional = ATR constant; regressive = ATR ↓. Allowance \\$10k + flat 25%: ATR 12.5% at \\$20k, 18.75% at \\$40k → **progressive**."
+    },
+    {
+     "type": "callout",
+     "style": "evaluation",
+     "md": "Choose the policy that fits the **cause**: skills → education; unemployment → transfers/jobs not minimum wage; inherited wealth → inheritance/capital taxes. **Equity vs efficiency** trade-off; large **informal sector** weakens minimum wages and income taxes; taxes only help the poor if revenue funds transfers/services; best as a **combination**."
+    },
+    {
+     "type": "callout",
+     "style": "common_mistake",
+     "md": "Calling interest, rent or profit 'wealth' (they are **income**); calling a student loan a transfer payment (it must be repaid); confusing proportional with progressive tax."
+    }
+   ]
+  },
+  {
+   "id": "exam-hacks",
+   "title": "Exam hacks",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "**Define first (AO1)**: public good needs **both** non-rival and non-excludable; merit/demerit needs **imperfect information**; incidence ≠ impact.",
+      "**Diagram checklist**: axes, D, S, S + tax / S1, P1 Q1 P2 Q2, P2 − t, vertical arrow = t or s, shaded and lettered areas, explained in text.",
+      "**Calculations**: revenue = t × Q2; subsidy cost = s × Q2 (**new Q**); shares = price change × Q2; shortage = Qd − Qs; surplus purchase = Pmin × (Qs − Qd).",
+      "**Price controls**: always state what happens to **Qd and Qs** and the quantity actually traded.",
+      "**Evaluate with a toolkit**: PED/PES, time, cost/opportunity cost, information, enforcement, equity, government failure, country context.",
+      "**8-mark (a)**: 3 AO1 + 3 AO2 + 2 AO3; second AO3 mark only for a **justified conclusion**.",
+      "**12-mark (b)**: AO1+AO2 8 (Level 3 = balanced, developed, diagrams explained); AO3 4. **One-sided = 0 AO3.** End with 'it depends on… so overall…'.",
+      "**MCQ traps**: producers bear more tax when D elastic / S inelastic; a max price above Pe has no effect; Gini 0.29 → 0.33 = more unequal; allowance + single rate = progressive."
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Public goods**: street lighting, flood defences, lighthouses (UK, funded by charges on shipping).",
+      "**Tax**: UK Soft Drinks Industry Levy (2018): firms reformulated to cut sugar.",
+      "**Subsidy**: Australia nickel 'critical mineral' support (2024), competing with low-cost Indonesia.",
+      "**Direct provision**: UK NHS (1948), free at point of use; waiting lists = non-price rationing.",
+      "**Minimum price**: Scotland alcohol MUP, 50p (2018) → 65p per unit (2024).",
+      "**Buffer stock**: Ivory Coast cocoa (9708/22 Nov 2025); International Tin Council collapse (1985); EU butter mountains (1980s).",
+      "**Information**: Australia tobacco plain packaging (2012).",
+      "**Inequality**: South Africa Gini about 0.63 (World Bank, 2014); UK inheritance tax 40% above £325 000; Brazil Bolsa Família conditional cash transfers (2003)."
+     ],
+     "title": "Application bank (AO2 context)"
+    }
+   ]
+  }
+ ],
+ "coverage": [
+  {
+   "objective": "3.1.1",
+   "summary": "I can explain why public goods (non-excludable, non-rival) are not provided by the free market because of the free-rider problem, and how and why governments provide them.",
+   "sections": [
+    "3-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "3.1.2",
+   "summary": "I can explain why merit goods are under-consumed and demerit goods over-consumed because of imperfect information, illustrate this with demand and supply, and outline how governments respond.",
+   "sections": [
+    "3-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "3.1.3",
+   "summary": "I can explain why governments control prices: affordability of essentials, stable and fair producer incomes, discouraging demerit goods and reducing price volatility.",
+   "sections": [
+    "3-1"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "3.2.1",
+   "summary": "I can analyse the impact and incidence of a specific indirect tax with a diagram, calculate tax revenue and the consumer and producer burden, and explain the role of PED and PES.",
+   "sections": [
+    "3-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "3.2.2",
+   "summary": "I can analyse the impact and incidence of a subsidy with a diagram, calculate its total cost and the shares of consumers and producers, and evaluate its use.",
+   "sections": [
+    "3-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "3.2.3",
+   "summary": "I can explain direct provision of goods and services, including the excess demand created by a zero price, and evaluate its advantages and disadvantages.",
+   "sections": [
+    "3-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "3.2.4",
+   "summary": "I can analyse maximum and minimum prices with diagrams (shortage, surplus, black markets, government purchase) and evaluate their effects on consumers, producers and government.",
+   "sections": [
+    "3-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "3.2.5",
+   "summary": "I can explain how a buffer stock scheme uses a floor and ceiling price, buying and selling stocks, and evaluate the conditions it needs to work.",
+   "sections": [
+    "3-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "3.2.6",
+   "summary": "I can explain how provision of information corrects information failure for merit and demerit goods, and evaluate its effectiveness against other policies.",
+   "sections": [
+    "3-2"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "3.3.1",
+   "summary": "I can distinguish income (a flow over a period of time) from wealth (a stock of assets at a point in time) and classify examples correctly.",
+   "sections": [
+    "3-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "3.3.2",
+   "summary": "I can interpret a Lorenz curve and the Gini coefficient as measures of income and wealth inequality and explain their limitations (no calculation required).",
+   "sections": [
+    "3-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "3.3.3",
+   "summary": "I can explain the economic reasons for inequality of income and wealth and judge which are most important in a given economy.",
+   "sections": [
+    "3-3"
+   ],
+   "status": "covered"
+  },
+  {
+   "objective": "3.3.4",
+   "summary": "I can analyse and evaluate the minimum wage, transfer payments, progressive income taxes, inheritance and capital taxes and state provision of essential goods and services as ways to redistribute income and wealth.",
+   "sections": [
+    "3-3"
+   ],
+   "status": "covered"
+  }
+ ],
+ "sources": [
+  {
+   "id": "syl",
+   "role": "syllabus",
+   "title": "Cambridge International AS & A Level Economics 9708 syllabus for 2026, 2027 and 2028 (Version 2)",
+   "url": "https://www.cambridgeinternational.org/Images/697423-2026-2028-syllabus.pdf",
+   "pages": "pp. 18-19",
+   "used_for": "topic 3 learning points 3.1.1-3.3.4 and key concepts"
+  },
+  {
+   "id": "er26",
+   "role": "examiner_report",
+   "title": "9708 June 2026 Examiner Report",
+   "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9708%20Economics%20June%202026%20Examiner%20Report.pdf",
+   "used_for": "examiner comments on subsidy incidence, maximum prices, income vs wealth, transfer payments, progressive tax, public/merit goods, price controls, inequality essays"
+  },
+  {
+   "id": "ms_s26_22",
+   "role": "mark_scheme",
+   "title": "9708/22 Mark Scheme May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_ms_22.pdf",
+   "used_for": "Q1(c) subsidy; Q2(a) public vs merit goods and information; Q2(b) provision of public goods; Q3(b) price controls; level descriptors"
+  },
+  {
+   "id": "qp_s26_22",
+   "role": "question_paper",
+   "title": "9708/22 Question Paper May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_22.pdf",
+   "used_for": "essay questions and Australian nickel subsidy context"
+  },
+  {
+   "id": "ms_w25_22",
+   "role": "mark_scheme",
+   "title": "9708/22 Mark Scheme October/November 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_ms_22.pdf",
+   "used_for": "Q1(c) buffer stock scheme for cocoa beans"
+  },
+  {
+   "id": "qp_w25_22",
+   "role": "question_paper",
+   "title": "9708/22 Question Paper October/November 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_w25_qp_22.pdf",
+   "used_for": "Ivory Coast cocoa buffer stock context"
+  },
+  {
+   "id": "ms_s25_22",
+   "role": "mark_scheme",
+   "title": "9708/22 Mark Scheme May/June 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_ms_22.pdf",
+   "used_for": "Q2(b) merit and demerit goods in desirable quantities"
+  },
+  {
+   "id": "qp_s25_22",
+   "role": "question_paper",
+   "title": "9708/22 Question Paper May/June 2025",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s25_qp_22.pdf",
+   "used_for": "public goods vs free goods question; South Africa minimum wage and unemployment context"
+  },
+  {
+   "id": "qp_12",
+   "role": "question_paper",
+   "title": "9708/12 Question Papers May/June 2025, Oct/Nov 2025, May/June 2026",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9708_s26_qp_12.pdf",
+   "used_for": "multiple-choice traps on tax incidence, subsidies, transfer payments, Gini coefficient, progressive tax, buffer stocks"
+  },
+  {
+   "id": "ref_sdil",
+   "role": "reference",
+   "title": "HM Revenue & Customs, Soft Drinks Industry Levy (introduced April 2018)",
+   "url": "https://www.gov.uk/guidance/soft-drinks-industry-levy",
+   "used_for": "UK sugar levy example"
+  },
+  {
+   "id": "ref_mup",
+   "role": "reference",
+   "title": "Scottish Government, Minimum unit pricing of alcohol (from May 2018; 65p per unit from September 2024)",
+   "url": "https://www.gov.scot/policies/alcohol-and-drugs/minimum-unit-pricing/",
+   "used_for": "minimum price example"
+  },
+  {
+   "id": "ref_wb_gini",
+   "role": "data",
+   "title": "World Bank, Gini index (SI.POV.GINI)",
+   "url": "https://data.worldbank.org/indicator/SI.POV.GINI",
+   "used_for": "Gini coefficient examples"
+  },
+  {
+   "id": "ref_nlw",
+   "role": "reference",
+   "title": "UK Government, National Minimum Wage and National Living Wage rates",
+   "url": "https://www.gov.uk/national-minimum-wage-rates",
+   "used_for": "minimum wage example"
+  },
+  {
+   "id": "ref_iht",
+   "role": "reference",
+   "title": "UK Government, Inheritance Tax",
+   "url": "https://www.gov.uk/inheritance-tax",
+   "used_for": "inheritance tax threshold and rate"
+  },
+  {
+   "id": "ref_tobacco",
+   "role": "reference",
+   "title": "Australian Government Department of Health, Tobacco plain packaging (from December 2012)",
+   "url": "https://www.health.gov.au/topics/smoking-vaping-and-tobacco/about-smoking/tobacco-plain-packaging",
+   "used_for": "provision of information example"
+  }
+ ]
+}

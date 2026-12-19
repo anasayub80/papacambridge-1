@@ -1,0 +1,871 @@
+{
+ "schema_version": "1.0",
+ "status": "ready",
+ "paper": {
+  "board": "Cambridge International Education",
+  "qualification": "Cambridge International AS & A Level",
+  "subject": "Biology",
+  "syllabus_code": "9700",
+  "syllabus_version": "2025–2027, Version 2",
+  "year": 2026,
+  "session": "May/June",
+  "component": "22",
+  "variant_or_tier": "2",
+  "language": "English",
+  "scope": "Full component: all questions 1–6 (Paper 2 AS Level Structured Questions)",
+  "total_marks": 60
+ },
+ "sources": [
+  {
+   "id": "qp",
+   "role": "question_paper",
+   "title": "9700/22 May/June 2026 question paper (Paper 2 AS Level Structured Questions)",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9700_s26_qp_22.pdf",
+   "identity_verified": true,
+   "publisher": "Cambridge International Education"
+  },
+  {
+   "id": "ms",
+   "role": "mark_scheme",
+   "title": "9700/22 May/June 2026 mark scheme",
+   "url": "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/9700_s26_ms_22.pdf",
+   "identity_verified": true,
+   "publisher": "Cambridge International Education"
+  },
+  {
+   "id": "report",
+   "role": "examiner_report",
+   "title": "9700 Biology June 2026 Principal Examiner Report for Teachers (Paper 9700/22 section, PDF pp. 18–24)",
+   "url": "https://dynamicpapers.com/wp-content/uploads/2026/11/9700%20Biology%20June%202026%20Examiner%20Report.pdf",
+   "identity_verified": true,
+   "publisher": "Cambridge International Education"
+  },
+  {
+   "id": "syllabus",
+   "role": "syllabus",
+   "title": "Cambridge International AS & A Level Biology 9700 syllabus for 2025–2027, Version 2",
+   "url": "https://www.cambridgeinternational.org/Images/664560-2025-2027-syllabus.pdf",
+   "identity_verified": true,
+   "publisher": "Cambridge International Education"
+  }
+ ],
+ "questions": [
+  {
+   "id": "q01a",
+   "label": "1(a)",
+   "marks": 1,
+   "command": "Name",
+   "status": "verified",
+   "task_summary": "Name one organelle bounded by a double membrane that is absent from the prokaryote E. coli.",
+   "answer_markdown": "**Nucleus** (a mitochondrion or a chloroplast would also be correct).",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, 1(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 8, 1(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 18, Paper 9700/22, Question 1(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Spell *nucleus* correctly and do not confuse it with the nucleolus. If naming the mitochondrion, use the singular term."
+  },
+  {
+   "id": "q01b-i",
+   "label": "1(b)(i)",
+   "marks": 2,
+   "command": "Name",
+   "status": "verified",
+   "task_summary": "Name structure A (the T-phage part holding the DNA) and structure B (the outer layer of E. coli) on Figure 1.1.",
+   "answer_markdown": "**A** — capsid (protein coat)\n\n**B** — cell wall (made of peptidoglycan / murein)",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, 1(b)(i)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 8, 1(b)(i)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 18, Paper 9700/22, Question 1(b)(i)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "B is the bacterial cell wall, not the cell surface membrane, which lies inside it; this was the most common error."
+  },
+  {
+   "id": "q01b-ii",
+   "label": "1(b)(ii)",
+   "marks": 2,
+   "command": "Calculate",
+   "status": "verified",
+   "task_summary": "Use the 0.9 µm diameter along X–Y to calculate the actual length of the T-phage, in nm to the nearest whole number.",
+   "answer_markdown": "Measured on Figure 1.1 with a ruler: line X–Y $= 64\\,\\mathrm{mm}$; T-phage (tip of the head to the ends of the tail fibres at the cell wall) $= 12\\,\\mathrm{mm}$.\n\n$$\\mathrm{actual\\ length} = \\dfrac{\\mathrm{image\\ length\\ of\\ T\\text{-}phage}}{\\mathrm{image\\ length\\ of\\ X\\text{–}Y}} \\times \\mathrm{actual\\ length\\ of\\ X\\text{–}Y}$$\n\n$$\\mathrm{actual\\ length} = \\dfrac{12\\,\\mathrm{mm}}{64\\,\\mathrm{mm}} \\times 0.9\\,\\mathrm{\\mu m} = 0.16875\\,\\mathrm{\\mu m}$$\n\n$$0.16875\\,\\mathrm{\\mu m} \\times 1000 = 168.75\\,\\mathrm{nm}$$\n\n$$\\mathrm{actual\\ length} = 169\\,\\mathrm{nm}$$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, 1(b)(ii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 8, 1(b)(ii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 18, Paper 9700/22, Question 1(b)(ii)"
+    }
+   ],
+   "visual_ids": [
+    "fig-1-1-measurement"
+   ],
+   "marking_note": "Any whole-number answer from 152 to 186 nm is credited, depending on the measurements (X–Y 63–65 mm, T-phage 11–13 mm). Give the answer as a whole number, as instructed; a check against the 0.9 µm cell shows the phage should be roughly one-fifth of the cell's width."
+  },
+  {
+   "id": "q01c",
+   "label": "1(c)",
+   "marks": 2,
+   "command": "Suggest",
+   "status": "verified",
+   "task_summary": "Suggest why a T-phage attaches to E. coli but not to cells of other bacterial species.",
+   "answer_markdown": "- Attachment is **specific**: the proteins at the ends of the T-phage **tail fibres** have a shape that is **complementary** to particular **receptor molecules** on the surface of *E. coli* (for example proteins or lipopolysaccharide in the outer membrane of the cell wall).\n- Other species of bacteria have receptor molecules with a different shape (or lack them), so the tail fibres cannot bind to their cells.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, 1(c)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 9, 1(c)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 19, Paper 9700/22, Question 1(c)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Refer to both partners — the phage tail fibres and a named receptor site on *E. coli*. Do not describe the phage as an enzyme or antibody."
+  },
+  {
+   "id": "q01d-i",
+   "label": "1(d)(i)",
+   "marks": 1,
+   "command": "Explain",
+   "status": "verified",
+   "task_summary": "Explain which of cholera, malaria and TB is least likely to be treated with bacteriophage therapy.",
+   "answer_markdown": "**Malaria**, because it is caused by *Plasmodium*, a **protoctist** (a eukaryote), **not a bacterium**, so bacteriophages cannot infect it. Cholera and TB are both caused by bacteria.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, 1(d)(i)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 9, 1(d)(i)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 19, Paper 9700/22, Question 1(d)(i)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Naming malaria alone is not enough — the reason is required. Do not describe any of the three diseases as caused by a virus."
+  },
+  {
+   "id": "q01d-ii",
+   "label": "1(d)(ii)",
+   "marks": 3,
+   "command": "Suggest",
+   "status": "verified",
+   "task_summary": "Suggest the benefits of bacteriophage therapy for treating bacterial diseases.",
+   "answer_markdown": "- A bacteriophage is **specific to the pathogen** (one species or strain), so it kills only the bacteria causing the disease and **does not kill beneficial bacteria**, such as the gut microbiome.\n- Bacteriophages **do not infect or harm human cells**, so there are fewer side effects, allergic or toxic reactions.\n- It can treat infections caused by **antibiotic-resistant bacteria**, and it reduces the use of antibiotics, which slows the development and spread of antibiotic resistance.\n- The phages **replicate inside the bacteria** they infect, so their numbers increase at the site of infection; **fewer doses** or a shorter course may be needed, giving faster recovery.\n- Bacteria are less likely to become resistant to phage attack, because the infected cell is destroyed.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 3, 1(d)(ii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 10, 1(d)(ii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 19, Paper 9700/22, Question 1(d)(ii)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Give several different benefits. State that the phage targets only the pathogen — saying only that it attacks bacteria implies beneficial bacteria could also be killed."
+  },
+  {
+   "id": "q02a-i",
+   "label": "2(a)(i)",
+   "marks": 1,
+   "command": "Name",
+   "status": "verified",
+   "task_summary": "Name the tissue in the trachea and bronchi that contains chondrocytes.",
+   "answer_markdown": "**Cartilage** (hyaline cartilage).",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 4, 2(a)(i)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 11, 2(a)(i)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 20, Paper 9700/22, Question 2(a)(i)"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q02a-ii",
+   "label": "2(a)(ii)",
+   "marks": 3,
+   "command": "Describe / Outline",
+   "status": "verified",
+   "task_summary": "Describe features of cartilage and outline its role in the trachea and bronchi.",
+   "answer_markdown": "Features:\n- In the trachea it forms **C-shaped (incomplete) rings**; in the bronchi it forms **irregular plates (blocks)**.\n- Chondrocytes sit in spaces (**lacunae**) within a matrix containing collagen fibres; the cartilage is surrounded by a layer of dense connective tissue (perichondrium).\n- It is **strong but flexible**.\n\nRole:\n- It **supports** the walls of the airways and **keeps the trachea and bronchi open**, preventing collapse when air pressure inside falls during inspiration.\n- Its flexibility allows the airways to bend and change diameter during breathing and movement of the neck.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 4, 2(a)(ii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 12, 2(a)(ii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 20, Paper 9700/22, Question 2(a)(ii)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Separate structural features from the role. Credit needs ideas beyond the shape of the rings, such as flexibility, support and keeping the airway open."
+  },
+  {
+   "id": "q02b",
+   "label": "2(b)",
+   "marks": 2,
+   "command": "Explain",
+   "status": "verified",
+   "task_summary": "Explain why maintaining telomere length is important for fibroblasts that keep dividing by mitosis.",
+   "answer_markdown": "- Each time DNA is replicated before mitosis, the **ends of the DNA molecule (telomeres) shorten**, because the very end of each strand cannot be copied.\n- Telomeres are repeated base sequences that do not code for proteins; while they are present, the shortening removes telomere DNA instead of **genes**, so **genes are not lost**.\n- Keeping the telomeres long therefore allows the fibroblasts to carry out **many more mitotic cell cycles** (to make more cells and collagen) without losing genes.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 4, 2(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 13, 2(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 20, Paper 9700/22, Question 2(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Say *genes* rather than *genetic material*, and do not describe telomeres as genes."
+  },
+  {
+   "id": "q02c",
+   "label": "2(c)",
+   "marks": 1,
+   "command": "Name",
+   "status": "verified",
+   "task_summary": "Name the structures that form the spindle in an animal cell but are absent from plant cells.",
+   "answer_markdown": "**Centrioles**.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 5, 2(c)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 13, 2(c)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 20, Paper 9700/22, Question 2(c)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Do not add microtubules: plant cells also use microtubules to form their spindle."
+  },
+  {
+   "id": "q02d",
+   "label": "2(d)",
+   "marks": 2,
+   "command": "Describe",
+   "status": "verified",
+   "task_summary": "Describe the structure of a chromosome as it appears at telophase of mitosis.",
+   "answer_markdown": "- Each chromosome is a **single DNA molecule** (one of the former sister chromatids, now a separate chromosome) with **one centromere**.\n- The DNA is tightly complexed with **histone proteins**.\n- At the start of telophase the chromosome is still **condensed**, and during telophase it **begins to decondense (uncoil)**; it is no longer attached to spindle microtubules.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 5, 2(d)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 14, 2(d)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 20, Paper 9700/22, Question 2(d)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Describe the chromosome, not the events of telophase (nuclear envelope, nucleoli). Saying it is already decondensed is credited only if linked to the end of telophase."
+  },
+  {
+   "id": "q02e-i",
+   "label": "2(e)(i)",
+   "marks": 1,
+   "command": "Name",
+   "status": "verified",
+   "task_summary": "Name the type of cell that forms the capillary wall in Figure 2.1.",
+   "answer_markdown": "**Endothelial cell**.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 5, 2(e)(i)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 14, 2(e)(i)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 21, Paper 9700/22, Question 2(e)(i)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "The question asks for a cell type: *endothelium* is the tissue, and squamous epithelial cells line the alveolus, not the capillary."
+  },
+  {
+   "id": "q02e-ii",
+   "label": "2(e)(ii)",
+   "marks": 2,
+   "command": "Suggest / Explain",
+   "status": "verified",
+   "task_summary": "Suggest how more fibroblast activity changes the interstitium and explain why less oxygen is carried away from the capillary.",
+   "answer_markdown": "- The interstitium becomes **thicker** (more dense), because more collagen and other ECM components are deposited in it.\n- This **increases the diffusion distance** between the alveolar air and the blood in the capillary.\n- So the **rate of diffusion of oxygen** into the blood **decreases**: less oxygen enters the capillary per unit time to be carried away by red blood cells.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 6, 2(e)(ii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 14, 2(e)(ii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 21, Paper 9700/22, Question 2(e)(ii)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Words such as *bigger* or *longer* are not precise enough; state that the interstitium is thicker so that the diffusion distance increases."
+  },
+  {
+   "id": "q02f-i",
+   "label": "2(f)(i)",
+   "marks": 1,
+   "command": "Name",
+   "status": "verified",
+   "task_summary": "Name the covalent bond linking the amino acid residues in Figure 2.2.",
+   "answer_markdown": "**Peptide bond**.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 6, 2(f)(i)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 15, 2(f)(i)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 21, Paper 9700/22, Question 2(f)(i)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "*Polypeptide bond* and *dipeptide bond* are not accepted."
+  },
+  {
+   "id": "q02f-ii",
+   "label": "2(f)(ii)",
+   "marks": 3,
+   "command": "Explain",
+   "status": "verified",
+   "task_summary": "Using Figures 2.2 and 2.3, explain why a high proportion of glycine and alanine residues matters for the structure of a collagen molecule.",
+   "answer_markdown": "- Glycine and alanine are the **smallest amino acids**: the R-group of glycine is **H** and the R-group of alanine is CH$_{3}$ (Figure 2.3).\n- A collagen molecule is **three polypeptide chains wound together into a triple helix**. Glycine is every third residue, so its tiny R-group can lie **on the inside of the helix**, where the three chains meet.\n- Small R-groups let the three polypeptides **pack closely and coil tightly** together.\n- The chains are then close enough for many **hydrogen bonds** to form **between the polypeptides** (between –NH and C=O groups), holding the triple helix together and making the molecule stable and strong.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 7, 2(f)(ii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 15, 2(f)(ii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 21, Paper 9700/22, Question 2(f)(ii)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Keep to the collagen molecule (three polypeptides). The triple helix is not made of three collagen molecules, and fibrils and fibres are not needed."
+  },
+  {
+   "id": "q03",
+   "label": "3",
+   "marks": 4,
+   "command": "State / Explain",
+   "status": "verified",
+   "task_summary": "State the conclusions shown by Table 3.1 and explain how MeJA sprayed on shoots can affect growth of root tissue.",
+   "answer_markdown": "Conclusions (from Table 3.1):\n- **Increasing NaCl concentration decreases growth** (dry mass) of roots and shoots: for example, the control root dry mass falls from $0.53\\,\\mathrm{g}$ at $0\\,\\mathrm{mmol\\,dm^{-3}}$ to $0.02\\,\\mathrm{g}$ at $330\\,\\mathrm{mmol\\,dm^{-3}}$.\n- **When NaCl is present, MeJA increases growth**: at $220\\,\\mathrm{mmol\\,dm^{-3}}$ the root dry mass is $0.13\\,\\mathrm{g}$ with MeJA compared with $0.04\\,\\mathrm{g}$ without (shoots $0.06\\,\\mathrm{g}$ compared with $0.04\\,\\mathrm{g}$).\n- With no NaCl, MeJA reduces growth: root dry mass $0.19\\,\\mathrm{g}$ with MeJA compared with $0.53\\,\\mathrm{g}$ in the control.\n\nExplanation:\n- MeJA is absorbed by the leaves and stems and **transported to the roots in the phloem** (in phloem sap, by mass flow).\n- In the roots it **binds to specific receptors on target cells**.\n- Binding triggers a **cell-signalling response** in the root cells, for example making enzymes that pump sodium ions out of the cells or store them in vacuoles, so water uptake by osmosis is maintained and growth is less inhibited by the salt.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 9, 3"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 16, 3"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 22, Paper 9700/22, Question 3"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Both parts are needed for full marks: conclusions with comparative data, and the explanation of how MeJA reaches and acts on root cells. Do not just describe every row of the table."
+  },
+  {
+   "id": "q04a",
+   "label": "4(a)",
+   "marks": 1,
+   "command": "Name",
+   "status": "verified",
+   "task_summary": "Name the immune cell that produces antibody.",
+   "answer_markdown": "**Plasma cell** (a type of B-lymphocyte).",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 10, 4(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 18, 4(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 22, Paper 9700/22, Question 4(a)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "*Lymphocyte* alone is not enough, because it includes T-lymphocytes."
+  },
+  {
+   "id": "q04b",
+   "label": "4(b)",
+   "marks": 2,
+   "command": "State",
+   "status": "verified",
+   "task_summary": "Put steps P, Q, R, S and T of the hybridoma method in the correct order.",
+   "answer_markdown": "$$\\mathrm{T} \\rightarrow \\mathrm{S} \\rightarrow \\mathrm{Q} \\rightarrow \\mathrm{R} \\rightarrow \\mathrm{P}$$\n\nInject the mammal with antigen (T), allow time for an immune response (S), remove spleen cells and fuse them with myeloma cells (Q), culture on a selective medium so only hybridoma cells survive (R), then screen for cells making the desired antibody (P).",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 10, 4(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 18, 4(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 22, Paper 9700/22, Question 4(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Screening (P) comes last, after the hybridoma cells have been selected; this was the step most often misplaced."
+  },
+  {
+   "id": "q04c-i",
+   "label": "4(c)(i)",
+   "marks": 2,
+   "command": "Explain",
+   "status": "verified",
+   "task_summary": "Explain why a myeloma cell that cannot make purine nucleotides cannot divide.",
+   "answer_markdown": "- Purine (adenine and guanine) nucleotides are needed to **synthesise new DNA**, so **DNA replication** in the S phase cannot take place: complementary base pairing with A and G cannot occur.\n- So no identical **sister chromatids** are made, and the cell cannot pass the checkpoint to enter mitosis.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 10, 4(c)(i)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 18, 4(c)(i)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 22, Paper 9700/22, Question 4(c)(i)"
+    }
+   ],
+   "visual_ids": []
+  },
+  {
+   "id": "q04c-ii",
+   "label": "4(c)(ii)",
+   "marks": 3,
+   "command": "Explain",
+   "status": "verified",
+   "task_summary": "Explain one way in which a mutation in gene HPRT can lead to a non-functioning enzyme.",
+   "answer_markdown": "- A **base substitution** changes the **base (nucleotide) sequence** of *HPRT*, so one codon in the mRNA is changed.\n- The changed codon codes for a **different amino acid** (or becomes a premature **stop codon**, giving a shortened polypeptide).\n- This changes the **primary structure** (amino acid sequence) of the enzyme.\n- The polypeptide folds differently, so the **tertiary structure** and the **shape of the active site** change; the active site is no longer complementary to the substrate, so **no enzyme–substrate complexes form**.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 10, 4(c)(ii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 19, 4(c)(ii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 22, Paper 9700/22, Question 4(c)(ii)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Write *base sequence* or *nucleotide sequence*, not *genetic code* or *gene sequence*. A substitution does not cause a frameshift (an insertion or deletion does)."
+  },
+  {
+   "id": "q04d-i",
+   "label": "4(d)(i)",
+   "marks": 1,
+   "command": "State",
+   "status": "verified",
+   "task_summary": "State the full name of the virus that causes HIV/AIDS.",
+   "answer_markdown": "**Human immunodeficiency virus**.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 11, 4(d)(i)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 19, 4(d)(i)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 23, Paper 9700/22, Question 4(d)(i)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "The spelling must be correct: *immunodeficiency*."
+  },
+  {
+   "id": "q04d-ii",
+   "label": "4(d)(ii)",
+   "marks": 2,
+   "command": "Explain",
+   "status": "verified",
+   "task_summary": "Explain why monoclonal antibody infusions must be repeated to protect a person from HIV infection.",
+   "answer_markdown": "- The infusion gives **passive immunity**: the antibody molecules are proteins that are **broken down** and removed from the blood, so their concentration falls over a few weeks.\n- The person's own immune system is **not stimulated** by the infusion, so **no memory cells** are made and no more antibody is produced.\n- People at high risk may be **exposed to HIV repeatedly**, so the antibody concentration must be kept high by repeat infusions.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 11, 4(d)(ii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 19, 4(d)(ii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 23, Paper 9700/22, Question 4(d)(ii)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "The infusion protects people who are not infected; it does not treat an existing infection."
+  },
+  {
+   "id": "q04d-iii",
+   "label": "4(d)(iii)",
+   "marks": 3,
+   "command": "Suggest / Explain",
+   "status": "verified",
+   "task_summary": "Suggest and explain why a mixture of monoclonal antibodies could prevent HIV infection better than VRC01 alone.",
+   "answer_markdown": "- Each monoclonal antibody is **specific**: its antigen-binding site is complementary to only **one site (epitope)**, and VRC01 binds only one site on gp120.\n- HIV **mutates** frequently, so **different strains** have slightly **different shapes of gp120**; VRC01 cannot bind to some strains, which are resistant to it (as the trial showed).\n- A mixture contains antibodies that bind **different sites on gp120** (and other envelope glycoproteins), so **more strains** are neutralised and a strain is less likely to escape all of them.\n- Antibodies bound to gp120 stop HIV attaching to receptors on host cells, so infection is prevented.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 11, 4(d)(iii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 20, 4(d)(iii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 23, Paper 9700/22, Question 4(d)(iii)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Link the mutation to a changed gp120, the glycoprotein HIV uses to enter host cells."
+  },
+  {
+   "id": "q05a",
+   "label": "5(a)",
+   "marks": 4,
+   "command": "Complete (table)",
+   "status": "verified",
+   "task_summary": "Complete Table 5.1 with the letters from Figure 5.1 that match each description.",
+   "answer_markdown": "| description | letter |\n|---|:---:|\n| the chamber of the heart that receives blood from the vena cava | **H** |\n| the chamber of the heart that pumps blood directly into the pulmonary artery | **G** |\n| an artery with a large quantity of elastic fibres and proportionately very little smooth muscle in the tunica media | **C** |\n| a vein transporting oxygenated blood | **B** |\n\nH is the right atrium, G the right ventricle, C the aorta (an elastic artery) and B the pulmonary vein.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 12, 5(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 21, 5(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 23, Paper 9700/22, Question 5(a)"
+    }
+   ],
+   "visual_ids": [
+    "tab-5-1-completed"
+   ],
+   "marking_note": "A or K (the other elastic arteries near the heart) are also credited for the third row; if more than one letter is given, all must be correct."
+  },
+  {
+   "id": "q05b-i",
+   "label": "5(b)(i)",
+   "marks": 2,
+   "command": "Describe",
+   "status": "verified",
+   "task_summary": "Describe how a high specific heat capacity makes water suitable as the main component of blood.",
+   "answer_markdown": "- A lot of heat energy is needed to raise the temperature of water, so blood **resists changes in temperature** and does not fluctuate when heat is gained or lost.\n- This helps to maintain a **constant body temperature**: blood distributes heat from active organs such as muscle and liver evenly around the body.\n- Cells and tissue fluid are kept at a stable temperature, so **enzymes work efficiently**.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 13, 5(b)(i)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 21, 5(b)(i)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 23, Paper 9700/22, Question 5(b)(i)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Keep to specific heat capacity; do not confuse it with latent heat of vaporisation. *Constant temperature* is the point, not *optimum temperature*."
+  },
+  {
+   "id": "q05b-ii",
+   "label": "5(b)(ii)",
+   "marks": 3,
+   "command": "Explain",
+   "status": "verified",
+   "task_summary": "Explain the importance of water in the mass flow of substances in phloem sap.",
+   "answer_markdown": "- Water is the **solvent** for the assimilates carried in phloem sap, such as sucrose and amino acids.\n- At the **source**, sucrose is loaded into the sieve tubes, lowering the water potential; water enters by **osmosis**, increasing the volume and the **hydrostatic pressure** at the source.\n- At the **sink**, sucrose is removed and water leaves by osmosis, so the hydrostatic pressure there is lower.\n- The resulting **hydrostatic pressure gradient** from source to sink drives **mass flow** of the sap.\n- **Cohesion** (hydrogen bonding between water molecules) lets the sap move as a **continuous column**.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 13, 5(b)(ii)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 22, 5(b)(ii)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 24, Paper 9700/22, Question 5(b)(ii)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "This is about phloem translocation, not transpiration in xylem."
+  },
+  {
+   "id": "q06a",
+   "label": "6(a)",
+   "marks": 2,
+   "command": "State",
+   "status": "verified",
+   "task_summary": "State the optimum pH (Figure 6.1) and optimum temperature (Figure 6.2) for LDH.",
+   "answer_markdown": "optimum pH $= 7.5$\n\noptimum temperature $= 55\\,^{\\circ}\\mathrm{C}$",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 15, 6(a)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 23, 6(a)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 24, Paper 9700/22, Question 6(a)"
+    }
+   ],
+   "visual_ids": [
+    "fig-6-1-optimum-ph",
+    "fig-6-2-optimum-temperature"
+   ],
+   "marking_note": "On Figure 6.1 one small square is 0.2 pH units, so the peak is at 7.5, not 7.4 or 7.6. Figure 6.2 does not reach 100%, so values from 51 to 57 °C are accepted; include the unit °C."
+  },
+  {
+   "id": "q06b",
+   "label": "6(b)",
+   "marks": 3,
+   "command": "Explain",
+   "status": "verified",
+   "task_summary": "With reference to Figure 6.1, explain how pH affects the activity of an enzyme such as LDH.",
+   "answer_markdown": "- At the **optimum pH (7.5)** the active site has its best shape and charge, so the most enzyme–substrate complexes form and activity is at its maximum (100%).\n- Above or below the optimum, the change in hydrogen ion concentration alters the **charges on the R-groups** of the amino acids.\n- This disrupts the **ionic and hydrogen bonds** that hold the tertiary structure, so the **shape of the active site changes** and it is less complementary to the substrate; fewer enzyme–substrate complexes form (activity falls to 60% at pH 6 and 30% at pH 9).\n- Some enzyme molecules are **partially denatured**; at pH 11 (only 2% activity) almost all are denatured.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 15, 6(b)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 23, 6(b)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 24, Paper 9700/22, Question 6(b)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "Explain why activity changes rather than describing the graph. Activity below 100% shows that only some molecules are denatured."
+  },
+  {
+   "id": "q06c",
+   "label": "6(c)",
+   "marks": 1,
+   "command": "Suggest",
+   "status": "verified",
+   "task_summary": "Suggest why the blood test is not done at the optimum temperature of LDH.",
+   "answer_markdown": "The test depends first on **ALT** (a human enzyme) producing the substrates for LDH: at $55\\,^{\\circ}\\mathrm{C}$ ALT, or the substances it reacts with, could be **denatured or affected**, so the test would not work reliably. Room temperature is also easier and more convenient for a routine test.",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 15, 6(c)"
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 24, 6(c)"
+    },
+    {
+     "source_id": "report",
+     "locator": "PDF p. 24, Paper 9700/22, Question 6(c)"
+    }
+   ],
+   "visual_ids": [],
+   "marking_note": "The test is done at room temperature, not body temperature; the point is about ALT and the test reaction, not about blood itself."
+  }
+ ],
+ "visuals": [
+  {
+   "id": "fig-1-1-measurement",
+   "question_ids": [
+    "q01b-ii"
+   ],
+   "required": true,
+   "caption": "Figure 1.1 with the two ruler measurements used in 1(b)(ii): line X–Y (64 mm) and the length of the attached T-phage (12 mm).",
+   "alt_text": "Electron micrograph of an E. coli cell with a vertical line X–Y across the cell marked 64 mm and a short line along the attached T-phage, from the tip of its head to the ends of its tail fibres at the cell wall, marked 12 mm.",
+   "render_status": "reviewed",
+   "asset_path": "visuals/Biology 9700 May June 2026 Variant 2 Solved Past Paper - Paper 22 - fig-1-1-measurement.png",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 2, 1(b), Figure 1.1. Reference visual box 323.2 × 238.1 pt (micrograph) plus labels, at original print scale; X–Y line measured 182.8 pt = 64.5 mm. Annotated crop reproduced at 1:1 scale, Arial/Liberation Sans 9 pt labels, 0.75 pt measurement lines."
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 8, 1(b)(ii), expected measurements X–Y 63–65 mm, T-phage 11–13 mm"
+    }
+   ]
+  },
+  {
+   "id": "tab-5-1-completed",
+   "question_ids": [
+    "q05a"
+   ],
+   "required": true,
+   "caption": "Table 5.1 completed with the letters from Figure 5.1.",
+   "alt_text": "Table 5.1 with the letter column completed: H for the chamber receiving blood from the vena cava, G for the chamber pumping into the pulmonary artery, C for the elastic artery, and B for the vein carrying oxygenated blood.",
+   "render_status": "reviewed",
+   "asset_path": "visuals/Biology 9700 May June 2026 Variant 2 Solved Past Paper - Paper 22 - tab-5-1-completed.svg",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 12, 5(a), Table 5.1. Reference table box 383.8 × 150.8 pt (x 95.0–478.8 pt, y 617.8–768.6 pt); original table reproduced at 1:1 scale with answers in Liberation Sans Bold 11 pt, centred in the letter column."
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 21, 5(a)"
+    }
+   ]
+  },
+  {
+   "id": "fig-6-1-optimum-ph",
+   "question_ids": [
+    "q06a"
+   ],
+   "required": true,
+   "caption": "Figure 6.1 with the read-off at the peak: optimum pH = 7.5.",
+   "alt_text": "Graph of percentage of maximum activity against pH rising to a peak of 100% at pH 7.5; dashed lines run from the peak down to pH 7.5 on the x-axis and across to 100% on the y-axis.",
+   "render_status": "reviewed",
+   "asset_path": "visuals/Biology 9700 May June 2026 Variant 2 Solved Past Paper - Paper 22 - fig-6-1-optimum-ph.svg",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 14, Figure 6.1. Reference visual box 226.8 × 283.5 pt plot area (x 167.6–394.4 pt, y 314.1–597.6 pt), 28.35 pt per pH unit; peak point at (266.9, 314.1) pt = pH 7.50. Original figure reproduced at 1:1 scale with 0.75 pt dashed read-off lines."
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 23, 6(a)"
+    }
+   ]
+  },
+  {
+   "id": "fig-6-2-optimum-temperature",
+   "question_ids": [
+    "q06a"
+   ],
+   "required": true,
+   "caption": "Figure 6.2 with the read-off at the peak: optimum temperature = 55 °C.",
+   "alt_text": "Graph of percentage of maximum activity against temperature rising to a peak of about 98% at 55 °C; dashed lines run from the peak down to 55 °C on the x-axis and across to the y-axis.",
+   "render_status": "reviewed",
+   "asset_path": "visuals/Biology 9700 May June 2026 Variant 2 Solved Past Paper - Paper 22 - fig-6-2-optimum-temperature.svg",
+   "evidence": [
+    {
+     "source_id": "qp",
+     "locator": "p. 15, Figure 6.2. Reference visual box 170.1 × 226.8 pt plot area (x 167.6–337.7 pt, y 69.1–295.9 pt), 2.835 pt per °C; peak point at (266.8, 74.7) pt = 55.0 °C, 98%. Original figure reproduced at 1:1 scale with 0.75 pt dashed read-off lines."
+    },
+    {
+     "source_id": "ms",
+     "locator": "p. 23, 6(a), accepted range 51–57 °C"
+    }
+   ]
+  }
+ ],
+ "gaps": []
+}

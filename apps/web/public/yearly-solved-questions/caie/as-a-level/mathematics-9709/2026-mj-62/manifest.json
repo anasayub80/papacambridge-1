@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "paperId": "caie/as-a-level/mathematics-9709/2026-mj-62",
+  "pdfMtime": 1797675868000,
+  "referencePages": [],
+  "questionIntros": {
+    "q3": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/intro-q3.jpg",
+        "width": 924,
+        "height": 107,
+        "page": 1
+      }
+    ],
+    "q4": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/intro-q4.jpg",
+        "width": 924,
+        "height": 40,
+        "page": 2
+      }
+    ],
+    "q5": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/intro-q5.jpg",
+        "width": 924,
+        "height": 40,
+        "page": 3
+      }
+    ],
+    "q6": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/intro-q6.jpg",
+        "width": 924,
+        "height": 107,
+        "page": 4
+      }
+    ],
+    "q7": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/intro-q7.jpg",
+        "width": 924,
+        "height": 171,
+        "page": 5
+      }
+    ]
+  },
+  "partIntros": {},
+  "partCrops": {
+    "q02": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/part-q02.jpg",
+        "width": 924,
+        "height": 393,
+        "page": 1
+      }
+    ],
+    "q03a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/part-q03a.jpg",
+        "width": 924,
+        "height": 34,
+        "page": 1
+      }
+    ],
+    "q03b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/part-q03b.jpg",
+        "width": 924,
+        "height": 265,
+        "page": 2
+      }
+    ],
+    "q03c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/part-q03c.jpg",
+        "width": 924,
+        "height": 113,
+        "page": 2
+      }
+    ],
+    "q04a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/part-q04a.jpg",
+        "width": 924,
+        "height": 197,
+        "page": 2
+      }
+    ],
+    "q04b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/part-q04b.jpg",
+        "width": 924,
+        "height": 34,
+        "page": 2
+      }
+    ],
+    "q04c": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/part-q04c.jpg",
+        "width": 924,
+        "height": 278,
+        "page": 3
+      }
+    ],
+    "q05a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/part-q05a.jpg",
+        "width": 924,
+        "height": 472,
+        "page": 3
+      }
+    ],
+    "q05b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/part-q05b.jpg",
+        "width": 924,
+        "height": 283,
+        "page": 4
+      }
+    ],
+    "q06a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/part-q06a.jpg",
+        "width": 924,
+        "height": 314,
+        "page": 4
+      }
+    ],
+    "q06b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/part-q06b.jpg",
+        "width": 924,
+        "height": 40,
+        "page": 4
+      }
+    ],
+    "q07a": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/part-q07a.jpg",
+        "width": 924,
+        "height": 447,
+        "page": 5
+      }
+    ],
+    "q07b": [
+      {
+        "src": "/yearly-solved-questions/caie/as-a-level/mathematics-9709/2026-mj-62/part-q07b.jpg",
+        "width": 924,
+        "height": 300,
+        "page": 6
+      }
+    ]
+  }
+}

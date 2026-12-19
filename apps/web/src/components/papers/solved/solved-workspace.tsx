@@ -2,10 +2,10 @@
 
 import { useMedia } from "@/components/mcq/solver/use-solver-env";
 import { HeadTag } from "@/components/workspace/head-tag";
-import { solvedSeriesLabel, type SolvedPaperDocument, type SolvedPaperSummary } from "@/lib/yearly-solved-papers/model";
+import { formatVariantLabel, solvedSeriesLabel, type SolvedPaperDocument, type SolvedPaperSummary } from "@/lib/yearly-solved-papers/model";
 import { ModalDialog } from "@papacambridge/ui";
 import { Menu, MenuLinkItem, MenuSeparator } from "@papacambridge/ui/menu";
-import { AlertTriangle, ArrowLeft, BookOpen, ChevronLeft, ChevronRight, FileText, ListOrdered, MoreHorizontal } from "lucide-react";
+import { AlertTriangle, ArrowLeft, BookOpen, ChevronDown, ChevronLeft, ChevronRight, FileText, ListOrdered, MoreHorizontal, PencilLine } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { SolvedNavigator } from "./solved-navigator";
@@ -25,6 +25,7 @@ export interface SolvedPaperContext {
   readonly listHref: string;
   readonly productHref: string;
   readonly readerHref: string | null;
+  readonly solveOnlineHref: string;
   readonly prevPaper: SolvedPaperSummary | null;
   readonly nextPaper: SolvedPaperSummary | null;
 }
@@ -48,8 +49,9 @@ export function SolvedPaperWorkspace({
 
   const { meta, summary, questions, visuals, gaps } = paper;
   const series = solvedSeriesLabel(meta.session, meta.year);
+  const variantLabel = formatVariantLabel(meta.variant_or_tier);
   const headerTitle = `${meta.subject} ${meta.syllabus_code}/${meta.component}`;
-  const headerSub = `${summary.boardCode} ${summary.qualificationName} · ${series}${meta.variant_or_tier ? ` · Variant ${meta.variant_or_tier}` : ""}`;
+  const headerSub = `${summary.boardCode} ${summary.qualificationName} · ${series}${variantLabel ? ` · ${variantLabel}` : ""}`;
 
   const scrollToPart = (partId: string, smooth: boolean) => {
     setActivePartId(partId);
@@ -84,6 +86,12 @@ export function SolvedPaperWorkspace({
         </button>
       }
     >
+      {phone ? (
+        <MenuLinkItem href={ctx.solveOnlineHref}>
+          <PencilLine width={18} height={18} strokeWidth={2} aria-hidden="true" />
+          <span>Solve online</span>
+        </MenuLinkItem>
+      ) : null}
       {phone && ctx.readerHref ? (
         <MenuLinkItem href={ctx.readerHref}>
           <FileText width={18} height={18} strokeWidth={2} aria-hidden="true" />
@@ -134,6 +142,12 @@ export function SolvedPaperWorkspace({
           </span>
         </p>
         <div className="ws-head__actions">
+          {!phone ? (
+            <Link className="ws-hbtn pa-pdf" href={ctx.solveOnlineHref}>
+              <PencilLine width={18} height={18} strokeWidth={2} aria-hidden="true" />
+              <span className="pa-pdf__text">Solve online</span>
+            </Link>
+          ) : null}
           {!phone && ctx.readerHref ? (
             <a className="ws-hbtn pa-pdf" href={ctx.readerHref} target="_blank" rel="noopener">
               <FileText width={18} height={18} strokeWidth={2} aria-hidden="true" />
@@ -163,7 +177,7 @@ export function SolvedPaperWorkspace({
                 </span>
                 <span>{series}</span>
                 <span>Paper {meta.component}</span>
-                {meta.variant_or_tier ? <span>Variant {meta.variant_or_tier}</span> : null}
+                {variantLabel ? <span>{variantLabel}</span> : null}
                 <span>{meta.total_marks} marks</span>
                 <span>
                   {summary.questionCount} {summary.questionCount === 1 ? "question" : "questions"}
@@ -175,6 +189,33 @@ export function SolvedPaperWorkspace({
                 <p className="pa-cover__note">Syllabus: {meta.syllabus_version}</p>
               ) : null}
             </section>
+
+            {paper.referencePages?.length ? (
+              <details className="sp-ref">
+                <summary className="sp-ref__sum">
+                  <span>
+                    Reference material · Data, Formulae &amp; Insert ({paper.referencePages.length}{" "}
+                    {paper.referencePages.length === 1 ? "page" : "pages"})
+                  </span>
+                  <ChevronDown width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                </summary>
+                <div className="sp-ref__body">
+                  {paper.referencePages.map((ref, idx) => (
+                    <div key={ref.src} className="sp-qimg">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={ref.src}
+                        width={ref.width}
+                        height={ref.height}
+                        alt={`Reference material page ${idx + 1}`}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </details>
+            ) : null}
 
             {gaps.length > 0 ? (
               <section className="sp-gap" aria-label="Source content notice">
