@@ -555,6 +555,23 @@
   .spcw-pred .cfg__tile:has(input:checked) { border-color: var(--accent); background: var(--accent-tint); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
   .spcw-pred .cfg__tile:has(input:checked) .cfg__tile-note { color: var(--text-2); }
   .spcw-pred .cfg__tile:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* "Choose your Predicted Papers" in a card like "Your subjects" (owner brief, 19 Dec 2026): its title in the card's
+     head with "Apply to both subjects" (the shared small outline pill) at the end, as "Edit subjects" sits there; what
+     the button did on one line under the head (empty, it takes no room and stays a live region); and each package a
+     full row with its price at the end, from the product's own variations. Under 481px the price goes under the
+     package's words, so they keep the row's width. */
+  .spcw-pred__card { gap: 16px; }
+  .spcw-pred__head { align-items: center; }
+  .spcw-pred__apply { flex: none; }
+  .spcw-pred__applied { margin-top: -8px; color: var(--text-2); font-size: var(--type-note); line-height: 20px; }
+  .spcw-pred__applied:empty { margin-top: -16px; }
+  .spcw-pred .cfg__group[data-group="package"] .cfg__tiles > .cfg__tile { flex-basis: 100%; }
+  .spcw-pred .cfg__tile[data-price] { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .spcw-pred .cfg__tile-price { grid-column: 3; grid-row: 1; justify-self: end; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (max-width: 480px) {
+    .spcw-pred .cfg__tile[data-price] { grid-template-columns: auto minmax(0, 1fr); }
+    .spcw-pred .cfg__tile-price { grid-column: 2; grid-row: auto; justify-self: start; }
+  }
   .spcw-tab__status { display: inline-flex; align-items: center; gap: 4px; color: var(--amber); font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; }
   .spcw-tabs__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 4px; }
   .spcw-addons__panel { display: grid; gap: 16px; min-width: 0; }

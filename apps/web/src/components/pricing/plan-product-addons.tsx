@@ -1,7 +1,8 @@
 "use client";
 
-import { Configurator, listText } from "@/components/store/configurator";
+import { Configurator, focusOptions, listText } from "@/components/store/configurator";
 import { MoneyText, PriceSummaryText } from "@/components/store/price";
+import { formatMoney } from "@/data/commerce";
 import { priceAmountLabel } from "@/data/pricing";
 import {
   planCoverageRules,
@@ -13,8 +14,20 @@ import {
   type QuoteLine,
   type StudentPlanTier,
 } from "@/data/student-plans";
-import { priceSummary, type OptionGroup, type ProductConfiguration, type Variation } from "@/lib/commerce/configuration";
-import { applyChoice, initialSelection, isSimpleConfiguration, missingGroups, resolveSelection, variationById, visibleGroups, type Selection } from "@/lib/commerce/selection";
+import { priceSummary, variationValues, type Money, type OptionGroup, type OptionValue, type ProductConfiguration, type Variation } from "@/lib/commerce/configuration";
+import {
+  applyChoice,
+  choiceGroups,
+  initialSelection,
+  isSimpleConfiguration,
+  missingGroups,
+  resolveSelection,
+  sameSelection,
+  valuePrice,
+  variationById,
+  visibleGroups,
+  type Selection,
+} from "@/lib/commerce/selection";
 import { lineIdFor } from "@/lib/commerce/store-product";
 import { holdsVariation, variationFacts } from "@/lib/plan-addon-view";
 import type { PlanAddonCategory, PlanAddonProduct, PlanSubject } from "@/lib/plan-addons";
@@ -515,6 +528,78 @@ export function predictedChoice(product: PlanAddonProduct, selection: Selection)
 }
 
 /**
+ * Each package's price beside its name (owner brief, 19 Dec 2026: "packages basic pro … with there prices"), from
+ * the product's own variations with the other choices as they stand (`valuePrice`): exact once the exam session
+ * and variant (and any level or tier) pin one variation down, "From" the lowest while they don't (All variants
+ * costs more than one), none for a package not offered with them. Other groups show no price.
+ */
+export function predictedPackagePrice(view: ProductConfiguration, selection: Selection) {
+  return function packagePrice(group: OptionGroup, value: OptionValue): ReactNode {
+    if (group.attribute !== "package") return null;
+    const price = valuePrice(view, selection, group, value.id);
+    return price.kind === "none" ? null : <PriceSummaryText price={price} />;
+  };
+}
+
+/**
+ * What "Apply to both subjects" came to for one other subject: applied, at that subject's own price, or left as it
+ * was, because its product doesn't sell these options ("not-offered") or its details are still to give ("details").
+ */
+export type PredictedApplied =
+  | { readonly subject: string; readonly kind: "applied"; readonly price: Money }
+  | { readonly subject: string; readonly kind: "skipped"; readonly reason: "not-offered" | "details" };
+
+/** Gives every other subject the open subject's complete choice (its product and options); says what each came to. */
+export type PredictedApply = (slug: string, selection: Selection) => readonly PredictedApplied[];
+
+/**
+ * The open subject's complete Predicted Papers choice for another subject's product ("apply this on all/both", owner
+ * brief of 19 Dec 2026): the same exam session, variant and package (and any other option both ask), resolved in that
+ * product's own variations, at its own price. Null when it doesn't sell that combination (a session or variant it
+ * doesn't run, a package it doesn't offer, an option it asks that this one doesn't): that subject keeps its own
+ * choice, never a near match. Nothing is discounted for buying several (no rule for that; see docs/STATUS.md).
+ */
+export function predictedSelectionFor(source: PlanAddonProduct, selection: Selection, target: PlanAddonProduct): { readonly selection: Selection; readonly price: Money } | null {
+  const from = source.view;
+  const to = target.view;
+  if (!from || !to || !target.config) return null;
+  const resolved = resolveSelection(from, selection);
+  if (resolved.status !== "resolved" || !resolved.purchasable) return null;
+  const chosen = resolved.variation;
+  const next: Record<string, readonly string[]> = {};
+  for (const group of choiceGroups(to)) {
+    const values = variationValues(chosen, group.id);
+    if (values.some((id) => !group.values.some((value) => value.id === id))) return null;
+    if (values.length) next[group.id] = values;
+  }
+  const result = resolveSelection(to, next);
+  if (result.status !== "resolved" || !result.purchasable || !result.variation.price) return null;
+  // An option either product holds fixed (a subject with one exam session) must agree as well.
+  const agrees = to.groups.every((group) => {
+    const theirs = variationValues(result.variation, group.id);
+    const ours = variationValues(chosen, group.id);
+    return !theirs.length || !ours.length || (theirs.length === ours.length && theirs.every((id) => ours.includes(id)));
+  });
+  return agrees ? { selection: next, price: result.variation.price } : null;
+}
+
+/** The line under "Apply to both subjects" once it is pressed: which subjects took the choice, at what price, and which didn't. */
+export function predictedAppliedText(outcomes: readonly PredictedApplied[]): string {
+  const applied = outcomes.flatMap((entry) => (entry.kind === "applied" ? [`${entry.subject} at ${formatMoney(entry.price)}`] : []));
+  const skipped = (reason: "not-offered" | "details") => outcomes.flatMap((entry) => (entry.kind === "skipped" && entry.reason === reason ? [entry.subject] : []));
+  const notOffered = skipped("not-offered");
+  const waiting = skipped("details");
+  const parts: string[] = [];
+  if (applied.length) parts.push(`Applied to ${listText(applied)}. Added to your purchase when you continue.`);
+  if (notOffered.length) {
+    const one = notOffered.length === 1;
+    parts.push(`Not applied to ${listText(notOffered)}: ${one ? "it isn't" : "they aren't"} sold with these options. Choose on ${one ? "its" : "their"} own tab.`);
+  }
+  if (waiting.length) parts.push(`Not applied to ${listText(waiting)} yet: give ${waiting.length === 1 ? "its" : "their"} details in the subjects step first.`);
+  return parts.join(" ");
+}
+
+/**
  * Predicted Papers in the add-ons step (owner briefs, 16 and 17 Dec 2026), for the subject at their own shop
  * prices. They are add-ons only: no plan includes a variant (owner, 17 and 18 Dec 2026), so every variant is
  * offered and charged in full, and choosing none never stops checkout. No add-on discount reaches them
@@ -537,6 +622,7 @@ export function PredictedPicker({
   onRemove,
   onReveal,
   scoped = false,
+  applyAll,
 }: {
   tier: StudentPlanTier;
   /** Null while they load. */
@@ -563,29 +649,63 @@ export function PredictedPicker({
   onReveal?: (target: string) => void;
   /** More variants only for the plan's own subject (a purchase for several subjects: each tab is one subject). */
   scoped?: boolean;
+  /**
+   * Several subjects in the purchase: "Apply to both subjects" (or "to all {n}") gives each of the others the open
+   * subject's complete choice (owner brief, 19 Dec 2026). `count` is every subject, the open one included.
+   */
+  applyAll?: { readonly count: number; readonly onApply: PredictedApply };
 }) {
+  const headingId = useId();
   if (!products) return <p className="spcw-prod__wait">Loading variants…</p>;
   const priced = products.filter((product) => product.view);
   if (!priced.length) {
     return <p className="pcfg__note">The Predicted Papers variants and their prices are not confirmed yet, so none can be chosen here.</p>;
   }
 
+  // In a card like "Your subjects" above it (owner brief, 19 Dec 2026: "place them inside the card"), its title in
+  // the card's head with "Apply to both subjects" beside it, as "Edit subjects" sits beside "Your subjects".
   return (
     <div className="pcfg__addons spcw-pred">
-      <fieldset className="pcfg__set">
-        <legend className="pcfg__legend">Choose your Predicted Papers</legend>
+      <div className="spcw-addon spcw-pred__card">
         {locked ? (
-          <SetupFirst
-            title="Opens once your subject's details are given"
-            text={`Choose your subject and the variants for its included study resources first. Predicted Papers aren't included in ${tier.name}: they are optional add-ons, charged separately.`}
-            todos={quote ? setupTodos(quote, subject) : []}
-            onReveal={onReveal}
-          />
+          <>
+            <PredictedHead headingId={headingId} />
+            <fieldset className="pcfg__set" aria-labelledby={headingId}>
+              <SetupFirst
+                title="Opens once your subject's details are given"
+                text={`Choose your subject and the variants for its included study resources first. Predicted Papers aren't included in ${tier.name}: they are optional add-ons, charged separately.`}
+                todos={quote ? setupTodos(quote, subject) : []}
+                onReveal={onReveal}
+              />
+            </fieldset>
+          </>
         ) : (
-          <PredictedOptions products={priced} fixed={scoped ? subject : null} committed={committed} draft={draft} flagged={flagged} onDraft={onDraft} onClear={onClear} />
+          <PredictedOptions
+            headingId={headingId}
+            products={priced}
+            fixed={scoped ? subject : null}
+            committed={committed}
+            draft={draft}
+            flagged={flagged}
+            onDraft={onDraft}
+            onClear={onClear}
+            applyAll={applyAll}
+          />
         )}
-      </fieldset>
-      <AddedList label="Predicted Papers added" lines={added} waiting={waiting} prefix="added-" onRemove={onRemove} />
+        <AddedList label="Predicted Papers added" lines={added} waiting={waiting} prefix="added-" onRemove={onRemove} />
+      </div>
+    </div>
+  );
+}
+
+/** The Predicted Papers card's head: its title (the options' group name) and, with several subjects, "Apply to both subjects". */
+function PredictedHead({ headingId, action }: { headingId: string; action?: ReactNode }) {
+  return (
+    <div className="spcw-addon__head spcw-pred__head">
+      <h4 className="spcw-addon__name" id={headingId}>
+        Choose your Predicted Papers
+      </h4>
+      {action}
     </div>
   );
 }
@@ -596,6 +716,7 @@ export function PredictedPicker({
  * still to choose. Choosing never writes to the purchase; "Clear choices" empties it, so moving on adds nothing.
  */
 function PredictedOptions({
+  headingId,
   products,
   fixed,
   committed,
@@ -603,7 +724,10 @@ function PredictedOptions({
   flagged,
   onDraft,
   onClear,
+  applyAll,
 }: {
+  /** The card's title, which names the options' group. */
+  headingId: string;
   products: readonly PlanAddonProduct[];
   fixed: PlanSubject | null;
   committed: string | null;
@@ -611,14 +735,28 @@ function PredictedOptions({
   flagged: boolean;
   onDraft: (draft: PredictedDraft | null) => void;
   onClear: (slug: string) => void;
+  applyAll?: { readonly count: number; readonly onApply: PredictedApply };
 }) {
   const selectId = useId();
+  const applyHintId = useId();
   // Coming back to the step: the subject of the papers already in the purchase stays chosen.
   const [slug, setSlug] = useState(
     () => draft?.slug ?? (committed ? (products.find((entry) => predictedLineOf(entry, [committed]) !== null)?.slug ?? "") : ""),
   );
+  // What "Apply to both subjects" last said, for the product and options it was pressed with: gone once either changes.
+  const [applied, setApplied] = useState<{ readonly slug: string; readonly selection: Selection; readonly text: string } | null>(null);
   const product = fixed ? (products.find((entry) => entry.subjectId === fixed.id) ?? null) : (products.find((entry) => entry.slug === slug) ?? null);
-  if (fixed && !product) return <p className="spcw-prod__note">Not sold for {fixed.label} yet.</p>;
+  /** The card's head, then the options' group (named by the card's title) around whatever there is to show. */
+  const frame = (body: ReactNode, action?: ReactNode, note?: ReactNode) => (
+    <>
+      <PredictedHead headingId={headingId} action={action} />
+      {note}
+      <fieldset className="pcfg__set" aria-labelledby={headingId}>
+        {body}
+      </fieldset>
+    </>
+  );
+  if (fixed && !product) return frame(<p className="spcw-prod__note">Not sold for {fixed.label} yet.</p>);
   const picker = fixed ? null : (
     <>
       <label className="spcw-prod__field" htmlFor={selectId}>
@@ -643,14 +781,14 @@ function PredictedOptions({
       </select>
     </>
   );
-  if (!product) return picker;
+  if (!product) return frame(picker);
   const view = product.view;
   if (!product.config || !view) {
-    return (
+    return frame(
       <>
         {picker}
         <p className="spcw-prod__note">This product&rsquo;s options and price aren&rsquo;t confirmed yet, so it can&rsquo;t be added.</p>
-      </>
+      </>,
     );
   }
   const own = product.slug === draft?.slug ? draft : null;
@@ -680,7 +818,40 @@ function PredictedOptions({
     ) : choice.kind === "partial" && !flagged ? (
       `Choose the ${missing} to add them`
     ) : null;
-  return (
+  // "Apply to both subjects" (owner brief, 19 Dec 2026): one press gives every other subject this complete choice,
+  // each at its own price, to be added when the student moves on as their own choices are. Before the choice is
+  // complete it still answers (`aria-disabled`, never `disabled`): it says what is missing and moves there.
+  const ready = choice.kind === "ready";
+  const toChoose = ready ? [] : choice.kind === "partial" ? choice.missing : missingGroups(view, shown);
+  const needs = toChoose.length ? `Choose the ${listText(toChoose.map((group) => group.label.toLowerCase()))} first` : "Choose options that are offered first";
+  const everyone = applyAll ? (applyAll.count === 2 ? "both subjects" : `all ${applyAll.count} subjects`) : "";
+  const apply = () => {
+    if (!applyAll) return;
+    if (!ready) {
+      setApplied({ slug: product.slug, selection: shown, text: `${needs}, then apply them to ${everyone}.` });
+      focusOptions(predictedOptionsId(product.slug), toChoose.map((group) => group.id));
+      return;
+    }
+    setApplied({ slug: product.slug, selection: shown, text: predictedAppliedText(applyAll.onApply(product.slug, shown)) });
+  };
+  const said = applied && applied.slug === product.slug && sameSelection(applied.selection, shown) ? applied.text : "";
+  const action = applyAll ? (
+    <>
+      <button type="button" className="btn btn--outline btn--sm spcw-pred__apply" aria-disabled={!ready || undefined} aria-describedby={ready ? undefined : applyHintId} onClick={apply}>
+        {`Apply to ${everyone}`}
+      </button>
+      <span id={applyHintId} hidden>
+        {`${needs}.`}
+      </span>
+    </>
+  ) : null;
+  // What it did, under the head where it was pressed; an empty line takes no room and stays a live region.
+  const note = applyAll ? (
+    <p className="spcw-pred__applied" role="status">
+      {said}
+    </p>
+  ) : null;
+  return frame(
     <>
       {picker}
       <div className="spcw-prod__opts">
@@ -692,6 +863,7 @@ function PredictedOptions({
           selection={shown}
           onChoose={(group, values) => onDraft({ slug: product.slug, base: mine, selection: applyChoice(view, shown, group.id, values).selection })}
           missing={flagged && choice.kind === "partial" ? choice.missing.map((group) => group.id) : []}
+          priceOf={predictedPackagePrice(view, shown)}
         />
         {choice.kind === "no-match" ? <p className="cfg__err">This combination isn&rsquo;t offered. Change one of the choices.</p> : null}
         <div className="spcw-prod__row">
@@ -713,7 +885,9 @@ function PredictedOptions({
           </button>
         ) : null}
       </div>
-    </>
+    </>,
+    action,
+    note,
   );
 }
 

@@ -62,12 +62,15 @@ import {
   predictedChoice,
   predictedLineOf,
   predictedOptionsId,
+  predictedSelectionFor,
   predictedSelectionOf,
   predictedShown,
   SUBJECT_FIELD_ID,
   SUBJECT_PANEL_ID,
   SubjectPicker,
   subjectTabId,
+  type PredictedApplied,
+  type PredictedApply,
   type PredictedDraft,
   type SubjectTab,
 } from "./plan-product-addons";
@@ -770,6 +773,31 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
     focusNext.current = { id: predictedOptionsId(slug), block: "nearest", groups: [] };
     setRevealed((count) => count + 1);
   };
+  /**
+   * "Apply to both subjects" (owner brief, 19 Dec 2026): the open subject's complete Predicted Papers choice becomes
+   * every other subject's choice in progress, in that subject's own product at its own price, where it sells the
+   * same options (`predictedSelectionFor`); the others keep theirs. Like a choice made on each tab, it is added when
+   * the student moves on (`commitPredicted`). Nothing else changes: no discount, no second exam session.
+   */
+  const applyPredicted: PredictedApply = (slug, choice) => {
+    const source = predicted?.find((entry) => entry.slug === slug);
+    if (!source) return [];
+    const next: Record<string, PredictedDraft> = {};
+    const outcomes = selections.flatMap((entry, index): PredictedApplied[] => {
+      const label = subjectLabel(entry.subject);
+      if (index === activeIndex || !label || !knownSubject(entry.subject)) return [];
+      const own = quotes[index];
+      if (!own || !addonsOpen(own) || !addonsFor(own.tier).length) return [{ subject: label, kind: "skipped", reason: "details" }];
+      const target = predicted?.find((product) => product.subjectId === entry.subject);
+      const mapped = target ? predictedSelectionFor(source, choice, target) : null;
+      if (!target || !mapped) return [{ subject: label, kind: "skipped", reason: "not-offered" }];
+      const committed = predictedCommitted(index);
+      next[draftKey(index)] = { slug: target.slug, base: committed && predictedLineOf(target, [committed]) ? committed : null, selection: mapped.selection };
+      return [{ subject: label, kind: "applied", price: mapped.price }];
+    });
+    setDrafts((all) => ({ ...all, ...next }));
+    return outcomes;
+  };
 
   // The subjects step: a subject is needed before the add-ons.
   const [needSubject, setNeedSubject] = useState(false);
@@ -1101,6 +1129,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                       onDraft={setDraft}
                       onClear={clearPredicted}
                       onRemove={(id) => writeSelection({ ...quote.selection, added: quote.selection.added.filter((entry) => entry !== id) })}
+                      applyAll={multi && tabs.length > 1 ? { count: tabs.length, onApply: applyPredicted } : undefined}
                     />
                   ) : null;
                   // Step 3 offers Predicted Papers only, for the open subject, at the shop's own prices (owner, 17 Dec

@@ -119,6 +119,7 @@ export function Configurator({
   compact = false,
   id,
   labelPrefix,
+  priceOf,
 }: {
   config: ProductConfiguration;
   selection: Selection;
@@ -129,6 +130,11 @@ export function Configurator({
   id?: string;
   /** Prefixes each group's name for screen readers in the pairing rows ("Predicted Papers: Variant"). */
   labelPrefix?: string;
+  /**
+   * A tile's price, beside its name and part of its spoken name (the plans page's Predicted Papers packages,
+   * owner brief of 19 Dec 2026); null for none. Tiles only: a dropdown's rows stay plain.
+   */
+  priceOf?: (group: OptionGroup, value: OptionValue) => ReactNode;
 }) {
   const uid = useId();
   const groups = visibleGroups(config, selection);
@@ -225,8 +231,15 @@ export function Configurator({
                   const checked = chosen.includes(value.id);
                   const tag = tagFor(state);
                   const off = state?.status !== "offered";
+                  const price = priceOf?.(group, value) ?? null;
                   return (
-                    <label key={value.id} className="cfg__tile" data-off={off ? "" : undefined} data-note={value.note ? "" : undefined}>
+                    <label
+                      key={value.id}
+                      className="cfg__tile"
+                      data-off={off ? "" : undefined}
+                      data-note={value.note ? "" : undefined}
+                      data-price={price !== null ? "" : undefined}
+                    >
                       <input
                         type={group.selection === "single" ? "radio" : "checkbox"}
                         name={`${uid}-${group.id}`}
@@ -244,6 +257,7 @@ export function Configurator({
                       />
                       <span className="cfg__tile-label">{wrappable(value.label)}</span>
                       {value.note ? <span className="cfg__tile-note">{value.note}</span> : null}
+                      {price !== null ? <span className="cfg__tile-price">{price}</span> : null}
                       {tag ? <span className="cfg__tile-tag">{tag}</span> : null}
                     </label>
                   );

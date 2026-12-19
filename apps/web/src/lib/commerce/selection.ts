@@ -3,6 +3,7 @@ import {
   variationValues,
   type OptionGroup,
   type OptionValue,
+  type PriceSummary,
   type ProductConfiguration,
   type Variation,
 } from "./configuration";
@@ -285,6 +286,23 @@ export function carryOver(
     applied.push(group);
   }
   return { selection, applied };
+}
+
+/**
+ * What one value of a single-choice group costs with the other groups' choices as they stand (the plans page's
+ * Predicted Papers packages, owner brief of 19 Dec 2026): the one price while every orderable variation with it
+ * costs the same (once the other choices pin it down), "from" the lowest while they still differ, and none when
+ * no orderable variation has it. Read only from the listed variations' own prices, never worked out.
+ */
+export function valuePrice(config: ProductConfiguration, selection: Selection, group: OptionGroup, valueId: string): PriceSummary {
+  const others = config.groups.filter((other) => other.id !== group.id);
+  const prices = config.variations
+    .filter((variation) => isPurchasable(variation) && sameSet(variationValues(variation, group.id), [valueId]) && fits(variation, selection, others, "partial"))
+    .map((variation) => variation.price!.amount);
+  if (!prices.length) return { kind: "none" };
+  const low = Math.min(...prices);
+  const money = { amount: low, currency: config.currency };
+  return prices.some((amount) => amount !== low) ? { kind: "from", money } : { kind: "exact", money };
 }
 
 /** True when two selections choose the same values in every group. */
