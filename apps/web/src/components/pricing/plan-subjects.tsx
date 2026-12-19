@@ -2,7 +2,7 @@
 
 import { priceLabel } from "@/data/pricing";
 import { Search, X } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { PlanAnswers, StudentPlanId, StudentPlanTier } from "@/data/student-plans";
 import type { PlanSubject } from "@/lib/plan-addons";
 import { VARIANTS_QUESTION, type PlanQuestion } from "@/lib/plan-included";
@@ -77,6 +77,7 @@ export function SubjectChooser({
   onPlan,
   flagDetails = false,
   onAnswer,
+  back,
 }: {
   /** The plan chosen in step 1: each new subject starts on it. */
   tier: StudentPlanTier;
@@ -103,6 +104,8 @@ export function SubjectChooser({
   flagDetails?: boolean;
   /** Answers one of a subject's questions. */
   onAnswer: (subject: string, question: string, values: readonly string[]) => void;
+  /** The way back to the plans ("Change plan"), at the right of the board and qualification. */
+  back?: ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const chosenHeading = useId();
@@ -123,17 +126,22 @@ export function SubjectChooser({
   const full = chosen.length >= max;
   const wanted = normalize(query);
   const shown = subjects?.filter((entry) => !wanted || normalize(entry.label).includes(wanted)) ?? [];
+  // The board and qualification, with "Change plan" at the right of the same row, above the subject cards (owner
+  // brief, 19 Dec 2026): right after them in the Tab order, before the first subject.
   const facts = (
-    <dl className="spcw-facts">
-      <div>
-        <dt>Exam board</dt>
-        <dd>{boardCode}</dd>
-      </div>
-      <div>
-        <dt>Qualification</dt>
-        <dd>{levelName}</dd>
-      </div>
-    </dl>
+    <div className="spcw-subjects__top">
+      <dl className="spcw-facts">
+        <div>
+          <dt>Exam board</dt>
+          <dd>{boardCode}</dd>
+        </div>
+        <div>
+          <dt>Qualification</dt>
+          <dd>{levelName}</dd>
+        </div>
+      </dl>
+      {back}
+    </div>
   );
   // None on sale at this level (as without the sample products): nothing to choose, and nothing is asked for.
   if (subjects && !subjects.length) {

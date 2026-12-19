@@ -871,7 +871,8 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
   /**
    * The step's one primary action (owner brief "Checkout Flow & Predicted Papers", 18 Dec 2026): under the step, in
    * the purchase summary beside it and in the phone and tablet bar, each the same button with the same handler and
-   * state, so none can differ. `waiting`: not ready yet; pressing it says what is missing and where.
+   * state, so none can differ. The Subjects step has none under it (owner brief, 19 Dec 2026): its summary's button
+   * is the one, shown at every width (pricing.css). `waiting`: not ready yet; pressing it says what is missing and where.
    */
   const action: StepActionDef | null =
     step === "subjects"
@@ -1017,14 +1018,14 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                 onPlan={setSubjectPlan}
                 flagDetails={flagDetails}
                 onAnswer={setAnswer}
+                back={
+                  <button type="button" className="spcw-back" onClick={() => go("plan")}>
+                    <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
+                    Change plan
+                  </button>
+                }
               />
-              <div className="spcw-nav">
-                <button type="button" className="spcw-back" onClick={() => go("plan")}>
-                  <ArrowLeft width={18} height={18} strokeWidth={2} aria-hidden="true" />
-                  Change plan
-                </button>
-                {action ? <StepAction action={action} place="main" onRun={runAction} /> : null}
-              </div>
+              {/* No action under the list (owner brief, 19 Dec 2026): the summary's is the step's one, at every width. */}
             </section>
             {side}
             <ActionBar label={barLabel} total={barTotal}>

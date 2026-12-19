@@ -589,6 +589,9 @@
   .spcw-facts > div { display: grid; gap: 2px; }
   .spcw-facts dt { color: var(--muted); font-size: 13px; line-height: 18px; }
   .spcw-facts dd { color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; }
+  /* "Change plan" at the right of the board and qualification (owner brief, 19 Dec 2026); a narrow row puts it under them, still at the right. */
+  .spcw-subjects__top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  .spcw-subjects__top > .spcw-back { margin-left: auto; }
   .spcw-srows { display: grid; gap: 8px; }
   .spcw-srow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name plan x"; align-items: center; gap: 8px 16px; padding: 8px 8px 8px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
   .spcw-srow__name { grid-area: name; min-width: 0; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; overflow-wrap: break-word; }
@@ -661,6 +664,9 @@
     .spcw-cols { grid-template-columns: minmax(0, 1fr); }
     .spcw-side { position: static; }
     .spcw-sum__act { display: none; }
+    /* The Subjects step has no action under the step (owner brief, 19 Dec 2026): the summary under it keeps its own,
+       so Tab and screen readers reach Continue (the bar is hidden from them). */
+    .spcw[data-step="subjects"] .spcw-sum__act { display: block; }
     .spcw-bar { position: sticky; bottom: 12px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding: 8px 8px 8px 18px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow-2); }
     .spcw-bar .spc-btn { width: auto; min-width: 0; min-height: 44px; padding: 0 20px; font-size: 15px; }
     .spcw-bar__total { display: grid; color: var(--muted); font-size: 13px; line-height: 18px; white-space: nowrap; }
