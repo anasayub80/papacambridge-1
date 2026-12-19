@@ -274,6 +274,35 @@ describe("the phone and tablet sheet", () => {
     expect(within(papers).getByRole("link", { name: "All CAIE products" })).toHaveAttribute("href", "/products?board=caie");
   });
 
+  it("shows names only, every level at the menus' own size (owner brief, 19 Dec 2026)", async () => {
+    renderHeader();
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
+    const dialog = await screen.findByRole("dialog", { name: "Navigation" });
+    // No description line under any link in any menu; the header drawer keeps them.
+    expect(dialog.querySelectorAll(".mnav__body small")).toHaveLength(0);
+    for (const sub of ["Question papers and mark schemes by year", "Step-by-step solutions to questions, by topic", "Full-length mock papers"]) {
+      expect(dialog.textContent, sub).not.toContain(sub);
+      expect(document.querySelector(".gh")!.textContent, sub).toContain(sub);
+    }
+    // Structure, links and crowns are unchanged.
+    expect(within(dialog).getByRole("link", { name: "Topical Solved Past Papers" })).toHaveAttribute("href", "/products?type=topical-solved-papers&board=caie");
+    expect(dialog.querySelectorAll("[data-premium-mark]")).toHaveLength(2);
+    // A crown stays on its label's last word when the 18px names wrap in a narrow column.
+    for (const mark of dialog.querySelectorAll("[data-premium-mark]")) expect(mark.parentElement).toHaveClass("premium-glue");
+    expect(within(dialog).getByRole("link", { name: "Premium Features" })).toBeInTheDocument();
+    expect(read("app/site.css")).toContain(".premium-glue { white-space: nowrap; }");
+    // One size, set once on the menus: no menu name, category title, link or "All …" rule sets its own.
+    const css = read("app/site.css");
+    expect(css).toContain(".mnav__body details { border-bottom: 1px solid var(--line-2); font-size: 18px; line-height: 26px; }");
+    const sheetRules = css.match(/[^{}]*\.mnav__(?:body summary|group-h|links|more|plans)[^{]*\{[^}]*\}/g)!;
+    expect(sheetRules.length).toBeGreaterThan(6);
+    for (const rule of sheetRules) expect(rule.trim(), rule).not.toMatch(/font-size/);
+    // Hierarchy by weight, colour and indentation instead.
+    expect(css).toMatch(/\.mnav__body summary \{[^}]*font-weight: 500;/);
+    expect(css).toContain(".mnav__group-h { display: block; width: fit-content; margin: 8px 0 2px; font-weight: 600; color: var(--muted); }");
+    expect(css).toContain(".mnav__group-h + .mnav__links { padding-left: 16px; }");
+  });
+
   it("lays the sheet's columns out only from 720px, with no card, border or gradient", () => {
     const css = read("app/site.css");
     expect(css).toMatch(/@media \(min-width: 720px\) \{\s*\.mnav__cols \{ display: grid; grid-template-columns: repeat\(var\(--cols, 2\), minmax\(0, 1fr\)\);/);

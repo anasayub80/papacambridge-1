@@ -67,7 +67,7 @@
   .ws-head__title p {
     overflow: hidden;
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--type-note);
     line-height: 20px;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -130,7 +130,7 @@
   .ws-ibtn[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent-deep-text); }
   .ws-ibtn--line { width: 40px; height: 40px; border-color: var(--line); background: var(--card); }
 
-  .ws-menu-sub { display: block; color: var(--muted); font-size: 13px; line-height: 18px; }
+  .ws-menu-sub { display: block; color: var(--muted); font-size: var(--type-note); line-height: 20px; }
 
   /* Document switch (segmented) */
   .ws-switch {
@@ -307,7 +307,7 @@
     border-radius: 6px;
     background: var(--gray-100);
     color: var(--text-2);
-    font-size: 11px;
+    font-size: var(--type-min);
     line-height: 16px;
     font-weight: 700;
     letter-spacing: .3px;
@@ -317,7 +317,7 @@
   .ws-ix__badge[data-kind="ms"] { background: var(--green-tint); color: var(--green); }
   .ws-ix__text { display: grid; min-width: 0; }
   .ws-ix__label, .ws-ix__detail { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .ws-ix__detail { color: var(--muted); font-size: 12px; line-height: 16px; font-weight: 400; }
+  .ws-ix__detail { color: var(--muted); font-size: var(--type-note); line-height: 20px; font-weight: 400; }
   .ws-scrim { position: absolute; inset: 0; z-index: 5; background: var(--scrim); }
 
   /* ---------- Panes ---------- */

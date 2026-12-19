@@ -111,14 +111,14 @@
   .ltq__go { flex: none; }
   .ltq__lock { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--accent-tint); color: var(--accent-soft-ink); font-size: 13px; font-weight: 600; }
   .ltq__empty { padding: 18px; border: 1px dashed var(--line); border-radius: 16px; color: var(--muted); font-size: 14px; line-height: 22px; }
-  .ltq__note { color: var(--muted); font-size: 13px; line-height: 20px; }
+  .ltq__note { color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .ltq__also { margin-top: 12px; }
 
   /* ---------- Full-window study screens ---------- */
   .lst { min-height: 100dvh; background: var(--bg); }
   .lpw-state { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; max-width: 620px; margin: 0 auto; padding: 64px 20px; color: var(--text-2); font-size: 16px; line-height: 26px; }
   .lpw-state__lock { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: var(--accent-tint); color: var(--accent-soft-ink); font-size: 13px; font-weight: 600; }
-  .lpw-state__note { color: var(--muted); font-size: 13px; line-height: 20px; }
+  .lpw-state__note { color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .lpw-state__actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
   /* ---------- Topical practice workspace ---------- */
@@ -129,7 +129,7 @@
   .lpw__back:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .lpw__title { flex: 1 1 160px; min-width: 0; }
   .lpw__title h1 { overflow: hidden; color: var(--text); font-size: 16px; line-height: 22px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-  .lpw__title p { overflow: hidden; color: var(--muted); font-size: 13px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+  .lpw__title p { overflow: hidden; color: var(--muted); font-size: var(--type-note); line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
   .lpw__count { flex: none; min-width: 56px; padding: 0 10px; border-radius: 999px; background: var(--gray-100); color: var(--text-2); font-size: 14px; line-height: 32px; font-weight: 600; text-align: center; }
   .lpw__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
   .lpw__theme { display: flex; flex: none; align-items: center; gap: 8px; }
@@ -184,7 +184,7 @@
   .lpq .mq-sheet__content .lc-blocks .mqc-math { font-size: 18px; }
   .lpq .mq-sheet__content .mqc-fig { max-width: 100%; }
   .lpq__review { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 4px; }
-  .lpq__review-note { flex: 1 1 100%; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .lpq__review-note { flex: 1 1 100%; color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .lpq__loading { color: var(--muted); font-size: 14px; line-height: 22px; }
   .lpq__help { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--gray-50); }
   .lpq__help-h { color: var(--muted); font-size: 12px; line-height: 18px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; }
@@ -193,7 +193,7 @@
   .lpq__assist { display: grid; gap: 6px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line-2); }
   .lpq__scheme > .lpq__assist { margin: 0 0 16px; padding: 0 0 14px; border-top: 0; border-bottom: 1px solid var(--line-2); }
   .lpq__assist-h { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 14px; font-weight: 600; line-height: 20px; }
-  .lpq__planned-note { flex: 1 1 100%; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .lpq__planned-note { flex: 1 1 100%; color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .lpq__src { color: var(--muted); font-size: 13px; line-height: 20px; }
   .lpq__src-link { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-text); font-weight: 600; }
   .lpq__src-link:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -207,7 +207,7 @@
 
   /* Drawing answers */
   .lpd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
-  .lpd__hint { flex: 1 1 100%; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .lpd__hint { flex: 1 1 100%; color: var(--muted); font-size: var(--type-note); line-height: 20px; }
 
   /* Typed answers */
   .lpa { display: flex; flex-direction: column; gap: 6px; }
@@ -248,9 +248,9 @@
   .lms__point input { flex: none; width: 18px; height: 18px; margin-top: 3px; accent-color: var(--green); }
   .lms__part:disabled .lms__point { cursor: default; }
   .lms__point-text { display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-width: 0; }
-  .lms__alt { color: var(--muted); font-size: 13px; line-height: 20px; }
-  .lms__pm { flex: none; color: var(--muted); font-size: 13px; line-height: 23px; white-space: nowrap; }
-  .lms__cap { color: var(--amber); font-size: 13px; line-height: 20px; }
+  .lms__alt { color: var(--muted); font-size: var(--type-note); line-height: 20px; }
+  .lms__pm { flex: none; color: var(--muted); font-size: var(--type-note); line-height: 23px; white-space: nowrap; }
+  .lms__cap { color: var(--amber); font-size: var(--type-note); line-height: 20px; }
   .lms__part[data-tone] { gap: 4px; }
   .lms__verdict { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
   .lms__part[data-tone="good"] .lms__verdict { color: var(--green); }
@@ -258,7 +258,7 @@
   .lms__answer { color: var(--text-2); font-size: 14px; line-height: 22px; }
   .lms__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .lms__saved { flex: 1 1 100%; color: var(--text-2); font-size: 14px; line-height: 22px; }
-  .lms__history { color: var(--muted); font-size: 13px; line-height: 20px; }
+  .lms__history { color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .lms__more { border-top: 1px solid var(--line-2); padding-top: 10px; }
   .lms__more > summary { display: flex; align-items: center; gap: 10px; min-height: 36px; color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer; list-style: none; }
   /* Flex summaries lose the native marker: a chevron that turns when open. */
@@ -267,7 +267,7 @@
   .lms__more[open] > summary::before, .lnr__toc-box[open] > summary::before { transform: rotate(45deg); }
   @media (prefers-reduced-motion: reduce) { .lms__more > summary::before, .lnr__toc-box > summary::before { transition: none; } }
   .lms__more > :not(summary) { margin-top: 8px; }
-  .lms__note { color: var(--muted); font-size: 12px; line-height: 18px; }
+  .lms__note { color: var(--muted); font-size: var(--type-note); line-height: 20px; }
 
   /* Set summary */
   .lpw-sum { display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid var(--accent-line); border-radius: 20px; background: var(--accent-tint); }
@@ -324,13 +324,13 @@
   .lfc__keys div { display: flex; gap: 8px; }
   .lfc__keys dt { min-width: 96px; color: var(--text); font-weight: 600; }
   .lfc__keys dd { color: var(--text-2); }
-  .lfc__note { color: var(--muted); font-size: 13px; line-height: 20px; }
+  .lfc__note { color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   /* The optional answer box (owner, 17 Dec 2026): a link-style toggle, then the topic questions' field. */
   .lfc-answer { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
   .lfc-answer__chev { transition: transform 160ms var(--ease); }
   .lfc-answer__toggle[aria-expanded="true"] .lfc-answer__chev { transform: rotate(180deg); }
   .lfc-answer__box { display: flex; flex-direction: column; gap: 6px; align-self: stretch; }
-  .lfc-answer__hint { color: var(--muted); font-size: 13px; line-height: 20px; }
+  .lfc-answer__hint { color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .lfc-answer--mine { align-items: stretch; gap: 4px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
   .lfc-answer__label { color: var(--muted); font-size: 12px; line-height: 18px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; }
   .lfc-answer__text { color: var(--text); font-size: 16px; line-height: 24px; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -353,7 +353,7 @@
   .lfc-face__math { color: var(--text); font-size: 24px; line-height: 34px; overflow-x: auto; max-width: 100%; }
   .lfc-face__fig { max-width: 100%; overflow-x: auto; }
   .lfc-face__fig svg { max-width: 100%; height: auto; }
-  .lfc-face__tap { margin-top: auto; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .lfc-face__tap { margin-top: auto; color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .lfc-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 24px; }
   .lfc-card:hover .lfc-face { border-color: var(--control-line); }
 

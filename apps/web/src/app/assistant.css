@@ -104,7 +104,7 @@
     background: var(--accent-tint);
     color: var(--accent-deep-text);
   }
-  .asst__label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 6px; color: var(--muted); font-size: 12px; line-height: 18px; }
+  .asst__label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 6px; color: var(--muted); font-size: var(--type-meta); line-height: 18px; }
   .asst__dots { display: inline-flex; gap: 4px; }
   .asst__dots i { width: 6px; height: 6px; border-radius: 999px; background: currentColor; animation: asst-dot 1.2s var(--ease) infinite; }
   .asst__dots i:nth-child(2) { animation-delay: .15s; }
@@ -170,7 +170,7 @@
   .asst__send:hover { background: var(--accent-hover); }
   .asst__send[aria-disabled="true"] { background: var(--disabled-bg); color: var(--disabled-text); cursor: default; }
   .asst__foot { display: grid; flex: none; justify-items: center; gap: 2px; padding: 6px 16px 10px; }
-  .asst__fine { color: var(--muted); font-size: 12px; line-height: 16px; text-align: center; }
+  .asst__fine { color: var(--muted); font-size: var(--type-note); line-height: 20px; text-align: center; }
   .asst__qa {
     display: inline-flex;
     align-items: center;
@@ -180,7 +180,7 @@
     border: 1px dashed var(--control-line);
     border-radius: 999px;
     color: var(--text-2);
-    font-size: 12px;
+    font-size: var(--type-meta);
     font-weight: 500;
     cursor: pointer;
   }
@@ -261,15 +261,15 @@
     border-bottom: 1px solid var(--line-2);
     background: var(--gray-50);
     color: var(--muted);
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--type-note);
+    line-height: 20px;
   }
   .asst__ctx b { color: var(--text); font-weight: 600; }
-  .asst__kind { display: block; color: var(--muted); font-size: 12px; font-weight: 500; line-height: 16px; }
+  .asst__kind { display: block; color: var(--muted); font-size: var(--type-meta); font-weight: 500; line-height: 18px; }
   .asst__detail { display: block; }
   .asst__ending { color: var(--text-2); }
   .asst__switched { color: var(--accent-text); font-weight: 500; }
-  .asst__scope { justify-self: start; min-height: 32px; color: var(--accent-text); font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .asst__scope { justify-self: start; min-height: 32px; color: var(--accent-text); font-size: var(--type-note); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   /* Section-end "Ask about this section" in the note reader (a button among links). */
   button.lnr__go { cursor: pointer; }
   .asst__picker .fsel { height: 40px; max-width: 100%; }
@@ -277,7 +277,7 @@
 
   /* ---------- Empty, gated and unavailable states ---------- */
   .asst__state { display: grid; justify-items: start; gap: 10px; color: var(--text-2); font-size: 14px; line-height: 22px; }
-  .asst__limit { padding: 8px 12px; border-left: 3px solid var(--amber); background: var(--amber-tint); color: var(--text); font-size: 13px; line-height: 20px; }
+  .asst__limit { padding: 8px 12px; border-left: 3px solid var(--amber); background: var(--amber-tint); color: var(--text); font-size: var(--type-note); line-height: 20px; }
   .asst__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 
   /* Suggested actions and follow-ups: chips that wrap. */
@@ -289,7 +289,7 @@
     border-radius: 14px;
     background: var(--card);
     color: var(--text);
-    font-size: 13px;
+    font-size: var(--type-note);
     line-height: 20px;
     text-align: left;
     cursor: pointer;
@@ -350,7 +350,7 @@
   .asst__link:hover { border-color: var(--accent-line); }
   .asst__link svg { flex: none; }
 
-  .asst__basis { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line-2); color: var(--muted); font-size: 12px; line-height: 18px; }
+  .asst__basis { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line-2); color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .asst__basis svg { flex: none; margin-top: 2px; }
   .asst__basis ul { display: grid; gap: 2px; margin-top: 2px; }
   .asst__basis a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
@@ -367,14 +367,14 @@
     padding: 0 8px;
     border-radius: 999px;
     color: var(--muted);
-    font-size: 12px;
+    font-size: var(--type-meta);
     font-weight: 500;
     cursor: pointer;
   }
   .asst__rbtn:hover { background: var(--gray-100); color: var(--text); }
   .asst__rbtn[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent-deep-text); }
-  .asst__reported { color: var(--muted); font-size: 12px; line-height: 18px; }
-  .asst__report { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); font-size: 13px; line-height: 20px; }
+  .asst__reported { color: var(--muted); font-size: var(--type-note); line-height: 20px; }
+  .asst__report { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); font-size: var(--type-note); line-height: 20px; }
   .asst__report fieldset { display: grid; gap: 4px; margin: 0; padding: 0; border: 0; }
   .asst__report legend { margin-bottom: 4px; font-weight: 600; }
   .asst__report label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
@@ -400,7 +400,7 @@
   .asst__mark-pick label { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 12px; cursor: pointer; }
   .asst__mark-pick label:has(input:checked) { border-color: var(--accent-line); background: var(--accent-tint); }
   .asst__mark-pick input { flex: none; margin-top: 4px; accent-color: var(--accent); }
-  .asst__mark-pick small { display: block; color: var(--muted); font-size: 12px; line-height: 18px; }
+  .asst__mark-pick small { display: block; color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .asst__mark-future { color: var(--disabled-text); cursor: default; }
   .asst__mark-future svg { flex: none; margin-top: 3px; }
   .asst__answer { margin: 0; padding: 10px 12px; border-left: 3px solid var(--line); background: var(--gray-50); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -411,9 +411,9 @@
   .asst__fb-score { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); }
   .asst__fb-num { color: var(--text); font-size: 22px; font-weight: 600; line-height: 28px; font-variant-numeric: tabular-nums; }
   .asst__fb-score[data-status="unable"] .asst__fb-num, .asst__fb-score[data-status="missing-rubric"] .asst__fb-num { font-size: 16px; line-height: 24px; }
-  .asst__fb-status { display: grid; color: var(--muted); font-size: 12px; line-height: 18px; }
+  .asst__fb-status { display: grid; color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .asst__fb-status span { color: var(--text-2); }
-  .asst__sub { margin-bottom: 6px; color: var(--text); font-size: 13px; font-weight: 600; line-height: 18px; }
+  .asst__sub { margin-bottom: 6px; color: var(--text); font-size: var(--type-note); font-weight: 600; line-height: 20px; }
   .asst__list { display: grid; gap: 4px; padding-left: 18px; list-style: disc; }
   .asst__pts { display: grid; gap: 8px; }
   .asst__pt { display: flex; gap: 10px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); }
@@ -422,11 +422,11 @@
   .asst__pt[data-status="unclear"] .asst__pt-ic { color: var(--amber); }
   .asst__pt > div { display: grid; gap: 2px; min-width: 0; }
   .asst__pt-h { color: var(--text); font-weight: 500; }
-  .asst__pt-m { margin-left: 8px; color: var(--muted); font-size: 12px; font-weight: 500; }
+  .asst__pt-m { margin-left: 8px; color: var(--muted); font-size: var(--type-meta); font-weight: 500; }
   .asst__pt-q { color: var(--text-2); font-style: italic; }
   .asst__improved { display: grid; justify-items: start; gap: 8px; }
   .asst__improved > div { display: grid; gap: 6px; width: 100%; }
-  .asst__limits { display: grid; gap: 2px; padding-left: 18px; color: var(--muted); font-size: 12px; line-height: 18px; list-style: disc; }
+  .asst__limits { display: grid; gap: 2px; padding-left: 18px; color: var(--muted); font-size: var(--type-note); line-height: 20px; list-style: disc; }
 
   @media (prefers-reduced-motion: reduce) {
     .asst__skeleton i, .asst__dots i { animation: none; }

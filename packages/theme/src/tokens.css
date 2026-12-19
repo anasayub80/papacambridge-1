@@ -160,6 +160,12 @@
   --space-group: 40px;       /* sibling groups in one page column (settings groups, learner sections) */
   --space-section: 56px;     /* top-level sections of an internal page */
 
+  /* Small type (owner brief, 19 Dec 2026; UI_GUIDELINES §3): the floor for text under the 16px body,
+     the same at every width (phone rules never step text below it). */
+  --type-note: 14px; /* text read as a sentence: hints, errors, notes, descriptions, sub-lines, captions, fine print */
+  --type-meta: 13px; /* short metadata: kinds, codes, dates, counts, definition labels, small buttons */
+  --type-min: 12px;  /* the smallest text: tags, badges, keyboard keys, counters, uppercase labels, chart ticks */
+
   /* Radius */
   --radius-sm: 8px;
   --radius-md: 16px;

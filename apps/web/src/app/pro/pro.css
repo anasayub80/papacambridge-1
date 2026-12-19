@@ -285,7 +285,7 @@
   .atool:hover { background: var(--gray-50); }
   .atool > svg:first-child { flex: none; color: var(--accent-text); }
   .atool__label { flex: 1 1 auto; min-width: 0; }
-  .atool__label small { display: block; color: var(--muted); font-size: 13px; line-height: 18px; font-weight: 400; }
+  .atool__label small { display: block; color: var(--muted); font-size: var(--type-note); line-height: 20px; font-weight: 400; }
   .atool__end { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
 
   .pacc__scen { margin-top: 24px; }

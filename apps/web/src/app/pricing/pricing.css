@@ -316,8 +316,8 @@
   .pcfg__lines li, .pcfg__total { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line-2); color: var(--text-2); font-size: 15px; line-height: 22px; }
   .pcfg__lines li > span:first-child { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .pcfg__total { border-top-color: var(--line); color: var(--text); font-size: 18px; font-weight: 600; }
-  .pcfg__why { display: grid; gap: 4px; color: var(--muted); font-size: 13px; line-height: 20px; }
-  .pcfg__pay, .pcfg__avail { color: var(--muted); font-size: 13px; line-height: 20px; }
+  .pcfg__why { display: grid; gap: 4px; color: var(--muted); font-size: var(--type-note); line-height: 20px; }
+  .pcfg__pay, .pcfg__avail { color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .pcfg__go { width: 100%; }
 
   /* ---------- Student Plans and AI add-on cards (pricing redesign brief, 14 Dec 2026) ----------
@@ -496,14 +496,14 @@
   /* The live cart (owner brief, 16 Dec 2026): name and options, price, then Remove, in three columns. */
   .spcw-cart li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; column-gap: 12px; }
   .spcw-cart .spcw-cart__remove { margin: -10px -12px -10px -6px; }
-  .spcw-cart__note { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line-2); color: var(--muted); font-size: 13px; line-height: 18px; }
+  .spcw-cart__note { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line-2); color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .spcw-cart__note p { color: var(--text-2); font-weight: 500; }
   .spcw-cart__note ul { display: grid; gap: 4px; }
   .spcw-group__h:focus { outline: none; }
   .spcw-group__h:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .spcw-line { display: grid; gap: 2px; min-width: 0; }
   .spcw-line > span:first-child { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .spcw-line__sub { color: var(--muted); font-size: 13px; line-height: 18px; }
+  .spcw-line__sub { color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .spcw-line__sub .tag { padding: 0 8px; margin-right: 2px; vertical-align: 1px; }
   .spcw-totals { display: grid; padding-top: 6px; border-top: 1px solid var(--line-2); }
   .spcw-totals > p { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; color: var(--text-2); font-size: 15px; line-height: 22px; }
@@ -625,7 +625,7 @@
   .spcw-srow__qs { grid-area: qs; display: grid; gap: 12px; padding: 4px 8px 8px 0; }
   .spcw-q { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
   .spcw-q__legend { padding: 0; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
-  .spcw-q__hint { margin: -4px 0 0; color: var(--text-2); font-size: 13px; line-height: 19px; }
+  .spcw-q__hint { margin: -4px 0 0; color: var(--text-2); font-size: var(--type-note); line-height: 20px; }
   .spcw-q__opts { display: flex; flex-wrap: wrap; gap: 8px; }
   .spcw-q__opt { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 500; cursor: pointer; transition: border-color .2s var(--ease), background-color .2s var(--ease); }
   .spcw-q__opt input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
@@ -686,7 +686,7 @@
   }
   .spc-band { margin-top: 64px; padding: 48px 0 72px; background: var(--plan-band); }
   .spc-band .pcfg { gap: 40px; margin-top: 0; }
-  .spc-terms { max-width: 640px; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .spc-terms { max-width: 640px; color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .spc-terms a, .spc-foot a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
   /* Links set straight on the plans band read the deep blue, as on the grey band (QA-10): the accent on
      --plan-band is 4.09:1, under AA for normal text (QA-46). The terms sit on the white summary card
@@ -809,8 +809,8 @@
   .spc-cmp__table thead th:last-child { border-top-right-radius: 28px; }
   .spc-cmp__table .spc-cmp__corner { padding-left: 28px; color: var(--muted); font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: .2px; text-align: left; }
   .spc-cmp__plan { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--text); font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.2px; }
-  .spc-cmp__tag { display: inline-flex; align-items: center; min-height: 22px; padding: 1px 9px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 11.5px; line-height: 20px; font-weight: 700; letter-spacing: .2px; gap: 3px; }
-  .spc-cmp__price { display: block; margin-top: 4px; color: var(--muted); font-size: 12.5px; line-height: 18px; font-weight: 500; }
+  .spc-cmp__tag { display: inline-flex; align-items: center; min-height: 22px; padding: 1px 9px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: var(--type-min); line-height: 20px; font-weight: 700; letter-spacing: .2px; gap: 3px; }
+  .spc-cmp__price { display: block; margin-top: 4px; color: var(--muted); font-size: var(--type-meta); line-height: 18px; font-weight: 500; }
   .spc-cmp__price b { color: var(--text); font-size: 15px; font-weight: 600; }
   /* A category: its header row opens and closes its rows. */
   .spc-cmp__table .spc-cmp__cat th { padding: 0; text-align: left; }
@@ -828,7 +828,7 @@
   .spc-cmp__feat { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; align-items: start; }
   .spc-cmp__feat > svg { margin-top: 2px; }
   .spc-cmp__feat b { display: block; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 500; }
-  .spc-cmp__feat b + span { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 19px; }
+  .spc-cmp__feat b + span { display: block; margin-top: 2px; color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   /* A feature's name opens its page (owner, 18 Dec 2026): the name's own colour, a bare chevron, underline on hover. */
   .spc-cmp__name { color: inherit; text-decoration: none; border-radius: 4px; }
   .spc-cmp__name:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -839,12 +839,12 @@
   .spc-cmp__name:hover .spc-cmp__go { color: var(--accent-text); }
   .spc-cmp__name:hover .spc-cmp__go svg { transform: translateX(2px); }
   @media (prefers-reduced-motion: reduce) { .spc-cmp__name:hover .spc-cmp__go svg { transform: none; } }
-  .spc-cmp__sold { display: inline-block; margin-top: 4px; color: var(--accent-text); font-size: 12.5px; line-height: 18px; font-weight: 600; text-decoration: none; }
+  .spc-cmp__sold { display: inline-block; margin-top: 4px; color: var(--accent-text); font-size: var(--type-meta); line-height: 18px; font-weight: 600; text-decoration: none; }
   .spc-cmp__sold:hover, .spc-cmp__buy:hover { text-decoration: underline; text-underline-offset: 3px; }
   /* A plan's answer: a blue check, a level, an add-on badge, a link, or a quiet dash. */
   .spc-cmp__yes { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; color: var(--accent); }
   .spc-cmp__label { color: var(--text); font-size: 13.5px; line-height: 20px; font-weight: 600; }
-  .spc-cmp__yes small, .spc-cmp__addon small { color: var(--muted); font-size: 12px; line-height: 17px; }
+  .spc-cmp__yes small, .spc-cmp__addon small { color: var(--muted); font-size: var(--type-meta); line-height: 18px; }
   /* A cell's detail under its check ("5 years"): readable, and narrow enough to wrap in its column. */
   .spc-cmp__yes .spc-cmp__detail { max-width: 160px; color: var(--text-2); text-align: center; }
   .spc-cmp__addon { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -858,7 +858,7 @@
   /* The scroll hint shows only where the table is wider than its box: below 720px (measured, 15 Dec 2026). */
   .spc-cmp__hint { display: none; }
   @media (max-width: 719px) {
-    .spc-cmp__hint { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: 0 4px 8px; color: var(--muted); font-size: 12.5px; line-height: 18px; }
+    .spc-cmp__hint { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: 0 4px 8px; color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   }
   /* Narrow screens: the box scrolls sideways and the feature column stays in view. */
   @media (max-width: 900px) {
@@ -883,7 +883,7 @@
     .spc-cmp__feat { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .spc-cmp__feat > svg { display: none; }
     .spc-cmp__feat b { font-size: 14px; line-height: 20px; }
-    .spc-cmp__feat b + span { font-size: 12px; line-height: 17px; }
+    .spc-cmp__feat b + span { font-size: var(--type-note); line-height: 20px; }
     .spc-cmp__table thead th, .spc-cmp__table td { min-width: 104px; }
   }
   @media (prefers-reduced-motion: reduce) {

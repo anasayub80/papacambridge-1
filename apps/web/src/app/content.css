@@ -16,7 +16,7 @@
   .mqc-table th, .mqc-table td { padding: 5px 8px; border: 1px solid var(--control-line); text-align: center; }
   .mqc-table th { font-weight: 600; background: var(--gray-50); }
   .mqc-fig { margin: 8px auto 0; }
-  .mqc-fig figcaption { margin-top: 4px; font-size: 13px; color: var(--muted); text-align: center; }
+  .mqc-fig figcaption { margin-top: 4px; font-size: var(--type-note); color: var(--muted); text-align: center; }
   .mqm-v { font-style: italic; }
   .mqm-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; font-size: .9em; line-height: 1.15; }
   .mqm-frac__n { padding: 0 3px 1px; border-bottom: 1px solid currentColor; }
@@ -88,7 +88,7 @@
   .lc-worked__answer-label { color: var(--green); font-size: 13px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; }
   .lc-image { margin: 0; }
   .lc-image img { display: block; max-width: 100%; height: auto; border-radius: 12px; }
-  .lc-image figcaption { margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 18px; }
+  .lc-image figcaption { margin-top: 6px; color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .lc-blocks .mqc-fig { max-width: 420px; }
   .lc-blocks .mqc-math { padding: 4px 0; font-size: 19px; line-height: 32px; overflow-x: auto; overflow-y: hidden; }
 
@@ -104,5 +104,5 @@
   .lnote__h:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 6px; }
   .lnote__h-text { min-width: 0; }
   .lnote__mins { margin-left: auto; color: var(--muted); font-size: 13px; line-height: 20px; font-weight: 500; white-space: nowrap; }
-  .lnote__prov { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .lnote__prov { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; color: var(--muted); font-size: var(--type-note); line-height: 20px; }
 }

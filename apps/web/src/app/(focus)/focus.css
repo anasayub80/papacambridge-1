@@ -76,7 +76,7 @@
   .cko__outcome:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
   .cko__outcome input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); }
   .cko__outcome b { display: block; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text); }
-  .cko__outcome small { display: block; font-size: 13px; line-height: 19px; color: var(--muted); }
+  .cko__outcome small { display: block; font-size: var(--type-note); line-height: 20px; color: var(--muted); }
   .cko__terms { display: grid; gap: 8px; margin-bottom: 18px; padding-left: 20px; list-style: disc; font-size: 15px; line-height: 23px; color: var(--text-2); }
   .cko__terms b { color: var(--text); font-weight: 600; }
   .cko__terms a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }

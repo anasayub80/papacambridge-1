@@ -56,7 +56,7 @@
   .mq-facts dt { font-size: 13px; line-height: 20px; color: var(--muted); }
   .mq-facts dd { margin-top: 2px; font-size: 18px; line-height: 26px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
   .mq-conds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  .mq-conds li { padding: 4px 12px; border-radius: 100px; background: var(--gray-100); font-size: 13px; line-height: 20px; color: var(--text-2); }
+  .mq-conds li { padding: 4px 12px; border-radius: 100px; background: var(--gray-100); font-size: var(--type-note); line-height: 20px; color: var(--text-2); }
   .mq-start__skel { height: 120px; margin-top: 32px; border-radius: 20px; }
   .mq-start__mode { margin-top: 40px; max-width: 820px; }
   .mq-start__mode > h2 { margin-bottom: 16px; }

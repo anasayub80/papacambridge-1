@@ -14,7 +14,7 @@ import { BoardCheck } from "./board-check";
 import { MenuLinkText } from "./menu-link-text";
 import { NAV_ORDER, navMenus } from "./nav-data";
 import { PlansIcon } from "./plans-icon";
-import { PremiumMark } from "./premium-mark";
+import { WithPremiumMark } from "./premium-mark";
 import { PROFILE_GROUPS, WISHLIST_LINK } from "./profile-menu";
 
 export interface MobileNavDrawerProps {
@@ -54,25 +54,25 @@ export function MobileNavDrawer({ open, onOpenChange, onOpenSearch }: MobileNavD
   // The same menus and groups as the header, Plans (the board's levels) last with its sparkle. A menu
   // with columns (Past Papers, More) lays them side by side from 720px, as the header drawer does, and
   // stacks them on phones; premium headings and links carry the same crown (owner brief, 18 Dec 2026).
+  // Names only, at the menus' own type size (owner brief, 19 Dec 2026): no description lines; weight,
+  // spacing and indentation set the levels apart (site.css).
   const column = (group: (typeof menus)[number]["groups"][number]) => (
     <div className="mnav__group" key={group.label ?? group.items[0]?.label}>
       {group.label ? (
         group.href ? (
           <Link className="mnav__group-h" href={group.href} onClick={close}>
-            {group.label}
-            {group.premium ? <PremiumMark size={14} /> : null}
+            {group.premium ? <WithPremiumMark label={group.label} /> : group.label}
           </Link>
         ) : (
           <p className="mnav__group-h">
-            {group.label}
-            {group.premium ? <PremiumMark size={14} /> : null}
+            {group.premium ? <WithPremiumMark label={group.label} /> : group.label}
           </p>
         )
       ) : null}
       <div className="mnav__links">
         {group.items.map((link) => (
           <Link key={link.label} href={link.href} onClick={close}>
-            <MenuLinkText link={link} />
+            <MenuLinkText link={link} withSub={false} />
           </Link>
         ))}
       </div>

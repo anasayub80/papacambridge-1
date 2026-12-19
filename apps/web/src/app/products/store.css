@@ -145,7 +145,7 @@
   .sfil__select[data-popup-open] > svg { rotate: 180deg; }
   .sfil__select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .sfil__select-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
-  .sfil__note { font-size: 13px; line-height: 20px; color: var(--muted); }
+  .sfil__note { font-size: var(--type-note); line-height: 20px; color: var(--muted); }
   /* The shop's board is the header's: a fact, not a filter. */
   .sfil__board { display: grid; gap: 2px; font-size: 15px; line-height: 22px; color: var(--text-2); }
   .sfil__board b { font-weight: 600; color: var(--text); }
@@ -282,7 +282,7 @@
   .cfg__legend { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 0; margin-bottom: 10px; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text); }
   .cfg__legend-hint { font-weight: 400; color: var(--muted); }
   .cfg__legend-val { margin-left: auto; font-weight: 500; color: var(--accent-deep-text); }
-  .cfg__help { margin-top: -6px; font-size: 13px; line-height: 19px; color: var(--muted); }
+  .cfg__help { margin-top: -6px; font-size: var(--type-note); line-height: 20px; color: var(--muted); }
   /* Tiles take the width their words need and share the rest (owner brief "Checkout Flow & Predicted Papers", 18 Dec
      2026): each tile starts at the group's widest label (`--cfg-tile-em`, from configurator.tsx, at the tile's type
      size, with 5% to spare for the bolder chosen tile, plus its padding, border and radio: `--cfg-tile-chrome`), so a
@@ -311,7 +311,7 @@
   .cfg__select > svg { flex: none; color: var(--muted); transition: rotate .2s var(--ease); }
   .cfg__select[data-popup-open] > svg { rotate: 180deg; }
   .cfg__select-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cfg__note { font-size: 13px; line-height: 19px; color: var(--muted); }
+  .cfg__note { font-size: var(--type-note); line-height: 20px; color: var(--muted); }
   .cfg__err { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--danger); }
   .cfg__group[aria-invalid="true"] .cfg__tile:not([data-off]), .cfg__group[aria-invalid="true"] .cfg__select { border-color: var(--danger); }
   .cfg--compact { gap: 14px; }
@@ -327,7 +327,7 @@
   .spkg__list li { display: flex; gap: 8px; }
   .spkg__list svg { flex: none; margin-top: 3px; color: var(--green); }
   .spkg__scope { font-weight: 500; color: var(--text); }
-  .spkg__note { font-size: 13px; line-height: 19px; color: var(--muted); }
+  .spkg__note { font-size: var(--type-note); line-height: 20px; color: var(--muted); }
   .ssum__list { display: grid; gap: 4px; }
   .ssum__list > div { display: grid; grid-template-columns: minmax(96px, auto) minmax(0, 1fr); gap: 12px; }
   .ssum__list dt { color: var(--muted); }
@@ -361,14 +361,14 @@
   .spair__done { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--green); color: var(--bg); }
   .spair__thumb { display: block; width: 48px; }
   .spair__text { display: grid; gap: 1px; min-width: 0; }
-  .spair__k { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .02em; color: var(--accent-text); }
+  .spair__k { font-size: var(--type-meta); line-height: 18px; font-weight: 600; letter-spacing: .02em; color: var(--accent-text); }
   .spair__name { font-size: 15px; line-height: 21px; font-weight: 600; color: var(--text); }
   .spair__link { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
   .spair__link:hover { text-decoration-color: currentColor; }
   .spair__meta { font-size: 13px; line-height: 18px; color: var(--muted); }
   .spair__opts { display: grid; gap: 12px; grid-column: 2 / -1; margin-top: 12px; }
   .spair__same { justify-self: start; }
-  .spair__note { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--gray-50); font-size: 13px; line-height: 19px; color: var(--text-2); }
+  .spair__note { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--gray-50); font-size: var(--type-note); line-height: 20px; color: var(--text-2); }
   .spair__sum { display: grid; gap: 12px; }
   .spair__count { display: grid; gap: 2px; font-size: 14px; line-height: 20px; color: var(--muted); }
   .spair__count strong { font-size: 16px; line-height: 24px; color: var(--text); }

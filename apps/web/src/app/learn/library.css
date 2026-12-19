@@ -65,7 +65,7 @@
   .mlib-row__body { grid-row: 1; }
   .mlib-row__body { min-width: 0; }
   .mlib-row__end { grid-row: 1; }
-  .mlib-row__kind { color: var(--muted); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+  .mlib-row__kind { color: var(--muted); font-size: var(--type-meta); line-height: 18px; overflow-wrap: anywhere; }
   .mlib-row__title { display: block; color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; overflow-wrap: anywhere; }
   a.mlib-row__title::after { content: ""; position: absolute; inset: 0; }
   a.mlib-row__title:hover { color: var(--accent-text); }
@@ -123,7 +123,7 @@
   .mlib-card:has(.mlib-stretch:hover) .mlib-card__title { color: var(--accent-text); }
   .mlib-card__meta { color: var(--muted); font-size: 14px; line-height: 20px; font-weight: 500; }
   .mlib-card__facts { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 8px; }
-  .mlib-card__facts dt { color: var(--muted); font-size: 12px; line-height: 18px; }
+  .mlib-card__facts dt { color: var(--muted); font-size: var(--type-meta); line-height: 18px; }
   .mlib-card__facts dd { color: var(--text); font-size: 14px; line-height: 20px; font-weight: 500; }
   .mlib-card__progress { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
   .mlib-card__progress .lmeter { width: 100%; }
@@ -159,8 +159,8 @@
   .mlib-sum__go { position: absolute; top: 19px; right: 16px; color: var(--muted); }
   .mlib-sum__link:hover .mlib-sum__go { color: var(--accent-text); }
 
-  .mlib-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; color: var(--muted); font-size: 13px; line-height: 20px; }
-  .mlib-note { max-width: 760px; margin-top: 20px; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .mlib-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; color: var(--muted); font-size: var(--type-note); line-height: 20px; }
+  .mlib-note { max-width: 760px; margin-top: 20px; color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .mlib-note + .mlib-note { margin-top: 6px; }
 
   /* ---------- Content-width layouts ---------- */

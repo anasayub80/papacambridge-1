@@ -53,7 +53,7 @@ export function Tabs<V extends string>({ value, onValueChange, items, label, chi
           >
             {item.label}
             {item.count !== undefined ? (
-              <span className="rounded-full bg-gray-100 px-2 text-[11.5px] leading-[18px] font-semibold text-muted">
+              <span className="rounded-full bg-gray-100 px-2 text-(length:--type-min) leading-[18px] font-semibold text-muted">
                 <span className="sr-only">, </span>
                 {item.count}
               </span>

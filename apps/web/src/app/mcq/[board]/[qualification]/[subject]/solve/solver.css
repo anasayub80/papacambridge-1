@@ -62,7 +62,7 @@
   .mqw-list { display: grid; gap: 20px; }
   .mqw-item { scroll-margin-top: 16px; }
   .mqw-end { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: var(--mq-card); margin: 8px auto 0; padding: 24px; color: var(--muted); font-size: 15px; }
-  .mqw-foot { max-width: var(--mq-card); margin: 24px auto 0; color: var(--muted); font-size: 13px; line-height: 20px; text-align: center; }
+  .mqw-foot { max-width: var(--mq-card); margin: 24px auto 0; color: var(--muted); font-size: var(--type-note); line-height: 20px; text-align: center; }
   .mqw-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: var(--mq-card); margin: 16px auto 0; }
   .mqw-pager[data-compact] { flex-wrap: wrap; justify-content: center; margin-top: 8px; }
   .mqw-pager__pos { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; }
@@ -105,7 +105,7 @@
   .mqq__title:focus { outline: none; }
   .mqq__title:focus-visible { outline: 2px solid var(--focus); border-radius: 6px; }
   .mqq__marks { font-size: 13px; color: var(--muted); }
-  .mqq__topic { padding: 2px 10px; border-radius: 999px; background: var(--gray-100); font-size: 12px; line-height: 18px; color: var(--text-2); }
+  .mqq__topic { padding: 2px 10px; border-radius: 999px; background: var(--gray-100); font-size: var(--type-meta); line-height: 18px; color: var(--text-2); }
   .mqq__acts { display: flex; gap: 2px; margin-left: auto; }
   .mq-ibtn { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; color: var(--text-2); transition: background-color .2s, color .2s; }
   .mq-ibtn:hover:not(:disabled) { background: var(--gray-100); color: var(--text); }
@@ -336,7 +336,7 @@
     .mqw-deck__ghost[data-depth="2"] { transform: translateY(calc(14px - 7px * var(--p))) scale(calc(.92 + .04 * var(--p))); }
     .mqw-dock { gap: 6px; }
     .mqw-dock__btn { padding: 0 10px; }
-    .mqw-foot { margin-top: 16px; font-size: 12px; line-height: 18px; }
+    .mqw-foot { margin-top: 16px; font-size: var(--type-note); line-height: 20px; }
     .mqo__opt { gap: 10px; padding: 8px 10px; }
     .mqo[data-layout="grid"] .mqo__list { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .mqsum { grid-template-columns: minmax(0, 1fr); }

@@ -49,7 +49,7 @@
   .pa-navi__sum { padding: 14px 16px; border: 1px solid var(--line-2); border-radius: var(--radius-lg); background: var(--card); }
   .pa-navi__marks { color: var(--text-2); font-size: 14px; line-height: 22px; }
   .pa-navi__marks b { color: var(--text); font-size: 22px; font-weight: 700; }
-  .pa-navi__sub { margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .pa-navi__sub { margin-top: 2px; color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .pa-navi__bar { position: relative; height: 6px; margin-top: 10px; overflow: hidden; border-radius: 999px; background: var(--line-2); }
   .pa-navi__bar span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; transition: width var(--motion-normal, .2s) var(--ease, ease); }
   .pa-navi__bar span:first-child { background: var(--accent-tint-2); }
@@ -99,7 +99,7 @@
   .pa-cover__facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .pa-cover__facts span { padding: 3px 10px; border-radius: 999px; background: var(--gray-50); color: var(--text-2); font-size: 13px; line-height: 20px; font-weight: 500; }
   .pa-cover__list { display: grid; gap: 4px; margin: 12px 0 0; padding-left: 20px; list-style: disc; color: var(--text); font-size: 15px; line-height: 24px; }
-  .pa-cover__note { margin-top: 12px; color: var(--muted); font-size: 13px; line-height: 20px; }
+  .pa-cover__note { margin-top: 12px; color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .pa-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-color: var(--accent-line); background: var(--accent-tint); }
   .pa-banner p { color: var(--accent-deep-text); font-size: 15px; line-height: 22px; font-weight: 500; }
   .pa-banner__acts, .pa-done__acts, .pa-end__acts { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -108,7 +108,7 @@
   .pa-done h2:focus { outline: none; }
   .pa-done p, .pa-end p { margin: 6px 0 14px; color: var(--text-2); font-size: 15px; line-height: 24px; }
   .pa-end { margin: 16px 0 0; }
-  .pa-foot { margin-top: 16px; color: var(--muted); font-size: 13px; line-height: 20px; text-align: center; }
+  .pa-foot { margin-top: 16px; color: var(--muted); font-size: var(--type-note); line-height: 20px; text-align: center; }
 
   /* ---------- The paper: a printed page from 721px ---------- */
   .pa-paper {
@@ -188,11 +188,11 @@
   .pa-ai--note { gap: var(--space-head-lede); padding: 14px 16px; border-color: var(--line-2); background: var(--gray-50); }
   .pa-ai__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
   .pa-ai__title { color: var(--text); font-size: 16px; line-height: 24px; font-weight: 600; }
-  .pa-ai__via { color: var(--muted); font-size: 13px; line-height: 20px; }
+  .pa-ai__via { color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .pa-ai__label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--muted); font-size: 13px; line-height: 20px; }
   .pa-ai__h { color: var(--text); font-size: 15px; line-height: 22px; font-weight: 600; }
   .pa-ai__p { color: var(--text-2); font-size: 15px; line-height: 23px; }
-  .pa-ai__fine { color: var(--muted); font-size: 13px; line-height: 20px; }
+  .pa-ai__fine { color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .pa-ai__k { color: var(--text); font-size: 14px; line-height: 22px; font-weight: 600; }
   .pa-ai__acts { display: flex; flex-wrap: wrap; gap: var(--space-inline); }
 
@@ -204,7 +204,7 @@
   .pa-ai__score { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); }
   .pa-ai__num { flex: none; color: var(--text); font-size: 24px; line-height: 32px; font-weight: 700; }
   .pa-ai__num-k { color: var(--muted); font-size: 14px; font-weight: 500; }
-  .pa-ai__est { display: flex; flex: 1 1 220px; flex-direction: column; min-width: 0; color: var(--text-2); font-size: 13px; line-height: 20px; }
+  .pa-ai__est { display: flex; flex: 1 1 220px; flex-direction: column; min-width: 0; color: var(--text-2); font-size: var(--type-note); line-height: 20px; }
   .pa-ai__est b { color: var(--amber); font-weight: 600; }
 
   .pa-ai__pts { display: flex; flex-direction: column; gap: 6px; margin-top: var(--space-head-lede); }
@@ -238,7 +238,7 @@
   .pa-draw { display: grid; gap: 8px; }
   .pa-draw .mq-sheet { border: 1px solid var(--line-2); border-radius: var(--radius-md); background: var(--card); }
   .pa[data-drawing] .pa-draw .mq-sheet { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-tint); }
-  .pa-draw__hint { color: var(--muted); font-size: 13px; line-height: 20px; }
+  .pa-draw__hint { color: var(--muted); font-size: var(--type-note); line-height: 20px; }
   .pa-draw .lpd__hint { display: none; }
 
   /* Loading: the workspace's own body (QA-45). The answer column is a `.pa-col`, so it has the loaded
