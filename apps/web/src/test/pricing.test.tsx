@@ -1853,6 +1853,12 @@ describe("plans page: wording", () => {
     for (const faq of PLAN_FAQS) expect(screen.getByRole("button", { name: faq.q })).toHaveAttribute("aria-expanded", "false");
     const outsideFaq = container.cloneNode(true) as HTMLElement;
     outsideFaq.querySelector("#faq")?.remove();
+    // The one monthly figure the owner asked for (brief, 19 Dec 2026): "Equivalent to $14.14/month" under each one-time
+    // price, display only (plan-monthly-equivalent.test.tsx). Exactly that line and nothing else is set aside.
+    for (const line of outsideFaq.querySelectorAll(".spc-card__monthly")) {
+      expect(line.textContent).toMatch(/^Equivalent to \$\d+\.\d{2}\/month a month$/);
+      line.remove();
+    }
     expect(outsideFaq.textContent).not.toMatch(RECURRING);
     expect(container.textContent).not.toMatch(TRIAL);
     expect(container.textContent).not.toMatch(CLAIMS);

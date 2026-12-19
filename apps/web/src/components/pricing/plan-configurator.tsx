@@ -983,6 +983,7 @@ function BoardPlans({ board, level, purchase }: { board: ExamBoardCandidate; lev
                       purchaseText={entry.id === tier?.id && onePlan && order && order.subjects.length > 1 ? purchaseCardText(order) : undefined}
                       chosen={entry.id === tier?.id}
                       access={planAccessLine(board)}
+                      board={board.slug}
                       // Another plan here puts every subject on it (each can then be changed in step 2); the same plan keeps each subject's own.
                       onChoose={() => go(multi ? "subjects" : "add-ons", { plan: entry.id, ...(entry.id === tier?.id ? {} : everySubjectOnStepOnePlan) })}
                     />

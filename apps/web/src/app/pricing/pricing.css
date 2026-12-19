@@ -751,6 +751,12 @@
   .spc-card__price[data-text] .spc-card__amount { font-size: calc(27px * var(--plan-type-k)); letter-spacing: -.6px; }
   .spc-card__unit { color: var(--text-2); font-size: calc(16px * var(--plan-type-k)); line-height: 21.6px; font-weight: 480; letter-spacing: -.4px; }
   /* Under the price: the exam series the plan runs through, in the board's own words (owner, 16 Dec 2026). */
+  /* Between the price and the access line, the one-time price as a monthly figure (owner brief, 19 Dec 2026): a small
+     soft pill, the accent tint and its ink (7.3:1 light, 9.9:1 dark), sized to its words, never a second price. It
+     shows on all four cards or none (the months are the board's), so the prices and buttons stay in line. */
+  .spc-card__monthly { width: fit-content; max-width: 100%; margin-top: 10px; padding: 4px 12px; border-radius: var(--radius-pill); background: var(--accent-tint); color: var(--accent-soft-ink); font-size: var(--type-note); line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .spc-card__monthly b { font-weight: 700; }
+  .spc-card__monthly + .spc-card__access { margin-top: 10px; }
   .spc-card__access { margin-top: 8px; color: var(--muted); font-size: calc(14px * var(--plan-type-k)); line-height: 20px; font-weight: 480; letter-spacing: -.1px; }
   .spc-card__cta { margin-top: 24px; }
   .spc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 0 24px; border: 1px solid transparent; border-radius: 999px; background: var(--plan-cta-grad); color: var(--plan-cta-ink); font-size: calc(18px * var(--plan-type-k)); line-height: 27px; font-weight: 600; letter-spacing: .2px; cursor: pointer; transition: box-shadow .2s var(--ease), background .2s var(--ease), transform .2s var(--ease); }

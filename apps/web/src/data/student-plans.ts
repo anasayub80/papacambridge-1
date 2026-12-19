@@ -421,6 +421,56 @@ export function planAccessLine(board: { readonly slug: BoardSlug; readonly code:
   return series ? `Full access through your ${series} ${board.code} exams` : null;
 }
 
+/** A calendar month: its year and its number, 1 (January) to 12 (December). */
+export interface CalendarMonth {
+  readonly year: number;
+  readonly month: number;
+}
+
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const;
+
+/**
+ * The month an exam series ends, read from its name in `PLAN_EXAM_SERIES`, the one place the series are written: its
+ * last month and its year ("May June 2027" → June 2027, "April May 2027" → May 2027). Null when the name gives no month
+ * ("Summer 2027") or no year, so no end month is ever guessed.
+ */
+export function seriesEndMonth(series: string | null | undefined): CalendarMonth | null {
+  const words = series?.trim().split(/[\s/]+/) ?? [];
+  const year = words.at(-1);
+  const month = MONTH_NAMES.indexOf(words.at(-2) as (typeof MONTH_NAMES)[number]) + 1;
+  if (!year || !/^\d{4}$/.test(year) || month < 1) return null;
+  return { year: Number(year), month };
+}
+
+/** The calendar months from `now`'s month to `end`, both counted (December 2026 to June 2027: 7); 0 or less once `end` has passed. */
+export function monthsUntil(end: CalendarMonth, now: Date): number {
+  return end.year * 12 + (end.month - 1) - (now.getFullYear() * 12 + now.getMonth()) + 1;
+}
+
+export interface PlanMonthlyEquivalent {
+  /** The plan's price over the months left, to the cent: $99 over 7 months is $14.14. */
+  readonly amount: PricingPrice;
+  /** The calendar months it is spread over, this month and the series' end month included. */
+  readonly months: number;
+}
+
+/**
+ * A plan's one-time price as a monthly figure, for display only (owner brief "Student Plans — Dynamic Monthly Price
+ * Breakdown", 19 Dec 2026): the price ÷ the calendar months from `now` to the end month of the board's exam series
+ * (`seriesEndMonth`), both counted, rounded to the cent. Null, so nothing is shown, in the series' last month (the
+ * whole price as "a month" would mislead), after it, for a series with no end month, and for a plan with no price.
+ * Nothing is charged monthly: the price, `planQuote` and checkout never read this. `now` is the visitor's own date,
+ * passed in so the figure follows the calendar and can be tested at any date.
+ */
+export function planMonthlyEquivalent(price: PricingPrice, series: string | null | undefined, now: Date): PlanMonthlyEquivalent | null {
+  const end = seriesEndMonth(series);
+  if (!end || Number.isNaN(now.getTime()) || price.amount === null || price.currency === null || price.amount <= 0) return null;
+  const months = monthsUntil(end, now);
+  if (months < 2) return null;
+  const cents = Math.round(Math.round(price.amount * 100) / months);
+  return { amount: { amount: cents / 100, currency: price.currency }, months };
+}
+
 /** How every plan is paid, in words: one-time, with no automatic renewal (owner brief "Pricing Card Payment & Exam Access Wording", 16 Dec 2026). */
 export const PLAN_PAYMENT_TERMS = `One-time payment, access until ${PLAN_ACCESS_UNTIL}, no automatic renewal`;
 

@@ -1,11 +1,12 @@
 "use client";
 
+import type { BoardSlug } from "@/data/boards";
 import { COMPARE_HEADING_ID, COMPARE_ID } from "@/data/plan-comparison";
-import { priceAmountLabel, priceLabel } from "@/data/pricing";
+import { priceAmountLabel, priceLabel, type PricingPrice } from "@/data/pricing";
 import { PACK_ICONS } from "@/components/products/pack-icons";
 import type { ProductType } from "@/data/products";
 import type { BenefitIconId, PlanFeature, PlanIcon, PlanQuote, StudentPlanTier } from "@/data/student-plans";
-import { PLAN_ICON_TONE, PLAN_NOTES, planBenefits, quoteHasSamplePrices } from "@/data/student-plans";
+import { PLAN_EXAM_SERIES, PLAN_ICON_TONE, PLAN_NOTES, planBenefits, planMonthlyEquivalent, quoteHasSamplePrices } from "@/data/student-plans";
 import {
   ArrowDown,
   AudioLines,
@@ -47,7 +48,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { useId, type MouseEvent } from "react";
+import { useId, useSyncExternalStore, type MouseEvent } from "react";
 
 /*
  * The Student Plan cards (pricing redesign brief, 14 Dec 2026), drawn after the Gemini pricing cards:
@@ -211,11 +212,52 @@ function Benefits({ tier }: { tier: StudentPlanTier }) {
   );
 }
 
+/** The visitor's calendar month as one number (year × 12 + month index), so React compares it by value. */
+const monthKey = () => {
+  const now = new Date();
+  return now.getFullYear() * 12 + now.getMonth();
+};
+/** The month is read again when the tab comes back into view, so a page left open into a new month catches up. */
+const onTabShown = (changed: () => void) => {
+  document.addEventListener("visibilitychange", changed);
+  return () => document.removeEventListener("visibilitychange", changed);
+};
+
+/**
+ * The first day of the visitor's own calendar month, from the browser's clock; null on the server and while the page
+ * hydrates, so a statically built page never shows the build's month or mismatches the server's HTML. The plan cards
+ * are drawn only in the browser (the board is known only there), so they show the figure from their first paint.
+ */
+function useCalendarMonth(): Date | null {
+  const key = useSyncExternalStore(onTabShown, monthKey, () => null);
+  return key === null ? null : new Date(Math.floor(key / 12), key % 12, 1);
+}
+
+/**
+ * "Equivalent to $14.14/month" under the price (owner brief "Student Plans — Dynamic Monthly Price Breakdown", 19 Dec
+ * 2026): the one-time price over the calendar months left to the board's exam series (`planMonthlyEquivalent`), for
+ * display only. A soft pill, so it reads as a note on the price, never as a second price. Hidden in the series' last
+ * month, after it, and for a board whose series has no end month. Screen readers hear "a month", not "slash month".
+ */
+function MonthlyEquivalent({ price, series }: { price: PricingPrice; series: string | null | undefined }) {
+  const now = useCalendarMonth();
+  const monthly = now ? planMonthlyEquivalent(price, series, now) : null;
+  if (!monthly) return null;
+  return (
+    <p className="spc-card__monthly" data-months={monthly.months}>
+      Equivalent to <b>{priceAmountLabel(monthly.amount)}</b>
+      <span aria-hidden="true">/month</span>
+      <span className="sr-only"> a month</span>
+    </p>
+  );
+}
+
 export function PlanCard({
   tier,
   quote,
   chosen,
   access = null,
+  board = null,
   purchaseText,
   onChoose,
 }: {
@@ -226,6 +268,8 @@ export function PlanCard({
   purchaseText?: string;
   /** "Full access through your May June 2027 CAIE exams", for the board chosen (`planAccessLine`); null shows none. */
   access?: string | null;
+  /** The board chosen: its exam series (`PLAN_EXAM_SERIES`) ends the months of the monthly equivalent; null shows none. */
+  board?: BoardSlug | null;
   onChoose: () => void;
 }) {
   const nameId = useId();
@@ -249,6 +293,7 @@ export function PlanCard({
           <span className="spc-card__amount">{priceLabel(tier.price)}</span>
           <span className="spc-card__unit">{tier.priceUnit}</span>
         </p>
+        <MonthlyEquivalent price={tier.price} series={board ? PLAN_EXAM_SERIES[board] : null} />
         {access ? <p className="spc-card__access">{access}</p> : null}
       </div>
       <div className="spc-card__cta">
