@@ -28,9 +28,8 @@ const rules = (css: string) =>
 
 // Known exceptions: the cart's miniature covers are artwork drawn to a thumbnail's scale, and the
 // retired learner sidebar's rules (`lsb__`) are no longer rendered. The Parent / Guardian stylesheet
-// is checked once the paused 1D.7 decisions work in it lands (docs/STATUS.md).
+// is checked like every other since its 1D.7 work landed (bd97a99).
 const EXEMPT = /cart-art|lsb__/;
-const SKIP_FILES = /components\/parent\/parent\.css$/;
 
 describe("the small-type floor", () => {
   it("is three theme tokens", () => {
@@ -41,7 +40,7 @@ describe("the small-type floor", () => {
   });
 
   it("keeps every stylesheet's text at 12px or more", () => {
-    const sheets = [...files(SRC, /\.css$/), ...files(resolve(ROOT, "packages/ui/src"), /\.css$/)].filter((path) => !SKIP_FILES.test(path));
+    const sheets = [...files(SRC, /\.css$/), ...files(resolve(ROOT, "packages/ui/src"), /\.css$/)];
     expect(sheets.length).toBeGreaterThan(15);
     const under: string[] = [];
     for (const path of sheets) {
@@ -54,7 +53,7 @@ describe("the small-type floor", () => {
   });
 
   it("keeps the shared components' text at 12px or more", () => {
-    const sources = [...files(resolve(ROOT, "packages/ui/src"), /\.tsx?$/), ...files(resolve(SRC, "components"), /\.tsx$/)].filter((path) => !/components\/parent\//.test(path));
+    const sources = [...files(resolve(ROOT, "packages/ui/src"), /\.tsx?$/), ...files(resolve(SRC, "components"), /\.tsx$/)];
     const under = sources.flatMap((path) => [...read(path).matchAll(/text-\[([0-9.]+)px\]/g)].filter((m) => Number(m[1]) < 12).map((m) => `${relative(ROOT, path)}: ${m[0]}`));
     expect(under).toEqual([]);
     expect(read(resolve(ROOT, "packages/ui/src/tabs.tsx"))).toContain("text-(length:--type-min)");
@@ -80,6 +79,12 @@ describe("the small-type floor", () => {
     expectNote("app/site.css", ".sample-note", 1);
     expectNote("app/site.css", ".ghm__who span", 1);
     expectNote("app/site.css", ".csugg__sub", 1);
+    // The Parent / Guardian portal: its notes, the child switcher's sub-line, the report's footer and
+    // the reviewer panel's notes.
+    expectNote("components/parent/parent.css", ".gd-note", 1);
+    expectNote("components/parent/parent.css", ".gd-mi__sub", 1);
+    expectNote("components/parent/parent.css", ".gd-rfoot", 1);
+    expectNote("components/parent/parent.css", ".gd-rev__note", 1);
   });
 
   it("lets the progress chart's week labels wrap at the floor instead of cutting them off", () => {
@@ -90,5 +95,14 @@ describe("the small-type floor", () => {
     expect(x).not.toContain("nowrap");
     // The grid's baseline sits on the labels' top edge.
     expect(css).toContain(".prg-chart__grid { position: absolute; inset: 0 0 38px 40px; pointer-events: none; }");
+  });
+
+  it("gives the Parent / Guardian chart's week labels room for two lines at the floor", () => {
+    const css = read(resolve(SRC, "components/parent/parent.css"));
+    const x = css.match(/\.gd-chart__x \{[^}]*\}/)![0];
+    expect(x).toContain("font-size: var(--type-min)");
+    expect(x).toContain("line-height: 16px");
+    expect(x).toContain("height: 38px");
+    expect(css).toContain("grid-auto-columns: minmax(0, 1fr); gap: 4px; height: 180px; }");
   });
 });
