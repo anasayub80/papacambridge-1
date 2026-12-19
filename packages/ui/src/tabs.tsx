@@ -46,7 +46,9 @@ export function Tabs<V extends string>({ value, onValueChange, items, label, chi
             className={cn(
               "relative inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-t-[8px] px-3 text-[14px] font-semibold text-muted outline-none",
               "transition-colors duration-[var(--motion-fast)] hover:text-text",
-              "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--focus)]",
+              // outline-none sets Tailwind 4's --tw-outline-style to none, which outline-2 then reads: name the
+              // style on focus, or the ring never draws (1D.7 PQA-014, as the Checkbox's PQA-006; WCAG 2.4.7).
+              "focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[var(--focus)]",
               "data-[active]:text-text",
               "after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-accent after:opacity-0 after:transition-opacity after:duration-[var(--motion-fast)] data-[active]:after:opacity-100",
             )}
@@ -62,7 +64,13 @@ export function Tabs<V extends string>({ value, onValueChange, items, label, chi
         ))}
       </BaseTabs.List>
       {items.map((item) => (
-        <BaseTabs.Panel key={item.value} value={item.value} className="outline-none">
+        // The open panel is a Tab stop (Base UI gives it tabIndex 0), so it shows focus too (PQA-014, found by its
+        // keyboard check). Outside its edge, as the Checkbox's, so the ring never crosses text that starts at the edge.
+        <BaseTabs.Panel
+          key={item.value}
+          value={item.value}
+          className="rounded-[8px] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
+        >
           {item.value === value ? children : null}
         </BaseTabs.Panel>
       ))}

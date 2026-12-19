@@ -29,8 +29,11 @@ function linkIdFrom(segment: string): string {
   }
 }
 
-/** The plan choice's own keys, for "Change plan or add-ons" (back to the plans, at the review step). */
-const CHOICE_KEYS = ["plan", "subject", "variants", "includes", "products"] as const;
+/**
+ * The plan choice's own keys, for "Change plan or add-ons" (back to the plans, at the review step). `answers` holds
+ * the paper variants since the plans flow's 17 Dec 2026 change; without it the review asked for them again (1D.7 PQA-017).
+ */
+const CHOICE_KEYS = ["plan", "subject", "answers", "variants", "includes", "products"] as const;
 
 export function generateMetadata(): Metadata {
   return ParentPlanCheckout ? { title: "Checkout", robots: { index: false, follow: false } } : {};

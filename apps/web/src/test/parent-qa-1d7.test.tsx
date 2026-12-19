@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import ParentPlanCheckoutPage from "@/app/parent/children/[child]/plan/checkout/page";
 import { ChildOverview } from "@/components/parent/child-overview";
 import { ChildPlanPage } from "@/components/parent/child-plan";
 import { InvitationPage } from "@/components/parent/invitation";
@@ -13,11 +14,13 @@ import { WhatYouSee } from "@/components/parent/parts";
 import { PortalHome } from "@/components/parent/portal-home";
 import { AppProviders } from "@/components/providers";
 import { SAMPLE_FAMILY } from "@/data/parent/sample-family";
+import { planReviewFromSearch } from "@/lib/plan-checkout";
 import { config as proxyConfig, isMalformedPath, MALFORMED_PARENT_PATH, proxy } from "@/proxy";
 import { Checkbox } from "@papacambridge/ui/checkbox";
+import { Tabs } from "@papacambridge/ui/tabs";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextRequest } from "next/server";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const nav = vi.hoisted(() => ({ pathname: "/parent", search: "", push: vi.fn(), replace: vi.fn() }));
@@ -118,15 +121,31 @@ describe("1D.7 batch C: responsive and keyboard", () => {
     expect(classes).toEqual(expect.arrayContaining(["focus-visible:outline-2", "focus-visible:outline-solid", "focus-visible:outline-[var(--focus)]"]));
   });
 
-  it("PQA-006: no shared primitive hides the outline and then asks for a width alone (one known: Tabs, PQA-014)", () => {
+  it("PQA-014: the shared tabs and their open panel, both Tab stops, draw a focus ring (Tailwind 4 needs the outline style named)", () => {
+    render(
+      <Tabs label="Item" value="one" onValueChange={() => {}} items={[{ value: "one", label: "One" }, { value: "two", label: "Two", count: 7 }]}>
+        <p>Panel</p>
+      </Tabs>,
+    );
+    const panel = screen.getByRole("tabpanel");
+    // Base UI makes the open panel a Tab stop of its own, so it needs a visible focus as much as the tabs do.
+    expect(panel).toHaveAttribute("tabindex", "0");
+    for (const stop of [...screen.getAllByRole("tab"), panel]) {
+      const classes = stop.className.split(/\s+/);
+      expect(classes).toContain("outline-none");
+      expect(classes).toEqual(expect.arrayContaining(["focus-visible:outline-2", "focus-visible:outline-solid", "focus-visible:outline-[var(--focus)]"]));
+    }
+  });
+
+  it("PQA-006 and PQA-014: no shared primitive hides the outline and then asks for a width alone", () => {
     const broken = readdirSync(UI)
       .filter((file) => file.endsWith(".tsx"))
       .filter((file) => {
         const code = readFileSync(join(UI, file), "utf8");
         return /\boutline-none\b/.test(code) && /focus-visible:outline-2\b/.test(code) && !/focus-visible:outline-solid\b/.test(code);
       });
-    // tabs.tsx (Admin only) has the same cause; recorded as PQA-014 for the owner, not changed in Phase 1D.
-    expect(broken).toEqual(["tabs.tsx"]);
+    // Checkbox (PQA-006) and Tabs (PQA-014) had this cause; none may again.
+    expect(broken).toEqual([]);
   });
 });
 
@@ -186,6 +205,24 @@ describe("1D.7 batch D: copy and polish", () => {
     renderPortal(`/parent/children/${AISHA.id}/plan`, <ChildPlanPage linkId={AISHA.id} />);
     const refs = await screen.findAllByText(/^DEMO-/, { selector: ".gd-ref" });
     expect(refs.length).toBeGreaterThan(0);
+  });
+
+  it("PQA-017: the parent checkout's way back to the review keeps the whole choice, paper variants (answers) included", async () => {
+    const choice = {
+      board: "caie",
+      level: "igcse",
+      plan: "plus",
+      subject: "chemistry-0620",
+      answers: "variants:v1",
+      variants: "caie-igcse-chemistry-0620-predicted-papers~caie-igcse-chemistry-0620-pred-2027-may-jun-v1-pkg-premium",
+    };
+    const page = (await ParentPlanCheckoutPage({ params: Promise.resolve({ child: "lk-7f3a9c2e" }), searchParams: Promise.resolve(choice) })) as ReactElement<{ changeQuery: string }>;
+    const back = new URLSearchParams(page.props.changeQuery);
+    expect(back.get("step")).toBe("review");
+    // Every key the student's own way back carries for one subject; the board and level are the child's, not the address's.
+    const student = new URL(planReviewFromSearch(new URLSearchParams(choice)), "http://localhost").searchParams;
+    for (const [key, value] of student) if (key !== "board" && key !== "level") expect([key, back.get(key)]).toEqual([key, value]);
+    expect(back.get("answers")).toBe("variants:v1");
   });
 
   it("PQA-012: an undecodable /parent address goes to the portal's 404 instead of a server error", () => {
